@@ -69,6 +69,7 @@ jobs:
           tem "tradução no aparelho: completa (60 falas" "A: o resto juntou-se à mesma faixa"
           sleep 5; shot A3-completa
           grep -q 'legenda do app: t=.*Você não sabe' $LOG && echo "OK    A: a legenda traduzida aparece no filme" || bad "A: a legenda traduzida não aparece"
+          cmd "sair"; sleep 3
           fim A
           F="$HOME/Library/Logs/FramePlay/fluidez.log"
           tail -2 "$F" 2>/dev/null

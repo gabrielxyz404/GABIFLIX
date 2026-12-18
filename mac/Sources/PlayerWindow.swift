@@ -3082,6 +3082,7 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
                 NSApp.sendAction(act, to: it.target, from: it)
             } else { log("clique no menu: item não encontrado ou desativado: \(want)") }
         case "close": closePanels()
+        case "sair": window?.close()   // como o botão de fechar: o resumo de fluidez fica gravado
         case "key":
             let ev = NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: [], timestamp: 0, windowNumber: window?.windowNumber ?? 0,
                                       context: nil, characters: "", charactersIgnoringModifiers: "", isARepeat: false, keyCode: UInt16(n))
