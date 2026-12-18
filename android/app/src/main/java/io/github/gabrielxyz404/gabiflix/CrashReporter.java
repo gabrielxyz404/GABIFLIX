@@ -40,8 +40,9 @@ import java.util.Locale;
 public final class CrashReporter {
     private CrashReporter() {}
 
-    /** tópico público antigo: continua a ser usado enquanto o dono não configurar um destino privado (GABIFLIX_REPORT_URL na compilação, ver tools/relatorios/LEIAME.md) */
-    static final String LEGACY_TOPIC_URL = "https://ntfy.sh/frameplay-crash-7f3k9q2w";
+    /** destino por omissão: o servidor de relatórios do dono na Cloudflare (só escreve; guarda na base D1, ver tools/relatorios/worker-d1.js).
+     *  GABIFLIX_REPORT_URL na compilação continua a mandar noutro destino. */
+    static final String LEGACY_TOPIC_URL = "https://frameplay-relatorios.frameplay-casa.workers.dev";
     static final String TOPIC_URL = BuildConfig.REPORT_URL.isEmpty() ? LEGACY_TOPIC_URL : BuildConfig.REPORT_URL;
     private static final int STACK_MAX = 8 * 1024, CRUMBS_MAX = 3 * 1024, PART_MAX = 3600;
 

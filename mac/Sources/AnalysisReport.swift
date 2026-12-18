@@ -6,7 +6,7 @@ import Foundation
 
 enum AnalysisReport {
     /// tópico público antigo: continua a ser usado enquanto o dono não configurar um destino privado (FRAMEPLAY_REPORT_URL na montagem, ver tools/relatorios/LEIAME.md)
-    static let legacyTopic = "https://ntfy.sh/frameplay-crash-7f3k9q2w"
+    static let legacyTopic = "https://frameplay-relatorios.frameplay-casa.workers.dev"   // servidor de relatórios do dono (Cloudflare, só escreve)
     static var topic: String {
         if let v = Bundle.main.infoDictionary?["FPReportURL"] as? String, v.hasPrefix("https://") { return v }
         return legacyTopic
