@@ -1,0 +1,496 @@
+T0 1797571485.8363352
+1797571492.764672 interface: escala 0.70 janela=1024x684 título="Filme de teste  ·  T1 E3"
+1797571492.766747 arranque: play()
+1797571492.767695 FramePlay 0.0.25 (build 25)
+1797571492.767926 AUDIOSYNC pronto (sem limite de dados; automático=true, começa no primeiro quadro (pré-captura de uma janela; sem espera de 25 s); resultado confiante vale 30 dias e não se reverifica; sem confiança: nova tentativa em 45 s e outra em 600 s; salto grande = 600 s)
+1797571492.955741 hash=f2c9b195dfcd3aab tamanho=465193953 arquivo=filme.mkv
+1797571492.956177 Hash calculado, mas a busca de legendas falhou
+1797571492.956439 candidatas para baixar: 1 (do site: 1)
+1797571493.180229 estado=2 tempo=0 duração=0 tocando=false legendas=0/0 faixasLeg=[] audio=[]
+1797571493.1837249 sono: asserção de ecrã acordado ligada (id 33313)
+1797571493.1842341 tela: Normal 1024:684 recorte=nenhum barras=0.000/0.000/0.000/0.000 vlc=nenhum
+1797571493.2674031 sem referência embutida: o arquivo não tem faixas de legenda
+1797571493.268159 legendas PT válidas: 1 de 1; referências baixadas: 0
+1797571493.268917 alinhamento com 0 referência(s):
+  sem referência (nem outro idioma, nem PT do hash) e menos de 2 PT para comparar: ranking antigo
+  alinhadas: 0
+1797571493.2692761 pré-arranque: duração do ficheiro pelo cabeçalho 600 s; espera extra 0 ms (sonda 502 ms desde o início, 131072 bytes)
+1797571493.277868 tradução no aparelho: arrancou; inglesas do addon: 0
+1797571493.281436 ANALISE enfileirada (538 bytes)
+1797571493.287864 tradução no aparelho: não é preciso (há legenda PT)
+1797571493.289685 ANALISE enfileirada (565 bytes)
+1797571493.557932 ANALISE ntfy parte 1/1 tentativa 1: HTTP 200
+1797571493.6146 estado=2 tempo=0 duração=600021 tocando=true legendas=0/1 faixasLeg=[] audio=["Disable", "Track 1"]
+1797571493.634723 ANALISE ntfy parte 1/1 tentativa 1: HTTP 200
+1797571493.772966 AUDIOSYNC estado: st=- executando=false faixa=-1 atraso=0 tempo=0
+1797571494.0397248 estado=5 tempo=257 duração=600021 tocando=true legendas=0/1 faixasLeg=[] audio=["Disable", "Track 1"]
+1797571494.040163 primeiro quadro: tempo=257 ms
+1797571494.04038 retomar: ponto guardado 503702 ms
+1797571494.040633 retomar: seek 1 para 503702 ms (tempo atual 257 ms)
+1797571494.0407329 volume ao começar: 100
+1797571494.397668 estado=5 tempo=503702 duração=600021 tocando=true legendas=0/1 faixasLeg=[] audio=["Disable", "Track 1"]
+1797571494.3979158 retomar: chegou ao ponto guardado (tempo 503702 ms)
+1797571494.784615 estado=5 tempo=503692 duração=600021 tocando=true legendas=0/1 faixasLeg=[] audio=["Disable", "Track 1"]
+1797571495.2194529 estado=5 tempo=504226 duração=600021 tocando=true legendas=0/1 faixasLeg=[] audio=["Disable", "Track 1"]
+1797571495.60069 estado=5 tempo=504744 duração=600021 tocando=true legendas=0/1 faixasLeg=[] audio=["Disable", "Track 1"]
+1797571495.600984 legenda PT embutida: não há
+1797571495.601241 ranking das legendas:
+  referência de fim=599000ms (grupo de 1 legendas parecidas), duração=600021ms
+  #0 fim=599000ms hash=false corrigida=false nota=-0.0380
+1797571495.605452 escolhida: candidata #0; melhor baixada: #0 alinhada=false nota=0.00 deslocamento=0ms hash=false corrigida=false; 1 no menu
+1797571495.6056461 atraso da legenda ativa (nenhuma): 0 ms
+1797571495.6068969 4K real: imagem 1920x1080
+1797571495.830725 AUDIOSYNC legenda ativa: 9b195dfcd3aab|http://127.0.0.1:8765/film.srt#raw (nova nesta sessão)
+1797571495.831135 AUDIOSYNC GATILHO motivo=troca-de-legenda legenda=9b195dfcd3aab|http://127.0.0.1:8765/film.srt#raw decisão=avaliar (no primeiro quadro; se há resultado guardado, não analisa) [análises=0 sem_confiança=0 estado=nova]
+1797571495.859446 legenda do app: t=505028 atraso=0 "Obrigado, mas isso não é tudo, ele també"
+1797571495.985364 estado=5 tempo=505028 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571495.985596 atraso da legenda ativa (d3:u|h:f2c9b195dfcd3aab|http://127.0.0.1:8765/film.srt#raw): 0 ms
+1797571496.3796659 estado=5 tempo=505325 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571496.768482 estado=5 tempo=505893 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571496.771383 AUDIOSYNC pré-captura: começa 2 s depois do primeiro quadro, posição 505 s (antes de a legenda estar pronta)
+1797571496.772094 AUDIOSYNC GATILHO motivo=início legenda=9b195dfcd3aab|http://127.0.0.1:8765/film.srt#raw decisão=análise [análises=1 sem_confiança=0 estado=nova]
+1797571496.7730541 AUDIOSYNC antes da análise: saúde da reprodução: amostras=2 paradas=0 razão_mínima=1.01 carregando=1 quadros_perdidos=? maior_intervalo_do_ciclo=1043 ms
+1797571496.773387 AUDIOSYNC começando: posição 505 s, duração 600 s, atraso atual 0 ms, sem limite de dados, prazo 285 s
+1797571497.041362 AUDIOSYNC rede (medida em paralelo): primeiro byte 128 ms, 5325 KB/s, arquivo 443 MB
+1797571497.190841 estado=5 tempo=506160 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571497.5708342 estado=5 tempo=506664 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571498.021657 estado=5 tempo=506917 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571498.326679 AUDIOSYNC captura 510 s +60 s: 60.02 s de PCM em 0.82 s (fim) primeiro_dado=0.7 s
+1797571498.43401 estado=5 tempo=507520 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571498.757611 AUDIOSYNC pré-captura: janela de 60 s em 510 s pronta em 1985 ms (antes de a legenda estar pronta)
+1797571498.760314 AUDIOSYNC rede: primeiro byte 128 ms, 5325 KB/s, arquivo 443 MB, janelas de 90 s (prazo 285 s)
+1797571498.7702 estado=5 tempo=507824 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571499.184884 estado=5 tempo=508368 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571499.585635 estado=5 tempo=508687 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571499.9819632 estado=5 tempo=508992 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571500.144769 legenda do app: t=509281 atraso=0 nada
+1797571500.316886 AUDIOSYNC captura 24 s +90 s: 90.03 s de PCM em 0.83 s (fim) primeiro_dado=0.7 s
+1797571500.381768 estado=5 tempo=509551 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571500.824244 estado=5 tempo=509826 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571500.947706 legenda do app: t=510094 atraso=0 "Não, você não está entendendo isso, eu j"
+1797571501.18981 estado=5 tempo=510373 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571501.583823 estado=5 tempo=510644 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571501.9693031 estado=5 tempo=510977 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571502.374234 estado=5 tempo=511281 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571502.829356 AUDIOSYNC captura 295 s +90 s: 90.03 s de PCM em 0.81 s (fim) primeiro_dado=0.7 s
+1797571502.8297791 estado=5 tempo=511890 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571503.1863708 estado=5 tempo=512220 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571503.568249 estado=5 tempo=512549 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571504.016817 estado=5 tempo=513097 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571504.433955 estado=5 tempo=513369 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571504.7685251 estado=5 tempo=513654 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571505.142643 legenda do app: t=514267 atraso=0 nada
+1797571505.169878 estado=5 tempo=514267 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571505.392447 AUDIOSYNC captura 510 s +90 s: 90.00 s de PCM em 0.80 s (fim) primeiro_dado=0.6 s
+1797571505.602916 estado=5 tempo=514540 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571505.987698 legenda do app: t=515067 atraso=0 "Então porque você está aqui? Eu estou co"
+1797571506.004513 estado=5 tempo=515067 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571506.388328 estado=5 tempo=515341 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571506.7819738 estado=5 tempo=515904 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571507.184009 estado=5 tempo=516178 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571507.569508 estado=5 tempo=516733 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571507.972312 estado=5 tempo=516989 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571508.072593 AUDIOSYNC captura 129 s +90 s: 90.06 s de PCM em 0.96 s (fim) primeiro_dado=0.5 s
+1797571508.4267411 estado=5 tempo=517594 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571508.527255 AUDIOSYNC janelas usadas: 24s,295s,510s,129s | etapa 1 aceita=false | sem tempo=false | falhas=0 inútil-às=4
+1797571508.527937 AUDIOSYNC resultado: recusada z=0.0 janelas=0/0 (pouca fala no áudio capturado (0 blocos)) | vad=silero janelas=4 captura=6506 ms vad=1530 ms (cpu 1524) solve=0 ms (cpu 89) cpu_thread=1615 ms total=9769 ms leitura_estimada=199 MB rss=181->194 MB rede: ttfb=128 ms vel=5325 KB/s janela=90 s cortadas=0 planejadas=3 resolvidas=3 sem_tempo=0 pcm_s=[90.03,90.03,90.00,90.06] pausada=0 ms excesso=0
+1797571508.528441 AUDIOSYNC saúde da reprodução: amostras=11 paradas=0 razão_mínima=0.84 carregando=0 quadros_perdidos=? maior_intervalo_do_ciclo=1058 ms
+1797571508.529694 AUDIOSYNC o áudio não tem certeza: legenda deixada como estava
+1797571508.530303 AUDIOSYNC RESULTADO t_play_ms=14490 espera_ms=2732 origem=audio tipo=refused decisao=recusou: manteve
+1797571508.530529 AUDIOSYNC ANALISE
+duracao_s=600 janelas=5 rodadas=0 vad=silero motor=m3
+ajuste escala=1.000000 deslocamento_ms=0 inclinacao=0.000000 residuo_ms=0 residuo_sem_escala_ms=0 deriva_janelas_ms=0 deriva_filme_ms=0 confiaveis=0 deriva_provada=0
+inicio_de_fala n=0 mediana_ms=0 contraste=0.0 aplicado_ms=0
+plano_b=0 consenso=1 deriva_concorda=1 janelas_na_reta=0/0
+motivo=pouca fala no áudio capturado (0 blocos) | 
+resultado=refused nota=recusada z=0.0 janelas=0/0 (pouca fala no áudio capturado (0 blocos))
+estat: vad=silero janelas=4 captura=6506 ms vad=1530 ms (cpu 1524) solve=0 ms (cpu 89) cpu_thread=1615 ms total=9769 ms leitura_estimada=199 MB rss=181->194 MB rede: ttfb=128 ms vel=5325 KB/s janela=90 s cortadas=0 planejadas=3 resolvidas=3 sem_tempo=0 pcm_s=[90.03,90.03,90.00,90.06] pausada=0 ms excesso=0
+fases_ms captura_rede_e_descodificacao=6506 vad_wall=1530 vad_cpu=1524 motor_cpu=89 total_wall=9769
+decisao=recusou: manteve
+atraso_ao_iniciar_ms=0 atraso_manual_guardado=0 tentativa=1
+t_play_ms=14490 espera_ms=2732 origem=audio
+manual pontos=[]
+
+1797571508.534059 ANALISE enfileirada (1311 bytes)
+1797571508.535013 AUDIOSYNC GATILHO motivo=sem-confiança legenda=9b195dfcd3aab|http://127.0.0.1:8765/film.srt#raw decisão=agendar nova tentativa em 45 s (janelas noutro ponto): o áudio não tem certeza [análises=1 sem_confiança=1 estado=nova]
+1797571508.535425 tradução no aparelho: todas as PT foram recusadas pelo sincronizador
+1797571508.535537 tradução no aparelho: arrancou (forçada: o sincronizador recusou as PT); inglesas do addon: 0
+1797571508.537071 ANALISE enfileirada (538 bytes)
+1797571508.626851 ANALISE ntfy parte 1/1 tentativa 1: HTTP 200
+1797571508.708415 ANALISE ntfy parte 1/1 tentativa 1: HTTP 200
+1797571508.722574 tradução no aparelho: sem inglesa embutida (o arquivo não tem faixas de legenda)
+1797571508.723119 tradução no aparelho: fim: sem_fonte_en (nenhuma legenda inglesa utilizável (embutida: o arquivo não tem faixas de legenda; addon: 0))
+1797571508.725575 ANALISE enfileirada (646 bytes)
+1797571508.802279 ANALISE ntfy parte 1/1 tentativa 1: HTTP 200
+1797571508.8146682 estado=5 tempo=517904 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571508.817725 fonte de outra versão: a duração (600 s) é explicada pelas legendas: nada a fazer
+1797571509.189592 estado=5 tempo=518167 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571509.576741 estado=5 tempo=518718 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571510.0013561 estado=5 tempo=518973 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571510.14992 legenda do app: t=519240 atraso=0 nada
+1797571510.422721 estado=5 tempo=519494 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571510.770033 estado=5 tempo=519760 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571510.842869 legenda do app: t=520023 atraso=0 "Obrigado, mas isso não é tudo, ele també"
+1797571511.234468 estado=5 tempo=520326 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571511.606226 estado=5 tempo=520634 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571511.989717 estado=5 tempo=520944 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571512.3701491 estado=5 tempo=521526 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571512.769722 estado=5 tempo=521802 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571513.176044 estado=5 tempo=522326 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571513.5680861 estado=5 tempo=522618 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571513.810868 AUDIOSYNC estado: st=nova executando=false faixa=2 atraso=0 tempo=522921
+1797571513.979357 estado=5 tempo=522921 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571514.3709679 estado=5 tempo=523475 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571514.7676291 estado=5 tempo=523738 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571515.1433039 legenda do app: t=524265 atraso=0 nada
+1797571515.183226 estado=5 tempo=524265 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571515.5812569 estado=5 tempo=524570 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571515.958417 legenda do app: t=525099 atraso=0 "Não, você não está entendendo isso, eu j"
+1797571515.990165 estado=5 tempo=525099 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571516.379826 estado=5 tempo=525356 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571516.770329 estado=5 tempo=525950 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571517.1763082 estado=5 tempo=526249 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571517.586056 estado=5 tempo=526556 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571517.993834 estado=5 tempo=527130 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571518.369055 estado=5 tempo=527391 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571518.787437 estado=5 tempo=527925 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571519.179671 estado=5 tempo=528185 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571519.594102 estado=5 tempo=528749 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571519.8508692 legenda do app: t=529033 atraso=0 nada
+1797571519.977984 estado=5 tempo=529033 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571520.3814821 estado=5 tempo=529316 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571520.771356 legenda do app: t=529867 atraso=0 "Então porque você está aqui? Eu estou co"
+1797571520.79778 estado=5 tempo=529867 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571521.233182 estado=5 tempo=530406 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571521.5916429 estado=5 tempo=530662 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571521.980128 estado=5 tempo=530940 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571522.405023 estado=5 tempo=531475 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571522.7838302 estado=5 tempo=531802 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571523.170959 estado=5 tempo=532348 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571523.584324 estado=5 tempo=532639 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571524.018877 estado=5 tempo=532955 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571524.405864 estado=5 tempo=533516 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571524.7700028 estado=5 tempo=533784 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571524.951943 legenda do app: t=534095 atraso=0 nada
+1797571525.185447 estado=5 tempo=534356 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571525.593822 estado=5 tempo=534622 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571525.7676558 legenda do app: t=534892 atraso=0 "Obrigado, mas isso não é tudo, ele també"
+1797571525.9866571 estado=5 tempo=535170 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571526.396675 estado=5 tempo=535430 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571526.778506 estado=5 tempo=535753 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571527.1839662 estado=5 tempo=536308 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571527.5885282 estado=5 tempo=536631 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571527.976048 estado=5 tempo=536905 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571528.3993049 estado=5 tempo=537454 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571528.781862 estado=5 tempo=537722 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571529.184372 estado=5 tempo=538251 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571529.583606 estado=5 tempo=538553 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571529.951551 legenda do app: t=539121 atraso=0 nada
+1797571530.022389 estado=5 tempo=539121 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571530.4046578 estado=5 tempo=539410 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571530.768317 estado=5 tempo=539674 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571530.8520799 legenda do app: t=539979 atraso=0 "Não, você não está entendendo isso, eu j"
+1797571531.207607 estado=5 tempo=540269 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571531.576771 estado=5 tempo=540526 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571531.972707 estado=5 tempo=541062 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571532.393763 estado=5 tempo=541350 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571532.789819 estado=5 tempo=541893 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571533.197219 estado=5 tempo=542156 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571533.569407 estado=5 tempo=542739 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571533.978378 estado=5 tempo=543034 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571534.367923 estado=5 tempo=543550 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571534.833288 estado=5 tempo=543849 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571534.836751 AUDIOSYNC estado: st=nova executando=false faixa=2 atraso=0 tempo=543849
+1797571535.077544 legenda do app: t=544153 atraso=0 nada
+1797571535.1849961 estado=5 tempo=544153 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571535.574298 estado=5 tempo=544758 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571535.9580731 legenda do app: t=545072 atraso=0 "Então porque você está aqui? Eu estou co"
+1797571535.99721 estado=5 tempo=545072 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571536.370947 estado=5 tempo=545344 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571536.811157 estado=5 tempo=545907 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571537.231703 estado=5 tempo=546225 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571537.588239 estado=5 tempo=546746 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571537.970063 estado=5 tempo=547051 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571538.37902 estado=5 tempo=547326 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571538.767405 estado=5 tempo=547868 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571539.171819 estado=5 tempo=548123 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571539.617233 estado=5 tempo=548676 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571539.975893 estado=5 tempo=548974 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571540.049608 legenda do app: t=549225 atraso=0 nada
+1797571540.4219341 estado=5 tempo=549488 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571540.769102 estado=5 tempo=549784 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571540.9529328 legenda do app: t=550053 atraso=0 "Obrigado, mas isso não é tudo, ele també"
+1797571541.204047 estado=5 tempo=550053 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571541.5772839 estado=5 tempo=550703 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571541.981705 estado=5 tempo=550979 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571542.398011 estado=5 tempo=551509 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571542.808564 estado=5 tempo=551842 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571543.191525 estado=5 tempo=552134 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571543.597527 estado=5 tempo=552677 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571544.037586 estado=5 tempo=552947 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571544.3963242 estado=5 tempo=553283 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571544.8084111 estado=5 tempo=553882 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571544.959929 legenda do app: t=554143 atraso=0 nada
+1797571545.172408 estado=5 tempo=554143 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571545.578578 estado=5 tempo=554669 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571545.853356 legenda do app: t=554988 atraso=0 "Não, você não está entendendo isso, eu j"
+1797571545.975054 estado=5 tempo=554988 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571546.4093618 estado=5 tempo=555558 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571546.7677379 estado=5 tempo=555821 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571547.188298 estado=5 tempo=556079 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571547.6026192 estado=5 tempo=556688 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571547.975781 estado=5 tempo=556952 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571548.408006 estado=5 tempo=557533 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571548.769932 estado=5 tempo=557828 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571549.1815538 estado=5 tempo=558140 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571549.578557 estado=5 tempo=558701 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571549.97569 estado=5 tempo=558986 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571550.186761 legenda do app: t=559292 atraso=0 nada
+1797571550.374267 estado=5 tempo=559551 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571550.8316278 estado=5 tempo=559846 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571551.0588589 legenda do app: t=560143 atraso=0 "Então porque você está aqui? Eu estou co"
+1797571551.180927 estado=5 tempo=560143 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571551.578578 estado=5 tempo=560750 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571551.984406 estado=5 tempo=561009 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571552.411845 estado=5 tempo=561595 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571552.767826 estado=5 tempo=561879 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571553.1997209 estado=5 tempo=562382 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571553.601491 estado=5 tempo=562658 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571553.822526 AUDIOSYNC GATILHO motivo=segunda-tentativa legenda=9b195dfcd3aab|http://127.0.0.1:8765/film.srt#raw decisão=análise [análises=2 sem_confiança=1 estado=nova]
+1797571553.823862 AUDIOSYNC antes da análise: saúde da reprodução: amostras=57 paradas=0 razão_mínima=0.80 carregando=0 quadros_perdidos=? maior_intervalo_do_ciclo=1058 ms
+1797571553.824435 AUDIOSYNC começando: posição 562 s, duração 600 s, atraso atual 0 ms, sem limite de dados, prazo 285 s
+1797571553.978836 estado=5 tempo=562966 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571554.4054332 estado=5 tempo=563516 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571554.770442 estado=5 tempo=563850 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571555.043572 legenda do app: t=564148 atraso=0 nada
+1797571555.18454 estado=5 tempo=564148 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571555.563964 AUDIOSYNC captura 225 s +60 s: 60.05 s de PCM em 0.85 s (fim) primeiro_dado=0.8 s
+1797571555.602007 estado=5 tempo=564736 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571555.780158 AUDIOSYNC estado: st=nova executando=true faixa=2 atraso=0 tempo=564736
+1797571555.8730578 legenda do app: t=565000 atraso=0 "Obrigado, mas isso não é tudo, ele també"
+1797571555.9784288 estado=5 tempo=565000 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571556.432632 estado=5 tempo=565561 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571556.784441 estado=5 tempo=565831 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571557.205861 estado=5 tempo=566336 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571557.57663 estado=5 tempo=566659 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571557.8503098 AUDIOSYNC captura 360 s +60 s: 60.02 s de PCM em 0.65 s (fim) primeiro_dado=0.5 s
+1797571557.990483 estado=5 tempo=566950 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571558.3899732 estado=5 tempo=567524 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571558.790718 estado=5 tempo=567795 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571559.181675 estado=5 tempo=568327 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571559.590932 estado=5 tempo=568588 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571559.9705548 legenda do app: t=569154 atraso=0 nada
+1797571559.9714432 estado=5 tempo=569154 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571560.332731 AUDIOSYNC captura 425 s +60 s: 60.05 s de PCM em 0.83 s (fim) primeiro_dado=0.7 s
+1797571560.394361 estado=5 tempo=569408 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571560.640095 AUDIOSYNC segunda tentativa, legenda #0 (ativa): recusada z=0.0 janelas=0/0 (pouca fala no áudio capturado (0 blocos)) (8 ms)
+1797571560.666728 AUDIOSYNC resultado: nenhuma das 1 legendas PT passou nas portas com 8 janelas | vad=silero janelas=3 captura=4809 ms vad=889 ms (cpu 882) solve=0 ms (cpu 0) cpu_thread=956 ms total=6838 ms leitura_estimada=0 MB rss=189->189 MB rede: ttfb=-1 ms vel=-1 KB/s janela=0 s cortadas=0 planejadas=0 resolvidas=0 sem_tempo=0 pcm_s=[60.05,60.02,60.05] pausada=0 ms excesso=0
+1797571560.6674 AUDIOSYNC saúde da reprodução: amostras=6 paradas=0 razão_mínima=0.83 carregando=0 quadros_perdidos=? maior_intervalo_do_ciclo=1022 ms
+1797571560.672676 AUDIOSYNC o áudio não tem certeza: legenda deixada como estava
+1797571560.673301 AUDIOSYNC RESULTADO t_play_ms=66633 espera_ms=59783 origem=audio tipo=refused decisao=recusou: manteve
+1797571560.6734428 AUDIOSYNC ANALISE
+duracao_s=600 janelas=8 rodadas=0 vad=silero motor=m3
+ajuste escala=1.000000 deslocamento_ms=0 inclinacao=0.000000 residuo_ms=0 residuo_sem_escala_ms=0 deriva_janelas_ms=0 deriva_filme_ms=0 confiaveis=0 deriva_provada=0
+inicio_de_fala n=0 mediana_ms=0 contraste=0.0 aplicado_ms=0
+plano_b=0 consenso=1 deriva_concorda=1 janelas_na_reta=0/0
+motivo=pouca fala no áudio capturado (0 blocos) | 
+resultado=refused nota=nenhuma das 1 legendas PT passou nas portas com 8 janelas
+estat: vad=silero janelas=3 captura=4809 ms vad=889 ms (cpu 882) solve=0 ms (cpu 0) cpu_thread=956 ms total=6838 ms leitura_estimada=0 MB rss=189->189 MB rede: ttfb=-1 ms vel=-1 KB/s janela=0 s cortadas=0 planejadas=0 resolvidas=0 sem_tempo=0 pcm_s=[60.05,60.02,60.05] pausada=0 ms excesso=0
+fases_ms captura_rede_e_descodificacao=4809 vad_wall=889 vad_cpu=882 motor_cpu=0 total_wall=6838
+decisao=recusou: manteve
+atraso_ao_iniciar_ms=0 atraso_manual_guardado=0 tentativa=2
+t_play_ms=66633 espera_ms=59783 origem=audio
+manual pontos=[]
+
+1797571560.6783938 ANALISE enfileirada (1280 bytes)
+1797571560.6798 AUDIOSYNC GATILHO motivo=sem-confiança legenda=9b195dfcd3aab|http://127.0.0.1:8765/film.srt#raw decisão=agendar nova tentativa em 180 s (janelas noutro ponto): o áudio não tem certeza [análises=2 sem_confiança=2 estado=nova]
+1797571560.680026 tradução no aparelho: todas as PT foram recusadas pelo sincronizador
+1797571560.680361 tradução no aparelho: arrancou (forçada: o sincronizador recusou as PT); inglesas do addon: 0
+1797571560.6814299 ANALISE enfileirada (538 bytes)
+1797571560.760717 ANALISE ntfy parte 1/1 tentativa 1: HTTP 200
+1797571560.773896 estado=5 tempo=569683 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571560.840996 ANALISE ntfy parte 1/1 tentativa 1: HTTP 200
+1797571560.849224 legenda do app: t=569967 atraso=0 "Não, você não está entendendo isso, eu j"
+1797571560.957515 tradução no aparelho: sem inglesa embutida (o arquivo não tem faixas de legenda)
+1797571560.9580579 tradução no aparelho: fim: sem_fonte_en (nenhuma legenda inglesa utilizável (embutida: o arquivo não tem faixas de legenda; addon: 0))
+1797571560.959632 ANALISE enfileirada (646 bytes)
+1797571561.035984 ANALISE ntfy parte 1/1 tentativa 1: HTTP 200
+1797571561.1863132 estado=5 tempo=570284 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571561.579348 estado=5 tempo=570586 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571561.993054 estado=5 tempo=571160 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571562.399266 estado=5 tempo=571440 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571562.768286 estado=5 tempo=571721 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571563.171798 estado=5 tempo=572319 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571563.6028981 estado=5 tempo=572618 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571563.9769301 estado=5 tempo=572909 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571564.39923 estado=5 tempo=573429 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571564.769053 estado=5 tempo=573745 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571564.976053 legenda do app: t=574039 atraso=0 nada
+1797571565.190892 estado=5 tempo=574291 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571565.585011 estado=5 tempo=574607 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571565.767706 legenda do app: t=574928 atraso=0 "Então porque você está aqui? Eu estou co"
+1797571566.024311 estado=5 tempo=575201 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571566.407998 estado=5 tempo=575484 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571566.771415 estado=5 tempo=575739 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571567.1836882 estado=5 tempo=576320 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571567.5701962 estado=5 tempo=576605 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571567.976315 estado=5 tempo=576923 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571568.372943 estado=5 tempo=577471 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571568.768227 estado=5 tempo=577744 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571569.1819801 estado=5 tempo=578264 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571569.5874372 estado=5 tempo=578593 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571569.9424071 legenda do app: t=579108 atraso=0 nada
+1797571569.971672 estado=5 tempo=579108 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571570.3761349 estado=5 tempo=579382 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571570.755021 legenda do app: t=579929 atraso=0 "Obrigado, mas isso não é tudo, ele també"
+1797571570.787441 estado=5 tempo=579929 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571571.183877 estado=5 tempo=580212 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571571.61417 estado=5 tempo=580758 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571571.9885159 estado=5 tempo=581033 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571572.395098 estado=5 tempo=581306 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571572.767508 estado=5 tempo=581869 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571573.1695042 estado=5 tempo=582149 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571573.5768008 estado=5 tempo=582698 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571574.000056 estado=5 tempo=582968 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571574.397686 estado=5 tempo=583577 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571574.776071 estado=5 tempo=583838 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571574.955288 legenda do app: t=584135 atraso=0 nada
+1797571575.171619 estado=5 tempo=584135 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571575.569149 estado=5 tempo=584718 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571575.784384 AUDIOSYNC estado: st=nova executando=false faixa=2 atraso=0 tempo=584968
+1797571575.8425322 legenda do app: t=584968 atraso=0 "Não, você não está entendendo isso, eu j"
+1797571575.976056 estado=5 tempo=584968 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571576.397039 estado=5 tempo=585521 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571576.786429 estado=5 tempo=585846 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571577.1890001 estado=5 tempo=586160 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571577.6064029 estado=5 tempo=586724 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571577.985069 estado=5 tempo=587025 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571578.37201 estado=5 tempo=587307 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571578.767714 estado=5 tempo=587846 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571579.191372 estado=5 tempo=588146 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571579.5860639 estado=5 tempo=588743 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571579.956153 legenda do app: t=589076 atraso=0 nada
+1797571580.0059218 estado=5 tempo=589076 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571580.37624 estado=5 tempo=589408 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571580.786257 estado=5 tempo=589702 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571580.870117 legenda do app: t=589977 atraso=0 "Então porque você está aqui? Eu estou co"
+1797571581.169518 estado=5 tempo=590229 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571581.575931 estado=5 tempo=590733 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571581.9882321 estado=5 tempo=590995 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571582.408596 estado=5 tempo=591322 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571582.768723 estado=5 tempo=591922 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571583.225344 estado=5 tempo=592218 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571583.582783 estado=5 tempo=592489 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571583.984486 estado=5 tempo=593083 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571584.3916411 estado=5 tempo=593351 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571584.768107 estado=5 tempo=593931 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571585.0624828 legenda do app: t=594202 atraso=0 nada
+1797571585.184017 estado=5 tempo=594202 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571585.579276 estado=5 tempo=594743 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571585.894943 legenda do app: t=595003 atraso=0 "Obrigado, mas isso não é tudo, ele també"
+1797571586.012484 estado=5 tempo=595003 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571586.4186249 estado=5 tempo=595602 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571586.831884 estado=5 tempo=595877 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571587.184139 estado=5 tempo=596132 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571587.574479 estado=5 tempo=596660 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571587.977319 estado=5 tempo=597052 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571588.409684 estado=5 tempo=597369 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571588.771857 estado=5 tempo=597924 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571589.174833 estado=5 tempo=598349 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571589.596686 estado=5 tempo=598705 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571589.947144 legenda do app: t=599071 atraso=0 nada
+1797571590.030607 estado=5 tempo=599071 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571590.3898358 estado=5 tempo=599411 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571590.767949 estado=5 tempo=599708 duração=600021 tocando=true legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571591.183628 estado=6 tempo=599978 duração=600021 tocando=false legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571591.185683 sono: asserção de ecrã acordado solta
+1797571591.589237 estado=6 tempo=599978 duração=600021 tocando=false legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571592.01693 estado=6 tempo=599978 duração=600021 tocando=false legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571592.3731909 estado=6 tempo=599978 duração=600021 tocando=false legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571592.831376 estado=6 tempo=599978 duração=600021 tocando=false legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571593.225594 estado=6 tempo=599978 duração=600021 tocando=false legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571593.57483 estado=6 tempo=599978 duração=600021 tocando=false legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571593.811512 AUDIOSYNC engasgo real: o tempo do vídeo parou há 2042 ms (episódio 1)
+1797571594.022816 estado=6 tempo=599978 duração=600021 tocando=false legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571594.40067 estado=6 tempo=599978 duração=600021 tocando=false legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571594.791974 estado=6 tempo=599978 duração=600021 tocando=false legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571595.185031 estado=6 tempo=599978 duração=600021 tocando=false legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571595.595817 estado=6 tempo=599978 duração=600021 tocando=false legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571595.97677 estado=6 tempo=599978 duração=600021 tocando=false legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571596.378012 estado=6 tempo=599978 duração=600021 tocando=false legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571596.783471 estado=6 tempo=599978 duração=600021 tocando=false legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571596.785083 AUDIOSYNC estado: st=nova executando=false faixa=2 atraso=0 tempo=599978
+1797571597.1841722 estado=6 tempo=599978 duração=600021 tocando=false legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571597.5806952 estado=6 tempo=599978 duração=600021 tocando=false legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571598.005597 estado=6 tempo=599978 duração=600021 tocando=false legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571598.375977 estado=6 tempo=599978 duração=600021 tocando=false legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571598.7804608 estado=6 tempo=599978 duração=600021 tocando=false legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571599.198513 estado=6 tempo=599978 duração=600021 tocando=false legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571599.5904899 estado=6 tempo=599978 duração=600021 tocando=false legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571600.038959 estado=6 tempo=599978 duração=600021 tocando=false legendas=1/1 faixasLeg=["Disable", "Track 1"] audio=["Disable", "Track 1"]
+1797571618.335562 comando de teste: seek 120000
+1797571618.336096 seek: 120000
+1797571633.333974 comando de teste: taps 10000,1,100
+1797571633.3353438 MEDIDA inicio toques=1 delta=10000 de=599978 alvo=599021 intervalo=100 estatisticas=true
+1797571633.6611319 seek: 599978 -> 599021 ms
+1797571658.381705 MEDIDA fim toques=1 delta=10000 visual_ms=9 quadro_ms=-1 retoma_ms=-1 quadro_desde_ultimo_ms=-1 saltos=1 primeiro_seek_ms=326 tempo_final=599978 alvo=599021
+1797571727.8891659 comando de teste: taps -10000,1,100
+1797571727.890761 MEDIDA inicio toques=1 delta=-10000 de=599978 alvo=589978 intervalo=100 estatisticas=true
+1797571728.2239962 seek: 599978 -> 589978 ms
+1797571752.910162 MEDIDA fim toques=1 delta=-10000 visual_ms=3 quadro_ms=-1 retoma_ms=-1 quadro_desde_ultimo_ms=-1 saltos=1 primeiro_seek_ms=334 tempo_final=599978 alvo=589978
+1797571758.8630419 comando de teste: taps 300000,1,100
+1797571758.864768 MEDIDA inicio toques=1 delta=300000 de=599978 alvo=599021 intervalo=100 estatisticas=true
+1797571759.19699 seek: 599978 -> 599021 ms
+1797571783.867408 MEDIDA fim toques=1 delta=300000 visual_ms=3 quadro_ms=-1 retoma_ms=-1 quadro_desde_ultimo_ms=-1 saltos=1 primeiro_seek_ms=333 tempo_final=599978 alvo=599021
+1797571789.36582 comando de teste: taps -300000,1,100
+1797571789.366319 MEDIDA inicio toques=1 delta=-300000 de=599978 alvo=299978 intervalo=100 estatisticas=true
+1797571789.724566 seek: 599978 -> 299978 ms
+1797571814.390339 MEDIDA fim toques=1 delta=-300000 visual_ms=2 quadro_ms=-1 retoma_ms=-1 quadro_desde_ultimo_ms=-1 saltos=1 primeiro_seek_ms=358 tempo_final=599978 alvo=299978
+1797571820.3849092 comando de teste: taps 10000,1,100
+1797571820.386106 MEDIDA inicio toques=1 delta=10000 de=599978 alvo=599021 intervalo=100 estatisticas=true
+1797571820.733644 seek: 599978 -> 599021 ms
+1797571845.4121041 MEDIDA fim toques=1 delta=10000 visual_ms=2 quadro_ms=-1 retoma_ms=-1 quadro_desde_ultimo_ms=-1 saltos=1 primeiro_seek_ms=347 tempo_final=599978 alvo=599021
+1797571850.8090801 comando de teste: taps -10000,1,100
+1797571850.809804 MEDIDA inicio toques=1 delta=-10000 de=599978 alvo=589978 intervalo=100 estatisticas=true
+1797571851.134591 seek: 599978 -> 589978 ms
+1797571875.851773 MEDIDA fim toques=1 delta=-10000 visual_ms=4 quadro_ms=-1 retoma_ms=-1 quadro_desde_ultimo_ms=-1 saltos=1 primeiro_seek_ms=325 tempo_final=599978 alvo=589978
+1797571881.386081 comando de teste: taps 300000,1,100
+1797571881.38658 MEDIDA inicio toques=1 delta=300000 de=599978 alvo=599021 intervalo=100 estatisticas=true
+1797571881.706367 seek: 599978 -> 599021 ms
+1797571906.412795 MEDIDA fim toques=1 delta=300000 visual_ms=3 quadro_ms=-1 retoma_ms=-1 quadro_desde_ultimo_ms=-1 saltos=1 primeiro_seek_ms=320 tempo_final=599978 alvo=599021
+1797571912.332625 comando de teste: taps -300000,1,100
+1797571912.333175 MEDIDA inicio toques=1 delta=-300000 de=599978 alvo=299978 intervalo=100 estatisticas=true
+1797571912.684206 seek: 599978 -> 299978 ms
+1797571937.3664088 MEDIDA fim toques=1 delta=-300000 visual_ms=10 quadro_ms=-1 retoma_ms=-1 quadro_desde_ultimo_ms=-1 saltos=1 primeiro_seek_ms=351 tempo_final=599978 alvo=299978
+1797571943.468888 comando de teste: taps 10000,1,100
+1797571943.4711199 MEDIDA inicio toques=1 delta=10000 de=599978 alvo=599021 intervalo=100 estatisticas=true
+1797571943.834886 seek: 599978 -> 599021 ms
+1797571968.471486 MEDIDA fim toques=1 delta=10000 visual_ms=4 quadro_ms=-1 retoma_ms=-1 quadro_desde_ultimo_ms=-1 saltos=1 primeiro_seek_ms=365 tempo_final=599978 alvo=599021
+1797571973.8137069 comando de teste: taps -10000,1,100
+1797571973.8145618 MEDIDA inicio toques=1 delta=-10000 de=599978 alvo=589978 intervalo=100 estatisticas=true
+1797571974.124679 seek: 599978 -> 589978 ms
+1797571998.905439 MEDIDA fim toques=1 delta=-10000 visual_ms=6 quadro_ms=-1 retoma_ms=-1 quadro_desde_ultimo_ms=-1 saltos=1 primeiro_seek_ms=310 tempo_final=599978 alvo=589978
+1797572004.401144 comando de teste: taps 300000,1,100
+1797572004.402433 MEDIDA inicio toques=1 delta=300000 de=599978 alvo=599021 intervalo=100 estatisticas=true
+1797572004.710702 seek: 599978 -> 599021 ms
+1797572029.4132972 MEDIDA fim toques=1 delta=300000 visual_ms=3 quadro_ms=-1 retoma_ms=-1 quadro_desde_ultimo_ms=-1 saltos=1 primeiro_seek_ms=308 tempo_final=599978 alvo=599021
+1797572034.963908 comando de teste: taps -300000,1,100
+1797572034.96456 MEDIDA inicio toques=1 delta=-300000 de=599978 alvo=299978 intervalo=100 estatisticas=true
+1797572035.3878632 seek: 599978 -> 299978 ms
+1797572059.974512 MEDIDA fim toques=1 delta=-300000 visual_ms=3 quadro_ms=-1 retoma_ms=-1 quadro_desde_ultimo_ms=-1 saltos=1 primeiro_seek_ms=424 tempo_final=599978 alvo=299978
+1797572065.952657 comando de teste: taps 10000,1,100
+1797572065.953261 MEDIDA inicio toques=1 delta=10000 de=599978 alvo=599021 intervalo=100 estatisticas=true
+1797572066.276229 seek: 599978 -> 599021 ms
+1797572091.021502 MEDIDA fim toques=1 delta=10000 visual_ms=3 quadro_ms=-1 retoma_ms=-1 quadro_desde_ultimo_ms=-1 saltos=1 primeiro_seek_ms=323 tempo_final=599978 alvo=599021
+1797572096.309842 comando de teste: taps -10000,1,100
+1797572096.310379 MEDIDA inicio toques=1 delta=-10000 de=599978 alvo=589978 intervalo=100 estatisticas=true
+1797572096.625155 seek: 599978 -> 589978 ms
+1797572121.383383 MEDIDA fim toques=1 delta=-10000 visual_ms=2 quadro_ms=-1 retoma_ms=-1 quadro_desde_ultimo_ms=-1 saltos=1 primeiro_seek_ms=315 tempo_final=599978 alvo=589978
+1797572126.959138 comando de teste: taps 300000,1,100
+1797572126.96381 MEDIDA inicio toques=1 delta=300000 de=599978 alvo=599021 intervalo=100 estatisticas=true
+1797572127.2789788 seek: 599978 -> 599021 ms
+1797572152.006768 MEDIDA fim toques=1 delta=300000 visual_ms=7 quadro_ms=-1 retoma_ms=-1 quadro_desde_ultimo_ms=-1 saltos=1 primeiro_seek_ms=317 tempo_final=599978 alvo=599021
+1797572157.434627 comando de teste: taps -300000,1,100
+1797572157.435637 MEDIDA inicio toques=1 delta=-300000 de=599978 alvo=299978 intervalo=100 estatisticas=true
+1797572157.806278 seek: 599978 -> 299978 ms
+1797572182.464782 MEDIDA fim toques=1 delta=-300000 visual_ms=9 quadro_ms=-1 retoma_ms=-1 quadro_desde_ultimo_ms=-1 saltos=1 primeiro_seek_ms=371 tempo_final=599978 alvo=299978
