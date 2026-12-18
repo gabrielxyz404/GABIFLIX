@@ -50,7 +50,7 @@ click() { # texto
   else
     for t in $(seq 1 12); do
       d=$(dump | python3 tools/android-subs-test/ui.py nav "$1")
-      if [ "$d" = HERE ]; then adb shell input keyevent DPAD_CENTER; note "TV: OK em '$1' após $t passos"; sleep 1; return; fi
+      if [ "$d" = HERE ]; then [ -z "${FOCO_FEITO:-}" ] && { FOCO_FEITO=1; snap "00-foco-$1"; }; adb shell input keyevent DPAD_CENTER; note "TV: OK em '$1' após $t passos"; sleep 1; return; fi
       if [ "$d" = NONE ]; then show_controls; continue; fi
       adb shell input keyevent $d; sleep 0.6
     done
