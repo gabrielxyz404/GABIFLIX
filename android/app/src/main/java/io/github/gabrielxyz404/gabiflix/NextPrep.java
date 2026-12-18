@@ -36,7 +36,7 @@ final class NextPrep {
     interface Log { void on(String m); }
 
     /** começa a preparar (uma vez por fonte); busy = o filme atual está a encher o buffer (espera) ou o leitor fechou (pára) */
-    static synchronized void start(Context c, String type, String videoId, String url, String subsBase, List<SubtitleAddons.Addon> acct,
+    static synchronized void start(Context c, String type, String videoId, String url, String curId, String curUrl, String subsBase, List<SubtitleAddons.Addon> acct,
                                    BooleanSupplier busy, BooleanSupplier gone, boolean translate, Log log) {
         if (url == null || videoId == null) return;
         Entry e = cur;
@@ -79,6 +79,7 @@ final class NextPrep {
                 log.on("próximo episódio preparado: hash " + (n.vh.hash != null ? "sim" : "não") + ", PT=" + pt + ", referências=" + sr.refs.size() + ", " + n.bytes.size()
                         + " legendas em memória, " + (SystemClock.elapsedRealtime() - t0) / 1000 + " s");
                 n.done = true;
+                if (calm(busy, gone)) intro(app, n, curId, curUrl, busy, gone, log);
                 if (pt == 0 && translate && !sr.en.isEmpty() && calm(busy, gone)) pretranslate(app, n, sr, busy, gone, log);
             } catch (Throwable th) { log.on("próximo episódio: a preparação falhou (" + th.getClass().getSimpleName() + ")"); }
         }, "gf-proximo-prep");
@@ -105,6 +106,76 @@ final class NextPrep {
             log.on("próximo episódio: legenda traduzida pronta antes de abrir (" + (SystemClock.elapsedRealtime() - t0) / 1000 + " s)");
         } catch (Throwable th) { log.on("próximo episódio: a tradução antecipada falhou (" + th.getClass().getSimpleName() + ")"); }
     }
+
+    /** quanto do início de cada episódio se ouve para achar a abertura */
+    static final long INTRO_CAP_MS = 5 * 60_000L;
+
+    /**
+     * «Saltar abertura»: ouve os primeiros minutos do seguinte (a captura de áudio do acerto, noutro processo) e procura a abertura da temporada;
+     * sem abertura guardada, compara com o episódio anterior (o que está a tocar, ou o último ouvido) e guarda o trecho comum.
+     */
+    private static void intro(Context c, Entry n, String curId, String curUrl, BooleanSupplier busy, BooleanSupplier gone, Log log) {
+        String season = IntroStore.seasonKey(n.videoId);
+        if (season == null || IntroStore.range(c, n.videoId) != null) return;
+        long t0 = SystemClock.elapsedRealtime();
+        IntroFinder.Print next = listen(c, n.url, busy, gone, log);
+        if (next == null) return;
+        IntroFinder.Print known = IntroStore.intro(c, season);
+        if (known != null) {
+            IntroFinder.Match m = IntroFinder.common(next, known, Math.min(IntroFinder.MIN_INTRO_FRAMES, Math.max(80, known.size() * 6 / 10)));
+            if (m != null) {
+                IntroStore.putRange(c, n.videoId, ms(m.aStartS()), ms(m.aEndS()));
+                log.on("abertura do próximo episódio: " + fmt(m.aStartS()) + "-" + fmt(m.aEndS()) + " (abertura da temporada, " + (SystemClock.elapsedRealtime() - t0) / 1000 + " s)");
+            } else log.on("abertura do próximo episódio: não a encontrei nos primeiros " + INTRO_CAP_MS / 60000 + " min");
+            return;
+        }
+        // sem abertura guardada: o par com o episódio anterior
+        IntroFinder.Print prev = null; String prevId = null;
+        Object[] last = IntroStore.last(c, season);
+        if (last != null && !n.videoId.equals(last[0])) { prevId = (String) last[0]; prev = (IntroFinder.Print) last[1]; }
+        else if (curId != null && curUrl != null && season.equals(IntroStore.seasonKey(curId)) && calm(busy, gone)) { prevId = curId; prev = listen(c, curUrl, busy, gone, log); }
+        if (prev == null) { IntroStore.putLast(c, season, n.videoId, next); return; }
+        IntroFinder.Match m = IntroFinder.common(prev, next, IntroFinder.MIN_INTRO_FRAMES);
+        if (m == null) {
+            IntroStore.putLast(c, season, n.videoId, next);   // o próximo par tenta com este
+            log.on("abertura: sem trecho comum entre os dois episódios (" + (SystemClock.elapsedRealtime() - t0) / 1000 + " s)");
+            return;
+        }
+        IntroStore.putIntro(c, season, IntroFinder.slice(prev, m.aStart, m.len));
+        IntroStore.putRange(c, prevId, ms(m.aStartS()), ms(m.aEndS()));
+        IntroStore.putRange(c, n.videoId, ms(m.bStartS()), ms(m.bEndS()));
+        IntroStore.dropLast(c, season);
+        log.on("abertura encontrada: " + m + "; o próximo episódio salta " + fmt(m.bStartS()) + "-" + fmt(m.bEndS()) + " (" + (SystemClock.elapsedRealtime() - t0) / 1000 + " s)");
+    }
+
+    /** a impressão dos primeiros minutos de um endereço; pára e desiste se o filme atual começar a encher o buffer */
+    private static IntroFinder.Print listen(Context c, String url, BooleanSupplier busy, BooleanSupplier gone, Log log) {
+        java.io.File f = new java.io.File(c.getCacheDir(), "abertura-" + Integer.toHexString(url.hashCode()) + ".wav");
+        AudioCap cap = new AudioCap(c);
+        final boolean[] stop = {false};
+        Thread guard = new Thread(() -> {
+            while (!stop[0]) {
+                if (busy.getAsBoolean() || gone.getAsBoolean()) { cap.cancelCapture(); return; }
+                SystemClock.sleep(500);
+            }
+        }, "gf-abertura-guarda");
+        guard.setDaemon(true);
+        guard.start();
+        try {
+            AudioCap.Out o = cap.capture(url, 0, INTRO_CAP_MS, f, 240_000, -1);
+            if (!o.ok || o.pcmS < INTRO_CAP_MS / 1000.0 * 0.8) { log.on("abertura: a escuta não chegou ao fim (" + o.end + ")"); return null; }
+            return IntroFinder.print(AudioCap.readWav(f));
+        } catch (Throwable t) {
+            log.on("abertura: a escuta falhou (" + t.getClass().getSimpleName() + ")");
+            return null;
+        } finally {
+            stop[0] = true;
+            f.delete();
+        }
+    }
+
+    private static long ms(double s) { return Math.round(s * 1000); }
+    private static String fmt(double s) { int v = (int) Math.round(s); return v / 60 + ":" + String.format(java.util.Locale.ROOT, "%02d", v % 60); }
 
     /** espera que o filme atual esteja a tocar bem (no máximo 2 min); false = o leitor fechou */
     private static boolean calm(BooleanSupplier busy, BooleanSupplier gone) {

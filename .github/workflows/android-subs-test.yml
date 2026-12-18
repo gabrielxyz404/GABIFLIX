@@ -57,6 +57,26 @@ jobs:
           PY
           ffmpeg -loglevel error -i teste.mkv -i en.srt -map 0 -map 1 -c copy -c:s srt -metadata:s:s:0 language=eng -metadata:s:s:0 title="English [CC]" -disposition:s:0 default embten.mkv
           ffmpeg -loglevel error -i teste.mkv -i emb.srt -map 0 -map 1 -c copy -c:s srt -metadata:s:s:0 language=por -disposition:s:0 default emb.mkv
+          # «Saltar abertura»: dois episódios com a MESMA música de abertura (40 s) em sítios diferentes (aos 60 s e aos 20 s), o resto diferente
+          python3 - <<'PY'
+          import math, random, struct, wave
+          R = 16000
+          def noise(n, seed):
+              r = random.Random(seed); return [r.gauss(0, 3000) * (0.5 + 0.5 * math.sin(i / 3000.0)) for i in range(n)]
+          def music(n, seed):
+              r = random.Random(seed); out = []; drum = [r.gauss(0, 1) * math.exp(-i / 300.0) if i < 1600 else 0 for i in range(6400)]
+              for i in range(n):
+                  if i % 6400 == 0: f1 = 200 + r.randrange(800); f2 = f1 * (1.2 + r.random())
+                  t = i / R; v = sum((0.3 * math.sin(2 * math.pi * f1 * h * t) + 0.2 * math.sin(2 * math.pi * f2 * h * t)) / h for h in range(1, 6))
+                  out.append((v * 0.5 + 0.15 * drum[i % 6400]) * 20000)
+              return out
+          intro = music(40 * R, 42)
+          for name, cold, seed in (("ep1", 60, 1), ("ep2", 20, 2)):
+              s = noise(cold * R, seed * 100) + intro + noise((330 - cold - 40) * R, seed * 100 + 1)
+              w = wave.open(name + ".wav", "wb"); w.setnchannels(1); w.setsampwidth(2); w.setframerate(R)
+              w.writeframes(b"".join(struct.pack("<h", max(-32767, min(32767, int(x)))) for x in s)); w.close()
+          PY
+          for e in ep1 ep2; do ffmpeg -loglevel error -f lavfi -i testsrc2=size=640x360:rate=24 -i $e.wav -t 330 -c:v libx264 -preset veryfast -pix_fmt yuv420p -c:a aac -ar 48000 $e.mkv; rm $e.wav; done
           nohup npx --yes http-server -p 8000 -s /tmp/video >/dev/null 2>&1 &
           sleep 8; curl -sI http://127.0.0.1:8000/teste.mkv | head -1
       - name: KVM

@@ -910,6 +910,14 @@ public class PlayerActivity extends Activity {
         root.addView(acertarLabel, alp);
         setContentView(root);
         flow = new PlayerFlow(this, root, tv, metaType, metaId);   // cartão do próximo episódio + fonte de reserva
+        skipIntro = new SkipIntroButton(this, tv);
+        {
+            FrameLayout.LayoutParams slp = new FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM | Gravity.END);
+            slp.rightMargin = Math.round(Math.max(getResources().getDisplayMetrics().widthPixels, getResources().getDisplayMetrics().heightPixels) * 0.04f);
+            slp.bottomMargin = Math.round(getResources().getDisplayMetrics().density * (tv ? 96 : 84));
+            root.addView(skipIntro, slp);
+            skipIntro.setOnClickListener(v -> doSkipIntro());
+        }
         if (tv) root.requestFocus();
 
         // toque: mostra/esconde os controles; toque duplo nas laterais: volta ou avança 10 s
@@ -1407,10 +1415,36 @@ public class PlayerActivity extends Activity {
         }
     };
 
+    // ---------- «Saltar abertura» (IntroStore, achada ao preparar este episódio no anterior) ----------
+    private SkipIntroButton skipIntro;
+    private long introLookAt = 0;
+
+    private void introTick(long t) {
+        if (skipIntro.range == null && metaId != null && SystemClock.uptimeMillis() >= introLookAt) {
+            introLookAt = SystemClock.uptimeMillis() + 10_000;
+            skipIntro.range = IntroStore.range(this, metaId);
+            if (skipIntro.range != null) glog("abertura deste episódio: " + skipIntro.range[0] / 1000 + "-" + skipIntro.range[1] / 1000 + " s");
+        }
+        boolean want = skipIntro.wanted(t) && (flow == null || !flow.cardShown()) && !subPanelOpen;
+        if (want != skipIntro.isUp()) {
+            skipIntro.setVisibility(want ? View.VISIBLE : View.GONE);
+            if (want) glog("botão «Saltar abertura» à vista");
+        }
+    }
+
+    private void doSkipIntro() {
+        if (skipIntro == null || skipIntro.range == null || player == null) return;
+        skipIntro.done = true;
+        skipIntro.setVisibility(View.GONE);
+        glog("saltar abertura: " + player.getTime() / 1000 + " s -> " + skipIntro.range[1] / 1000 + " s");
+        userSetTime(skipIntro.range[1]);
+    }
+
     private void recoveryStep() {
         long t = player.getTime(), len = player.getLength();
         if (pendingEnd == null && !rebuilding && t > 0) lastGoodMs = t;
         if (flow != null && !rebuilding && !gaveUpShown && pendingEnd == null && t > 0) flow.tick(t, len, pausedByUser || lifecyclePaused || rateHold);
+        if (skipIntro != null && t > 0 && !rebuilding) introTick(t);
         long use = (pendingEnd != null || t <= 0) && lastGoodMs > 0 ? lastGoodMs : t;
         PlayerRecovery.State st = pendingEnd != null ? pendingEnd : PlayerRecovery.State.PLAYING;
         PlayerRecovery.Action a = rec.observe(nowSec(), use, len, st, playing, pausedByUser || lifecyclePaused || gaveUpShown || rateHold);
@@ -1756,7 +1790,7 @@ public class PlayerActivity extends Activity {
         final java.util.List<SubtitleAddons.Addon> acct = SubtitleAddons.accountAddons(getIntent().getStringExtra(PlayerFlow.X_SUB_BASES));
         final boolean translate = !tv && TradutorRegras.settingOn(getIntent().getStringExtra(TradutorFlow.EXTRA)) && TradutorFlow.unavailable(this, false, true) == null;
         glog("próximo episódio: a preparar " + n.id + " em segundo plano (hash, legendas" + (translate ? ", tradução se faltar PT" : "") + ")");
-        NextPrep.start(this, "series", n.id, n.src.url, subsBase, acct, () -> buffering || seekSpinning, () -> destroyed || handedOff, translate, m -> glog(m));
+        NextPrep.start(this, "series", n.id, n.src.url, metaId, url, subsBase, acct, () -> buffering || seekSpinning, () -> destroyed || handedOff, translate, m -> glog(m));
     }
 
     void openNext(PlayerFlow.Next n) {
@@ -2222,6 +2256,11 @@ public class PlayerActivity extends Activity {
         if (flow != null && flow.cardShown()) {
             if (k == android.view.KeyEvent.KEYCODE_BACK && down && e.getRepeatCount() == 0) panelBackEat = true;   // o "soltar" do Voltar não pode sair do player
             if (flow.onKey(k, down, e.getRepeatCount())) return true;
+        }
+        // «Saltar abertura» à vista na TV, sem os controlos: o OK salta
+        if (tv && skipIntro != null && skipIntro.isUp() && !controlsShown && (k == android.view.KeyEvent.KEYCODE_DPAD_CENTER || k == android.view.KeyEvent.KEYCODE_ENTER || k == android.view.KeyEvent.KEYCODE_NUMPAD_ENTER)) {
+            if (down && e.getRepeatCount() == 0) doSkipIntro();
+            return true;
         }
         if (versionPromptUntil > 0 && SystemClock.uptimeMillis() < versionPromptUntil && (k == android.view.KeyEvent.KEYCODE_DPAD_CENTER || k == android.view.KeyEvent.KEYCODE_ENTER) && tv) {
             if (down && e.getRepeatCount() == 0) { versionPromptUntil = 0; openSamePicker(); }
