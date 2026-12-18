@@ -49,6 +49,9 @@ resolve() {
     base|base2) ;;                                        # APK da branch com os valores de produção (nada nos extras)
     c6000) EX="--es gfNetCache 6000";; c300) EX="--es gfNetCache 300";; c2000) EX="--es gfNetCache 2000";; c1500) EX="--es gfNetCache 1500";; c1000) EX="--es gfNetCache 1000";; c700) EX="--es gfNetCache 700";;
     fast) EX="--es gfFastSeek 1";;
+    cj0) EX="--es gfMediaOpt :clock-jitter=0";;
+    fc300) EX="--es gfMediaOpt :file-caching=300,:live-caching=300,:disc-caching=300";;
+    all300) EX="--es gfNetCache 300 --es gfVlcOpt --clock-jitter=0,--file-caching=300,--live-caching=300 --es gfMediaOpt :clock-jitter=0,:file-caching=300,:live-caching=300";;
     win100) EX="--es gfSeekWin 100";; win0) EX="--es gfSeekWin 0";;
     combo) EX="--es gfNetCache 1000 --es gfFastSeek 1 --es gfSeekWin 100";;
     antes) APK=/tmp/antes.apk;; depois) ;;

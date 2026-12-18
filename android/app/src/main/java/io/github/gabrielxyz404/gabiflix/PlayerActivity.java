@@ -942,6 +942,7 @@ public class PlayerActivity extends Activity {
         // sem mudança de velocidade na app, o time-stretch só gasta CPU; fica no celular como estava. Na TV: salta o filtro de laço só no recurso a software (a descodificação por hardware não muda)
         if (tv) options.add("--avcodec-skiploopfilter=1"); else options.add("--audio-time-stretch");
         options.add("--sub-text-scale=90");
+        try { String vo = gx("gfVlcOpt"); if (vo != null) for (String o : vo.split(",")) if (!o.isEmpty()) options.add(o); } catch (Throwable ignored) {}   // só nos testes
         perf("libvlc vai ser criado");
         // o player anterior (se acabou de fechar) ainda pode estar a soltar o libVLC na fila: o Fire TV Stick só tem um descodificador 4K, por isso
         // espera por ele (no máximo 3 s; normalmente 0 ms) antes de criar o novo
@@ -978,6 +979,7 @@ public class PlayerActivity extends Activity {
         media.setHWDecoderEnabled(true, false);
         media.addOption(":network-caching=" + netCacheMs);
         if (fastSeekOpt) media.addOption(":input-fast-seek");
+        try { String mo = gx("gfMediaOpt"); if (mo != null) for (String o : mo.split(",")) if (!o.isEmpty()) media.addOption(o); } catch (Throwable ignored) {}   // só nos testes
         if (startAtMs > 1000) media.addOption(String.format(Locale.ROOT, ":start-time=%.3f", startAtMs / 1000.0));
         return media;
     }
