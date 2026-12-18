@@ -160,7 +160,16 @@ enum AnalysisReport {
     }
 
     /** POST de texto simples ao tópico; o ntfy transforma mensagens maiores que ~4 KB em anexo: divide em partes de ~3,6 KB (no máximo 4). true = todas as partes aceitas */
-    private static func post(_ text: String, attempt: Int) -> Bool {
+    /** «Reportar um problema» (menu de legendas): envia já, sem fila; done(true) = chegou (na thread principal) */
+    static func userReport(_ body: String, done: @escaping (Bool) -> Void) {
+        let text = "FramePlay \(appVersion()) | REPORTE | processo main\nAparelho: \(osLine())\n" + body
+        sendQueue.async {
+            let ok = post(text, attempt: 1, kind: "REPORTE", tag: "rotating_light")
+            DispatchQueue.main.async { done(ok) }
+        }
+    }
+
+    private static func post(_ text: String, attempt: Int, kind: String = "ANALISE", tag: String = "warning") -> Bool {
         let all = Array(clean(text).utf8)   // ponto único de saída: o que ficou em fila de versões antigas também passa pela limpeza
         let part = 3600
         let parts = min(4, max(1, (all.count + part - 1) / part))
@@ -171,8 +180,8 @@ enum AnalysisReport {
             req.httpBody = Data(chunk)
             req.setValue("text/plain; charset=utf-8", forHTTPHeaderField: "Content-Type")
             req.setValue("FramePlay-crash", forHTTPHeaderField: "User-Agent")
-            req.setValue("FramePlay \(appVersion()) ANALISE" + (parts > 1 ? " (\(p + 1)/\(parts))" : ""), forHTTPHeaderField: "Title")
-            req.setValue("warning", forHTTPHeaderField: "Tags")
+            req.setValue("FramePlay \(appVersion()) \(kind)" + (parts > 1 ? " (\(p + 1)/\(parts))" : ""), forHTTPHeaderField: "Title")
+            req.setValue(tag, forHTTPHeaderField: "Tags")
             if !reportToken.isEmpty { req.setValue("Bearer " + reportToken, forHTTPHeaderField: "Authorization") }
             let sem = DispatchSemaphore(value: 0)
             var code = -1
