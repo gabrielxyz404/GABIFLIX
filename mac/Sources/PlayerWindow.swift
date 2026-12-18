@@ -810,6 +810,22 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
         return fakeBuffer.contains { el >= $0.0 && el < $0.0 + $0.1 }
     }
 
+    /// uma linha por filme em ~/Library/Logs/FramePlay/fluidez.log (máx. ~200 KB): só números e rótulos, sem título nem endereço
+    private func writeFluidez() {
+        guard startedPlaying else { return }
+        let dir = FileManager.default.urls(for: .libraryDirectory, in: .userDomainMask).first!.appendingPathComponent("Logs/FramePlay", isDirectory: true)
+        try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        let f = dir.appendingPathComponent("fluidez.log")
+        if let a = try? FileManager.default.attributesOfItem(atPath: f.path), (a[.size] as? Int ?? 0) > 200_000 { try? FileManager.default.removeItem(at: f) }
+        let df = ISO8601DateFormatter()
+        let tv = (player.videoSize.width, player.videoSize.height)
+        let line = "\(df.string(from: Date())) versao=\(AnalysisReport.appVersion()) visto_s=\(Int(Double(playTicks + stallTicks) * 0.4)) paragens=\(stallCount) parado_s=\(Int(Double(stallTicks) * 0.4))"
+            + " imagens_perdidas=\(lostVideoFrames()) traducao_s=\(Int(Double(trTicks) * 0.4)) legendas=\(cands.count) traduzida=\(trCand != nil ? "sim" : "nao")"
+            + " acerto_audio=\(audioAuto != nil ? "sim" : "nao") video=\(Int(tv.0))x\(Int(tv.1)) fluxo=\(AnalysisReport.streamType(url)) macos=\(ProcessInfo.processInfo.operatingSystemVersionString)\n"
+        if let h = try? FileHandle(forWritingTo: f) { h.seekToEndOfFile(); h.write(Data(line.utf8)); h.closeFile() }
+        else { try? line.write(to: f, atomically: true, encoding: .utf8) }
+    }
+
     /** quadros de vídeo perdidos até agora, só para o diagnóstico (-1 se o VLCKit não diz) */
     private func lostVideoFrames() -> Int {
         // Estatísticas do VLC (VLCMedia.statistics): imagens perdidas desde o começo da mídia; -1 se o VLCKit não dá.
@@ -836,9 +852,17 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
     }
 
     private var prevTickTime: Int64 = -1
+    /// fluidez do filme (para o resumo ao fechar): quantas vezes e quanto tempo parou a carregar depois de começar, e se a tradução correu
+    private var stallCount = 0, stallTicks = 0, playTicks = 0, trTicks = 0
+    private var inStall = false
     private func tick() {
         var state = player.state
         let t = Int64(player.time.intValue)
+        if startedPlaying && !userPaused {
+            let stuck = state == .buffering || (state != .paused && t > 0 && t == prevTickTime && !ended)
+            if stuck { stallTicks += 1; if !inStall { inStall = true; stallCount += 1 } } else { inStall = false; playTicks += 1 }
+            if tradutor?.isRunning ?? false { trTicks += 1 }
+        }
         // o VLCKit às vezes continua a dizer "carregando" mesmo com o vídeo a andar: se o tempo avança, está tocando
         if state != .playing && state != .error && player.isPlaying && t > 0 && t != prevTickTime { state = .playing }
         prevTickTime = t
@@ -1940,9 +1964,9 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
             fetchText: { PlayerWindowController.fetchText($0) },
             log: { [weak self] m in DispatchQueue.main.async { self?.log(m) } },
             notice: { [weak self] m, secs in DispatchQueue.main.async { self?.notice(m, seconds: secs) } },
-            makeSession: { [weak self] in
+            makeSession: { [weak self] offscreen in
                 guard let v = self?.window?.contentView else { return nil }
-                return AppleTranslator.Session.create(attachedTo: v)
+                return AppleTranslator.Session.create(attachedTo: v, offscreen: offscreen)
             },
             deliver: { [weak self] r in self?.lateAttachTr(r) },
             report: { [weak self] body, result in
@@ -3937,6 +3961,7 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
     private func finish() {
         if finished { return }
         finished = true
+        writeFluidez()
         hideTuned(force: true)
         countdown?.invalidate()
         countdown = nil

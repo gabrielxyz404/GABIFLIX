@@ -60,10 +60,10 @@ enum AppleTranslator {
         private let impl: AnyObject?
         private init(_ i: AnyObject?) { impl = i }
 
-        static func create(attachedTo parent: NSView) -> Session? {
+        static func create(attachedTo parent: NSView, offscreen: Bool = false) -> Session? {
             if AppleTranslator.fakeBatchSeconds != nil { return Session(nil) }
             #if canImport(Translation) && canImport(SwiftUI)
-            if #available(macOS 15.0, *) { return Session(AppleSessionImpl(parent: parent)) }
+            if #available(macOS 15.0, *) { return Session(AppleSessionImpl(parent: parent, offscreen: offscreen)) }
             #endif
             return nil
         }
@@ -96,16 +96,27 @@ final class AppleSessionImpl: ObservableObject {
     let stream: AsyncStream<Batch>
     private var cont: AsyncStream<Batch>.Continuation!
     private var host: NSView?
+    private var win: NSWindow?
 
-    init(parent: NSView) {
+    init(parent: NSView, offscreen: Bool) {
         var c: AsyncStream<Batch>.Continuation!
         stream = AsyncStream<Batch> { c = $0 }
         cont = c
         let v = NSHostingView(rootView: AppleHiddenView(model: self))
         v.frame = NSRect(x: 0, y: 0, width: 1, height: 1)
-        v.alphaValue = 0.01
-        parent.addSubview(v)
         host = v
+        // com o idioma instalado, numa janela própria fora do ecrã: em cima do vídeo obrigava o sistema a compor a imagem do VLC com uma vista SwiftUI em cada quadro.
+        // Sem o idioma fica no leitor (o pedido de descarregar do macOS precisa de uma janela visível), só até acabar
+        if !offscreen { v.alphaValue = 0.01; parent.addSubview(v); config = TranslationSession.Configuration(source: Locale.Language(identifier: "en"), target: Locale.Language(identifier: AppleTranslator.target)); return }
+        let w = NSWindow(contentRect: NSRect(x: -10_000, y: -10_000, width: 1, height: 1), styleMask: .borderless, backing: .buffered, defer: false)
+        w.isReleasedWhenClosed = false
+        w.ignoresMouseEvents = true
+        w.alphaValue = 0
+        w.hasShadow = false
+        w.collectionBehavior = [.transient, .ignoresCycle, .stationary]
+        w.contentView = v
+        w.orderBack(nil)
+        win = w
         config = TranslationSession.Configuration(source: Locale.Language(identifier: "en"), target: Locale.Language(identifier: AppleTranslator.target))
     }
 
@@ -117,7 +128,7 @@ final class AppleSessionImpl: ObservableObject {
 
     func close() {
         cont.finish()
-        DispatchQueue.main.async { [weak self] in self?.host?.removeFromSuperview(); self?.host = nil }
+        DispatchQueue.main.async { [weak self] in self?.win?.orderOut(nil); self?.win?.contentView = nil; self?.win = nil; self?.host?.removeFromSuperview(); self?.host = nil }
     }
 }
 
