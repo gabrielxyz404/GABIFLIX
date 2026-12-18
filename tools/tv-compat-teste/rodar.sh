@@ -34,7 +34,17 @@ if adb install -r -t "$APK" 2>&1 | tee "$OUT/install.txt" | grep -q Success; the
 # 1. página inicial (o ícone da TV)
 adb shell monkey -p $PKG -c android.intent.category.LEANBACK_LAUNCHER 1 >/dev/null 2>&1
 if espera "TvHomeActivity" 45; then ok "abre a página inicial da TV"; else mau "a página inicial não ficou em primeiro plano em 45 s ($(foco))"; fi
-shot inicio 12
+shot inicio-4s 4
+# Início com «Continuar a ver» (histórico de mentira): o painel do destaque não pode subir para o logo
+adb shell am force-stop $PKG; sleep 2
+adb shell input keyevent DPAD_RIGHT
+adb shell am start -n $PKG/.tv.TvHomeActivity --ez gfTestHomeContinue true >/dev/null 2>&1
+espera "TvHomeActivity" 30
+shot inicio-continuar-4s 4
+adb shell am force-stop $PKG; sleep 2
+adb shell monkey -p $PKG -c android.intent.category.LEANBACK_LAUNCHER 1 >/dev/null 2>&1
+espera "TvHomeActivity" 30
+shot inicio 8
 adb shell am start -W -S -n $PKG/.tv.TvHomeActivity 2>/dev/null | grep -E "ThisTime|TotalTime|WaitTime" | tr -d '\r' | tr '\n' ' ' | sed 's/^/arranque frio (emulador, só para comparar cenários): /' | tee -a "$OUT/resultado.txt"; echo | tee -a "$OUT/resultado.txt" >/dev/null
 espera "TvHomeActivity" 30
 

@@ -77,6 +77,8 @@ jobs:
 
   tv:
     needs: apks
+    permissions:
+      contents: write
     runs-on: ubuntu-latest
     timeout-minutes: 45
     strategy:
@@ -126,6 +128,13 @@ jobs:
         if: always()
         run: |
           { echo "### ${{ matrix.nome }}"; cat out/resultado.txt 2>/dev/null || echo "sem resultado (o emulador não arrancou?)"; } | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Capturas para o ramo tv-out-${{ github.run_id }}-${{ matrix.nome }}
+        if: always()
+        run: |
+          mkdir -p /tmp/caps && cp out/*.png out/resultado.txt /tmp/caps/ 2>/dev/null || true
+          cd /tmp/caps && git init -q -b x && git add -A
+          git -c user.name=ci -c user.email=ci@x commit -qm capturas
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" x:tv-out-${{ github.run_id }}-${{ matrix.nome }} || true
       - uses: actions/upload-artifact@v4
         if: always()
         with:
