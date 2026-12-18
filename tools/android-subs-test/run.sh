@@ -224,8 +224,11 @@ verificada() {   # título, ficheiro conferido (vazio = outro)
   local k; k=$(printf '%s\n\nverificada\n' "$1" | sha1sum | cut -c1-40)
   local d=/data/data/$PKG/no_backup/traducoes/verificadas
   sed 's/ALFA/VERIFICADA/' /tmp/video/a1.srt > /tmp/verif.srt; printf '%s' "$2" > /tmp/verif.id
-  adb shell mkdir -p $d; adb push /tmp/verif.srt $d/$k.srt >/dev/null; adb push /tmp/verif.id $d/$k.id >/dev/null
-  adb shell chown -R $(adb shell stat -c %u:%g /data/data/$PKG | tr -d '\r') /data/data/$PKG/no_backup
+  # como a própria app (run-as): a imagem da TV não deixa o adb ser root
+  adb push /tmp/verif.srt /data/local/tmp/verif.srt >/dev/null; adb push /tmp/verif.id /data/local/tmp/verif.id >/dev/null
+  adb shell run-as $PKG sh -c "'mkdir -p no_backup/traducoes/verificadas && cp /data/local/tmp/verif.srt no_backup/traducoes/verificadas/$k.srt && cp /data/local/tmp/verif.id no_backup/traducoes/verificadas/$k.id'" \
+    || { adb shell mkdir -p $d; adb push /tmp/verif.srt $d/$k.srt >/dev/null; adb push /tmp/verif.id $d/$k.id >/dev/null; adb shell chown -R $(adb shell stat -c %u:%g /data/data/$PKG | tr -d '\r') /data/data/$PKG/no_backup; }
+  adb shell run-as $PKG ls no_backup/traducoes/verificadas 2>/dev/null || adb shell ls $d
 }
 adb root >/dev/null 2>&1; sleep 3
 adb shell pm clear $PKG >/dev/null; verificada tt0000005 ""
