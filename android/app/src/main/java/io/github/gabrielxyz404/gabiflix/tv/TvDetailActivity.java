@@ -803,7 +803,7 @@ public class TvDetailActivity extends TvBase {
 
     /** a foto no tamanho exato do círculo, já recortada (Glide: memória + disco); chega ao CastFace como bitmap pronto para a fusão */
     private void loadFace(final CastFace face, final String name, String url, int d) {
-        Glide.with(this).asBitmap().load(url).diskCacheStrategy(DiskCacheStrategy.ALL).override(d, d).circleCrop().dontAnimate()
+        Glide.with(TvImages.safe(this)).asBitmap().load(url).diskCacheStrategy(DiskCacheStrategy.ALL).override(d, d).circleCrop().dontAnimate()
                 .into(new CustomTarget<Bitmap>(d, d) {
                     @Override public void onResourceReady(@NonNull Bitmap r, @Nullable Transition<? super Bitmap> tr) {
                         face.setPhoto(r);
@@ -1369,7 +1369,7 @@ public class TvDetailActivity extends TvBase {
             }
         }
 
-        @Override public void onViewRecycled(@NonNull EH h) { com.bumptech.glide.Glide.with(h.img.getContext()).clear(h.img); }
+        @Override public void onViewRecycled(@NonNull EH h) { com.bumptech.glide.Glide.with(TvImages.safe(h.img.getContext())).clear(h.img); }
 
         @Override public int getItemCount() { return items.size(); }
     }

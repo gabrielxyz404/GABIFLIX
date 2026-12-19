@@ -71,7 +71,7 @@ public class TvHomeActivity extends TvBase {
         int n = nextRec(recPos, 1);
         Feature f = n >= 0 ? this.features.get(Services.ALL.get(n).id) : null;
         if (f != null && !f.image.equals(heroImageUrl)) {
-            try { com.bumptech.glide.Glide.with(getApplicationContext()).downloadOnly().load(f.image).submit(); } catch (Throwable ignored) {}
+            try { com.bumptech.glide.Glide.with(TvImages.safe(getApplicationContext())).downloadOnly().load(f.image).submit(); } catch (Throwable ignored) {}
         }
     };
 
@@ -562,7 +562,7 @@ public class TvHomeActivity extends TvBase {
                             heroFront = back;
                             paintPanel(s, f);   // painel e imagem no mesmo quadro
                             back.post(() -> {   // a antiga sai (e liberta o bitmap) só depois de a nova estar no ecrã
-                                if (front != heroFront && alive()) { front.setVisibility(View.INVISIBLE); com.bumptech.glide.Glide.with(getApplicationContext()).clear(front); }
+                                if (front != heroFront && alive()) { front.setVisibility(View.INVISIBLE); com.bumptech.glide.Glide.with(TvImages.safe(getApplicationContext())).clear(front); }
                             });
                             return false;
                         }
@@ -841,7 +841,7 @@ public class TvHomeActivity extends TvBase {
         super.onStop();
         if (abertura != null) { abertura.limpar(); abertura = null; }
         for (ImageView iv : new ImageView[]{heroA, heroB}) {
-            try { com.bumptech.glide.Glide.with(getApplicationContext()).clear(iv); } catch (Throwable ignored) {}
+            try { com.bumptech.glide.Glide.with(TvImages.safe(getApplicationContext())).clear(iv); } catch (Throwable ignored) {}
             iv.setImageDrawable(null);
         }
         heroImageUrl = "";

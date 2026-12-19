@@ -37,16 +37,82 @@ final class TvImages {
     }
 
     private static boolean started;
+    private static volatile boolean ready;
+    private static final java.util.concurrent.CountDownLatch READY = new java.util.concurrent.CountDownLatch(1);
 
-    /** uma só vez por processo, antes do primeiro uso do Glide (Glide.init desmonta o Glide existente: repetir recicla os bitmaps que ainda estão na tela) */
-    static synchronized void init(Context c) {
+    /**
+     * Arranca o Glide numa thread de fundo (Glide.init monta o registo de descodificadores e custa uns bons ms na thread da tela, antes do primeiro quadro).
+     * Quem usar o Glide TEM de passar por {@link #safe}/{@link #ready}: esperam por esta thread, para o Glide.get() de outra thread nunca criar um Glide
+     * por omissão que o init depois desmonta (isso reciclava os bitmaps ainda no ecrã). Uma só vez por processo.
+     */
+    static synchronized void init(final Context c) {
         if (started) return;
         started = true;
+        final Context app = c.getApplicationContext();
+        Thread t = new Thread(() -> {
+            try {
+                boolean low = lowRam(app);
+                Glide.init(app, new GlideBuilder()
+                        .setMemoryCache(new LruResourceCache(low ? LOW_MEM_CACHE_BYTES : MEM_CACHE_BYTES)).setBitmapPool(new LruBitmapPool(low ? LOW_POOL_BYTES : POOL_BYTES)));
+            } catch (Throwable ignored) {
+            } finally { ready = true; READY.countDown(); }
+        }, "gf-glide-init");
+        t.setPriority(Thread.NORM_PRIORITY - 1);
+        t.start();
+    }
+
+    /** espera (só se ainda não acabou) pelo arranque do Glide; chamar antes de qualquer Glide.with/get */
+    static void ready() {
+        if (ready || !started) return;
+        try { READY.await(5, java.util.concurrent.TimeUnit.SECONDS); } catch (InterruptedException e) { Thread.currentThread().interrupt(); }
+    }
+
+    /** o sistema pede memória: o Glide já se regista sozinho, mas só se existir; não o criamos aqui só para o limpar */
+    static void trim(Context c, int level) {
+        if (!ready) return;
         try {
-            boolean low = lowRam(c);
-            Glide.init(c.getApplicationContext(), new GlideBuilder()
-                    .setMemoryCache(new LruResourceCache(low ? LOW_MEM_CACHE_BYTES : MEM_CACHE_BYTES)).setBitmapPool(new LruBitmapPool(low ? LOW_POOL_BYTES : POOL_BYTES)));
+            Glide g = Glide.get(c.getApplicationContext());
+            if (level >= android.content.ComponentCallbacks2.TRIM_MEMORY_BACKGROUND || level == android.content.ComponentCallbacks2.TRIM_MEMORY_RUNNING_CRITICAL) g.clearMemory();
+            else if (level >= android.content.ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN || level == android.content.ComponentCallbacks2.TRIM_MEMORY_RUNNING_LOW) g.trimMemory(android.content.ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN);   // metade da cache
         } catch (Throwable ignored) {}
+    }
+
+    static void lowMemory(Context c) {
+        if (!ready) return;
+        try { Glide.get(c.getApplicationContext()).clearMemory(); } catch (Throwable ignored) {}
+    }
+
+    // ---------- tamanho certo do ficheiro (variantes de tamanho dos serviços de imagens) ----------
+
+    private static final java.util.regex.Pattern TMDB = java.util.regex.Pattern.compile("^(https?://image\\.tmdb\\.org/t/p/)(original|w\\d+)(/.*)$");
+
+    /**
+     * O mesmo endereço, mas na variante de tamanho que chega para {@code wPx} pixels de largura (menos bytes a baixar e a descodificar).
+     * TMDB: pôsteres w185/w342/w500/w780, fundos w780/w1280; metahub: «large» passa a «medium» quando a vista é pequena. Outros endereços ficam iguais.
+     * Se a variante falhar, quem chama recua para o endereço original ({@link #sizedChain}).
+     */
+    static String sized(String url, int wPx, boolean backdrop) {
+        if (url == null || url.isEmpty()) return url;
+        java.util.regex.Matcher m = TMDB.matcher(url);
+        if (m.matches()) {
+            String size;
+            if (backdrop) size = wPx <= 780 ? "w780" : wPx <= 1280 ? "w1280" : "original";
+            else size = wPx <= 185 ? "w185" : wPx <= 342 ? "w342" : wPx <= 500 ? "w500" : wPx <= 780 ? "w780" : "original";
+            return m.group(1) + size + m.group(3);
+        }
+        if (url.startsWith("https://images.metahub.space/") && url.contains("/large/")) {
+            if (backdrop ? wPx <= 1300 : wPx <= 450) return url.replace("/large/", "/medium/");
+        }
+        return url;
+    }
+
+    /** a variante ajustada primeiro e, se for diferente, o endereço original a seguir (para o caso de a variante não existir) */
+    static java.util.List<String> sizedChain(String url, int wPx, boolean backdrop) {
+        java.util.List<String> l = new java.util.ArrayList<>(2);
+        String s = sized(url, wPx, backdrop);
+        l.add(s);
+        if (url != null && !url.equals(s)) l.add(url);
+        return l;
     }
 
     /**
@@ -54,6 +120,7 @@ final class TvImages {
      * "You cannot start a load for a destroyed activity" e a app fecha; com o da aplicação o pedido só não fica preso à vida dessa tela.
      */
     static Context safe(Context c) {
+        ready();
         if (c instanceof android.app.Activity) {
             android.app.Activity a = (android.app.Activity) c;
             if (a.isDestroyed() || a.isFinishing()) return a.getApplicationContext();
@@ -83,7 +150,7 @@ final class TvImages {
 
     /** a mesma, com o véu de leitura (cor do fundo da página) desenhado dentro do bitmap: o texto por cima lê-se sobre qualquer imagem, sem camadas por cima */
     static RequestBuilder<Drawable> banner(Context c, String url, int wPx, int hPx, int scrimRgb) {
-        return Glide.with(safe(c)).load(url).diskCacheStrategy(DiskCacheStrategy.ALL)
+        return Glide.with(safe(c)).load(sized(url, wPx, true)).diskCacheStrategy(DiskCacheStrategy.ALL)
                 .format(DecodeFormat.PREFER_RGB_565).override(wPx, hPx)
                 .transform(new TvScrims.TopCrop(0.1f), new TvScrims.Spot(scrimRgb));
     }

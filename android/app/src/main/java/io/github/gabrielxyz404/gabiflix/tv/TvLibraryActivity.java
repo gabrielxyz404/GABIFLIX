@@ -55,6 +55,7 @@ public class TvLibraryActivity extends TvBase {
     private String lastFocusId;
 
     // vistas
+    private View skel;
     private TextView statusView, hintText, focusInfo, loginBtn, exploreBtn;
     private final TextView[] chip = new TextView[4];
     private LinearLayout chipsRow, hintBar;
@@ -132,6 +133,9 @@ public class TvLibraryActivity extends TvBase {
         TvHomeActivity.outfit(statusView, 500);
         statusView.setGravity(Gravity.CENTER);
         body.addView(statusView, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        // enquanto a biblioteca carrega: a grelha de cartões-esqueleto nas mesmas colunas e margens da lista real (em vez do texto «A carregar…»)
+        skel = Skeleton.grid(this, span, 3, Ui.POSTER_W, Ui.POSTER_H, 10, Ui.dp(this, 4), Ui.dp(this, 8));
+        body.addView(skel);
         // sem conta: um botão «Entrar» em vez de uma frase cinzenta sem saída
         loginBtn = Ui.button(this, Tr.t("Entrar"), 0xFFFFFFFF, 0xFF000000);
         loginBtn.setOnClickListener(v -> startActivity(new android.content.Intent(this, TvLoginActivity.class)));
@@ -281,12 +285,12 @@ public class TvLibraryActivity extends TvBase {
         for (JSONObject it : all) if (LibraryModel.listable(it)) total++;
         if (total == 0) {
             selecting = false; picked.clear();
-            chipsRow.setVisibility(View.GONE); list.setVisibility(View.GONE); statusView.setVisibility(View.GONE); filterEmpty.setVisibility(View.GONE);
+            chipsRow.setVisibility(View.GONE); list.setVisibility(View.GONE); statusView.setVisibility(View.GONE); skel.setVisibility(View.GONE); filterEmpty.setVisibility(View.GONE);
             emptyBox.setVisibility(View.VISIBLE); rows = new ArrayList<>(); adapter.setRows(rows); paintHint();
             focusLater(exploreBtn);
             return;
         }
-        chipsRow.setVisibility(View.VISIBLE); emptyBox.setVisibility(View.GONE); statusView.setVisibility(View.GONE);
+        chipsRow.setVisibility(View.VISIBLE); emptyBox.setVisibility(View.GONE); statusView.setVisibility(View.GONE); skel.setVisibility(View.GONE);
         String[] labels = {Tr.t("Tudo"), Tr.t("Filmes"), Tr.t("Séries")};
         for (int i = 0; i < 3; i++) chip[i].setText(labels[i] + "  " + c[i]);
         chip[3].setText(Tr.t("Ordenar:") + " " + Tr.t(LibraryModel.SORT_LABELS[sort]));
@@ -318,8 +322,10 @@ public class TvLibraryActivity extends TvBase {
     }
 
     private void showStatus(String s) {
+        boolean loadingMsg = s.equals(Tr.t("A carregar…"));
+        skel.setVisibility(loadingMsg ? View.VISIBLE : View.GONE);
         statusView.setText(s);
-        statusView.setVisibility(View.VISIBLE);
+        statusView.setVisibility(loadingMsg ? View.GONE : View.VISIBLE);
         emptyBox.setVisibility(View.GONE);
         filterEmpty.setVisibility(View.GONE);
     }

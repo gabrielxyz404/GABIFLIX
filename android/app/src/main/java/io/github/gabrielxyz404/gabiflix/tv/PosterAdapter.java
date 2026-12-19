@@ -66,7 +66,7 @@ class PosterAdapter extends RecyclerView.Adapter<PosterAdapter.H> {
 
     @Override public void onAttachedToRecyclerView(@NonNull RecyclerView rv) {
         super.onAttachedToRecyclerView(rv);
-        try { rm = com.bumptech.glide.Glide.with(rv.getContext()); } catch (Throwable ignored) {}
+        try { rm = com.bumptech.glide.Glide.with(TvImages.safe(rv.getContext())); } catch (Throwable ignored) {}
         wPx = Ui.dp(rv.getContext(), w); hPx = Ui.dp(rv.getContext(), h);
     }
 
@@ -269,6 +269,7 @@ class PosterAdapter extends RecyclerView.Adapter<PosterAdapter.H> {
                 TvPerf.nav(holder.a, pos, holder.a.items.size(), holder.a.items.get(pos).optString("name"));
             }
             if (holder.a.onFocusItem != null) holder.a.onFocusItem.on(holder.a.items.get(pos), pos, has);
+            if (holder.a.opener == null) TvPrefetch.focus(c, holder.a.items.get(pos), has);   // o foco parou 400 ms num título: a ficha dele aquece em fundo (só cartões que abrem a ficha)
         });
         p.setOnClickListener(v -> {
             int pos = holder.getBindingAdapterPosition();

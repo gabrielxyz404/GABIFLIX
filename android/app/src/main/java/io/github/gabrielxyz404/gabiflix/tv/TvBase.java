@@ -58,8 +58,8 @@ public abstract class TvBase extends Activity {
     protected void onCreate(Bundle b) {
         super.onCreate(b);
         installCrashHook(getApplicationContext());
-        TvImages.init(getApplicationContext());
-        Net.init(getApplicationContext());
+        TvImages.init(getApplicationContext());     // as duas em fundo: nada pesado antes do primeiro quadro (quem as usa espera por elas, ver TvImages.safe e Net.request)
+        Net.initAsync(getApplicationContext());
         TvTestHooks.apply(getApplicationContext(), getIntent());
         TvPerf.init(getIntent());
         io.github.gabrielxyz404.gabiflix.Site.init(getApplicationContext());   // o último endereço do site que respondeu (os pedidos de dados usam-no logo, sem testar os dois)

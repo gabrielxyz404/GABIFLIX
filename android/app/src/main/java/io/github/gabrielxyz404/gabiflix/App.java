@@ -23,11 +23,13 @@ public final class App extends Application {
         else if (level == TRIM_MEMORY_RUNNING_LOW) trimLow.incrementAndGet();
         else trimOther.incrementAndGet();
         if (level == TRIM_MEMORY_RUNNING_LOW || level == TRIM_MEMORY_RUNNING_CRITICAL) PlayerActivity.onMemoryPressure(level);
+        io.github.gabrielxyz404.gabiflix.tv.TvCaches.trim(this, level);   // imagens (Glide), respostas em memória e vidros desenhados da TV
     }
 
     @Override public void onLowMemory() {
         super.onLowMemory();
         CrashReporter.crumbMem("onLowMemory");
+        io.github.gabrielxyz404.gabiflix.tv.TvCaches.lowMemory(this);
     }
 
     @Override public void onCreate() {

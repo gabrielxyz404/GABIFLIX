@@ -1104,11 +1104,12 @@ public class TvCatalogActivity extends TvBase {
         for (Retry r : new ArrayList<>(retries)) r.kick();
     }
 
-    private TextView loadingView;
+    private View loadingView;
 
+    /** enquanto as fileiras chegam: três fileiras de cartões-esqueleto (mesmo tamanho e posição dos reais, brilho suave) em vez de «A carregar…» */
     private void showLoading() {
         removeLoading();
-        loadingView = loading();
+        loadingView = Skeleton.rows(this, 3, Ui.POSTER_W, Ui.POSTER_H, 10);
         content.addView(loadingView);
     }
 

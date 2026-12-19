@@ -38,6 +38,6 @@ final class Updater {
     static void refreshData(Context c) {
         Net.clearCache();
         Conta.forget();
-        Glide.get(c).clearMemory();
+        TvImages.lowMemory(c);
     }
 }

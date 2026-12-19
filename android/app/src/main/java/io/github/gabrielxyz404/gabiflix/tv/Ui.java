@@ -125,7 +125,11 @@ final class Ui {
 
     /** desenha uma vez o drawable (vários degradês) para um bitmap do tamanho do cartão e depois só põe esse bitmap: cada quadro custa uma textura em vez de quatro degradês (o Fire TV e o emulador agradecem) */
     static final class BakedDrawable extends Drawable {
-        private static final android.util.LruCache<String, android.graphics.Bitmap> CACHE = new android.util.LruCache<>(24);
+        /** por bytes (não por número): no máximo 3 MB de vidros desenhados (antes, 24 bitmaps ARGB de qualquer tamanho). Tem de ser ARGB: o vidro tem cantos transparentes. */
+        private static final android.util.LruCache<String, android.graphics.Bitmap> CACHE = new android.util.LruCache<String, android.graphics.Bitmap>(3 * 1024 * 1024) {
+            @Override protected int sizeOf(String k, android.graphics.Bitmap b) { return b.getByteCount(); }
+        };
+        static void clearCache() { CACHE.evictAll(); }
         private final Drawable src; private final String key; private android.graphics.Bitmap bmp;
         private final android.graphics.Paint paint = new android.graphics.Paint(android.graphics.Paint.FILTER_BITMAP_FLAG);
         BakedDrawable(Drawable src, String key) { this.src = src; this.key = key; }
@@ -272,6 +276,8 @@ final class Ui {
     }
 
     static final int POSTER_W = 106, POSTER_H = 159;
+    /** duração do fade-in das imagens que chegam da rede ou do disco */
+    static final int FADE_MS = 150;
 
     /** pôster: imagem com cantos arredondados (feita uma vez e guardada) e nome por baixo se não houver imagem */
     static FrameLayout poster(Context c, int wDp, int hDp) {
@@ -329,8 +335,7 @@ final class Ui {
         if (rm == null) rm = Glide.with(TvImages.safe(f.getContext()));
         // recuo da capa: a do catálogo (metahub pequena dá 404 em ~35%), depois a média do metahub, depois a do índice local (mesmo código); sem nenhuma, fica o nome e o cartão vai para o fim da pesquisa
         String id = PosterAdapter.keyOf(meta);
-        java.util.List<String> chain = new java.util.ArrayList<>();
-        chain.add(url);
+        java.util.List<String> chain = new java.util.ArrayList<>(TvImages.sizedChain(url, wPx, false));   // a variante de tamanho certo primeiro (TMDB w342…), o endereço original se ela falhar
         if (id.matches("tt\\d+")) { String med = "https://images.metahub.space/poster/medium/" + id + "/img"; if (!chain.contains(med)) chain.add(med); }
         String ip = LocalSearch.indexPoster(id);
         if (ip != null && !chain.contains(ip)) chain.add(ip);
@@ -338,7 +343,7 @@ final class Ui {
         for (int i = chain.size() - 1; i >= 0; i--) {
             com.bumptech.glide.RequestBuilder<Drawable> r = rm.load(chain.get(i)).diskCacheStrategy(DiskCacheStrategy.ALL)
                     .format(DecodeFormat.PREFER_RGB_565).override(wPx, hPx).centerCrop()
-                    .dontAnimate()
+                    .transition(com.bumptech.glide.load.resource.drawable.DrawableTransitionOptions.withCrossFade(FADE_MS))   // entra com um fade curto sobre o esqueleto (da memória aparece logo, sem fade)
                     .listener(i == chain.size() - 1 ? lastListener(id) : POSTER_LISTENER);
             if (next != null) r = r.error(next);
             next = r;
@@ -371,10 +376,20 @@ final class Ui {
             url = "https://images.metahub.space/poster/medium/" + id + "/img";
         }
         int w = dp(c, POSTER_W), h = dp(c, POSTER_H);
+        url = TvImages.sized(url, w, false);   // a mesma variante que o cartão pede (mesma chave na memória)
         Glide.with(TvImages.safe(c)).load(url).diskCacheStrategy(DiskCacheStrategy.ALL)
                 .format(DecodeFormat.PREFER_RGB_565).override(w, h).centerCrop()
                 .priority(com.bumptech.glide.Priority.LOW)
                 .preload(w, h);
+    }
+
+    /** aquece o fundo da ficha (prioridade baixa) com as mesmas opções de {@link #imageSized} (variante de tamanho, 565, corte central): mesma chave, a ficha abre da memória */
+    static void preloadBackdrop(Context c, String url, int wPx, int hPx) {
+        if (url == null || url.isEmpty()) return;
+        Glide.with(TvImages.safe(c)).load(TvImages.sized(url, wPx, true)).diskCacheStrategy(DiskCacheStrategy.ALL)
+                .format(DecodeFormat.PREFER_RGB_565).override(wPx, hPx).centerCrop()
+                .priority(com.bumptech.glide.Priority.LOW)
+                .preload(wPx, hPx);
     }
 
     /** imagem com tamanho fixo (o do espaço que ocupa no ecrã): descodificada nesse tamanho, nunca maior; o corte central é feito na proporção certa mesmo que a vista ainda esteja pequena */
@@ -384,9 +399,16 @@ final class Ui {
 
     static void imageSized(ImageView v, String url, int wPx, int hPx, String kind) {
         if (url == null || url.isEmpty()) { Glide.with(TvImages.safe(v.getContext())).clear(v); v.setImageDrawable(null); return; }
-        com.bumptech.glide.RequestBuilder<Drawable> rb = Glide.with(TvImages.safe(v.getContext())).load(url).diskCacheStrategy(DiskCacheStrategy.ALL)
-                .format(DecodeFormat.PREFER_RGB_565).override(wPx, hPx).centerCrop()
-                .dontAnimate();
+        java.util.List<String> chain = TvImages.sizedChain(url, wPx, "backdrop".equals(kind));
+        com.bumptech.glide.RequestManager rm = Glide.with(TvImages.safe(v.getContext()));
+        com.bumptech.glide.RequestBuilder<Drawable> rb = null;
+        for (int i = chain.size() - 1; i >= 0; i--) {   // do recuo (endereço original) para a frente: se a variante de tamanho falhar, vem o original
+            com.bumptech.glide.RequestBuilder<Drawable> r = rm.load(chain.get(i)).diskCacheStrategy(DiskCacheStrategy.ALL)
+                    .format(DecodeFormat.PREFER_RGB_565).override(wPx, hPx).centerCrop()
+                    .transition(com.bumptech.glide.load.resource.drawable.DrawableTransitionOptions.withCrossFade(FADE_MS));
+            if (rb != null) r = r.error(rb);
+            rb = r;
+        }
         if (TvPerf.on) rb = rb.listener(new com.bumptech.glide.request.RequestListener<Drawable>() {
             @Override public boolean onLoadFailed(com.bumptech.glide.load.engine.GlideException e, Object model, com.bumptech.glide.request.target.Target<Drawable> t, boolean first) { return false; }
             @Override public boolean onResourceReady(Drawable r, Object model, com.bumptech.glide.request.target.Target<Drawable> t, com.bumptech.glide.load.DataSource ds, boolean first) {

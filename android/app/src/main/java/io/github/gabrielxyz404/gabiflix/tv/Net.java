@@ -79,7 +79,29 @@ final class Net {
         try {
             if (android.net.http.HttpResponseCache.getInstalled() != null) return;
             android.net.http.HttpResponseCache.install(new java.io.File(c.getCacheDir(), "http"), 20L * 1024 * 1024);
-        } catch (Throwable ignored) {}
+        } catch (Throwable ignored) {
+        } finally { INIT_DONE.countDown(); }
+    }
+
+    private static final java.util.concurrent.CountDownLatch INIT_DONE = new java.util.concurrent.CountDownLatch(1);
+    private static volatile boolean initAsyncStarted;
+
+    /**
+     * Como {@link #init}, mas numa thread de fundo (abrir a cache de disco é E/S e não deve atrasar o primeiro quadro). Os pedidos esperam por ela
+     * ({@link #request}) para o primeiro não passar ao lado da cache.
+     */
+    static void initAsync(final android.content.Context c) {
+        if (initAsyncStarted) return;
+        initAsyncStarted = true;
+        final android.content.Context app = c.getApplicationContext();
+        Thread t = new Thread(() -> init(app), "gf-net-init");
+        t.setPriority(Thread.NORM_PRIORITY - 1);
+        t.start();
+    }
+
+    private static void awaitInit() {
+        if (!initAsyncStarted || INIT_DONE.getCount() == 0) return;
+        try { INIT_DONE.await(3, java.util.concurrent.TimeUnit.SECONDS); } catch (InterruptedException e) { Thread.currentThread().interrupt(); }
     }
 
     interface Cb<T> { void done(T value, Exception error); }
@@ -169,6 +191,7 @@ final class Net {
 
     private static String request(String url, String body, int timeout, String userAgent) throws IOException {
         if (TvPerf.on) TvPerf.net(body != null ? "post" : "get", url);
+        awaitInit();
         HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
         c.setConnectTimeout(timeout);
         c.setReadTimeout(timeout);

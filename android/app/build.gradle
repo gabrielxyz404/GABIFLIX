@@ -31,7 +31,11 @@ android {
 
     buildTypes {
         release {
-            minifyEnabled false
+            // R8: encolhe o código (Glide, media3, libVLC, androidx) e os recursos. Sem ofuscar (-dontobfuscate, ver proguard-rules.pro): os relatórios de erro
+            // e os testes de emulador continuam a ver os nomes verdadeiros das classes. FRAMEPLAY_NO_R8=1 desliga (só para comparar medições).
+            minifyEnabled System.getenv('FRAMEPLAY_NO_R8') != '1'
+            shrinkResources System.getenv('FRAMEPLAY_NO_R8') != '1'
+            proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
             if (!signExternal) signingConfig signingConfigs.debug   // com FRAMEPLAY_SIGN_EXTERNAL=1 fica sem assinatura (app-release-unsigned.apk)
         }
     }
