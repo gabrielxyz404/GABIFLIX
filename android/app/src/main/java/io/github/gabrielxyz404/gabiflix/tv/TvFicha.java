@@ -159,6 +159,6 @@ final class TvFicha {
 
     /** nome do serviço em maiúsculas para "NETFLIX APRESENTA" */
     static String presents(String serviceName) {
-        return serviceName == null || serviceName.isEmpty() ? "" : serviceName.toUpperCase(Locale.ROOT) + " APRESENTA";
+        return serviceName == null || serviceName.isEmpty() ? "" : Tr.f("%s APRESENTA", serviceName.toUpperCase(Locale.ROOT));
     }
 }

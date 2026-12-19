@@ -50,6 +50,9 @@ final class SourcePicker {
     private final LinearLayout titleRow;
     private final TextView titleTv, subTv, head;
     private final TvDetailActivity.Act bestBtn;
+    private final LinearLayout emptyBox;   // sem fontes: mensagem e «Tentar de novo», no meio da área da lista
+    private final TextView emptyBtn;
+    private Runnable onRetry;
     private final RecyclerView groupsRv;
     private final GroupAdapter groupAdapter = new GroupAdapter();
     private final RecyclerView.RecycledViewPool cardPool = new RecyclerView.RecycledViewPool();
@@ -137,6 +140,24 @@ final class SourcePicker {
         ml.leftMargin = Ui.safeX(a); ml.topMargin = u(300);
         root.addView(head, ml);
 
+        emptyBox = new LinearLayout(a);
+        emptyBox.setOrientation(LinearLayout.VERTICAL);
+        emptyBox.setGravity(Gravity.CENTER);
+        emptyBox.setVisibility(View.GONE);
+        TextView emptyTv = px(a, Tr.t("Nenhuma fonte disponível. Verifica o Real-Debrid/TorBox nos addons."), 32, 0xFFB8B8C2, 500);
+        emptyTv.setGravity(Gravity.CENTER);
+        emptyBox.addView(emptyTv, new LinearLayout.LayoutParams(u(1200), ViewGroup.LayoutParams.WRAP_CONTENT));
+        emptyBtn = Ui.button(a, Tr.t("Tentar de novo"), 0xFFFFFFFF, 0xFF000000);
+        emptyBtn.setTextSize(TypedValue.COMPLEX_UNIT_PX, 28 * S);
+        emptyBtn.setPadding(u(40), u(18), u(40), u(18));
+        emptyBtn.setOnClickListener(v -> { if (onRetry != null) onRetry.run(); });
+        LinearLayout.LayoutParams ebl = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        ebl.topMargin = u(32);
+        emptyBox.addView(emptyBtn, ebl);
+        FrameLayout.LayoutParams el = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
+        el.topMargin = u(262);
+        root.addView(emptyBox, el);
+
         groupsRv = PosterAdapter.list(a);
         groupsRv.setClipChildren(false);
         PosterAdapter.Linear lm = new PosterAdapter.Linear(a, RecyclerView.VERTICAL);
@@ -167,6 +188,9 @@ final class SourcePicker {
         // decodificada pequena e esticada: sai desfocada, sem pagar um filtro de desfoque (o Fire TV Stick não tem folga)
         if (backdropUrl != null && !backdropUrl.isEmpty()) Ui.imageSized(bg, backdropUrl, 192, 84, "fontes-fundo");
     }
+
+    /** «Tentar de novo» (sem fontes): quem abriu a janela volta a pedir as fontes */
+    void onRetry(Runnable r) { onRetry = r; }
 
     void show() { d.show(); }
     void dismiss() { if (d.isShowing()) d.dismiss(); }
@@ -215,8 +239,12 @@ final class SourcePicker {
             java.util.Collections.sort(l, (x, y) -> SourceItem.compareBest(y, x));   // melhor primeiro; estável: a ordem do addon mantém-se nos empates
             next.add(new Group(r, l));
         }
-        if (items.isEmpty()) head.setText(finished ? Tr.t("Nenhuma fonte disponível. Verifica o Real-Debrid/TorBox nos addons.") : Tr.t("A procurar fontes…"));
-        head.setVisibility(items.isEmpty() ? View.VISIBLE : View.GONE);
+        boolean none = items.isEmpty() && finished;   // acabou e não há nada: mensagem legível no meio + «Tentar de novo», e sem «Tocar a melhor»
+        if (items.isEmpty()) head.setText(Tr.t("A procurar fontes…"));
+        head.setVisibility(items.isEmpty() && !none ? View.VISIBLE : View.GONE);
+        bestBtn.setVisibility(none ? View.GONE : View.VISIBLE);
+        if (none && emptyBox.getVisibility() != View.VISIBLE) { emptyBox.setVisibility(View.VISIBLE); emptyBtn.requestFocus(); }
+        else if (!none) emptyBox.setVisibility(View.GONE);
         if (groupsRv.isComputingLayout()) groupsRv.post(() -> groupAdapter.set(next)); else groupAdapter.set(next);
         if (!focusedOnce && !items.isEmpty()) { focusedOnce = true; focusFirstSource(); }
     }
@@ -301,7 +329,7 @@ final class SourcePicker {
             h.label.setText(g.label());
             h.label.setTextColor(g.rank == 4 ? 0xFFE7C07A : g.rank == SourceItem.G_UPSCALED ? 0xFFB8A07A : g.rank == 3 ? 0xFFF4F4F6 : 0xFFA1A1AA);
             int n = g.items.size();
-            h.count.setText(n == 1 ? "1 fonte" : n + " fontes");
+            h.count.setText(n == 1 ? Tr.t("1 fonte") : Tr.f("%d fontes", n));
             h.cards.submit(g.items);
         }
 

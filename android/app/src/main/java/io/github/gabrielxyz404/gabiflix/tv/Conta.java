@@ -229,13 +229,23 @@ final class Conta {
         });
     }
 
-    private static List<Source> parseStreams(String json, String addon) throws JSONException {
+    /** stream que só abre uma página/vídeo no navegador: externalUrl, ytId ou sem link http(s) direto. O torrent (infoHash) e o link direto não são. */
+    static boolean isWebLink(JSONObject s) {
+        if (s == null) return true;
+        if (!s.optString("infoHash", "").isEmpty()) return false;
+        if (!s.optString("ytId", "").isEmpty()) return true;
+        String u = s.optString("url", "");
+        return !(u.startsWith("http://") || u.startsWith("https://"));
+    }
+
+    static List<Source> parseStreams(String json, String addon) throws JSONException {
         List<Source> out = new ArrayList<>();
         JSONArray arr = new JSONObject(json).optJSONArray("streams");
         if (arr == null) return out;
         for (int i = 0; i < arr.length(); i++) {
             JSONObject s = arr.optJSONObject(i);
             if (s == null) continue;
+            if (isWebLink(s)) continue;   // link da internet (externalUrl, YouTube, página): abriria o navegador, não é uma fonte
             Source src = new Source();
             src.addon = addon;
             src.name = s.optString("name", addon).replace('\n', ' ').trim();

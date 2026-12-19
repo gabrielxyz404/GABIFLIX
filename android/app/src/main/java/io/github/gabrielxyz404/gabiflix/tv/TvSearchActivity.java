@@ -237,7 +237,7 @@ public class TvSearchActivity extends TvBase {
         for (int i = 0; i < segViews.size(); i++) {
             TextView t = segViews.get(i);
             boolean on = i == segSel;
-            android.graphics.drawable.GradientDrawable focused = Ui.round(0xFFFFFFFF, r); focused.setStroke(ring, 0xFFE23B3B);
+            android.graphics.drawable.GradientDrawable focused = Ui.round(0xFFFFFFFF, r); focused.setStroke(ring, 0xFFFFFFFF);
             android.graphics.drawable.StateListDrawable sd = new android.graphics.drawable.StateListDrawable();
             sd.addState(new int[]{android.R.attr.state_focused}, focused);
             sd.addState(new int[]{}, on ? Ui.round(0xFFFFFFFF, r) : Ui.round(0, r));

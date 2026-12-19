@@ -19,14 +19,14 @@ public class TvLoginActivity extends TvBase {
     protected void onCreate(Bundle b) {
         super.onCreate(b);
         // o teclado do sistema ocupa a parte de baixo: a janela encolhe (adjustResize) e o conteúdo vai dentro de um ScrollView, que leva o campo com foco para a vista.
-        // Os campos e o «Entrar» ficam no alto do ecrã (dentro da zona segura), onde o teclado não chega.
+        // O cartão fica no meio do ecrã; com o teclado aberto a janela encolhe e o ScrollView mantém o campo com foco e o «Entrar» à vista.
         getWindow().setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
         android.widget.ScrollView scroll = new android.widget.ScrollView(this);
         scroll.setFillViewport(true);
         scroll.setVerticalScrollBarEnabled(false);
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
-        root.setGravity(Gravity.TOP | Gravity.CENTER_HORIZONTAL);
+        root.setGravity(Gravity.CENTER);
         root.setPadding(Ui.safeX(this), Ui.safeY(this), Ui.safeX(this), Ui.safeY(this));
 
         LinearLayout box = new LinearLayout(this);

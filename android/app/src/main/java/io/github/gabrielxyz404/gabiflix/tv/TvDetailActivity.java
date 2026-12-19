@@ -1061,12 +1061,31 @@ public class TvDetailActivity extends TvBase {
             t.setFocusable(true);
             t.setClickable(true);
             t.setTag(s);
-            t.setOnFocusChangeListener((v, has) -> { if (has && season != s) showSeason(s); });
+            t.setSingleLine(true);
+            t.setEllipsize(TextUtils.TruncateAt.END);   // nome muito comprido: reticências em vez de corte
+            t.setMaxWidth(u(560));
+            t.setOnFocusChangeListener((v, has) -> {
+                if (has) keepChipInSafeZone(v);
+                if (has && season != s) showSeason(s);
+            });
             t.setOnClickListener(v -> focusEpisodes());
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
             lp.rightMargin = u(8);
             chipsRow.addView(t, lp);
         }
+    }
+
+    /** a aba focada fica dentro da zona segura (nem cortada à direita nem encostada à esquerda) */
+    private void keepChipInSafeZone(View chip) {
+        if (!(chipsRow.getParent() instanceof HorizontalScrollView)) return;
+        final HorizontalScrollView hs = (HorizontalScrollView) chipsRow.getParent();
+        chip.post(() -> {
+            int m = Ui.safeX(this), w = hs.getWidth(), x = hs.getScrollX(), to = x;
+            if (chip.getRight() - x > w - m) to = chip.getRight() - (w - m);
+            if (chip.getLeft() - to < m) to = chip.getLeft() - m;
+            to = Math.max(0, to);
+            if (to != x) hs.smoothScrollTo(to, 0);
+        });
     }
 
     private void showSeason(int s) {
@@ -1229,10 +1248,18 @@ public class TvDetailActivity extends TvBase {
         picker = p;
         if (TvPerf.on) android.util.Log.i("GFPERF", "fontes: janela aberta");
         final boolean[] first = {false};
-        Conta.streams(getApplicationContext(), m.optString("type"), videoId, (all, finished) -> {
-            if ((!first[0] && !all.isEmpty()) || finished) { first[0] = true; if (TvPerf.on) android.util.Log.i("GFPERF", "fontes: lista n=" + all.size() + " fim=" + finished); }
-            if (!done[0]) p.update(all, finished);
-        });
+        final int[] gen = {0};
+        final Runnable load = new Runnable() {
+            @Override public void run() {
+                final int g = ++gen[0];
+                Conta.streams(getApplicationContext(), m.optString("type"), videoId, (all, finished) -> {
+                    if ((!first[0] && !all.isEmpty()) || finished) { first[0] = true; if (TvPerf.on) android.util.Log.i("GFPERF", "fontes: lista n=" + all.size() + " fim=" + finished); }
+                    if (!done[0] && g == gen[0]) p.update(all, finished);
+                });
+            }
+        };
+        p.onRetry(() -> { p.update(new ArrayList<>(), false); load.run(); });   // «Tentar de novo» (sem fontes)
+        load.run();
     }
 
     @Override

@@ -326,7 +326,10 @@ public final class CrashReporter {
     }
 
     /** o botão «Reportar um problema» (painel de legendas): o estado do leitor e as últimas linhas do registo; done(true) = chegou */
-    static void userReport(String body, java.util.function.Consumer<Boolean> done) {
+    /** (Consumer só existe a partir da API 24; o minSdk é 21) */
+    interface Done { void accept(Boolean ok); }
+
+    static void userReport(String body, Done done) {
         crumb("REPORTE pedido pelo utilizador");
         final String full = (app == null ? "" : header("REPORTE", proc)) + body;
         final Handler main = new Handler(android.os.Looper.getMainLooper());

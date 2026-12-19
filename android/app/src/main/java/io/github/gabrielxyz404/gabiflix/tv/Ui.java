@@ -490,9 +490,11 @@ final class Ui {
         row.setClickable(true);
         TextView t = text(c, label, 17, true, Color.WHITE);
         t.setTextColor(new android.content.res.ColorStateList(new int[][]{{android.R.attr.state_focused}, {}}, new int[]{0xFF000000, 0xFFFFFFFF}));
+        t.setDuplicateParentState(true);   // a cor segue o foco da linha (o texto em si nunca tem foco)
         row.addView(t, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         TextView st = text(c, on ? Tr.t("Ligado") : Tr.t("Desligado"), 15, true, 0xFFB8B8C2);
         st.setTextColor(new android.content.res.ColorStateList(new int[][]{{android.R.attr.state_focused}, {}}, new int[]{0xFF3F3F4A, 0xFFB8B8C2}));
+        st.setDuplicateParentState(true);
         LinearLayout.LayoutParams sl = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         sl.rightMargin = dp(c, 12);
         row.addView(st, sl);

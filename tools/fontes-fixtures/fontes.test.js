@@ -35,7 +35,7 @@ test('tamanhos arredondam como na TV', () => {
 
 test('selos dos serviços e fontes que tocam', () => {
   assert.equal(F.serviceName('RD'), 'Real-Debrid'); assert.equal(F.serviceName('TB'), 'TorBox'); assert.equal(F.serviceName(''), '');
-  assert.ok(F.usable({ url: 'https://a/b.mkv' })); assert.ok(!F.usable({ infoHash: 'abc' })); assert.ok(!F.usable({ url: 'magnet:?xt=1' })); assert.ok(F.usable({ externalUrl: 'https://x' }));
+  assert.ok(F.usable({ url: 'https://a/b.mkv' })); assert.ok(!F.usable({ infoHash: 'abc' })); assert.ok(!F.usable({ url: 'magnet:?xt=1' })); assert.ok(!F.usable({ externalUrl: 'https://x' })); assert.ok(!F.usable({ ytId: 'abc12345678' }));
   assert.ok(!F.usable(null));
 });
 
