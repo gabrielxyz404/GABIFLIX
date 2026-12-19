@@ -90,6 +90,7 @@ public class TvCatalogActivity extends TvBase {
     @Override
     protected void onCreate(Bundle b) {
         super.onCreate(b);
+        holdSkeleton = io.github.gabrielxyz404.gabiflix.BuildConfig.GF_BENCH && getIntent().getBooleanExtra("gfTestSkeleton", false);   // só nos testes: fica no esqueleto para o capturar
         service = Services.find(getIntent().getStringExtra("service"));
         color = Ui.parseColor(service.color, 0xFFFFFFFF);
         accent = color;
@@ -1064,6 +1065,7 @@ public class TvCatalogActivity extends TvBase {
 
     /** a mensagem de falha (ou de "nada por aqui"), no meio da área; a de falha tem o botão "Tentar de novo", com o foco quando a pessoa ainda não saiu de cima */
     private void showError(boolean retryable) {
+        if (holdSkeleton) return;
         removeLoading();
         if (errorBox != null && errorRetryable == retryable) return;
         hideError();
@@ -1105,6 +1107,7 @@ public class TvCatalogActivity extends TvBase {
     }
 
     private View loadingView;
+    private boolean holdSkeleton;
 
     /** enquanto as fileiras chegam: três fileiras de cartões-esqueleto (mesmo tamanho e posição dos reais, brilho suave) em vez de «A carregar…» */
     private void showLoading() {
@@ -1114,6 +1117,7 @@ public class TvCatalogActivity extends TvBase {
     }
 
     private void removeLoading() {
+        if (holdSkeleton) return;
         if (loadingView != null) content.removeView(loadingView);
         loadingView = null;
     }

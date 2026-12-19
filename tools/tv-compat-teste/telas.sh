@@ -105,5 +105,12 @@ tela_abre $SEMREDE; espera TvHomeActivity 45; shot t-erro-inicio-semrede 14
 tela_abre $SEMREDE --es gfTestScreen catalog:netflix:1; espera TvCatalogActivity 30; shot t-erro-catalogo-semrede 14
 tela_abre $SEMREDE --es gfTestQuery matrix; espera TvSearchActivity 30; sleep 12; shot t-erro-pesquisa-semrede 1
 
+# esqueletos (ficam no ecrã: sem rede e com o gancho gfTestSkeleton) e a ficha logo após o OK (pré-carga: o foco pára, 2 s depois carrega-se OK)
+tela_abre $SEMREDE --es gfTestScreen catalog:netflix:0 --ez gfTestSkeleton true; espera TvCatalogActivity 30; shot t-esqueletos-catalogo 3
+sleep 1; shot t-esqueletos-catalogo-b 0.5
+tela_abre --es gfTestScreen catalog:netflix:0; espera TvCatalogActivity 30; sleep 12; key DPAD_DOWN; sleep 2
+adb shell input keyevent DPAD_CENTER; shot t-ficha-logo-apos-ok 1.2
+espera TvDetailActivity 10; shot t-ficha-logo-apos-ok-2s 2
+
 res "capturas de ecrãs: feitas ($(ls "$OUT"/$ROT-t-*.png 2>/dev/null | wc -l))"
 adb shell am force-stop $PKG
