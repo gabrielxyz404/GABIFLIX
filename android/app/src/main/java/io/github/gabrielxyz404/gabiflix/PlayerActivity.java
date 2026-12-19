@@ -3466,7 +3466,7 @@ public class PlayerActivity extends Activity {
             SubtitleSync.Cand c = use.get(i);
             { Uri b = blankSubtitle(i + 1); if (b != null) c.uri = b; }   // o app desenha esta legenda; o libVLC recebe o arquivo em branco (mesma faixa, atraso e seek sem lacuna)
             try {
-                player.addSlave(0 /* legenda */, c.uri, i == 0 && !embeddedFirst);
+                player.addSlave(0 /* legenda */, c.uri, i == 0 && !embeddedFirst && !userPickedSub);   // escolha da pessoa (ou o tipo lembrado, ex. desligada) não é desfeita
                 addedSubs++;
                 attached.add(c);
                 subLabels.add(variantLabel(c, subLabels.size() + 1) + (c.sparse ? " (poucas falas)" : ""));
