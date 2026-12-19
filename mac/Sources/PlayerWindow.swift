@@ -35,13 +35,13 @@ final class RedSliderCell: NSSliderCell {
         NSBezierPath(roundedRect: r, xRadius: th / 2, yRadius: th / 2).fill()
         let kx = knobRect(flipped: flipped).midX
         let w = max(th, min(r.width, kx - r.minX))
-        NSColor.white.setFill()   // estilo «Vidro»: parte tocada branca
+        RedSliderCell.red.setFill()
         NSBezierPath(roundedRect: NSRect(x: r.minX, y: r.minY, width: w, height: th), xRadius: th / 2, yRadius: th / 2).fill()
     }
     override func drawKnob(_ knobRect: NSRect) {
         let d = min(knobRect.height * 0.62, knobRect.width)
         let r = NSRect(x: knobRect.midX - d / 2, y: knobRect.midY - d / 2, width: d, height: d)
-        NSColor.white.setFill()
+        RedSliderCell.red.setFill()
         NSBezierPath(ovalIn: r).fill()
     }
     override var knobThickness: CGFloat { max(14, (controlView?.bounds.height ?? 24) * 0.62) }
@@ -74,31 +74,31 @@ final class GlassButton: NSButton {
     }
     func set(symbol: String?, label: String = "") { symbolName = symbol; labelText = label; refresh() }
     func refresh() {
-        // estilo «Vidro»: redondos = vidro escuro com fio claro; com texto = fundo claro translúcido (no painel de vidro). Rato por cima = branco com escuro.
-        let fg: NSColor = hovered ? NSColor(white: 0.07, alpha: 1) : .white
-        if circle {
-            layer?.backgroundColor = hovered ? NSColor.white.cgColor : NSColor(srgbRed: 30 / 255, green: 34 / 255, blue: 42 / 255, alpha: 0.6).cgColor
-            layer?.borderColor = NSColor(white: 1, alpha: hovered ? 0 : 0.14).cgColor
-        } else {
-            layer?.backgroundColor = hovered ? NSColor.white.cgColor : NSColor(white: 1, alpha: 0.12).cgColor
-            layer?.borderColor = NSColor.clear.cgColor
-        }
+        // estilo «Limpo» (escolhido): sem caixas. Ícones brancos com sombra; os com nome têm o nome por baixo, cinzento, e ficam brancos com o rato
+        // por cima; os redondos ganham um disco branco leve com o rato por cima.
+        let fg: NSColor = circle || hovered ? .white : NSColor(white: 1, alpha: 0.72)
+        layer?.backgroundColor = circle && hovered ? NSColor(white: 1, alpha: 0.18).cgColor : NSColor.clear.cgColor
+        layer?.borderColor = NSColor.clear.cgColor
+        layer?.shadowColor = NSColor.black.cgColor
+        layer?.shadowOpacity = 0.6
+        layer?.shadowRadius = 4
+        layer?.shadowOffset = CGSize(width: 0, height: -1)
         contentTintColor = fg
         image = nil
         if #available(macOS 11.0, *), let n = symbolName,
            let img = NSImage(systemSymbolName: n, accessibilityDescription: labelText.isEmpty ? nil : labelText) {
             image = img.withSymbolConfiguration(NSImage.SymbolConfiguration(pointSize: iconPt, weight: .semibold))
         }
-        imagePosition = labelText.isEmpty ? .imageOnly : (image == nil ? .noImage : .imageLeading)
-        attributedTitle = NSAttributedString(string: labelText.isEmpty ? "" : (image == nil ? labelText : "  " + labelText),
-                                             attributes: [.foregroundColor: fg, .font: NSFont.systemFont(ofSize: fontPt, weight: hovered ? .semibold : .medium)])
+        imagePosition = labelText.isEmpty ? .imageOnly : (image == nil ? .noImage : .imageAbove)
+        attributedTitle = NSAttributedString(string: labelText,
+                                             attributes: [.foregroundColor: fg, .font: NSFont.systemFont(ofSize: fontPt * 0.82, weight: .semibold)])
         invalidateIntrinsicContentSize()
     }
     override var intrinsicContentSize: NSSize {
         let s = super.intrinsicContentSize
-        return circle ? s : NSSize(width: s.width + fontPt * 1.8, height: s.height)
+        return circle ? s : NSSize(width: max(s.width + fontPt, fontPt * 5), height: s.height)
     }
-    override func layout() { super.layout(); layer?.cornerRadius = circle ? bounds.height / 2 : bounds.height * 0.28 }
+    override func layout() { super.layout(); layer?.cornerRadius = bounds.height / 2 }
     override var alignmentRectInsets: NSEdgeInsets { NSEdgeInsetsZero }   // sem margens do botão do sistema: a altura pedida é a altura desenhada (círculo de verdade)
     override func updateTrackingAreas() {
         super.updateTrackingAreas()
@@ -543,6 +543,7 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
         glassPanel.layer?.borderWidth = 1
         glassPanel.layer?.borderColor = NSColor(white: 1, alpha: 0.10).cgColor
         glassPanel.translatesAutoresizingMaskIntoConstraints = false
+        glassPanel.isHidden = true   // estilo «Limpo»: sem painel
         controls.addSubview(glassPanel)
         controls.addSubview(timeLabel)
         controls.addSubview(slider)
@@ -619,13 +620,13 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
             c("seekGap", slider.bottomAnchor.constraint(equalTo: optsRow.topAnchor, constant: -6)),
             timeLabel.centerYAnchor.constraint(equalTo: slider.centerYAnchor),
             lengthLabel.centerYAnchor.constraint(equalTo: slider.centerYAnchor),
-            c("optsTrail", optsRow.trailingAnchor.constraint(equalTo: controls.trailingAnchor, constant: -28)),
+            c("optsTrail", optsRow.centerXAnchor.constraint(equalTo: controls.centerXAnchor)),   // estilo «Limpo»: opções ao centro
             c("optsBottom", optsRow.bottomAnchor.constraint(equalTo: controls.bottomAnchor, constant: -22)),
             c("glassLead", glassPanel.leadingAnchor.constraint(equalTo: controls.leadingAnchor, constant: 14)),
             c("glassTrail", glassPanel.trailingAnchor.constraint(equalTo: controls.trailingAnchor, constant: -14)),
             c("glassBottom", glassPanel.bottomAnchor.constraint(equalTo: controls.bottomAnchor, constant: -10)),
             c("glassTop", glassPanel.topAnchor.constraint(equalTo: slider.topAnchor, constant: -8)),
-            c("optsH", optsRow.heightAnchor.constraint(equalToConstant: 42)),
+            c("optsH", optsRow.heightAnchor.constraint(equalToConstant: 58)),
         ]
         for b in optBtns { all.append(b.heightAnchor.constraint(equalTo: optsRow.heightAnchor)) }
         NSLayoutConstraint.activate(all)
@@ -649,20 +650,19 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
         func set(_ key: String, _ v: CGFloat) { uiC[key]?.constant = (v * k).rounded() }
         set("topH", 120); set("backLead", 28); set("backTop", 18); set("backW", 46); set("backH", 46); set("titleLead", 16)
         func setB(_ key: String, _ v: CGFloat) { uiC[key]?.constant = (v * kb).rounded() }
-        setB("rwW", 60); setB("rwH", 60); setB("ffW", 60); setB("ffH", 60); setB("playW", 84); setB("playH", 84); setB("optsH", 42)
+        setB("rwW", 60); setB("rwH", 60); setB("ffW", 60); setB("ffH", 60); setB("playW", 84); setB("playH", 84); setB("optsH", 58)
         uiC["ctlH"]?.constant = (42 * kb + 80 * k).rounded()
         set("seekLead", 28); set("seekH", 34); set("seekGap", 6)
         set("timeW", 64); set("lenW", 64); set("seekSp1", 14); set("seekSp2", 14)
         uiC["seekTrail"]?.constant = -(28 * k).rounded()
         uiC["titleTrail"]?.constant = -(28 * k).rounded()
-        uiC["optsTrail"]?.constant = -(28 * k).rounded()
         uiC["optsBottom"]?.constant = -(22 * k).rounded()
         set("glassLead", 14); set("glassTop", -8)
         uiC["glassTrail"]?.constant = -(14 * k).rounded()
         uiC["glassBottom"]?.constant = -(10 * k).rounded()
         glassPanel.layer?.cornerRadius = (16 * k).rounded()
         centerBox.spacing = (28 * kb).rounded()
-        optsRow.spacing = (12 * kb).rounded()
+        optsRow.spacing = (40 * kb).rounded()
         for g in [backBtn, rwBtn, ffBtn, playButton] { g.iconPt = ((g === playButton ? 34 * kb : (g === backBtn ? 20 * k : 26 * kb))).rounded(); g.refresh() }
         for g in optBtns { g.iconPt = (17 * kb).rounded(); g.fontPt = (15 * kb).rounded(); g.refresh() }
         titleLabel.font = .systemFont(ofSize: (21 * k).rounded(), weight: .semibold)
@@ -994,7 +994,7 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
         let seekHold = seeker.holdsUi(now: nowMs())
         if !userSeeking && !seekHold && len > 0 { slider.doubleValue = Double(t) * 1000 / Double(len) }
         if !seekHold { timeLabel.stringValue = format(t) }
-        if !seekHold && len > 0 { lengthLabel.stringValue = "−" + format(max(0, len - t)) }   // tempo que falta
+        lengthLabel.stringValue = format(len)
 
         // esconde os controles e o cursor depois de 3,5 s parado (só tocando), como no Android
         if player.isPlaying && Date() > hideAt && controls.alphaValue > 0 {
