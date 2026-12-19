@@ -232,8 +232,9 @@ public class TvCatalogActivity extends TvBase {
         featured = null; spotPending = null; gridView = null; outer = null; genreBar = null; tlView = null; segViews.clear();
         marvelCol = null; marvelCollapsed = false; content.setClipChildren(true); brandSeg.clear();
         boolean marvel = service.id.equals("disney") && service.tabs[idx].equals("Marvel");   // tema vermelho só na Marvel
-        stageView.setBackgroundColor(marvel ? MARVEL_BG : ambientColor); getWindow().getDecorView().setBackgroundColor(marvel ? MARVEL_BG : ambientColor); headerView.setBackground(marvel ? new android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM, new int[]{MARVEL_RED, MARVEL_RED & 0xFFFFFF}) : null);   // a faixa desvanece para baixo (sem aresta dura)
-        nameView.setTextColor(marvel ? 0xFFFFFFFF : nameColor);   // o azul do Disney+ quase não se lia sobre o vermelho
+        stageView.setBackgroundColor(marvel ? MARVEL_BG : ambientColor); getWindow().getDecorView().setBackgroundColor(marvel ? MARVEL_BG : ambientColor); int tint = marvel ? MARVEL_RED : (0xFF << 24) | ((((color >> 16) & 0xFF) / 2) << 16) | ((((color >> 8) & 0xFF) / 2) << 8) | ((color & 0xFF) / 2);   // a cor do serviço, escurecida
+        headerView.setBackground(new android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM, new int[]{tint, tint & 0xFFFFFF}));   // faixa que desvanece para baixo (sem aresta dura), em todos os serviços
+        nameView.setTextColor(0xFFFFFFFF);   // o nome do serviço a branco: o azul/roxo/vermelho do serviço não se lia sobre a faixa
         spotBox.removeCallbacks(spotApply);
         String name = service.tabs[idx];
         boolean home = name.equals("Início");   // só a página inicial prolonga a imagem por trás da 1.ª fila
