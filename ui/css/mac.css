@@ -434,3 +434,6 @@ html[data-fp-form="tablet"] .fp-s .fp-s-chip { height: 44px; min-height: 44px; }
     html[data-fp-form="tablet"] .fp-top-btn:hover { opacity: 0.85; background: none; }
     html[data-fp-form="tablet"] .fp-top-btn.is-open:hover { opacity: 1; }
 }
+
+/* barra de pesquisa: sem o aro quadrado do foco no campo (a pílula já marca o foco) */
+html[data-fp-app="mac"][data-fp-ct] .fp-search-bar .fp-search-input:focus-visible, html[data-fp-app="mac"] .fp-search-input:focus-visible { outline: none !important; }
