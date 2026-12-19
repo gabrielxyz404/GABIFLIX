@@ -68,6 +68,12 @@ key DPAD_DOWN; shot t-ficha-serie-baixo 2; key DPAD_DOWN; shot t-ficha-serie-bai
 key DPAD_RIGHT DPAD_RIGHT; shot t-ficha-serie-baixo3b 1
 tela_meta '{"id":"tt0168366","type":"series","name":"Pokémon","poster":""}'; espera TvDetailActivity 30; shot t-ficha-serie-muitas-temporadas 14
 key DPAD_DOWN DPAD_DOWN; shot t-ficha-serie-muitas-temporadas-baixo 2
+# foco nas abas das temporadas (sobe das «Semelhantes»), depois até à última aba: tem de ficar dentro do ecrã e, se comprida, com reticências
+key DPAD_UP; shot t-ficha-serie-temporadas-sobe1 1
+key DPAD_UP; shot t-ficha-serie-temporadas-sobe2 1
+key DPAD_UP; shot t-ficha-serie-temporadas-sobe3 1
+key DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT; shot t-ficha-serie-temporadas-meio 2
+key DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT; shot t-ficha-serie-temporadas-ultima 2
 tela_meta '{"id":"tt0000000","type":"movie","name":"Título que não existe"}'; espera TvDetailActivity 30; shot t-ficha-erro-semdados 10
 
 # escolha de fonte (lista de fontes de mentira; não abre o leitor)

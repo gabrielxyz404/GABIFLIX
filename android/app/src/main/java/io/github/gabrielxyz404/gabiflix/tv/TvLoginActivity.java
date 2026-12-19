@@ -3,6 +3,7 @@ package io.github.gabrielxyz404.gabiflix.tv;
 import android.os.Bundle;
 import android.text.InputType;
 import android.view.Gravity;
+import android.view.View;
 import android.view.ViewGroup;
 import android.view.inputmethod.EditorInfo;
 import android.widget.EditText;
@@ -36,8 +37,10 @@ public class TvLoginActivity extends TvBase {
         TextView head = Ui.text(this, Tr.t("Entrar na tua conta"), 24, true, Ui.TEXT);
         box.addView(head);
         box.addView(Ui.space(this, 1, 4));
-        box.addView(Ui.text(this, Tr.t("Usa a mesma conta do telemóvel."), 14, false, Ui.MUTED));
-        box.addView(Ui.space(this, 1, 12));
+        final TextView subtitle = Ui.text(this, Tr.t("Usa a mesma conta do telemóvel."), 14, false, Ui.MUTED);
+        box.addView(subtitle);
+        final View subGap = Ui.space(this, 1, 12);
+        box.addView(subGap);
         email = field(Tr.t("E-mail"), InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS);
         email.setImeOptions(EditorInfo.IME_ACTION_NEXT);
         box.addView(email, fieldLp());
@@ -58,6 +61,32 @@ public class TvLoginActivity extends TvBase {
         root.addView(box, new LinearLayout.LayoutParams(Ui.dp(this, 520), ViewGroup.LayoutParams.WRAP_CONTENT));
         scroll.addView(root, new android.widget.FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         setContentView(scroll);
+        // teclado de ecrã: com a janela em ecrã inteiro o adjustResize pode não encolher nada; mede-se a parte tapada e o cartão sobe para o topo (sem o subtítulo) para ficar todo à vista
+        final int[] kb = {0};
+        final Runnable fit = () -> {
+            android.graphics.Rect r = new android.graphics.Rect();
+            View decor = getWindow().getDecorView();
+            decor.getWindowVisibleDisplayFrame(r);
+            int full = getResources().getDisplayMetrics().heightPixels, rootH = decor.getRootView().getHeight();
+            boolean resized = rootH < full - full / 20;   // a janela já encolheu (adjustResize a funcionar): nada a compensar à mão
+            int covered = Math.max(Math.max(0, rootH - r.bottom), kb[0]);
+            int open = resized ? (full - rootH > full / 6 ? full - rootH : 0) : (covered > full / 6 ? covered : 0);
+            int pad = resized ? 0 : open;
+            boolean up = open > 0;
+            if (scroll.getPaddingBottom() != pad) scroll.setPadding(0, 0, 0, pad);
+            root.setGravity(up ? (Gravity.TOP | Gravity.CENTER_HORIZONTAL) : Gravity.CENTER);
+            root.setPadding(Ui.safeX(this), up ? Ui.dp(this, 24) : Ui.safeY(this), Ui.safeX(this), Ui.safeY(this));
+            subtitle.setVisibility(up ? View.GONE : View.VISIBLE);
+            subGap.setVisibility(up ? View.GONE : View.VISIBLE);
+            if (up) { View f = getCurrentFocus(); if (f != null) scroll.post(() -> scroll.requestChildRectangleOnScreen(root, new android.graphics.Rect(0, Math.max(0, box.getTop()), 1, box.getBottom() + Ui.dp(this, 12)), true)); }
+        };
+        scroll.setOnApplyWindowInsetsListener((v, in) -> {
+            kb[0] = android.os.Build.VERSION.SDK_INT >= 30 ? in.getInsets(android.view.WindowInsets.Type.ime()).bottom : in.getSystemWindowInsetBottom();
+            fit.run();
+            return in;
+        });
+        scroll.getViewTreeObserver().addOnGlobalLayoutListener(fit::run);
+        scroll.requestApplyInsets();
         String saved = Conta.email(this);
         if (saved != null) email.setText(saved);
         focusLater(email);
