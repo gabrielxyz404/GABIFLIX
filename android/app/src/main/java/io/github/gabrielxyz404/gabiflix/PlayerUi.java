@@ -150,13 +150,14 @@ final class PlayerUi {
             invalidate();
         }
 
-        private float iconPx() { return hPx * (label == null ? (big ? 0.5f : 0.56f) : 0.56f); }
+        private float iconPx() { return hPx * (label == null ? (big ? 0.62f : 0.6f) : 0.62f); }
 
+        /** estilo «Limpo»: os botões com nome são só o ícone, com o nome por baixo (na TV só no selecionado; no toque sempre, mais apagado) */
         @Override
         protected void onMeasure(int wSpec, int hSpec) {
-            int w = hPx;
-            if (label != null) w = (int) (hPx * 0.42f + iconPx() + hPx * 0.22f + tx.measureText(label) + hPx * 0.46f);
-            setMeasuredDimension(w, hPx);
+            if (label == null) { setMeasuredDimension(hPx, hPx); return; }
+            int w = (int) Math.max(hPx * 2.4f, tx.measureText(label) + hPx * 0.5f);
+            setMeasuredDimension(w, (int) (hPx * 1.7f));
         }
 
         @Override
@@ -168,7 +169,7 @@ final class PlayerUi {
             fa.setDuration(130);
             fa.setInterpolator(new DecelerateInterpolator());
             fa.addUpdateListener(a -> {
-                f = (float) a.getAnimatedValue();   // estilo «Vidro»: o selecionado fica branco no mesmo tamanho (ampliar deixava a borda serrilhada)
+                f = (float) a.getAnimatedValue();   // o ícone cresce no próprio desenho (ampliar a vista deixava a borda serrilhada)
                 invalidate();
             });
             fa.start();
@@ -176,29 +177,32 @@ final class PlayerUi {
 
         @Override
         protected void onDraw(Canvas c) {
-            // estilo «Vidro»: redondos = vidro escuro com um fio claro; com texto = cantos arredondados, fundo claro translúcido (ficam no painel de vidro).
-            // Selecionado (TV) = branco cheio com ícone e texto escuros, sem aro e sem ampliar.
-            float w = getWidth(), h = getHeight(), r = label == null ? h / 2f : h * 0.28f;
-            int base = label == null ? (isPressed() ? 0xE63A3F4A : 0xC71A1D24) : (isPressed() ? 0x40FFFFFF : 0x1FFFFFFF);
-            bg.setStyle(Paint.Style.FILL);
-            bg.setColor(lerpColor(base, 0xFFFFFFFF, f));
-            c.drawRoundRect(0, 0, w, h, r, r, bg);
-            if (label == null && f < 1f) {
-                bg.setStyle(Paint.Style.STROKE);
-                bg.setStrokeWidth(strokePx);
-                bg.setColor(lerpColor(0x24FFFFFF, 0x00FFFFFF, f));
-                c.drawRoundRect(strokePx / 2, strokePx / 2, w - strokePx / 2, h - strokePx / 2, r - strokePx / 2, r - strokePx / 2, bg);
-            }
-            int fg = lerpColor(0xFFFFFFFF, 0xFF111111, f);
-            float is = iconPx();
+            // estilo «Limpo» (escolhido): sem caixas. Ícones brancos com sombra (leem-se sobre qualquer imagem); o selecionado (TV) fica branco
+            // a 100 % e o ícone cresce 18 % no próprio desenho; os outros ficam cinzentos. Redondos selecionados: um disco branco leve por trás.
+            float w = getWidth(), h = getHeight();
+            float sh = Math.max(2f, hPx * 0.08f);
+            ip.setShadowLayer(sh, 0, sh * 0.35f, 0x99000000);
+            tx.setShadowLayer(sh, 0, sh * 0.35f, 0x99000000);
             if (label == null) {
+                if (f > 0f || isPressed()) {
+                    bg.setStyle(Paint.Style.FILL);
+                    bg.setColor((((int) (0x2E * Math.max(f, isPressed() ? 1f : 0f))) << 24) | 0xFFFFFF);
+                    c.drawCircle(w / 2f, h / 2f, h / 2f, bg);
+                }
+                int fg = tv ? lerpColor(0xE6FFFFFF, 0xFFFFFFFF, f) : 0xFFFFFFFF;
+                float is = iconPx() * (1f + 0.12f * f);
                 drawIcon(c, icon, w / 2f + (icon == Icon.PLAY ? is * 0.04f : 0), h / 2f, is, fg, ip);
             } else {
-                float x = h * 0.42f;
-                drawIcon(c, icon, x + is / 2f, h / 2f, is, fg, ip);
-                tx.setColor(fg);
-                Paint.FontMetrics fm = tx.getFontMetrics();
-                c.drawText(label, x + is + h * 0.22f, h / 2f - (fm.ascent + fm.descent) / 2f, tx);
+                int fg = tv ? lerpColor(0x9EFFFFFF, 0xFFFFFFFF, f) : (isPressed() ? 0xFFFFFFFF : 0xE6FFFFFF);
+                float is = iconPx() * (1f + 0.18f * f), cy = hPx * 0.5f;
+                drawIcon(c, icon, w / 2f, cy, is, fg, ip);
+                float ta = tv ? f : 0.75f;
+                if (ta > 0.01f) {
+                    tx.setColor(((int) (255 * ta) << 24) | (fg & 0xFFFFFF));
+                    tx.setTextAlign(Paint.Align.CENTER);
+                    Paint.FontMetrics fm = tx.getFontMetrics();
+                    c.drawText(label, w / 2f, hPx * 1.02f - fm.ascent, tx);
+                }
             }
         }
     }
@@ -339,16 +343,16 @@ final class PlayerUi {
                 c.drawRoundRect(x0, y - rad, x0 + (x1 - x0) * buffered, y + rad, rad, rad, p);
             }
             float px = x0 + (x1 - x0) * cur;
-            // progresso (branco: estilo «Vidro»)
-            p.setColor(0xFFFFFFFF);
+            // progresso vermelho
+            p.setColor(RED);
             if (px - x0 > 0.5f) c.drawRoundRect(x0, y - rad, Math.max(px, x0 + th), y + rad, rad, rad, p);
             // bolinha
             float tr = (tv ? d3 : d4) + ((d9) - (tv ? d3 : d4)) * amt;
             if (amt > 0.01f) {
-                p.setColor((int) (0x4D * amt) << 24 | 0xFFFFFF);
+                p.setColor((int) (0x4D * amt) << 24 | 0xE50914);
                 c.drawCircle(px, y, tr + d4 * amt + d3, p);
             }
-            p.setColor(0xFFFFFFFF);
+            p.setColor(RED);
             c.drawCircle(px, y, tr, p);
             // balão com o tempo
             if (amt > 0.01f && (dragging || scrubbing) && !bubble.isEmpty()) {
