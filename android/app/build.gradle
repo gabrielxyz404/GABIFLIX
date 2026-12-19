@@ -77,6 +77,9 @@ dependencies {
     // org.json de verdade nos testes da JVM (o do android.jar devolve vazio): a busca da TV monta a lista a partir do JSON do Cinemeta
     testImplementation 'org.json:json:20240303'
     implementation 'org.videolan.android:libvlc-all:3.6.0'
+    // motor da Fire TV (alternativa ao libVLC, só na TV e só quando escolhido; o VLC fica como reserva): só o núcleo do ExoPlayer (traz common, datasource,
+    // extractor e container) e nada de media3-ui. FRAMEPLAY_MEDIA3 só serve para experimentar outra versão.
+    implementation "androidx.media3:media3-exoplayer:${System.getenv('FRAMEPLAY_MEDIA3') ?: '1.11.1'}"
     // app nativo da TV
     implementation 'androidx.recyclerview:recyclerview:1.3.2'
     // ponte do site só para a origem do app (WebMessageListener com regras de origem)

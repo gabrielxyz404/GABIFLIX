@@ -23,11 +23,6 @@ import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
-import org.videolan.libvlc.LibVLC;
-import org.videolan.libvlc.Media;
-import org.videolan.libvlc.MediaPlayer;
-import org.videolan.libvlc.interfaces.IMedia;
-import org.videolan.libvlc.util.VLCVideoLayout;
 
 import java.util.ArrayList;
 import java.util.Locale;
@@ -99,6 +94,7 @@ public class PlayerActivity extends Activity {
      * essas threads não existem. Medido no emulador: celular API 30 (MediaCodec) tem "CodecLooper"; TV API 30 (ffmpeg) não tem. Lê só /proc/self/task, sem tocar no player.
      */
     private String decoderKind() {
+        try { String di = player == null ? null : player.decoderInfo(); if (di != null) return di; } catch (Throwable ignored) {}
         int n = 0;
         try {
             java.io.File[] ts = new java.io.File("/proc/self/task").listFiles();
@@ -112,9 +108,8 @@ public class PlayerActivity extends Activity {
         return n > 0 ? "hardware (MediaCodec, " + n + " threads)" : "software (ffmpeg no libVLC)";
     }
 
-    private LibVLC libVLC;
-    private MediaPlayer player;
-    private VLCVideoLayout videoLayout;
+    private Engine player;   // o motor: VlcEngine (libVLC) ou ExoEngine (Media3); ver pickMotor
+    private FrameLayout videoLayout;
     private String url;
 
     private View controls;
@@ -245,7 +240,7 @@ public class PlayerActivity extends Activity {
     private void maybeMatchRate(String why) {
         if (rateTried || rateHold || player == null || destroyed || !tv || !matchRateOn()) return;
         try {
-            IMedia.VideoTrack vt = player.getCurrentVideoTrack();
+            Engine.VideoInfo vt = player.getCurrentVideoTrack();
             float fps = vt == null ? 0f : DisplayRate.fps(vt.frameRateNum, vt.frameRateDen);
             if (fps <= 0f) {
                 if (!"quadro".equals(why)) return;   // ainda cedo: o próximo evento tenta de novo
@@ -390,7 +385,7 @@ public class PlayerActivity extends Activity {
     private String videoInfoLine() {
         StringBuilder b = new StringBuilder();
         try {
-            IMedia.VideoTrack vt = player == null ? null : player.getCurrentVideoTrack();
+            Engine.VideoInfo vt = player == null ? null : player.getCurrentVideoTrack();
             float fps = vt == null ? 0f : DisplayRate.fps(vt.frameRateNum, vt.frameRateDen);
             b.append("faixa=").append(vt == null ? "?" : vt.width + "x" + vt.height).append(" ").append(DisplayRate.fpsText(fps)).append("fps");
             View vv = videoLayout == null ? null : findVideoView(videoLayout);
@@ -408,9 +403,7 @@ public class PlayerActivity extends Activity {
         if (!vlcFitSet) {   // o libVLC já começa assim; mexer de novo a cada troca refazia o layout da vista do vídeo no meio da troca
             vlcFitSet = true;
             try {
-                player.setVideoScale(MediaPlayer.ScaleType.SURFACE_BEST_FIT);
-                player.setScale(0f);
-                player.setAspectRatio(null);
+                player.resetFit();
             } catch (Throwable t) { glog("escala: " + t); }
         }
         beginFillIfNeeded();
@@ -436,7 +429,7 @@ public class PlayerActivity extends Activity {
     /** proporção real da imagem (largura x SAR / altura) da faixa de vídeo atual; 0 se ainda não se sabe */
     private float videoAspect() {
         try {
-            IMedia.VideoTrack vt = player == null ? null : player.getCurrentVideoTrack();
+            Engine.VideoInfo vt = player == null ? null : player.getCurrentVideoTrack();
             if (vt == null || vt.width <= 0 || vt.height <= 0) return 0f;
             float sar = vt.sarNum > 0 && vt.sarDen > 0 ? (float) vt.sarNum / vt.sarDen : 1f;
             return vt.width * sar / vt.height;
@@ -765,13 +758,17 @@ public class PlayerActivity extends Activity {
             }
             // faixa desenhada pelo app: vale desde já, mesmo que as falas ainda estejam sendo lidas em segundo plano (senão o zoom/atraso oscilariam nesse meio tempo)
             boolean on = c != null && c.text != null && c.uri != null && c.uri.getLastPathSegment() != null && c.uri.getLastPathSegment().startsWith("app-");
-            if (!on) ovCues = null;
-            if (on != appSubs) { appSubs = on; glog("legenda do app: " + (on ? "ligada" : "desligada (faixa embutida ou nenhuma: o libVLC desenha)")); zoomVideo(); if (!on) applySubDelay(); }
+            // motor Exo: a legenda embutida de texto também é desenhada pela app (as falas chegam do motor, ver CueLog)
+            boolean exoEmb = !on && c == null && player.appDrawsEmbedded();
+            if (!on && !exoEmb) ovCues = null;
+            boolean drawn = on || exoEmb;
+            if (drawn != appSubs) { appSubs = drawn; glog("legenda do app: " + (drawn ? "ligada" + (exoEmb ? " (embutida, falas do motor Exo)" : "") : "desligada (faixa embutida ou nenhuma: o libVLC desenha)")); zoomVideo(); if (!drawn) applySubDelay(); }
             // legenda do libVLC de verdade na tela (faixa embutida ativa): só então o zoom da TV respeita a margem lateral dela; sem legenda nenhuma vale o limite geral
-            boolean emb = !on && player.getSpuTrack() != -1;
+            boolean emb = !drawn && player.getSpuTrack() != -1;
             if (emb != embSubActive) { embSubActive = emb; glog("legenda embutida (libVLC) ativa: " + emb); zoomVideo(); }
         }
         String want = null;
+        if (appSubs && ovCand == null) { SubtitleOverlay ec = player.embeddedCues(); if (ec != null) ovCues = ec; }   // falas embutidas do Exo: crescem enquanto o filme toca
         if (ovCues != null) {
             long t = player.getTime(), now = SystemClock.uptimeMillis();
             if (t >= 0) {
@@ -907,7 +904,8 @@ public class PlayerActivity extends Activity {
         root.setBackgroundColor(Color.BLACK);
         focusSink = root;
         if (tv) { root.setFocusable(true); root.setFocusableInTouchMode(true); }
-        videoLayout = new VLCVideoLayout(this);
+        pickMotor();
+        videoLayout = "exo".equals(motorName) ? new ExoEngine.ExoLayout(this) : VlcEngine.newLayout(this);
         root.addView(videoLayout, match());
         startOverlay(root);
 
@@ -991,13 +989,6 @@ public class PlayerActivity extends Activity {
         int netCache = NET_CACHE_MS;
         try { String gc = gx("gfNetCache"); if (gc != null) netCache = Integer.parseInt(gc); } catch (Throwable ignored) {}
         netCacheMs = netCache;
-        ArrayList<String> options = new ArrayList<>();
-        options.add("--http-reconnect");
-        options.add("--network-caching=" + netCache);
-        // sem mudança de velocidade na app, o time-stretch só gasta CPU; fica no celular como estava. Na TV: salta o filtro de laço só no recurso a software (a descodificação por hardware não muda)
-        if (tv) options.add("--avcodec-skiploopfilter=1"); else options.add("--audio-time-stretch");
-        options.add("--sub-text-scale=90");
-        perf("libvlc vai ser criado");
         // o player anterior (se acabou de fechar) ainda pode estar a soltar o libVLC na fila: o Fire TV Stick só tem um descodificador 4K, por isso
         // espera por ele (no máximo 3 s; normalmente 0 ms) antes de criar o novo
         if (VlcReaper.pending() > 0) {
@@ -1005,20 +996,19 @@ public class PlayerActivity extends Activity {
             boolean idle = VlcReaper.awaitIdle(3000);
             glog("libVLC anterior: esperou " + (SystemClock.elapsedRealtime() - w0) + " ms pela libertação" + (idle ? "" : " (passou o limite de 3 s; segue na mesma)"));
         }
-        libVLC = new LibVLC(this, options);
-        perf("libvlc pronto");
-        player = new MediaPlayer(libVLC);
+        perf("motor " + motorName + " vai ser criado");
+        player = newEngine(motorName);
+        fixLayoutFor(player);
+        perf("motor pronto");
         // na TV (Fire TV) o vídeo começa por TextureView: com SurfaceView a imagem ficava preta (só som) quando os controles sumiam, porque o Fire TV
         // passa o vídeo para outra camada da tela. Só quando a faixa é 4K (ou a fonte diz HDR) passa para SurfaceView, com guarda (ver "4K e HDR na TV")
-        player.attachViews(videoLayout, null, true, wantTexture());
-        player.setEventListener(this::onPlayerEvent);
+        player.attachViews(videoLayout, wantTexture());
+        player.setListener(this::onPlayerEvent);
         // rotação / mudança de tamanho da tela: refaz o zoom do modo Preencher e a proporção do Esticar
         watchVideoLayout(videoLayout);
 
         perf("MediaPlayer pronto");
-        Media media = makeMedia(0);
-        player.setMedia(media);
-        media.release();
+        player.open(url, 0, netCacheMs);
         player.play();
         perf("play() chamado");
         if (gx("gfPrepararProximo") != null) {   // só nos APK de teste: prepara já um "episódio seguinte" (id~~endereço), como a meio de um episódio
@@ -1031,15 +1021,6 @@ public class PlayerActivity extends Activity {
         rec = new PlayerRecovery();
         ui.postDelayed(recoveryTick, 500);
         setupAudioFocus();
-    }
-
-    /** o Media do filme (na abertura e quando a recuperação refaz a ligação); startAtMs > 0 abre já nessa posição (pedido HTTP novo a partir dali) */
-    private Media makeMedia(long startAtMs) {
-        Media media = new Media(libVLC, Uri.parse(url));
-        media.setHWDecoderEnabled(true, false);
-        media.addOption(":network-caching=" + netCacheMs);
-        if (startAtMs > 1000) media.addOption(String.format(Locale.ROOT, ":start-time=%.3f", startAtMs / 1000.0));
-        return media;
     }
 
     /** botões do meio e barra de baixo: escondidos ao carregar; o do meio some também enquanto o círculo gira no meio do filme */
@@ -1069,6 +1050,7 @@ public class PlayerActivity extends Activity {
             if (memTel == null) memTel = MemTelemetry.startIfTv(this, tv, new MemTelemetry.Host() {
                 @Override public boolean playing() { return player != null && player.isPlaying() && !buffering; }
                 @Override public String decoder() { return decoderKind(); }
+                @Override public String motor() { return player == null ? motorName : player.name(); }
                 @Override public String surface() { View v = videoLayout == null ? null : findVideoView(videoLayout); return v == null ? "?" : v.getClass().getSimpleName() + " (" + videoInfoLine() + ")"; }
             });
         } catch (Throwable t) { glog("telemetria de memória não iniciou: " + t); }
@@ -1092,21 +1074,17 @@ public class PlayerActivity extends Activity {
                             else if (cmd.equals("panelstate")) glog("painel do ajuste manual: aberto=" + subPanelOpen + " estado=\"" + (panelStatus == null ? "" : panelStatus.getText()) + "\" atraso=" + subDelayMs + " ms");
                             else if (cmd.equals("embstate")) glog("embutidas lidas: " + embVirtual.keySet() + " faixaAtiva=" + player.getSpuTrack() + " legendaApp=" + (candForTrack(player.getSpuTrack(), player.getSpuTracks()) != null) + " rodando=" + autoRunning);
                             else if (cmd.equals("track")) { userPickedSub = true; player.setSpuTrack(Integer.parseInt(val)); syncDelayToTrack(Integer.parseInt(val)); rememberSubKind(Integer.parseInt(val)); }
-                            else if (cmd.equals("audionext")) { MediaPlayer.TrackDescription[] at = player.getAudioTracks(); if (at != null && at.length > 0) { int cur = player.getAudioTrack(), k = 0; for (int q = 0; q < at.length; q++) if (at[q].id == cur) k = q; int nid = at[(k + 1) % at.length].id; player.setAudioTrack(nid); if (nid != -1) rememberAudio(nid); } }
-                            else if (cmd.equals("spunext")) { userPickedSub = true; MediaPlayer.TrackDescription[] st = player.getSpuTracks(); if (st != null && st.length > 0) { int cur = player.getSpuTrack(), k = 0; for (int q = 0; q < st.length; q++) if (st[q].id == cur) k = q; for (int q = 1; q <= st.length; q++) { int id = st[(k + q) % st.length].id; if (id != -1) { player.setSpuTrack(id); syncDelayToTrack(id); rememberSubKind(id); break; } } } }
+                            else if (cmd.equals("audionext")) { Engine.Track[] at = player.getAudioTracks(); if (at != null && at.length > 0) { int cur = player.getAudioTrack(), k = 0; for (int q = 0; q < at.length; q++) if (at[q].id == cur) k = q; int nid = at[(k + 1) % at.length].id; player.setAudioTrack(nid); if (nid != -1) rememberAudio(nid); } }
+                            else if (cmd.equals("spunext")) { userPickedSub = true; Engine.Track[] st = player.getSpuTracks(); if (st != null && st.length > 0) { int cur = player.getSpuTrack(), k = 0; for (int q = 0; q < st.length; q++) if (st[q].id == cur) k = q; for (int q = 1; q <= st.length; q++) { int id = st[(k + q) % st.length].id; if (id != -1) { player.setSpuTrack(id); syncDelayToTrack(id); rememberSubKind(id); break; } } } }
                             else if (cmd.equals("tela")) setScaleMode(Integer.parseInt(val));
                             else if (cmd.equals("noisy-direto") && noisyRx != null) noisyRx.onReceive(PlayerActivity.this, new Intent(android.media.AudioManager.ACTION_AUDIO_BECOMING_NOISY));   // só nos testes, se o sistema recusar o broadcast do adb
                             else if (cmd.equals("videostats")) {   // só nos testes (item 7, TextureView x SurfaceView): vista usada, quadros mostrados e perdidos, decodificador
-                                IMedia sm = null;
                                 try {
-                                    sm = player.getMedia();
-                                    Object st = sm == null ? null : sm.getClass().getMethod("getStats").invoke(sm);
                                     View vv = videoLayout == null ? null : findVideoView(videoLayout);
-                                    glog("VIDEOSTATS vista=" + (vv == null ? "?" : vv.getClass().getSimpleName()) + " mostrados=" + (st == null ? -1 : ((Number) st.getClass().getField("displayedPictures").get(st)).longValue())
-                                        + " perdidos=" + (st == null ? -1 : ((Number) st.getClass().getField("lostPictures").get(st)).longValue()) + " decodificador=" + decoderKind()
+                                    glog("VIDEOSTATS vista=" + (vv == null ? "?" : vv.getClass().getSimpleName()) + " mostrados=" + player.displayedPictures()
+                                        + " perdidos=" + player.lostPictures() + " decodificador=" + decoderKind() + " motor=" + player.name()
                                         + " | " + videoInfoLine());
                                 } catch (Throwable t) { glog("VIDEOSTATS erro " + t); }
-                                finally { if (sm != null) { try { sm.release(); } catch (Throwable ignored) {} } }
                             }
                             else if (cmd.equals("foco")) onAudioFocusChange(Integer.parseInt(val));   // só nos testes: a mesma entrada que o sistema usa (1 ganho, -1 perda, -2 perda por instantes)
                             else if (cmd.equals("foco-outro") && android.os.Build.VERSION.SDK_INT >= 26 && audioMgr != null) {   // só nos testes: "outra app" pede/larga o foco (1 = para sempre, 2 = por instantes, 0 = larga)
@@ -1178,7 +1156,7 @@ public class PlayerActivity extends Activity {
         try { return getSharedPreferences(SURF_PREFS, MODE_PRIVATE).getInt(SURF_FAILS, 0) < Video4k.MAX_FAILS; } catch (Throwable t) { return true; }
     }
 
-    private void watchVideoLayout(VLCVideoLayout l) {
+    private void watchVideoLayout(FrameLayout l) {
         l.addOnLayoutChangeListener((v, a, t, r, b, ol, ot, or, ob) -> {
             if (scaleIndex != 0 && (v.getWidth() != lastScaleW || v.getHeight() != lastScaleH)) ui.post(this::applyScale);
         });
@@ -1188,7 +1166,7 @@ public class PlayerActivity extends Activity {
     private void maybeSurface(boolean lastChance) {
         if (surfaceTried || player == null || destroyed || isFinishing() || !surfaceAllowed()) return;
         int w = 0, h = 0;
-        try { IMedia.VideoTrack vt = player.getCurrentVideoTrack(); if (vt != null) { w = vt.width; h = vt.height; } } catch (Throwable ignored) {}
+        try { Engine.VideoInfo vt = player.getCurrentVideoTrack(); if (vt != null) { w = vt.width; h = vt.height; } } catch (Throwable ignored) {}
         if ((w <= 0 || h <= 0) && !hdrClaimed) { if (lastChance) { surfaceTried = true; glog("vista: faixa desconhecida, fica TextureView"); } return; }
         surfaceTried = true;
         boolean want = Video4k.wantSurface(w, h, hdrClaimed);
@@ -1216,13 +1194,13 @@ public class PlayerActivity extends Activity {
             try { player.stop(); } catch (Throwable ignored) {}   // a saída de vídeo antiga acaba por inteiro antes de haver a vista nova
             player.detachViews();
             parent.removeView(videoLayout);
-            VLCVideoLayout nl = new VLCVideoLayout(this);
+            FrameLayout nl = player.createVideoLayout(this);
             parent.addView(nl, idx, match());   // a mesma posição: os controlos, as legendas do app e a cobertura continuam por cima
             videoLayout = nl;
             watchVideoLayout(nl);
             surfaceMode = toSurface;
             lastScaleW = -1; lastScaleH = -1;
-            player.attachViews(videoLayout, null, true, wantTexture());
+            player.attachViews(videoLayout, wantTexture());
             refreshFrame = true;
             applySubDelay();
             if (scaleIndex != 0) ui.post(this::applyScale);
@@ -1233,9 +1211,8 @@ public class PlayerActivity extends Activity {
                 ui.postDelayed(() -> {   // dá tempo à SurfaceView nova para ter a sua superfície
                     try {
                         if (player == null || destroyed || isFinishing() || surfaceMode != toSurface) return;
-                        Media m2 = makeMedia(reopenAt);
                         rebuilding = true; rebuildArmed = false; rebuildKeep = true; restoreMs = reopenAt;   // ao tocar, a recuperação repõe legendas baixadas, faixa e áudio
-                        player.setMedia(m2); m2.release(); player.play();
+                        player.open(url, reopenAt, netCacheMs); player.play();
                         rebuildArmed = true;
                         glog("vista: filme reaberto no ponto " + reopenAt + " ms (" + (toSurface ? "SurfaceView" : "TextureView") + ")");
                     } catch (Throwable t) { glog("vista: não reabriu: " + t); }
@@ -1318,7 +1295,7 @@ public class PlayerActivity extends Activity {
     private String videoVerdict() {
         StringBuilder b = new StringBuilder();
         try {
-            IMedia.VideoTrack vt = player == null ? null : player.getCurrentVideoTrack();
+            Engine.VideoInfo vt = player == null ? null : player.getCurrentVideoTrack();
             int w = vt == null ? 0 : vt.width, h = vt == null ? 0 : vt.height;
             View vv = videoLayout == null ? null : findVideoView(videoLayout);
             b.append("Imagem ").append(w > 0 ? w + "x" + h : "?").append(w > 0 ? (SourceRes.isNot4k(w, h) ? " (não é 4K)" : " (4K real)") : "");
@@ -1339,7 +1316,7 @@ public class PlayerActivity extends Activity {
     private void checkReal4k() {
         if (real4kDone || player == null || destroyed || isFinishing()) return;
         int w = 0, h = 0;
-        try { IMedia.VideoTrack vt = player.getCurrentVideoTrack(); if (vt != null) { w = vt.width; h = vt.height; } } catch (Throwable ignored) {}
+        try { Engine.VideoInfo vt = player.getCurrentVideoTrack(); if (vt != null) { w = vt.width; h = vt.height; } } catch (Throwable ignored) {}
         if (w <= 0 || h <= 0) { if (++real4kTries < 6) ui.postDelayed(this::checkReal4k, 1000); return; }
         real4kDone = true;
         glog("4K real: imagem " + w + "x" + h + (claim4k ? ", a fonte dizia 4K" : ""));
@@ -1349,11 +1326,137 @@ public class PlayerActivity extends Activity {
         }
     }
 
-    // ---------- eventos do VLC ----------
-    private void onPlayerEvent(MediaPlayer.Event event) {
+    // ---------- o motor: VLC (libVLC) ou Fire TV (Media3/ExoPlayer) ----------
+    // Interruptor de teste: extra gfMotor=exo|vlc (só nos APK de teste) ou a preferência "motor" ("vlc", "exo" ou "auto" = Exo na TV e VLC no telemóvel),
+    // que o dono muda no painel de legendas («Motor: Fire TV / VLC»). Por omissão nesta versão de teste: "vlc". O telemóvel usa SEMPRE o VLC.
+    // Reserva: se o Exo não der (formato/descodificador, ou erro antes do 1.º quadro) o mesmo filme reabre na mesma posição com o VLC (switchEngine).
+    static final String MOTOR_PREFS = "gf-player", MOTOR_KEY = "motor";
+    private String motorName = "vlc";
+    private boolean motorFellBack = false, engineSwitched = false, switchedRestore = false, motorFromTest = false;
+    private String restoreSpuName = null, restoreAudioName = null;
+
+    private void pickMotor() {
+        String x = gx("gfMotor");
+        String pref = "vlc";
+        try { pref = getSharedPreferences(MOTOR_PREFS, MODE_PRIVATE).getString(MOTOR_KEY, "vlc"); } catch (Throwable ignored) {}
+        String want = x != null ? x : pref;
+        if ("auto".equals(want)) want = tv ? "exo" : "vlc";
+        if ("exo".equals(want) && !tv && x == null) want = "vlc";   // o telemóvel nunca usa o Exo (só um teste o pede à força)
+        motorName = "exo".equals(want) ? "exo" : "vlc";
+        motorFromTest = x != null;
+        CrashReporter.motor = motorName;
+        glog("motor: " + motorName + (x != null ? " (extra gfMotor)" : " (preferência \"" + pref + "\")") + (tv ? " | TV" : " | telemóvel"));
+    }
+
+    private Engine newEngine(String m) {
+        if ("exo".equals(m)) {
+            try { return new ExoEngine(this, netCacheMs, gx("gfTunnel") != null); }
+            catch (Throwable t) { glog("motor da Fire TV não deu: não arrancou (" + t + "); volto ao VLC"); motorFellBack = true; }
+        }
+        motorName = "vlc";
+        CrashReporter.motor = "vlc";
+        return new VlcEngine(this, tv, netCacheMs);
+    }
+
+    /** o contentor de vídeo não é o do motor (o Exo falhou ao arrancar depois de a vista estar feita): refaz-o */
+    private void fixLayoutFor(Engine e) {
+        boolean exoLayout = videoLayout instanceof ExoEngine.ExoLayout;
+        if (exoLayout == "exo".equals(e.name())) return;
+        ViewGroup parent = (ViewGroup) videoLayout.getParent();
+        int idx = parent.indexOfChild(videoLayout);
+        parent.removeView(videoLayout);
+        videoLayout = e.createVideoLayout(this);
+        parent.addView(videoLayout, idx, match());
+    }
+
+    /** a faixa embutida com a mesma língua (e o mesmo «forçada») que a de antes, noutro motor; senão fica o alvo que havia */
+    private int embeddedByName(Engine.Track[] tr, String oldName, int dflt) {
+        String lk = TrackMemory.audioKey(oldName);
+        boolean forced = oldName.toLowerCase(Locale.ROOT).contains("forced") || oldName.toLowerCase(Locale.ROOT).contains("forçad");
+        if (tr != null && lk != null) for (Engine.Track d : tr) {
+            if (d.id == -1 || !embeddedSpu.contains(d.id) || d.name == null || !lk.equals(TrackMemory.audioKey(d.name))) continue;
+            String ln = d.name.toLowerCase(Locale.ROOT);
+            if (forced == (ln.contains("forced") || ln.contains("forçad"))) return d.id;
+        }
+        return dflt;
+    }
+
+    private String trackNameOf(Engine.Track[] t, int id) { if (t != null) for (Engine.Track d : t) if (d.id == id) return d.name; return null; }
+
+    /**
+     * Troca de motor a meio do filme (a reserva automática ou o botão «Motor»): o mesmo filme, na mesma posição, com legendas baixadas, legenda e áudio repostos
+     * (a recuperação de quedas faz o resto, como ao refazer uma ligação). Tudo na thread da tela; o motor velho larga-se já (o Exo) ou na fila VlcReaper (o VLC),
+     * e o Exo só abre quando a fila acabou (o Fire TV Stick só tem um descodificador 4K).
+     */
+    private void switchEngine(String to, String why, boolean fallback) {
+        if (player == null || destroyed || isFinishing() || to.equals(player.name()) || videoLayout == null || !(videoLayout.getParent() instanceof ViewGroup)) return;
+        if (fallback) { if (motorFellBack) return; motorFellBack = true; }
+        final Engine old = player;
+        long at = 0;
+        try { at = Math.max(0, old.getTime()); } catch (Throwable ignored) {}
+        final boolean wasPlaying = playing;
+        glog(fallback ? "motor da Fire TV não deu: " + why + "; volto ao VLC (posição " + at + " ms)" : "motor: troca " + old.name() + " -> " + to + " (" + why + ") na posição " + at + " ms");
+        try { CrashReporter.crumb("motor " + old.name() + " -> " + to + ": " + why); } catch (Throwable ignored) {}
+        if (wasPlaying && !rebuilding) {   // o estado a repor é o de ANTES da troca (durante a recuperação o motor novo ainda não tem faixas)
+            try {
+                restoreAudio = old.getAudioTrack();
+                restoreSpu = old.getSpuTrack();
+                restoreSpuPos = restoreSpu != -1 && isDownloaded(restoreSpu) ? downloadedPos(restoreSpu) : -1;
+                restoreAudioName = trackNameOf(old.getAudioTracks(), restoreAudio);
+                restoreSpuName = restoreSpuPos < 0 ? trackNameOf(old.getSpuTracks(), restoreSpu) : null;
+                if (restoreSpu == -1) restoreSpu = NO_TRACK;
+            } catch (Throwable th) { glog("motor: não leu as faixas: " + th); }
+        }
+        try { old.setListener(null); } catch (Throwable ignored) {}
+        try { old.detachViews(); } catch (Throwable ignored) {}
+        ViewGroup parent = (ViewGroup) videoLayout.getParent();
+        int idx = parent.indexOfChild(videoLayout);
+        parent.removeView(videoLayout);
+        if (old.name().equals("exo")) { try { old.stop(); } catch (Throwable ignored) {} try { old.release(); } catch (Throwable ignored) {} }   // rápido e na thread da tela
+        else VlcReaper.run(() -> { try { old.stop(); } catch (Throwable ignored) {} try { old.release(); } catch (Throwable ignored) {} });
+        Engine ne = newEngine(to);
+        player = ne;
+        videoLayout = ne.createVideoLayout(this);
+        parent.addView(videoLayout, idx, match());
+        watchVideoLayout(videoLayout);
+        surfaceMode = false; surfaceTried = false; surfaceGuard = null; voutSeen = false; voutCount = -1; real4kDone = false; real4kTries = 0;
+        vlcFitSet = false; lastScaleW = -1; lastScaleH = -1; swapCaptured = false; refreshFrame = true;
+        pendingEnd = null; lastBufPct = 0f;
+        ne.attachViews(videoLayout, wantTexture());
+        ne.setListener(this::onPlayerEvent);
+        applySubDelay();
+        if (scaleIndex != 0) ui.post(this::applyScale);
+        if (rec != null) rec.reset(nowSec(), -1);
+        rebuilding = wasPlaying; rebuildArmed = false; rebuildKeep = wasPlaying; restoreMs = at; engineSwitched = wasPlaying;
+        buffering = true; applyChrome(); spinner.setVisibility(View.VISIBLE);
+        loadingLabel.setText("A abrir com o " + (ne.name().equals("exo") ? "motor da Fire TV" : "VLC") + "…");
+        loadingLabel.setVisibility(View.VISIBLE);
+        final long fat = at;
+        final Runnable open = new Runnable() { int tries = 0; @Override public void run() {
+            if (player != ne || destroyed || isFinishing()) return;
+            if (VlcReaper.pending() > 0 && tries++ < 30) { ui.postDelayed(this, 100); return; }   // o VLC velho ainda larga o descodificador
+            try { ne.open(url, fat, netCacheMs); ne.play(); rebuildArmed = true; glog("motor: filme aberto com o " + ne.name() + " em " + fat + " ms"); }
+            catch (Throwable t) { glog("motor: não abriu: " + t); }
+        } };
+        open.run();
+    }
+
+    /** botão «Motor: Fire TV / VLC» do painel de legendas (só na TV): alterna, guarda a escolha e reabre o filme na mesma posição */
+    private void toggleMotor() {
+        if (player == null) return;
+        String to = "exo".equals(player.name()) ? "vlc" : "exo";
+        try { getSharedPreferences(MOTOR_PREFS, MODE_PRIVATE).edit().putString(MOTOR_KEY, to).apply(); } catch (Throwable ignored) {}
+        motorFellBack = false;
+        closeSubPanel();
+        switchEngine(to, "escolha no painel de legendas", false);
+        noticeQuiet("Motor: " + ("exo".equals(to) ? "Fire TV" : "VLC"), 3000);
+    }
+
+    // ---------- eventos do motor ----------
+    private void onPlayerEvent(Engine.Event event) {
         if (player == null || destroyed) return;   // evento que chegou depois de fechar a tela
         switch (event.type) {
-            case MediaPlayer.Event.Playing:
+            case Engine.Event.Playing:
                 if (!perfPlaying) { perfPlaying = true; perf("evento Playing"); }
                 if (rebuilding && rebuildArmed) { rebuilding = false; rebuildArmed = false; rec.rebuilt(nowSec()); ui.post(this::seekAfterRebuild); ui.postDelayed(this::restoreAfterRebuild, 800); }
                 pendingEnd = null;
@@ -1373,10 +1476,10 @@ public class PlayerActivity extends Activity {
                 if (!playing) { playing = true; ui.postDelayed(this::attachReadySubs, 1500); selectEmbeddedPortugueseLater(); ovTestScript(); ui.postDelayed(this::restoreAudioMemory, 2000); ui.postDelayed(this::restoreAudioMemory, 6000); ui.postDelayed(this::restoreSubKind, 1200); }
                 scheduleHide();
                 break;
-            case MediaPlayer.Event.ESAdded:
+            case Engine.Event.ESAdded:
                 if (tv && !rateTried && matchRateOn()) ui.post(() -> maybeMatchRate("faixa"));   // os quadros/s da faixa, antes do 1.º quadro
                 break;
-            case MediaPlayer.Event.Vout:
+            case Engine.Event.Vout:
                 voutCount = event.getVoutCount();
                 if (voutCount > 0) { voutSeen = true; if (!real4kDone) ui.postDelayed(this::checkReal4k, 1200); if (tv && !surfaceTried) ui.postDelayed(() -> maybeSurface(true), 300); }   // 4K ou HDR: a troca de vista só depois do 1.º quadro (a meio da abertura da saída de vídeo o libVLC não a refaz)
                 if (!perfVout && event.getVoutCount() > 0) { perfVout = true; perf("primeiro quadro (Vout)"); }
@@ -1387,12 +1490,12 @@ public class PlayerActivity extends Activity {
                 if (scaleIndex != 0) ui.post(this::applyScale);
                 if (controlsShown) ui.post(() -> raiseSubs(true));
                 break;
-            case MediaPlayer.Event.Paused:
+            case Engine.Event.Paused:
                 playButton.setIcon(PlayerUi.Icon.PLAY);
                 savePosition(true);
                 holdScreen();
                 break;
-            case MediaPlayer.Event.Buffering:
+            case Engine.Event.Buffering:
                 boolean buf = event.getBuffering() < 100f;
                 if (!buf) lastBufEnd = SystemClock.uptimeMillis();   // só a sonda de testes lê isto
                 if (buf && !buffering && perfTime) { perfRebuf++; perf("parou para encher o buffer #" + perfRebuf + " (tempo do filme " + player.getTime() + " ms)"); }
@@ -1405,11 +1508,11 @@ public class PlayerActivity extends Activity {
                 applyChrome();
                 if (buf) loadingLabel.setText(String.format(Locale.ROOT, "A carregar %d%%", (int) event.getBuffering()));
                 break;
-            case MediaPlayer.Event.LengthChanged:
+            case Engine.Event.LengthChanged:
                 lengthLabel.setText(format(player.getLength()));
                 seek.setSeekable(player.getLength() > 0);
                 break;
-            case MediaPlayer.Event.TimeChanged:
+            case Engine.Event.TimeChanged:
                 long t = player.getTime(), len = player.getLength();
                 if (!perfTime && t > 0) { perfTime = true; perf("tempo a andar (" + t + " ms)"); maybeReportStart(t); }
                 if (len > 0) seek.setSeekable(true);
@@ -1421,17 +1524,22 @@ public class PlayerActivity extends Activity {
                 if (len > 0) lengthLabel.setText(format(len));
                 savePosition(false);
                 break;
-            case MediaPlayer.Event.EndReached:
+            case Engine.Event.EndReached:
                 // "terminou" a meio do filme = a ligação fechou (debrid/servidor): o vigia refaz a ligação; só o fim de verdade fecha o player
                 if (rebuilding || gaveUpShown) break;
                 glog("recuperação: EndReached em " + player.getTime() + " ms de " + player.getLength() + " ms");
                 pendingEnd = PlayerRecovery.State.ENDED;
                 ui.post(recoveryTick);
                 break;
-            case MediaPlayer.Event.EncounteredError:
+            case Engine.Event.EncounteredError:
+                if (event.fallbackWorthy && "exo".equals(player.name())) {   // formato/descodificador que o motor da Fire TV não tem: o mesmo filme, na mesma posição, com o VLC
+                    final String why = event.why;
+                    ui.post(() -> switchEngine("vlc", why, true));
+                    break;
+                }
                 if (surfaceGuard != null) surfaceGuard.error();   // a SurfaceView acabou de entrar: recua para a TextureView (a recuperação segue o seu caminho)
                 if (rebuilding || gaveUpShown) break;
-                glog("recuperação: erro do libVLC em " + player.getTime() + " ms");
+                glog("recuperação: erro do " + (player.name().equals("exo") ? "motor Exo (" + event.why + ")" : "libVLC") + " em " + player.getTime() + " ms");
                 pendingEnd = PlayerRecovery.State.ERROR;
                 ui.post(recoveryTick);
                 break;
@@ -1639,9 +1747,9 @@ public class PlayerActivity extends Activity {
     }
 
     private int downloadedPos(int trackId) {
-        MediaPlayer.TrackDescription[] all = player.getSpuTracks();
+        Engine.Track[] all = player.getSpuTracks();
         int n = 0;
-        if (all != null) for (MediaPlayer.TrackDescription d : all) {
+        if (all != null) for (Engine.Track d : all) {
             if (d.id == -1 || !isDownloaded(d.id)) continue;
             if (d.id == trackId) return n;
             n++;
@@ -1666,7 +1774,7 @@ public class PlayerActivity extends Activity {
         loadingLabel.setText("A reconectar…");
         loadingLabel.setVisibility(View.VISIBLE);
         rec.rebuilt(nowSec());
-        final MediaPlayer p = player;
+        final Engine p = player;
         final int gen = ++rebuildGen;
         // o stop() espera a thread de leitura do libVLC, que pode estar presa na ligação pendurada: fora da thread da tela
         final int rbCount = rec.rebuildCount();
@@ -1682,9 +1790,7 @@ public class PlayerActivity extends Activity {
                 if (destroyed || player != p || gen != rebuildGen || gaveUpShown) return;
                 try {
                     if (freshUrl != null) { url = freshUrl; noticeQuiet("Ligação renovada ✓", 2000); }
-                    Media m = makeMedia(keep ? posMs : 0);
-                    p.setMedia(m);
-                    m.release();
+                    p.open(url, keep ? posMs : 0, netCacheMs);
                     p.play();
                     rebuildArmed = true;
                     glog("recuperação: Media novo aberto" + (keep ? " em " + posMs + " ms" : " (abertura de novo)"));
@@ -1711,6 +1817,13 @@ public class PlayerActivity extends Activity {
         try {
             long t = player.getTime();
             if (restoreMs > 1000 && Math.abs(t - restoreMs) > 5000) { glog("recuperação: posição " + t + " ms; indo para " + restoreMs + " ms"); player.setTime(restoreMs); }
+            if (engineSwitched) {   // os ids das faixas embutidas são os do motor novo: lê-os antes de juntar as legendas baixadas
+                engineSwitched = false;
+                Engine.Track[] t0 = player.getSpuTracks();
+                if (embeddedKnown) { embeddedSpu.clear(); if (t0 != null) for (Engine.Track d : t0) embeddedSpu.add(d.id); embeddedPtId = findEmbeddedPt(t0, attached.isEmpty()); }
+                glog("motor trocado: faixas embutidas do " + player.name() + ": " + (t0 == null ? "?" : java.util.Arrays.toString(t0)));
+                switchedRestore = true;
+            }
             for (SubtitleSync.Cand c : attached) { try { if (c.uri != null) player.addSlave(0, c.uri, false); } catch (Throwable th) { glog("recuperação: legenda: " + th); } }
             lastSyncKey = "\0";
             ui.postDelayed(() -> restoreTracks(30), 300);
@@ -1720,21 +1833,27 @@ public class PlayerActivity extends Activity {
     private void restoreTracks(int tries) {
         if (player == null || destroyed) return;
         try {
-            MediaPlayer.TrackDescription[] tr = player.getSpuTracks();
+            Engine.Track[] tr = player.getSpuTracks();
             ArrayList<Integer> dl = new ArrayList<>();
-            if (tr != null) for (MediaPlayer.TrackDescription d : tr) if (d.id != -1 && !embeddedSpu.contains(d.id)) dl.add(d.id);
+            if (tr != null) for (Engine.Track d : tr) if (d.id != -1 && !embeddedSpu.contains(d.id)) dl.add(d.id);
             if (dl.size() < attached.size() && tries > 0) { ui.postDelayed(() -> restoreTracks(tries - 1), 250); return; }
             for (Object[] e : embVirtual.values()) { int k = attached.indexOf((SubtitleSync.Cand) e[0]); if (k >= 0 && k < dl.size()) e[1] = dl.get(k); }
             int target = player.getSpuTrack();
             if (restoreSpuPos >= 0 && restoreSpuPos < dl.size()) target = dl.get(restoreSpuPos);
             else if (restoreSpu == -1) target = -1;
+            else if (switchedRestore && restoreSpuName != null && restoreSpu != NO_TRACK && restoreSpuPos < 0) target = embeddedByName(tr, restoreSpuName, target);   // outro motor: as faixas embutidas têm ids outros; vale a língua
             else if (restoreSpu != NO_TRACK && restoreSpuPos < 0 && trackExists(restoreSpu)) target = restoreSpu;
             if (target != player.getSpuTrack()) player.setSpuTrack(target);
             panelTrack = target;
             lastSyncKey = "\0";
             syncDelayToTrack(target);
-            MediaPlayer.TrackDescription[] au = player.getAudioTracks();
-            if (restoreAudio != NO_TRACK && au != null) for (MediaPlayer.TrackDescription d : au) if (d.id == restoreAudio) { if (player.getAudioTrack() != restoreAudio) player.setAudioTrack(restoreAudio); break; }
+            Engine.Track[] au = player.getAudioTracks();
+            if (switchedRestore && restoreAudioName != null && au != null) {   // outro motor: a língua da faixa de áudio de antes
+                String lk = TrackMemory.audioKey(restoreAudioName);
+                for (Engine.Track d : au) if (d.id != -1 && lk != null && lk.equals(TrackMemory.audioKey(d.name))) { if (player.getAudioTrack() != d.id) player.setAudioTrack(d.id); break; }
+                switchedRestore = false; restoreAudioName = null; restoreSpuName = null;
+            }
+            else if (restoreAudio != NO_TRACK && au != null) for (Engine.Track d : au) if (d.id == restoreAudio) { if (player.getAudioTrack() != restoreAudio) player.setAudioTrack(restoreAudio); break; }
             glog("recuperação: reposto: legenda " + target + " (" + dl.size() + " baixadas), áudio " + player.getAudioTrack() + ", atraso " + subDelayMs + " ms, posição " + player.getTime() + " ms");
         } catch (Throwable th) { glog("recuperação: repor faixas: " + th); }
     }
@@ -1778,24 +1897,24 @@ public class PlayerActivity extends Activity {
         finish();
     }
 
-    private MediaPlayer.Chapter[] flowChapters;
+    private Engine.Chapter[] flowChapters;
     private long flowChaptersAt = -1;
-    private MediaPlayer.Chapter[] chaptersNow() {
+    private Engine.Chapter[] chaptersNow() {
         long now = SystemClock.uptimeMillis();
         if (flowChaptersAt >= 0 && now - flowChaptersAt < 4000) return flowChapters;
         flowChaptersAt = now;
-        try { flowChapters = player == null ? null : player.getChapters(-1); } catch (Throwable t) { flowChapters = null; }
+        try { flowChapters = player == null ? null : player.getChapters(); } catch (Throwable t) { flowChapters = null; }
         return flowChapters;
     }
     String[] flowChapterNames() {
-        MediaPlayer.Chapter[] c = chaptersNow();
+        Engine.Chapter[] c = chaptersNow();
         if (c == null) return null;
         String[] n = new String[c.length];
         for (int i = 0; i < c.length; i++) n[i] = c[i] == null ? "" : c[i].name;
         return n;
     }
     long[] flowChapterStarts() {
-        MediaPlayer.Chapter[] c = chaptersNow();
+        Engine.Chapter[] c = chaptersNow();
         if (c == null) return null;
         long[] n = new long[c.length];
         for (int i = 0; i < c.length; i++) n[i] = c[i] == null ? 0 : c[i].timeOffset;
@@ -1904,8 +2023,7 @@ public class PlayerActivity extends Activity {
         }
         try { loadingLabel.setText(msg); loadingLabel.setVisibility(View.VISIBLE); spinner.setVisibility(View.VISIBLE); } catch (Throwable ignored) {}
         try { if (subOverlay != null) subOverlay.setVisibility(View.GONE); } catch (Throwable ignored) {}
-        final MediaPlayer p = player;
-        final LibVLC lv = libVLC;
+        final Engine p = player;
         if (audioSync != null) { try { audioSync.stop(); } catch (Throwable ignored) {} }
         final java.util.concurrent.atomic.AtomicBoolean launched = new java.util.concurrent.atomic.AtomicBoolean(false);
         final Runnable go = () -> {
@@ -1915,13 +2033,12 @@ public class PlayerActivity extends Activity {
             finish();
             overridePendingTransition(0, 0);
         };
-        player = null; libVLC = null;
-        try { if (p != null) p.setEventListener(null); } catch (Throwable ignored) {}
+        player = null;
+        try { if (p != null) p.setListener(null); } catch (Throwable ignored) {}
         VlcReaper.run(() -> {
             try { if (p != null) p.stop(); } catch (Throwable ignored) {}
             try { if (p != null) p.detachViews(); } catch (Throwable ignored) {}
             try { if (p != null) p.release(); } catch (Throwable ignored) {}
-            try { if (lv != null) lv.release(); } catch (Throwable ignored) {}
             ui.post(go);
         });
         ui.postDelayed(go, 6000);
@@ -2526,15 +2643,9 @@ public class PlayerActivity extends Activity {
         if (seekSpinning) { seekSpinning = false; if (!buffering) spinner.setVisibility(View.GONE); }
     }
 
-    /** quadros mostrados pelo libVLC desde o início da mídia (-1 se não der) */
+    /** quadros mostrados pelo motor desde o início da mídia (-1 se não der) */
     private long displayedPictures() {
-        IMedia sm = null;
-        try {
-            sm = player.getMedia();
-            Object st = sm == null ? null : sm.getClass().getMethod("getStats").invoke(sm);
-            return st == null ? -1 : ((Number) st.getClass().getField("displayedPictures").get(st)).longValue();
-        } catch (Throwable t) { return -1; }
-        finally { if (sm != null) { try { sm.release(); } catch (Throwable ignored) {} } }
+        try { return player == null ? -1 : player.displayedPictures(); } catch (Throwable t) { return -1; }
     }
 
     /** instantes (uptime) do 1.º e do último seek do utilizador durante a sonda, e do último fim de buffer; só a sonda os lê */
@@ -2588,7 +2699,7 @@ public class PlayerActivity extends Activity {
     }
 
     private void chooseAudio() {
-        MediaPlayer.TrackDescription[] tracks = player.getAudioTracks();
+        Engine.Track[] tracks = player.getAudioTracks();
         pickTrack("Áudio", tracks, player.getAudioTrack(), id -> { player.setAudioTrack(id); rememberAudio(id); });
     }
 
@@ -2606,8 +2717,8 @@ public class PlayerActivity extends Activity {
 
     private void rememberAudio(int id) {
         try {
-            MediaPlayer.TrackDescription[] at = player.getAudioTracks();
-            if (at != null) for (MediaPlayer.TrackDescription d : at) if (d.id == id && d.id != -1 && d.name != null) {
+            Engine.Track[] at = player.getAudioTracks();
+            if (at != null) for (Engine.Track d : at) if (d.id == id && d.id != -1 && d.name != null) {
                 android.content.SharedPreferences.Editor ed = getSharedPreferences(TRACK_PREFS, MODE_PRIVATE).edit().putString(audioKey(), d.name);
                 String lk = TrackMemory.audioKey(d.name);
                 if (metaId != null && lk != null) ed.putString("aser:" + EpisodeFlow.seriesIdOf(metaId), lk);   // a língua vale em todos os episódios da série
@@ -2621,12 +2732,12 @@ public class PlayerActivity extends Activity {
     private void restoreAudioMemory() {
         if (audioMemDone || player == null || destroyed) return;
         try {
-            MediaPlayer.TrackDescription[] at = player.getAudioTracks();
+            Engine.Track[] at = player.getAudioTracks();
             if (at == null || at.length < 3) { if (at != null && at.length > 0 && at.length < 3) audioMemDone = true; return; }   // uma só faixa (além do "Desativado"): nada a escolher
             audioMemDone = true;
             String want = getSharedPreferences(TRACK_PREFS, MODE_PRIVATE).getString(audioKey(), null);
             int cur = player.getAudioTrack();
-            if (want != null) for (MediaPlayer.TrackDescription d : at) if (d.id != -1 && want.equals(d.name)) {
+            if (want != null) for (Engine.Track d : at) if (d.id != -1 && want.equals(d.name)) {
                 if (d.id != cur) { player.setAudioTrack(d.id); glog("áudio: voltou à faixa guardada: " + d.name); }
                 return;
             }
@@ -2635,8 +2746,8 @@ public class PlayerActivity extends Activity {
             String sid = metaId == null ? null : EpisodeFlow.seriesIdOf(metaId);
             String serKey = sid == null ? null : sp.getString("aser:" + sid, null);
             if (serKey == null && sid != null) serKey = TrackMemory.audioKey(sp.getString("s:" + sid, null));   // memória antiga (nome da faixa)
-            ArrayList<MediaPlayer.TrackDescription> real = new ArrayList<>();
-            for (MediaPlayer.TrackDescription d : at) if (d.id != -1) real.add(d);
+            ArrayList<Engine.Track> real = new ArrayList<>();
+            for (Engine.Track d : at) if (d.id != -1) real.add(d);
             String[] names = new String[real.size()];
             int curIdx = -1;
             for (int i = 0; i < names.length; i++) { names[i] = real.get(i).name; if (real.get(i).id == cur) curIdx = i; }
@@ -2958,7 +3069,7 @@ public class PlayerActivity extends Activity {
         if (player == null || destroyed || isFinishing()) return;
         if (!subsAttached) { if (tries < 60) ui.postDelayed(() -> lateAttachAi(c, name, tries + 1), 1000); return; }
         if (!cands.isEmpty()) { glog("legenda de IA ignorada: entretanto há PT humana"); return; }
-        MediaPlayer.TrackDescription[] tr = player.getSpuTracks();
+        Engine.Track[] tr = player.getSpuTracks();
         boolean embFull = embeddedPtId != NO_TRACK && findEmbeddedPt(tr, false) != NO_TRACK;   // PT embutida completa: não precisa de IA (a "forçada" não conta)
         if (embFull) { glog("legenda de IA ignorada: o ficheiro traz PT embutida"); return; }
         Uri b = blankSubtitle(70);
@@ -3034,8 +3145,8 @@ public class PlayerActivity extends Activity {
         awaitNewTrack(before, 24, id -> { if (id != null && player != null && !destroyed && !userPickedSub && player.getSpuTrack() == id) player.setSpuTrack(active); });
     }
 
-    private static int[] trackIdsOf(MediaPlayer.TrackDescription[] t) { int[] o = new int[t == null ? 0 : t.length]; for (int i = 0; i < o.length; i++) o[i] = t[i].id; return o; }
-    private static String[] trackNamesOf(MediaPlayer.TrackDescription[] t) { String[] o = new String[t == null ? 0 : t.length]; for (int i = 0; i < o.length; i++) o[i] = t[i].name; return o; }
+    private static int[] trackIdsOf(Engine.Track[] t) { int[] o = new int[t == null ? 0 : t.length]; for (int i = 0; i < o.length; i++) o[i] = t[i].id; return o; }
+    private static String[] trackNamesOf(Engine.Track[] t) { String[] o = new String[t == null ? 0 : t.length]; for (int i = 0; i < o.length; i++) o[i] = t[i].name; return o; }
 
     private boolean benchSeeded;
     private void startTradutor(java.util.List<SubtitleSync.Found> en) {
@@ -3134,7 +3245,7 @@ public class PlayerActivity extends Activity {
     private boolean canTranslate() {
         if (tv || tradutor == null || trCand != null || player == null) return false;
         if (trHasEnglish) return true;
-        MediaPlayer.TrackDescription[] t = player.getSpuTracks();
+        Engine.Track[] t = player.getSpuTracks();
         return SubLang.pickEnglish(trackIdsOf(t), trackNamesOf(t), embeddedSpu) != SubLang.NONE;
     }
 
@@ -3310,13 +3421,13 @@ public class PlayerActivity extends Activity {
     private boolean embeddedKnown = false;
 
     /** legenda PT/BR que veio dentro do arquivo (a primeira que não seja "forçada"); NO_TRACK se não houver */
-    private int findEmbeddedPt(MediaPlayer.TrackDescription[] t) { return findEmbeddedPt(t, true); }
+    private int findEmbeddedPt(Engine.Track[] t) { return findEmbeddedPt(t, true); }
 
     /** allowForced=false: ignora a faixa "forçada" (só traduz falas estrangeiras; escolhê-la no lugar da legenda completa deixaria o filme sem diálogo legendado) */
-    private int findEmbeddedPt(MediaPlayer.TrackDescription[] t, boolean allowForced) {
+    private int findEmbeddedPt(Engine.Track[] t, boolean allowForced) {
         if (t == null) return NO_TRACK;
         int first = NO_TRACK;
-        for (MediaPlayer.TrackDescription d : t) {
+        for (Engine.Track d : t) {
             if (d.id == -1 || !isPortuguese(d.name)) continue;
             if (embeddedKnown && !embeddedSpu.contains(d.id)) continue;
             String n = d.name.toLowerCase(Locale.ROOT);
@@ -3332,9 +3443,9 @@ public class PlayerActivity extends Activity {
         long len = player.getLength();
         if (len <= 0 && attachTries++ < 12) { ui.postDelayed(this::attachReadySubs, 1000); return; }
         subsAttached = true;
-        MediaPlayer.TrackDescription[] t = player.getSpuTracks();
+        Engine.Track[] t = player.getSpuTracks();
         embeddedKnown = true;
-        if (t != null) for (MediaPlayer.TrackDescription d : t) embeddedSpu.add(d.id);
+        if (t != null) for (Engine.Track d : t) embeddedSpu.add(d.id);
         // a faixa embutida "forçada" só vale se não houver NENHUMA legenda baixada para mostrar no lugar dela
         embeddedPtId = findEmbeddedPt(t, cands.isEmpty());
         glog("legenda PT embutida: " + (embeddedPtId == NO_TRACK ? "não há" : "faixa " + embeddedPtId));
@@ -3381,7 +3492,7 @@ public class PlayerActivity extends Activity {
         // liga a PT/BR que vier dentro do próprio arquivo (vem perfeitamente sincronizada); se não houver nada em português, desliga
         ui.postDelayed(() -> {
             if (player == null) return;
-            MediaPlayer.TrackDescription[] t = player.getSpuTracks();
+            Engine.Track[] t = player.getSpuTracks();
             if (t == null) return;
             int id = findEmbeddedPt(t, cands.isEmpty() && !subsDownloaded);
             if (id != NO_TRACK) { embeddedPtId = id; if (!userPickedSub) { player.setSpuTrack(id); syncDelayToTrack(id); } return; }
@@ -3465,9 +3576,9 @@ public class PlayerActivity extends Activity {
         @Override public boolean switchTo(SubtitleSync.Cand c) {
             if (player == null || c == null) return false;
             int idx = attached.indexOf(c), n = 0, id = Integer.MIN_VALUE;
-            MediaPlayer.TrackDescription[] t = player.getSpuTracks();
+            Engine.Track[] t = player.getSpuTracks();
             if (idx < 0 || t == null) return false;
-            for (MediaPlayer.TrackDescription d : t) {
+            for (Engine.Track d : t) {
                 if (d.id == -1 || !isDownloaded(d.id)) continue;
                 if (n++ == idx) { id = d.id; break; }
             }
@@ -3492,8 +3603,8 @@ public class PlayerActivity extends Activity {
         @Override public String debug() {
             if (player == null) return "sem player";
             StringBuilder b = new StringBuilder("tocando=" + player.isPlaying() + " carregando=" + buffering() + " faixa=" + player.getSpuTrack() + " baixadas=" + attached.size() + " addedSubs=" + addedSubs + " embeddedKnown=" + embeddedKnown + " faixas=[");
-            MediaPlayer.TrackDescription[] t = player.getSpuTracks();
-            if (t != null) for (MediaPlayer.TrackDescription d : t) b.append(d.id).append(':').append(d.name).append(isDownloaded(d.id) ? "(baixada)" : "").append("; ");
+            Engine.Track[] t = player.getSpuTracks();
+            if (t != null) for (Engine.Track d : t) b.append(d.id).append(':').append(d.name).append(isDownloaded(d.id) ? "(baixada)" : "").append("; ");
             return b.append("] cand=").append(candForTrack(player.getSpuTrack(), t) != null).toString();
         }
         @Override public int audioTrackId() {
@@ -3520,15 +3631,7 @@ public class PlayerActivity extends Activity {
             return c != null && c.url != null && c.url.startsWith("emb:") ? autoSource : (c != null && c.origin != null && !c.origin.isEmpty() ? "externa addon=" + c.origin.replaceAll("[^\\p{L}\\p{N} ._+-]", "") : "externa");
         }
         @Override public long lostFrames() {
-            // MediaPlayer.getMedia() faz retain() no Media (confirmado no bytecode do libVLC 3.6): quem chama tem de dar release(). Sem isso, a contagem do Media
-            // nunca chegava a zero ao fechar o player e ele (com a instância inteira do libVLC que ele segura) ficava na memória a cada filme.
-            IMedia m = null;
-            try {
-                m = player == null ? null : player.getMedia();
-                Object st = m == null ? null : m.getClass().getMethod("getStats").invoke(m);
-                return st == null ? -1 : ((Number) st.getClass().getField("lostPictures").get(st)).longValue();
-            } catch (Throwable t) { return -1; }
-            finally { if (m != null) { try { m.release(); } catch (Throwable ignored) {} } }
+            try { return player == null ? -1 : player.lostPictures(); } catch (Throwable t) { return -1; }
         }
     };
 
@@ -3638,10 +3741,10 @@ public class PlayerActivity extends Activity {
     private int panelPtRows;
     private ArrayList<Object[]> subEntries() {
         ArrayList<Object[]> out = new ArrayList<>(), english = new ArrayList<>();
-        MediaPlayer.TrackDescription[] all = player.getSpuTracks();
+        Engine.Track[] all = player.getSpuTracks();
         int n = 0, emb = 0, embTotal = 0;
-        if (all != null) for (MediaPlayer.TrackDescription d : all) if (d.id != -1 && !isDownloaded(d.id) && isPortuguese(d.name)) embTotal++;
-        if (all != null) for (MediaPlayer.TrackDescription d : all) {
+        if (all != null) for (Engine.Track d : all) if (d.id != -1 && !isDownloaded(d.id) && isPortuguese(d.name)) embTotal++;
+        if (all != null) for (Engine.Track d : all) {
             boolean eng = !tv && d.id != -1 && !isDownloaded(d.id) && SubLang.isEnglish(d.name);
             if (!(d.id == -1 || isPortuguese(d.name) || isDownloaded(d.id) || eng)) continue;
             String name;
@@ -3739,6 +3842,15 @@ public class PlayerActivity extends Activity {
         LinearLayout.LayoutParams rpl = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         rpl.rightMargin = dp(8);
         head.addView(report, rpl);
+        if (tv) {   // só na TV: o dono compara os dois motores no aparelho real
+            TextView mot = syncButton("Motor: Fire TV / VLC (agora: " + ("exo".equals(player.name()) ? "Fire TV" : "VLC") + ")");
+            mot.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
+            mot.setPadding(dp(14), dp(5), dp(14), dp(5));
+            mot.setOnClickListener(v -> toggleMotor());
+            LinearLayout.LayoutParams mtl = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            mtl.rightMargin = dp(8);
+            head.addView(mot, mtl);
+        }
         TextView details = syncButton("Detalhes");
         details.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
         details.setPadding(dp(14), dp(5), dp(14), dp(5));
@@ -4103,8 +4215,8 @@ public class PlayerActivity extends Activity {
     private void beginEmbedded(final int track, final int gen) {
         String found = null;
         int ordinal = -1, n = 0;
-        MediaPlayer.TrackDescription[] all = player.getSpuTracks();
-        if (all != null) for (MediaPlayer.TrackDescription d : all) {
+        Engine.Track[] all = player.getSpuTracks();
+        if (all != null) for (Engine.Track d : all) {
             if (d.id == -1 || isDownloaded(d.id)) continue;
             if (d.id == track) { found = d.name == null ? "" : d.name; ordinal = n; }
             n++;
@@ -4139,8 +4251,8 @@ public class PlayerActivity extends Activity {
     }
 
     private boolean trackExists(int id) {
-        MediaPlayer.TrackDescription[] all = player == null ? null : player.getSpuTracks();
-        if (all != null) for (MediaPlayer.TrackDescription d : all) if (d.id == id) return true;
+        Engine.Track[] all = player == null ? null : player.getSpuTracks();
+        if (all != null) for (Engine.Track d : all) if (d.id == id) return true;
         return false;
     }
 
@@ -4183,8 +4295,8 @@ public class PlayerActivity extends Activity {
 
     private java.util.HashSet<Integer> trackIds() {
         java.util.HashSet<Integer> ids = new java.util.HashSet<>();
-        MediaPlayer.TrackDescription[] all = player == null ? null : player.getSpuTracks();
-        if (all != null) for (MediaPlayer.TrackDescription d : all) ids.add(d.id);
+        Engine.Track[] all = player == null ? null : player.getSpuTracks();
+        if (all != null) for (Engine.Track d : all) ids.add(d.id);
         return ids;
     }
 
@@ -4192,8 +4304,8 @@ public class PlayerActivity extends Activity {
 
     private void awaitNewTrack(final java.util.HashSet<Integer> before, final int tries, final IdDone done) {
         Integer found = null;
-        MediaPlayer.TrackDescription[] all = player == null ? null : player.getSpuTracks();
-        if (all != null) for (MediaPlayer.TrackDescription d : all) if (!before.contains(d.id) && (found == null || d.id > found)) found = d.id;
+        Engine.Track[] all = player == null ? null : player.getSpuTracks();
+        if (all != null) for (Engine.Track d : all) if (!before.contains(d.id) && (found == null || d.id > found)) found = d.id;
         if (found != null) { done.on(found); return; }
         if (tries <= 0 || player == null) { done.on(null); return; }
         ui.postDelayed(() -> awaitNewTrack(before, tries - 1, done), 250);
@@ -4237,10 +4349,10 @@ public class PlayerActivity extends Activity {
     }
 
     /** legenda baixada que corresponde à faixa do VLC (as baixadas são as faixas novas, na ordem em que foram adicionadas); null se for embutida/desativada */
-    private SubtitleSync.Cand candForTrack(int trackId, MediaPlayer.TrackDescription[] tracks) {
+    private SubtitleSync.Cand candForTrack(int trackId, Engine.Track[] tracks) {
         if (trackId == -1 || tracks == null) return null;
         int n = 0;
-        for (MediaPlayer.TrackDescription d : tracks) {
+        for (Engine.Track d : tracks) {
             if (d.id == -1 || !isDownloaded(d.id)) continue;
             if (d.id == trackId) return n < attached.size() ? attached.get(n) : null;
             n++;
@@ -4249,13 +4361,13 @@ public class PlayerActivity extends Activity {
     }
 
     /** chave do atraso para a faixa; null se não há legenda ativa */
-    private String delayKeyFor(int trackId, MediaPlayer.TrackDescription[] tracks) {
+    private String delayKeyFor(int trackId, Engine.Track[] tracks) {
         if (trackId == -1 || tracks == null) return null;
         String sub = null;
         SubtitleSync.Cand c = candForTrack(trackId, tracks);
         // o atraso manual é medido em cima do arquivo JÁ reescrito pelo ajuste automático: se o ajuste for outro (hash resolveu desta vez, outra referência), o atraso guardado não vale
         if (c != null) sub = (c.url != null ? c.url : "cand" + c.rank) + "#" + c.sig;
-        else for (MediaPlayer.TrackDescription d : tracks) if (d.id == trackId) sub = "emb:" + d.name;
+        else for (Engine.Track d : tracks) if (d.id == trackId) sub = "emb:" + d.name;
         if (sub == null) return null;
         return "d3:" + (metaId != null ? metaId : "u") + "|" + sourceId() + "|" + sub;
     }
@@ -4410,7 +4522,7 @@ public class PlayerActivity extends Activity {
 
     private interface TrackSetter { void set(int id); }
 
-    private void pickTrack(String title, MediaPlayer.TrackDescription[] tracks, int current, TrackSetter setter) {
+    private void pickTrack(String title, Engine.Track[] tracks, int current, TrackSetter setter) {
         ui.removeCallbacks(hideControls);
         if (tracks == null || tracks.length == 0) {
             new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
@@ -4600,7 +4712,7 @@ public class PlayerActivity extends Activity {
             glog(String.format(Locale.ROOT, "ciclo: %s, tocando=%s, tempo=%d, escala=%d, atraso=%d, vista=%s %dx%d, vout=%s", w,
                     player != null && player.isPlaying(), player == null ? -1 : player.getTime(), scaleIndex, subDelayMs,
                     v == null ? "nenhuma" : v.getClass().getSimpleName(), v == null ? 0 : v.getWidth(), v == null ? 0 : v.getHeight(),
-                    player != null && player.getVLCVout().areViewsAttached()));
+                    player != null && player.viewsAttached()));
         } catch (Throwable t) { glog("ciclo: " + w + " (erro " + t + ")"); }
     }
 
@@ -4639,7 +4751,7 @@ public class PlayerActivity extends Activity {
     private void reattachViews() {
         try {
             lastScaleW = -1; lastScaleH = -1;
-            player.attachViews(videoLayout, null, true, wantTexture());
+            player.attachViews(videoLayout, wantTexture());
             viewsDetached = false;
             refreshFrame = true;
             applySubDelay();
@@ -4705,7 +4817,7 @@ public class PlayerActivity extends Activity {
         ui.removeCallbacksAndMessages(null);
         if (memTel != null) { memTel.stop(); memTel = null; }
         java.lang.ref.WeakReference<PlayerActivity> cr = current;
-        if (cr != null && cr.get() == this) current = null;
+        if (cr != null && cr.get() == this) { current = null; CrashReporter.motor = ""; }
         if (barThread != null) { barThread.quit(); barThread = null; }
         autoGen++;
         if (audioSync != null) audioSync.stop();
@@ -4716,29 +4828,26 @@ public class PlayerActivity extends Activity {
         destroyed = true;
         releaseRateMode();
         if (ovExec != null) { ovExec.shutdownNow(); ovExec = null; }
-        final MediaPlayer p = player;
-        final LibVLC lv = libVLC;
+        final Engine p = player;
         // o onPause já guardou a posição; guardar outra vez aqui ressuscitava os dados que a página acabara de confirmar (e a ficha apagara)
         if (p != null && !lifecyclePaused) savePosition(true);
-        player = null; libVLC = null;
+        player = null;
         final long t0 = SystemClock.elapsedRealtime();
         if (closeSync) {
             // só nos testes (gfCloseSync=1): o comportamento antigo, tudo na thread da tela, para medir antes e depois no mesmo APK
-            try { if (p != null) { p.setEventListener(null); p.stop(); } } catch (Throwable ignored) {}
+            try { if (p != null) { p.setListener(null); p.stop(); } } catch (Throwable ignored) {}
             try { if (p != null) p.detachViews(); } catch (Throwable ignored) {}
             try { if (p != null) p.release(); } catch (Throwable ignored) {}
-            try { if (lv != null) lv.release(); } catch (Throwable ignored) {}
         } else {
             // na thread da tela só o que é imediato (largar o ouvinte e as vistas); o stop() (que pode esperar numa ligação pendurada) e os release()
             // vão para a fila única do libVLC, por ordem, e o player seguinte espera por eles antes de criar o seu LibVLC
-            try { if (p != null) p.setEventListener(null); } catch (Throwable ignored) {}
+            try { if (p != null) p.setListener(null); } catch (Throwable ignored) {}
             try { if (p != null && !viewsDetached) p.detachViews(); } catch (Throwable ignored) {}
-            if (p != null || lv != null) VlcReaper.run(() -> {
+            if (p != null) VlcReaper.run(() -> {
                 long r0 = SystemClock.elapsedRealtime();
-                try { if (p != null) p.stop(); } catch (Throwable ignored) {}
-                try { if (p != null) p.release(); } catch (Throwable ignored) {}
-                try { if (lv != null) lv.release(); } catch (Throwable ignored) {}
-                android.util.Log.i("GFPERF", "fechar: libVLC solto na fila em " + (SystemClock.elapsedRealtime() - r0) + " ms (fora da thread da tela)");
+                try { p.stop(); } catch (Throwable ignored) {}
+                try { p.release(); } catch (Throwable ignored) {}
+                android.util.Log.i("GFPERF", "fechar: " + p.name() + " solto na fila em " + (SystemClock.elapsedRealtime() - r0) + " ms (fora da thread da tela)");
             });
         }
         android.util.Log.i("GFPERF", "fechar: onDestroy bloqueou a thread da tela " + (SystemClock.elapsedRealtime() - t0) + " ms (" + (closeSync ? "antigo, tudo na tela" : "novo, fila") + "); onDestroy inteiro " + (SystemClock.elapsedRealtime() - tAll) + " ms");

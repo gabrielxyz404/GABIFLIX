@@ -31,6 +31,9 @@ final class SubtitleOverlay {
 
     int size() { return start.length; }
 
+    /** falas já prontas (ordenadas por início): a legenda embutida que o motor Exo entrega à app (ver CueLog) */
+    static SubtitleOverlay of(long[] s, long[] e, String[] t) { return new SubtitleOverlay(s, e, t); }
+
     /** falas com tags ({\an8}, <i>, ASS...) tiradas; fala que só tem tag é ignorada, mas uma fala com texto nunca é descartada */
     static SubtitleOverlay parse(String src) {
         ArrayList<long[]> times = new ArrayList<>();

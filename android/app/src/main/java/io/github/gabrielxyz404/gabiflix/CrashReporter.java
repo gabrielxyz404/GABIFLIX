@@ -390,6 +390,7 @@ public final class CrashReporter {
         b.append("legenda=").append(subSource).append(" fps_dica=").append(fpsHint(scale)).append('\n');
         b.append(AiSubs.reportLines());
         b.append("fluxo=").append(streamType(url)).append(" duracao_s=").append(durationMs / 1000).append('\n');
+        if (motor != null && !motor.isEmpty()) b.append("motor=").append(motor).append('\n');
         if (engineBody != null && !engineBody.isEmpty()) b.append('\n').append(engineBody);
         return b.toString();
     }
@@ -639,9 +640,12 @@ public final class CrashReporter {
 
     // ------------------------------------------------------------ texto e rede
 
+    /** o motor de reprodução do leitor agora ("vlc" ou "exo"; vazio fora do leitor): vai no cabeçalho de cada relatório para comparar os dois motores */
+    static volatile String motor = "";
+
     private static String header(String kind, String procName) {
         StringBuilder b = new StringBuilder();
-        b.append("FramePlay ").append(BuildConfigHelper.versionLabel(app)).append(" | ").append(kind).append(" | processo ").append(procName).append('\n');
+        b.append("FramePlay ").append(BuildConfigHelper.versionLabel(app)).append(" | ").append(kind).append(" | processo ").append(procName).append(motor == null || motor.isEmpty() ? "" : " | motor=" + motor).append('\n');
         b.append("Aparelho: ").append(Build.MANUFACTURER).append(' ').append(Build.MODEL).append(" | Android ").append(Build.VERSION.RELEASE).append(" (API ").append(Build.VERSION.SDK_INT).append(")");
         try {
             ActivityManager am = (ActivityManager) app.getSystemService(Context.ACTIVITY_SERVICE);

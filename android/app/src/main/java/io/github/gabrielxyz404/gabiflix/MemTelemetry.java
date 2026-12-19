@@ -31,9 +31,13 @@ final class MemTelemetry {
         String decoder();
         /** TextureView ou SurfaceView, para o registro */
         String surface();
+        /** o motor de reprodução ativo: "vlc" ou "exo" */
+        String motor();
     }
 
     private static final AtomicInteger sent = new AtomicInteger();
+    /** motor -> {PSS kB, nativeHeap kB, leituras} da última leitura; para comparar o libVLC com o Exo no mesmo aparelho */
+    private static final Map<String, long[]> byMotor = new java.util.concurrent.ConcurrentHashMap<>();
     /** a primeira leitura da sessão (para dizer quanto cresceu desde então) */
     private static volatile long firstPssKb = -1, firstNativeKb = -1, firstAtPlayMs = -1;
 
@@ -77,8 +81,9 @@ final class MemTelemetry {
         final int n = sent.incrementAndGet();
         final long minutes = playMs / 60_000L;
         final String surf = safe(host::surface);   // toca nas vistas: na thread principal
+        final String mot = safe(host::motor);
         Thread th = new Thread(() -> {
-            try { CrashReporter.memoria(body(n, minutes, safe(host::decoder), surf), false); } catch (Throwable ignored) {}
+            try { CrashReporter.memoria(body(n, minutes, safe(host::decoder), surf, mot), false); } catch (Throwable ignored) {}
         }, "gf-mem-telemetry");
         th.setPriority(Thread.MIN_PRIORITY);
         th.start();
@@ -86,10 +91,10 @@ final class MemTelemetry {
 
     private static String safe(java.util.concurrent.Callable<String> c) { try { return c.call(); } catch (Throwable t) { return "?"; } }
 
-    private String body(int n, long playMinutes, String decoder, String surface) {
+    private String body(int n, long playMinutes, String decoder, String surface, String motor) {
         StringBuilder b = new StringBuilder();
         b.append("Relatório ").append(n).append('/').append(MAX_PER_SESSION).append(" da sessão, a cada ").append(INTERVAL_MS / 60_000L).append(" min de reprodução\n");
-        b.append("reprodução: ").append(playMinutes).append(" min | processo ligado há ").append(uptimeMin()).append(" min | decodificador: ").append(decoder).append(" | vídeo: ").append(surface).append('\n');
+        b.append("reprodução: ").append(playMinutes).append(" min | processo ligado há ").append(uptimeMin()).append(" min | decodificador: ").append(decoder).append(" | vídeo: ").append(surface).append(" | motor=").append(motor).append('\n');
         long pssKb = 0, nativeKb = 0;
         try {
             Debug.MemoryInfo mi = new Debug.MemoryInfo();
@@ -112,6 +117,11 @@ final class MemTelemetry {
             b.append(String.format(Locale.ROOT, "heap Java usado %d MB de %d MB | nativo alocado (malloc) %d MB de %d MB\n", (r.totalMemory() - r.freeMemory()) >> 20, r.maxMemory() >> 20,
                     Debug.getNativeHeapAllocatedSize() >> 20, Debug.getNativeHeapSize() >> 20));
         } catch (Throwable ignored) {}
+        // a memória do processo com cada motor (a mesma sessão pode ter os dois: o botão «Motor» troca a meio): a última leitura de cada um
+        if (pssKb > 0) { byMotor.put(motor, new long[]{pssKb, nativeKb, byMotor.containsKey(motor) ? byMotor.get(motor)[2] + 1 : 1}); }
+        StringBuilder pm = new StringBuilder();
+        for (Map.Entry<String, long[]> e : byMotor.entrySet()) pm.append(pm.length() == 0 ? "" : " | ").append(e.getKey()).append(": PSS ").append(e.getValue()[0] >> 10).append(" MB, nativeHeap ").append(e.getValue()[1] >> 10).append(" MB (").append(e.getValue()[2]).append(" leituras)");
+        b.append("memória por motor nesta sessão: ").append(pm).append('\n');
         if (firstPssKb < 0) { firstPssKb = pssKb; firstNativeKb = nativeKb; firstAtPlayMs = playMinutes; }
         else if (playMinutes > firstAtPlayMs) {
             double per = (double) (playMinutes - firstAtPlayMs);
