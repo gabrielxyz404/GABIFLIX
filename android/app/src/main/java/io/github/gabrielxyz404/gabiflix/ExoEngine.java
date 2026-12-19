@@ -18,7 +18,6 @@ import androidx.media3.common.PlaybackException;
 import androidx.media3.common.Player;
 import androidx.media3.common.TrackGroup;
 import androidx.media3.common.TrackSelectionOverride;
-import androidx.media3.common.TrackSelectionParameters;
 import androidx.media3.common.Tracks;
 import androidx.media3.common.VideoSize;
 import androidx.media3.common.text.Cue;
@@ -31,6 +30,7 @@ import androidx.media3.exoplayer.ExoPlayer;
 import androidx.media3.exoplayer.SeekParameters;
 import androidx.media3.exoplayer.analytics.AnalyticsListener;
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory;
+import androidx.media3.exoplayer.trackselection.DefaultTrackSelector;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -58,6 +58,7 @@ final class ExoEngine implements Engine {
     private final Handler main = new Handler(Looper.getMainLooper());
     private final boolean tunnel;
     private ExoPlayer player;
+    private final DefaultTrackSelector selector;
     private Listener listener;
     private ExoLayout layout;
     private volatile boolean released = false;
@@ -100,15 +101,17 @@ final class ExoEngine implements Engine {
         DefaultRenderersFactory rf = new DefaultRenderersFactory(app)
                 .setExtensionRendererMode(DefaultRenderersFactory.EXTENSION_RENDERER_MODE_OFF)
                 .setEnableDecoderFallback(true);
+        selector = new DefaultTrackSelector(app);
         player = new ExoPlayer.Builder(app, rf)
+                .setTrackSelector(selector)
                 .setLoadControl(load)
                 .setMediaSourceFactory(new DefaultMediaSourceFactory(new DefaultDataSource.Factory(app, http)))
                 .setSeekBackIncrementMs(10_000).setSeekForwardIncrementMs(10_000)
                 .build();
         player.setSeekParameters(SeekParameters.CLOSEST_SYNC);   // saltos rápidos (o ponto de sincronismo mais perto), como o libVLC
-        TrackSelectionParameters.Builder tp = player.getTrackSelectionParameters().buildUpon().setTrackTypeDisabled(C.TRACK_TYPE_TEXT, true);   // as legendas escolhe-as a app
+        DefaultTrackSelector.Parameters.Builder tp = selector.buildUponParameters().setTrackTypeDisabled(C.TRACK_TYPE_TEXT, true);   // as legendas escolhe-as a app
         if (tunnel) tp.setTunnelingEnabled(true);
-        player.setTrackSelectionParameters(tp.build());
+        selector.setParameters(tp);
         player.addListener(new Player.Listener() {
             @Override public void onPlaybackStateChanged(int state) { stateChanged(state); }
             @Override public void onIsPlayingChanged(boolean isPlaying) { playingChanged(isPlaying); }
@@ -357,9 +360,9 @@ final class ExoEngine implements Engine {
             slaveNames.clear(); cues.clear(); embeddedText = false; spuWanted = -1; audioWanted = Integer.MIN_VALUE;
             firstFrame = false; failedSent = false; endedSent = false; tracksChecked = false; lastState = Player.STATE_IDLE; lastLen = -1;
             cSpu = new Track[]{new Track(-1, "Desativado")}; cAudio = new Track[]{new Track(-1, "Desativado")};
-            TrackSelectionParameters.Builder tp = player.getTrackSelectionParameters().buildUpon().clearOverrides()
+            DefaultTrackSelector.Parameters.Builder tp = selector.buildUponParameters().clearOverrides()
                     .setTrackTypeDisabled(C.TRACK_TYPE_TEXT, true).setTrackTypeDisabled(C.TRACK_TYPE_AUDIO, false);
-            player.setTrackSelectionParameters(tp.build());
+            selector.setParameters(tp);
             player.setMediaItem(MediaItem.fromUri(Uri.parse(url)), startAtMs > 1000 ? startAtMs : 0);
             player.prepare();
         });
@@ -383,7 +386,7 @@ final class ExoEngine implements Engine {
 
     @Override public boolean setAudioTrack(int id) {
         onMain(() -> {
-            TrackSelectionParameters.Builder b = player.getTrackSelectionParameters().buildUpon();
+            DefaultTrackSelector.Parameters.Builder b = selector.buildUponParameters();
             if (id == -1) b.setTrackTypeDisabled(C.TRACK_TYPE_AUDIO, true);
             else {
                 Ref r = find(audioRefs, id);
@@ -391,7 +394,7 @@ final class ExoEngine implements Engine {
                 b.setTrackTypeDisabled(C.TRACK_TYPE_AUDIO, false).clearOverridesOfType(C.TRACK_TYPE_AUDIO).addOverride(new TrackSelectionOverride(r.group.getMediaTrackGroup(), r.idx));
             }
             audioWanted = id;
-            player.setTrackSelectionParameters(b.build());
+            selector.setParameters(b);
         });
         return true;
     }
@@ -404,14 +407,14 @@ final class ExoEngine implements Engine {
     @Override public boolean setSpuTrack(int id) {
         spuWanted = id;
         onMain(() -> {
-            TrackSelectionParameters.Builder b = player.getTrackSelectionParameters().buildUpon();
+            DefaultTrackSelector.Parameters.Builder b = selector.buildUponParameters();
             Ref r = id >= 0 && id < SLAVE_BASE ? find(textRefs, id) : null;
             if (r == null) { embeddedText = false; b.setTrackTypeDisabled(C.TRACK_TYPE_TEXT, true).clearOverridesOfType(C.TRACK_TYPE_TEXT); }
             else {
                 cues.clear(); embeddedText = true;
                 b.setTrackTypeDisabled(C.TRACK_TYPE_TEXT, false).clearOverridesOfType(C.TRACK_TYPE_TEXT).addOverride(new TrackSelectionOverride(r.group.getMediaTrackGroup(), r.idx));
             }
-            player.setTrackSelectionParameters(b.build());
+            selector.setParameters(b);
         });
         return true;
     }
