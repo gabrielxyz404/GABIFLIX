@@ -19,7 +19,7 @@ def _fast_image(url):
 mocks.image_bytes = _fast_image
 BASE = os.environ.get("BASE", "http://localhost:8099"); LABEL = os.environ.get("LABEL", "novo"); CPU = float(os.environ.get("CPU", "4")); RONDAS = int(os.environ.get("RONDAS", "3"))
 OUT = os.environ.get("OUT", "/tmp/flu-servico"); os.makedirs(OUT, exist_ok=True); SERV = os.environ.get("SERV", "netflix,disney").split(",")
-AUTH = "localStorage.setItem('fp.auth2', JSON.stringify({key:'fake-auth-key',email:'tester@example.com'}))"
+AUTH = "localStorage.setItem('fp.auth2', JSON.stringify({key:'fake-auth-key',email:'tester@example.com'}));localStorage.setItem('fp.auth', JSON.stringify({key:'fake-auth-key',email:'tester@example.com'}))"
 INIT = """(function(){window.__fr=[];window.__rec=false;var last=0;function tick(t){if(window.__rec&&last)window.__fr.push(t-last);last=t;requestAnimationFrame(tick)}requestAnimationFrame(tick);
  window.__lt=[];try{new PerformanceObserver(function(l){l.getEntries().forEach(function(e){window.__lt.push(e.duration)})}).observe({type:'longtask',buffered:true})}catch(e){}})();"""
 def pct(a, p):

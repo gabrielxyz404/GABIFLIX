@@ -8,7 +8,7 @@ import common, mocks
 from common import PROFILES, NATIVE_JS, collect_errors
 ENGINE = os.environ.get("ENGINE", "chromium"); OUT = os.environ.get("OUT", "/tmp/servico-final"); os.makedirs(OUT, exist_ok=True)
 BASE = os.environ.get("BASE", "http://localhost:8099"); EXE = os.environ.get("CHROME_EXE", "")
-AUTH = "localStorage.setItem('fp.auth2', JSON.stringify({key:'fake-auth-key',email:'tester@example.com'}))"
+AUTH = "localStorage.setItem('fp.auth2', JSON.stringify({key:'fake-auth-key',email:'tester@example.com'}));localStorage.setItem('fp.auth', JSON.stringify({key:'fake-auth-key',email:'tester@example.com'}))"
 SERVICOS = {"netflix": (26, 7, 9), "disney": (7, 16, 42), "hbo": (18, 10, 38)}   # tom de base esperado (R, G, B)
 res = []
 def check(n, ok, info=""):

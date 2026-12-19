@@ -137,7 +137,7 @@ def pedidos(b):
         go(pg, base, f"#/detail/movie/{MOVIE}", ".fp-dm-title", 3000); ctx.close(); return urls
     novo, velho = reqs(BASE), reqs(BASE_OLD) if BASE_OLD else []
     # fora os ficheiros da própria app (data/..., portas diferentes) e as imagens dos cartões (cartazes/fundos das filas chegam em tempos diferentes de uma abertura para outra)
-    ext = lambda us: [u for u in us if not u.startswith("http://localhost") and not re.search(r"images\.(metahub\.space|justwatch\.com)/(poster|background|thumb)/", u) and "wikipedia" not in u and "wikimedia" not in u]
+    ext = lambda us: [u for u in us if not u.startswith("http://localhost") and not re.search(r"images\.(metahub\.space|justwatch\.com)/(poster|background|thumb)/", u) and "workers.dev" not in u and "api.strem.io" not in u and "wikipedia" not in u and "wikimedia" not in u]
     extra = sorted(set(ext(novo)) - set(ext(velho))); logos = [u for u in novo if "/logo/" in u]
     check(f"{ENGINE} pedidos: o único pedido novo é o logótipo (1 vez)", bool(BASE_OLD) and [u for u in extra if "/logo/" not in u] == [] and len(logos) == 1, (extra[:4], len(logos)))
 

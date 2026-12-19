@@ -13,7 +13,7 @@ import mocks
 ENGINE = os.environ.get("ENGINE", "chromium"); OUT = os.environ.get("OUT", "/tmp/addons-painel-out"); os.makedirs(OUT, exist_ok=True)
 SHOTS = os.environ.get("SHOTS", ""); BASE = os.environ.get("BASE", "http://localhost:8099"); EXE = os.environ.get("CHROME_EXE", "")
 PORT = int(os.environ.get("ADDON_PORT", "8120")); HOST = f"http://127.0.0.1:{PORT}"
-AUTH = "localStorage.setItem('fp.auth2', JSON.stringify({key:'fake-auth-key',email:'tester@example.com'}))"
+AUTH = "localStorage.setItem('fp.auth2', JSON.stringify({key:'fake-auth-key',email:'tester@example.com'}));localStorage.setItem('fp.auth', JSON.stringify({key:'fake-auth-key',email:'tester@example.com'}))"
 SEGREDO = "SEGREDO-FALSO-123"   # finge ser uma chave dentro do endereço: não pode aparecer em lado nenhum do ecrã
 PROFILES = dict(PROFILES); PROFILES["phone3"] = dict(PROFILES["phone"], device_scale_factor=3); PROFILES["mac1280"] = dict(PROFILES["mac"], viewport={"width": 1280, "height": 800}, device_scale_factor=2)
 PROFILES["mac"] = dict(PROFILES["mac"], device_scale_factor=2)

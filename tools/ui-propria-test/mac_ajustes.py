@@ -12,7 +12,7 @@ import common, mocks
 from common import PROFILES, NATIVE_JS, collect_errors
 ENGINE = os.environ.get("ENGINE", "chromium"); OUT = os.environ.get("OUT", "/tmp/mac-ajustes"); os.makedirs(OUT, exist_ok=True)
 BASE = os.environ.get("BASE", "http://localhost:8099"); BASE_OLD = os.environ.get("BASE_OLD", ""); EXE = os.environ.get("CHROME_EXE", "")
-AUTH = "localStorage.setItem('fp.auth2', JSON.stringify({key:'fake-auth-key',email:'tester@example.com'}))"
+AUTH = "localStorage.setItem('fp.auth2', JSON.stringify({key:'fake-auth-key',email:'tester@example.com'}));localStorage.setItem('fp.auth', JSON.stringify({key:'fake-auth-key',email:'tester@example.com'}))"
 res = []
 def check(n, ok, info=""):
     res.append(bool(ok)); print(("OK   " if ok else "FALHA"), n, str(info)[:200], flush=True)

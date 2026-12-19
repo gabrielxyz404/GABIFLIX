@@ -13,7 +13,7 @@ def _img(url):
     im = Image.effect_noise((w, h), 40).convert("RGB"); im = Image.blend(im, Image.linear_gradient("L").resize((w, h)).convert("RGB"), 0.6)
     b = io.BytesIO(); im.save(b, "JPEG", quality=72); return b.getvalue()
 mocks.image_bytes = _img
-AUTH = "localStorage.setItem('fp.auth2', JSON.stringify({key:'fake-auth-key',email:'tester@example.com'}))"
+AUTH = "localStorage.setItem('fp.auth2', JSON.stringify({key:'fake-auth-key',email:'tester@example.com'}));localStorage.setItem('fp.auth', JSON.stringify({key:'fake-auth-key',email:'tester@example.com'}))"
 BASES = [x.split("=") for x in os.environ.get("BASES", "novo=8099").split("|")]; RONDAS = int(os.environ.get("RONDAS", "3")); SERV = os.environ.get("SERV", "netflix").split(","); OUT = os.environ.get("OUT", "/tmp/android-filas"); os.makedirs(OUT, exist_ok=True)
 FLINGS = int(os.environ.get("FLINGS", "8"))
 INIT = """(function(){window.__fr=[];window.__fm=[];window.__dist=0;window.__rec=false;var l=0,ls=0,ly=0;function t(x){var k=window.__trk,sl=k?k.scrollLeft:0,sy=window.scrollY;

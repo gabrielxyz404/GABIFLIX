@@ -167,6 +167,7 @@ def install(ctx, st, site_host="localhost:8099", abertura=False):
                 st.puts.append(ch); st.lib = [i for i in st.lib if i["_id"] != ch["_id"]] + [ch]
         route.fulfill(status=200, headers={**CORS, "content-type": "application/json"}, body=json.dumps({"result": res}))
     ctx.route("https://frameplay-contas.frameplay-casa.workers.dev/api/**", api)
+    ctx.route("https://api.strem.io/api/**", api)   # só para a main (ponto de comparação das provas «igual à main»); a app nova não lhe toca
 
     def cine(route):
         u = route.request.url; path = u.replace(CINEMETA, "").split("?")[0]
@@ -246,4 +247,4 @@ def install(ctx, st, site_host="localhost:8099", abertura=False):
         u = route.request.url
         if u.startswith(("http://localhost", "http://127.0.0.1", "data:", "blob:")): return route.continue_()
         route.fulfill(status=204, headers=CORS, body="")
-    ctx.route(re.compile(r"^https://(?!frameplay-contas\.frameplay-casa\.workers\.dev|en\.wikipedia\.org|thumb\.wikimedia\.org|v3-cinemeta\.strem\.io|mock-streams2?\.test|fake-addon-[^/]*\.test|images\.(metahub\.space|justwatch\.com)|live\.metahub\.space).*"), other)
+    ctx.route(re.compile(r"^https://(?!api\.strem\.io|frameplay-contas\.frameplay-casa\.workers\.dev|en\.wikipedia\.org|thumb\.wikimedia\.org|v3-cinemeta\.strem\.io|mock-streams2?\.test|fake-addon-[^/]*\.test|images\.(metahub\.space|justwatch\.com)|live\.metahub\.space).*"), other)

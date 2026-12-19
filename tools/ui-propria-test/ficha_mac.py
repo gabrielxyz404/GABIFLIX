@@ -16,7 +16,7 @@ import mocks
 ENGINE = os.environ.get("ENGINE", "chromium"); OUT = os.environ.get("OUT", "/tmp/ficha-out"); os.makedirs(OUT, exist_ok=True)
 BASE = os.environ.get("BASE", "http://localhost:8099"); BASE_OLD = os.environ.get("BASE_OLD", "")
 EXE = os.environ.get("CHROME_EXE", "")
-AUTH = "localStorage.setItem('fp.auth2', JSON.stringify({key:'fake-auth-key',email:'tester@example.com'}))"
+AUTH = "localStorage.setItem('fp.auth2', JSON.stringify({key:'fake-auth-key',email:'tester@example.com'}));localStorage.setItem('fp.auth', JSON.stringify({key:'fake-auth-key',email:'tester@example.com'}))"
 MOVIE, SERIES = "tt0816692", "tt0944947"
 CORS = {**mocks.CORS, "content-type": "application/json"}
 PROFILES = dict(PROFILES); PROFILES["mac1280"] = dict(PROFILES["mac"], viewport={"width": 1280, "height": 800})

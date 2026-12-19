@@ -20,7 +20,7 @@ def _img(url):
 mocks.image_bytes = _img
 CPU = float(os.environ.get("CPU", "4")); RONDAS = int(os.environ.get("RONDAS", "3")); OUT = os.environ.get("OUT", "/tmp/filas-fluidez"); os.makedirs(OUT, exist_ok=True)
 SERV = os.environ.get("SERV", "netflix").split(","); DPR = float(os.environ.get("DPR", "2.6")); FLINGS = int(os.environ.get("FLINGS", "8"))
-AUTH = "localStorage.setItem('fp.auth2', JSON.stringify({key:'fake-auth-key',email:'tester@example.com'}))"
+AUTH = "localStorage.setItem('fp.auth2', JSON.stringify({key:'fake-auth-key',email:'tester@example.com'}));localStorage.setItem('fp.auth', JSON.stringify({key:'fake-auth-key',email:'tester@example.com'}))"
 INIT = """(function(){window.__fr=[];window.__fm=[];window.__dist=0;window.__rec=false;var l=0,ls=0,ly=0;function t(x){var k=window.__trk,sl=k?k.scrollLeft:0,sy=window.scrollY;
  if(window.__rec&&l){var d=x-l;window.__fr.push(d);if(sl!==ls||sy!==ly){window.__fm.push(d);window.__dist+=Math.abs(sl-ls)+Math.abs(sy-ly)}}ls=sl;ly=sy;l=x;requestAnimationFrame(t)}requestAnimationFrame(t)})();"""
 # atraso da capa: observa todas as capas da fila; no primeiro instante em que entram no ecrã conta o tempo até estarem descodificadas
