@@ -52,7 +52,18 @@ jobs:
         with:
           gradle-version: '8.9'
       - name: Testes JVM
-        run: gradle -p android testReleaseUnitTest --no-daemon -q 2>&1 | tail -30
+        run: |
+          gradle -p android testReleaseUnitTest --no-daemon -q > t.log 2>&1 || true
+          python3 - <<'PY'
+          import glob,re,xml.etree.ElementTree as E
+          for f in glob.glob('android/app/build/test-results/testReleaseUnitTest/*.xml'):
+              for tc in E.parse(f).getroot().iter('testcase'):
+                  for k in list(tc):
+                      if k.tag in('failure','error'):
+                          m=(k.get('message') or '')[:300].replace('\n',' ')
+                          print('::error::'+tc.get('classname')+'.'+tc.get('name')+' '+m)
+          PY
+          grep -E "error:|FAILED|What went wrong" -A3 t.log | head -30 | sed 's/^/::warning::/' | tr '\n' ' ' | head -c 1500; echo
       - name: APK de teste (x86 / x86_64, o minSdk do app)
         env:
           FRAMEPLAY_ABIS: x86,x86_64
