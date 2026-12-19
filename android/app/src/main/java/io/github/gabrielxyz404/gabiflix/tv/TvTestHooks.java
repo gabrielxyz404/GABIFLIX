@@ -109,6 +109,12 @@ final class TvTestHooks {
                     {"Torrentio", "[TB+] Torrentio\n1080p", "Filme.2024.1080p.Dublado.PT-BR.mkv\n💾 3.1 GB"},
                     {"TorrentsDB", "[RD+] TorrentsDB 1080p", "Filme 2024 1080p BluRay\n💾 8.7 GB"},
                     {"TorrentsDB", "[TB⚡] TorrentsDB 720p", "Filme 2024 720p\n💾 1.2 GB"}};
+            if (i.getBooleanExtra("gfTestPickerRich", false)) f = new String[][]{   // só nos testes: cinco fontes variadas (qualidade, HDR, idiomas, som) para a captura dos cartões
+                    {"Torrentio", "[RD+] Torrentio\n4k DV | HDR", "The.Matrix.1999.2160p.UHD.BluRay.REMUX.DV.HDR10.TrueHD.Atmos.7.1.ENG.POR-GRP\n👤 80 💾 58.2 GB ⚙️ RARBG"},
+                    {"Comet", "[TB⚡] Comet 4k", "The.Matrix.1999.2160p.WEB-DL.MULTI.HDR10.DDP5.1.x265-GRP\n💾 21.4 GB"},
+                    {"Torrentio", "[RD+] Torrentio\n1080p", "The.Matrix.1999.1080p.WEB-DL.PT-BR.AAC2.0.H264-GRP\n💾 2.1 GB"},
+                    {"Comet", "[TB+] Comet 1080p", "The.Matrix.1999.1080p.BluRay.DTS-HD.MA.5.1.ENG.x264-GRP\n💾 11.8 GB"},
+                    {"Torrentio", "[RD download] Torrentio\n720p", "The.Matrix.1999.720p.HDTV.x264\n💾 900 MB"}};
             if (i.getBooleanExtra("gfTest4k", false)) f = new String[][]{   // só nos testes do 4K de verdade: nativo, ampliado, um que o leitor vai medir e 1080p
                     {"Torrentio", "[RD+] Torrentio\n4k DV | HDR", "Oppenheimer.2023.2160p.WEB-DL.DV.HDR10.DDP5.1.Atmos.x265-GRP\n👤 80 💾 18.4 GB ⚙️ RARBG"},
                     {"Torrentio", "[RD+] Torrentio\n4k", "Real Steel (2011) UpScaled 2160p H265 10bit HDR DDP5.1 Atmos\n👤 12 💾 18.4 GB ⚙️ YTS"},

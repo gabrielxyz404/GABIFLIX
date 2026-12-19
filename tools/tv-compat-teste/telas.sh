@@ -74,6 +74,9 @@ tela_meta '{"id":"tt0000000","type":"movie","name":"Título que não existe"}'; 
 tela_abre --ez gfTestPicker true; sleep 6; shot t-fontes 3
 key DPAD_DOWN DPAD_DOWN; shot t-fontes-foco 1
 tela_abre --ez gfTestPicker true --ez gfTestPickerEmpty true; sleep 6; shot t-fontes-vazio 3
+tela_abre --ez gfTestPicker true --ez gfTestPickerRich true; sleep 6; shot t-fontes-cartoes 3
+key DPAD_RIGHT DPAD_RIGHT; shot t-fontes-cartoes-foco 1
+key DPAD_DOWN; shot t-fontes-cartoes-baixo 1
 tela_abre --ez gfTestPicker true --ez gfTest4k true; sleep 6; shot t-fontes-4k 3
 
 # pesquisa

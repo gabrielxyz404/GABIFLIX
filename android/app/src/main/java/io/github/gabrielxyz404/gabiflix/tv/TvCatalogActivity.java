@@ -557,7 +557,7 @@ public class TvCatalogActivity extends TvBase {
     /** os selos (tipo; «Em destaque» só no título recomendado) e, por baixo do título, o ano e o género */
     private void setSpotMeta(JSONObject m, String id) {
         List<String> parts = new ArrayList<>();
-        parts.add("series".equals(m.optString("type")) ? "Série" : "Filme");
+        parts.add("series".equals(m.optString("type")) ? Tr.t("Série") : Tr.t("Filme"));
         if (!m.optString("releaseInfo").isEmpty()) parts.add(m.optString("releaseInfo"));
         String g = m.optString("genre", "");
         JSONArray ga = m.optJSONArray("genres");
