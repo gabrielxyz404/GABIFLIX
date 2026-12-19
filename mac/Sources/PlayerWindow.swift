@@ -664,7 +664,7 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
         centerBox.spacing = (28 * kb).rounded()
         optsRow.spacing = (40 * kb).rounded()
         for g in [backBtn, rwBtn, ffBtn, playButton] { g.iconPt = ((g === playButton ? 34 * kb : (g === backBtn ? 20 * k : 26 * kb))).rounded(); g.refresh() }
-        for g in optBtns { g.iconPt = (17 * kb).rounded(); g.fontPt = (15 * kb).rounded(); g.refresh() }
+        for g in optBtns { g.iconPt = (24 * kb).rounded(); g.fontPt = (15 * kb).rounded(); g.refresh() }
         titleLabel.font = .systemFont(ofSize: (21 * k).rounded(), weight: .semibold)
         for l in [timeLabel, lengthLabel] { l.font = .monospacedDigitSystemFont(ofSize: (16 * k).rounded(), weight: .medium) }
         timeLabel.alignment = .left
@@ -3391,7 +3391,7 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
         let r = win.convertToScreen(videoView.convert(videoView.bounds, to: nil))
         if o.frame != r { o.setFrame(r, display: false) }
         let controlsUp = controls.alphaValue > 0.3 && !controls.isHidden
-        v.bottomMargin = controlsUp ? max(24, controls.frame.height - 30 * uiK) : max(24, (r.height * 0.06).rounded())
+        v.bottomMargin = controlsUp ? max(24, controls.frame.minY + max(slider.frame.maxY, timeLabel.frame.maxY) + 14 * uiK) : max(24, (r.height * 0.06).rounded())   // com os controlos: acima da linha do tempo
         v.sizeScale = SubtitleOverlayView.sizeSteps[subSizeIndex].1
         v.text = txt
         if txt != overlayLast {
