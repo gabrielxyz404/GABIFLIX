@@ -344,6 +344,73 @@ grep -q 'legenda: tipo lembrado reposto' $OUT/lembrar-filme.txt && { note "FALHA
 adb shell am force-stop $PKG
 note "LEMBRAR falhas=$MEMFAIL"
 
+# ================= 6m. MOTOR (só TV): motor da Fire TV (Media3/Exo) e a reserva automática para o VLC =================
+# 1) com o Exo (extra gfMotor=exo): primeiro quadro, tempo a andar, salto, legenda da app no ecrã, troca de faixa de áudio;
+# 2) ficheiros que o Exo não toca (AC3 e DTS sem descodificador no emulador): têm de cair no VLC sozinhos, na mesma posição;
+# 3) o item «Motor: Fire TV / VLC» do painel de legendas: alterna nos dois sentidos e reabre o filme na mesma posição
+MOTFAIL=0
+if [ "$P" = tv ]; then
+  adb shell pm clear $PKG >/dev/null
+  motor_launch() { # $1 = ficheiro, $2 = motor
+    adb shell am force-stop $PKG; sleep 1; adb logcat -c; mark "MOTOR $1 $2"
+    adb shell am start -n $PKG/.tv.TvHomeActivity --es gfTestUrl "http://10.0.2.2:8000/$1" --es gfTestSubs http://10.0.2.2:8000/a1.srt --es gfMotor $2 --es gfTrace 1 --es gfRx 1
+  }
+  pos_now() { glog | grep -oE "^pos [0-9]+" | tail -1 | grep -oE "[0-9]+"; }
+  motfail() { note "FALHA MOTOR: $*"; MOTFAIL=1; }
+  # ---- 1. Exo ----
+  motor_launch dual.mkv exo; sleep 30
+  snap 6m-exo-1-a-tocar
+  glog > $OUT/motor-exo.txt
+  grep -q 'motor: exo (extra gfMotor)' $OUT/motor-exo.txt || motfail "o extra gfMotor=exo não escolheu o Exo"
+  grep -q 'motor Exo: faixas lidas' $OUT/motor-exo.txt || motfail "o Exo não leu as faixas"
+  grep -q 'ciclo: evento Vout, saídas=1' $OUT/motor-exo.txt || motfail "o Exo não deu o primeiro quadro (Vout)"
+  grep -q 'motor da Fire TV não deu' $OUT/motor-exo.txt && motfail "o Exo caiu na reserva num vídeo normal"
+  P1=$(pos_now); sleep 4; P2=$(pos_now); note "MOTOR exo: tempo $P1 -> $P2"
+  [ -n "$P1" ] && [ -n "$P2" ] && [ $((P2-P1)) -ge 2500 ] || motfail "o tempo não anda com o Exo ($P1 -> $P2)"
+  teste seek 100; sleep 6; P3=$(pos_now); note "MOTOR exo: depois do salto para 100 s: $P3"
+  [ -n "$P3" ] && [ "$P3" -ge 99000 ] && [ "$P3" -lt 115000 ] || motfail "o salto de 10 s... para 100 s não chegou ($P3)"
+  glog | grep -q 'legenda do app: tempo [0-9]* ms.*ALFA' || motfail "a legenda da app não apareceu com o Exo"
+  snap 6m-exo-2-salto-e-legenda
+  teste estado; sleep 1; A1=$(glog | grep -oE "ESTADO .* audio=-?[0-9]+" | tail -1 | grep -oE "audio=-?[0-9]+")
+  teste audionext 1; sleep 3; teste estado; sleep 1; A2=$(glog | grep -oE "ESTADO .* audio=-?[0-9]+" | tail -1 | grep -oE "audio=-?[0-9]+")
+  note "MOTOR exo: áudio $A1 -> $A2"
+  [ -n "$A1" ] && [ -n "$A2" ] && [ "$A1" != "$A2" ] || motfail "a troca de faixa de áudio não mudou a faixa ($A1 -> $A2)"
+  teste videostats; sleep 1; glog | grep VIDEOSTATS | tail -1 | tee -a $LOG
+  snap 6m-exo-3-audio-trocado
+  # salto de 10 s pelo botão do comando (tecla →) depois da troca
+  P4=$(pos_now); show_controls; key DPAD_RIGHT; sleep 3; P5=$(pos_now); note "MOTOR exo: tecla → $P4 -> $P5"
+  # ---- 2. reserva: o Exo não tem descodificador para o áudio (AC3, DTS) ----
+  for f in ac3.mkv dts.mkv; do
+    motor_launch $f exo; sleep 35
+    snap 6m-reserva-$f
+    glog > $OUT/motor-reserva-$f.txt
+    grep -q 'motor da Fire TV não deu: .*volto ao VLC' $OUT/motor-reserva-$f.txt || motfail "$f: o Exo não caiu na reserva"
+    grep -q 'motor: filme aberto com o vlc' $OUT/motor-reserva-$f.txt || motfail "$f: o VLC não reabriu o filme"
+    R1=$(pos_now); sleep 4; R2=$(pos_now); note "MOTOR reserva $f: tempo $R1 -> $R2"
+    [ -n "$R1" ] && [ -n "$R2" ] && [ $((R2-R1)) -ge 2500 ] || motfail "$f: o tempo não anda depois da reserva ($R1 -> $R2)"
+    grep -q 'legenda do app: tempo [0-9]* ms.*ALFA' $OUT/motor-reserva-$f.txt || glog | grep -q 'legenda do app: tempo [0-9]* ms.*ALFA' || motfail "$f: a legenda da app não voltou depois da reserva"
+  done
+  # ---- 3. o botão «Motor» do painel de legendas (começa com o VLC) ----
+  motor_launch dual.mkv vlc; sleep 30
+  B1=$(pos_now)
+  show_controls; click "Legendas"; sleep 1; snap 6m-botao-1-painel; texts painel-motor
+  click "Motor:"; sleep 12
+  glog > $OUT/motor-botao.txt
+  grep -q 'motor: troca vlc -> exo' $OUT/motor-botao.txt || motfail "o botão não trocou do VLC para o Exo"
+  grep -q 'motor: filme aberto com o exo' $OUT/motor-botao.txt || motfail "o botão não reabriu o filme com o Exo"
+  B2=$(pos_now); note "MOTOR botão vlc->exo: tempo $B1 -> $B2"
+  [ -n "$B1" ] && [ -n "$B2" ] && [ "$B2" -ge $((B1-3000)) ] || motfail "o filme não ficou na mesma posição ao trocar ($B1 -> $B2)"
+  snap 6m-botao-2-com-exo
+  show_controls; click "Legendas"; sleep 1; click "Motor:"; sleep 12
+  glog | grep -q 'motor: troca exo -> vlc' || motfail "o botão não trocou do Exo para o VLC"
+  B3=$(pos_now); note "MOTOR botão exo->vlc: tempo $B2 -> $B3"
+  [ -n "$B3" ] && [ "$B3" -ge $((B2-3000)) ] || motfail "o filme não ficou na mesma posição ao voltar ao VLC ($B2 -> $B3)"
+  snap 6m-botao-3-de-volta-ao-vlc
+  adb logcat -d | grep -E "FATAL EXCEPTION" | head -5 >> $OUT/crash.txt
+  adb shell am force-stop $PKG; adb shell pm clear $PKG >/dev/null
+fi
+note "MOTOR falhas=$MOTFAIL"
+
 # ================= 7. três modos de Tela (16:9 e 2,39:1) =================
 scales() { # rótulo
   for i in 1 2 3; do
@@ -379,4 +446,4 @@ if [ "$P" = tel ]; then
   adb shell dumpsys activity activities | grep -m2 mResumedActivity >> $LOG
   adb logcat -d | grep -E "FATAL EXCEPTION" | head >> $OUT/crash.txt
 fi
-exit $(( ${TRFAIL:-0} + ${ENFAIL:-0} + ${VFFAIL:-0} + ${NXFAIL:-0} + ${ABFAIL:-0} + ${MEMFAIL:-0} ))
+exit $(( ${TRFAIL:-0} + ${ENFAIL:-0} + ${VFFAIL:-0} + ${NXFAIL:-0} + ${ABFAIL:-0} + ${MEMFAIL:-0} + ${MOTFAIL:-0} ))
