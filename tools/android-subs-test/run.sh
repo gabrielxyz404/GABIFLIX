@@ -371,14 +371,22 @@ if [ "$P" = tv ]; then
   [ -n "$P3" ] && [ "$P3" -ge 99000 ] && [ "$P3" -lt 115000 ] || motfail "o salto de 10 s... para 100 s não chegou ($P3)"
   glog | grep -q 'legenda do app: tempo [0-9]* ms.*ALFA' || motfail "a legenda da app não apareceu com o Exo"
   snap 6m-exo-2-salto-e-legenda
-  teste estado; sleep 1; A1=$(glog | grep -oE "ESTADO .* audio=-?[0-9]+" | tail -1 | grep -oE "audio=-?[0-9]+")
-  teste audionext 1; sleep 3; teste estado; sleep 1; A2=$(glog | grep -oE "ESTADO .* audio=-?[0-9]+" | tail -1 | grep -oE "audio=-?[0-9]+")
+  teste estado 1; sleep 1; A1=$(glog | grep -oE "ESTADO .* audio=-?[0-9]+" | tail -1 | grep -oE "audio=-?[0-9]+")
+  teste audionext 1; sleep 3; teste estado 1; sleep 1; A2=$(glog | grep -oE "ESTADO .* audio=-?[0-9]+" | tail -1 | grep -oE "audio=-?[0-9]+")
   note "MOTOR exo: áudio $A1 -> $A2"
   [ -n "$A1" ] && [ -n "$A2" ] && [ "$A1" != "$A2" ] || motfail "a troca de faixa de áudio não mudou a faixa ($A1 -> $A2)"
   teste videostats; sleep 1; glog | grep VIDEOSTATS | tail -1 | tee -a $LOG
   snap 6m-exo-3-audio-trocado
   # salto de 10 s pelo botão do comando (tecla →) depois da troca
   P4=$(pos_now); show_controls; key DPAD_RIGHT; sleep 3; P5=$(pos_now); note "MOTOR exo: tecla → $P4 -> $P5"
+  # ---- 1b. legenda EMBUTIDA de texto com o Exo: as falas chegam do motor e a app desenha-as (as mesmas do VLC) ----
+  motor_launch emb.mkv exo; sleep 32
+  glog > $OUT/motor-exo-emb.txt
+  grep -q 'legenda do app: ligada (embutida, falas do motor Exo)' $OUT/motor-exo-emb.txt || motfail "a legenda embutida não passou a ser desenhada pela app com o Exo"
+  grep -q 'legenda do app: tempo [0-9]* ms.*EMB' $OUT/motor-exo-emb.txt || motfail "a fala da legenda embutida não apareceu com o Exo"
+  snap 6m-exo-4-legenda-embutida
+  teste delay 3000; sleep 12; glog | grep -q 'ajuste manual: 0 -> 3000 ms' || motfail "o atraso manual não entrou com o Exo"
+  snap 6m-exo-5-legenda-embutida-atraso
   # ---- 2. reserva: o Exo não tem descodificador para o áudio (AC3, DTS) ----
   for f in ac3.mkv dts.mkv; do
     motor_launch $f exo; sleep 35
@@ -393,7 +401,7 @@ if [ "$P" = tv ]; then
   # ---- 3. o botão «Motor» do painel de legendas (começa com o VLC) ----
   motor_launch dual.mkv vlc; sleep 30
   B1=$(pos_now)
-  show_controls; click "Legendas"; sleep 1; snap 6m-botao-1-painel; texts painel-motor
+  pause; show_controls; click "Legendas"; sleep 1; snap 6m-botao-1-painel; texts painel-motor
   click "Motor:"; sleep 12
   glog > $OUT/motor-botao.txt
   grep -q 'motor: troca vlc -> exo' $OUT/motor-botao.txt || motfail "o botão não trocou do VLC para o Exo"
@@ -401,7 +409,7 @@ if [ "$P" = tv ]; then
   B2=$(pos_now); note "MOTOR botão vlc->exo: tempo $B1 -> $B2"
   [ -n "$B1" ] && [ -n "$B2" ] && [ "$B2" -ge $((B1-3000)) ] || motfail "o filme não ficou na mesma posição ao trocar ($B1 -> $B2)"
   snap 6m-botao-2-com-exo
-  show_controls; click "Legendas"; sleep 1; click "Motor:"; sleep 12
+  pause; show_controls; click "Legendas"; sleep 1; click "Motor:"; sleep 12
   glog | grep -q 'motor: troca exo -> vlc' || motfail "o botão não trocou do Exo para o VLC"
   B3=$(pos_now); note "MOTOR botão exo->vlc: tempo $B2 -> $B3"
   [ -n "$B3" ] && [ "$B3" -ge $((B2-3000)) ] || motfail "o filme não ficou na mesma posição ao voltar ao VLC ($B2 -> $B3)"

@@ -1820,7 +1820,7 @@ public class PlayerActivity extends Activity {
             if (engineSwitched) {   // os ids das faixas embutidas são os do motor novo: lê-os antes de juntar as legendas baixadas
                 engineSwitched = false;
                 Engine.Track[] t0 = player.getSpuTracks();
-                if (embeddedKnown) { embeddedSpu.clear(); if (t0 != null) for (Engine.Track d : t0) embeddedSpu.add(d.id); embeddedPtId = findEmbeddedPt(t0, attached.isEmpty()); }
+                if (embeddedKnown && t0 != null) { embeddedSpu.clear(); for (Engine.Track d : t0) embeddedSpu.add(d.id); embeddedPtId = findEmbeddedPt(t0, attached.isEmpty()); }
                 glog("motor trocado: faixas embutidas do " + player.name() + ": " + (t0 == null ? "?" : java.util.Arrays.toString(t0)));
                 switchedRestore = true;
             }
