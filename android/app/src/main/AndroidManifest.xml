@@ -30,7 +30,8 @@
         android:label="FramePlay"
         android:theme="@style/FramePlay.Theme"
         android:usesCleartextTraffic="true"
-        android:hardwareAccelerated="true">
+        android:hardwareAccelerated="true"
+        android:largeHeap="true">
 
         <!-- sem singleTask: tocar no ícone com o filme aberto traz a tarefa de volta como está; com singleTask o sistema fechava o player e deixava só a página inicial -->
         <activity
