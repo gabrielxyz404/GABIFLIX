@@ -135,7 +135,7 @@ final class PlayerUi {
             this.big = label == null && sizeDp >= 64;
             this.strokePx = dp(c, 1);
             tx.setTypeface(font(c, 600));
-            tx.setTextSize(hPx * 0.36f);
+            tx.setTextSize(hPx * (label == null ? 0.36f : 0.3f));
             setClickable(true);
             setFocusable(tv);
             setContentDescription(label != null ? label : "");
@@ -156,8 +156,8 @@ final class PlayerUi {
         @Override
         protected void onMeasure(int wSpec, int hSpec) {
             if (label == null) { setMeasuredDimension(hPx, hPx); return; }
-            int w = (int) Math.max(hPx * 2.4f, tx.measureText(label) + hPx * 0.5f);
-            setMeasuredDimension(w, (int) (hPx * 1.7f));
+            int w = (int) Math.max(hPx * 2.2f, tx.measureText(label) + hPx * 0.5f);
+            setMeasuredDimension(w, (int) (hPx * 1.55f));
         }
 
         @Override
@@ -201,7 +201,7 @@ final class PlayerUi {
                     tx.setColor(((int) (255 * ta) << 24) | (fg & 0xFFFFFF));
                     tx.setTextAlign(Paint.Align.CENTER);
                     Paint.FontMetrics fm = tx.getFontMetrics();
-                    c.drawText(label, w / 2f, hPx * 1.02f - fm.ascent, tx);
+                    c.drawText(label, w / 2f, hPx * 0.96f - fm.ascent, tx);
                 }
             }
         }
