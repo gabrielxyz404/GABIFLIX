@@ -385,7 +385,19 @@ if [ "$P" = tv ]; then
   grep -q 'legenda do app: ligada (embutida, falas do motor Exo)' $OUT/motor-exo-emb.txt || motfail "a legenda embutida não passou a ser desenhada pela app com o Exo"
   grep -q 'legenda do app: tempo [0-9]* ms.*EMB' $OUT/motor-exo-emb.txt || motfail "a fala da legenda embutida não apareceu com o Exo"
   snap 6m-exo-4-legenda-embutida
-  teste delay 3000; sleep 12; glog | grep -q 'ajuste manual: 0 -> 3000 ms' || motfail "o atraso manual não entrou com o Exo"
+  teste delay 3000; sleep 12; glog > $OUT/motor-exo-emb-atraso.txt
+  grep -q 'atraso da legenda: 3000 ms' $OUT/motor-exo-emb-atraso.txt || motfail "o atraso manual não entrou com o Exo"
+  # com +3 s, cada fala só aparece 3 s depois do começo dela (o relógio do filme menos o atraso cai dentro da fala)
+  python3 - $OUT/motor-exo-emb-atraso.txt <<'PY' || motfail "com o atraso de +3 s as falas embutidas do Exo não aparecem 3 s mais tarde"
+import re, sys
+n = ok = 0
+for l in open(sys.argv[1], errors="replace"):
+    m = re.search(r"legenda do app: tempo (\d+) ms, atraso 3000 ms.*EMB \d+ @(\d+)s", l)
+    if m:
+        n += 1
+        if int(m.group(1)) - int(m.group(2)) * 1000 >= 3000 - 300: ok += 1
+print("falas com atraso:", n, "certas:", ok); sys.exit(0 if n >= 1 and ok == n else 1)
+PY
   snap 6m-exo-5-legenda-embutida-atraso
   # ---- 2. reserva: o Exo não tem descodificador para o áudio (AC3, DTS) ----
   for f in ac3.mkv dts.mkv; do
