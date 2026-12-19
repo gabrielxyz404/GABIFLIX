@@ -43,6 +43,7 @@ public class TvHomeActivity extends TvBase {
     RecyclerView list;   // pacote: TvTestHooks (a fila de serviços)
     private ImageView heroA, heroB, heroFront;   // duas imagens que se alternam: a nova aparece por cima da antiga, de uma vez, quando está pronta (sem piscar, sem animar)
     private TextView heroTag, heroTitle, heroMeta;
+    private boolean heroCompact;   // painel compactado (com o Continuar a ver o destaque encolhe): o título fica menor também nos destaques seguintes
     private Ui.IconBtn heroPlay, heroLater;
     private int heroPanelW;
     private FrameLayout.LayoutParams heroArtLp;   // a caixa da imagem do destaque: altura do destaque + a cauda que desvanece por trás dos serviços
@@ -398,17 +399,24 @@ public class TvHomeActivity extends TvBase {
         page.addView(root, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         stage.addView(page, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         final boolean[] up = new boolean[1];
-        final boolean[] compact = new boolean[1];
         // página estática: sem translação ao mover o foco; se o painel chegar ao logo, compacta-se (título numa linha mais pequeno, sem a linha do ano)
-        hero.addOnLayoutChangeListener((v, l1, t1, r1, b1, ol, ot, or2, ob) -> {
-            if (!compact[0] && b1 > t1 && panel.getTop() < top.getBottom() + Ui.du(this, 24)) {
-                compact[0] = true;
+        final int[] step = new int[1];
+        final View.OnLayoutChangeListener gap = (v, l1, t1, r1, b1, ol, ot, or2, ob) -> {
+            // folga de 24 px (de desenho) entre o logo e o painel: 1) título numa linha, mais pequeno e sem a linha do ano; 2) menos ar acima das filas
+            if (step[0] >= 2 || b1 <= t1 || panel.getHeight() == 0 || panel.getTop() + Ui.du(this, 12) >= top.getBottom() + Ui.du(this, 24)) return;
+            if (step[0]++ == 0) {
+                heroCompact = true;
                 heroTitle.setMaxLines(1);
                 heroTitle.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, heroTitle.getTextSize() * 0.7f);
                 heroMeta.setVisibility(View.GONE);
-                hero.post(hero::requestLayout);
+            } else {
+                shelf.setPadding(0, Ui.du(this, 12), 0, 0);
+                contBox.setPadding(0, Ui.du(this, 12), 0, 0);
             }
-        });
+            hero.post(hero::requestLayout);
+        };
+        hero.addOnLayoutChangeListener(gap);
+        panel.addOnLayoutChangeListener(gap);
         hero.addOnLayoutChangeListener((v, l1, t1, r1, b1, ol, ot, or2, ob) -> {
             if (up[0] && b1 - t1 != ob - ot) page.setTranslationY(-(b1 - t1));
             int want = (b1 - t1) + fade;   // a imagem acompanha a altura do destaque, mais a cauda que desvanece
@@ -578,6 +586,7 @@ public class TvHomeActivity extends TvBase {
         heroTitle.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, 96 * Ui.scale(this));
         heroTitle.setText(t);
         if (heroTitle.getPaint().measureText(t) > w) heroTitle.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, 72 * Ui.scale(this));
+        if (heroCompact) heroTitle.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, heroTitle.getTextSize() * 0.7f);   // o setTextSize acima desfazia a compactação a cada destaque
     }
 
     private void paintPanel(Services.Service s, Feature f) {
@@ -594,7 +603,7 @@ public class TvHomeActivity extends TvBase {
             return;
         }
         setHeroTitle(f.title);
-        String kind = "series".equals(f.type) ? "Série" : "Filme";
+        String kind = "series".equals(f.type) ? Tr.t("Série") : Tr.t("Filme");
         heroMeta.setText(f.info.isEmpty() ? kind : f.info + "  ·  " + kind);
         heroLater.setVisibility(View.VISIBLE);
         paintLater(Conta.inLibrary(this, TvImages.idOf(f.meta)));
@@ -959,7 +968,7 @@ public class TvHomeActivity extends TvBase {
         return weight >= 800 ? Ui.interXBold(c) : Ui.inter(c, weight >= 600);
     }
 
-    private void onAccount() {
+    void onAccount() {
         if (!Conta.loggedIn(this)) { startActivity(new Intent(this, TvLoginActivity.class)); return; }
         final boolean rateOn = io.github.gabrielxyz404.gabiflix.PlayerActivity.readMatchRate(this);
         // o interruptor da cadência (a TV passa para os 24 Hz do filme enquanto ele carrega); ligado por omissão. É um interruptor desenhado (ligado/desligado à vista) e não fecha a folha.

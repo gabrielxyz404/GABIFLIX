@@ -224,8 +224,8 @@
         });
         return out;
     }
-    /** só as fontes que tocam: link direto http(s) (torrents sem Real-Debrid/TorBox não tocam) ou página externa que a app abre fora */
-    function usable(st) { return !!st && (/^https?:\/\//i.test(st.url || '') || !!st.externalUrl); }
+    /** só as fontes que tocam: link direto http(s) (torrents sem Real-Debrid/TorBox não tocam) (links da internet, que abrem o navegador, não são fontes) */
+    function usable(st) { return !!st && /^https?:\/\//i.test(st.url || '') && !st.externalUrl && !st.ytId; }
 
     FP.fontes = { applyTier: applyTier, parse: parse, serviceName: serviceName, stateLabel: stateLabel, kindLine: kindLine, metaLine: metaLine, sizeLabel: sizeLabel, groupOf: groupOf, groupRank: groupRank,
         hdrRank: hdrRank, audioRank: audioRank, sizeTier: sizeTier, compareBest: compareBest, setTitle: setTitle, versionMark: versionMark, best: best, groups: groups, usable: usable };

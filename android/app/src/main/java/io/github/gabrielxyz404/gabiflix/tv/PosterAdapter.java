@@ -363,7 +363,7 @@ class PosterAdapter extends RecyclerView.Adapter<PosterAdapter.H> {
         bindBar(holder, m);
         if (timeline && holder.dot != null) {
             boolean sr = "series".equals(m.optString("type"));
-            String yr = m.optString("_anoH", ""), kind = sr ? "Série" : "Filme";
+            String yr = m.optString("_anoH", ""), kind = sr ? Tr.t("Série") : Tr.t("Filme");
             ((GradientDrawable) holder.dot.getBackground()).setColor(0xFFE23B3B);   // filmes e séries: o mesmo vermelho
             holder.t1.setText(yr); holder.t2.setText(kind);
             holder.poster.setContentDescription((position + 1) + ", " + m.optString("name") + (yr.isEmpty() ? "" : ", " + yr) + ", " + kind);
@@ -397,7 +397,7 @@ class PosterAdapter extends RecyclerView.Adapter<PosterAdapter.H> {
         StringBuilder b = new StringBuilder(n);
         if (!k.line2.isEmpty()) b.append('\n').append(k.line2);
         if (!k.line2.isEmpty() && !k.badge.isEmpty()) b.append('\n').append(k.badge);
-        if (b.indexOf("faltam ") >= 0) { String t = b.toString().replaceAll("faltam (\\d+) min", "$1 min restantes"); return t; }
+        if (b.indexOf("faltam ") >= 0) { java.util.regex.Matcher mm = java.util.regex.Pattern.compile("faltam (\\d+) min").matcher(b.toString()); StringBuffer sb = new StringBuffer(); while (mm.find()) mm.appendReplacement(sb, java.util.regex.Matcher.quoteReplacement(Tr.f("%d min restantes", Integer.parseInt(mm.group(1))))); mm.appendTail(sb); return sb.toString(); }
         return b.toString();
     }
 

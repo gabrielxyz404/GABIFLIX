@@ -49,7 +49,7 @@ final class LibraryModel {
             return o != null && id.equals(o.id) && title.equals(o.title) && year.equals(o.year) && poster.equals(o.poster) && seen == o.seen && newEp == o.newEp;
         }
         /** "2022 · Filme" */
-        String meta() { return (year.isEmpty() ? "" : year + " · ") + ("series".equals(type) ? "Série" : "Filme"); }
+        String meta() { return (year.isEmpty() ? "" : year + " · ") + ("series".equals(type) ? Tr.t("Série") : Tr.t("Filme")); }
     }
 
     static boolean listable(JSONObject it) {

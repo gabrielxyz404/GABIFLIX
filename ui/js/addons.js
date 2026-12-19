@@ -46,6 +46,12 @@
         return out;
     }
 
+    // link da internet (abre o navegador): externalUrl, YouTube ou uma página sem vídeo; não é uma fonte e nunca aparece na lista. Fica o link direto http(s) e o torrent (infoHash)
+    function isWebLink(s) {
+        if (!s) return true;
+        if (s.infoHash) return false;
+        return !!s.ytId || !/^https?:\/\//i.test(s.url || '');
+    }
     // fonte vinda do addon, no formato que o resto da UI lê ("title" passa a "description")
     function normStream(s, a) {
         return { url: s.url || null, name: s.name || '', description: s.description != null ? s.description : (s.title || ''),
@@ -68,7 +74,7 @@
             var ctl = typeof AbortController === 'function' ? new AbortController() : null;
             var t = setTimeout(function () { if (ctl) ctl.abort(); }, 20000);   // um addon lento não segura os outros
             fetch(url, ctl ? { signal: ctl.signal } : undefined).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
-                .then(function (d) { results[i] = ((d && d.streams) || []).map(function (s) { return normStream(s, a); }); })
+                .then(function (d) { results[i] = ((d && d.streams) || []).filter(function (s) { return !isWebLink(s); }).map(function (s) { return normStream(s, a); }); })
                 .catch(function () { results[i] = []; })
                 .then(function () { clearTimeout(t); left--; emit(); });
         });
@@ -129,5 +135,5 @@
         if (FP.data) { if (FP.lang() === 'pt') FP.data.ptDesc(id); else FP.data.loc(type, id); FP.data.where(id).catch(function () {}); }
     }
 
-    FP.addons = { base: base, nameOf: nameOf, serves: serves, streamBases: streamBases, subtitleBases: subtitleBases, streams: streams, meta: meta, prefetch: prefetch };
+    FP.addons = { base: base, nameOf: nameOf, serves: serves, streamBases: streamBases, subtitleBases: subtitleBases, streams: streams, meta: meta, prefetch: prefetch, isWebLink: isWebLink };
 })(window);

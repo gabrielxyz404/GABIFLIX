@@ -67,7 +67,7 @@
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation|uiMode|density|fontScale|locale|layoutDirection" android:theme="@style/FramePlay.Tv" />
         <activity android:name=".tv.TvSearchActivity" android:exported="false" android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation|uiMode|density|fontScale|locale|layoutDirection" android:screenOrientation="landscape" android:theme="@style/FramePlay.Tv" android:windowSoftInputMode="stateVisible|adjustPan" />
         <activity android:name=".tv.TvLibraryActivity" android:exported="false" android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation|uiMode|density|fontScale|locale|layoutDirection" android:screenOrientation="landscape" android:theme="@style/FramePlay.Tv" />
-        <activity android:name=".tv.TvLoginActivity" android:exported="false" android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation|uiMode|density|fontScale|locale|layoutDirection" android:screenOrientation="landscape" android:theme="@style/FramePlay.Tv" android:windowSoftInputMode="adjustPan" />
+        <activity android:name=".tv.TvLoginActivity" android:exported="false" android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation|uiMode|density|fontScale|locale|layoutDirection" android:screenOrientation="landscape" android:theme="@style/FramePlay.Tv" android:windowSoftInputMode="adjustResize" />
 
         <activity
             android:name=".PlayerActivity"

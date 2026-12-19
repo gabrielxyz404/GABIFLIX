@@ -49,6 +49,8 @@ public class TvCatalogActivity extends TvBase {
     // Marvel (linha do tempo + abas Tudo | Filmes | Séries + grade)
     private static final int MARVEL_BG = 0xFF13060A, MARVEL_RED = 0xFF7F0C13;
     private View stageView, headerView;
+    private TextView nameView;
+    private int nameColor;
     private int ambientColor;
     private RecyclerView tlView;                 // a linha do tempo (1.ª fila focável)
     private final List<TextView> segViews = new ArrayList<>();
@@ -102,6 +104,7 @@ public class TvCatalogActivity extends TvBase {
 
         // topo: o nome do serviço na cor do serviço e os separadores como texto; o ativo leva uma linha de 4 px por baixo (sem cápsula nem vidro)
         TextView name = Ui.textPx(this, service.name, 36, true, color);
+        nameView = name; nameColor = color;
         name.setSingleLine(true);
         name.setShadowLayer(10f, 0f, 2f, 0x99000000);
         name.setPadding(0, 0, Ui.du(this, 28), 0);
@@ -158,6 +161,7 @@ public class TvCatalogActivity extends TvBase {
             marvelMode(newF);
         });
         selectTab(0);
+        if (io.github.gabrielxyz404.gabiflix.BuildConfig.GF_BENCH) { int tt = getIntent().getIntExtra("gfTestTab", 0); if (tt > 0 && tt < service.tabs.length) selectTab(tt); }   // só nos testes de capturas
         focusLater(spotPlay); // entra com o foco no "Ver"
     }
 
@@ -228,7 +232,9 @@ public class TvCatalogActivity extends TvBase {
         featured = null; spotPending = null; gridView = null; outer = null; genreBar = null; tlView = null; segViews.clear();
         marvelCol = null; marvelCollapsed = false; content.setClipChildren(true); brandSeg.clear();
         boolean marvel = service.id.equals("disney") && service.tabs[idx].equals("Marvel");   // tema vermelho só na Marvel
-        stageView.setBackgroundColor(marvel ? MARVEL_BG : ambientColor); getWindow().getDecorView().setBackgroundColor(marvel ? MARVEL_BG : ambientColor); headerView.setBackgroundColor(marvel ? MARVEL_RED : 0);
+        stageView.setBackgroundColor(marvel ? MARVEL_BG : ambientColor); getWindow().getDecorView().setBackgroundColor(marvel ? MARVEL_BG : ambientColor); int tint = marvel ? MARVEL_RED : (0xFF << 24) | ((((color >> 16) & 0xFF) / 2) << 16) | ((((color >> 8) & 0xFF) / 2) << 8) | ((color & 0xFF) / 2);   // a cor do serviço, escurecida
+        headerView.setBackground(new android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM, new int[]{tint, tint & 0xFFFFFF}));   // faixa que desvanece para baixo (sem aresta dura), em todos os serviços
+        nameView.setTextColor(0xFFFFFFFF);   // o nome do serviço a branco: o azul/roxo/vermelho do serviço não se lia sobre a faixa
         spotBox.removeCallbacks(spotApply);
         String name = service.tabs[idx];
         boolean home = name.equals("Início");   // só a página inicial prolonga a imagem por trás da 1.ª fila
@@ -552,7 +558,7 @@ public class TvCatalogActivity extends TvBase {
     /** os selos (tipo; «Em destaque» só no título recomendado) e, por baixo do título, o ano e o género */
     private void setSpotMeta(JSONObject m, String id) {
         List<String> parts = new ArrayList<>();
-        parts.add("series".equals(m.optString("type")) ? "Série" : "Filme");
+        parts.add("series".equals(m.optString("type")) ? Tr.t("Série") : Tr.t("Filme"));
         if (!m.optString("releaseInfo").isEmpty()) parts.add(m.optString("releaseInfo"));
         String g = m.optString("genre", "");
         JSONArray ga = m.optJSONArray("genres");
@@ -791,7 +797,7 @@ public class TvCatalogActivity extends TvBase {
         LinearLayout col = new LinearLayout(this);
         col.setOrientation(LinearLayout.VERTICAL);
         col.setClipChildren(false);
-        TextView title = Ui.text(this, tl.title, 20, true, 0xFFFFFFFF);
+        TextView title = Ui.text(this, Tr.t(tl.title), 20, true, 0xFFFFFFFF);
         title.setTypeface(Ui.inter(this, true));
         title.setPadding(Ui.safeX(this), Ui.dp(this, 12), Ui.safeX(this), Ui.dp(this, 2));
         col.addView(title);
@@ -913,7 +919,7 @@ public class TvCatalogActivity extends TvBase {
         for (int i = 0; i < segViews.size(); i++) {
             TextView t = segViews.get(i);
             boolean on = i == segSel;
-            android.graphics.drawable.GradientDrawable focused = Ui.round(0xFFFFFFFF, r); focused.setStroke(ring, 0xFFE23B3B);
+            android.graphics.drawable.GradientDrawable focused = Ui.round(0xFFFFFFFF, r); focused.setStroke(ring, 0xFFFFFFFF);
             android.graphics.drawable.StateListDrawable sd = new android.graphics.drawable.StateListDrawable();
             sd.addState(new int[]{android.R.attr.state_focused}, focused);
             sd.addState(new int[]{}, on ? Ui.round(0xFFFFFFFF, r) : Ui.round(0, r));
