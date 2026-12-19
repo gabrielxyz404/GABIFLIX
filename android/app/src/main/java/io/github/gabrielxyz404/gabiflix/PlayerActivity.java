@@ -2247,13 +2247,13 @@ public class PlayerActivity extends Activity {
         opts.setPadding(0, dp(tv ? 4 : 2), 0, 0);
         opts.setClipChildren(false); // o botão selecionado cresce sem ser cortado
         top.setClipChildren(false);
-        PlayerUi.Btn subsB = new PlayerUi.Btn(this, PlayerUi.Icon.SUBS, "Legendas", tv ? 30 : 28, tv);
+        PlayerUi.Btn subsB = new PlayerUi.Btn(this, PlayerUi.Icon.SUBS, "Legendas", tv ? 44 : 34, tv);
         subsB.setId(idSubs);
         subsB.setOnClickListener(v -> openSubPanel());
         subsBtn = subsB;
-        PlayerUi.Btn audioB = new PlayerUi.Btn(this, PlayerUi.Icon.AUDIO, "Áudio", tv ? 30 : 28, tv);
+        PlayerUi.Btn audioB = new PlayerUi.Btn(this, PlayerUi.Icon.AUDIO, "Áudio", tv ? 44 : 34, tv);
         audioB.setOnClickListener(v -> chooseAudio());
-        PlayerUi.Btn scaleB = new PlayerUi.Btn(this, PlayerUi.Icon.SCALE, "Ecrã: " + SCALE_NAMES[0], tv ? 30 : 28, tv);
+        PlayerUi.Btn scaleB = new PlayerUi.Btn(this, PlayerUi.Icon.SCALE, "Ecrã: " + SCALE_NAMES[0], tv ? 44 : 34, tv);
         scaleBtn = scaleB;
         scaleB.setOnClickListener(v -> {
             setScaleMode(scaleIndex + 1);
