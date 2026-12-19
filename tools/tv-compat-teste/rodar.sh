@@ -53,15 +53,15 @@ key DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT DPAD_DOWN DPAD_DOWN DPAD_LEFT DPAD_UP DPAD_
 shot navega 1
 if viva && foco | grep -q "$PKG"; then ok "navega com DPAD sem fechar ($(foco))"; else mau "a app fechou ou perdeu o foco ao navegar ($(foco))"; fi
 
-# 2a. MEDIÇÕES (arranque, memória, tamanho do APK) para comparar antes/depois: 3 arranques a frio (am start -W e «Displayed»), depois 30 s de navegação e o PSS total
+# 2a. MEDIÇÕES (arranque, memória, tamanho do APK) para comparar antes/depois: 5 arranques a frio (mediana) (am start -W e «Displayed»), depois 30 s de navegação e o PSS total
 ms_de() { awk -v s="$1" 'BEGIN{ m=0; if (match(s,/\+[0-9]+s/)) { m+=substr(s,RSTART+1,RLENGTH-2)*1000 } if (match(s,/[0-9]+ms/)) { m+=substr(s,RSTART,RLENGTH-2) } print m }'; }
 MED_T=""; MED_D=""
-for n in 1 2 3; do
+for n in 1 2 3 4 5; do
   adb shell am force-stop $PKG; sleep 3; adb logcat -c
   adb shell input keyevent DPAD_RIGHT
   t=$(adb shell am start -W -S -n $PKG/.tv.TvHomeActivity 2>/dev/null | tr -d '\r' | awk '/TotalTime/{print $2}')
   sleep 6
-  dl=$(adb logcat -d 2>/dev/null | tr -d '\r' | grep -E "Displayed .*TvHomeActivity" | tail -1 | sed -E 's/.*TvHomeActivity: *//; s/ .*//')
+  dl=$(adb logcat -d 2>/dev/null | tr -d '\r' | grep -E "Displayed .*TvHomeActivity" | tail -1 | grep -oE '\+[0-9]+s?[0-9]*m?s' | tail -1)
   MED_T="$MED_T ${t:-0}"; MED_D="$MED_D $(ms_de "${dl:-}")"
 done
 med() { echo "$@" | tr ' ' '\n' | grep -v '^$' | sort -n | awk '{a[NR]=$1} END{print a[int((NR+1)/2)]}'; }
