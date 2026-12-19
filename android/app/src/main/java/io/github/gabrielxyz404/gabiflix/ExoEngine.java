@@ -270,6 +270,9 @@ final class ExoEngine implements Engine {
                 }
             }
         }
+        // durante um salto ou a troca da superfície (SurfaceView do 4K) o Exo manda às vezes uma lista sem áudio nem legendas, e logo a seguir a
+        // completa: não deixamos o leitor ver a lista vazia (a legenda embutida apagava-se e voltava). Num filme novo (open) a lista começa do zero.
+        if (a.isEmpty() && t.isEmpty() && cAudio != null && cAudio.length > 1) return;
         for (int k = 0; k < slaveNames.size(); k++) st.add(new Track(SLAVE_BASE + k, slaveNames.get(k)));
         audioRefs.clear(); audioRefs.addAll(a); textRefs.clear(); textRefs.addAll(t);
         cAudio = at.toArray(new Track[0]); cSpu = st.toArray(new Track[0]);
@@ -356,6 +359,7 @@ final class ExoEngine implements Engine {
 
     // ---------------- controlo ----------------
     @Override public void open(String url, long startAtMs, int netCacheMs) {
+        cAudio = null;   // filme novo: a lista de faixas começa do zero (ver tracksSeen)
         onMain(() -> {
             slaveNames.clear(); cues.clear(); embeddedText = false; spuWanted = -1; audioWanted = Integer.MIN_VALUE;
             firstFrame = false; failedSent = false; endedSent = false; tracksChecked = false; lastState = Player.STATE_IDLE; lastLen = -1;

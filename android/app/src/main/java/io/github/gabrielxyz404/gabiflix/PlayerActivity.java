@@ -1337,8 +1337,8 @@ public class PlayerActivity extends Activity {
 
     private void pickMotor() {
         String x = gx("gfMotor");
-        String pref = "vlc";
-        try { pref = getSharedPreferences(MOTOR_PREFS, MODE_PRIVATE).getString(MOTOR_KEY, "vlc"); } catch (Throwable ignored) {}
+        String pref = "auto";   // por omissão: o motor da Fire TV na TV (muito menos memória no 4K), o VLC no telemóvel; o botão «Motor» do painel muda
+        try { pref = getSharedPreferences(MOTOR_PREFS, MODE_PRIVATE).getString(MOTOR_KEY, "auto"); } catch (Throwable ignored) {}
         String want = x != null ? x : pref;
         if ("auto".equals(want)) want = tv ? "exo" : "vlc";
         if ("exo".equals(want) && !tv && x == null) want = "vlc";   // o telemóvel nunca usa o Exo (só um teste o pede à força)
@@ -1824,7 +1824,13 @@ public class PlayerActivity extends Activity {
                 glog("motor trocado: faixas embutidas do " + player.name() + ": " + (t0 == null ? "?" : java.util.Arrays.toString(t0)));
                 switchedRestore = true;
             }
-            for (SubtitleSync.Cand c : attached) { try { if (c.uri != null) player.addSlave(0, c.uri, false); } catch (Throwable th) { glog("recuperação: legenda: " + th); } }
+            // as legendas baixadas que este filme já tem (o carregamento normal pode tê-las juntado depois de reabrir): só junta as que faltam.
+            // Antes juntava sempre todas e, se o carregamento também as juntava, ficavam a dobrar (o VLC não apaga faixas: a memória crescia até a TV fechar a app)
+            int have = 0;
+            Engine.Track[] now = player.getSpuTracks();
+            if (now != null) for (Engine.Track d : now) if (d.id != -1 && d.name != null && d.name.contains("app-")) have++;
+            if (have > 0) glog("recuperação: o filme já tem " + have + " legenda(s) baixada(s) de " + attached.size() + ": só junto as que faltam");
+            for (int k = have; k < attached.size(); k++) { SubtitleSync.Cand c = attached.get(k); try { if (c.uri != null) player.addSlave(0, c.uri, false); } catch (Throwable th) { glog("recuperação: legenda: " + th); } }
             lastSyncKey = "\0";
             ui.postDelayed(() -> restoreTracks(30), 300);
         } catch (Throwable th) { glog("recuperação: repor: " + th); }
@@ -3851,13 +3857,7 @@ public class PlayerActivity extends Activity {
             mtl.rightMargin = dp(8);
             head.addView(mot, mtl);
         }
-        TextView details = syncButton("Detalhes");
-        details.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
-        details.setPadding(dp(14), dp(5), dp(14), dp(5));
-        details.setOnClickListener(v -> showDetails());
-        LinearLayout.LayoutParams dtl = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        dtl.rightMargin = dp(8);
-        head.addView(details, dtl);
+        // sem o botão «Detalhes» (pedido do dono); os detalhes do motor continuam no toque longo da linha de estado
         TextView close = syncButton("Fechar");
         close.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
         close.setPadding(dp(14), dp(5), dp(14), dp(5));
