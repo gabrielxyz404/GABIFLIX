@@ -38,7 +38,7 @@ import io.github.gabrielxyz404.gabiflix.audiosync.Window;
  */
 final class SubTestMeasure implements SubTestEngine.Measurer {
     private static final String[] SERVICES = {"netflix", "disney", "prime", "hbo", "appletv", "paramount", "globoplay", "clarovideo", "cine"};
-    private static final String API = "https://api.strem.io/api/";
+    private static final String API = "https://frameplay-contas.frameplay-casa.workers.dev/api/";
     private static final String CINEMETA = "https://v3-cinemeta.strem.io";
     private static final long OLD_MAX_BYTES = 400L << 20;
 

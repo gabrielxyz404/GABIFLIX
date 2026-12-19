@@ -39,14 +39,14 @@ METAS = {"tt0816692": meta("tt0816692", "Interstellar de teste", "abc123XYZ"),
 
 JS = r"""(function () {
   var D = __DATA__;
-  try { localStorage.setItem('fp.auth', JSON.stringify({ key: 'fake-auth-key', email: 'tester@example.com' })); } catch (e) {}
+  try { localStorage.setItem('fp.auth2', JSON.stringify({ key: 'fake-auth-key', email: 'tester@example.com' })); } catch (e) {}
   var real = window.fetch.bind(window);
   function J(o) { return new Response(JSON.stringify(o), { status: 200, headers: { 'content-type': 'application/json' } }); }
   window.__gfMockHits = [];
   window.fetch = function (input, init) {
     var u = typeof input === 'string' ? input : (input && input.url) || '';
     try {
-      if (u.indexOf('https://api.strem.io/api/') === 0) {
+      if (u.indexOf('https://frameplay-contas.frameplay-casa.workers.dev/api/') === 0) {
         var name = u.split('/api/')[1].split('?')[0], res = { success: true };
         if (name === 'login') res = { authKey: 'fake-auth-key', user: D.user };
         else if (name === 'getUser') res = D.user;

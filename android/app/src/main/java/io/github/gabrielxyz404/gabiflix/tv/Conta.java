@@ -27,7 +27,7 @@ import java.util.concurrent.ConcurrentHashMap;
 final class Conta {
     private Conta() {}
 
-    static String API = "https://api.strem.io/api/";
+    static String API = "https://frameplay-contas.frameplay-casa.workers.dev/api/";
     /** só nos testes: a API da conta e o Cinemeta de mentira numa máquina de teste (emulador: http://10.0.2.2:porta/) */
     static void useTestApi(String base) {
         if (base == null || !base.startsWith("http://10.0.2.2")) return;
@@ -41,7 +41,7 @@ final class Conta {
 
     /** só nos testes: entra com uma conta de mentira, SEM biblioteca de mentira (a biblioteca vem da API de teste, pelo caminho de verdade) */
     static void testLogin(Context c) {
-        if (testApi() && authKey(c) == null) prefs(c).edit().putString("authKey", "teste").putString("email", "teste@frameplay.test").apply();
+        if (testApi() && authKey(c) == null) prefs(c).edit().putString("authKey2", "teste").putString("email2", "teste@frameplay.test").apply();
     }
 
     /** só nos testes: avança o relógio dos endereços com hora/dia (para simular "abrir uma hora depois" sem mexer no relógio do aparelho) */
@@ -53,8 +53,8 @@ final class Conta {
     static String CINEMETA = "https://v3-cinemeta.strem.io";
 
     private static SharedPreferences prefs(Context c) { return c.getSharedPreferences("gf-tv", Context.MODE_PRIVATE); }
-    static String authKey(Context c) { return prefs(c).getString("authKey", null); }
-    static String email(Context c) { return prefs(c).getString("email", null); }
+    static String authKey(Context c) { return prefs(c).getString("authKey2", null); }
+    static String email(Context c) { return prefs(c).getString("email2", null); }
     static boolean loggedIn(Context c) { return authKey(c) != null; }
 
     /** esquece addons e biblioteca guardados (vêm de novo no próximo pedido) */
@@ -68,26 +68,42 @@ final class Conta {
 
     // ---------- conta ----------
     static void login(Context c, String email, String password) throws Exception {
-        JSONObject req = new JSONObject().put("type", "Login").put("email", email).put("password", password).put("facebook", false);
-        JSONObject res = new JSONObject(Net.post(API + "login", req.toString()));
-        if (res.has("error")) throw new Exception(errorText(res.opt("error")));
-        JSONObject r = res.getJSONObject("result");
-        prefs(c).edit().putString("authKey", r.getString("authKey")).putString("email", email).apply();
+        saveSession(c, postTo("login", new JSONObject().put("type", "Login").put("email", email).put("password", password).put("facebook", false)), email);
+    }
+
+    /** cria a conta no servidor próprio (só e-mails autorizados) e entra */
+    static void register(Context c, String email, String password) throws Exception {
+        saveSession(c, postTo("register", new JSONObject().put("type", "Register").put("email", email).put("password", password)), email);
+    }
+
+    private static void saveSession(Context c, JSONObject res, String email) throws Exception {
+        prefs(c).edit().clear().putString("authKey2", res.getJSONObject("result").getString("authKey")).putString("email2", email).apply();   // clear: apaga também a sessão antiga do Stremio
         addons = null;
         LIB.clear();
     }
 
-    private static String errorText(Object e) {
-        String s = e instanceof JSONObject ? ((JSONObject) e).optString("message", e.toString()) : String.valueOf(e);
-        if (s.toLowerCase(Locale.ROOT).contains("password") || s.toLowerCase(Locale.ROOT).contains("user")) return "E-mail ou palavra-passe incorretos.";
-        return s;
+    /** pedido à API; erros da conta (JSON com error, ou HTTP 429) viram ContaErro com a frase pronta */
+    private static JSONObject postTo(String method, JSONObject body) throws Exception {
+        String txt;
+        try { txt = Net.post(API + method, body.toString()); }
+        catch (java.io.IOException io) {
+            String m = io.getMessage() == null ? "" : io.getMessage();
+            if (m.startsWith("HTTP 429")) throw ContaErro.of(429, null);
+            throw io;
+        }
+        JSONObject res = new JSONObject(txt);
+        if (res.has("error")) {
+            Object e = res.opt("error");
+            int code = e instanceof JSONObject ? ((JSONObject) e).optInt("code", 0) : 0;
+            throw ContaErro.of(code, e instanceof JSONObject ? ((JSONObject) e).optString("message", "") : String.valueOf(e));
+        }
+        return res;
     }
 
     private static JSONObject api(Context c, String method, JSONObject body) throws Exception {
         body.put("authKey", authKey(c));
-        JSONObject res = new JSONObject(Net.post(API + method, body.toString()));
-        if (res.has("error")) throw new Exception(errorText(res.opt("error")));
-        return res;
+        try { return postTo(method, body); }
+        catch (ContaErro e) { if (e.code == 1) logout(c); throw e; }   // sessão recusada: sai (voltam os ecrãs de entrar)
     }
 
     // ---------- addons da conta ----------
@@ -529,7 +545,7 @@ final class Conta {
 
     /** biblioteca de mentira para os testes (não usa internet) */
     static void fakeLibrary(Context c, Map<String, JSONObject> items) {
-        prefs(c).edit().putString("authKey", "teste").putString("email", "teste@gabiflix").apply();
+        prefs(c).edit().putString("authKey2", "teste").putString("email2", "teste@gabiflix").apply();
         LIB.set(items);
         fakeLib = true;
     }

@@ -4,7 +4,7 @@ import os, sys, datetime
 from playwright.sync_api import sync_playwright
 from common import new_ctx, collect_errors, BASE
 ENGINE = os.environ.get("ENGINE", "chromium"); OUT = os.environ.get("OUT", "/tmp/maistarde-nova"); os.makedirs(OUT, exist_ok=True)
-AUTH = "localStorage.setItem('fp.auth', JSON.stringify({key:'fake-auth-key',email:'tester@example.com'}))"
+AUTH = "localStorage.setItem('fp.auth2', JSON.stringify({key:'fake-auth-key',email:'tester@example.com'}))"
 # id, nome, tipo, há quantos dias foi adicionado
 ITEMS = [("tt9100001", "Alfa", "series", 0), ("tt9100002", "Beta", "movie", 2), ("tt9100003", "Gama", "series", 6), ("tt9100004", "Delta", "movie", 12),
          ("tt9100005", "Epsilon", "series", 20), ("tt9100006", "Zeta", "movie", 45), ("tt9100007", "Eta", "movie", 90)]

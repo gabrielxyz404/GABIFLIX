@@ -6,7 +6,7 @@ import os, sys, json
 from playwright.sync_api import sync_playwright
 from common import new_ctx, collect_errors, BASE
 ENGINE = os.environ.get("ENGINE", "chromium"); OUT = os.environ.get("OUT", "/tmp/mac-ronda"); os.makedirs(OUT, exist_ok=True)
-AUTH = "localStorage.setItem('fp.auth', JSON.stringify({key:'fake-auth-key',email:'tester@example.com'}))"
+AUTH = "localStorage.setItem('fp.auth2', JSON.stringify({key:'fake-auth-key',email:'tester@example.com'}))"
 res = []
 def check(n, ok, info=""):
     res.append(bool(ok)); print(("OK   " if ok else "FALHA"), n, str(info)[:300], flush=True)

@@ -11,7 +11,7 @@ Interface própria do FramePlay: JS e CSS simples, sem build, servidos tal como 
 - Ecrãs da UI nova: Início, ficha, Pesquisar, Mais Tarde, Definições (conta, zoom da interface e, na app Android, o Teste de legendas), Addons, login/intro e Página não encontrada.
 
 ## Módulos
-`api.js` (conta api.strem.io), `addons.js` (manifestos, fontes, Cinemeta), `sources.js` (filtros e ordem iguais aos da TV), `store.js` (biblioteca e progresso), `player.js` (ponte nativa), `scale.js` (zoom da interface e `FP.settings`), `router.js`, `shell.js`, vistas `v-*.js`. Os ícones são de traço próprio (`FP.line`, em `shell.js`).
+`api.js` (conta própria FramePlay, Cloudflare), `addons.js` (manifestos, fontes, Cinemeta), `sources.js` (filtros e ordem iguais aos da TV), `store.js` (biblioteca e progresso), `player.js` (ponte nativa), `scale.js` (zoom da interface e `FP.settings`), `router.js`, `shell.js`, vistas `v-*.js`. Os ícones são de traço próprio (`FP.line`, em `shell.js`).
 
 ## Imagens e ícones
 Os ícones são desenhos de traço próprios (`FP.line`, em `shell.js`: 24x24, traço 1,75, pontas redondas). `images/empty.png`, `images/default_avatar.png` e `images/anonymous.png` são ilustrações nossas; os desenhos originais (SVG) estão em `tools/ilustracoes/` e geram-se com `rsvg-convert`.

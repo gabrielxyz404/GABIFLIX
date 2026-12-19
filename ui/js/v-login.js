@@ -35,30 +35,40 @@
         }
         function clear(key) { var f = fields[key]; f.er.hidden = true; f.er.textContent = ''; f.i.removeAttribute('aria-invalid'); f.i.removeAttribute('aria-describedby'); f.i.classList.remove('is-bad'); formErr.hidden = true; }
         function bad(key, msg) { var f = fields[key]; f.er.textContent = msg; f.er.hidden = false; f.i.setAttribute('aria-invalid', 'true'); f.i.setAttribute('aria-describedby', f.er.id); f.i.classList.add('is-bad'); }
-        var email = field('email', 'email', FP.t('E-mail'), 'username'), pass = field('pass', 'password', FP.t('Palavra-passe'), 'current-password');
+        var email = field('email', 'email', FP.t('E-mail'), 'username'), pass = field('pass', 'password', FP.t('Palavra-passe'), 'current-password'), conf = field('conf', 'password', FP.t('Confirmar palavra-passe'), 'new-password');
+        var creating = false; fields.conf.i.parentNode.hidden = true;
         var formErr = el('div', 'lg-err lg-err-form'); formErr.setAttribute('role', 'alert'); formErr.setAttribute('data-fp', 'login-error'); formErr.hidden = true; form.appendChild(formErr);
         var btn = el('button', 'fp-intro-btn'); btn.type = 'submit'; btn.setAttribute('data-fp', 'login-submit');
         var spin = el('span', 'lg-spin'); spin.setAttribute('aria-hidden', 'true'); btn.appendChild(spin);
         var label = el('span', 'fp-intro-btn-label', FP.t('Entrar')); btn.appendChild(label);
         form.appendChild(btn);
         var busy = false;
-        function setBusy(on) { busy = on; btn.classList.toggle('is-busy', on); btn.setAttribute('aria-busy', on ? 'true' : 'false'); label.textContent = on ? FP.t('A entrar…') : FP.t('Entrar'); email.readOnly = pass.readOnly = on; }
+        function setBusy(on) { busy = on; btn.classList.toggle('is-busy', on); btn.setAttribute('aria-busy', on ? 'true' : 'false'); label.textContent = on ? FP.t(creating ? 'A criar a conta…' : 'A entrar…') : FP.t(creating ? 'Criar conta' : 'Entrar'); email.readOnly = pass.readOnly = conf.readOnly = on; }
+        function setMode(c) {
+            creating = c; fields.conf.i.parentNode.hidden = !c; conf.value = ''; clear('email'); clear('pass'); clear('conf');
+            pass.autocomplete = c ? 'new-password' : 'current-password'; label.textContent = FP.t(c ? 'Criar conta' : 'Entrar'); toggle.textContent = FP.t(c ? 'Já tenho conta' : 'Criar conta');
+            page.classList.toggle('is-create', c);
+        }
         form.addEventListener('submit', function (e) {
             e.preventDefault();
             if (busy) return;
             var em = email.value.trim(), pw = pass.value, first = null;
-            clear('email'); clear('pass');
+            clear('email'); clear('pass'); clear('conf');
             if (!em) { bad('email', FP.t('Escreve o teu e-mail.')); first = email; } else if (!/^\S+@\S+\.\S+$/.test(em)) { bad('email', FP.t('Esse e-mail não parece certo.')); first = email; }
             if (!pw) { bad('pass', FP.t('Escreve a palavra-passe.')); first = first || pass; }
+            if (creating && pw && pw.length < 8) { bad('pass', FP.t('Mínimo de 8 caracteres.')); first = first || pass; }
+            if (creating && pw && conf.value !== pw) { bad('conf', FP.t('As palavras-passe não são iguais.')); first = first || conf; }
             if (first) { try { first.focus(); } catch (x) {} return; }
             setBusy(true);
-            FP.api.login(em, pw).then(function () { setBusy(false); FP.store.start(); FP.router.go('#/'); }, function (ex) {
-                setBusy(false); var mg = String((ex && ex.message) || ''); formErr.textContent = /passphrase|password|not found|user/i.test(mg) ? FP.t('E-mail ou palavra-passe errados.') : (/fetch|network|timeout|load/i.test(mg) || !mg ? FP.t('Sem ligação. Tenta outra vez.') : mg); formErr.hidden = false;
+            FP.api[creating ? 'register' : 'login'](em, pw).then(function () { setBusy(false); FP.store.start(); FP.router.go('#/'); }, function (ex) {
+                setBusy(false); formErr.textContent = (ex && ex.message) || FP.t('Sem ligação. Tenta outra vez.'); formErr.hidden = false;
             });
         });
+        var toggle = el('button', 'fp-intro-skip', FP.t('Criar conta')); toggle.type = 'button'; toggle.setAttribute('data-fp', 'login-toggle');
+        toggle.addEventListener('click', function () { if (!busy) setMode(!creating); });
         var skip = el('button', 'fp-intro-skip', FP.t('Continuar sem conta')); skip.type = 'button';
         skip.addEventListener('click', function () { FP.router.go('#/'); });
-        content.appendChild(form); content.appendChild(skip);
+        content.appendChild(form); content.appendChild(toggle); content.appendChild(skip);
         page.appendChild(head); page.appendChild(content);
         // sem foco automático: no telemóvel abria logo o teclado por cima do ecrã
         return { el: page };

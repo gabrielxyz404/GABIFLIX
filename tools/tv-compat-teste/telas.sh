@@ -21,6 +21,7 @@ adb shell pm clear $PKG >/dev/null 2>&1; sleep 2
 # sem conta: ecrã de entrar, Mais Tarde a pedir entrada, Perfil a levar a entrar
 tela_abre --es gfTestScreen login; espera TvLoginActivity 30; shot t-entrar 4
 key DPAD_DOWN; shot t-entrar-foco2 1; key DPAD_DOWN DPAD_DOWN; shot t-entrar-foco3 1
+tela_abre --es gfTestScreen login; espera TvLoginActivity 30; key DPAD_DOWN DPAD_DOWN DPAD_DOWN DPAD_CENTER; shot t-criar-conta 2
 tela_abre --ez gfTestLibrary true; espera TvSearchActivity 30; shot t-maistarde-semconta 5
 
 # Início

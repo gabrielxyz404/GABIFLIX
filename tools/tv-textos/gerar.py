@@ -15,7 +15,8 @@ EXTRAS = ['Início', 'Filmes', 'Séries', 'Nos cinemas', 'Clássicos', 'Tudo', '
           'Top 10 séries hoje no Brasil', 'Top 10 filmes hoje em Portugal', 'Top 10 séries hoje em Portugal', 'Continuar a ver', 'Adicionados há pouco', 'A–Z', 'Ano',
           'Reality show', 'Ação e aventura', 'Animação', 'Comédia', 'Crime', 'Documentário', 'Drama', 'Família', 'Fantasia', 'História', 'Terror', 'Música e musical', 'Romance', 'Ficção científica', 'Desporto', 'Thriller e mistério', 'Guerra', 'Western',
           'Ação', 'Aventura', 'Biografia', 'Film-noir', 'Concursos', 'Música', 'Musical', 'Mistério', 'Notícias', 'Curta-metragem', 'Talk-show', 'Suspense', 'Adulto', 'Super-heróis', 'Infantil', 'Adolescentes', 'Novela', 'Guerra e política',
-          'Ficção científica e fantasia', 'Telefilme', 'Anime', '%d título', '%d títulos', '%d título escolhido', '%d títulos escolhidos', 'Remover %d título?', 'Remover %d títulos?']
+          'Ficção científica e fantasia', 'Telefilme', 'Anime', '%d título', '%d títulos', '%d título escolhido', '%d títulos escolhidos', 'Remover %d título?', 'Remover %d títulos?',
+          'A sessão acabou. Entra outra vez.', 'E-mail ou palavra-passe errados.', 'Esta conta não está autorizada no FramePlay.', 'Demasiadas tentativas. Tenta daqui a 15 minutos.', 'Já existe uma conta com este e-mail. Usa «Entrar».']
 
 def java_hash(s):
     b = s.encode('utf-16-be'); h = 0

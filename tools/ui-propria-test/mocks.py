@@ -1,4 +1,4 @@
-"""Servidores simulados para os testes da UI própria: api.strem.io, Cinemeta, addon de fontes e imagens. Os mesmos dados servem a app atual e a nova."""
+"""Servidores simulados para os testes da UI própria: frameplay-contas, Cinemeta, addon de fontes e imagens. Os mesmos dados servem a app atual e a nova."""
 import json, hashlib, io, re
 from PIL import Image
 
@@ -151,6 +151,10 @@ def install(ctx, st, site_host="localhost:8099", abertura=False):
             st.logins += 1
             if st.fail_login or body.get("password") == "errada": return route.fulfill(status=200, headers={**CORS, "content-type": "application/json"}, body=json.dumps({"error": {"message": "Wrong passphrase", "code": 2}}))
             res = {"authKey": "fake-auth-key", "user": USER}
+        elif name == "register":
+            st.registers = getattr(st, "registers", 0) + 1
+            if body.get("email") != "autorizado@exemplo.test": return route.fulfill(status=200, headers={**CORS, "content-type": "application/json"}, body=json.dumps({"error": {"message": "Registration is closed", "code": 3}}))
+            res = {"authKey": "fake-auth-key", "user": USER}
         elif name == "getUser": res = USER
         elif name == "addonCollectionGet": res = {"addons": st.addons, "lastModified": "2026-11-01T00:00:00.000Z"}
         elif name == "addonCollectionSet": st.addon_sets.append(body.get("addons")); st.addons = body.get("addons") or []
@@ -162,7 +166,7 @@ def install(ctx, st, site_host="localhost:8099", abertura=False):
             for ch in body.get("changes", []):
                 st.puts.append(ch); st.lib = [i for i in st.lib if i["_id"] != ch["_id"]] + [ch]
         route.fulfill(status=200, headers={**CORS, "content-type": "application/json"}, body=json.dumps({"result": res}))
-    ctx.route("https://api.strem.io/api/**", api)
+    ctx.route("https://frameplay-contas.frameplay-casa.workers.dev/api/**", api)
 
     def cine(route):
         u = route.request.url; path = u.replace(CINEMETA, "").split("?")[0]
@@ -242,4 +246,4 @@ def install(ctx, st, site_host="localhost:8099", abertura=False):
         u = route.request.url
         if u.startswith(("http://localhost", "http://127.0.0.1", "data:", "blob:")): return route.continue_()
         route.fulfill(status=204, headers=CORS, body="")
-    ctx.route(re.compile(r"^https://(?!api\.strem\.io|en\.wikipedia\.org|thumb\.wikimedia\.org|v3-cinemeta\.strem\.io|mock-streams2?\.test|fake-addon-[^/]*\.test|images\.(metahub\.space|justwatch\.com)|live\.metahub\.space).*"), other)
+    ctx.route(re.compile(r"^https://(?!frameplay-contas\.frameplay-casa\.workers\.dev|en\.wikipedia\.org|thumb\.wikimedia\.org|v3-cinemeta\.strem\.io|mock-streams2?\.test|fake-addon-[^/]*\.test|images\.(metahub\.space|justwatch\.com)|live\.metahub\.space).*"), other)

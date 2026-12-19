@@ -46,6 +46,7 @@ final class TvMsg {
 
     /** o aviso do ecrã de entrar: o erro de palavra-passe do próprio servidor já é simples; o resto (rede, texto técnico) vira uma frase simples */
     static String login(Throwable e) {
+        for (Throwable t = e; t != null; t = t.getCause()) if (t instanceof ContaErro) return Tr.t(t.getMessage());   // frase pronta do servidor de contas
         String m = e == null ? null : e.getMessage();
         if (WRONG.equals(m)) return Tr.t(WRONG);
         String f = raw(e);

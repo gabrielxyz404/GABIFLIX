@@ -17,7 +17,7 @@ SERIES = [m("tt9500009", "Pokémon Dead Poster", "series", "2001"), m("tt9500001
 SERIES[4].pop("poster")
 FICHA = {"tt9500001": ("movie", "Pokémon Especial")}   # só existe como filme
 def run(prof):
-    b = getattr(run.p, ENGINE).launch(); ctx, st = new_ctx(b, prof); ctx.add_init_script("localStorage.setItem('fp.auth', JSON.stringify({key:'fake-auth-key',email:'tester@example.com'}))")
+    b = getattr(run.p, ENGINE).launch(); ctx, st = new_ctx(b, prof); ctx.add_init_script("localStorage.setItem('fp.auth2', JSON.stringify({key:'fake-auth-key',email:'tester@example.com'}))")
     hits = []
     def img(route):
         u = route.request.url; hits.append(u)

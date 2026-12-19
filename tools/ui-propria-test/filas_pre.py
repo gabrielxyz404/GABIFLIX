@@ -12,7 +12,7 @@ from playwright.sync_api import sync_playwright
 import common, mocks
 from common import PROFILES, NATIVE_JS, collect_errors
 ENGINE = os.environ.get("ENGINE", "chromium"); BASE = os.environ.get("BASE", "http://localhost:8099")
-AUTH = "localStorage.setItem('fp.auth', JSON.stringify({key:'fake-auth-key',email:'tester@example.com'}))"
+AUTH = "localStorage.setItem('fp.auth2', JSON.stringify({key:'fake-auth-key',email:'tester@example.com'}))"
 res = []
 def check(n, ok, info=""):
     res.append(bool(ok)); print(("OK   " if ok else "FALHA"), n, str(info)[:260], flush=True)

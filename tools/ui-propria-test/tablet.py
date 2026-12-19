@@ -6,7 +6,7 @@ from playwright.sync_api import sync_playwright
 import common
 from common import new_ctx, collect_errors, BASE, UA_AND
 ENGINE = os.environ.get("ENGINE", "chromium"); OUT = os.environ.get("OUT", "/tmp/tablet"); os.makedirs(OUT, exist_ok=True)
-AUTH = "localStorage.setItem('fp.auth', JSON.stringify({key:'fake-auth-key',email:'tester@example.com'}))"
+AUTH = "localStorage.setItem('fp.auth2', JSON.stringify({key:'fake-auth-key',email:'tester@example.com'}))"
 SIZES = [(768, 1024), (820, 1180), (1024, 768), (1180, 820), (1366, 1024)]
 ROUTES = [("inicio", "#/"), ("servico", "#/servico/netflix"), ("ficha", "#/detail/movie/tt0816692"), ("pesquisa", "#/search"), ("maistarde", "#/library"), ("definicoes", "#/settings")]
 res = []

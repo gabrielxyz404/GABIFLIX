@@ -10,7 +10,7 @@ import common, mocks
 ENGINE = os.environ.get("ENGINE", "chromium"); OUT = os.environ.get("OUT", "/tmp/abertura-out"); BASE = os.environ.get("BASE", "http://localhost:8099")
 os.makedirs(OUT, exist_ok=True)
 URL = BASE + "/ui/index.html"
-AUTH = "localStorage.setItem('fp.auth', JSON.stringify({key:'fake-auth-key',email:'tester@example.com'}))"
+AUTH = "localStorage.setItem('fp.auth2', JSON.stringify({key:'fake-auth-key',email:'tester@example.com'}))"
 # regista quando a camada sai do documento e se a Início (.fp-nv-svc) já estava desenhada nessa altura
 OBS = """(function(){window.__ab={saiu:null,inicioAntes:null,viu:null,ini:null};
  // o relógio da animação só começa no primeiro quadro pintado (em CI, com 30 scripts a correr, pode atrasar-se); a duração conta-se daí

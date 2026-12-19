@@ -75,7 +75,7 @@ public class SubTestActivity extends Activity {
         UiModeManager um = (UiModeManager) getSystemService(Context.UI_MODE_SERVICE);
         tv = um != null && um.getCurrentModeType() == Configuration.UI_MODE_TYPE_TELEVISION;
         authKey = getIntent().getStringExtra("authKey");
-        if (authKey == null || authKey.isEmpty()) authKey = getSharedPreferences("gf-tv", MODE_PRIVATE).getString("authKey", null);
+        if (authKey == null || authKey.isEmpty()) authKey = getSharedPreferences("gf-tv", MODE_PRIVATE).getString("authKey2", null);
         if (authKey == null || authKey.isEmpty()) authKey = getSharedPreferences("subtest", MODE_PRIVATE).getString("auth", "");
         // só nos testes automáticos: servidor falso e arranque sem toques
         // os extras gf* só valem em builds de teste (FLAG_DEBUGGABLE ou GF_BENCH, só nos workflows); no APK público a atividade nem é exportada

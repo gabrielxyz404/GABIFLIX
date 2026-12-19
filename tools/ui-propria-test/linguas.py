@@ -8,7 +8,7 @@ import datetime, os, re, sys
 from playwright.sync_api import sync_playwright
 from common import new_ctx, collect_errors, BASE
 ENGINE = os.environ.get("ENGINE", "chromium"); OUT = os.environ.get("OUT", "/tmp/linguas"); os.makedirs(OUT, exist_ok=True)
-AUTH = "localStorage.setItem('fp.auth', JSON.stringify({key:'fake-auth-key',email:'tester@example.com'}))"
+AUTH = "localStorage.setItem('fp.auth2', JSON.stringify({key:'fake-auth-key',email:'tester@example.com'}))"
 LANGS = ["pt", "en", "es", "fr", "de"]
 MOVIE = "tt0816692"
 VIEWS = [("inicio", "#/", ".fp-ini-h, .fp-hero-title, .fp-ini-title"), ("servico", "#/servico/netflix", ".fp-hero-title"), ("ficha", f"#/detail/movie/{MOVIE}", ".fp-d-play, .fp-dm-play, .fp-dp-play"),

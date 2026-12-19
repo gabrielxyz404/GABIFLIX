@@ -13,8 +13,10 @@ import android.widget.TextView;
 /** Entrar com a mesma conta usada no telemóvel (os addons e o Continuar a ver vêm dela). */
 public class TvLoginActivity extends TvBase {
 
-    private EditText email, password;
-    private TextView status, go;
+    private EditText email, password, confirm;
+    private TextView status, go, toggle, head, subtitle;
+    private boolean creating;
+    private View confirmGap2;
 
     @Override
     protected void onCreate(Bundle b) {
@@ -34,10 +36,10 @@ public class TvLoginActivity extends TvBase {
         box.setOrientation(LinearLayout.VERTICAL);
         box.setPadding(Ui.dp(this, 26), Ui.dp(this, 20), Ui.dp(this, 26), Ui.dp(this, 18));
         box.setBackground(Ui.round(0xFF17171A, Ui.dp(this, 16)));
-        TextView head = Ui.text(this, Tr.t("Entrar na tua conta"), 24, true, Ui.TEXT);
+        head = Ui.text(this, Tr.t("Entrar na tua conta"), 24, true, Ui.TEXT);
         box.addView(head);
         box.addView(Ui.space(this, 1, 4));
-        final TextView subtitle = Ui.text(this, Tr.t("Usa a mesma conta do telemóvel."), 14, false, Ui.MUTED);
+        subtitle = Ui.text(this, Tr.t("Usa a mesma conta do telemóvel."), 14, false, Ui.MUTED);
         box.addView(subtitle);
         final View subGap = Ui.space(this, 1, 12);
         box.addView(subGap);
@@ -47,16 +49,29 @@ public class TvLoginActivity extends TvBase {
         box.addView(Ui.space(this, 1, 10));
         password = field(Tr.t("Palavra-passe"), InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
         password.setTypeface(Ui.inter(this, false));   // o tipo «palavra-passe» troca a letra por monoespaçada: volta à letra do app
-        password.setImeOptions(EditorInfo.IME_ACTION_DONE);
-        password.setOnEditorActionListener((v, id, ev) -> { if (id == EditorInfo.IME_ACTION_DONE) { go.requestFocus(); return false; } return false; });
+        password.setImeOptions(EditorInfo.IME_ACTION_NEXT);
+        password.setOnEditorActionListener((v, id, ev) -> { if (id == EditorInfo.IME_ACTION_NEXT || id == EditorInfo.IME_ACTION_DONE) { (creating ? confirm : go).requestFocus(); return true; } return false; });
         box.addView(password, fieldLp());
+        box.addView(Ui.space(this, 1, 10));
+        confirm = field(Tr.t("Confirmar palavra-passe"), InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
+        confirm.setTypeface(Ui.inter(this, false));
+        confirm.setImeOptions(EditorInfo.IME_ACTION_DONE);
+        confirm.setOnEditorActionListener((v, id, ev) -> { if (id == EditorInfo.IME_ACTION_DONE) { go.requestFocus(); return true; } return false; });
+        box.addView(confirm, fieldLp());
+        final View confirmGap = (View) confirm.getParent() == box ? box.getChildAt(box.indexOfChild(confirm) - 1) : null;
         box.addView(Ui.space(this, 1, 14));
         go = Ui.button(this, Tr.t("Entrar"), 0xFFFFFFFF, 0xFF000000);
         go.setOnClickListener(v -> login());
         box.addView(go);
         box.addView(Ui.space(this, 1, 6));
+        toggle = Ui.button(this, Tr.t("Criar conta"), 0xFF26262B, Ui.TEXT);
+        toggle.setOnClickListener(v -> setCreating(!creating));
+        box.addView(toggle);
+        box.addView(Ui.space(this, 1, 6));
+        confirmGap2 = confirmGap;
         status = Ui.text(this, "", 14, false, 0xFFFF8A80);
         box.addView(status);
+        setCreating(false);
 
         root.addView(box, new LinearLayout.LayoutParams(Ui.dp(this, 520), ViewGroup.LayoutParams.WRAP_CONTENT));
         scroll.addView(root, new android.widget.FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
@@ -72,7 +87,7 @@ public class TvLoginActivity extends TvBase {
             int covered = Math.max(Math.max(0, rootH - r.bottom), kb[0]);
             int open = resized ? (full - rootH > full / 6 ? full - rootH : 0) : (covered > full / 6 ? covered : 0);
             int pad = resized ? 0 : open;
-            boolean up = open > 0 || email.hasFocus() || password.hasFocus();   // o teclado da TV pode não dar sinal: com um campo em foco conta-se que está aberto
+            boolean up = open > 0 || email.hasFocus() || password.hasFocus() || confirm.hasFocus();   // o teclado da TV pode não dar sinal: com um campo em foco conta-se que está aberto
             if (scroll.getPaddingBottom() != pad) scroll.setPadding(0, 0, 0, pad);
             root.setGravity(up ? (Gravity.TOP | Gravity.CENTER_HORIZONTAL) : Gravity.CENTER);
             root.setPadding(Ui.safeX(this), up ? Ui.du(this, 48) : Ui.safeY(this), Ui.safeX(this), Ui.safeY(this));
@@ -89,6 +104,7 @@ public class TvLoginActivity extends TvBase {
         View.OnFocusChangeListener refit = (v, has) -> scroll.post(fit);
         email.setOnFocusChangeListener(refit);
         password.setOnFocusChangeListener(refit);
+        confirm.setOnFocusChangeListener(refit);
         scroll.requestApplyInsets();
         String saved = Conta.email(this);
         if (saved != null) email.setText(saved);
@@ -118,14 +134,32 @@ public class TvLoginActivity extends TvBase {
         return new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
     }
 
+    private void setCreating(boolean on) {
+        creating = on;
+        int vis = on ? View.VISIBLE : View.GONE;
+        confirm.setVisibility(vis);
+        if (confirmGap2 != null) confirmGap2.setVisibility(vis);
+        head.setText(Tr.t(on ? "Criar conta" : "Entrar na tua conta"));
+        subtitle.setText(Tr.t(on ? "Só para os e-mails autorizados." : "Usa a mesma conta do telemóvel."));
+        go.setText(Tr.t(on ? "Criar conta" : "Entrar"));
+        toggle.setText(Tr.t(on ? "Já tenho conta" : "Criar conta"));
+        confirm.setText("");
+        status.setText("");
+    }
+
     private void login() {
         String e = email.getText().toString().trim(), p = password.getText().toString();
         if (e.isEmpty() || p.isEmpty()) { status.setText(Tr.t("Preenche o e-mail e a palavra-passe.")); return; }
+        if (creating) {
+            if (p.length() < 8) { status.setTextColor(0xFFFF8A80); status.setText(Tr.t("A palavra-passe tem de ter entre 8 e 200 caracteres.")); return; }
+            if (!p.equals(confirm.getText().toString())) { status.setTextColor(0xFFFF8A80); status.setText(Tr.t("As palavras-passe não são iguais.")); return; }
+        }
         status.setTextColor(Ui.MUTED);
-        status.setText(Tr.t("A entrar…"));
+        status.setText(Tr.t(creating ? "A criar a conta…" : "A entrar…"));
         go.setEnabled(false);
         android.content.Context c = getApplicationContext();
-        Net.async(() -> { Conta.login(c, e, p); return true; }, (ok, err) -> {
+        final boolean mk = creating;
+        Net.async(() -> { if (mk) Conta.register(c, e, p); else Conta.login(c, e, p); return true; }, (ok, err) -> {
             go.setEnabled(true);
             if (err != null) {
                 status.setTextColor(0xFFFF8A80);

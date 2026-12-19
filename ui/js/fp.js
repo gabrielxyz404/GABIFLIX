@@ -10,11 +10,11 @@
     FP.DATA = '../data/';
     FP.dataVer = Math.floor(Date.now() / 86400000);
     FP.CINEMETA = 'https://v3-cinemeta.strem.io';
-    FP.API_BASE = 'https://api.strem.io/api/';
+    FP.API_BASE = 'https://frameplay-contas.frameplay-casa.workers.dev/api/';
     // só para os testes automáticos no emulador: ?fpt=http://10.0.2.2:<porta> aponta a conta, os metadados e a sessão para um servidor de teste local
     try {
         var tm = /[?&]fpt=(http:\/\/10\.0\.2\.2:\d+)/.exec(location.search);
-        if (tm) { FP.API_BASE = tm[1] + '/api/'; FP.CINEMETA = tm[1]; if (!localStorage.getItem('fp.auth')) localStorage.setItem('fp.auth', JSON.stringify({ key: 'fake-auth-key', email: 'tester@example.com' })); }
+        if (tm) { FP.API_BASE = tm[1] + '/api/'; FP.CINEMETA = tm[1]; if (!localStorage.getItem('fp.auth2')) localStorage.setItem('fp.auth2', JSON.stringify({ key: 'fake-auth-key', email: 'tester@example.com' })); }
     } catch (e) {}
 
     // brilho de carregamento só enquanto o cartão está (quase) no ecrã: centenas de capas fora do ecrã a animar gastavam estilo a cada imagem
