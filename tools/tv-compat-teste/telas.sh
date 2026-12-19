@@ -71,7 +71,6 @@ key DPAD_DOWN DPAD_DOWN; shot t-ficha-serie-muitas-temporadas-baixo 2
 # foco nas abas das temporadas (sobe das «Semelhantes»), depois até à última aba: tem de ficar dentro do ecrã e, se comprida, com reticências
 key DPAD_UP; shot t-ficha-serie-temporadas-sobe1 1
 key DPAD_UP; shot t-ficha-serie-temporadas-sobe2 1
-key DPAD_UP; shot t-ficha-serie-temporadas-sobe3 1
 key DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT; shot t-ficha-serie-temporadas-meio 2
 key DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT; shot t-ficha-serie-temporadas-ultima 2
 tela_meta '{"id":"tt0000000","type":"movie","name":"Título que não existe"}'; espera TvDetailActivity 30; shot t-ficha-erro-semdados 10

@@ -72,10 +72,10 @@ public class TvLoginActivity extends TvBase {
             int covered = Math.max(Math.max(0, rootH - r.bottom), kb[0]);
             int open = resized ? (full - rootH > full / 6 ? full - rootH : 0) : (covered > full / 6 ? covered : 0);
             int pad = resized ? 0 : open;
-            boolean up = open > 0;
+            boolean up = open > 0 || email.hasFocus() || password.hasFocus();   // o teclado da TV pode não dar sinal: com um campo em foco conta-se que está aberto
             if (scroll.getPaddingBottom() != pad) scroll.setPadding(0, 0, 0, pad);
             root.setGravity(up ? (Gravity.TOP | Gravity.CENTER_HORIZONTAL) : Gravity.CENTER);
-            root.setPadding(Ui.safeX(this), up ? Ui.dp(this, 24) : Ui.safeY(this), Ui.safeX(this), Ui.safeY(this));
+            root.setPadding(Ui.safeX(this), up ? Ui.du(this, 48) : Ui.safeY(this), Ui.safeX(this), Ui.safeY(this));
             subtitle.setVisibility(up ? View.GONE : View.VISIBLE);
             subGap.setVisibility(up ? View.GONE : View.VISIBLE);
             if (up) { View f = getCurrentFocus(); if (f != null) scroll.post(() -> scroll.requestChildRectangleOnScreen(root, new android.graphics.Rect(0, Math.max(0, box.getTop()), 1, box.getBottom() + Ui.dp(this, 12)), true)); }
@@ -86,6 +86,9 @@ public class TvLoginActivity extends TvBase {
             return in;
         });
         scroll.getViewTreeObserver().addOnGlobalLayoutListener(fit::run);
+        View.OnFocusChangeListener refit = (v, has) -> scroll.post(fit);
+        email.setOnFocusChangeListener(refit);
+        password.setOnFocusChangeListener(refit);
         scroll.requestApplyInsets();
         String saved = Conta.email(this);
         if (saved != null) email.setText(saved);
