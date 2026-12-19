@@ -1,0 +1,101 @@
+#!/bin/bash
+# Capturas de TODOS os ecrãs da TV (auditoria visual). Só para builds de teste (extras gf*, dados de mentira). Corre depois do rodar.sh, no mesmo emulador.
+# Usa as funções do rodar.sh (shot, key, espera, foco, res) e as variáveis OUT, ROT, PKG. Nunca abre o leitor.
+# Nomes das capturas: $ROT-t-<ecrã>[-<passo>].png
+tela_abre() {   # $1 = lista de extras para a Início (ex.: --es gfTestScreen login); começa de novo, em modo de comando
+  adb shell am force-stop $PKG; sleep 2
+  adb shell input keyevent DPAD_RIGHT
+  adb shell am start -n $PKG/.tv.TvHomeActivity "$@" >/dev/null 2>&1
+}
+tela_meta() {   # $1 = json do título, $2 = serviço (opcional)
+  printf "am start -n $PKG/.tv.TvHomeActivity --es gfTestMeta '%s' %s\n" "$1" "${2:+--es gfTestService $2}" > "$OUT/gm.sh"
+  adb push "$OUT/gm.sh" /data/local/tmp/gm.sh >/dev/null 2>&1
+  adb shell am force-stop $PKG; sleep 2
+  adb shell input keyevent DPAD_RIGHT
+  adb shell sh /data/local/tmp/gm.sh >/dev/null 2>&1
+}
+
+res "--- capturas de ecrãs (telas.sh) ---"
+adb shell pm clear $PKG >/dev/null 2>&1; sleep 2
+
+# sem conta: ecrã de entrar, Mais Tarde a pedir entrada, Perfil a levar a entrar
+tela_abre --es gfTestScreen login; espera TvLoginActivity 30; shot t-entrar 4
+key DPAD_DOWN; shot t-entrar-foco2 1; key DPAD_DOWN DPAD_DOWN; shot t-entrar-foco3 1
+tela_abre --ez gfTestLibrary true; espera TvSearchActivity 30; shot t-maistarde-semconta 5
+
+# Início
+tela_abre; espera TvHomeActivity 45; shot t-inicio-topo 10
+key DPAD_DOWN; shot t-inicio-foco-1 2
+key DPAD_DOWN; shot t-inicio-foco-2 2
+key DPAD_DOWN; shot t-inicio-foco-3 2
+key DPAD_RIGHT DPAD_RIGHT; shot t-inicio-foco-3b 1
+tela_abre; espera TvHomeActivity 45; sleep 8; key DPAD_UP; shot t-inicio-barra-topo 1; key DPAD_RIGHT; shot t-inicio-barra-topo2 1
+tela_abre --ez gfTestHomeContinue true; espera TvHomeActivity 45; sleep 8; key DPAD_DOWN DPAD_DOWN; shot t-inicio-continuar-foco 2
+key DPAD_DOWN; shot t-inicio-continuar-foco-b 2
+
+# páginas de serviço: índice da aba = posição em Services.tabs (Netflix 0 Início 1 Filmes 2 Séries; Disney 3 Disney 4 Pixar 5 Marvel 6 Star Wars 7 NatGeo)
+cat_tela() {   # $1 serviço  $2 aba  $3 nome  [$4 = teclas depois]
+  tela_abre --es gfTestScreen "catalog:$1:$2"; espera TvCatalogActivity 30; shot "t-$3" 12
+  [ -n "$4" ] && { key $4; shot "t-$3-foco" 2; }
+}
+cat_tela netflix 0 netflix-inicio "DPAD_DOWN"
+cat_tela netflix 0 netflix-inicio-fundo "DPAD_DOWN DPAD_DOWN DPAD_DOWN DPAD_DOWN"
+cat_tela netflix 1 netflix-filmes "DPAD_DOWN"
+cat_tela netflix 1 netflix-filmes-grelha "DPAD_DOWN DPAD_DOWN DPAD_DOWN DPAD_RIGHT"
+cat_tela netflix 2 netflix-series "DPAD_DOWN"
+cat_tela disney 0 disney-inicio "DPAD_DOWN"
+cat_tela disney 1 disney-filmes "DPAD_DOWN"
+cat_tela disney 2 disney-series
+cat_tela disney 3 disney-marca-disney
+cat_tela disney 4 disney-marca-pixar
+cat_tela disney 5 disney-marvel "DPAD_DOWN DPAD_DOWN"
+cat_tela disney 5 disney-marvel-grelha "DPAD_DOWN DPAD_DOWN DPAD_DOWN DPAD_DOWN"
+cat_tela disney 6 disney-marca-starwars
+cat_tela disney 7 disney-marca-natgeo
+cat_tela prime 0 prime-inicio "DPAD_DOWN"
+cat_tela hbo 0 hbo-inicio
+cat_tela appletv 0 appletv-inicio
+cat_tela paramount 0 paramount-inicio
+cat_tela globoplay 0 globoplay-inicio
+cat_tela clarovideo 0 clarovideo-inicio
+cat_tela cinemateca 1 cinetime-cinemas
+
+# fichas
+tela_meta '{"id":"tt0133093","type":"movie","name":"The Matrix"}' netflix; espera TvDetailActivity 30; shot t-ficha-filme 12
+key DPAD_DOWN; shot t-ficha-filme-baixo 2; key DPAD_DOWN; shot t-ficha-filme-baixo2 2; key DPAD_DOWN; shot t-ficha-filme-baixo3 2
+tela_meta '{"id":"tt0903747","type":"series","name":"Breaking Bad"}' netflix; espera TvDetailActivity 30; shot t-ficha-serie 14
+key DPAD_DOWN; shot t-ficha-serie-baixo 2; key DPAD_DOWN; shot t-ficha-serie-baixo2 2; key DPAD_DOWN; shot t-ficha-serie-baixo3 2
+key DPAD_RIGHT DPAD_RIGHT; shot t-ficha-serie-baixo3b 1
+tela_meta '{"id":"tt0168366","type":"series","name":"Pokémon","poster":""}'; espera TvDetailActivity 30; shot t-ficha-serie-muitas-temporadas 14
+key DPAD_DOWN DPAD_DOWN; shot t-ficha-serie-muitas-temporadas-baixo 2
+tela_meta '{"id":"tt0000000","type":"movie","name":"Título que não existe"}'; espera TvDetailActivity 30; shot t-ficha-erro-semdados 10
+
+# escolha de fonte (lista de fontes de mentira; não abre o leitor)
+tela_abre --ez gfTestPicker true; sleep 6; shot t-fontes 3
+key DPAD_DOWN DPAD_DOWN; shot t-fontes-foco 1
+tela_abre --ez gfTestPicker true --ez gfTestPickerEmpty true; sleep 6; shot t-fontes-vazio 3
+tela_abre --ez gfTestPicker true --ez gfTest4k true; sleep 6; shot t-fontes-4k 3
+
+# pesquisa
+tela_abre --es gfTestScreen search; espera TvSearchActivity 30; shot t-pesquisa-teclado 5
+adb shell input text "matrix"; sleep 1; shot t-pesquisa-digitado 1
+key ENTER; sleep 12; shot t-pesquisa-resultados 1
+tela_abre --es gfTestQuery pokemon --ez gfTestQueryGrid true; espera TvSearchActivity 30; sleep 18; shot t-pesquisa-resultados-foco 1
+key DPAD_UP; shot t-pesquisa-filtro-foco 1; key DPAD_RIGHT; shot t-pesquisa-filtro-foco2 1; key DPAD_CENTER; sleep 4; shot t-pesquisa-filtro-aplicado 1
+tela_abre --es gfTestQuery zzqxjkw; espera TvSearchActivity 30; sleep 15; shot t-pesquisa-semresultados 1
+
+# Mais tarde (com 9 títulos de mentira, vazio) e Perfil/Definições (a única folha de definições da TV)
+tela_abre --es gfTestScreen library; espera TvSearchActivity 30; espera TvLibraryActivity 10; sleep 14; shot t-maistarde 1
+key DPAD_DOWN; shot t-maistarde-foco 1; key DPAD_UP DPAD_UP; shot t-maistarde-filtros 1; key DPAD_CENTER; sleep 1; shot t-maistarde-filtro-aberto 1
+tela_abre --es gfTestScreen libraryempty; espera TvLibraryActivity 20; sleep 6; shot t-maistarde-vazio 1
+tela_abre --es gfTestScreen account; sleep 6; shot t-definicoes-perfil 1
+key DPAD_DOWN; shot t-definicoes-perfil-foco2 1; key DPAD_CENTER; sleep 2; shot t-definicoes-sair-confirmar 1
+
+# erros: sem rede (o site de teste aponta para uma porta fechada da máquina do emulador)
+SEMREDE="--es gfTestSite http://10.0.2.2:9/"
+tela_abre $SEMREDE; espera TvHomeActivity 45; shot t-erro-inicio-semrede 14
+tela_abre $SEMREDE --es gfTestScreen catalog:netflix:1; espera TvCatalogActivity 30; shot t-erro-catalogo-semrede 14
+tela_abre $SEMREDE --es gfTestQuery matrix; espera TvSearchActivity 30; sleep 12; shot t-erro-pesquisa-semrede 1
+
+res "capturas de ecrãs: feitas ($(ls "$OUT"/$ROT-t-*.png 2>/dev/null | wc -l))"
+adb shell am force-stop $PKG

@@ -158,6 +158,7 @@ public class TvCatalogActivity extends TvBase {
             marvelMode(newF);
         });
         selectTab(0);
+        if (io.github.gabrielxyz404.gabiflix.BuildConfig.GF_BENCH) { int tt = getIntent().getIntExtra("gfTestTab", 0); if (tt > 0 && tt < service.tabs.length) selectTab(tt); }   // só nos testes de capturas
         focusLater(spotPlay); // entra com o foco no "Ver"
     }
 

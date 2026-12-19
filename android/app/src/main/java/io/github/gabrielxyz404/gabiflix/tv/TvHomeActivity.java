@@ -959,7 +959,7 @@ public class TvHomeActivity extends TvBase {
         return weight >= 800 ? Ui.interXBold(c) : Ui.inter(c, weight >= 600);
     }
 
-    private void onAccount() {
+    void onAccount() {
         if (!Conta.loggedIn(this)) { startActivity(new Intent(this, TvLoginActivity.class)); return; }
         final boolean rateOn = io.github.gabrielxyz404.gabiflix.PlayerActivity.readMatchRate(this);
         // o interruptor da cadência (a TV passa para os 24 Hz do filme enquanto ele carrega); ligado por omissão. É um interruptor desenhado (ligado/desligado à vista) e não fecha a folha.

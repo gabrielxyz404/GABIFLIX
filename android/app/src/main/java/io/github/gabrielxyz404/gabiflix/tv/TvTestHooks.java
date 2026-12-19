@@ -98,6 +98,8 @@ final class TvTestHooks {
             } catch (Exception e) { android.util.Log.e("GFTest", "gfTestPlayed: " + e); }
             return;
         }
+        String screen = i != null ? i.getStringExtra("gfTestScreen") : null;   // só nos testes de capturas (tools/tv-compat-teste/telas.sh): abre um ecrã da TV
+        if (screen != null) { screen(a, screen); return; }
         if (i != null && i.getBooleanExtra("gfTestPicker", false)) {
             java.util.List<Conta.Source> l = new java.util.ArrayList<>();
             String[][] f = {
@@ -130,6 +132,7 @@ final class TvTestHooks {
                 a.list.postDelayed(() -> p.update(third, true), 9000);
                 return;
             }
+            if (i.getBooleanExtra("gfTestPickerEmpty", false)) l.clear();   // só nos testes: nenhuma fonte (o aviso de «sem fontes»)
             a.list.postDelayed(() -> p.update(l, true), 500);
             return;
         }
@@ -240,5 +243,42 @@ final class TvTestHooks {
             src.url = url;
             a.play(meta, "tt1254207", src);
         } catch (Exception ignored) {}
+    }
+
+    /** só nos testes de capturas: ecrãs da TV pedidos por gfTestScreen = login | account | library | libraryempty | search | search:<texto> | catalog:<serviço>:<aba> */
+    private static void screen(TvHomeActivity a, String screen) {
+        android.content.Context c = a.getApplicationContext();
+        String[] p = screen.split(":");
+        switch (p[0]) {
+            case "login": a.startActivity(new Intent(a, TvLoginActivity.class)); break;
+            case "account": Conta.fakeLibrary(c, new java.util.concurrent.ConcurrentHashMap<>()); a.onAccount(); break;
+            case "libraryempty": Conta.fakeLibrary(c, new java.util.concurrent.ConcurrentHashMap<>()); a.startActivity(new Intent(a, TvSearchActivity.class).putExtra("library", true)); break;
+            case "library":
+                Net.async(() -> {
+                    java.util.Map<String, org.json.JSONObject> m = new java.util.LinkedHashMap<>();
+                    int n = 0;
+                    for (String id : Conta.ids("netflix")) {
+                        org.json.JSONObject meta = null;
+                        String type = "movie";
+                        for (String t : new String[]{"movie", "series"}) {
+                            try { meta = Conta.meta(t, id); type = t; break; } catch (Exception ignored) {}
+                        }
+                        if (meta == null) continue;
+                        m.put(id, new org.json.JSONObject().put("_id", id).put("type", type).put("name", meta.optString("name")).put("poster", meta.optString("poster", ""))
+                                .put("removed", false).put("temp", false).put("state", new org.json.JSONObject()));
+                        if (++n >= 9) break;
+                    }
+                    return m;
+                }, (m, e) -> {
+                    if (m != null) Conta.fakeLibrary(c, m);
+                    a.startActivity(new Intent(a, TvSearchActivity.class).putExtra("library", true));
+                });
+                break;
+            case "search": a.startActivity(new Intent(a, TvSearchActivity.class)); break;
+            case "catalog":
+                a.startActivity(new Intent(a, TvCatalogActivity.class).putExtra("service", p.length > 1 ? p[1] : "netflix").putExtra("gfTestTab", p.length > 2 ? Integer.parseInt(p[2]) : 0));
+                break;
+            default: android.util.Log.e("GFTest", "gfTestScreen desconhecido: " + screen);
+        }
     }
 }

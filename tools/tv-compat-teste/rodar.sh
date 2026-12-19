@@ -135,6 +135,8 @@ fi
 
 # 4. memória e erros do sistema
 adb shell dumpsys meminfo $PKG 2>/dev/null | grep -E "TOTAL PSS|TOTAL:|Java Heap|Native Heap|Graphics" | head -6 | tr -s ' ' | sed 's/^/mem: /' | tee -a "$OUT/resultado.txt"
+# 4b. auditoria visual: capturas de todos os ecrãs (só em dois cenários: 1080p api34 e 720p api28)
+case "$ROT" in api34-1080p-2gb|api28-720p-1gb) source "$(dirname "$0")/telas.sh" ;; esac
 adb logcat -d > "$OUT/$ROT-logcat.txt" 2>/dev/null
 # só conta o processo da app (o emulador tem erros próprios noutros processos, p. ex. com.android.tv)
 if awk -v p="Process: $PKG" '/FATAL EXCEPTION/{getline n; if (index(n,p)) f=1} END{exit !f}' "$OUT/$ROT-logcat.txt" || grep -q "ANR in $PKG" "$OUT/$ROT-logcat.txt"; then
