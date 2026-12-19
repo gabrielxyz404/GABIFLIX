@@ -71,7 +71,7 @@ public class TvLoginActivity extends TvBase {
         confirmGap2 = confirmGap;
         status = Ui.text(this, "", 14, false, 0xFFFF8A80);
         box.addView(status);
-        setCreating(false);
+        setCreating(getIntent().getBooleanExtra("gfTestCreate", false));
 
         root.addView(box, new LinearLayout.LayoutParams(Ui.dp(this, 520), ViewGroup.LayoutParams.WRAP_CONTENT));
         scroll.addView(root, new android.widget.FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));

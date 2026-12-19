@@ -257,6 +257,7 @@ final class TvTestHooks {
         String[] p = screen.split(":");
         switch (p[0]) {
             case "login": a.startActivity(new Intent(a, TvLoginActivity.class)); break;
+            case "criar": a.startActivity(new Intent(a, TvLoginActivity.class).putExtra("gfTestCreate", true)); break;   // só testes: o ecrã já em «Criar conta»
             case "account": Conta.fakeLibrary(c, new java.util.concurrent.ConcurrentHashMap<>()); a.onAccount(); break;
             case "libraryempty": Conta.fakeLibrary(c, new java.util.concurrent.ConcurrentHashMap<>()); a.startActivity(new Intent(a, TvSearchActivity.class).putExtra("library", true)); break;
             case "library":
