@@ -282,7 +282,7 @@ final class TvTestHooks {
                 break;
             case "search": a.startActivity(new Intent(a, TvSearchActivity.class)); break;
             case "catalog":
-                a.startActivity(new Intent(a, TvCatalogActivity.class).putExtra("service", p.length > 1 ? p[1] : "netflix").putExtra("gfTestTab", p.length > 2 ? Integer.parseInt(p[2]) : 0));
+                a.startActivity(new Intent(a, TvCatalogActivity.class).putExtra("service", p.length > 1 ? p[1] : "netflix").putExtra("gfTestTab", p.length > 2 ? Integer.parseInt(p[2]) : 0).putExtra("gfTestSkeleton", a.getIntent().getBooleanExtra("gfTestSkeleton", false)));
                 break;
             default: android.util.Log.e("GFTest", "gfTestScreen desconhecido: " + screen);
         }
