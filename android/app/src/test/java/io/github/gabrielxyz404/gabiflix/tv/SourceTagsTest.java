@@ -32,7 +32,8 @@ public class SourceTagsTest {
     @Test public void dtsHdMa() {
         assertEquals("DTS-HD MA 7.1", SourceTags.sound("Movie 1080p BluRay DTS-HD.MA.7.1 x264"));
         assertEquals("DTS-HD MA 5.1", SourceTags.sound("Movie DTS-HD MA 5.1"));
-        assertEquals("DTS:X", SourceTags.sound("Movie 2160p DTS-X 7.1"));
+        assertEquals("DTS:X 7.1", SourceTags.sound("Movie 2160p DTS-X 7.1"));
+        assertEquals("DTS:X", SourceTags.sound("Movie 2160p DTS-X"));
         assertEquals("DTS 5.1", SourceTags.sound("Movie.DTS.5.1.x264"));
     }
 
