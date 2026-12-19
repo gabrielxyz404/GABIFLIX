@@ -52,15 +52,21 @@ jobs:
         with:
           gradle-version: '8.9'
       - name: Testes JVM
-        run: gradle -p android testReleaseUnitTest --no-daemon -q 2>&1 | tail -30
+        run: |
+          # sem «| tail»: o pipe escondia o código de saída do Gradle e os testes podiam falhar em silêncio
+          if ! gradle -p android testReleaseUnitTest --no-daemon -q > jvm.log 2>&1; then tail -80 jvm.log; exit 1; fi
+          tail -5 jvm.log
       - name: APK de teste (x86 / x86_64, o minSdk do app)
         env:
           FRAMEPLAY_ABIS: x86,x86_64
           FRAMEPLAY_BENCH: "1"   # ganchos de teste (extras gf*): só nos APK de emulador, nunca no público
         run: |
           mkdir -p apks
-          gradle -p android assembleRelease --no-daemon -q 2>&1 | tail -30
+          if ! gradle -p android assembleRelease --no-daemon -q > apk.log 2>&1; then tail -80 apk.log; exit 1; fi
+          tail -5 apk.log
           cp android/app/build/outputs/apk/release/app-release.apk apks/app.apk
+          ls -l apks/app.apk | tee -a "$GITHUB_STEP_SUMMARY"
+          cp android/app/build/outputs/mapping/release/mapping.txt apks/ 2>/dev/null || true
       - name: Manifesto final (versões, funcionalidades e permissões)
         run: |
           AAPT=$(ls "$ANDROID_HOME"/build-tools/*/aapt2 | tail -1)

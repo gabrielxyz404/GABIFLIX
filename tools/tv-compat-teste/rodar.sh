@@ -53,6 +53,27 @@ key DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT DPAD_DOWN DPAD_DOWN DPAD_LEFT DPAD_UP DPAD_
 shot navega 1
 if viva && foco | grep -q "$PKG"; then ok "navega com DPAD sem fechar ($(foco))"; else mau "a app fechou ou perdeu o foco ao navegar ($(foco))"; fi
 
+# 2a. MEDIÇÕES (arranque, memória, tamanho do APK) para comparar antes/depois: 3 arranques a frio (am start -W e «Displayed»), depois 30 s de navegação e o PSS total
+ms_de() { awk -v s="$1" 'BEGIN{ m=0; if (match(s,/\+[0-9]+s/)) { m+=substr(s,RSTART+1,RLENGTH-2)*1000 } if (match(s,/[0-9]+ms/)) { m+=substr(s,RSTART,RLENGTH-2) } print m }'; }
+MED_T=""; MED_D=""
+for n in 1 2 3; do
+  adb shell am force-stop $PKG; sleep 3; adb logcat -c
+  adb shell input keyevent DPAD_RIGHT
+  t=$(adb shell am start -W -S -n $PKG/.tv.TvHomeActivity 2>/dev/null | tr -d '\r' | awk '/TotalTime/{print $2}')
+  sleep 6
+  dl=$(adb logcat -d 2>/dev/null | tr -d '\r' | grep -E "Displayed .*TvHomeActivity" | tail -1 | sed -E 's/.*TvHomeActivity: *//; s/ .*//')
+  MED_T="$MED_T ${t:-0}"; MED_D="$MED_D $(ms_de "${dl:-}")"
+done
+med() { echo "$@" | tr ' ' '\n' | grep -v '^$' | sort -n | awk '{a[NR]=$1} END{print a[int((NR+1)/2)]}'; }
+espera "TvHomeActivity" 20
+sleep 4
+for i in $(seq 1 10); do adb shell input keyevent DPAD_RIGHT; sleep 0.8; adb shell input keyevent DPAD_RIGHT; sleep 0.8; adb shell input keyevent DPAD_DOWN; sleep 0.7; adb shell input keyevent DPAD_LEFT; sleep 0.7; done
+shot inicio-depois-30s 1
+PSS=$(adb shell dumpsys meminfo $PKG 2>/dev/null | tr -d '\r' | awk '/TOTAL PSS:/{for(i=1;i<=NF;i++) if($i=="PSS:"){print $(i+1); exit}} /^ *TOTAL +[0-9]/{print $2; exit}' | head -1)
+APKB=$(stat -c %s "$APK" 2>/dev/null || echo 0)
+res "MEDIDA cenario=$ROT api=$API arranque_total_ms=$(med $MED_T) arranque_displayed_ms=$(med $MED_D) (total: $MED_T | displayed: $MED_D) pss_kb_apos_30s=${PSS:-0} pss_mb=$(( ${PSS:-0} / 1024 )) apk_bytes=$APKB apk_mb=$(( APKB / 1048576 ))"
+if viva; then ok "medições feitas com a app viva"; else mau "a app morreu durante a navegação de 30 s das medições"; fi
+
 # 2b. a abertura sai sempre e nunca volta: arranque a frio com a abertura, ~3 s depois não há vista dela; abre-se e fecha-se outra atividade e continua sem haver
 adb shell settings put global animator_duration_scale 1
 adb shell am force-stop $PKG; sleep 2
