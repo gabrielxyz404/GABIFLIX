@@ -1,0 +1,37 @@
+cenario=api34-1080p-2gb api=34 abi=x86 modelo=AOSP TV on x86
+ecra=Physical size: 1920x1080  Physical density: 320 
+ram=MemTotal: 2021524 kB heapsize=512m lowram=
+OK    instalou
+OK    abre a página inicial da TV
+arranque frio (emulador, só para comparar cenários): TotalTime: 2084 WaitTime: 2127 
+OK    navega com DPAD sem fechar (  mCurrentFocus=Window{b6e06e9 u0 io.github.gabrielxyz404.gabiflix/io.github.gabrielxyz404.gabiflix.tv.TvHomeActivity}   mFocusedApp=ActivityRecord{d019b29 u0 io.github.gabrielxyz404.gabiflix/.tv.TvHomeActivity t9} )
+OK    abertura: montada e já removida 3 s depois
+OK    abertura não volta depois de abrir e fechar a ficha
+Starting: Intent { cmp=io.github.gabrielxyz404.gabiflix/.tv.TvHomeActivity (has extras) }
+OK    abre a ficha de um título
+OK    navega na ficha com DPAD
+OK    BACK na ficha não fecha a app com erro (  mCurrentFocus=Window{5c79674 u0 io.github.gabrielxyz404.gabiflix/io.github.gabrielxyz404.gabiflix.tv.TvHomeActivity}   mFocusedApp=ActivityRecord{9b589fe u0 io.github.gabrielxyz404.gabiflix/.tv.TvHomeActivity t11} )
+Starting: Intent { cmp=io.github.gabrielxyz404.gabiflix/.tv.TvHomeActivity (has extras) }
+OK    abre a pesquisa
+OK    pesquisa -> abrir resultado: a ficha abre
+OK    pesquisa -> abrir resultado: a ficha fica aberta 10 s depois
+OK    a ficha aberta da pesquisa navega com DPAD
+OK    BACK da ficha volta à pesquisa
+OK    ficha da série Pokémon abre
+OK    ficha da série Pokémon fica aberta
+Starting: Intent { cmp=io.github.gabrielxyz404.gabiflix/.tv.TvHomeActivity (has extras) }
+OK    abre o leitor
+OK    o leitor continua aberto 15 s depois
+OK    pausa/avança com o comando sem fechar
+OK    BACK no leitor sai sem matar a app
+mem:  Native Heap 45555 45508 0 0 48032 68260 53092 6237
+mem:  Java Heap: 5400 33004
+mem:  Native Heap: 45508 48032
+mem:  Graphics: 0 0
+mem:  TOTAL PSS: 87029 TOTAL RSS: 206028 TOTAL SWAP (KB): 0
+--- capturas de ecrãs (telas.sh) ---
+capturas de ecrãs: feitas (79)
+OK    sem erro fatal nem ANR da app no registo
+OK    sem NoSuchMethod/NoClassDef/TLS no registo
+OK    captura da página inicial não está vazia (1635668 bytes)
+total de falhas: 0
