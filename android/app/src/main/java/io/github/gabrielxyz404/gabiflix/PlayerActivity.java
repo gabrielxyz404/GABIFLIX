@@ -812,7 +812,8 @@ public class PlayerActivity extends Activity {
     private int netCacheMs = NET_CACHE_MS;
     /** medição do arranque do player: tempo (ms) desde o início do onCreate até cada passo, no logcat (etiqueta GFPERF) */
     private long perfT0;
-    private boolean perfPlaying, perfVout, perfTime;
+    private boolean perfPlaying, perfVout, perfTime, perfPoint;
+    private long perfWant = 0;   // o ponto do filme onde se espera começar a andar (retomada); 0 = do início
     private int perfRebuf;
     private void perf(String step) {
         long ms = SystemClock.elapsedRealtime() - perfT0;
@@ -1013,7 +1014,10 @@ public class PlayerActivity extends Activity {
 
         perf("MediaPlayer pronto");
         // TV com Exo a retomar a meio: abre já no ponto (antes abria do início, esperava o primeiro quadro e só depois saltava, pedindo os dados outra vez à fonte)
-        exoOpenedAt = PlayerStart.exoOpenAt(tv, "exo".equals(player.name()), metaId != null ? startMs : prefs().getLong(key(), 0), gx("gfArranqueAntigo") != null);
+        long savedPoint = metaId != null ? startMs : prefs().getLong(key(), 0);
+        perfWant = PlayerStart.resumeValid(savedPoint, 0) ? savedPoint : 0;
+        exoOpenedAt = PlayerStart.exoOpenAt(tv, "exo".equals(player.name()), savedPoint, gx("gfArranqueAntigo") != null);
+        glog("arranque: ponto guardado " + savedPoint + " ms, " + player.name() + (exoOpenedAt > 0 ? " abre já nele" : " abre do início"));
         player.open(url, exoOpenedAt, netCacheMs);
         player.play();
         perf("play() chamado" + (exoOpenedAt > 0 ? " (aberto já em " + exoOpenedAt + " ms)" : ""));
@@ -1521,6 +1525,7 @@ public class PlayerActivity extends Activity {
             case Engine.Event.TimeChanged:
                 long t = player.getTime(), len = player.getLength();
                 if (!perfTime && t > 0) { perfTime = true; perf("tempo a andar (" + t + " ms)"); maybeReportStart(t); }
+                if (!perfPoint && perfTime && !buffering && t + 1500 >= perfWant) { perfPoint = true; perf("a andar no ponto certo (" + t + " ms)"); }   // numa retomada o 1.º t>0 vem antes do salto; este só depois dele
                 if (len > 0) seek.setSeekable(true);
                 long nowT = SystemClock.uptimeMillis();
                 if (seeker.onTime(t, nowT)) seekLanded();

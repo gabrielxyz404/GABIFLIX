@@ -535,7 +535,7 @@ if [ "$P" = tv ]; then
   arr_launch() { # $1 = extra opcional
     adb shell am force-stop $PKG; sleep 2; adb logcat -c; mark "ARRANQUE $1"
     CLICK=$(date +%s%3N)
-    adb shell am start -W -n $PKG/.tv.TvHomeActivity --es gfTestUrl "http://10.0.2.2:8001/teste.mkv" --es gfMotor exo --es gfTrace 1 $1 >/dev/null
+    adb shell am start -W -n $PKG/.tv.TvHomeActivity --es gfTestUrl "http://10.0.2.2:8001/teste.mkv" --es gfMotor exo --es gfTrace 1 --es gfRx 1 $1 >/dev/null
   }
   arr_launch ""; sleep 30; teste seek 100; sleep 14   # grava o ponto (a cada 5 s a tocar)
   adb shell am force-stop $PKG; sleep 2
@@ -543,9 +543,10 @@ if [ "$P" = tv ]; then
     for modo in antigo novo; do
       if [ $modo = antigo ]; then arr_launch "--es gfArranqueAntigo 1"; else arr_launch ""; fi
       sleep 28
-      L=$(adb logcat -d -s GFPERF:I | grep -E "player \+[0-9]+ ms: (tempo a andar|primeiro quadro|play\(\) chamado)" | tr '\n' ' ')
-      T=$(echo "$L" | grep -oE "\+[0-9]+ ms: tempo a andar \([0-9]+" | grep -oE "^\+[0-9]+" | tr -d '+')
-      note "ARRANQUE $modo #$i: tempo a andar do leitor +${T:-?} ms | $L"
+      adb logcat -d -s GFPERF:I | sed 's/^.*GFPERF *: //' > $OUT/arranque-$modo-$i.txt; glog | grep -E "arranque: ponto|retomada" >> $OUT/arranque-$modo-$i.txt
+      L=$(grep -E "player \+[0-9]+ ms: (a andar no ponto certo|tempo a andar|primeiro quadro|play\(\) chamado)" $OUT/arranque-$modo-$i.txt | tr '\n' ' ')
+      T=$(echo "$L" | grep -oE "\+[0-9]+ ms: a andar no ponto certo" | grep -oE "^\+[0-9]+" | tr -d '+')
+      note "ARRANQUE $modo #$i: a andar no ponto certo +${T:-?} ms | $L"
       echo "$modo ${T:-0}" >> $OUT/arranque-tempos.txt
     done
   done
