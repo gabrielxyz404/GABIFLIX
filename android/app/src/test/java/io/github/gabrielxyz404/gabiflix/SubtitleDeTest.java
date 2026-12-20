@@ -32,11 +32,11 @@ public class SubtitleDeTest {
     }
 
     @Test public void ptIgualDeAntesEDeOrdenada() {
-        String[] pt = {sub("https://x/p1.srt", "por", "i", "Outro.Nome.srt"), sub("https://x/p2.srt", "pob", "i", "Film.2020.BluRay.srt"), sub("https://x/p3.srt", "pt-pt", "h", "Terceiro.Ficheiro.srt")};
-        SubtitleSync.SearchResult soPt = SubtitleSync.parse(json(pt), "Film.2020.BluRay.mkv");
-        String[] all = {pt[0], sub("https://x/d1.srt", "ger", "i", "Outro.Nome.srt"), pt[1], sub("https://x/d2.srt", "deu", "i", "Film.2020.BluRay.srt"), sub("https://x/en.srt", "eng", "h", "en.srt"),
+        String[] pt = {sub("https://x/p1.srt", "por", "i", "Outro.Nome.srt"), sub("https://x/p2.srt", "pob", "i", "Film.2020.BluRay.x264-GRP.srt"), sub("https://x/p3.srt", "pt-pt", "h", "Terceiro.Ficheiro.srt")};
+        SubtitleSync.SearchResult soPt = SubtitleSync.parse(json(pt), "Film.2020.BluRay.x264-GRP.mkv");
+        String[] all = {pt[0], sub("https://x/d1.srt", "ger", "i", "Outro.Nome.srt"), pt[1], sub("https://x/d2.srt", "deu", "i", "Film.2020.BluRay.x264-GRP.srt"), sub("https://x/en.srt", "eng", "h", "en.srt"),
                 pt[2], sub("https://x/d3.srt", "de-AT", "h", "Terceiro.Ficheiro.srt"), sub("https://x/d4.srt", "de", "i", "Outro.Nome.srt")};
-        SubtitleSync.SearchResult r = SubtitleSync.parse(json(all), "Film.2020.BluRay.mkv");
+        SubtitleSync.SearchResult r = SubtitleSync.parse(json(all), "Film.2020.BluRay.x264-GRP.mkv");
         assertEquals(urls(soPt.pt), urls(r.pt));                       // as PT: mesma lista, mesma ordem
         assertEquals(Arrays.asList("https://x/d3.srt", "https://x/d2.srt", "https://x/d1.srt"), urls(r.de));   // hash > mesma release > ordem do addon; no máximo 3
         assertEquals(1, r.en.size());
