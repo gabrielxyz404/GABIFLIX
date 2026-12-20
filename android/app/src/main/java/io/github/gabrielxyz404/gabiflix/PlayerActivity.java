@@ -1014,6 +1014,7 @@ public class PlayerActivity extends Activity {
 
         perf("MediaPlayer pronto");
         // TV com Exo a retomar a meio: abre já no ponto (antes abria do início, esperava o primeiro quadro e só depois saltava, pedindo os dados outra vez à fonte)
+        if (gx("gfStartMs") != null) try { prefs().edit().putLong(key(), Long.parseLong(gx("gfStartMs"))).commit(); } catch (Throwable ignored) {}   // só nos testes: o ponto guardado de onde se retoma
         long savedPoint = metaId != null ? startMs : prefs().getLong(key(), 0);
         perfWant = PlayerStart.resumeValid(savedPoint, 0) ? savedPoint : 0;
         exoOpenedAt = PlayerStart.exoOpenAt(tv, "exo".equals(player.name()), savedPoint, gx("gfArranqueAntigo") != null);
