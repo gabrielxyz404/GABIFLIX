@@ -45,7 +45,10 @@ eq("vtt: <v Ana> tirada", "Fala da Ana", v.at(5000))
 eq("vtt: marca de tempo interna", "um dois", cues("WEBVTT\n\n00:01.000 --> 00:03.000\num <00:01.500>dois\n").at(2000))
 
 let oo = cues("1\n00:00:05,000 --> 00:00:08,000\nB\n\n2\n00:00:01,000 --> 00:00:06,000\nA\n")
-eq("sobrepostas: ordenadas, A depois B", "A\nB", oo.at(5500))
+// sobreposição curta (<2 s): a fala nova substitui a anterior
+eq("sobrepostas curta: B substitui A", "B", oo.at(5500))
+let ol = cues("1\n00:00:05,000 --> 00:00:08,000\nB\n\n2\n00:00:01,000 --> 00:00:10,000\nA\n")
+eq("sobrepostas longa: ordenadas, A depois B", "A\nB", ol.at(6000))
 eq("sobrepostas: so A", "A", oo.at(2000))
 eq("sobrepostas: so B", "B", oo.at(7000))
 eq("tempo com ponto no SRT", "ponto", cues("1\n00:00:01.000 --> 00:00:03.000\nponto\n").at(2000))
