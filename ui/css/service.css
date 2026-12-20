@@ -223,11 +223,17 @@ html .fp-svcpage { padding-top: calc(5.5rem + 1rem); }
     border: 1px solid rgba(255, 255, 255, 0.06);
     background: linear-gradient(90deg, rgba(255,255,255,0.04), rgba(255,255,255,0.08) 50%, rgba(255,255,255,0.04));
     background-size: 200% 100%;
-    animation: gf-shimmer 1.8s ease-in-out infinite;
 }
 .fp-svcpage .is-wide .fp-poster { aspect-ratio: 16 / 9; }
-@keyframes gf-shimmer { 0% { background-position: 100% 0; } 100% { background-position: -100% 0; } }
-@media (prefers-reduced-motion: reduce) { .fp-svcpage .fp-poster { animation: none; } }
+/* o brilho de carregamento: um pseudo-elemento com o mesmo degradê (2x a largura) que só desliza com transform, no compositor (antes animava background-position e repintava cada capa por carregar, quadro a quadro, no thread principal: trocar de aba no Mac ficava lento) */
+.fp-svcpage .fp-poster:not(.is-filled), .fp-svcpage .fp-poster.is-filled:not(.img-ready):not(.no-img) { position: relative; overflow: hidden; background: none; }
+.fp-svcpage .fp-poster:not(.is-filled)::before, .fp-svcpage .fp-poster.is-filled:not(.img-ready):not(.no-img)::before {
+    content: ''; position: absolute; top: -1px; bottom: -1px; left: -1px; width: calc(200% + 2px); pointer-events: none;
+    background: linear-gradient(90deg, rgba(255,255,255,0.04), rgba(255,255,255,0.08) 50%, rgba(255,255,255,0.04));
+    animation: gf-shimmer 1.8s ease-in-out 0.3s infinite backwards;   /* só começa se a capa demorar mais de 0,3 s (cache e rede rápida: nem chega a andar); até lá fica na posição inicial */
+}
+@keyframes gf-shimmer { 0% { transform: translateX(-50%); } 100% { transform: translateX(50%); } }
+@media (prefers-reduced-motion: reduce) { .fp-svcpage .fp-poster::before { animation: none; } }
 
 /* Destaque com imagem de fundo */
 .fp-svcpage .fp-hero { padding: 0; isolation: isolate; }
@@ -380,13 +386,11 @@ html .fp-svcpage { padding-top: calc(5.5rem + 1rem); }
 .fp-svcpage .fp-poster.is-filled.img-ready img { opacity: 1; }
 .fp-svcpage .fp-poster.is-filled:not(.img-ready):not(.no-img) {
     background: linear-gradient(90deg, rgba(255,255,255,0.04), rgba(255,255,255,0.08) 50%, rgba(255,255,255,0.04));
-    background-size: 200% 100%;
-    animation: gf-shimmer 1.8s ease-in-out infinite;
 }
 .fp-svcpage .fp-hero-bg { opacity: 0; transition: opacity 0.35s ease; }
 .fp-svcpage .fp-hero-bg.is-ready { opacity: 1; }
 /* o brilho de carregamento só anda nas capas que estão (quase) no ecrã: centenas de capas por carregar fora dele animavam sem ninguém ver (sem animação não ficam com camada própria) */
-.fp-svcpage .fp-poster.is-filled:not(.img-ready):not(.no-img):not(.fp-vis), .fp-svcpage .fp-poster:not(.is-filled):not(.fp-vis) { animation-play-state: paused; }
+.fp-svcpage .fp-poster.is-filled:not(.img-ready):not(.no-img):not(.fp-vis)::before, .fp-svcpage .fp-poster:not(.is-filled):not(.fp-vis)::before { animation-play-state: paused; }
 /* listas longas: o navegador só desenha o que está perto da tela */
 .fp-svcpage .fp-poster-grid > .fp-poster { content-visibility: auto; contain-intrinsic-size: auto 13rem; }
 /* rolagem lateral com "encaixe" suave */
@@ -925,6 +929,8 @@ html[data-fp-app="mac"] .fp-svcpage .fp-top10-item { overflow: visible; }
 /* telemóvel: esqueleto das capas estático (sem animar background-position: repintava cada capa por carregar a cada quadro, enquanto as imagens chegam e descodificam); o Mac mantém o brilho */
 @media (max-width: 700px) {
     html:not([data-fp-app="mac"]) .fp-svcpage .fp-poster, html:not([data-fp-app="mac"]) .fp-svcpage .fp-poster.is-filled:not(.img-ready):not(.no-img) { animation: none; background-size: 100% 100%; }
+    html:not([data-fp-app="mac"]) .fp-svcpage .fp-poster::before { display: none; }
+    html:not([data-fp-app="mac"]) .fp-svcpage .fp-poster:not(.is-filled), html:not([data-fp-app="mac"]) .fp-svcpage .fp-poster.is-filled:not(.img-ready):not(.no-img) { background: linear-gradient(90deg, rgba(255,255,255,0.04), rgba(255,255,255,0.08) 50%, rgba(255,255,255,0.04)); background-size: 100% 100%; }
 }
 
 /* =====================================================================================================================
