@@ -238,10 +238,10 @@ final class SourcePicker {
         final List<SourceItem.Section> secs = SourceItem.sections(parsedAll, finished);   // 4K e 1080p, as 5 melhores de cada (720p e abaixo só se não houver mais nada)
         final List<Object> rows = new ArrayList<>();
         List<SourceItem> shown = new ArrayList<>();
-        int all = 0;
-        for (SourceItem.Section sc : secs) { rows.add(sc); rows.addAll(sc.items); shown.addAll(sc.items); all += sc.total; }
+        int totalAll = 0;
+        for (SourceItem.Section sc : secs) { rows.add(sc); rows.addAll(sc.items); shown.addAll(sc.items); totalAll += sc.total; }
         bestItem = SourceItem.best(shown);   // o mesmo critério que ordena as secções
-        count = shown.size(); total = all;
+        count = shown.size(); total = totalAll;
         paintInfo();
         boolean none = shown.isEmpty() && finished;   // acabou e não há nada: mensagem legível no meio + «Tentar de novo», e sem «Tocar a melhor»
         if (shown.isEmpty()) head.setText(Tr.t("A procurar fontes…"));
