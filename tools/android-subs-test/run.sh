@@ -535,7 +535,7 @@ if [ "$P" = tv ]; then
   arr_launch() { # $1 = extra opcional
     adb shell am force-stop $PKG; sleep 2; adb logcat -c; mark "ARRANQUE $1"
     CLICK=$(date +%s%3N)
-    adb shell am start -W -n $PKG/.tv.TvHomeActivity --es gfTestUrl "http://10.0.2.2:8001/teste.mkv" --es gfMotor exo --es gfTrace 1 --es gfRx 1 --es gfStartMs 100000 $1 >/dev/null
+    adb shell am start -W -n $PKG/.tv.TvHomeActivity --es gfTestUrl "http://10.0.2.2:8001/teste.mkv" --es gfTestSubs http://10.0.2.2:8000/a1.srt --es gfMotor exo --es gfTrace 1 --es gfRx 1 --es gfStartMs 100000 $1 >/dev/null
   }
   for i in 1 2 3; do
     for modo in antigo novo; do
