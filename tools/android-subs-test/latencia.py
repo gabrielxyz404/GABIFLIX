@@ -1,0 +1,42 @@
+#!/usr/bin/env python3
+"""Servidor de teste com a latência de uma fonte real (debrid): espera DELAY_MS antes de cada resposta e limita o débito (BPS).
+Suporta Range (o Exo pede 'bytes=N-' ao saltar). Uso: latencia.py PORTA PASTA [DELAY_MS] [BYTES_POR_SEGUNDO]"""
+import os, re, sys, time
+from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
+
+PORT = int(sys.argv[1]); ROOT = sys.argv[2]
+DELAY = int(sys.argv[3]) / 1000.0 if len(sys.argv) > 3 else 1.0
+BPS = int(sys.argv[4]) if len(sys.argv) > 4 else 4_000_000
+
+class H(BaseHTTPRequestHandler):
+    protocol_version = "HTTP/1.1"
+    def log_message(self, *a): pass
+    def _serve(self, head):
+        path = os.path.join(ROOT, os.path.basename(self.path.split("?")[0]))
+        if not os.path.isfile(path):
+            self.send_response(404); self.send_header("Content-Length", "0"); self.end_headers(); return
+        time.sleep(DELAY)
+        size = os.path.getsize(path); a, b = 0, size - 1; code = 200
+        m = re.match(r"bytes=(\d*)-(\d*)", self.headers.get("Range", ""))
+        if m and (m.group(1) or m.group(2)):
+            code = 206
+            if m.group(1): a = int(m.group(1)); b = int(m.group(2)) if m.group(2) else size - 1
+            else: a = max(0, size - int(m.group(2)))
+            b = min(b, size - 1)
+        self.send_response(code)
+        self.send_header("Content-Type", "video/x-matroska"); self.send_header("Accept-Ranges", "bytes")
+        self.send_header("Content-Length", str(b - a + 1))
+        if code == 206: self.send_header("Content-Range", "bytes %d-%d/%d" % (a, b, size))
+        self.end_headers()
+        if head: return
+        try:
+            with open(path, "rb") as f:
+                f.seek(a); left = b - a + 1
+                while left > 0:
+                    chunk = f.read(min(65536, left)); self.wfile.write(chunk); left -= len(chunk)
+                    time.sleep(len(chunk) / float(BPS))
+        except (BrokenPipeError, ConnectionResetError): pass
+    def do_GET(self): self._serve(False)
+    def do_HEAD(self): self._serve(True)
+
+ThreadingHTTPServer(("0.0.0.0", PORT), H).serve_forever()

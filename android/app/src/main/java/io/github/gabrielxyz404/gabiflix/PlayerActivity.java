@@ -1012,9 +1012,11 @@ public class PlayerActivity extends Activity {
         watchVideoLayout(videoLayout);
 
         perf("MediaPlayer pronto");
-        player.open(url, 0, netCacheMs);
+        // TV com Exo a retomar a meio: abre já no ponto (antes abria do início, esperava o primeiro quadro e só depois saltava, pedindo os dados outra vez à fonte)
+        exoOpenedAt = PlayerStart.exoOpenAt(tv, "exo".equals(player.name()), metaId != null ? startMs : prefs().getLong(key(), 0), gx("gfArranqueAntigo") != null);
+        player.open(url, exoOpenedAt, netCacheMs);
         player.play();
-        perf("play() chamado");
+        perf("play() chamado" + (exoOpenedAt > 0 ? " (aberto já em " + exoOpenedAt + " ms)" : ""));
         if (gx("gfPrepararProximo") != null) {   // só nos APK de teste: prepara já um "episódio seguinte" (id~~endereço), como a meio de um episódio
             String[] pp = gx("gfPrepararProximo").split("~~", 2);
             PlayerFlow.Next tn = new PlayerFlow.Next();
@@ -1354,7 +1356,7 @@ public class PlayerActivity extends Activity {
 
     private Engine newEngine(String m) {
         if ("exo".equals(m)) {
-            try { return new ExoEngine(this, netCacheMs, gx("gfTunnel") != null); }
+            try { return new ExoEngine(this, netCacheMs, gx("gfTunnel") != null, gx("gfArranqueAntigo") == null); }
             catch (Throwable t) { glog("motor da Fire TV não deu: não arrancou (" + t + "); volto ao VLC"); motorFellBack = true; }
         }
         motorName = "vlc";
@@ -2179,7 +2181,10 @@ public class PlayerActivity extends Activity {
         // aberto pelo FramePlay: o ponto certo é o da biblioteca (se foi removido do Continuar assistindo, começa do zero)
         long saved = metaId != null ? startMs : prefs().getLong(key(), 0);
         long len = player.getLength();
-        if (saved > 30000 && (len <= 0 || saved < len - 60000)) { resumeTarget = saved; resumeTries = 0; player.setTime(saved); ui.postDelayed(resumeCheck, 1500); }
+        PlayerStart.After af = "exo".equals(player.name()) ? PlayerStart.afterFirstPlay(exoOpenedAt, saved, len) : PlayerStart.After.SEEK;   // outro motor (reserva VLC): como sempre
+        if (af == PlayerStart.After.NOTHING) glog("retomada: o motor abriu já em " + exoOpenedAt + " ms; sem salto");
+        else if (af == PlayerStart.After.BACK_TO_START) { glog("retomada: o ponto " + saved + " ms está no fim; volta ao início"); try { player.setTime(0); } catch (Throwable ignored) {} }
+        else if (saved > 30000 && (len <= 0 || saved < len - 60000)) { resumeTarget = saved; resumeTries = 0; player.setTime(saved); ui.postDelayed(resumeCheck, 1500); }
         String sk = gx("gfSeekSec");   // só nos testes: começa depois (onde há fala)
         if (sk != null) try { player.setTime(Long.parseLong(sk) * 1000); } catch (Throwable ignored) {}
         if (bgStartPaused) { bgStartPaused = false; pausedByUser = true; try { player.pause(); } catch (Throwable ignored) {} }   // TV: estava em pausa quando o leitor foi solto
@@ -2188,6 +2193,7 @@ public class PlayerActivity extends Activity {
     }
 
     private long seekAfterOkMs = -1;
+    private long exoOpenedAt = 0;   // TV/Exo: o ponto onde o motor abriu o filme (0 = do início)
 
     /** retomada: o player pode ignorar o setTime se ainda não está pronto; repete até confirmar e, enquanto isso, não grava progresso (gravava ~0:05 e o filme reabria do começo) */
     private long resumeTarget = -1;

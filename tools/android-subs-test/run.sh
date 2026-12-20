@@ -523,6 +523,46 @@ if [ "$P" = tv ]; then
 fi
 note "SOLTAR falhas=$SOLFAIL"
 
+# ================= 6o. ARRANQUE (só TV): do clique ao filme a andar, a retomar a meio, "antigo" (extra gfArranqueAntigo) vs "novo" no mesmo APK =================
+# Fonte local com a latência de um debrid (1 s por pedido, 4 MB/s): tools/android-subs-test/latencia.py na porta 8001. O emulador NÃO reflete a rede real da Fire TV.
+# Mede o "tempo a andar" que o próprio leitor regista (etiqueta GFPERF), 3 vezes por modo; o filme retoma aos ~100 s guardados na primeira execução.
+ARRFAIL=0
+if [ "$P" = tv ]; then
+  python3 tools/android-subs-test/latencia.py 8001 /tmp/video 1000 4000000 >/dev/null 2>&1 &
+  LATPID=$!
+  sleep 2
+  adb shell pm clear $PKG >/dev/null
+  arr_launch() { # $1 = extra opcional
+    adb shell am force-stop $PKG; sleep 2; adb logcat -c; mark "ARRANQUE $1"
+    CLICK=$(date +%s%3N)
+    adb shell am start -W -n $PKG/.tv.TvHomeActivity --es gfTestUrl "http://10.0.2.2:8001/teste.mkv" --es gfMotor exo --es gfTrace 1 $1 >/dev/null
+  }
+  arr_launch ""; sleep 30; teste seek 100; sleep 14   # grava o ponto (a cada 5 s a tocar)
+  adb shell am force-stop $PKG; sleep 2
+  for i in 1 2 3; do
+    for modo in antigo novo; do
+      if [ $modo = antigo ]; then arr_launch "--es gfArranqueAntigo 1"; else arr_launch ""; fi
+      sleep 28
+      L=$(adb logcat -d -s GFPERF:I | grep -E "player \+[0-9]+ ms: (tempo a andar|primeiro quadro|play\(\) chamado)" | tr '\n' ' ')
+      T=$(echo "$L" | grep -oE "\+[0-9]+ ms: tempo a andar \([0-9]+" | grep -oE "^\+[0-9]+" | tr -d '+')
+      note "ARRANQUE $modo #$i: tempo a andar do leitor +${T:-?} ms | $L"
+      echo "$modo ${T:-0}" >> $OUT/arranque-tempos.txt
+    done
+  done
+  for modo in antigo novo; do
+    v=$(grep "^$modo " $OUT/arranque-tempos.txt | awk '{print $2}' | sort -n | tr '\n' ' ')
+    note "ARRANQUE $modo (ms, ordenados): $v"
+  done
+  AN=$(grep "^novo " $OUT/arranque-tempos.txt | awk '{s+=$2;n++} END{print (n? int(s/n):0)}'); AA=$(grep "^antigo " $OUT/arranque-tempos.txt | awk '{s+=$2;n++} END{print (n? int(s/n):0)}')
+  note "ARRANQUE média: antigo=$AA ms, novo=$AN ms"
+  [ "$AN" -gt 0 ] && [ "$AA" -gt 0 ] || { note "FALHA ARRANQUE: não mediu"; ARRFAIL=1; }
+  [ "$AN" -le $((AA + 500)) ] || { note "FALHA ARRANQUE: o novo ficou mais lento ($AN > $AA)"; ARRFAIL=1; }
+  adb logcat -d | grep -E "FATAL EXCEPTION" | head -5 >> $OUT/crash.txt
+  kill $LATPID 2>/dev/null
+  adb shell am force-stop $PKG; adb shell pm clear $PKG >/dev/null
+fi
+note "ARRANQUE falhas=$ARRFAIL"
+
 # ================= 7. três modos de Tela (16:9 e 2,39:1) =================
 scales() { # rótulo
   for i in 1 2 3; do
@@ -558,4 +598,4 @@ if [ "$P" = tel ]; then
   adb shell dumpsys activity activities | grep -m2 mResumedActivity >> $LOG
   adb logcat -d | grep -E "FATAL EXCEPTION" | head >> $OUT/crash.txt
 fi
-exit $(( ${TRFAIL:-0} + ${ENFAIL:-0} + ${VFFAIL:-0} + ${NXFAIL:-0} + ${ABFAIL:-0} + ${MEMFAIL:-0} + ${ALFAIL:-0} + ${MOTFAIL:-0} + ${SOLFAIL:-0} ))
+exit $(( ${TRFAIL:-0} + ${ENFAIL:-0} + ${VFFAIL:-0} + ${NXFAIL:-0} + ${ABFAIL:-0} + ${MEMFAIL:-0} + ${ALFAIL:-0} + ${MOTFAIL:-0} + ${SOLFAIL:-0} + ${ARRFAIL:-0} ))

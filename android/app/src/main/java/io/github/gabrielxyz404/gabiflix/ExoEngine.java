@@ -84,7 +84,7 @@ final class ExoEngine implements Engine {
     private boolean firstFrame = false, failedSent = false, endedSent = false, tracksChecked = false;
     private int lastState = Player.STATE_IDLE;
 
-    ExoEngine(Context c, int netCacheMs, boolean tunnel) {
+    ExoEngine(Context c, int netCacheMs, boolean tunnel, boolean fastStart) {
         this.app = c.getApplicationContext();
         this.tunnel = tunnel;
         DefaultHttpDataSource.Factory http = new DefaultHttpDataSource.Factory()
@@ -94,7 +94,7 @@ final class ExoEngine implements Engine {
                 .setReadTimeoutMs(20_000);
         // o armazenamento do Exo fica na memória Java (byte[]): sem teto, um 4K de muitos Mbit/s juntava ~130 MB. 40 MB chegam para alguns segundos de um remux
         DefaultLoadControl load = new DefaultLoadControl.Builder()
-                .setBufferDurationsMs(Math.max(10_000, netCacheMs), 30_000, Math.max(1_500, Math.min(netCacheMs, 3_000)), 4_000)
+                .setBufferDurationsMs(Math.max(10_000, netCacheMs), 30_000, fastStart ? Math.max(1_000, Math.min(netCacheMs, 1_500)) : Math.max(1_500, Math.min(netCacheMs, 3_000)), 4_000)   // arranque: começa a tocar com 1,5 s à frente (antes 3 s); depois de uma falta de buffer continua a esperar 4 s, por isso os engasgos não pioram
                 .setTargetBufferBytes(40 * 1024 * 1024)
                 .setPrioritizeTimeOverSizeThresholds(false)
                 .build();
