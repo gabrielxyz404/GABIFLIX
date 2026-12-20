@@ -884,7 +884,9 @@ public class PlayerActivity extends Activity {
         // o sistema matou o processo com o filme em segundo plano: volta de onde estava (o ponto do Intent é o de quando abriu)
         if (savedInstanceState != null && savedInstanceState.getLong("gfPos", 0) > 0) { startMs = savedInstanceState.getLong("gfPos"); glog("ciclo: processo recriado pelo sistema, volta do ponto " + startMs + " ms"); }
         titleText = getIntent().getStringExtra(EXTRA_TITLE);
-        getSharedPreferences(LAST_PREFS, MODE_PRIVATE).edit().clear().apply();
+        boolean bgBack = savedInstanceState != null && savedInstanceState.getBoolean("gfBg", false);   // TV: o leitor foi solto em segundo plano e a tela volta a abrir-se (ver releaseInBackground)
+        if (bgBack) bgStartPaused = savedInstanceState.getBoolean("gfPaused", false);
+        else getSharedPreferences(LAST_PREFS, MODE_PRIVATE).edit().clear().apply();   // na volta de um leitor solto, o ponto guardado ao sair vale (é do mesmo filme)
         if (url == null) { finish(); return; }
         subDelayMs = 0; // o atraso guardado só entra quando a legenda ativa é conhecida (syncDelayToTrack)
         initSubLang();   // língua das legendas lembrada para este título (omissão: português); tem de ser antes da pesquisa
@@ -2165,6 +2167,7 @@ public class PlayerActivity extends Activity {
     protected void onSaveInstanceState(Bundle out) {
         super.onSaveInstanceState(out);
         try { if (player != null && !ended) { long t = player.getTime(); if (t > 0) out.putLong("gfPos", t); } } catch (Throwable ignored) {}
+        if (bgReleased && bgPos > 0) { out.putLong("gfPos", bgPos); out.putBoolean("gfBg", true); out.putBoolean("gfPaused", bgPausedByUser); }
     }
 
     // ---------- continuar de onde parou ----------
@@ -2179,6 +2182,7 @@ public class PlayerActivity extends Activity {
         if (saved > 30000 && (len <= 0 || saved < len - 60000)) { resumeTarget = saved; resumeTries = 0; player.setTime(saved); ui.postDelayed(resumeCheck, 1500); }
         String sk = gx("gfSeekSec");   // só nos testes: começa depois (onde há fala)
         if (sk != null) try { player.setTime(Long.parseLong(sk) * 1000); } catch (Throwable ignored) {}
+        if (bgStartPaused) { bgStartPaused = false; pausedByUser = true; try { player.pause(); } catch (Throwable ignored) {} }   // TV: estava em pausa quando o leitor foi solto
         String so = gx("gfSeekAfterOkSec");   // só nos testes: depois de o motor de áudio confirmar a legenda, salta para aqui (a verificação a meio do filme)
         if (so != null) try { seekAfterOkMs = Long.parseLong(so) * 1000; } catch (Throwable ignored) {}
     }
@@ -5062,6 +5066,13 @@ public class PlayerActivity extends Activity {
     protected void onStart() {
         super.onStart();
         visible = true;
+        ui.removeCallbacks(bgRelease);
+        if (PlayerRelease.shouldReopen(bgReleased)) {   // o leitor foi solto em segundo plano (TV): recria a tela no mesmo ponto (como depois de o sistema matar o processo)
+            glog("leitor solto: a tela voltou, reabre no ponto " + bgPos + " ms");
+            bgReleased = false;
+            recreate();
+            return;
+        }
         if (player != null && viewsDetached) reattachViews();
         lifeLog("onStart");
         if (audioSync != null) audioSync.onReturn("onStart");
@@ -5078,7 +5089,64 @@ public class PlayerActivity extends Activity {
                 viewsDetached = true;
             } catch (Throwable t) { glog("ciclo: não soltou as vistas: " + t); }
         }
+        if (gx("gfNoBgRelease") == null && PlayerRelease.shouldSchedule(tv, isFinishing(), destroyed, bgReleased, player != null)) ui.postDelayed(bgRelease, PlayerRelease.DELAY_MS);
         super.onStop();
+    }
+
+    // ---------- TV: soltar o leitor parado em segundo plano ----------
+    private boolean bgReleased = false, bgPausedByUser = false, bgStartPaused = false;
+    private long bgPos = -1;
+    private final Runnable bgRelease = this::releaseInBackground;
+
+    /**
+     * Na TV, a tela ficou parada fora de vista (HOME, ecrã apagado) e não vai terminar: solta o motor, as legendas lidas, o AudioSync (e o processo :audiocap),
+     * o cartão do próximo episódio, os temporizadores e o tradutor, para a app não ficar horas com ~300 MB nativos até o sistema a matar.
+     * O ponto já ficou guardado no onPause (Continuar a ver); as faixas lembradas estão nas preferências (TrackMemory). Ao voltar, o onStart recria a tela.
+     */
+    private void releaseInBackground() {
+        if (!PlayerRelease.shouldReleaseNow(tv, visible, isFinishing(), destroyed, bgReleased, player != null)) return;
+        final long t0 = SystemClock.elapsedRealtime();
+        try {
+            long t = -1;
+            try { t = player.getTime(); } catch (Throwable ignored) {}
+            bgPos = t > 0 ? t : (returnTime > 0 ? returnTime : Math.max(0, lastGoodMs));
+            bgPausedByUser = pausedByUser;
+            try { savePosition(true); } catch (Throwable ignored) {}
+            if (bgPos <= 0) { glog("leitor: sem ponto para guardar, não solto"); return; }
+            glog("leitor solto ao sair: a soltar na posição " + bgPos + " ms. antes: " + CrashReporter.memLine());
+            hideAcertadas();
+            if (tradutor != null) { tradutor.cancel(); tradutor = null; CrashReporter.analiseHook = null; }
+            if (flow != null) flow.destroy();
+            ui.removeCallbacksAndMessages(null);
+            if (memTel != null) { memTel.stop(); memTel = null; }
+            if (barThread != null) { barThread.quit(); barThread = null; }
+            autoGen++;
+            if (audioSync != null) audioSync.stop();
+            if (noisyRx != null) { try { unregisterReceiver(noisyRx); } catch (Throwable ignored) {} noisyRx = null; }
+            abandonAudioFocus();
+            destroyed = true;   // daqui em diante a tela comporta-se como destruída (todas as guardas já olham para isto); o onStart recria-a
+            releaseRateMode();
+            if (ovExec != null) { ovExec.shutdownNow(); ovExec = null; }
+            ovCues = null; ovCand = null;
+            attached.clear();
+            synchronized (barRowSamples) { barRowSamples.clear(); barColSamples.clear(); }
+            final Engine p = player;
+            player = null;
+            try { p.setListener(null); } catch (Throwable ignored) {}
+            try { if (!viewsDetached) p.detachViews(); } catch (Throwable ignored) {}
+            VlcReaper.run(() -> {
+                try { p.stop(); } catch (Throwable ignored) {}
+                try { p.release(); } catch (Throwable ignored) {}
+            });
+            bgReleased = true;
+            Thread gc = new Thread(() -> {   // o relatório mostra o efeito: memória uns segundos depois de soltar
+                try { Thread.sleep(4000); } catch (InterruptedException ignored) {}
+                Runtime.getRuntime().gc(); System.runFinalization();
+                glog("leitor solto ao sair: " + CrashReporter.memLine() + " (soltar levou " + (SystemClock.elapsedRealtime() - t0) + " ms na tela)");
+            }, "gf-bg-gc");
+            gc.setPriority(Thread.MIN_PRIORITY);
+            gc.start();
+        } catch (Throwable th) { glog("leitor: não soltou ao sair: " + th); }
     }
 
     private void reattachViews() {

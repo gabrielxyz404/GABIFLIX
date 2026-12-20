@@ -473,6 +473,56 @@ PY
 fi
 note "MOTOR falhas=$MOTFAIL"
 
+# ================= 6n. SOLTAR (só TV): sair do filme para o início solta o leitor; voltar retoma no mesmo ponto =================
+# Corre duas vezes no mesmo APK: "antes" com gfNoBgRelease=1 (o comportamento da main: o leitor fica a segurar tudo) e "depois" (solta ao fim de 10 s).
+# Regista `dumpsys meminfo` (TOTAL PSS e Native Heap) com o filme a tocar e 25 s depois de sair; confere que o log periódico do AUDIOSYNC
+# deixa de aparecer e que voltar ao filme retoma no ponto (>= 95 s depois de saltar para 100 s).
+SOLFAIL=0
+if [ "$P" = tv ]; then
+  solfail() { note "FALHA SOLTAR: $*"; SOLFAIL=1; }
+  meminfo() { # $1 = rótulo; escreve "PSS=<KB> NATIVO=<KB>"
+    adb shell dumpsys meminfo $PKG > $OUT/meminfo-$1.txt 2>&1
+    pss=$(grep -m1 -oE "TOTAL PSS: +[0-9]+" $OUT/meminfo-$1.txt | grep -oE "[0-9]+"); [ -z "$pss" ] && pss=$(grep -m1 -E "^ +TOTAL +[0-9]+" $OUT/meminfo-$1.txt | awk '{print $2}')
+    nat=$(grep -m1 -E "Native Heap" $OUT/meminfo-$1.txt | awk '{print $3}')
+    note "SOLTAR memória $1: TOTAL PSS=${pss:-?} KB, Native Heap=${nat:-?} KB"
+  }
+  soltar_run() { # $1 = rótulo (antes|depois); $2 = extra opcional (--es gfNoBgRelease 1)
+    adb shell pm clear $PKG >/dev/null
+    adb shell am force-stop $PKG; sleep 1; adb logcat -c; mark "SOLTAR $1"
+    adb shell am start -n $PKG/.tv.TvHomeActivity --es gfTestUrl "http://10.0.2.2:8000/dual.mkv" --es gfTestSubs http://10.0.2.2:8000/a1.srt --es gfMotor exo --es gfTrace 1 --es gfRx 1 $2
+    sleep 30
+    teste seek 100; sleep 10
+    S0=$(pos_now); note "SOLTAR $1: a tocar em $S0 ms"
+    meminfo $1-a-tocar
+    adb shell input keyevent KEYCODE_HOME; mark "SOLTAR $1 saiu"
+    sleep 14; mark "SOLTAR $1 depois-de-14s"
+    sleep 11
+    meminfo $1-fora-25s
+    glog | sed -n "/=== SOLTAR $1 depois-de-14s/,\$p" > $OUT/soltar-$1-depois.txt
+    NLOG=$(grep -c "AUDIOSYNC estado:" $OUT/soltar-$1-depois.txt); note "SOLTAR $1: linhas periódicas do AUDIOSYNC entre os 14 s e os 25 s fora: $NLOG"
+    glog | grep -E "leitor solto ao sair" | tee -a $LOG
+    adb shell monkey -p $PKG -c android.intent.category.LEANBACK_LAUNCHER 1 >/dev/null 2>&1 || adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1
+    sleep 25
+    glog | sed -n "/=== SOLTAR $1 saiu/,\$p" > $OUT/soltar-$1-volta.txt
+    S1=$(pos_now); sleep 4; S2=$(pos_now); note "SOLTAR $1: depois de voltar, tempo $S1 -> $S2"
+    snap 6n-soltar-$1-voltou
+    meminfo $1-voltou
+  }
+  soltar_run antes "--es gfNoBgRelease 1"
+  grep -q "leitor solto ao sair" $OUT/soltar-antes-volta.txt && solfail "com gfNoBgRelease o leitor não devia soltar"
+  antes_log=$NLOG
+  soltar_run depois ""
+  grep -q "leitor solto ao sair: a soltar" $OUT/soltar-depois-volta.txt || solfail "o leitor não foi solto depois de sair"
+  grep -q "leitor solto ao sair: pss=" $OUT/soltar-depois-volta.txt || solfail "faltou a migalha de memória do leitor solto"
+  [ "${antes_log:-0}" -ge 1 ] || solfail "no 'antes' o log do AUDIOSYNC devia continuar a aparecer (prova de que o teste mede)"
+  [ "$NLOG" = 0 ] || solfail "o log periódico do AUDIOSYNC continuou depois de sair ($NLOG linhas)"
+  grep -q "leitor solto: a tela voltou, reabre no ponto" $OUT/soltar-depois-volta.txt || solfail "ao voltar, a tela não reabriu"
+  [ -n "$S1" ] && [ "$S1" -ge 95000 ] && [ -n "$S2" ] && [ $((S2-S1)) -ge 2500 ] || solfail "depois de voltar o filme não retomou perto dos 100 s a andar ($S1 -> $S2)"
+  adb logcat -d | grep -E "FATAL EXCEPTION" | head -5 >> $OUT/crash.txt
+  adb shell am force-stop $PKG; adb shell pm clear $PKG >/dev/null
+fi
+note "SOLTAR falhas=$SOLFAIL"
+
 # ================= 7. três modos de Tela (16:9 e 2,39:1) =================
 scales() { # rótulo
   for i in 1 2 3; do
@@ -508,4 +558,4 @@ if [ "$P" = tel ]; then
   adb shell dumpsys activity activities | grep -m2 mResumedActivity >> $LOG
   adb logcat -d | grep -E "FATAL EXCEPTION" | head >> $OUT/crash.txt
 fi
-exit $(( ${TRFAIL:-0} + ${ENFAIL:-0} + ${VFFAIL:-0} + ${NXFAIL:-0} + ${ABFAIL:-0} + ${MEMFAIL:-0} + ${ALFAIL:-0} + ${MOTFAIL:-0} ))
+exit $(( ${TRFAIL:-0} + ${ENFAIL:-0} + ${VFFAIL:-0} + ${NXFAIL:-0} + ${ABFAIL:-0} + ${MEMFAIL:-0} + ${ALFAIL:-0} + ${MOTFAIL:-0} + ${SOLFAIL:-0} ))
