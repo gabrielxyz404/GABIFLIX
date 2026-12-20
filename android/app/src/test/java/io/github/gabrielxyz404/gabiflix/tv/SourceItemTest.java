@@ -88,7 +88,7 @@ public class SourceItemTest {
         SourceItem hdr = p("[RD+] E 1080p", "F.1080p.WEB-DL.HDR.DDP5.1\n💾 6 GB"), sdr = p("[RD+] F 1080p", "F.1080p.WEB-DL.AAC2.0\n💾 3 GB");
         assertSame(hdr, SourceItem.best(Arrays.asList(sdr, hdr)));   // mesma qualidade: HDR primeiro
         SourceItem a = p("[RD+] G 1080p", "F.1080p.WEB-DL.DDP5.1\n💾 6 GB"), b = p("[RD+] H 1080p", "F.1080p.WEB-DL.DDP5.1\n💾 3 GB");
-        assertSame(b, SourceItem.best(Arrays.asList(a, b)));        // empate total: a mais pequena
+        assertSame(a, SourceItem.best(Arrays.asList(a, b)));        // 1080p: 6 GB está no tamanho bom (4–15 GB), 3 GB fica abaixo do mínimo
     }
 
     @Test public void tamanhos() {
