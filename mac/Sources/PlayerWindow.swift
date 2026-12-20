@@ -203,6 +203,19 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
 
     // legendas baixadas (arquivos já em UTF-8) e as que já vinham no vídeo
     private var cands: [SubtitleSync.Cand] = []
+    // língua das legendas do título: português (omissão) ou alemão. Lembrada por série/filme; as alemãs só se descarregam quando a língua passa a «de»
+    private var subLang = TrackMemory.langPt
+    private var mainLang = TrackMemory.langPt       // a língua que o arranque descarregou
+    private var subLangExplicit = false             // lembrada ou escolhida: o áudio alemão já não a muda
+    private var subLangPrev: String? = nil          // o que estava guardado antes de a pessoa escolher agora (repõe-se se não houver alemãs)
+    private var subLangJustSaved = false
+    private var srAll: SubtitleSync.SearchResult? = nil
+    private var deCands: [SubtitleSync.Cand] = []
+    private var loadedLangs = Set<String>()
+    private var extraLoading = false
+    private var trDeferred: [SubtitleSync.Found]? = nil
+    private var embeddedDeId: Int? = nil
+    private var audioLangDone = false
     private var addonInfo = ""   // AnalysisAddons.section: pt_disponiveis, candidatas PT e nota por addon (só nomes) para o relatório ANALISE
     private var subsDownloaded = false
     private var subsAttached = false
@@ -377,6 +390,7 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
         super.init(window: w)
         w.delegate = self
         buildUI()
+        initSubLang()   // língua das legendas lembrada para este título (omissão: português); tem de ser antes da pesquisa
         loadSubtitles()
         start()
     }
@@ -787,15 +801,19 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
             applyDelay: { [weak self] ms, persist in self?.applyAutoDelay(ms, persist: persist) },
             notice: { [weak self] s in self?.notice(s, seconds: 2) },   // aviso discreto de 2 s
             corrected: { [weak self] in DispatchQueue.main.async { self?.showTuned() } },
-            candidates: { [weak self] in guard let s = self else { return [] }; return s.trPartial ? s.attached.filter { $0 !== s.trCand } : s.attached },
+            candidates: { [weak self] in
+                guard let s = self else { return [] }
+                let l = s.trPartial ? s.attached.filter { $0 !== s.trCand } : s.attached
+                let de = s.subLang == TrackMemory.langDe
+                return l.filter { SubtitleSync.isDeLang($0.lang) == de }   // em português nada muda (nenhuma é alemã); em alemão só as alemãs
+            },
             keyOfCand: { [weak self] c in
                 guard let s = self else { return nil }
                 return "d3:" + (s.metaId.isEmpty ? "u" : s.metaId) + "|" + s.sourceId() + "|" + (c.url ?? "cand\(c.rank)") + "#" + c.sig
             },
             labelOf: { [weak self] c in
                 guard let s = self, let i = s.attached.firstIndex(where: { $0 === c }) else { return "Português" }
-                _ = s
-                return PlayerWindowController.variantLabel(c, i + 1)
+                return PlayerWindowController.variantLabel(c, SubtitleSync.isDeLang(c.lang) ? s.deIndexOf(c) : i + 1)
             },
             switchTo: { [weak self] c in self?.switchToCand(c) ?? false },
             applyPieces: { [weak self] c, sg in self?.applyPieces(c, sg) },
@@ -986,6 +1004,7 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
         stepResume(t)
         restoreVolume()
         applyRememberedAudio()
+        audioDeLang()
         applyRemembered()
         attachReadySubs()
         // a faixa só fica ativa uns instantes depois de addPlaybackSlave (medido: logo depois do add o índice ainda é -1):
@@ -1470,6 +1489,8 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
                 UserDefaults.standard.set(k, forKey: audioSeriesKey())
                 UserDefaults.standard.set(k, forKey: PlayerWindowController.audioGlobalKey)
             }
+            audioLangDone = false
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { [weak self] in self?.audioDeLang() }   // áudio alemão escolhido à mão: sem língua lembrada, legendas em alemão
         }
     }
 
@@ -1796,6 +1817,8 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
         let given = subtitleURLs.map { $0.absoluteString }
         let type = metaType, id = metaId
         let videoURL = url
+        let deMain = subLang == TrackMemory.langDe   // língua lembrada: alemão (só então se descarregam as alemãs no arranque); em português nada muda
+        mainLang = deMain ? TrackMemory.langDe : TrackMemory.langPt
         // pré-arranque: a duração do ficheiro pelo cabeçalho (sondagem Range de ~144 KiB), EM PARALELO com o hash e as legendas (nunca bloqueia o arranque)
         let probeBox = AudioBox<Int64>(0)
         let probeSem = DispatchSemaphore(value: 0)
@@ -1823,11 +1846,12 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
                         cur.pt.append(contentsOf: plain.pt)
                         if cur.refs.isEmpty { cur.refs.append(contentsOf: plain.refs); cur.refsAssumed = plain.refsAssumed }
                         if cur.en.isEmpty { cur.en.append(contentsOf: plain.en) }   // inglês para a tradução no aparelho
+                        if cur.de.isEmpty { cur.de.append(contentsOf: plain.de) }   // alemão (só se usa com a língua «de»)
                         if !cur.ok { cur.ok = plain.ok }
                     } else { sr = plain }
                 }
             }
-            if let s = sr { for f in s.pt where f.origin.isEmpty { f.origin = "OpenSubtitles" } }   // um só addon: sem nome o relatório não diria de onde veio
+            if let s = sr { for f in s.pt + s.de where f.origin.isEmpty { f.origin = "OpenSubtitles" } }   // um só addon: sem nome o relatório não diria de onde veio
             var hashHits = 0
             if let s = sr {
                 for f in s.pt where f.hashMatch { hashHits += 1 }
@@ -1847,9 +1871,16 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
 
             var merged: [SubtitleSync.Found] = []
             var seen = Set<String>()
+            let srFinal = sr
+            DispatchQueue.main.async { self?.srAll = srFinal }   // para ir buscar as legendas da outra língua quando a pessoa a mudar
+            if deMain {   // língua lembrada «de»: as alemãs no lugar das PT (no máximo 3); as PT só se descarregam se a pessoa voltar ao português
+                for f in (sr?.de ?? []) where seen.insert(f.url).inserted { merged.append(f) }
+                while merged.count > SubtitlePre.maxDe { merged.removeLast() }
+            } else {
             for f in (sr?.pt ?? []) where seen.insert(f.url).inserted { merged.append(f) }
             for u in given where u.hasPrefix("http") && seen.insert(u).inserted { let g = SubtitleSync.Found(u, false, "por"); g.origin = "site"; merged.append(g) }
             while merged.count > SubtitlePre.maxPt { merged.removeLast() }   // no máximo 5 legendas PT por título
+            }
             // addons de tradução por IA (ex.: Auto-Subs): a 1.ª tradução de um título demora minutos, por isso NÃO entram nos downloads curtos de baixo (o filme não espera):
             // só quando não há PT humana (aiAllowed), pedem-se em fundo com paciência e a legenda entra no leitor quando chegar (lateAttachAi)
             let aiFound = merged.first { $0.ai }
@@ -1918,7 +1949,7 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
                     self?.log("referência de tempo do próprio arquivo: legenda embutida \(PlayerWindowController.langShort(eo.lang)) (\(st.count) falas lidas do índice em \(eo.ms) ms)")
                 } else { self?.log("sem referência embutida: \(eo.why)") }
             }
-            self?.log("legendas PT válidas: \(ok.count) de \(merged.count); referências baixadas: \(refStarts.count)")
+            self?.log("legendas \(deMain ? "DE" : "PT") válidas: \(ok.count) de \(merged.count); referências baixadas: \(refStarts.count)")
 
             // alinha cada legenda PT à referência (escala x deslocamento)
             let lg = StrBuf().a("alinhamento com \(refStarts.count) referência(s):")
@@ -1956,7 +1987,8 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
             let fAddon = AnalysisAddons.section(pt: merged, note: sr?.note ?? "", total: sr?.total ?? 0)
             DispatchQueue.main.async {
                 guard let self = self else { return }
-                self.cands = ok
+                if deMain { self.deCands = ok } else { self.cands = ok }
+                self.loadedLangs.insert(self.mainLang)
                 self.addonInfo = fAddon
                 self.refStartsAll = refStarts
                 self.diagId = fId
@@ -1965,7 +1997,9 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
                 self.refTrusted = trusted
                 self.subsDownloaded = true
                 self.attachReadySubs()
-                self.startTradutor(enForTr)
+                // com a língua «de» a tradução inglês→português não entra (fica guardada: arranca se a pessoa voltar ao português)
+                if self.subLang != TrackMemory.langPt { self.trDeferred = enForTr; self.log("tradução no aparelho: adiada (legendas em alemão)") }
+                else { self.startTradutor(enForTr) }
                 if fPreMs >= SourceVersion.minRealMs {   // fonte de outra versão ANTES de tocar (só com prova)
                     self.flow.preVersion(length: fPreMs, ends: fPreEnds, fps: fPreFps, anyHash: anyHashPre, time: { [weak self] in Int64(self?.player.time.intValue ?? 0) }, userEdits: { [weak self] in self?.userEdits ?? 0 }, swap: { [weak self] req in
                         guard let self = self, !self.finished, !self.advancing, !self.switchingSource else { return }
@@ -1976,14 +2010,14 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
         }
     }
 
-    private static func fetchAll(_ items: [SubtitleSync.Found], dir: URL) -> [SubtitleSync.Cand] {
+    private static func fetchAll(_ items: [SubtitleSync.Found], dir: URL, rankBase: Int = 0) -> [SubtitleSync.Cand] {
         var results = [SubtitleSync.Cand?](repeating: nil, count: items.count)
         let lock = NSLock()
         let group = DispatchGroup()
         for (i, f) in items.enumerated() {
             group.enter()
             DispatchQueue.global(qos: .userInitiated).async {
-                let c = fetchSubtitle(f, dir: dir, rank: i)
+                let c = fetchSubtitle(f, dir: dir, rank: rankBase + i)
                 lock.lock()
                 results[i] = c
                 lock.unlock()
@@ -2016,7 +2050,8 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
     /** a legenda já descarregada (texto UTF-8) vira candidata; nil se não for português */
     private static func candFromText(_ fo: SubtitleSync.Found, dir: URL, rank: Int, text: String?) -> SubtitleSync.Cand? {
         guard let text = text else { return nil }
-        if !SubtitleText.looksPortuguese(text) { return nil } // legenda de outro idioma com etiqueta errada
+        let deFo = SubtitleSync.isDeLang(fo.lang)
+        if deFo ? !SubtitleText.looksGerman(text) : !SubtitleText.looksPortuguese(text) { return nil } // legenda de outro idioma com etiqueta errada
         let out = dir.appendingPathComponent("\(rank + 1)." + (text.hasPrefix("WEBVTT") ? "vtt" : "srt"))
         do { try Data(text.utf8).write(to: out) } catch { return nil } // sempre UTF-8: acentos certos no VLC
         let c = SubtitleSync.Cand()
@@ -2031,8 +2066,182 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
         c.lang = fo.lang
         c.fpsMilli = fo.fpsMilli
         c.rawText = text
-        c.ptVariant = AudioPtVariant.detect(fo.lang, text)   // aqui (fila de download), nunca na thread principal
+        c.ptVariant = deFo ? AudioPtVariant.unknown : AudioPtVariant.detect(fo.lang, text)   // aqui (fila de download), nunca na thread principal
         return c
+    }
+
+    // ---------- língua das legendas do título: português (omissão) ou alemão ----------
+    // Lembrada por série (os episódios seguintes herdam) e por filme. Sem nada lembrado é sempre português (a omissão global nunca muda), exceto com áudio alemão em uso.
+    // Em português o caminho é o de sempre; as legendas alemãs só se descarregam quando a língua passa a «de» (escolha no menu, lembrada, ou áudio alemão). Igual ao Android.
+    private func subLangKey() -> String { TrackMemory.subLangKey(seriesScope()) }
+    private func savedSubLang() -> String? { TrackMemory.normSubLang(UserDefaults.standard.string(forKey: subLangKey())) }
+    private func saveSubLang(_ lang: String?) {
+        if let l = lang { UserDefaults.standard.set(l, forKey: subLangKey()) } else { UserDefaults.standard.removeObject(forKey: subLangKey()) }
+    }
+
+    /// ao abrir: a língua lembrada para a série/filme; senão português (o áudio alemão pode pedir alemão mais tarde, ver audioDeLang)
+    private func initSubLang() {
+        let r = savedSubLang()
+        subLang = TrackMemory.decideSubLang(remembered: r, audioKey: nil)
+        subLangExplicit = r != nil
+        mainLang = subLang
+        AnalysisReport.subLang = subLang
+        log("língua das legendas: \(subLang)" + (r != nil ? " (lembrada)" : " (omissão)"))
+    }
+
+    /// sem língua lembrada, áudio alemão em uso pede legendas alemãs (o episódio seguinte repete-o pelo áudio lembrado da série)
+    private func audioDeLang() {
+        guard startedPlaying, audioRestoreDone, !audioLangDone, !subLangExplicit, subLang != TrackMemory.langDe, !finished else { return }
+        audioLangDone = true
+        let names = (player.audioTrackNames as? [String]) ?? []
+        let ids = (player.audioTrackIndexes as? [NSNumber])?.map { $0.intValue } ?? []
+        let cur = Int(player.currentAudioTrackIndex)
+        var key: String? = nil
+        for (i, id) in ids.enumerated() where id == cur && id != -1 && i < names.count { key = TrackMemory.audioKey(names[i]) }
+        if TrackMemory.decideSubLang(remembered: nil, audioKey: key) == TrackMemory.langDe {
+            log("áudio alemão em uso: as legendas passam a alemão")
+            switchSubLang(TrackMemory.langDe, user: false)
+        }
+    }
+
+    /// a legenda baixada é da língua mostrada? (a traduzida só em português)
+    private func candVisible(_ c: SubtitleSync.Cand) -> Bool {
+        let de = subLang == TrackMemory.langDe
+        if c === trCand { return !de }
+        return SubtitleSync.isDeLang(c.lang) == de
+    }
+
+    private func deIndexOf(_ c: SubtitleSync.Cand) -> Int {
+        var n = 0
+        for a in attached { if SubtitleSync.isDeLang(a.lang) { n += 1 }; if a === c { return n } }
+        return n + 1
+    }
+
+    /// o arranque acabou de ligar as suas legendas: se entretanto a língua mudou, mostra a outra; sem alemãs nenhumas avisa
+    private func onMainAttached() {
+        if subLang != mainLang { DispatchQueue.main.async { [weak self] in self?.showLang(self?.subLang ?? TrackMemory.langPt) }; return }
+        if subLang == TrackMemory.langDe && deCands.isEmpty && findEmbeddedDe(allowForced: true) == nil { DispatchQueue.main.async { [weak self] in self?.noGerman() } }
+    }
+
+    @objc private func pickSubLang(_ item: NSMenuItem) {
+        switchSubLang(item.tag == 1 ? TrackMemory.langDe : TrackMemory.langPt, user: true)
+    }
+
+    private func switchSubLang(_ lang: String, user: Bool) {
+        guard !finished, lang != subLang else { return }
+        subLang = lang
+        AnalysisReport.subLang = lang
+        if user {
+            subLangExplicit = true
+            userPickedSub = true   // a escolha automática não a desfaz
+            subLangPrev = savedSubLang()
+            subLangJustSaved = true
+            saveSubLang(lang)
+        }
+        log("língua das legendas: \(lang)" + (user ? " (escolha da pessoa)" : " (pelo áudio)"))
+        showLang(lang)
+    }
+
+    private func showLang(_ lang: String) {
+        guard !finished, subsAttached else { return }
+        let de = lang == TrackMemory.langDe
+        if !de, let en = trDeferred {
+            trDeferred = nil
+            startTradutor(en)
+        }
+        if !loadedLangs.contains(lang) { loadExtraLang(lang); return }
+        selectLangBest(lang, tries: 12)
+    }
+
+    /// liga a melhor legenda da língua (a embutida primeiro, como em português; senão a primeira baixada, que é a melhor pela ordem do motor); sem nenhuma em alemão avisa e volta ao português
+    private func selectLangBest(_ lang: String, tries: Int) {
+        guard !finished, lang == subLang else { return }
+        let de = lang == TrackMemory.langDe
+        let haveDl = attached.contains { $0 !== trCand && SubtitleSync.isDeLang($0.lang) == de }
+        var id: Int? = de ? findEmbeddedDe(allowForced: !haveDl) : findEmbeddedPt(allowForced: !haveDl)
+        var pending = false
+        if id == nil, let idx = attached.firstIndex(where: { $0 !== trCand && SubtitleSync.isDeLang($0.lang) == de }) {
+            var n = 0
+            for (tid, _) in subTracks() {
+                if tid == -1 || !isDownloaded(tid) { continue }
+                if n == idx { id = tid; break }
+                n += 1
+            }
+            if id == nil { pending = true }   // a faixa ainda não apareceu no leitor
+        }
+        if pending && tries > 0 { DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { [weak self] in self?.selectLangBest(lang, tries: tries - 1) }; return }
+        guard let tid = id else {
+            if de { noGerman(); return }
+            player.currentVideoSubTitleIndex = -1   // sem legendas portuguesas: nada ligado (como no arranque)
+            syncDelayToTrack(-1)
+            log("legendas PT: não há para ligar")
+            return
+        }
+        if de { embeddedDeId = findEmbeddedDe(allowForced: true) } else { embeddedPtId = findEmbeddedPt(allowForced: true) }
+        rememberedId = nil
+        player.currentVideoSubTitleIndex = Int32(tid)
+        syncDelayToTrack(tid)
+        subLangJustSaved = false
+        rememberSubChoice(tid)
+        log("língua das legendas: ligada a faixa \(tid) (\(de ? "alemão" : "português"))")
+    }
+
+    private func noGerman() {
+        log("legendas alemãs: não há (nem baixadas nem embutidas)")
+        notice("Não há legendas em alemão para este título", seconds: 4)
+        if subLangJustSaved { saveSubLang(subLangPrev); subLangJustSaved = false }   // a escolha de agora não fica lembrada: não havia
+        subLang = TrackMemory.langPt
+        AnalysisReport.subLang = subLang
+        showLang(TrackMemory.langPt)
+    }
+
+    /// descarrega, acerta e liga as legendas da língua que o arranque não descarregou (a lista vem da pesquisa dos addons já feita)
+    private func loadExtraLang(_ lang: String) {
+        if extraLoading { return }
+        let de = lang == TrackMemory.langDe
+        var list: [SubtitleSync.Found] = []
+        if let sr = srAll { for f in (de ? sr.de : sr.pt) where !f.ai && list.count < (de ? SubtitlePre.maxDe : SubtitlePre.maxPt) { list.append(f) } }
+        if list.isEmpty { loadedLangs.insert(lang); showLang(lang); return }
+        extraLoading = true
+        let refs = refStartsAll
+        log("legendas \(de ? "DE" : "PT"): a descarregar \(list.count) (a língua mudou)")
+        DispatchQueue.global(qos: .userInitiated).async { [weak self] in
+            let dir = FileManager.default.temporaryDirectory.appendingPathComponent("frameplay-legendas/" + lang, isDirectory: true)
+            try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+            // ranks próprios (o desenho do app guarda as falas por rank): 100+ alemãs, 200+ portuguesas
+            let ok = PlayerWindowController.fetchAll(list, dir: dir, rankBase: de ? 100 : 200)
+            let lg = StrBuf().a("alinhamento (\(de ? "DE" : "PT")) com \(refs.count) referência(s):")
+            _ = SubtitleSync.alignAll(ok, refs, lg)
+            DispatchQueue.main.async {
+                self?.log(lg.s + "\n  válidas: \(ok.count) de \(list.count)")
+                self?.attachExtra(lang, ok)
+            }
+        }
+    }
+
+    private func attachExtra(_ lang: String, _ ok: [SubtitleSync.Cand]) {
+        extraLoading = false
+        loadedLangs.insert(lang)
+        guard !finished else { return }
+        let de = lang == TrackMemory.langDe
+        if !ok.isEmpty {
+            if de { deCands.append(contentsOf: ok) } else { cands.append(contentsOf: ok) }
+            let lg = StrBuf().a("ranking das legendas (\(de ? "DE" : "PT")):")
+            let use = SubtitleSync.rank(ok, Int64(player.media?.length.intValue ?? 0), srcName, lg)
+            log(lg.s)
+            for (i, c) in use.enumerated() where i < 6 {
+                guard let f = c.file else { continue }
+                overlayCues[c.rank] = OverlayCues.parse(c.text ?? "")
+                let blank = f.deletingLastPathComponent().appendingPathComponent("branco-\(c.rank + 1).srt")
+                guard (try? Data("1\n00:00:00,000 --> 00:00:00,001\n\u{200B}\n".utf8).write(to: blank)) != nil else { log("legenda em branco não gravada: não anexo a legenda \(c.rank + 1) (evita texto duplicado)"); continue }
+                _ = player.addPlaybackSlave(blank, type: .subtitle, enforce: false)
+                addedSubs += 1
+                attached.append(c)
+                subLabels.append(PlayerWindowController.variantLabel(c, i + 1) + (c.sparse ? " (poucas falas)" : ""))
+            }
+            log("legendas \(de ? "DE" : "PT"): \(use.count) no menu")
+        }
+        showLang(subLang)   // se a pessoa mudou outra vez entretanto, mostra a que ficou
     }
 
     // ---------- legenda de addon de tradução por IA: em fundo, entra quando chegar ----------
@@ -2151,7 +2360,7 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
 
     /// há uma inglesa para traduzir e ainda não há tradução deste título
     private func canTranslate() -> Bool {
-        guard tradutor != nil, trCand == nil, subsAttached, AppleTranslator.exists else { return false }
+        guard tradutor != nil, trCand == nil, subsAttached, AppleTranslator.exists, subLang != TrackMemory.langDe else { return false }   // a tradução no aparelho só faz português
         return trHasEnglish || subTracks().contains { id, name in
             let n = name.lowercased()
             return id != -1 && !isDownloaded(id) && (n.contains("english") || n.contains("ingl")) && !n.contains("forced") && !n.contains("sign") && !n.contains("song")
@@ -2232,6 +2441,7 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
         awaitNewTrack(before: before, tries: 24) { [weak self] id in
             guard let self = self, !self.finished else { return }
             guard let tid = id else { self.log("tradução no aparelho: o VLC não mostrou a faixa nova"); return }
+            if self.subLang == TrackMemory.langDe { self.log("tradução no aparelho: pronta, mas as legendas estão em alemão (fica escondida)"); return }
             if r.manual && Int(self.player.currentVideoSubTitleIndex) == self.trAskedTrack { self.userPickedSub = true; self.log("tradução pedida: ligada (faixa \(tid))") }
             else if self.userPickedSub || r.manual { self.notice("Legenda traduzida no aparelho disponível no menu de legendas", seconds: 4); return }
             self.player.currentVideoSubTitleIndex = Int32(tid)
@@ -2248,6 +2458,28 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
             if embeddedKnown && !embeddedSubs.contains(id) { continue }
             let n = name.lowercased()
             if n.contains("forced") || n.contains("forçad") || n.contains("forcad") || n.contains("foreign") {
+                if forced == nil { forced = id }
+                continue
+            }
+            return id
+        }
+        return allowForced ? forced : nil
+    }
+
+    private static let deRegex = try? NSRegularExpression(pattern: "deutsch|german|alem[aã]o|\\bger\\b|\\bdeu\\b|\\bde[-_ ](de|at|ch)\\b", options: .caseInsensitive)
+    /** o nome que o VLC dá à faixa diz que é alemã (Deutsch, German, ger, deu, de-DE...) */
+    private func isGerman(_ s: String) -> Bool {
+        guard let r = PlayerWindowController.deRegex else { return false }
+        return r.firstMatch(in: s, range: NSRange(s.startIndex..., in: s)) != nil || EpisodeFlow.langOfTrackName(s) == "de"
+    }
+
+    /** legenda alemã que veio dentro do arquivo (a primeira que não seja "forçada"); nil se não houver. Mesma regra da PT, pela língua da faixa */
+    private func findEmbeddedDe(allowForced: Bool) -> Int? {
+        var forced: Int? = nil
+        for (id, name) in subTracks() where id != -1 && isGerman(name) {
+            if embeddedKnown && !embeddedSubs.contains(id) { continue }
+            let n = name.lowercased()
+            if n.contains("forced") || n.contains("forçad") || n.contains("forcad") || n.contains("foreign") || n.contains("erzwungen") {
                 if forced == nil { forced = id }
                 continue
             }
@@ -2278,14 +2510,19 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
         embeddedSubs = Set(subTracks().map { $0.0 })
         // a faixa embutida "forçada" só vale se não houver NENHUMA legenda baixada para mostrar no lugar dela
         embeddedPtId = findEmbeddedPt(allowForced: cands.isEmpty)
-        log("legenda PT embutida: " + (embeddedPtId == nil ? "não há" : "faixa \(embeddedPtId ?? -1)"))
-        diagEmb = embeddedPtId == nil ? "" : refTrusted ? "PT embutida mantida (há referência confiável do hash; o texto embutido não é lido)"
+        embeddedDeId = findEmbeddedDe(allowForced: deCands.isEmpty)
+        let deMainNow = mainLang == TrackMemory.langDe
+        let showNow = mainLang == subLang   // a língua do arranque ainda é a escolhida (senão as baixadas entram sem se ligar)
+        let pool = deMainNow ? deCands : cands
+        let embId: Int? = !showNow ? nil : deMainNow ? embeddedDeId : embeddedPtId
+        log((deMainNow ? "legenda DE embutida: " : "legenda PT embutida: ") + (embId == nil ? "não há" : "faixa \(embId ?? -1)"))
+        diagEmb = embId == nil ? "" : refTrusted ? "PT embutida mantida (há referência confiável do hash; o texto embutido não é lido)"
             : "PT embutida mantida, sem validação (sem referência de tempo confiável)"
-        if cands.isEmpty { return }
+        if pool.isEmpty { onMainAttached(); return }
         let lg = StrBuf().a("ranking das legendas:")
-        let use = SubtitleSync.rank(cands, len, srcName, lg)
+        let use = SubtitleSync.rank(pool, len, srcName, lg)
         log(lg.s)
-        let embeddedFirst = embeddedPtId != nil
+        let embeddedFirst = embId != nil
         for (i, c) in use.enumerated() where i < 6 {
             guard let f = c.file else { continue }
             // o VLC recebe uma legenda EM BRANCO (mesma faixa no menu); o texto verdadeiro é desenhado pelo app (SubOverlay)
@@ -2296,20 +2533,20 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
             // (antes caía no arquivo real e o texto saía duas vezes: a do VLC e a do app)
             guard (try? Data(blankText.utf8).write(to: blank)) != nil else { log("legenda em branco não gravada: não anexo a legenda \(c.rank + 1) (evita texto duplicado)"); continue }
             let slave = blank
-            _ = player.addPlaybackSlave(slave, type: .subtitle, enforce: i == 0 && !embeddedFirst)
+            _ = player.addPlaybackSlave(slave, type: .subtitle, enforce: i == 0 && !embeddedFirst && showNow)
             addedSubs += 1
             attached.append(c)
             subLabels.append(PlayerWindowController.variantLabel(c, subLabels.count + 1) + (c.aligned ? (c.pieced ? " (sincronizada por partes)" : " (sincronizada)") : c.consensus ? " (consenso)" : c.hashMatch ? " (do hash)" : "") + (c.fixed ? " (corrigida)" : "") + (c.sparse ? " (poucas falas)" : ""))
         }
-        if embeddedFirst && !userPickedSub, let id = embeddedPtId { player.currentVideoSubTitleIndex = Int32(id) }
+        if embeddedFirst && !userPickedSub, let id = embId { player.currentVideoSubTitleIndex = Int32(id) }
         if let f = use.first {
-            let pick: String = embeddedFirst ? "embutida (faixa \(embeddedPtId ?? -1))" : "candidata #\(f.rank)"
+            let pick: String = embeddedFirst ? "embutida (faixa \(embId ?? -1))" : "candidata #\(f.rank)"
             log("escolhida: " + pick + "; melhor baixada: #\(f.rank) alinhada=\(f.aligned) nota=" + J.fmt(f.alignScore, 2) + " deslocamento=\(f.alignOffsetMs)ms hash=\(f.hashMatch) corrigida=\(f.fixed); \(addedSubs) no menu")
         }
-        syncDelayToTrack(embeddedFirst && !userPickedSub ? (embeddedPtId ?? -1) : Int(player.currentVideoSubTitleIndex))
+        syncDelayToTrack(embeddedFirst && !userPickedSub ? (embId ?? -1) : Int(player.currentVideoSubTitleIndex))
         DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { [weak self] in
             guard let self = self, !self.finished else { return }
-            if embeddedFirst && !self.userPickedSub, let id = self.embeddedPtId { self.player.currentVideoSubTitleIndex = Int32(id) }
+            if embeddedFirst && !self.userPickedSub && self.mainLang == self.subLang, let id = embId { self.player.currentVideoSubTitleIndex = Int32(id) }
             self.applyRemembered(force: true)
             self.syncDelayToTrack(Int(self.player.currentVideoSubTitleIndex))
         }
@@ -2319,14 +2556,16 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
             self.applyRemembered(force: true)
             self.syncDelayToTrack(Int(self.player.currentVideoSubTitleIndex))
         }
+        onMainAttached()
     }
 
     /** liga a PT/BR que vier dentro do arquivo (vem perfeitamente sincronizada); se não houver nada em português, desliga */
     private func selectEmbeddedPortuguese() {
         guard !embeddedCheckDone, !finished else { return }
         embeddedCheckDone = true
-        if let id = findEmbeddedPt(allowForced: cands.isEmpty && !subsDownloaded) {
-            embeddedPtId = id
+        let deNow = subLang == TrackMemory.langDe
+        if let id = deNow ? findEmbeddedDe(allowForced: deCands.isEmpty && !subsDownloaded) : findEmbeddedPt(allowForced: cands.isEmpty && !subsDownloaded) {
+            if deNow { embeddedDeId = id } else { embeddedPtId = id }
             if !userPickedSub { player.currentVideoSubTitleIndex = Int32(id); syncDelayToTrack(id) }
             return
         }
@@ -2356,17 +2595,20 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
     private func subtitleRows() -> [(String, Int)] {
         var rows: [(String, Int)] = []
         var nDown = 0, nEmb = 0
+        let deLang = subLang == TrackMemory.langDe
         for (id, name) in subTracks() {
             if id == -1 { rows.append(("Desativado", id)); continue }
             if isDownloaded(id) {
                 nDown += 1
+                if nDown - 1 < attached.count && !candVisible(attached[nDown - 1]) { continue }   // as da outra língua não aparecem (em português todas as de antes aparecem como sempre)
                 let virt = nDown - 1 < attached.count && (attached[nDown - 1].url ?? "").hasPrefix("emb:")
                 let tr = nDown - 1 < attached.count && attached[nDown - 1] === trCand
-                rows.append((tr ? "Português do Brasil (tradução no aparelho)" : virt ? "Português (do vídeo, sincronizável)" : "Português \(nDown)", id))
-            } else if isPortuguese(name) {
+                let deRow = nDown - 1 < attached.count && SubtitleSync.isDeLang(attached[nDown - 1].lang)
+                rows.append((tr ? "Português do Brasil (tradução no aparelho)" : virt ? (deRow ? "Deutsch (do vídeo, sincronizável)" : "Português (do vídeo, sincronizável)") : deRow ? "Deutsch \(nDown)" : "Português \(nDown)", id))
+            } else if deLang ? isGerman(name) : isPortuguese(name) {
                 nEmb += 1
                 let q = embeddedQualifiers(name)
-                rows.append(("Português (do vídeo) \(nEmb)" + (q.isEmpty ? "" : " (" + q.joined(separator: ", ") + ")"), id))
+                rows.append(((deLang ? "Deutsch (do vídeo) " : "Português (do vídeo) ") + "\(nEmb)" + (q.isEmpty ? "" : " (" + q.joined(separator: ", ") + ")"), id))
             }
         }
         return rows
@@ -2387,6 +2629,13 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
         let menu = NSMenu()
         menu.autoenablesItems = false
         log("menu de legendas: \(diagId) · hash \(diagHash) · referência \(diagRef.isEmpty ? "…" : diagRef)" + (diagEmb.isEmpty ? "" : " · " + diagEmb))
+        // 0) língua das legendas (português é a omissão)
+        for (title, lang) in [("Língua: Português", TrackMemory.langPt), ("Língua: Deutsch", TrackMemory.langDe)] {
+            let it = menuAction(title, #selector(pickSubLang(_:)), tag: lang == TrackMemory.langDe ? 1 : 0)
+            it.state = subLang == lang ? .on : .off
+            menu.addItem(it)
+        }
+        menu.addItem(NSMenuItem.separator())
         // 1) lista de faixas
         if rows.count <= 1 {
             for (title, id) in rows {
@@ -2394,7 +2643,8 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
                 item.state = current == id ? .on : .off
                 menu.addItem(item)
             }
-            menu.addItem(greyItem(!subsDownloaded ? "A procurar legendas em português…" : aiSubPending ? "A preparar a legenda traduzida por IA… pode demorar alguns minutos" : "Não há legendas em português"))
+            let deNone = subLang == TrackMemory.langDe
+            menu.addItem(greyItem(!subsDownloaded || !loadedLangs.contains(subLang) ? (deNone ? "A procurar legendas em alemão…" : "A procurar legendas em português…") : aiSubPending && !deNone ? "A preparar a legenda traduzida por IA… pode demorar alguns minutos" : (deNone ? "Não há legendas em alemão" : "Não há legendas em português")))
         } else {
             for (title, id) in rows {
                 let item = menuAction(title, #selector(pickSubtitle(_:)), tag: id)
@@ -2471,6 +2721,7 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
         b += "título \(metaId) «\(titleText)»\n"
         b += "posição \(format(max(0, t))) de \(format(max(0, len))) | a tocar=\(player.isPlaying)\n"
         b += "legenda: faixa \(player.currentVideoSubTitleIndex) | atraso \(subDelayMs) ms | áudio faixa \(player.currentAudioTrackIndex)\n"
+        b += "lingua=\(subLang)\n"
         PlayerWindowController.ringLock.lock()
         let recent = PlayerWindowController.ring.suffix(160).joined(separator: "\n")
         PlayerWindowController.ringLock.unlock()
@@ -2834,6 +3085,7 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
 
     /** "Português (Portugal) 2", "Português (Brasil) 3" ou "Português 4" (variante desconhecida) */
     static func variantLabel(_ c: SubtitleSync.Cand, _ n: Int) -> String {
+        if SubtitleSync.isDeLang(c.lang) { return "Deutsch \(n)" }
         return "Português" + (c.ptVariant == AudioPtVariant.pt ? " (Portugal)" : c.ptVariant == AudioPtVariant.br ? " (Brasil)" : "") + " \(n)"
     }
 

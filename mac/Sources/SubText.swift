@@ -1196,6 +1196,25 @@ enum SubtitleText {
     private static let enW = words("the you and that what this with have are not but your i'm it's don't they there just know")
     private static let esW = words("el los las pero usted esto estoy yo muy gracias señor tengo qué cómo hay soy eres nosotros")
 
+    private static let deWords: Set<String> = Set("nicht ich und der die das ist ein eine du sie wir ja nein was wie auch mit zu den dem es hier habe bin aber noch nur dass für wird sind war mich dich uns euch kein schon wenn dann".split(separator: " ").map(String.init))
+    private static let ptWords: Set<String> = Set("não você vocês estou então isso são também muito porque pra obrigado tá nós meu minha ele dela já até bem tudo aqui foi vai tem sim uma".split(separator: " ").map(String.init))
+    private static let enWords: Set<String> = Set("the you and that what this with have are not but your i'm it's don't they there just know".split(separator: " ").map(String.init))
+
+    /// confere se o texto é mesmo alemão (e não inglês ou português): palavras típicas do alemão em boa proporção, sem o inglês/português a ganhar (igual a SubtitleText.looksGerman do Android)
+    static func looksGerman(_ text: String) -> Bool {
+        var de = 0, en = 0, pt = 0, total = 0
+        var distinct = Set<String>()
+        let s = text.count > 300000 ? String(text.prefix(300000)) : text
+        for w in s.lowercased().split(whereSeparator: { !($0.isLetter || $0 == "'") }) {
+            let word = String(w)
+            total += 1
+            if deWords.contains(word) { de += 1; distinct.insert(word) }
+            if enWords.contains(word) { en += 1 }
+            if ptWords.contains(word) { pt += 1 }
+        }
+        return de >= 3 && de > 2 * max(en, pt) && distinct.count >= 4 && Double(de) >= 0.03 * Double(total)
+    }
+
     /// confere se o texto é mesmo português (e não inglês, espanhol, galego...): palavras típicas de cada idioma e,
     /// como desempate, os sinais que só o espanhol/galego têm (ñ, ¿, ¡) contra os que só o português tem (ã, õ, ç)
     static func looksPortuguese(_ text: String) -> Bool { return looksPortuguese(J.u16(text)) }

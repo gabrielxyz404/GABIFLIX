@@ -183,6 +183,22 @@ enum SubtitleAddons {
                 all.append(f)
             }
         }
+        // alemão: de todos os addons (também os da conta), sem duplicados, pelo mesmo critério e no máximo SubtitlePre.maxDe
+        var deAll: [SubtitleSync.Found] = []
+        var deUrls = Set<String>(), deFiles = Set<String>()
+        for (i, r) in rs.enumerated() {
+            let a = addons[i]
+            if a.ai { continue }
+            for f in r.de {
+                if f.origin.isEmpty { f.origin = a.name }
+                let fk = fileKey(f)
+                if !deUrls.insert(canonUrl(f.url)).inserted { continue }
+                if let fk = fk, !deFiles.insert(fk).inserted { continue }
+                deAll.append(f)
+            }
+        }
+        let dhs = deAll.map { $0.hashMatch }, dns = deAll.map { SubtitleAlign.nameSimilarity(videoName, $0.rel) }, dfp = deAll.map { $0.fpsMilli }, dvr = deAll.map { _ in 0 }
+        for i in SubtitlePre.order(dhs, dns, dfp, dvr, SubtitlePre.fileFpsHint(videoName), SubtitlePre.maxDe) { out.de.append(deAll[i]) }
         let hs = all.map { $0.hashMatch }, ns = all.map { SubtitleAlign.nameSimilarity(videoName, $0.rel) }, fp = all.map { $0.fpsMilli }, vr = all.map { SubtitlePre.variantOfLang($0.lang) }
         for i in SubtitlePre.order(hs, ns, fp, vr, SubtitlePre.fileFpsHint(videoName), SubtitlePre.maxPt) { out.pt.append(all[i]) }
         // inglês para a tradução no aparelho: dos addons fixos/incluídos (os da conta só dão PT), as que casam com o hash primeiro

@@ -128,6 +128,7 @@ final class SubtitleSync {
         int total = 0;
         boolean ok = false;
         String note = "";              // resumo para o registo quando se consultaram vários addons ("" = um só)
+        final ArrayList<Found> de = new ArrayList<>();   // alemão (até SubtitlePre.MAX_DE, pela mesma ordem das PT): só se descarregam quando a língua das legendas do título é «de»
         final ArrayList<Found> en = new ArrayList<>();   // inglês (até 3, as que casam com o hash primeiro): só para a tradução no aparelho (TradutorFlow), nunca mostradas
         final ArrayList<Found> ai = new ArrayList<>();   // PT de addons de tradução por IA (ex.: Auto-Subs): nunca misturadas com as humanas; só último recurso (SubtitleAddons.aiAllowed)
     }
@@ -312,6 +313,13 @@ final class SubtitleSync {
         return sb.toString();
     }
 
+    /** códigos de língua alemã que os addons usam (já em minúsculas): ger, deu, de, de-de, de-at, de-ch */
+    static boolean isDeLang(String lang) {
+        if (lang == null) return false;
+        String l = lang.trim().toLowerCase(Locale.ROOT);
+        return l.equals("ger") || l.equals("deu") || l.equals("de") || l.equals("de-de") || l.equals("de-at") || l.equals("de-ch");
+    }
+
     static boolean isPtLang(String lang) {
         return lang.equals("pob") || lang.equals("pt-br") || lang.equals("ptb") || lang.equals("ptbr")
                 || lang.equals("por") || lang.equals("pt") || lang.equals("pt-pt");
@@ -369,7 +377,7 @@ final class SubtitleSync {
             if (arr == null) return res;
             res.ok = true;
             res.total = arr.length();
-            ArrayList<Found> others = new ArrayList<>(), ptAll = new ArrayList<>();
+            ArrayList<Found> others = new ArrayList<>(), ptAll = new ArrayList<>(), deAll = new ArrayList<>();
             for (int i = 0; i < arr.length(); i++) {
                 org.json.JSONObject o = arr.optJSONObject(i);
                 if (o == null) continue;
@@ -382,7 +390,7 @@ final class SubtitleSync {
                 fo.fpsMilli = Math.max(0, o.optInt("fpsMilli"));
                 fo.rel = (o.optString("subtitleFileName", "") + " " + o.optString("movieReleaseName", "") + " " + o.optString("releaseGroup", "") + " " + o.optString("releaseFormat", "")).trim();
                 if (isPtLang(lang)) ptAll.add(fo);
-                else others.add(fo);
+                else { others.add(fo); if (isDeLang(lang)) deAll.add(fo); }   // as alemãs continuam em "others" (podem servir de referência como até aqui)
             }
             // as 5 mais compatíveis com o ficheiro (hash primeiro, depois a mesma release, depois o fps compatível; PT-PT antes de PT-BR em empate; resto na ordem do addon)
             int n = ptAll.size();
@@ -391,6 +399,13 @@ final class SubtitleSync {
             int[] fp = new int[n], vr = new int[n];
             for (int i = 0; i < n; i++) { Found f = ptAll.get(i); hs[i] = f.hashMatch; ns[i] = SubtitleAlign.nameSimilarity(videoName, f.rel); fp[i] = f.fpsMilli; vr[i] = SubtitlePre.variantOfLang(f.lang); }
             for (int i : SubtitlePre.order(hs, ns, fp, vr, SubtitlePre.fileFpsHint(videoName), SubtitlePre.MAX_PT)) res.pt.add(ptAll.get(i));
+            // alemão (opção «Deutsch»): até 3, pelo mesmo critério (hash > mesma release > fps > ordem do addon); não mexe nas PT
+            int dn = deAll.size();
+            boolean[] dh = new boolean[dn];
+            double[] dns = new double[dn];
+            int[] dfp = new int[dn], dvr = new int[dn];
+            for (int i = 0; i < dn; i++) { Found f = deAll.get(i); dh[i] = f.hashMatch; dns[i] = SubtitleAlign.nameSimilarity(videoName, f.rel); dfp[i] = f.fpsMilli; }
+            for (int i : SubtitlePre.order(dh, dns, dfp, dvr, SubtitlePre.fileFpsHint(videoName), SubtitlePre.MAX_DE)) res.de.add(deAll.get(i));
             // inglês para a tradução no aparelho (TradutorFlow): as que casam com o hash primeiro; até 3
             for (int pass = 0; pass < 2; pass++) for (Found f : others) if ((f.lang.equals("eng") || f.lang.equals("en")) && f.hashMatch == (pass == 0) && res.en.size() < 3) res.en.add(f);
             // referência: de preferência inglês (eng) com hash; até 3

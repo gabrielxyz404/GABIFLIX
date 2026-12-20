@@ -52,5 +52,40 @@ do {
     check(limpa.contains("https://v3.example/x.json"), "os outros endereços ficam")
     check(SubtitleAddons.scrub(limpa) == limpa, "idempotente")
 }
+// ---------- legendas alemãs (língua «de»): as PT ficam iguais, as DE entram ordenadas (máx. 3) e os códigos alemães são todos aceites ----------
+for c in ["ger", "deu", "de", "de-de", "de-at", "de-ch", "GER", "De-AT"] { check(SubtitleSync.isDeLang(c), "código alemão aceite: \(c)") }
+for c in ["por", "eng", "en", "dut", "fre", "", "den", "deb"] { check(!SubtitleSync.isDeLang(c), "não é alemão: \(c)") }
+for c in ["ger", "deu", "de", "de-de", "de-at", "de-ch"] {
+    let r = SubtitleSync.parseSearch(json([sub("https://x/\(c).srt", c, "i", "a.srt")]), videoName: nil)
+    check(r.de.count == 1 && r.pt.isEmpty, "parse: \(c) vai para a lista de alemão")
+}
+do {
+    let pt = [sub("https://x/p1.srt", "por", "i", "Outro.Nome.srt"), sub("https://x/p2.srt", "pob", "i", "Film.2020.BluRay.srt"), sub("https://x/p3.srt", "pt-pt", "h", "Terceiro.Ficheiro.srt")]
+    let soPt = SubtitleSync.parseSearch(json(pt), videoName: "Film.2020.BluRay.mkv")
+    let all = [pt[0], sub("https://x/d1.srt", "ger", "i", "Outro.Nome.srt"), pt[1], sub("https://x/d2.srt", "deu", "i", "Film.2020.BluRay.srt"), sub("https://x/en.srt", "eng", "h", "en.srt"),
+               pt[2], sub("https://x/d3.srt", "de-AT", "h", "Terceiro.Ficheiro.srt"), sub("https://x/d4.srt", "de", "i", "Outro.Nome.srt")]
+    let r = SubtitleSync.parseSearch(json(all), videoName: "Film.2020.BluRay.mkv")
+    check(r.pt.map { $0.url } == soPt.pt.map { $0.url }, "as PT: mesma lista, mesma ordem")
+    check(r.de.map { $0.url } == ["https://x/d3.srt", "https://x/d2.srt", "https://x/d1.srt"], "DE: hash > mesma release > ordem do addon; no máximo 3 (\(r.de.map { $0.url }))")
+    check(r.en.count == 1 && r.total == 8, "inglês e total como antes")
+}
+do {
+    let r = SubtitleSync.parseSearch(json([sub("https://x/p1.srt", "por", "i", "a"), sub("https://x/d1.srt", "ger", "h", "a")]), videoName: nil)
+    check(r.refs.count == 1 && r.de.count == 1, "a alemã com hash continua a poder ser referência de tempo")
+}
+do {
+    let a = SubtitleSync.parseSearch(json([sub("https://a/1.srt", "por", "i", "x"), sub("https://a/d1.srt", "ger", "i", "x.d1")]), videoName: nil)
+    let b = SubtitleSync.parseSearch(json([sub("https://b/d2.srt", "deu", "h", "x.d2"), sub("https://a/d1.srt", "ger", "i", "x.d1")]), videoName: nil)
+    let m = SubtitleAddons.merge([a, b], [ad("A", "https://a.example", false, false), ad("B", "https://b.example", true, false)], videoName: nil)
+    check(m.de.map { $0.url } == ["https://b/d2.srt", "https://a/d1.srt"], "merge: alemãs de todos os addons, sem duplicados, a do hash primeiro")
+    check(m.pt.count == 1, "merge: PT iguais")
+}
+do {
+    let de = "Ich bin nicht sicher, ob das eine gute Idee ist. Du weißt, dass wir hier nicht bleiben können. Es ist schon spät und wir sind müde. Was wird er dazu sagen?"
+    check(SubtitleText.looksGerman(de), "texto alemão reconhecido")
+    check(!SubtitleText.looksGerman("I am not sure that this is a good idea. You know that we cannot stay here. It is late and we are tired and they are not here."), "inglês não é alemão")
+    check(!SubtitleText.looksGerman("Não tenho a certeza de que seja uma boa ideia. Você sabe que nós não podemos ficar aqui. Já é tarde e estamos muito cansados."), "português não é alemão")
+}
+
 if fails > 0 { print("\(fails) falhas"); exit(1) }
 print("subaddons: tudo ok")

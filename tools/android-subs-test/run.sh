@@ -344,6 +344,48 @@ grep -q 'legenda: tipo lembrado reposto' $OUT/lembrar-filme.txt && { note "FALHA
 adb shell am force-stop $PKG
 note "LEMBRAR falhas=$MEMFAIL"
 
+# ================= 6i. ALEMAO: legendas em alemão como opção (o português continua a ser a omissão) =================
+# addon falso com PT (CHARLIE) e DE (DEUTSCH): o episódio 1 abre em português; escolhe-se «Deutsch» no painel e a legenda alemã aparece no ecrã;
+# o episódio 2 da mesma série abre já em alemão (língua lembrada por série); um filme novo, sem memória, abre em português
+ALFAIL=0
+python3 tools/android-subs-test/addon-falso.py 8004 http://10.0.2.2:8000/en.srt http://10.0.2.2:8000/a2.srt http://10.0.2.2:8000/de.srt > $OUT/alemao-addon.txt 2>&1 & ALA=$!; sleep 1
+abre_al() {   # tipo, id
+  adb shell am force-stop $PKG; sleep 1; adb logcat -c; mark "ALEMAO $2"
+  if [ "$P" = tv ]; then adb shell am start --activity-clear-task -n $PKG/.tv.TvHomeActivity --es gfTestUrl "http://10.0.2.2:8000/teste.mkv" --es gfTestSubs "''" --es gfTestType $1 --es gfTestId "$2" --es gfSubsBase http://10.0.2.2:8004 --es gfTrace 1
+  else adb shell am start -n $PKG/.PlayerActivity --es url "http://10.0.2.2:8000/teste.mkv" --es type $1 --es id "$2" --es gfSubsBase http://10.0.2.2:8004 --es gfTrace 1; fi
+}
+adb shell pm clear $PKG >/dev/null
+abre_al series tt0000011:1:1; sleep 40
+glog | sed -n '/=== ALEMAO tt0000011:1:1/,$p' > $OUT/alemao-ep1.txt
+grep -q 'língua das legendas: pt (omissão)' $OUT/alemao-ep1.txt || { note "FALHA ALEMAO: o episódio 1 não abriu em português por omissão"; ALFAIL=1; }
+grep 'legenda do app: tempo' $OUT/alemao-ep1.txt | tail -1 | grep -q CHARLIE || { note "FALHA ALEMAO: o episódio 1 não mostra a legenda PT"; ALFAIL=1; }
+grep -q 'legendas DE' $OUT/alemao-ep1.txt && { note "FALHA ALEMAO: descarregou as alemãs com a língua em português"; ALFAIL=1; }
+snap 13z-alemao-ep1-pt
+pause; show_controls; click "Legendas"; sleep 1; snap 13z-alemao-painel-pt; texts alpt
+grep -q "Língua" "$OUT/$(printf %02d $N)-$P-alpt.txt" || { note "FALHA ALEMAO: o painel não tem a linha «Língua»"; ALFAIL=1; }
+grep -q "Deutsch" "$OUT/$(printf %02d $N)-$P-alpt.txt" || { note "FALHA ALEMAO: o painel não tem «Deutsch»"; ALFAIL=1; }
+click "Deutsch"; sleep 10; snap 13z-alemao-painel-de; texts alde
+grep -q "Deutsch 1" "$OUT/$(printf %02d $N)-$P-alde.txt" || { note "FALHA ALEMAO: a lista não mostra a legenda «Deutsch 1»"; ALFAIL=1; }
+grep -q "Português 1" "$OUT/$(printf %02d $N)-$P-alde.txt" && { note "FALHA ALEMAO: a lista ainda mostra as portuguesas"; ALFAIL=1; }
+click "Fechar"; play; sleep 14; snap 13z-alemao-legenda-no-ecra
+glog | sed -n '/=== ALEMAO tt0000011:1:1/,$p' > $OUT/alemao-ep1b.txt
+grep -q 'legendas DE: .* no menu' $OUT/alemao-ep1b.txt || { note "FALHA ALEMAO: não descarregou as alemãs ao escolher «Deutsch»"; ALFAIL=1; }
+grep 'legenda do app: tempo' $OUT/alemao-ep1b.txt | tail -1 | grep -q DEUTSCH || { note "FALHA ALEMAO: a legenda alemã não apareceu no ecrã"; ALFAIL=1; }
+grep -q 'língua das legendas: de (escolha da pessoa)' $OUT/alemao-ep1b.txt || { note "FALHA ALEMAO: não registou a escolha"; ALFAIL=1; }
+abre_al series tt0000011:1:2; sleep 40
+glog | sed -n '/=== ALEMAO tt0000011:1:2/,$p' > $OUT/alemao-ep2.txt
+grep -q 'língua das legendas: de (lembrada)' $OUT/alemao-ep2.txt || { note "FALHA ALEMAO: o episódio 2 não herdou a língua"; ALFAIL=1; }
+grep 'legenda do app: tempo' $OUT/alemao-ep2.txt | tail -1 | grep -q DEUTSCH || { note "FALHA ALEMAO: o episódio 2 não abriu com a legenda alemã"; ALFAIL=1; }
+grep -q 'legendas PT válidas' $OUT/alemao-ep2.txt && { note "FALHA ALEMAO: o episódio 2 descarregou as PT"; ALFAIL=1; }
+snap 13z-alemao-ep2-de
+abre_al movie tt0000012; sleep 40
+glog | sed -n '/=== ALEMAO tt0000012/,$p' > $OUT/alemao-filme.txt
+grep -q 'língua das legendas: pt (omissão)' $OUT/alemao-filme.txt || { note "FALHA ALEMAO: o filme novo não abriu em português"; ALFAIL=1; }
+grep 'legenda do app: tempo' $OUT/alemao-filme.txt | tail -1 | grep -q CHARLIE || { note "FALHA ALEMAO: o filme novo não mostra a legenda PT"; ALFAIL=1; }
+snap 13z-alemao-filme-pt
+kill $ALA 2>/dev/null; adb shell am force-stop $PKG; adb shell pm clear $PKG >/dev/null
+note "ALEMAO falhas=$ALFAIL"
+
 # ================= 6m. MOTOR (só TV): motor da Fire TV (Media3/Exo) e a reserva automática para o VLC =================
 # 1) com o Exo (extra gfMotor=exo): primeiro quadro, tempo a andar, salto, legenda da app no ecrã, troca de faixa de áudio;
 # 2) ficheiros que o Exo não toca (AC3 e DTS sem descodificador no emulador): têm de cair no VLC sozinhos, na mesma posição;
@@ -466,4 +508,4 @@ if [ "$P" = tel ]; then
   adb shell dumpsys activity activities | grep -m2 mResumedActivity >> $LOG
   adb logcat -d | grep -E "FATAL EXCEPTION" | head >> $OUT/crash.txt
 fi
-exit $(( ${TRFAIL:-0} + ${ENFAIL:-0} + ${VFFAIL:-0} + ${NXFAIL:-0} + ${ABFAIL:-0} + ${MEMFAIL:-0} + ${MOTFAIL:-0} ))
+exit $(( ${TRFAIL:-0} + ${ENFAIL:-0} + ${VFFAIL:-0} + ${NXFAIL:-0} + ${ABFAIL:-0} + ${MEMFAIL:-0} + ${ALFAIL:-0} + ${MOTFAIL:-0} ))

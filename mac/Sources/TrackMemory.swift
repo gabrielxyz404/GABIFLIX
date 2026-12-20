@@ -6,6 +6,24 @@ import Foundation
 ///  - Legenda: lembra-se o TIPO de escolha (desligada / inglês / traduzida / português), nunca uma faixa por número.
 enum TrackMemory {
     static let subOff = "off", subEn = "en", subTr = "tr", subPt = "pt"
+    /// língua das legendas de um título: "pt" (omissão) ou "de"
+    static let langPt = "pt", langDe = "de"
+
+    /// só "pt" e "de" valem; o resto (ou nada) = nil (nada lembrado)
+    static func normSubLang(_ v: String?) -> String? {
+        guard let t = v?.trimmingCharacters(in: .whitespaces).lowercased() else { return nil }
+        return t == langDe ? langDe : t == langPt ? langPt : nil
+    }
+
+    /// Que língua de legendas usar num título. remembered = o que se lembra para a série (ou filme; nil = nada); audioKey = a chave (audioKey) da faixa de áudio em uso.
+    /// Lembrado manda; sem nada lembrado, o áudio alemão pede legendas alemãs; senão é sempre português (a omissão global nunca muda).
+    static func decideSubLang(remembered: String?, audioKey: String?) -> String {
+        if let r = normSubLang(remembered) { return r }
+        return audioKey == "l:de" ? langDe : langPt
+    }
+
+    /// a chave para guardar a língua das legendas: por série (os episódios seguintes herdam) ou por filme
+    static func subLangKey(_ seriesOrMovieId: String) -> String { "slang:" + seriesOrMovieId }
 
     /// "Track 2 - [Português]" e "Track 1 - [Português]" são a mesma faixa
     static func normName(_ n: String) -> String {

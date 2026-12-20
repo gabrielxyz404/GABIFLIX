@@ -16,6 +16,8 @@ public final class SubtitlePre {
     private SubtitlePre() {}
 
     public static final int MAX_PT = 5;
+    /** no máximo 3 legendas alemãs por título (só se descarregam quando a língua das legendas é «de») */
+    public static final int MAX_DE = 3;
     /** a espera máxima pelo resultado do pré-arranque; depois arranca-se como sempre e aplica-se quando chegar */
     public static final long PRE_WAIT_MS = 600;
     /** o pré-arranque (troca de fonte) só vale nos primeiros segundos de reprodução: depois disso quem decide é o motor de áudio */

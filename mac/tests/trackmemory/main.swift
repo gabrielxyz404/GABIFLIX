@@ -39,5 +39,24 @@ check("repor: pt é automático", TrackMemory.pickSub(kind: "pt", labels: menu),
 check("repor: en inexistente", TrackMemory.pickSub(kind: "en", labels: ["Desativado", "Português 1"]), nil as Int?)
 check("repor: nil", TrackMemory.pickSub(kind: nil, labels: menu), nil as Int?)
 
+// ---------- língua das legendas (pt | de) ----------
+var mem: [String: String] = [:]
+func lembrar(_ videoId: String, _ lang: String) { mem[TrackMemory.subLangKey(EpisodeFlow.seriesId(of: videoId))] = lang }
+func lembrado(_ videoId: String) -> String? { mem[TrackMemory.subLangKey(EpisodeFlow.seriesId(of: videoId))] }
+lembrar("tt0944947:1:1", "de")
+check("língua: o episódio seguinte herda", TrackMemory.decideSubLang(remembered: lembrado("tt0944947:1:2"), audioKey: nil), "de")
+check("língua: outra temporada da mesma série", TrackMemory.decideSubLang(remembered: lembrado("tt0944947:2:7"), audioKey: "l:pt"), "de")
+check("língua: outra série sem memória", TrackMemory.decideSubLang(remembered: lembrado("tt9999999:1:1"), audioKey: nil), "pt")
+check("língua: filme novo sem memória = pt", TrackMemory.decideSubLang(remembered: lembrado("tt1375666"), audioKey: nil), "pt")
+check("língua: filme novo com áudio inglês = pt", TrackMemory.decideSubLang(remembered: lembrado("tt1375666"), audioKey: "l:en"), "pt")
+lembrar("tt1375666", "de")
+check("língua: filme com memória", TrackMemory.decideSubLang(remembered: lembrado("tt1375666"), audioKey: nil), "de")
+check("língua: áudio alemão sem memória = de", TrackMemory.decideSubLang(remembered: nil, audioKey: TrackMemory.audioKey("Track 2 - [Deutsch]")), "de")
+check("língua: áudio German sem memória = de", TrackMemory.decideSubLang(remembered: nil, audioKey: TrackMemory.audioKey("German - AC3 5.1")), "de")
+check("língua: áudio inglês sem memória = pt", TrackMemory.decideSubLang(remembered: nil, audioKey: TrackMemory.audioKey("English")), "pt")
+check("língua: a memória ganha ao áudio (pt)", TrackMemory.decideSubLang(remembered: "pt", audioKey: "l:de"), "pt")
+check("língua: lixo guardado = nada lembrado", TrackMemory.decideSubLang(remembered: "xx", audioKey: nil), "pt")
+check("língua: rótulo alemão não vira tipo", TrackMemory.subKind("Deutsch 1"), nil as String?)
+
 if fails > 0 { print("\(fails) falhas"); exit(1) }
 print("todos ok")

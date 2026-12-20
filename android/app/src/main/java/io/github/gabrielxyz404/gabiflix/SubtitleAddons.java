@@ -244,6 +244,26 @@ final class SubtitleAddons {
                 all.add(f);
             }
         }
+        // alemão: de todos os addons (também os da conta), sem duplicados, pelo mesmo critério e no máximo SubtitlePre.MAX_DE
+        ArrayList<SubtitleSync.Found> deAll = new ArrayList<>();
+        HashSet<String> deUrls = new HashSet<>(), deFiles = new HashSet<>();
+        for (int i = 0; i < rs.size(); i++) {
+            Addon a = addons.get(i);
+            if (a.ai) continue;
+            for (SubtitleSync.Found f : rs.get(i).de) {
+                if (f.origin.isEmpty()) f.origin = a.name;
+                String fk = fileKey(f);
+                if (!deUrls.add(canonUrl(f.url))) continue;
+                if (fk != null && !deFiles.add(fk)) continue;
+                deAll.add(f);
+            }
+        }
+        int dn = deAll.size();
+        boolean[] dh = new boolean[dn];
+        double[] dns = new double[dn];
+        int[] dfp = new int[dn], dvr = new int[dn];
+        for (int i = 0; i < dn; i++) { SubtitleSync.Found f = deAll.get(i); dh[i] = f.hashMatch; dns[i] = SubtitleAlign.nameSimilarity(videoName, f.rel); dfp[i] = f.fpsMilli; }
+        for (int i : SubtitlePre.order(dh, dns, dfp, dvr, SubtitlePre.fileFpsHint(videoName), SubtitlePre.MAX_DE)) out.de.add(deAll.get(i));
         int n = all.size();
         boolean[] hs = new boolean[n];
         double[] ns = new double[n];

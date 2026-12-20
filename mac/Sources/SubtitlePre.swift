@@ -5,6 +5,8 @@ import Foundation
 /// Com a duração do ficheiro, uma legenda de outro fps só é reescalada com PROVA (a duração só se explica por uma razão de fps, nunca por 1; a do hash nunca se mexe).
 enum SubtitlePre {
     static let maxPt = 5
+    /// no máximo 3 legendas alemãs por título (só se descarregam quando a língua das legendas é «de»; igual a SubtitlePre.MAX_DE do Android)
+    static let maxDe = 3
     static let preWaitMs: Int64 = 600
     static let preSwapMaxPosMs: Int64 = 120_000
     static let midFrom = 0.45, midTo = 0.55

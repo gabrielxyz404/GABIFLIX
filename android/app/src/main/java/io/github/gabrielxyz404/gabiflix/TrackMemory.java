@@ -12,6 +12,9 @@ import java.util.Locale;
 public final class TrackMemory {
     private TrackMemory() {}
 
+    /** língua das legendas de um título: "pt" (omissão) ou "de" */
+    public static final String LANG_PT = "pt", LANG_DE = "de";
+
     public static final String SUB_OFF = "off", SUB_EN = "en", SUB_TR = "tr", SUB_PT = "pt";
 
     /** "Track 2 - [Português]" e "Track 1 - [Português]" são a mesma faixa: tira o "Track N - ", os parênteses retos e o excesso de espaços */
@@ -67,4 +70,24 @@ public final class TrackMemory {
         for (int i = 0; i < labels.length; i++) if (kind.equals(subKind(labels[i]))) return i;
         return -1;
     }
+
+    /** normaliza o que estava guardado: só "pt" e "de" valem; o resto (ou nada) = null (nada lembrado) */
+    public static String normSubLang(String v) {
+        if (v == null) return null;
+        String t = v.trim().toLowerCase(Locale.ROOT);
+        return t.equals(LANG_DE) ? LANG_DE : t.equals(LANG_PT) ? LANG_PT : null;
+    }
+
+    /**
+     * Que língua de legendas usar num título. remembered = o que se lembra para a série (ou filme; null = nada); audioKey = a chave (audioKey) da faixa de áudio em uso.
+     * Lembrado manda; sem nada lembrado, o áudio alemão pede legendas alemãs; senão é sempre português (a omissão global nunca muda).
+     */
+    public static String decideSubLang(String remembered, String audioKey) {
+        String r = normSubLang(remembered);
+        if (r != null) return r;
+        return "l:de".equals(audioKey) ? LANG_DE : LANG_PT;
+    }
+
+    /** a chave para guardar a língua das legendas: por série (os episódios seguintes herdam) ou por filme; null se não há título */
+    public static String subLangKey(String seriesOrMovieId) { return seriesOrMovieId == null ? null : "slang:" + seriesOrMovieId; }
 }

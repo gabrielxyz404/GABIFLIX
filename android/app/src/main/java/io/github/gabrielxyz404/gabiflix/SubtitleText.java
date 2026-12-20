@@ -657,6 +657,24 @@ final class SubtitleText {
         return esMark <= ptMark; // texto sem nenhum ã/õ/ç mas com ñ/¿/¡ é espanhol/galego
     }
 
+    private static final HashSet<String> DE_W = words("nicht ich und der die das ist ein eine du sie wir ja nein was wie auch mit zu den dem es hier habe bin aber noch nur dass für wird sind war mich dich uns euch kein schon wenn dann");
+
+    /** confere se o texto é mesmo alemão (e não inglês ou português): palavras típicas do alemão em boa proporção, sem o inglês/português a ganhar */
+    static boolean looksGerman(String text) {
+        int de = 0, en = 0, pt = 0, total = 0;
+        HashSet<String> distinct = new HashSet<>();
+        String s = text.length() > 300000 ? text.substring(0, 300000) : text;
+        Matcher m = WORD.matcher(s);
+        while (m.find()) {
+            String w = m.group().toLowerCase(Locale.ROOT);
+            total++;
+            if (DE_W.contains(w)) { de++; distinct.add(w); }
+            if (EN_W.contains(w)) en++;
+            if (PT_W.contains(w)) pt++;
+        }
+        return de >= 3 && de > 2 * Math.max(en, pt) && distinct.size() >= 4 && de >= 0.03 * total;
+    }
+
     // ---------- fim da última fala ----------
     private static final Pattern CUE_END = Pattern.compile("-->\\s*(?:(\\d+):)?(\\d{1,2}):(\\d\\d)[,.](\\d{3})");
 

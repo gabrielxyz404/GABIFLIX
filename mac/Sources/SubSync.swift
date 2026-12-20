@@ -60,8 +60,15 @@ enum SubtitleSync {
         var total = 0
         var ok = false
         var note = ""                    // resumo para o registo quando se consultaram vários addons ("" = um só)
+        var de: [Found] = []             // alemão (até SubtitlePre.maxDe, pela mesma ordem das PT): só se descarregam quando a língua das legendas do título é «de»
         var en: [Found] = []             // inglês (até 3, as que casam com o hash primeiro): só para a tradução no aparelho (TradutorFlow), nunca mostradas
         var ai: [Found] = []             // PT de addons de tradução por IA (ex.: Auto-Subs): nunca misturadas com as humanas; só último recurso (SubtitleAddons.aiAllowed)
+    }
+
+    /// códigos de língua alemã que os addons usam (já em minúsculas): ger, deu, de, de-de, de-at, de-ch (igual a SubtitleSync.isDeLang do Android)
+    static func isDeLang(_ lang: String) -> Bool {
+        let l = lang.trimmingCharacters(in: .whitespaces).lowercased()
+        return l == "ger" || l == "deu" || l == "de" || l == "de-de" || l == "de-at" || l == "de-ch"
     }
 
     static func isPtLang(_ lang: String) -> Bool {
@@ -94,7 +101,7 @@ enum SubtitleSync {
               let arr = json["subtitles"] as? [Any] else { return res }
         res.ok = true
         res.total = arr.count
-        var others: [Found] = [], ptAll: [Found] = []
+        var others: [Found] = [], ptAll: [Found] = [], deAll: [Found] = []
         for item in arr {
             guard let o = item as? [String: Any] else { continue }
             let lang = optString(o, "lang").lowercased(), url = optString(o, "url")
@@ -106,11 +113,14 @@ enum SubtitleSync {
             if let n = o["fpsMilli"] as? NSNumber, CFGetTypeID(n) != CFBooleanGetTypeID() { fo.fpsMilli = Swift.max(0, n.intValue) }
             let rel = optString(o, "subtitleFileName") + " " + optString(o, "movieReleaseName") + " " + optString(o, "releaseGroup") + " " + optString(o, "releaseFormat")
             fo.rel = J.str(J.trim(J.u16(rel)))
-            if isPtLang(lang) { ptAll.append(fo) } else { others.append(fo) }
+            if isPtLang(lang) { ptAll.append(fo) } else { others.append(fo); if isDeLang(lang) { deAll.append(fo) } }   // as alemãs continuam em `others` (podem servir de referência como até aqui)
         }
         // as 5 mais compatíveis com o ficheiro (hash primeiro, depois a mesma release, depois o fps compatível; PT-PT antes de PT-BR em empate; resto na ordem do addon)
         let hs = ptAll.map { $0.hashMatch }, ns = ptAll.map { SubtitleAlign.nameSimilarity(videoName, $0.rel) }, fp = ptAll.map { $0.fpsMilli }, vr = ptAll.map { SubtitlePre.variantOfLang($0.lang) }
         for i in SubtitlePre.order(hs, ns, fp, vr, SubtitlePre.fileFpsHint(videoName), SubtitlePre.maxPt) { res.pt.append(ptAll[i]) }
+        // alemão (opção «Deutsch»): até 3, pelo mesmo critério (hash > mesma release > fps > ordem do addon); não mexe nas PT
+        let dhs = deAll.map { $0.hashMatch }, dns = deAll.map { SubtitleAlign.nameSimilarity(videoName, $0.rel) }, dfp = deAll.map { $0.fpsMilli }, dvr = deAll.map { _ in 0 }
+        for i in SubtitlePre.order(dhs, dns, dfp, dvr, SubtitlePre.fileFpsHint(videoName), SubtitlePre.maxDe) { res.de.append(deAll[i]) }
         // inglês para a tradução no aparelho (TradutorFlow): as que casam com o hash primeiro; até 3
         for pass in 0..<2 { for f in others where (f.lang == "eng" || f.lang == "en") && f.hashMatch == (pass == 0) && res.en.count < 3 { res.en.append(f) } }
         // referência: de preferência inglês (eng) com hash; até 3

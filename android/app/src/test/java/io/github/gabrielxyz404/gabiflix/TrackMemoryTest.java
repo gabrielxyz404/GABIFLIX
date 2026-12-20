@@ -60,4 +60,44 @@ public class TrackMemoryTest {
         assertEquals(-1, TrackMemory.pickSub("en", new String[]{"Desativado", "Português 1"}));
         assertEquals(-1, TrackMemory.pickSub(null, menu));
     }
+
+    // ---------- língua das legendas (pt | de) ----------
+    private static final java.util.HashMap<String, String> MEM = new java.util.HashMap<>();
+    private static void lembrar(String videoId, String lang) { MEM.put(TrackMemory.subLangKey(EpisodeFlow.seriesIdOf(videoId)), lang); }
+    private static String lembrado(String videoId) { return MEM.get(TrackMemory.subLangKey(EpisodeFlow.seriesIdOf(videoId))); }
+
+    @Test public void linguaLembradaPorSerieEEpisodioSeguinteHerda() {
+        MEM.clear();
+        lembrar("tt0944947:1:1", "de");
+        assertEquals("de", TrackMemory.decideSubLang(lembrado("tt0944947:1:2"), null));
+        assertEquals("de", TrackMemory.decideSubLang(lembrado("tt0944947:2:7"), "l:pt"));
+        assertEquals("pt", TrackMemory.decideSubLang(lembrado("tt9999999:1:1"), null));   // outra série: nada lembrado
+    }
+
+    @Test public void filmeNovoSemMemoriaEPortugues() {
+        MEM.clear();
+        assertEquals("pt", TrackMemory.decideSubLang(lembrado("tt1375666"), null));
+        assertEquals("pt", TrackMemory.decideSubLang(lembrado("tt1375666"), "l:en"));
+        assertEquals("pt", TrackMemory.decideSubLang(null, "n:comentário do diretor"));
+        lembrar("tt1375666", "de");
+        assertEquals("de", TrackMemory.decideSubLang(lembrado("tt1375666"), null));
+    }
+
+    @Test public void audioAlemaoSemMemoriaDaAlemao() {
+        assertEquals("de", TrackMemory.decideSubLang(null, TrackMemory.audioKey("Track 2 - [Deutsch]")));
+        assertEquals("de", TrackMemory.decideSubLang(null, TrackMemory.audioKey("German - AC3 5.1")));
+        assertEquals("pt", TrackMemory.decideSubLang(null, TrackMemory.audioKey("English")));
+    }
+
+    @Test public void memoriaDaLinguaGanhaAoAudio() {
+        assertEquals("pt", TrackMemory.decideSubLang("pt", "l:de"));   // a pessoa escolheu português mesmo com áudio alemão
+        assertEquals("de", TrackMemory.decideSubLang("de", "l:en"));
+        assertEquals("pt", TrackMemory.decideSubLang("xx", null));     // lixo guardado = nada lembrado
+        assertNull(TrackMemory.subLangKey(null));
+    }
+
+    @Test public void rotuloAlemaoNaoViraTipoDeLegenda() {
+        assertNull(TrackMemory.subKind("Deutsch 1"));
+        assertNull(TrackMemory.subKind("Deutsch (do vídeo)"));
+    }
 }
