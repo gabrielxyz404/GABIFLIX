@@ -2169,7 +2169,7 @@ public class PlayerActivity extends Activity {
     protected void onSaveInstanceState(Bundle out) {
         super.onSaveInstanceState(out);
         try { if (player != null && !ended) { long t = player.getTime(); if (t > 0) out.putLong("gfPos", t); } } catch (Throwable ignored) {}
-        if (bgReleased && bgPos > 0) { out.putLong("gfPos", bgPos); out.putBoolean("gfBg", true); out.putBoolean("gfPaused", bgPausedByUser); }
+        if ((bgReleased || bgReopening) && bgPos > 0) { out.putLong("gfPos", bgPos); out.putBoolean("gfBg", true); out.putBoolean("gfPaused", bgPausedByUser); }
     }
 
     // ---------- continuar de onde parou ----------
@@ -5075,7 +5075,7 @@ public class PlayerActivity extends Activity {
         ui.removeCallbacks(bgRelease);
         if (PlayerRelease.shouldReopen(bgReleased)) {   // o leitor foi solto em segundo plano (TV): recria a tela no mesmo ponto (como depois de o sistema matar o processo)
             glog("leitor solto: a tela voltou, reabre no ponto " + bgPos + " ms");
-            bgReleased = false;
+            bgReleased = false; bgReopening = true;
             recreate();
             return;
         }
@@ -5100,7 +5100,7 @@ public class PlayerActivity extends Activity {
     }
 
     // ---------- TV: soltar o leitor parado em segundo plano ----------
-    private boolean bgReleased = false, bgPausedByUser = false, bgStartPaused = false;
+    private boolean bgReleased = false, bgReopening = false, bgPausedByUser = false, bgStartPaused = false;
     private long bgPos = -1;
     private final Runnable bgRelease = this::releaseInBackground;
 
@@ -5145,10 +5145,11 @@ public class PlayerActivity extends Activity {
                 try { p.release(); } catch (Throwable ignored) {}
             });
             bgReleased = true;
+            final long took = SystemClock.elapsedRealtime() - t0;
             Thread gc = new Thread(() -> {   // o relatório mostra o efeito: memória uns segundos depois de soltar
                 try { Thread.sleep(4000); } catch (InterruptedException ignored) {}
                 Runtime.getRuntime().gc(); System.runFinalization();
-                glog("leitor solto ao sair: " + CrashReporter.memLine() + " (soltar levou " + (SystemClock.elapsedRealtime() - t0) + " ms na tela)");
+                glog("leitor solto ao sair: " + CrashReporter.memLine() + " (soltar levou " + took + " ms na tela)");
             }, "gf-bg-gc");
             gc.setPriority(Thread.MIN_PRIORITY);
             gc.start();
@@ -5197,6 +5198,7 @@ public class PlayerActivity extends Activity {
         lifeLog("onResume");
         if (audioSync != null) audioSync.onReturn("onResume");
         lifecyclePaused = false;
+        if (bgReopening) return;   // o onStart já mandou recriar a tela: esta (sem leitor) não faz mais nada
         holdScreen();
         if (player != null && resumeOnReturn) { resumeOnReturn = false; player.play(); }
         if (rec != null) rec.reset(nowSec(), -1);

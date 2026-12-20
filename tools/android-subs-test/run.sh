@@ -489,7 +489,7 @@ if [ "$P" = tv ]; then
   soltar_run() { # $1 = rótulo (antes|depois); $2 = extra opcional (--es gfNoBgRelease 1)
     adb shell pm clear $PKG >/dev/null
     adb shell am force-stop $PKG; sleep 1; adb logcat -c; mark "SOLTAR $1"
-    adb shell am start -n $PKG/.tv.TvHomeActivity --es gfTestUrl "http://10.0.2.2:8000/dual.mkv" --es gfTestSubs http://10.0.2.2:8000/a1.srt --es gfMotor exo --es gfTrace 1 --es gfRx 1 $2
+    adb shell am start -n $PKG/.tv.TvHomeActivity --es gfTestUrl "http://10.0.2.2:8000/teste.mkv" --es gfTestSubs http://10.0.2.2:8000/a1.srt --es gfMotor exo --es gfTrace 1 --es gfRx 1 $2
     sleep 30
     teste seek 100; sleep 10
     S0=$(pos_now); note "SOLTAR $1: a tocar em $S0 ms"
