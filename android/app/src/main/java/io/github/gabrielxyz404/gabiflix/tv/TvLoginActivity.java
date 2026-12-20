@@ -63,11 +63,13 @@ public class TvLoginActivity extends TvBase {
         go = Ui.button(this, Tr.t("Entrar"), 0xFFFFFFFF, 0xFF000000);
         go.setOnClickListener(v -> login());
         box.addView(go);
-        box.addView(Ui.space(this, 1, 6));
+        final View goGap = Ui.space(this, 1, 6);
+        box.addView(goGap);
         toggle = Ui.button(this, Tr.t("Criar conta"), 0xFF26262B, Ui.TEXT);
         toggle.setOnClickListener(v -> setCreating(!creating));
         box.addView(toggle);
-        box.addView(Ui.space(this, 1, 6));
+        final View toggleGap = Ui.space(this, 1, 6);
+        box.addView(toggleGap);
         confirmGap2 = confirmGap;
         status = Ui.text(this, "", 14, false, 0xFFFF8A80);
         box.addView(status);
@@ -93,6 +95,12 @@ public class TvLoginActivity extends TvBase {
             root.setPadding(Ui.safeX(this), up ? Ui.du(this, 48) : Ui.safeY(this), Ui.safeX(this), Ui.safeY(this));
             subtitle.setVisibility(up ? View.GONE : View.VISIBLE);
             subGap.setVisibility(up ? View.GONE : View.VISIBLE);
+            // com o teclado aberto o cartão tem de caber todo acima dele: margens menores, sem o botão secundário (volta ao sair do campo), sem aviso vazio e (a criar conta, com 3 campos) sem o título
+            toggle.setVisibility(up ? View.GONE : View.VISIBLE);
+            toggleGap.setVisibility(up ? View.GONE : View.VISIBLE);
+            status.setVisibility(up && status.getText().length() == 0 ? View.GONE : View.VISIBLE);
+            head.setVisibility(up && creating ? View.GONE : View.VISIBLE);
+            box.setPadding(Ui.dp(this, 26), Ui.dp(this, up ? 12 : 20), Ui.dp(this, 26), Ui.dp(this, up ? 10 : 18));
             if (up) { View f = getCurrentFocus(); if (f != null) scroll.post(() -> scroll.requestChildRectangleOnScreen(root, new android.graphics.Rect(0, Math.max(0, box.getTop()), 1, box.getBottom() + Ui.dp(this, 12)), true)); }
         };
         scroll.setOnApplyWindowInsetsListener((v, in) -> {
