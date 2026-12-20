@@ -83,7 +83,7 @@ final class SourceTags {
             case "\uD83C\uDDF9\uD83C\uDDF7": return "TR";
             case "\uD83C\uDDEF\uD83C\uDDF5": return "JA";
             case "\uD83C\uDDF0\uD83C\uDDF7": return "KO";
-            case "\uD83C\uDDEE\uD83C\uDDF3": return "HI";
+            case "\uD83C\uDDEE\uD83C\uDDF3": return "HIN";
             case "\uD83C\uDDF7\uD83C\uDDFA": return "RU";
             default: return null;
         }

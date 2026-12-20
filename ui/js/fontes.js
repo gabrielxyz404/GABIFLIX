@@ -74,6 +74,8 @@
             var v = parseFloat(z[1].replace(',', '.'));
             if (!isNaN(v)) it.sizeGb = z[2].toUpperCase().charAt(0) === 'M' ? v / 1024 : v;
         }
+        var vs = st && st.behaviorHints && +st.behaviorHints.videoSize;   // sem tamanho no texto: o do addon (bytes)
+        if (!(it.sizeGb > 0) && vs > 0) it.sizeGb = vs / 1073741824;
         it.pt = PT.test(all);
         it.langs = st ? FP.sources.langCodes(FP.sources.langs(st)) : [];   // a língua do áudio (PT-BR, EN, DE...; "Multi"); vazio = não se sabe (as mesmas regras de SourceLangs.java)
         it.subsPt = SUBS_PT.test(all);
@@ -228,8 +230,35 @@
         if (audioRank(a) !== audioRank(b)) return cmp(audioRank(a), audioRank(b));
         var oa = otherVer(a), ob = otherVer(b);
         if (oa !== ob) return oa ? -1 : 1;
+        if (a.qEff >= 4) return cmp(a.sizeGb, b.sizeGb);   // em 4K, a maior (mais débito; os enormes já desceram no sizeTier)
         var sa = a.sizeGb > 0 ? a.sizeGb : 1e6, sb = b.sizeGb > 0 ? b.sizeGb : 1e6;
-        return cmp(sb, sa);
+        return cmp(sb, sa);   // nas outras, a mais pequena
+    }
+
+    // ---------- as secções da janela de fontes: «4K» e «1080p», no máximo 5 fontes cada ----------
+    // O critério de «melhor» é UM SÓ, o de compareBest (e «Tocar a melhor» usa-o): fonte pronta na hora > língua do áudio preferida > qualidade > tamanho razoável
+    // (nada de remuxes enormes) > Dolby Vision/HDR10+/HDR > áudio (Atmos/TrueHD > 7.1 > 5.1/DTS > estéreo) > sem marca de outra versão > em 4K a maior, nas outras a mais pequena.
+    // Fontes quase iguais (mesmas etiquetas e tamanho ±1 %) contam como uma. As mesmas regras em SourceItem.sections (TV).
+    var TOP_N = 5;
+    function secRank(it) { var q = it.qEff; return q >= 4 ? 4 : q >= 3 ? 3 : q >= 2 ? 2 : 0; }
+    function nearDup(a, b) {
+        if (a.not4k !== b.not4k || a.quality !== b.quality || a.hdrFmt !== b.hdrFmt || a.audio !== b.audio || a.langs.join(',') !== b.langs.join(',') || a.type !== b.type || a.cached !== b.cached) return false;
+        var x = a.sizeGb, y = b.sizeGb;
+        if (!(x > 0) || !(y > 0)) return !(x > 0) && !(y > 0);
+        return Math.abs(x - y) <= 0.01 * Math.max(x, y);
+    }
+    /** [{ rank, label, total, items }]: 4K, 1080p (ou 720p e Outras, se não houver nenhuma das duas); cada uma com as 5 melhores, sem quase-repetidas */
+    function sections(items, done) {
+        var vis = visible(items, done), out = [];
+        [4, 3, 2, 0].forEach(function (r) {
+            var l = vis.filter(function (it) { return secRank(it) === r; });
+            if (!l.length) return;
+            l = l.map(function (it, i) { return { it: it, i: i }; }).sort(function (x, y) { return compareBest(y.it, x.it) || x.i - y.i; }).map(function (x) { return x.it; });
+            var top = [];
+            l.forEach(function (it) { if (top.length < TOP_N && !top.some(function (t) { return nearDup(t, it); })) top.push(it); });
+            out.push({ rank: r, label: r === 4 ? '4K' : r === 3 ? '1080p' : r === 2 ? '720p' : 'Outras', total: l.length, items: top });
+        });
+        return out;
     }
     /** a melhor de todas (a primeira em caso de empate); null se a lista é vazia */
     function best(list) {
@@ -250,6 +279,6 @@
     /** só as fontes que tocam: link direto http(s) (torrents sem Real-Debrid/TorBox não tocam) (links da internet, que abrem o navegador, não são fontes) */
     function usable(st) { return !!st && /^https?:\/\//i.test(st.url || '') && !st.externalUrl && !st.ytId; }
 
-    FP.fontes = { applyTier: applyTier, parse: parse, serviceName: serviceName, stateLabel: stateLabel, kindLine: kindLine, metaLine: metaLine, langLine: langLine, setAudioPref: setAudioPref, langMatch: langMatch, high: high, visible: visible, sizeLabel: sizeLabel, groupOf: groupOf, groupRank: groupRank,
+    FP.fontes = { applyTier: applyTier, parse: parse, serviceName: serviceName, stateLabel: stateLabel, kindLine: kindLine, metaLine: metaLine, langLine: langLine, setAudioPref: setAudioPref, langMatch: langMatch, high: high, visible: visible, sections: sections, secRank: secRank, sizeLabel: sizeLabel, groupOf: groupOf, groupRank: groupRank,
         hdrRank: hdrRank, audioRank: audioRank, sizeTier: sizeTier, compareBest: compareBest, setTitle: setTitle, versionMark: versionMark, best: best, groups: groups, usable: usable };
 })(window);

@@ -353,5 +353,6 @@
 "Francês":"Französisch",
 "Italiano":"Italienisch",
 "Língua do áudio preferida":"Bevorzugte Audiosprache",
-"Na escolha de fontes, as que têm esta língua de áudio aparecem primeiro e «Tocar a melhor» prefere-as. Só conta entre as fontes 4K e 1080p.":"Bei der Quellenauswahl stehen Quellen mit dieser Audiosprache zuerst und „Beste abspielen“ bevorzugt sie. Zählt nur unter 4K- und 1080p-Quellen."
+"Na escolha de fontes, as que têm esta língua de áudio aparecem primeiro e «Tocar a melhor» prefere-as. Só conta entre as fontes 4K e 1080p.":"Bei der Quellenauswahl stehen Quellen mit dieser Audiosprache zuerst und „Beste abspielen“ bevorzugt sie. Zählt nur unter 4K- und 1080p-Quellen.",
+"{n} de {t} fontes":"{n} von {t} Quellen"
 };

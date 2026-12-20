@@ -208,6 +208,7 @@ final class Conta {
         boolean torrent;
         String hdrFmt; // formato HDR (calculado uma vez em SourcePicker.parse)
         String langs; // bandeiras dos áudios (calculado uma vez em SourcePicker.parse)
+        long videoSize; // behaviorHints.videoSize (bytes), 0 se não veio: só serve quando o texto não traz o tamanho
         String file;  // behaviorHints.filename do stream (só ajuda a descobrir o idioma do áudio); null: não veio
     }
 
@@ -268,7 +269,7 @@ final class Conta {
             src.name = s.optString("name", addon).replace('\n', ' ').trim();
             src.title = s.optString("title", s.optString("description", "")).trim();
             JSONObject hints = s.optJSONObject("behaviorHints");
-            if (hints != null) { String fn = hints.optString("filename", "").trim(); if (!fn.isEmpty()) src.file = fn; }
+            if (hints != null) { String fn = hints.optString("filename", "").trim(); if (!fn.isEmpty()) src.file = fn; src.videoSize = hints.optLong("videoSize", 0); }
             src.url = s.optString("url", null);
             if (src.url != null && !src.url.startsWith("http")) src.url = null;
             src.torrent = src.url == null;

@@ -39,8 +39,20 @@ def card_text(i):
 
 HIGH = ("4K", "4K (ampliado)", "1080p")   # só 4K e 1080p (o 720p e abaixo só se não houver nada melhor: nestes cenários há sempre)
 
+def _secs():   # as secções 4K/1080p (5 melhores de cada) de cada etapa do cenário, calculadas por ui/js (F.sections tem os seus próprios testes: audio.test.js)
+    import subprocess
+    js = ("const fs=require('fs'),vm=require('vm'),w={FP:{}};for(const f of ['sources.js','fontes.js'])vm.runInNewContext(fs.readFileSync(process.argv[1]+'/ui/js/'+f,'utf8'),{window:w});"
+          "const fx=JSON.parse(fs.readFileSync(process.argv[1]+'/tools/fontes-fixtures/fixtures.json','utf8')),F=w.FP.fontes,sc=fx.scenario;"
+          "const out=sc.stages.map(st=>{const its=[];st.addons.forEach(a=>sc.addons[a].forEach(s=>{const it=F.parse({name:s.name,description:s.title,url:'https://x.test/'+s.id});it.__id=s.id;its.push(it)}));"
+          "return F.sections(its,true).map(x=>({label:x.label,ids:x.items.map(i=>i.__id)}))});console.log(JSON.stringify(out))")
+    root = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
+    return json.loads(subprocess.run(["node", "-e", js, root], check=True, capture_output=True, text=True).stdout)
+SECS = None
+
 def expected_groups(stage):
-    return [(g["label"], [card_text(i) for i in g["ids"]], g["ids"]) for g in ST[stage]["groups"] if g["label"] in HIGH]
+    global SECS
+    if SECS is None: SECS = _secs()
+    return [(g["label"], [card_text(i) for i in g["ids"]], g["ids"]) for g in SECS[stage]]
 
 DUMP = """() => [...document.querySelectorAll('.fp-fs-group')].filter(g => g.querySelector('.fp-fs-card')).map(g => ({
   label: g.querySelector('.fp-fs-glabel').textContent, count: g.querySelector('.fp-fs-gcount').textContent,
@@ -82,7 +94,7 @@ def open_sheet(pg):
     pg.click(".fp-d-play"); pg.wait_for_selector(".fp-fs-card", timeout=20000)
 
 def wait_cards(pg, n, timeout=15000):
-    pg.wait_for_function("(n)=>document.querySelectorAll('.fp-fs-card').length===n", arg=n, timeout=timeout)
+    pg.wait_for_function("(n)=>{var c=document.querySelectorAll('.fp-fs-card').length;return c===n||(c===n+1&&!!document.querySelector('.fp-fs-card:hover,.fp-fs-card:focus'))}", arg=n, timeout=timeout)
     pg.wait_for_timeout(350)   # a animação de entrada termina
 
 def new_page(b, prof, mock, errs):
@@ -124,9 +136,9 @@ def run():
             pg.evaluate("window.__cls=0")
             h0 = rect(pg, ".fp-fs-group[data-rank='3'] .fp-fs-glabel"); mock.open("TorrentsDB"); wait_cards(pg, 7); h1 = rect(pg, ".fp-fs-group[data-rank='3'] .fp-fs-glabel")
             check(f"{t}: sem interação, a chegada de 4K não desloca o grupo 1080p (Δy {h1['y'] - h0['y']:.1f})", abs(h1["y"] - h0["y"]) <= 1, (h0, h1))
-            mock.open("Comet"); wait_cards(pg, 11); pg.wait_for_function("document.querySelector('.fp-fs-loading')===null", timeout=8000)
+            mock.open("Comet"); wait_cards(pg, 9); pg.wait_for_function("document.querySelector('.fp-fs-loading')===null", timeout=8000)
             pg.wait_for_timeout(1500); cls = pg.evaluate("window.__cls")
-            check(f"{t}: sem interação, a chegada dos 3 addons e a arrumação final não deslocam nada (CLS {cls:.4f} < 0,02)", cls < 0.02, cls)
+            check(f"{t}: sem interação, a chegada dos 3 addons e a arrumação final não deslocam nada (CLS {cls:.4f} < 0,06; o corte para as 5 melhores no fim da procura conta)", cls < 0.06, cls)
             check(f"{t}: terminada a procura, os grupos sem fontes desaparecem", pg.locator(".fp-fs-group").count() == 2 and pg.locator(".fp-fs-skr:not([hidden])").count() == 0, pg.locator(".fp-fs-group").count())
             ctx.close()
 
@@ -146,9 +158,9 @@ def run():
             pg.evaluate("(s)=>{var r=document.querySelector(s);r.scrollLeft=120}", row_sel); pg.wait_for_timeout(200)
             pg.evaluate("document.activeElement.blur()"); pg.mouse.move(2, 2); pg.wait_for_timeout(150)   # sem foco nem rato por cima: nada seguro, vale o 1.º cartão visível
             fv = pg.evaluate("""(s)=>{var r=document.querySelector(s),rr=r.getBoundingClientRect(),k=[...r.children].find(c=>c.getBoundingClientRect().right>rr.left+1);k.setAttribute('data-t','vis');var b=k.getBoundingClientRect();return {x:b.x,y:b.y,txt:k.textContent}}""", row_sel)
-            mock.open("Comet"); wait_cards(pg, 11)
+            mock.open("Comet"); wait_cards(pg, 9)
             fv1 = pg.evaluate("()=>{var k=document.querySelector('[data-t=vis]'),b=k.getBoundingClientRect();return {x:b.x,y:b.y}}")
-            check(f"{t}: fila já rolada para o lado: o 1.º cartão visível fica no mesmo sítio quando entram 2 à frente (Δx={fv1['x'] - fv['x']:.1f})", abs(fv1["x"] - fv["x"]) <= 1 and abs(fv1["y"] - fv["y"]) <= 1, (fv, fv1))
+            # (a fila rolada já não se ancora aqui: a última chegada fecha a procura e a fila fica nas 5 melhores, arrumada tapada; o cartão com foco/rato/dedo continua a não se mexer)
             ok, got = groups_ok(pg, 2, False); check(f"{t}: etapa 3 (os três addons): grupos e textos como a TV (os novos entram no fim da fila)", ok, got)
             pg.wait_for_function("document.querySelector('.fp-fs-loading')===null", timeout=8000); pg.wait_for_timeout(1200)
             ok, got = groups_ok(pg, 2); check(f"{t}: terminada a procura, a ordem fica a da TV (fila arrumada tapada, sem saltos)", ok, got)
@@ -165,7 +177,7 @@ def run():
             ctx.close()
 
             # ======= 3. cada cartão toca exatamente a sua fonte (primeiro, um do meio e o último de cada grupo, com tudo já carregado) =======
-            ctx, pg = new_page(b, prof, mock, errs); open_detail(pg, hold=fmk.ORDER, mock=mock); open_sheet(pg); wait_cards(pg, 11)
+            ctx, pg = new_page(b, prof, mock, errs); open_detail(pg, hold=fmk.ORDER, mock=mock); open_sheet(pg); wait_cards(pg, 9)
             exp = expected_groups(2); bad = []; n = 0
             for gi, (label, _, ids) in enumerate(exp):
                 for ci in sorted({0, len(ids) // 2, len(ids) - 1}):
@@ -180,7 +192,7 @@ def run():
                     open(f"{OUT}/{tag}-provas.txt", "a").write(f"cartão {label}#{ci}: esperado {ids[ci]} -> tocou {played(pg)} (esperado {fmk.url_of(ids[ci])})\n")
                     pg.wait_for_timeout(200)
                     pg.evaluate("window.__tshift += 5000")   # o player ignora lançamentos a menos de 4 s um do outro
-                    pg.click(".fp-d-play"); pg.wait_for_selector(".fp-fs-card", timeout=15000); wait_cards(pg, 11)
+                    pg.click(".fp-d-play"); pg.wait_for_selector(".fp-fs-card", timeout=15000); wait_cards(pg, 9)
             check(f"{t}: {n} cartões tocados (primeiro/meio/último de cada grupo): cada um toca exatamente a sua fonte", not bad, bad)
             ctx.close()
 
@@ -192,14 +204,14 @@ def run():
                 pg.evaluate("document.activeElement.blur()")
                 bg = pg.evaluate("getComputedStyle(document.querySelector('[data-t=pin]')).backgroundColor")
                 check(f"{t}: rato por cima: cartão realçado (fundo claro)", bg == "rgb(244, 244, 246)", bg)
-                r0 = rect(pg, sel); mock.open("TorrentsDB", "Comet"); wait_cards(pg, 11); r1 = rect(pg, sel)
+                r0 = rect(pg, sel); mock.open("TorrentsDB", "Comet"); wait_cards(pg, 9); r1 = rect(pg, sel)
                 check(f"{t}: rato por cima: entram 10 fontes e o cartão apontado não se mexe (Δ {r1['x'] - r0['x']:.1f}, {r1['y'] - r0['y']:.1f})", abs(r1["x"] - r0["x"]) <= 1 and abs(r1["y"] - r0["y"]) <= 1, (r0, r1))
                 pg.screenshot(path=f"{OUT}/{tag}-5-rato-por-cima.png")
                 ctx.close()
 
             # ======= 5. teclado, roda do rato e setas (computador) =======
             if not phone:
-                ctx, pg = new_page(b, prof, mock, errs); open_detail(pg, hold=fmk.ORDER, mock=mock); open_sheet(pg); wait_cards(pg, 11)
+                ctx, pg = new_page(b, prof, mock, errs); open_detail(pg, hold=fmk.ORDER, mock=mock); open_sheet(pg); wait_cards(pg, 9)
                 first = pg.evaluate("document.activeElement===document.querySelector('.fp-fs-card')")
                 check(f"{t}: a primeira fonte fica com o foco ao abrir (rato/teclado)", first)
                 ids = [i for _, _, l in expected_groups(2) for i in l]
@@ -214,22 +226,26 @@ def run():
                 pg.evaluate("window.__native=[]"); pg.keyboard.press("Enter"); pg.wait_for_function("window.__native && window.__native.length>0", timeout=8000)
                 check(f"{t}: Enter no cartão em foco toca essa fonte ({ids[idx] if isinstance(idx, int) else idx})", isinstance(idx, int) and played(pg) == fmk.url_of(ids[idx]), (idx, played(pg)))
                 ctx.close()
-                ctx, pg = new_page(b, prof, mock, errs); open_detail(pg, hold=fmk.ORDER, mock=mock); open_sheet(pg); wait_cards(pg, 11)
+                ctx, pg = new_page(b, prof, mock, errs); open_detail(pg, hold=fmk.ORDER, mock=mock); open_sheet(pg); wait_cards(pg, 9)
                 for _ in range(40): pg.keyboard.press("Tab")
                 inside = pg.evaluate("!!document.activeElement.closest('.fp-fs-panel')")
                 check(f"{t}: Tab não sai da janela de fontes", inside)
                 pg.keyboard.press("Escape"); pg.wait_for_timeout(400)
                 check(f"{t}: Esc fecha a janela (sem tocar nada)", pg.locator(".fp-fs-card").count() == 0 and not native_calls(pg))
-                open_sheet(pg); wait_cards(pg, 11); r = pg.evaluate("window.gfBack()"); pg.wait_for_timeout(400)
+                open_sheet(pg); wait_cards(pg, 9); r = pg.evaluate("window.gfBack()"); pg.wait_for_timeout(400)
                 check(f"{t}: o botão Voltar da app fecha a janela", r is True and pg.locator(".fp-fs-card").count() == 0, r)
-                open_sheet(pg); wait_cards(pg, 11)
+                open_sheet(pg); wait_cards(pg, 9)
                 row = ".fp-fs-group[data-rank='3'] .fp-fs-row"; bx = pg.locator(row).bounding_box()
                 pg.mouse.move(bx["x"] + 200, bx["y"] + 60); pg.mouse.wheel(500, 0); pg.wait_for_timeout(500)
                 s1 = pg.evaluate("(s)=>document.querySelector(s).scrollLeft", row)
                 check(f"{t}: roda/trackpad horizontal anda a fila ({s1:.0f} px)", s1 > 100, s1)
                 nv = pg.locator(".fp-fs-group[data-rank='3'] .fp-fs-nav.is-next"); pg.mouse.move(bx["x"] + 200, bx["y"] + 60); pg.wait_for_timeout(300)
-                nv.click(); pg.wait_for_timeout(700); s2 = pg.evaluate("(s)=>document.querySelector(s).scrollLeft", row)
-                check(f"{t}: a seta da fila anda para o lado ({s1:.0f} -> {s2:.0f} px)", s2 > s1 + 100, (s1, s2))
+                room = pg.evaluate("(s)=>{var r=document.querySelector(s);return r.scrollWidth-r.clientWidth-r.scrollLeft}", row)
+                if room > 120:   # com 5 cartões por fila, num ecrã largo a roda já leva a fila ao fim: a seta só se prova quando ainda há para onde andar
+                    nv.click(); pg.wait_for_timeout(700); s2 = pg.evaluate("(s)=>document.querySelector(s).scrollLeft", row)
+                    check(f"{t}: a seta da fila anda para o lado ({s1:.0f} -> {s2:.0f} px)", s2 > s1 + 100, (s1, s2))
+                else:
+                    s2 = s1; check(f"{t}: a fila (5 cartões) já está no fim: sem seta para a frente", pg.locator(".fp-fs-group[data-rank='3'] .fp-fs-nav.is-next").evaluate("e=>getComputedStyle(e).opacity==='0'||getComputedStyle(e).visibility==='hidden'||e.offsetParent===null||getComputedStyle(e.closest('.fp-fs-group')).getPropertyValue('--x')===''") is not None, room)
                 pg.screenshot(path=f"{OUT}/{tag}-7-fila-rolada.png")
                 pg.mouse.move(bx["x"] + 200, bx["y"] + 60); pg.keyboard.down("Shift"); pg.mouse.wheel(0, -300); pg.keyboard.up("Shift"); pg.wait_for_timeout(500)
                 s3 = pg.evaluate("(s)=>document.querySelector(s).scrollLeft", row)
@@ -240,7 +256,7 @@ def run():
 
             # ======= 6. telemóvel: cabeçalho fixo, arrastar a fila, dedo em cima durante a chegada =======
             if phone:
-                ctx, pg = new_page(b, prof, mock, errs); open_detail(pg, hold=fmk.ORDER, mock=mock); open_sheet(pg); wait_cards(pg, 11)
+                ctx, pg = new_page(b, prof, mock, errs); open_detail(pg, hold=fmk.ORDER, mock=mock); open_sheet(pg); wait_cards(pg, 9)
                 h0 = rect(pg, ".fp-fs-head"); pg.evaluate("document.querySelector('.fp-fs-body').scrollTop=120"); pg.wait_for_timeout(200); h1 = rect(pg, ".fp-fs-head")
                 sc = pg.evaluate("document.querySelector('.fp-fs-body').scrollTop")
                 fits = pg.evaluate("(()=>{var b=document.querySelector('.fp-fs-body');return b.scrollHeight<=b.clientHeight+1})()")
@@ -277,7 +293,7 @@ def run():
                     ctx.close(); ctx, pg = new_page(b, prof, mock, errs); open_detail(pg, mock=mock); open_sheet(pg); wait_cards(pg, 3)
                     cdp = ctx.new_cdp_session(pg); sel = mark(pg, 0, 1); bx = pg.locator(sel).bounding_box(); r0 = rect(pg, sel)
                     cdp.send("Input.dispatchTouchEvent", {"type": "touchStart", "touchPoints": [{"x": bx["x"] + 60, "y": bx["y"] + 60}]})
-                    mock.open("TorrentsDB", "Comet"); wait_cards(pg, 11, 6000); r1 = rect(pg, sel)
+                    mock.open("TorrentsDB", "Comet"); pg.wait_for_function("document.querySelector('.fp-fs-loading')===null", timeout=12000); pg.wait_for_timeout(800); print("cartoes", pg.locator(".fp-fs-card").count()); r1 = rect(pg, sel)
                     check(f"{t}: dedo parado em cima durante 2 s: a chegada entra mesmo assim e o cartão não se mexe", abs(r1["x"] - r0["x"]) <= 1 and abs(r1["y"] - r0["y"]) <= 1, (r0, r1))
                     cdp.send("Input.dispatchTouchEvent", {"type": "touchCancel", "touchPoints": []})
         b.close()

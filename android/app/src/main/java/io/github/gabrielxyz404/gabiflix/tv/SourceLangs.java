@@ -18,7 +18,7 @@ final class SourceLangs {
     private static final int MAX_FLAGS = 6;
     private static final String L = "a-z0-9\\u00e0-\\u00ff";
     // "legendado", "subs"…: quem fala de legenda não conta como áudio
-    private static final String NOSUB = "(?![ ._-]*(?:subs?|subtitles?|legendas?|legendad[oa]s?)(?![" + L + "]))";
+    private static final String NOSUB = "(?![ ._-]*(?:subs?|subtitles?|legendas?|legendad[oa]s?|sdh)(?![" + L + "]))";
 
     /** palavra inteira (nada de letra/número colado dos lados) */
     private static Pattern word(String alt) {
@@ -58,7 +58,7 @@ final class SourceLangs {
         new Rule("🇩🇪", null, "german|deutsch|alem[aã]o|alem[aá]n", "ger|deu"),
         new Rule("🇯🇵", null, "japanese|jap[oó]n[eê]s|japones", "jap|jpn"),
         new Rule("🇰🇷", null, "korean|coreano", "kor"),
-        new Rule("🇮🇳", null, "hindi", "hin"),
+        new Rule("🇮🇳", null, "hindi", null),   // sem sigla: "HI" é «hearing impaired» (legendas SDH), não Hindi
         new Rule("🇷🇺", null, "russian|russo", "rus"),
     };
     private static final Pattern MULTI = word("multi(?:[ ._-]?(?:audios?|[aá]udios?|lang(?:uages?)?|idiomas?))?|ml|dual[ ._-]?[aá]udio|dual[ ._-]?lang(?:uage)?");

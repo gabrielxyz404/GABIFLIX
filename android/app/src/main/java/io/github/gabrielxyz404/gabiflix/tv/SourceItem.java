@@ -104,6 +104,7 @@ final class SourceItem {
                 it.sizeGb = z.group(2).toUpperCase(Locale.ROOT).startsWith("M") ? v / 1024 : v;
             } catch (NumberFormatException ignored) {}
         }
+        if (it.sizeGb <= 0 && s.videoSize > 0) it.sizeGb = s.videoSize / 1073741824.0;   // sem tamanho no texto: o do addon (behaviorHints.videoSize, em bytes)
         it.pt = PT.matcher(all).find();
         it.subsPt = SUBS_PT.matcher(all).find();
         // áudio
@@ -322,8 +323,53 @@ final class SourceItem {
         if (a.audioRank() != b.audioRank()) return Integer.compare(a.audioRank(), b.audioRank());
         boolean oa = a.otherVersion(), ob = b.otherVersion();   // desempate: a que traz marca de outra versão (que o título não traz) fica atrás
         if (oa != ob) return oa ? -1 : 1;
+        if (a.qEff >= 4) return Double.compare(a.sizeGb, b.sizeGb);   // em 4K, a maior (mais débito; os enormes já desceram no sizeTier)
         double sa = a.sizeGb > 0 ? a.sizeGb : 1e6, sb = b.sizeGb > 0 ? b.sizeGb : 1e6;
-        return Double.compare(sb, sa);
+        return Double.compare(sb, sa);   // nas outras, a mais pequena
+    }
+
+    // ---------- as secções da janela de fontes: «4K» e «1080p», no máximo 5 fontes cada ----------
+    // O critério de «melhor» é UM SÓ, o de compareBest (e «Tocar a melhor» usa-o): fonte pronta na hora > língua do áudio preferida > qualidade > tamanho razoável
+    // (nada de remuxes enormes) > Dolby Vision/HDR10+/HDR > áudio (Atmos/TrueHD > 7.1 > 5.1/DTS > estéreo) > sem marca de outra versão > em 4K a maior, nas outras a mais pequena.
+    // Fontes quase iguais (mesmas etiquetas e tamanho ±1 %) contam como uma. As mesmas regras em ui/js/fontes.js (sections).
+    static final int TOP_N = 5;
+
+    static final class Section {
+        final int rank;                 // 4 = 4K, 3 = 1080p, 2 = 720p, 0 = outras (as duas últimas só quando não há 4K nem 1080p)
+        final int total;                // quantas fontes há na secção (antes de cortar nas 5 melhores)
+        final List<SourceItem> items;   // as melhores, da melhor para a pior
+        Section(int rank, int total, List<SourceItem> items) { this.rank = rank; this.total = total; this.items = items; }
+    }
+
+    private int secRank() { return qEff >= 4 ? 4 : qEff >= 3 ? 3 : qEff >= 2 ? 2 : 0; }
+
+    private static boolean nearDuplicate(SourceItem a, SourceItem b) {
+        if (a.not4k != b.not4k || !a.quality.equals(b.quality) || !a.hdrFmt.equals(b.hdrFmt) || !a.audio.equals(b.audio) || !a.langs.equals(b.langs)
+                || !a.type.equals(b.type) || a.cached != b.cached) return false;
+        double x = a.sizeGb, y = b.sizeGb;
+        if (x <= 0 || y <= 0) return x <= 0 && y <= 0;
+        return Math.abs(x - y) <= 0.01 * Math.max(x, y);
+    }
+
+    /** as secções (4K, 1080p; ou 720p e outras se não houver nenhuma das duas): cada uma com as {@link #TOP_N} melhores, sem quase-repetidas */
+    static List<Section> sections(List<SourceItem> all, boolean finished) {
+        List<SourceItem> vis = visible(all, finished);
+        List<Section> out = new ArrayList<>();
+        for (int r : new int[]{4, 3, 2, 0}) {
+            List<SourceItem> l = new ArrayList<>();
+            for (SourceItem it : vis) if (it.secRank() == r) l.add(it);
+            if (l.isEmpty()) continue;
+            java.util.Collections.sort(l, (x, y) -> compareBest(y, x));   // estável: a ordem do addon mantém-se nos empates
+            List<SourceItem> top = new ArrayList<>();
+            for (SourceItem it : l) {
+                if (top.size() >= TOP_N) break;
+                boolean dup = false;
+                for (SourceItem t : top) if (nearDuplicate(t, it)) { dup = true; break; }
+                if (!dup) top.add(it);
+            }
+            out.add(new Section(r, l.size(), top));
+        }
+        return out;
     }
 
     /** a melhor de todas (a primeira em caso de empate); null se a lista é vazia */

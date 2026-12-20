@@ -27,7 +27,7 @@
 
     // ---- idiomas de áudio (bandeiras) ----
     var L = 'a-z0-9\\u00e0-\\u00ff';
-    var NOSUB = '(?![ ._-]*(?:subs?|subtitles?|legendas?|legendad[oa]s?)(?![' + L + ']))';
+    var NOSUB = '(?![ ._-]*(?:subs?|subtitles?|legendas?|legendad[oa]s?|sdh)(?![' + L + ']))';
     function lgWord(alt) { return new RegExp('(?:^|[^' + L + '])(?:' + alt + ')(?![' + L + '])' + NOSUB, 'm'); }
     function lgCode(alt) { return new RegExp('(?:^|[^' + L + ' ])(?:' + alt + ')(?=$|[^' + L + ' ])' + NOSUB, 'm'); }
     function lgRule(flag, strong, weak, code) { return { flag: flag, strong: strong ? lgWord(strong) : null, weak: weak ? lgWord(weak) : null, code: code ? lgCode(code) : null }; }
@@ -37,7 +37,7 @@
     var MX = lgRule('🇲🇽', 'latino|latin american'), ES = lgRule('🇪🇸', null, 'spanish|espa[nñ]ol|espanhol|castellano', 'esp|spa');
     var OTHERS = [lgRule('🇫🇷', 'truefrench|vff|vfi|vfq|vf2', 'french|fran[cç]ais|franc[eê]s', 'fre|fra'), lgRule('🇮🇹', null, 'italian|italiano', 'ita'),
         lgRule('🇩🇪', null, 'german|deutsch|alem[aã]o|alem[aá]n', 'ger|deu'), lgRule('🇯🇵', null, 'japanese|jap[oó]n[eê]s|japones', 'jap|jpn'),
-        lgRule('🇰🇷', null, 'korean|coreano', 'kor'), lgRule('🇮🇳', null, 'hindi', 'hin'), lgRule('🇷🇺', null, 'russian|russo', 'rus')];
+        lgRule('🇰🇷', null, 'korean|coreano', 'kor'), lgRule('🇮🇳', null, 'hindi'), lgRule('🇷🇺', null, 'russian|russo', 'rus')];
     var MULTI = lgWord('multi(?:[ ._-]?(?:audios?|[aá]udios?|lang(?:uages?)?|idiomas?))?|ml|dual[ ._-]?[aá]udio|dual[ ._-]?lang(?:uage)?');
     // "DL" (dual language) nos releases alemães = alemão + inglês; não confundir com «WEB-DL» nem com o selo [DL] do Debrid-Link
     var WEBDL_TXT = /web[-._ ]?dl/g;
@@ -95,7 +95,7 @@
     }
 
     /** "🇧🇷 🇬🇧 +2" / "Multi" / "" -> ["PT-BR", "EN"] (o "+N" não tem código: fica de fora). Mesmos códigos de SourceTags.langCodes (TV) */
-    var FLAG_CODE = { '🇧🇷': 'PT-BR', '🇵🇹': 'PT', '🇬🇧': 'EN', '🇺🇸': 'EN', '🇪🇸': 'ES', '🇲🇽': 'ES', '🇦🇷': 'ES', '🇫🇷': 'FR', '🇮🇹': 'IT', '🇩🇪': 'DE', '🇦🇹': 'DE', '🇨🇭': 'DE', '🇯🇵': 'JA', '🇰🇷': 'KO', '🇮🇳': 'HI', '🇷🇺': 'RU', '🇳🇱': 'NL', '🇵🇱': 'PL', '🇹🇷': 'TR' };
+    var FLAG_CODE = { '🇧🇷': 'PT-BR', '🇵🇹': 'PT', '🇬🇧': 'EN', '🇺🇸': 'EN', '🇪🇸': 'ES', '🇲🇽': 'ES', '🇦🇷': 'ES', '🇫🇷': 'FR', '🇮🇹': 'IT', '🇩🇪': 'DE', '🇦🇹': 'DE', '🇨🇭': 'DE', '🇯🇵': 'JA', '🇰🇷': 'KO', '🇮🇳': 'HIN', '🇷🇺': 'RU', '🇳🇱': 'NL', '🇵🇱': 'PL', '🇹🇷': 'TR' };
     function langCodes(flags) {
         var out = [];
         if (!flags) return out;

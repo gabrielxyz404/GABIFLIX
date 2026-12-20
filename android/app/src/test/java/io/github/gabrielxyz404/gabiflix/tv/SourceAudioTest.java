@@ -41,6 +41,7 @@ public class SourceAudioTest {
         c.addon = "A"; c.name = s.optString("name"); c.title = s.optString("title"); c.url = "http://x/" + s.optString("id");
         String f = s.isNull("file") ? "" : s.optString("file", "");
         if (!f.isEmpty()) c.file = f;
+        c.videoSize = s.optLong("videoSize", 0);
         return c;
     }
 
@@ -83,6 +84,37 @@ public class SourceAudioTest {
             List<String> got = new ArrayList<>();
             for (SourceItem it : vis) got.add(ids.get(all.indexOf(it)));
             assertEquals(c.getString("id") + " / ordem", list(c.getJSONArray("order")), got);
+        }
+    }
+
+    @Test public void tamanho() throws Exception {
+        JSONArray cs = fixtures().getJSONArray("size");
+        for (int i = 0; i < cs.length(); i++) {
+            JSONObject c = cs.getJSONObject(i);
+            assertEquals(c.getString("id"), c.getDouble("expectGb"), SourceItem.parse(src(c)).sizeGb, 0.01);
+        }
+    }
+
+    @Test public void seccoes4kE1080() throws Exception {
+        JSONArray cs = fixtures().getJSONArray("sections");
+        for (int i = 0; i < cs.length(); i++) {
+            JSONObject c = cs.getJSONObject(i);
+            SourceItem.setAudioPref(c.getString("pref"));
+            JSONArray ss = c.getJSONArray("streams");
+            List<SourceItem> all = new ArrayList<>();
+            List<String> ids = new ArrayList<>();
+            for (int k = 0; k < ss.length(); k++) { all.add(SourceItem.parse(src(ss.getJSONObject(k)))); ids.add(ss.getJSONObject(k).getString("id")); }
+            List<SourceItem.Section> got = SourceItem.sections(all, c.getBoolean("done"));
+            JSONArray exp = c.getJSONArray("expect");
+            assertEquals(c.getString("id") + " / secções", exp.length(), got.size());
+            for (int k = 0; k < exp.length(); k++) {
+                JSONObject e = exp.getJSONObject(k);
+                assertEquals(c.getString("id"), e.getInt("rank"), got.get(k).rank);
+                assertEquals(c.getString("id"), e.getInt("total"), got.get(k).total);
+                List<String> g = new ArrayList<>();
+                for (SourceItem it : got.get(k).items) g.add(ids.get(all.indexOf(it)));
+                assertEquals(c.getString("id"), list(e.getJSONArray("ids")), g);
+            }
         }
     }
 }

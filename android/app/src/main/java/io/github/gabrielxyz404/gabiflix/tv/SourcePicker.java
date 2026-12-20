@@ -41,7 +41,7 @@ final class SourcePicker {
 
     interface OnPick { void pick(Conta.Source s); }
 
-    private static final int COLS = 3, CARD_H = 330;
+    private static final int COLS = 3, CARD_H = 350;
 
     private final Activity a;
     private final Dialog d;
@@ -59,7 +59,7 @@ final class SourcePicker {
     private SourceItem bestItem;
     private boolean focusedOnce;
     private String sub = "";
-    private int count;
+    private int count, total;
 
     private int u(float v) { return Math.round(v * S); }
 
@@ -80,7 +80,7 @@ final class SourcePicker {
         root.addView(bg, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, u(420)));
         View shade = new View(a);
         shade.setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, new int[]{0x991A1A22, 0xFF0B0B0F}));
-        root.addView(shade, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, u(367)));
+        root.addView(shade, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, u(420)));   // tão alto como a imagem: com menos, a ponta da imagem ficava a descoberto e atravessava a 1.ª fila de cartões numa faixa ciano
 
         // cabeçalho: título grande e «N fontes · ano · duração» à esquerda; «Tocar a melhor» à direita
         LinearLayout header = new LinearLayout(a);
@@ -149,7 +149,9 @@ final class SourcePicker {
         // a grelha: 3 cartões por linha, rolagem vertical (o comando anda por ela; o fim da lista continua para baixo)
         grid = PosterAdapter.list(a);
         grid.setClipChildren(false);
-        grid.setLayoutManager(new GridLayoutManager(a, COLS));
+        GridLayoutManager glm = new GridLayoutManager(a, COLS);
+        glm.setSpanSizeLookup(new GridLayoutManager.SpanSizeLookup() { @Override public int getSpanSize(int position) { return cards.isHeader(position) ? COLS : 1; } });
+        grid.setLayoutManager(glm);
         int pad = Math.max(0, Ui.safeX(a) - u(GAP / 2f));
         grid.setPadding(pad, u(16), pad, Math.max(u(80), Ui.safeY(a)));
         grid.setAdapter(cards);
@@ -158,13 +160,22 @@ final class SourcePicker {
         root.addView(grid, gl);
         d.setContentView(root);
 
-        // cima da primeira linha -> botão; baixo do botão -> primeiro cartão (o resto é a procura de foco normal)
+        // o comando anda por linhas e colunas dos cartões (sem saltos entre secções): baixo da última linha de 4K vai à 1.ª do 1080p (mesma coluna, ou a última da linha);
+        // cima da 1.ª linha -> «Tocar a melhor»; baixo do botão -> a fonte recomendada; esquerda/direita param nas pontas da linha
         d.setOnKeyListener((dlg, code, ev) -> {
             if (ev.getAction() != KeyEvent.ACTION_DOWN) return false;
             View f = d.getCurrentFocus();
-            if (code == KeyEvent.KEYCODE_DPAD_UP && f instanceof Card && grid.getChildAdapterPosition(f) < COLS && bestBtn.getVisibility() == View.VISIBLE) { bestBtn.requestFocus(); return true; }
             if (code == KeyEvent.KEYCODE_DPAD_DOWN && f == bestBtn) { focusFirstSource(); return true; }
-            return false;
+            if (!(f instanceof Card)) return false;
+            int p = grid.getChildAdapterPosition(f);
+            if (p < 0) return false;
+            int dr = code == KeyEvent.KEYCODE_DPAD_DOWN ? 1 : code == KeyEvent.KEYCODE_DPAD_UP ? -1 : 0;
+            int dc = code == KeyEvent.KEYCODE_DPAD_RIGHT ? 1 : code == KeyEvent.KEYCODE_DPAD_LEFT ? -1 : 0;
+            if (dr == 0 && dc == 0) return false;
+            int t = cards.move(p, dr, dc);
+            if (t == CardAdapter.TOP) { if (bestBtn.getVisibility() == View.VISIBLE) { grid.scrollToPosition(0); bestBtn.requestFocus(); } return true; }
+            if (t >= 0) focusPos(t, true);
+            return true;
         });
     }
 
@@ -180,10 +191,15 @@ final class SourcePicker {
 
     /** «5 fontes · 1999 · 2h 16min» */
     private void paintInfo() {
-        String n = count <= 0 ? "" : count == 1 ? Tr.t("1 fonte") : Tr.f("%d fontes", count);
+        String n = count <= 0 ? "" : countText(count, total);
         String t = n.isEmpty() ? sub : sub.isEmpty() ? n : n + " · " + sub;
         infoTv.setText(t);
         infoTv.setVisibility(t.isEmpty() ? View.GONE : View.VISIBLE);
+    }
+
+    /** «5 fontes» ou, quando há mais do que as que se mostram, «10 de 185 fontes» */
+    private static String countText(int shown, int all) {
+        return all > shown ? Tr.f("%d de %d fontes", shown, all) : shown == 1 ? Tr.t("1 fonte") : Tr.f("%d fontes", shown);
     }
 
     /** «Tentar de novo» (sem fontes): quem abriu a janela volta a pedir as fontes */
@@ -219,20 +235,23 @@ final class SourcePicker {
             if (it == null) parsed.put(s, it = SourceItem.parse(s).applyMeasured(it0(s)));
             parsedAll.add(it);
         }
-        final List<SourceItem> items = SourceItem.visible(parsedAll, finished);   // só 4K e 1080p (720p e abaixo só se não houver mais nada)
-        bestItem = SourceItem.best(items);
-        java.util.Collections.sort(items, (x, y) -> SourceItem.compareBest(y, x));   // melhor primeiro; estável: a ordem do addon mantém-se nos empates
-        count = items.size();
+        final List<SourceItem.Section> secs = SourceItem.sections(parsedAll, finished);   // 4K e 1080p, as 5 melhores de cada (720p e abaixo só se não houver mais nada)
+        final List<Object> rows = new ArrayList<>();
+        List<SourceItem> shown = new ArrayList<>();
+        int all = 0;
+        for (SourceItem.Section sc : secs) { rows.add(sc); rows.addAll(sc.items); shown.addAll(sc.items); all += sc.total; }
+        bestItem = SourceItem.best(shown);   // o mesmo critério que ordena as secções
+        count = shown.size(); total = all;
         paintInfo();
-        boolean none = items.isEmpty() && finished;   // acabou e não há nada: mensagem legível no meio + «Tentar de novo», e sem «Tocar a melhor»
-        if (items.isEmpty()) head.setText(Tr.t("A procurar fontes…"));
-        head.setVisibility(items.isEmpty() && !none ? View.VISIBLE : View.GONE);
+        boolean none = shown.isEmpty() && finished;   // acabou e não há nada: mensagem legível no meio + «Tentar de novo», e sem «Tocar a melhor»
+        if (shown.isEmpty()) head.setText(Tr.t("A procurar fontes…"));
+        head.setVisibility(shown.isEmpty() && !none ? View.VISIBLE : View.GONE);
         bestBtn.setVisibility(none ? View.GONE : View.VISIBLE);
         if (none && emptyBox.getVisibility() != View.VISIBLE) { emptyBox.setVisibility(View.VISIBLE); emptyBtn.requestFocus(); }
         else if (!none) emptyBox.setVisibility(View.GONE);
         final SourceItem best = bestItem;
-        if (grid.isComputingLayout()) grid.post(() -> cards.set(items, best)); else cards.set(items, best);
-        if (!focusedOnce && !items.isEmpty()) { focusedOnce = true; focusFirstSource(); }
+        if (grid.isComputingLayout()) grid.post(() -> cards.set(rows, best)); else cards.set(rows, best);
+        if (!focusedOnce && !shown.isEmpty()) { focusedOnce = true; focusFirstSource(); }
     }
 
     /** a altura que o leitor já mediu para esta fonte (0 = nunca): a fonte que dizia 4K e não era volta como "não é 4K" */
@@ -241,33 +260,93 @@ final class SourcePicker {
         catch (Throwable t) { return 0; }
     }
 
-    private void focusFirstSource() { focusFirst(0); }
+    /** o foco começa na fonte recomendada («★ MELHOR»; sem preferência de áudio é a 1.ª da secção 4K) */
+    private void focusFirstSource() {
+        int p = cards.positionOf(bestItem);
+        focusPos(p >= 0 ? p : cards.firstCard(), false);
+    }
 
-    private void focusFirst(int tries) {
+    /** foca o cartão nesta posição (a vista pode ainda não existir: rola até lá); {@code header}: mostra também o cabeçalho da secção quando é a 1.ª linha dela */
+    private void focusPos(int pos, boolean header) { focusPos(pos, header, 0); }
+
+    private void focusPos(int pos, boolean header, int tries) {
+        if (pos < 0) return;
+        if (header && cards.isFirstOfSection(pos) && tries == 0) ((GridLayoutManager) grid.getLayoutManager()).scrollToPositionWithOffset(pos - 1, 0);
         grid.post(() -> {
-            RecyclerView.ViewHolder h = grid.findViewHolderForAdapterPosition(0);
+            RecyclerView.ViewHolder h = grid.findViewHolderForAdapterPosition(pos);
             if (h != null) { h.itemView.requestFocus(); return; }
-            if (tries < 8) grid.postDelayed(() -> focusFirst(tries + 1), 60);
+            if (tries == 0 || tries == 3) grid.scrollToPosition(pos);
+            if (tries < 10) grid.postDelayed(() -> focusPos(pos, header, tries + 1), 60);
         });
     }
 
     // ---------- cartões ----------
 
-    private final class CardAdapter extends RecyclerView.Adapter<CardAdapter.CH> {
-        List<SourceItem> items = new ArrayList<>();
+    private final class CardAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
+        static final int TOP = -2, STAY = -1;
+        List<Object> items = new ArrayList<>();   // SourceItem.Section (cabeçalho) e SourceItem (cartão), por ordem
         SourceItem best;
+        private final List<int[]> lines = new ArrayList<>();   // as linhas de cartões (posições no adaptador)
+        private int[] lineOf = new int[0], colOf = new int[0];
 
-        void set(List<SourceItem> next, SourceItem nextBest) {
-            final List<SourceItem> old = items;
+        boolean isHeader(int p) { return p >= 0 && p < items.size() && items.get(p) instanceof SourceItem.Section; }
+        boolean isFirstOfSection(int p) { return p > 0 && isHeader(p - 1); }
+        int positionOf(SourceItem it) { return it == null ? -1 : items.indexOf(it); }
+        int firstCard() { for (int i = 0; i < items.size(); i++) if (!isHeader(i)) return i; return -1; }
+
+        /** para onde vai o foco: posição do cartão, STAY (fica) ou TOP (sobe para «Tocar a melhor») */
+        int move(int p, int dRow, int dCol) {
+            if (p < 0 || p >= lineOf.length) return STAY;
+            int r = lineOf[p], c = colOf[p];
+            if (dRow != 0) {
+                int nr = r + dRow;
+                if (nr < 0) return TOP;
+                if (nr >= lines.size()) return STAY;
+                int[] l = lines.get(nr);
+                return l[Math.min(c, l.length - 1)];
+            }
+            int[] l = lines.get(r);
+            int nc = c + dCol;
+            return nc < 0 || nc >= l.length ? STAY : l[nc];
+        }
+
+        private void index() {
+            lines.clear();
+            lineOf = new int[items.size()];
+            colOf = new int[items.size()];
+            List<Integer> cur = new ArrayList<>();
+            for (int i = 0; i <= items.size(); i++) {
+                boolean end = i == items.size() || isHeader(i) || cur.size() == COLS;
+                if (end && !cur.isEmpty()) {
+                    int[] l = new int[cur.size()];
+                    for (int k = 0; k < l.length; k++) { l[k] = cur.get(k); lineOf[l[k]] = lines.size(); colOf[l[k]] = k; }
+                    lines.add(l);
+                    cur.clear();
+                }
+                if (i < items.size() && !isHeader(i)) cur.add(i);
+            }
+        }
+
+        void set(List<Object> next, SourceItem nextBest) {
+            final List<Object> old = items;
             final SourceItem oldBest = best;
             DiffUtil.DiffResult r = DiffUtil.calculateDiff(new DiffUtil.Callback() {
                 @Override public int getOldListSize() { return old.size(); }
                 @Override public int getNewListSize() { return next.size(); }
-                @Override public boolean areItemsTheSame(int o, int n) { return old.get(o).src == next.get(n).src; }
-                @Override public boolean areContentsTheSame(int o, int n) { return (old.get(o) == oldBest) == (next.get(n) == nextBest); }
+                @Override public boolean areItemsTheSame(int o, int n) {
+                    Object x = old.get(o), y = next.get(n);
+                    if (x instanceof SourceItem.Section && y instanceof SourceItem.Section) return ((SourceItem.Section) x).rank == ((SourceItem.Section) y).rank;
+                    return x instanceof SourceItem && y instanceof SourceItem && ((SourceItem) x).src == ((SourceItem) y).src;
+                }
+                @Override public boolean areContentsTheSame(int o, int n) {
+                    Object x = old.get(o), y = next.get(n);
+                    if (x instanceof SourceItem.Section) { SourceItem.Section a1 = (SourceItem.Section) x, b1 = (SourceItem.Section) y; return a1.total == b1.total && a1.items.size() == b1.items.size(); }
+                    return (x == oldBest) == (y == nextBest);
+                }
             });
             items = next;
             best = nextBest;
+            index();
             r.dispatchUpdatesTo(this);
         }
 
@@ -276,8 +355,33 @@ final class SourcePicker {
             CH(Card c) { super(c); card = c; }
         }
 
+        final class HH extends RecyclerView.ViewHolder {
+            final TextView name, num;
+            HH(LinearLayout v, TextView n, TextView c) { super(v); name = n; num = c; }
+        }
+
+        @Override public int getItemViewType(int position) { return isHeader(position) ? 0 : 1; }
+
         @NonNull @Override
-        public CH onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
+        public RecyclerView.ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
+            if (viewType == 0) {
+                LinearLayout row = new LinearLayout(parent.getContext());
+                row.setOrientation(LinearLayout.HORIZONTAL);
+                row.setGravity(Gravity.BOTTOM);
+                TextView n = px(a, "", 56, 0xFFF4F4F6, 800);
+                n.setSingleLine(true);
+                TextView c = px(a, "", 32, 0xFFC4C4CE, 500);
+                c.setSingleLine(true);
+                row.addView(n, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+                LinearLayout.LayoutParams cl = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+                cl.leftMargin = u(24); cl.bottomMargin = u(6);
+                row.addView(c, cl);
+                RecyclerView.LayoutParams lp = new RecyclerView.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+                lp.setMargins(u(GAP / 2f), u(18), u(GAP / 2f), u(4));
+                row.setLayoutParams(lp);
+                row.setFocusable(false);
+                return new HH(row, n, c);
+            }
             Card c = new Card(parent.getContext());
             int w = parent.getWidth() - parent.getPaddingLeft() - parent.getPaddingRight();
             if (w <= 0) w = a.getResources().getDisplayMetrics().widthPixels - 2 * Math.max(0, Ui.safeX(a) - u(GAP / 2f));
@@ -287,13 +391,20 @@ final class SourcePicker {
             CH h = new CH(c);
             c.setOnClickListener(v -> {
                 int p = h.getBindingAdapterPosition();
-                if (p >= 0 && p < items.size()) { d.dismiss(); onPick.pick(items.get(p).src); }
+                if (p >= 0 && p < items.size() && items.get(p) instanceof SourceItem) { d.dismiss(); onPick.pick(((SourceItem) items.get(p)).src); }
             });
             return h;
         }
 
         @Override
-        public void onBindViewHolder(@NonNull CH h, int position) { h.card.bind(items.get(position), items.get(position) == best); }
+        public void onBindViewHolder(@NonNull RecyclerView.ViewHolder h, int position) {
+            Object o = items.get(position);
+            if (h instanceof HH && o instanceof SourceItem.Section) {
+                SourceItem.Section sc = (SourceItem.Section) o;
+                ((HH) h).name.setText(SourceItem.groupOf(sc.rank));
+                ((HH) h).num.setText(countText(sc.items.size(), sc.total));
+            } else if (h instanceof CH && o instanceof SourceItem) ((CH) h).card.bind((SourceItem) o, o == best);
+        }
 
         @Override public int getItemCount() { return items.size(); }
     }
@@ -326,7 +437,7 @@ final class SourcePicker {
             super(c);
             setOrientation(VERTICAL);
             setClipChildren(false);
-            setPadding(u(32), u(30), u(32), u(26));
+            setPadding(u(32), u(26), u(32), u(22));
             setFocusable(true);
             setClickable(true);
             if (android.os.Build.VERSION.SDK_INT >= 26) setDefaultFocusHighlightEnabled(false);   // sem o realce claro do sistema por cima
@@ -354,38 +465,38 @@ final class SourcePicker {
             audioRow.setOrientation(HORIZONTAL);
             audioRow.setGravity(Gravity.CENTER_VERTICAL);
             audioLabel = label(c, Tr.t("Áudio"));
-            audioRow.addView(audioLabel, new LayoutParams(u(124), ViewGroup.LayoutParams.WRAP_CONTENT));
+            audioRow.addView(audioLabel, new LayoutParams(u(150), ViewGroup.LayoutParams.WRAP_CONTENT));
             audioVal = px(c, "", 32, 0xFFF4F4F6, 500);
             audioVal.setSingleLine(true);
             audioVal.setEllipsize(TextUtils.TruncateAt.END);
             audioRow.addView(audioVal, new LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
             LayoutParams ar = new LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-            ar.topMargin = u(22);
+            ar.topMargin = u(16);
             addView(audioRow, ar);
 
             soundRow = new LinearLayout(c);
             soundRow.setOrientation(HORIZONTAL);
             soundRow.setGravity(Gravity.CENTER_VERTICAL);
             soundLabel = label(c, Tr.t("Som"));
-            soundRow.addView(soundLabel, new LayoutParams(u(124), ViewGroup.LayoutParams.WRAP_CONTENT));
+            soundRow.addView(soundLabel, new LayoutParams(u(150), ViewGroup.LayoutParams.WRAP_CONTENT));
             soundChips = new LinearLayout(c);
             soundChips.setOrientation(HORIZONTAL);
             soundRow.addView(soundChips);
-            soundCodec = px(c, "", 32, GREY, 500);
+            soundCodec = px(c, "", 32, 0xFFC4C4CE, 500);
             soundCodec.setSingleLine(true);
             soundRow.addView(soundCodec, wrap(u(14)));
             LayoutParams sr = new LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-            sr.topMargin = u(14);
+            sr.topMargin = u(10);
             addView(soundRow, sr);
 
             addView(new View(c), new LayoutParams(1, 0, 1f));
             foot = new LinearLayout(c);
             foot.setOrientation(HORIZONTAL);
             foot.setGravity(Gravity.CENTER_VERTICAL);
-            size = px(c, "", 28, 0xFFB8B8C2, 500);
+            size = px(c, "", 30, 0xFFD6D6DE, 600);
             size.setSingleLine(true);
             foot.addView(size, new LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-            state = px(c, "", 26, GREEN, 700);
+            state = px(c, "", 28, GREEN, 700);
             state.setSingleLine(true);
             state.setLetterSpacing(0.06f);
             foot.addView(state, wrap(u(14)));
@@ -393,7 +504,7 @@ final class SourcePicker {
         }
 
         private TextView label(Context c, String t) {
-            TextView l = px(c, t.toUpperCase(Locale.ROOT), 22, GREY, 700);
+            TextView l = px(c, t.toUpperCase(Locale.ROOT), 28, 0xFFC4C4CE, 700);
             l.setLetterSpacing(0.14f);
             l.setSingleLine(true);
             return l;
@@ -407,10 +518,10 @@ final class SourcePicker {
             quality.setTextSize(TypedValue.COMPLEX_UNIT_PX, (q.length() > 6 ? 40 : 60) * S);
             chips.removeAllViews();
             String hdr = it.hdrFmt == null ? "" : it.hdrFmt;
-            if (it.upscaled) chips.addView(chip(a, Tr.t("ampliado"), 0xFFB8B8C2, 0x2E, 24), wrap(0));
-            if (hdr.startsWith("Dolby") || hdr.startsWith("DV")) chips.addView(chip(a, "Dolby Vision", LILAC, 0x33, 26), wrap(chips.getChildCount() == 0 ? 0 : u(10)));
+            if (it.upscaled) chips.addView(chip(a, Tr.t("ampliado"), 0xFFC4C4CE, 0x2E, 28), wrap(0));
+            if (hdr.startsWith("Dolby") || hdr.startsWith("DV")) chips.addView(chip(a, "Dolby Vision", LILAC, 0x33, 28), wrap(chips.getChildCount() == 0 ? 0 : u(10)));
             String h2 = hdr.startsWith("DV + ") ? hdr.substring(5) : hdr.startsWith("Dolby") ? "" : hdr;
-            if (!h2.isEmpty()) chips.addView(chip(a, h2, AMBER, 0x2E, 26), wrap(chips.getChildCount() == 0 ? 0 : u(10)));
+            if (!h2.isEmpty()) chips.addView(chip(a, h2, AMBER, 0x2E, 28), wrap(chips.getChildCount() == 0 ? 0 : u(10)));
             // áudio (idiomas)
             java.util.List<String> lc = SourceTags.langCodes(it.langs);   // o idioma já descoberto (inclui o nome do ficheiro do addon)
             String langs = lc.isEmpty() ? (it.pt ? "PT" : "") : (lc.size() == 1 && lc.get(0).equals("Multi") ? "Multi" : join(lc));
@@ -424,10 +535,10 @@ final class SourcePicker {
             String chLabel = ch.equals("2.0") ? Tr.t("Estéreo") : ch.equals("1.0") ? Tr.t("Mono") : ch;
             boolean atmos = codec.contains("Atmos");
             if (atmos) {
-                soundChips.addView(chip(a, ch.isEmpty() ? "Atmos" : "Atmos " + ch, BLUE, 0x2E, 26), wrap(0));
+                soundChips.addView(chip(a, ch.isEmpty() ? "Atmos" : "Atmos " + ch, BLUE, 0x2E, 28), wrap(0));
                 codec = codec.replace("Atmos", "").trim();
             } else if (!chLabel.isEmpty()) {
-                soundChips.addView(chip(a, chLabel, 0xFFF4F4F6, 0x1F, 26), wrap(0));
+                soundChips.addView(chip(a, chLabel, 0xFFF4F4F6, 0x1F, 28), wrap(0));
             }
             soundCodec.setText(codec);
             soundCodec.setVisibility(codec.isEmpty() ? View.GONE : View.VISIBLE);
@@ -437,7 +548,7 @@ final class SourcePicker {
             if (svc != null) { foot.removeView(svc); svc = null; }
             String sv = serviceChipLabel(it.service);
             if (!sv.isEmpty()) {
-                svc = px(a, sv, 26, 0xFFF4F4F6, 600);
+                svc = px(a, sv, 28, 0xFFF4F4F6, 600);
                 svc.setSingleLine(true);
                 svc.setPadding(u(16), u(6), u(16), u(6));
                 GradientDrawable o = Ui.round(0, u(12));

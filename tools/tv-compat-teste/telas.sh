@@ -86,6 +86,10 @@ key DPAD_DOWN; shot t-fontes-cartoes-baixo 1
 tela_abre --ez gfTestPicker true --ez gfTest4k true; sleep 6; shot t-fontes-4k 3
 tela_abre --ez gfTestPicker true --ez gfTestPickerAudio true; sleep 6; shot t-fontes-audio 3
 tela_abre --ez gfTestPicker true --ez gfTestPickerAudio true --es gfTestAudioPref de; sleep 6; shot t-fontes-audio-alemao 3
+# 185 fontes como num filme popular: 4K e 1080p (5 melhores de cada), foco na «★ MELHOR» e depois na 1.ª do 1080p
+tela_abre --ez gfTestPicker true --ez gfTestPickerMany true --es gfTestAudioPref none; sleep 7; shot t-fontes-muitas 3
+key DPAD_DOWN DPAD_DOWN; shot t-fontes-muitas-1080p 2
+key DPAD_DOWN DPAD_DOWN; shot t-fontes-muitas-1080p-baixo 2
 
 # pesquisa
 tela_abre --es gfTestScreen search; espera TvSearchActivity 30; shot t-pesquisa-teclado 5
