@@ -160,6 +160,12 @@ enum AnalysisReport {
     }
 
     /** POST de texto simples ao tópico; o ntfy transforma mensagens maiores que ~4 KB em anexo: divide em partes de ~3,6 KB (no máximo 4). true = todas as partes aceitas */
+    /** resumo de fluidez de um filme (paragens, imagens perdidas, memória): para o relatório diário */
+    static func fluidez(_ body: String) {
+        let text = "FramePlay \(appVersion()) | FLUIDEZ | processo main\nAparelho: \(osLine())\n" + body
+        sendQueue.async { _ = post(text, attempt: 1, kind: "FLUIDEZ", tag: "chart_with_downwards_trend") }
+    }
+
     /** «Reportar um problema» (menu de legendas): envia já, sem fila; done(true) = chegou (na thread principal) */
     static func userReport(_ body: String, done: @escaping (Bool) -> Void) {
         let text = "FramePlay \(appVersion()) | REPORTE | processo main\nAparelho: \(osLine())\n" + body

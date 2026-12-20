@@ -877,6 +877,20 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
             + " acerto_audio=\(audioAuto != nil ? "sim" : "nao") engasgos_com_audio=\(audioAuto?.capStallsTotal ?? 0) video=\(Int(tv.0))x\(Int(tv.1)) fluxo=\(AnalysisReport.streamType(url)) macos=\(ProcessInfo.processInfo.operatingSystemVersionString)\n"
         if let h = try? FileHandle(forWritingTo: f) { h.seekToEndOfFile(); h.write(Data(line.utf8)); h.closeFile() }
         else { try? line.write(to: f, atomically: true, encoding: .utf8) }
+        // o mesmo resumo vai para o servidor de relatórios (o relatório diário vê onde o Mac engasga); só filmes vistos mais de 5 min
+        let seen = Int(Double(playTicks + stallTicks) * 0.4)
+        if seen >= 300 && !PlayerWindowController.testLog {
+            let body = "título \(metaId) | memória do app \(PlayerWindowController.residentMB()) MB\n" + line.replacingOccurrences(of: " ", with: "\n")
+            AnalysisReport.fluidez(body)
+        }
+    }
+
+    /** memória residente do app (MB), para o resumo de fluidez */
+    static func residentMB() -> Int {
+        var info = mach_task_basic_info()
+        var count = mach_msg_type_number_t(MemoryLayout<mach_task_basic_info>.size / MemoryLayout<natural_t>.size)
+        let kr = withUnsafeMutablePointer(to: &info) { $0.withMemoryRebound(to: integer_t.self, capacity: Int(count)) { task_info(mach_task_self_, task_flavor_t(MACH_TASK_BASIC_INFO), $0, &count) } }
+        return kr == KERN_SUCCESS ? Int(info.resident_size / 1_048_576) : -1
     }
 
     /** quadros de vídeo perdidos até agora, só para o diagnóstico (-1 se o VLCKit não diz) */
@@ -1175,7 +1189,11 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
     /** depois de um refazer: volta a anexar as legendas (os "escravos" do VLC não passam para o VLCMedia novo) e repõe faixa de áudio, legenda e atraso */
     private func restoreTracks(_ snap: TrackSnapshot) {
         guard !finished else { return }
-        for c in attached {
+        // as legendas que o filme novo já tem (o carregamento pode tê-las juntado depois de reabrir): só junta as que faltam, senão ficavam a dobrar
+        let names = (player.videoSubTitlesNames as? [String]) ?? []
+        let have = names.filter { $0.contains("branco-") }.count
+        if have > 0 { log("recuperação: o filme já tem \(have) legenda(s) baixada(s) de \(attached.count): só junto as que faltam") }
+        for c in attached.dropFirst(have) {
             guard let f = c.file else { continue }
             let blank = f.deletingLastPathComponent().appendingPathComponent("branco-\(c.rank + 1).srt")
             if FileManager.default.fileExists(atPath: blank.path) { _ = player.addPlaybackSlave(blank, type: .subtitle, enforce: false) }
