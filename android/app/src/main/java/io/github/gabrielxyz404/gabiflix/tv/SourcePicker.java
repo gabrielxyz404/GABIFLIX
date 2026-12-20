@@ -41,7 +41,7 @@ final class SourcePicker {
 
     interface OnPick { void pick(Conta.Source s); }
 
-    private static final int COLS = 3, CARD_H = 350;
+    private static final int COLS = 3, CARD_H = 260;   // CARD_H: só até haver cartões; depois a altura é a do cartão mais cheio (CardAdapter.fitHeight)
 
     private final Activity a;
     private final Dialog d;
@@ -286,6 +286,8 @@ final class SourcePicker {
         static final int TOP = -2, STAY = -1;
         List<Object> items = new ArrayList<>();   // SourceItem.Section (cabeçalho) e SourceItem (cartão), por ordem
         SourceItem best;
+        private int cardH = 0;   // 0 = ainda sem medida
+        private Card probe;   // cartão só para medir
         private final List<int[]> lines = new ArrayList<>();   // as linhas de cartões (posições no adaptador)
         private int[] lineOf = new int[0], colOf = new int[0];
 
@@ -347,7 +349,31 @@ final class SourcePicker {
             items = next;
             best = nextBest;
             index();
+            int fit = fitHeight(next);
+            if (fit != cardH) { cardH = fit; notifyDataSetChanged(); return; }   // a altura mudou: todos os cartões a refazer
             r.dispatchUpdatesTo(this);
+        }
+
+        /** a altura de todos os cartões = a do mais cheio entre os que se mostram (medida a sério com o texto de cada um): iguais entre si e sem espaço vazio a mais */
+        private int fitHeight(List<Object> list) {
+            int w = cardW();
+            int h = 0;
+            try {
+                if (probe == null) probe = new Card(a);
+                for (Object o : list) {
+                    if (!(o instanceof SourceItem)) continue;
+                    probe.bind((SourceItem) o, true);
+                    probe.measure(View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
+                    h = Math.max(h, probe.getMeasuredHeight());
+                }
+            } catch (RuntimeException e) { TvMsg.log("fontes", e); }
+            return h > 0 ? h : u(CARD_H);
+        }
+
+        private int cardW() {
+            int w = grid.getWidth() - grid.getPaddingLeft() - grid.getPaddingRight();
+            if (w <= 0) w = a.getResources().getDisplayMetrics().widthPixels - 2 * Math.max(0, Ui.safeX(a) - u(GAP / 2f));
+            return w / COLS - u(GAP);
         }
 
         final class CH extends RecyclerView.ViewHolder {
@@ -383,9 +409,7 @@ final class SourcePicker {
                 return new HH(row, n, c);
             }
             Card c = new Card(parent.getContext());
-            int w = parent.getWidth() - parent.getPaddingLeft() - parent.getPaddingRight();
-            if (w <= 0) w = a.getResources().getDisplayMetrics().widthPixels - 2 * Math.max(0, Ui.safeX(a) - u(GAP / 2f));
-            RecyclerView.LayoutParams lp = new RecyclerView.LayoutParams(w / COLS - u(GAP), u(CARD_H));
+            RecyclerView.LayoutParams lp = new RecyclerView.LayoutParams(cardW(), cardH > 0 ? cardH : u(CARD_H));
             lp.setMargins(u(GAP / 2f), u(GAP / 2f), u(GAP / 2f), u(GAP / 2f));
             c.setLayoutParams(lp);
             CH h = new CH(c);
@@ -403,7 +427,11 @@ final class SourcePicker {
                 SourceItem.Section sc = (SourceItem.Section) o;
                 ((HH) h).name.setText(SourceItem.groupOf(sc.rank));
                 ((HH) h).num.setText(countText(sc.items.size(), sc.total));
-            } else if (h instanceof CH && o instanceof SourceItem) ((CH) h).card.bind((SourceItem) o, o == best);
+            } else if (h instanceof CH && o instanceof SourceItem) {
+                ViewGroup.LayoutParams lp = ((CH) h).card.getLayoutParams();
+                if (lp != null && cardH > 0 && lp.height != cardH) lp.height = cardH;
+                ((CH) h).card.bind((SourceItem) o, o == best);
+            }
         }
 
         @Override public int getItemCount() { return items.size(); }

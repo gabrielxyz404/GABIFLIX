@@ -275,6 +275,14 @@ final class SourceItem {
         return sizeGb < min ? 1 : 0;
     }
 
+    /** o quanto o tamanho se afasta do «bom» (maior = pior): 0 = dentro do ideal (1080p 4–15 GB, 4K 15–40 GB), 1 = desconhecido, 2 = acima do ideal, 3 = abaixo do mínimo (pouco débito) */
+    int sizeFit() {
+        if (sizeGb <= 0) return 1;
+        int q = not4k ? (int) qEff : qRank;
+        double min = q >= 4 ? 15 : q == 3 ? 4 : q == 2 ? 0.6 : 0, max = q >= 4 ? 40 : q == 3 ? 15 : q == 2 ? 4 : 1e9;
+        return sizeGb < min ? 3 : sizeGb > max ? 2 : 0;
+    }
+
     // ---------- língua do áudio preferida e o filtro de qualidade (as mesmas regras de ui/js/fontes.js) ----------
 
     private static volatile String audioPref = "";
@@ -318,14 +326,13 @@ final class SourceItem {
         if (a.cached != b.cached) return a.cached ? 1 : -1;
         if (a.langMatch() != b.langMatch()) return a.langMatch() ? 1 : -1;   // a língua do áudio preferida vem antes da qualidade (só há 4K/1080p à vista)
         if (a.qEff != b.qEff) return Double.compare(a.qEff, b.qEff);
-        if (a.sizeTier() != b.sizeTier()) return Integer.compare(b.sizeTier(), a.sizeTier());
+        if (a.sizeFit() != b.sizeFit()) return Integer.compare(b.sizeFit(), a.sizeFit());
         if (a.hdrRank() != b.hdrRank()) return Integer.compare(a.hdrRank(), b.hdrRank());
         if (a.audioRank() != b.audioRank()) return Integer.compare(a.audioRank(), b.audioRank());
         boolean oa = a.otherVersion(), ob = b.otherVersion();   // desempate: a que traz marca de outra versão (que o título não traz) fica atrás
         if (oa != ob) return oa ? -1 : 1;
-        if (a.qEff >= 4) return Double.compare(a.sizeGb, b.sizeGb);   // em 4K, a maior (mais débito; os enormes já desceram no sizeTier)
-        double sa = a.sizeGb > 0 ? a.sizeGb : 1e6, sb = b.sizeGb > 0 ? b.sizeGb : 1e6;
-        return Double.compare(sb, sa);   // nas outras, a mais pequena
+        // mesmo encaixe de tamanho: dentro do ideal (ou abaixo dele) a maior (mais débito); acima do ideal a mais pequena (mais perto dele)
+        return a.sizeFit() == 2 ? Double.compare(b.sizeGb, a.sizeGb) : Double.compare(a.sizeGb, b.sizeGb);
     }
 
     // ---------- as secções da janela de fontes: «4K» e «1080p», no máximo 5 fontes cada ----------

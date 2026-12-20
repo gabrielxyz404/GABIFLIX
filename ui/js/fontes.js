@@ -199,6 +199,13 @@
         var min = q >= 4 ? 6 : q === 3 ? 1.5 : q === 2 ? 0.6 : 0;
         return it.sizeGb < min ? 1 : 0;
     }
+    /** o quanto o tamanho se afasta do «bom» (maior = pior): 0 = dentro do ideal (1080p 4–15 GB, 4K 15–40 GB), 1 = desconhecido, 2 = acima do ideal, 3 = abaixo do mínimo (pouco débito) */
+    function sizeFit(it) {
+        if (!(it.sizeGb > 0)) return 1;
+        var q = it.not4k ? Math.floor(it.qEff) : it.qRank;
+        var min = q >= 4 ? 15 : q === 3 ? 4 : q === 2 ? 0.6 : 0, max = q >= 4 ? 40 : q === 3 ? 15 : q === 2 ? 4 : 1e9;
+        return it.sizeGb < min ? 3 : it.sizeGb > max ? 2 : 0;
+    }
     function cmp(a, b) { return a < b ? -1 : a > b ? 1 : 0; }
     // "outra versão": o nome da fonte traz uma marca de recorte (Director's Cut, Extended, "Rocky vs Drago"...) que o título do catálogo não traz. Só desempata (depois de
     // qualidade, tamanho, HDR e áudio), nunca muda a preferência de qualidade. Mesmas marcas de SourceVersion.java/.swift (vetores em tools/versao-fonte).
@@ -224,15 +231,14 @@
         var la = langMatch(a), lb = langMatch(b);
         if (la !== lb) return la ? 1 : -1;   // a língua do áudio preferida vem antes da qualidade (só há 4K/1080p à vista)
         if (a.qEff !== b.qEff) return cmp(a.qEff, b.qEff);
-        var ta = sizeTier(a), tb = sizeTier(b);
+        var ta = sizeFit(a), tb = sizeFit(b);
         if (ta !== tb) return cmp(tb, ta);
         if (hdrRank(a) !== hdrRank(b)) return cmp(hdrRank(a), hdrRank(b));
         if (audioRank(a) !== audioRank(b)) return cmp(audioRank(a), audioRank(b));
         var oa = otherVer(a), ob = otherVer(b);
         if (oa !== ob) return oa ? -1 : 1;
-        if (a.qEff >= 4) return cmp(a.sizeGb, b.sizeGb);   // em 4K, a maior (mais débito; os enormes já desceram no sizeTier)
-        var sa = a.sizeGb > 0 ? a.sizeGb : 1e6, sb = b.sizeGb > 0 ? b.sizeGb : 1e6;
-        return cmp(sb, sa);   // nas outras, a mais pequena
+        // mesmo encaixe de tamanho: dentro do ideal (ou abaixo dele) a maior (mais débito); acima do ideal a mais pequena (mais perto dele)
+        return ta === 2 ? cmp(b.sizeGb, a.sizeGb) : cmp(a.sizeGb, b.sizeGb);
     }
 
     // ---------- as secções da janela de fontes: «4K» e «1080p», no máximo 5 fontes cada ----------
@@ -280,5 +286,5 @@
     function usable(st) { return !!st && /^https?:\/\//i.test(st.url || '') && !st.externalUrl && !st.ytId; }
 
     FP.fontes = { applyTier: applyTier, parse: parse, serviceName: serviceName, stateLabel: stateLabel, kindLine: kindLine, metaLine: metaLine, langLine: langLine, setAudioPref: setAudioPref, langMatch: langMatch, high: high, visible: visible, sections: sections, secRank: secRank, sizeLabel: sizeLabel, groupOf: groupOf, groupRank: groupRank,
-        hdrRank: hdrRank, audioRank: audioRank, sizeTier: sizeTier, compareBest: compareBest, setTitle: setTitle, versionMark: versionMark, best: best, groups: groups, usable: usable };
+        hdrRank: hdrRank, audioRank: audioRank, sizeTier: sizeTier, sizeFit: sizeFit, compareBest: compareBest, setTitle: setTitle, versionMark: versionMark, best: best, groups: groups, usable: usable };
 })(window);
