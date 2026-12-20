@@ -60,6 +60,7 @@ html[data-fp-app="mac"] .fp-fs-head { padding-top: 52px; }   /* por baixo dos bo
 .fp-fs-bolt { flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
 .fp-fs-card.is-ready .fp-fs-state { color: #4ADE80; }
 .fp-fs-kind { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: 'Outfit', 'PlusJakartaSans', system-ui, sans-serif; font-size: 21px; font-weight: 700; }
+.fp-fs-lang { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; font-weight: 700; }   /* "Áudio DE/EN": a língua do áudio, sem opacidade (é o que se procura) */
 .fp-fs-meta { display: block; min-height: 1.3em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; opacity: .75; }
 
 /* estados: foco do teclado e rato por cima (só em ecrãs com rato); no toque, ao premir */
@@ -115,7 +116,7 @@ html[data-fp-app="mac"] .fp-fs-head { padding-top: 52px; }   /* por baixo dos bo
     .fp-fs-card { padding: 13px 14px; border-radius: 16px; }
     .fp-fs-ctop { font-size: 12px; gap: 8px; }
             .fp-fs-kind { font-size: 17px; }
-    .fp-fs-meta { font-size: 12px; }
+    .fp-fs-meta, .fp-fs-lang { font-size: 12px; }
     .fp-fs-card:focus-visible { transform: none; box-shadow: 0 0 0 3px #fff; }
 }
 @media (max-width: 700px) and (max-height: 520px) { .fp-fs-head { grid-template-columns: 1fr auto auto; grid-template-areas: "kicker kicker close" "title best best"; } .fp-fs-best { justify-self: end; margin-top: 0; } }

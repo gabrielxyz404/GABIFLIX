@@ -71,10 +71,16 @@ final class SourceTags {
             case "\uD83C\uDDEC\uD83C\uDDE7":
             case "\uD83C\uDDFA\uD83C\uDDF8": return "EN";
             case "\uD83C\uDDEA\uD83C\uDDF8":
-            case "\uD83C\uDDF2\uD83C\uDDFD": return "ES";
+            case "\uD83C\uDDF2\uD83C\uDDFD":
+            case "\uD83C\uDDE6\uD83C\uDDF7": return "ES";
             case "\uD83C\uDDEB\uD83C\uDDF7": return "FR";
             case "\uD83C\uDDEE\uD83C\uDDF9": return "IT";
-            case "\uD83C\uDDE9\uD83C\uDDEA": return "DE";
+            case "\uD83C\uDDE9\uD83C\uDDEA":
+            case "\uD83C\uDDE6\uD83C\uDDF9":
+            case "\uD83C\uDDE8\uD83C\uDDED": return "DE";
+            case "\uD83C\uDDF3\uD83C\uDDF1": return "NL";
+            case "\uD83C\uDDF5\uD83C\uDDF1": return "PL";
+            case "\uD83C\uDDF9\uD83C\uDDF7": return "TR";
             case "\uD83C\uDDEF\uD83C\uDDF5": return "JA";
             case "\uD83C\uDDF0\uD83C\uDDF7": return "KO";
             case "\uD83C\uDDEE\uD83C\uDDF3": return "HI";

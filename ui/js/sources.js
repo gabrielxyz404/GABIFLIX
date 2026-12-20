@@ -35,10 +35,20 @@
     var PT_WORD = lgWord('portuguese|portugu[eê]s'), PT_CODE = lgCode('por');
     var US = lgRule('🇺🇸', 'en[-_. ]?us|us english|american english'), GB = lgRule('🇬🇧', null, 'english|ingl[eê]s', 'eng');
     var MX = lgRule('🇲🇽', 'latino|latin american'), ES = lgRule('🇪🇸', null, 'spanish|espa[nñ]ol|espanhol|castellano', 'esp|spa');
-    var OTHERS = [lgRule('🇫🇷', null, 'french|fran[cç]ais|franc[eê]s', 'fre|fra|vff|vfq'), lgRule('🇮🇹', null, 'italian|italiano', 'ita'),
-        lgRule('🇩🇪', null, 'german|deutsch|alem[aã]o', 'ger|deu'), lgRule('🇯🇵', null, 'japanese|jap[oó]n[eê]s|japones', 'jap|jpn'),
+    var OTHERS = [lgRule('🇫🇷', 'truefrench|vff|vfi|vfq|vf2', 'french|fran[cç]ais|franc[eê]s', 'fre|fra'), lgRule('🇮🇹', null, 'italian|italiano', 'ita'),
+        lgRule('🇩🇪', null, 'german|deutsch|alem[aã]o|alem[aá]n', 'ger|deu'), lgRule('🇯🇵', null, 'japanese|jap[oó]n[eê]s|japones', 'jap|jpn'),
         lgRule('🇰🇷', null, 'korean|coreano', 'kor'), lgRule('🇮🇳', null, 'hindi', 'hin'), lgRule('🇷🇺', null, 'russian|russo', 'rus')];
-    var MULTI = lgWord('multi(?:[ ._-]?(?:audios?|[aá]udios?|lang(?:uages?)?|idiomas?))?');
+    var MULTI = lgWord('multi(?:[ ._-]?(?:audios?|[aá]udios?|lang(?:uages?)?|idiomas?))?|ml|dual[ ._-]?[aá]udio|dual[ ._-]?lang(?:uage)?');
+    // "DL" (dual language) nos releases alemães = alemão + inglês; não confundir com «WEB-DL» nem com o selo [DL] do Debrid-Link
+    var WEBDL_TXT = /web[-._ ]?dl/g;
+    var SVC_TAG = new RegExp('\\[\\s*(?:rd|tb|ad|pm|dl|oc|ed|pkp)\\s*(?:\\+|\u26a1|\u2b07\\uFE0F?|download|cached)?\\s*\\]|(?:^|[^' + L + '])dl\\s*(?:\\+|\u26a1|\u2b07\\uFE0F?|download)', 'g');
+    var DL = lgWord('dl');
+    // ano ou SxxEyy: o que vem depois, no nome do ficheiro, já não é o título do filme (onde "German", "Italian"... podem ser parte do nome)
+    var RELEASE_MARK = new RegExp('(?:^|[^0-9])(?:19|20)[0-9]{2}(?![0-9])|(?:^|[^' + L + '])s[0-9]{1,2}e[0-9]{1,3}(?![0-9])');
+    // códigos de duas letras em MAIÚSCULAS, só entre parênteses/retos ou ligados por / | + , ("[DE]", "DE/EN", "DE+EN"): "de", "it", "es" minúsculos são palavras comuns
+    var C2 = '(?:DE|EN|FR|IT|ES|PT)';
+    var CODES2 = new RegExp('[\\[(]\\s*(' + C2 + '(?:\\s*[/|+,&-]\\s*' + C2 + ')*)\\s*[\\])]|(?:^|\\s)(' + C2 + '(?:\\s*[/|+,]\\s*' + C2 + ')+)(?=\\s|$|[\\])])', 'gm');
+    var CODE_FLAG = { DE: '🇩🇪', EN: '🇬🇧', FR: '🇫🇷', IT: '🇮🇹', ES: '🇪🇸', PT: '🇵🇹' };
     function hit(r, all, weak, words) {
         if (r.strong && r.strong.test(all)) return true;
         if (r.code && r.code.test(all)) return true;
@@ -46,13 +56,22 @@
     }
     function regional(cp) { return cp >= 0x1F1E6 && cp <= 0x1F1FF; }
     function langs(st) {
-        var rawName = String(st.name || ''), rawDesc = String(st.description || '');
+        var rawName = String(st.name || ''), rawDesc = String(st.description != null && st.description !== '' ? st.description : (st.title || ''));
+        var fn = String((st.behaviorHints && st.behaviorHints.filename) || '');   // o nome do ficheiro conta como a 1.ª linha da descrição
+        if (fn && rawDesc.indexOf(fn) < 0) rawDesc = fn + '\n' + rawDesc;
         var n = rawName.toLowerCase(), t = rawDesc.toLowerCase(), all = n + '\n' + t;
         var lines = t.split(/\r?\n/), weak = n + '\n' + (lines.length > 1 ? lines.slice(1).join('\n') : lines[0]);
+        if (lines.length > 1) {   // da 1.ª linha só o que vem depois do ano / SxxEyy (as marcas de idioma do nome do ficheiro: "Filme.2020.German.DL.1080p")
+            var rm = RELEASE_MARK.exec(lines[0]);
+            if (rm) weak += '\n' + lines[0].slice(rm.index + rm[0].length);
+        }
         var found = [];
         function add(f) { if (found.indexOf(f) < 0) found.push(f); }
         var raw = Array.from(rawName + '\n' + rawDesc);
         for (var i = 0; i < raw.length - 1; i++) if (regional(raw[i].codePointAt(0)) && regional(raw[i + 1].codePointAt(0))) { add(raw[i] + raw[i + 1]); i++; }
+        var cm, rawAll = rawName + '\n' + rawDesc;   // "[DE]", "DE/EN", "DE+EN" (maiúsculas)
+        CODES2.lastIndex = 0;
+        while ((cm = CODES2.exec(rawAll))) { (cm[1] || cm[2]).split(/[^A-Z]+/).forEach(function (c) { if (CODE_FLAG[c]) add(CODE_FLAG[c]); }); }
         var pt = hit(PT, all, weak, false), br = hit(BR, all, weak, false);
         if (!br && !pt && (PT_WORD.test(weak) || PT_CODE.test(all))) br = true;
         if (br) add(BR.flag);
@@ -64,6 +83,8 @@
         if (mx) add(MX.flag);
         if (hit(ES, all, weak, !mx)) add(ES.flag);
         OTHERS.forEach(function (r) { if (hit(r, all, weak, true)) add(r.flag); });
+        // release alemão "DL" = dual language (alemão + inglês)
+        if (found.indexOf('🇩🇪') >= 0 && found.indexOf(GB.flag) < 0 && found.indexOf(US.flag) < 0 && DL.test(all.replace(WEBDL_TXT, ' ').replace(SVC_TAG, ' '))) add(GB.flag);
         if (!found.length) return MULTI.test(all) ? 'Multi' : '';
         var out = [];
         [BR.flag, PT.flag].forEach(function (f) { var k = found.indexOf(f); if (k >= 0) { out.push(f); found.splice(k, 1); } });
@@ -73,6 +94,15 @@
         return txt;
     }
 
+    /** "🇧🇷 🇬🇧 +2" / "Multi" / "" -> ["PT-BR", "EN"] (o "+N" não tem código: fica de fora). Mesmos códigos de SourceTags.langCodes (TV) */
+    var FLAG_CODE = { '🇧🇷': 'PT-BR', '🇵🇹': 'PT', '🇬🇧': 'EN', '🇺🇸': 'EN', '🇪🇸': 'ES', '🇲🇽': 'ES', '🇦🇷': 'ES', '🇫🇷': 'FR', '🇮🇹': 'IT', '🇩🇪': 'DE', '🇦🇹': 'DE', '🇨🇭': 'DE', '🇯🇵': 'JA', '🇰🇷': 'KO', '🇮🇳': 'HI', '🇷🇺': 'RU', '🇳🇱': 'NL', '🇵🇱': 'PL', '🇹🇷': 'TR' };
+    function langCodes(flags) {
+        var out = [];
+        if (!flags) return out;
+        if (flags === 'Multi') return ['Multi'];
+        String(flags).split(' ').forEach(function (f) { var c = FLAG_CODE[f]; if (c && out.indexOf(c) < 0) out.push(c); });
+        return out;
+    }
     // ---- HDR ----
     function hdrWord(alt) { return new RegExp('(?:^|[^a-z0-9\\u00e0-\\u00ff])(?:' + alt + ')(?![a-z0-9\\u00e0-\\u00ff])', 'm'); }
     var DV = hdrWord('dv|dovi|dolby[ ._-]?vision'), H10P = hdrWord('hdr10(?:\\+|[ ._-]?plus)'), H10 = hdrWord('hdr10'), HANY = hdrWord('hdr'), HLG = hdrWord('hlg');
@@ -173,5 +203,5 @@
     var HEAVY = /\b(DTS|TrueHD|E-?AC-?3|AC-?3|DDP?\+?(\s?[257]\.[01])?|Dolby\s?Digital|Atmos)\b/i;
     // lista simples (sem player nativo): fontes com link direto primeiro, torrents no fim
     function ordered(list) { return list.map(function (st, i) { return { st: st, i: i }; }).sort(function (a, b) { return ((isTorrent(a.st) ? 1 : 0) - (isTorrent(b.st) ? 1 : 0)) || (a.i - b.i); }).map(function (x) { return x.st; }); }
-    FP.sources = { res: RES, external: external, heavy: HEAVY, ordered: ordered, isTorrent: isTorrent, playable: playable, parse: parse, langs: langs, hdr: hdr, serviceLabel: serviceLabel, tabs: tabs, rows: rows };
+    FP.sources = { res: RES, external: external, heavy: HEAVY, ordered: ordered, isTorrent: isTorrent, playable: playable, parse: parse, langs: langs, langCodes: langCodes, hdr: hdr, serviceLabel: serviceLabel, tabs: tabs, rows: rows };
 })(window);

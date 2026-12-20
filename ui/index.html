@@ -26,7 +26,7 @@ if(innerWidth<=700){var k=document.createElement('link');k.rel='preload';k.as='f
 <link rel="stylesheet" href="css/base.css?v=02df5fcb">
 <link rel="stylesheet" href="css/inicio.css?v=8df621d7">
 <link rel="stylesheet" href="css/detail.css?v=296d6f84" media="print" data-lazy onload="this.media='all'">
-<link rel="stylesheet" href="css/fontes.css?v=c37c6fc9" media="print" data-lazy onload="this.media='all'">
+<link rel="stylesheet" href="css/fontes.css?v=31344562" media="print" data-lazy onload="this.media='all'">
 <link rel="stylesheet" href="css/service.css?v=0cad6803">
 <link rel="stylesheet" href="css/settings.css?v=bd630bb2">
 <link rel="stylesheet" href="css/variants.css?v=26c23142">
@@ -39,15 +39,15 @@ if(innerWidth<=700){var k=document.createElement('link');k.rel='preload';k.as='f
 <script>/* folhas que o Início das apps não usa (ficha e janela de fontes; as outras são pequenas e uma página aberta logo a seguir deslocava-se ao chegarem) não bloqueiam o primeiro desenho: carregam em segundo plano (media=print até chegarem). Fora do Início das apps (ligação direta a outra página, web) são normais, como antes */
 (function(){try{var h=location.hash;if(/GabiFlixApp\//.test(navigator.userAgent)&&(!h||h==='#'||h==='#/'))return;var l=document.querySelectorAll('link[data-lazy]');for(var i=0;i<l.length;i++)l[i].media='all'}catch(e){var q=document.querySelectorAll('link[data-lazy]');for(var k=0;k<q.length;k=k+1)q[k].media='all'}})()</script>
 <script>/* língua da interface: só o dicionário da língua escolhida (Definições; Automática = a do aparelho se for en/es/fr/de) é pedido, em ordem com os outros scripts (defer). O português está no próprio código. Os ?v= acompanham tools/ui-versao.py */
-(function(w){var V={en:'js/i18n/en.js?v=690df287',es:'js/i18n/es.js?v=65f1a886',fr:'js/i18n/fr.js?v=46136ea4',de:'js/i18n/de.js?v=6a51c2fb'};w.FP_I18N_SRC=function(l){return V[l]};try{var p=localStorage.getItem('fp.lang')||'auto',L=['pt','en','es','fr','de'],l=null;if(L.indexOf(p)>=0)l=p;else{var n=navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||'pt'];for(var i=0;i<n.length&&!l;i++){var c=String(n[i]||'').slice(0,2).toLowerCase();if(L.indexOf(c)>=0)l=c}}if(l&&V[l])document.write('<script defer src="'+V[l]+'"><\/script>')}catch(e){}})(window)</script>
+(function(w){var V={en:'js/i18n/en.js?v=30ba873b',es:'js/i18n/es.js?v=61e48463',fr:'js/i18n/fr.js?v=d333aa31',de:'js/i18n/de.js?v=0e4e80dc'};w.FP_I18N_SRC=function(l){return V[l]};try{var p=localStorage.getItem('fp.lang')||'auto',L=['pt','en','es','fr','de'],l=null;if(L.indexOf(p)>=0)l=p;else{var n=navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||'pt'];for(var i=0;i<n.length&&!l;i++){var c=String(n[i]||'').slice(0,2).toLowerCase();if(L.indexOf(c)>=0)l=c}}if(l&&V[l])document.write('<script defer src="'+V[l]+'"><\/script>')}catch(e){}})(window)</script>
 <script defer src="js/abertura.js?v=3474ffee"></script>
 <script defer src="js/fp.js?v=eb57b335"></script>
 <script defer src="js/i18n.js?v=d8469e90"></script>
 <script defer src="js/scale.js?v=2ebbf540"></script>
 <script defer src="js/api.js?v=d590ccc1"></script>
 <script defer src="js/addons.js?v=015732b4"></script>
-<script defer src="js/sources.js?v=113c57d4"></script>
-<script defer src="js/fontes.js?v=56047170"></script>
+<script defer src="js/sources.js?v=f508f476"></script>
+<script defer src="js/fontes.js?v=2a582ccc"></script>
 <script defer src="js/continuar.js?v=69d34d6f"></script>
 <script defer src="js/store.js?v=46c13482"></script>
 <script defer src="js/logos.js?v=47b2b410"></script>
@@ -61,12 +61,12 @@ if(innerWidth<=700){var k=document.createElement('link');k.rel='preload';k.as='f
 <script defer src="js/v-home.js?v=993e1d1c"></script>
 <script defer src="js/v-service.js?v=166f6dca"></script>
 <script defer src="js/v-inicio.js?v=fd027192"></script>
-<script defer src="js/v-fontes.js?v=7fc68a1e"></script>
+<script defer src="js/v-fontes.js?v=94c02893"></script>
 <script defer src="js/similar.js?v=6fea744a"></script>
 <script defer src="js/pessoas.js?v=0533725b"></script>
 <script defer src="js/trailer.js?v=ec9bf165"></script>
 <script defer src="js/v-detail.js?v=2b8b303d"></script>
-<script defer src="js/v-settings.js?v=ed720e44"></script>
+<script defer src="js/v-settings.js?v=825c9bc2"></script>
 <script defer src="js/v-search.js?v=8cb358d1"></script>
 <script defer src="js/v-library.js?v=f54c57c3"></script>
 <script defer src="js/v-addons.js?v=f03e6998"></script>

@@ -67,6 +67,7 @@ final class SourcePicker {
         this.a = a;
         this.onPick = onPick;
         SourceItem.setTitle(title);   // desempate por "outra versão"
+        SourceItem.setAudioPref(AudioPref.get(a));   // língua do áudio preferida (Definições)
         DisplayMetrics dm = a.getResources().getDisplayMetrics();
         S = Math.max(0.3f, Math.min(dm.widthPixels / 1920f, dm.heightPixels / 1080f));
         d = new Dialog(a, android.R.style.Theme_Translucent_NoTitleBar_Fullscreen);
@@ -211,13 +212,14 @@ final class SourcePicker {
     }
 
     private void doUpdate(List<Conta.Source> all, boolean finished) {
-        List<SourceItem> items = new ArrayList<>();
+        List<SourceItem> parsedAll = new ArrayList<>();
         for (Conta.Source s : all) {
             if (s.torrent || s.url == null) continue;   // sem Real-Debrid/TorBox não toca
             SourceItem it = parsed.get(s);
             if (it == null) parsed.put(s, it = SourceItem.parse(s).applyMeasured(it0(s)));
-            items.add(it);
+            parsedAll.add(it);
         }
+        final List<SourceItem> items = SourceItem.visible(parsedAll, finished);   // só 4K e 1080p (720p e abaixo só se não houver mais nada)
         bestItem = SourceItem.best(items);
         java.util.Collections.sort(items, (x, y) -> SourceItem.compareBest(y, x));   // melhor primeiro; estável: a ordem do addon mantém-se nos empates
         count = items.size();
@@ -410,7 +412,8 @@ final class SourcePicker {
             String h2 = hdr.startsWith("DV + ") ? hdr.substring(5) : hdr.startsWith("Dolby") ? "" : hdr;
             if (!h2.isEmpty()) chips.addView(chip(a, h2, AMBER, 0x2E, 26), wrap(chips.getChildCount() == 0 ? 0 : u(10)));
             // áudio (idiomas)
-            String langs = g.langs.isEmpty() ? (it.pt ? "PT" : "") : (g.langs.size() == 1 && g.langs.get(0).equals("Multi") ? "Multi" : join(g.langs));
+            java.util.List<String> lc = SourceTags.langCodes(it.langs);   // o idioma já descoberto (inclui o nome do ficheiro do addon)
+            String langs = lc.isEmpty() ? (it.pt ? "PT" : "") : (lc.size() == 1 && lc.get(0).equals("Multi") ? "Multi" : join(lc));
             audioVal.setText(langs);
             audioRow.setVisibility(langs.isEmpty() ? View.GONE : View.VISIBLE);
             // som: «Atmos 7.1» em azul + codec em cinza; sem Atmos: canais num selo neutro + codec

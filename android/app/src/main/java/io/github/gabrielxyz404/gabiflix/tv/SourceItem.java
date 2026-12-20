@@ -126,7 +126,7 @@ final class SourceItem {
             else if (AV1.matcher(all).find()) ty = ty.isEmpty() ? "AV1" : ty + " AV1";
         }
         it.type = ty;
-        if (s.langs == null) s.langs = SourceLangs.detect(s.name, s.title);   // uma vez por fonte
+        if (s.langs == null) s.langs = SourceLangs.detect(s.name, s.title, s.file);   // uma vez por fonte
         it.langs = s.langs;
         if (s.hdrFmt == null) s.hdrFmt = SourceHdr.detect(s.name, s.title);   // uma vez por fonte
         it.hdrFmt = s.hdrFmt;
@@ -274,6 +274,39 @@ final class SourceItem {
         return sizeGb < min ? 1 : 0;
     }
 
+    // ---------- língua do áudio preferida e o filtro de qualidade (as mesmas regras de ui/js/fontes.js) ----------
+
+    private static volatile String audioPref = "";
+    /** a língua do áudio preferida das Definições: "" (nenhuma), "pt", "en", "de", "es", "fr" ou "it"; fontes com essa língua vão à frente (e «Tocar a melhor» prefere-as) */
+    static void setAudioPref(String code) { audioPref = code == null ? "" : code.trim().toLowerCase(Locale.ROOT); }
+    static String audioPref() { return audioPref; }
+    private String lmPref = null;
+    private boolean lm;
+    /** o áudio desta fonte inclui a língua preferida ("pt" aceita PT e PT-BR); sem preferência ou sem língua conhecida: não */
+    boolean langMatch() {
+        String p = audioPref;
+        if (!p.equals(lmPref)) {
+            lm = false;
+            if (!p.isEmpty()) for (String c : SourceTags.langCodes(langs)) if (c.equalsIgnoreCase(p) || (p.equals("pt") && c.equals("PT-BR"))) lm = true;
+            lmPref = p;
+        }
+        return lm;
+    }
+
+    /** 4K (também o ampliado) ou 1080p: o que se mostra. Abaixo disso (720p, SD, CAM, sem resolução conhecida) só entra quando não há nada melhor */
+    boolean high() { return qEff >= 3; }
+
+    /**
+     * As fontes a mostrar: só 4K e 1080p; se não houver nenhuma, as restantes (para não ficar sem nada) — mas só quando a procura acabou ({@code finished}),
+     * para um 720p que chega primeiro não aparecer e desaparecer logo a seguir. Fontes sem resolução conhecida contam como «restantes».
+     */
+    static List<SourceItem> visible(List<SourceItem> all, boolean finished) {
+        List<SourceItem> hi = new ArrayList<>();
+        for (SourceItem it : all) if (it.high()) hi.add(it);
+        if (!hi.isEmpty()) return hi;
+        return finished ? new ArrayList<>(all) : hi;
+    }
+
     private static volatile String catalogTitle = "";
     /** o título do catálogo da janela de fontes aberta (vazio = sem desempate por versão) */
     static void setTitle(String t) { catalogTitle = t == null ? "" : t; }
@@ -282,6 +315,7 @@ final class SourceItem {
     /** positivo se {@code a} é melhor que {@code b}: pronta na hora, qualidade, tamanho razoável, HDR, áudio, e por fim a mais pequena */
     static int compareBest(SourceItem a, SourceItem b) {
         if (a.cached != b.cached) return a.cached ? 1 : -1;
+        if (a.langMatch() != b.langMatch()) return a.langMatch() ? 1 : -1;   // a língua do áudio preferida vem antes da qualidade (só há 4K/1080p à vista)
         if (a.qEff != b.qEff) return Double.compare(a.qEff, b.qEff);
         if (a.sizeTier() != b.sizeTier()) return Integer.compare(b.sizeTier(), a.sizeTier());
         if (a.hdrRank() != b.hdrRank()) return Integer.compare(a.hdrRank(), b.hdrRank());

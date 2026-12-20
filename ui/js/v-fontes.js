@@ -36,6 +36,7 @@
         var close = el('button', 'fp-fs-close'); close.type = 'button'; close.setAttribute('aria-label', FP.t('Fechar')); close.setAttribute('data-fp', 'fs-close');
         close.appendChild(FP.svg(FP.ICON.close, 22, false, '2.4')); close.addEventListener('click', function () { o.onClose(); });
         head.appendChild(close);
+        F.setAudioPref(FP.settings.get('audioLang') || '');   // língua do áudio preferida (Definições): as fontes com ela vão à frente
         F.setTitle(o.title);   // desempate por "outra versão" (marca no nome que o título não traz)
         var h1 = el('h1', 'fp-fs-title'); h1.appendChild(el('span', 'fp-fs-name', o.title || FP.t('Fontes')));
         if (o.sub) h1.appendChild(el('span', 'fp-fs-sub', o.sub));
@@ -55,12 +56,13 @@
         var BOLT = '<svg class="fp-fs-bolt" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M13 3L5 13.5h6L10 21l8-10.5h-6z"/></svg>';
         function makeCard(it) {
             var b = el('button', 'fp-fs-card' + (it.cached ? ' is-ready' : '') + (reduce ? '' : ' is-new')); b.type = 'button'; b.setAttribute('data-fp', 'source');
-            var svc = F.serviceName(it.service), kind = F.kindLine(it), meta = tm(F.metaLine(it)), state = F.stateLabel(it), bolt = /^⚡/.test(state);
+            var svc = F.serviceName(it.service), kind = F.kindLine(it), meta = tm(F.metaLine(it, it.langs.length > 0)), state = F.stateLabel(it), bolt = /^⚡/.test(state), lg = F.langLine(it);
             var shownState = FP.t(state.replace(/^⚡\s*/, '')), shownKind = kind === 'Sem detalhes' ? '' : tl(kind);   // «Sem detalhes» não diz nada: a linha desaparece (as regras de F.* são as da TV e não mudam)
+            var shownLang = lg ? FP.t('Áudio') + ' ' + lg : '';   // a língua do áudio ("Áudio DE/EN"); sem informação, sem etiqueta
             // um só innerHTML (textos escapados): bem mais barato do que criar 6 nós por cartão quando chegam dezenas de fontes
             b.innerHTML = '<span class="fp-fs-ctop"><span class="fp-fs-addon">' + esc(it.addon || FP.t('Fonte')) + '</span><span class="fp-fs-state">' + (bolt ? BOLT : '') + esc(shownState) + '</span></span>' +
-                (shownKind ? '<span class="fp-fs-kind">' + esc(shownKind) + '</span>' : '') + '<span class="fp-fs-meta">' + esc([svc, meta].filter(Boolean).join(' · ')) + '</span>';
-            b.setAttribute('aria-label', [svc, it.addon, tl(F.groupOf(it.gRank)), shownState, shownKind, meta].filter(Boolean).join(', '));
+                (shownKind ? '<span class="fp-fs-kind">' + esc(shownKind) + '</span>' : '') + (shownLang ? '<span class="fp-fs-lang">' + esc(shownLang) + '</span>' : '') + '<span class="fp-fs-meta">' + esc([svc, meta].filter(Boolean).join(' · ')) + '</span>';
+            b.setAttribute('aria-label', [svc, it.addon, tl(F.groupOf(it.gRank)), shownState, shownKind, shownLang, meta].filter(Boolean).join(', '));
             b.addEventListener('click', function () { o.onPick(it.st); });   // sempre ESTA fonte (não a posição, que muda quando chegam outras)
             if (!reduce) b.addEventListener('animationend', function () { b.classList.remove('is-new'); });
             return b;
@@ -166,12 +168,15 @@
         function apply() {
             if (sortPhase === 1) return;   // as filas estão tapadas a ser arrumadas: o que chegar espera pelo fim
             var raw = pending; if (!raw) return;
-            var seen = new Set(), cur = [];
+            var seen = new Set(), cur = [], all = [];
             raw.list.forEach(function (st) {
                 if (!F.usable(st)) return;
                 var en = entries.get(st); if (!en) { en = { it: F.parse(st), node: null, ok: false }; entries.set(st, en); }
-                seen.add(st); cur.push(en);
+                seen.add(st); all.push(en);
             });
+            // só 4K e 1080p; 720p e abaixo só aparecem se não houver mais nada (e só quando a procura acabou: não aparecem para desaparecer logo a seguir)
+            var vis = new Set(F.visible(all.map(function (en) { return en.it; }), raw.done));
+            all.forEach(function (en) { if (vis.has(en.it)) cur.push(en); else { if (en.node) { en.node.remove(); en.node = null; } en.ok = false; } });
             entries.forEach(function (en, st) { if (!seen.has(st)) { if (en.node) en.node.remove(); entries.delete(st); } });
             // as fontes novas entram aos poucos (as melhores primeiro): dezenas de cartões de uma vez seriam uma tarefa longa
             var fresh = cur.filter(function (en) { return !en.ok; });
@@ -185,7 +190,7 @@
             var items = shown.map(function (en) { return en.it; });
             best = F.best(cur.map(function (en) { return en.it; }));
             var groups = F.groups(items);
-            if (!done) [4, 3, 2].forEach(function (r) { if (!groups.some(function (g) { return g.rank === r; })) groups.push({ rank: r, label: F.groupOf(r), items: [] }); });   // enquanto procura: 4K, 1080p e 720p com lugar reservado
+            if (!done) [4, 3].forEach(function (r) { if (!groups.some(function (g) { return g.rank === r; })) groups.push({ rank: r, label: F.groupOf(r), items: [] }); });   // enquanto procura: 4K e 1080p com lugar reservado
             groups.sort(function (a, b) { return b.rank - a.rank; });
 
             // Enquanto procura, as fontes novas entram no fim da fila (nada do que se vê muda de sítio). Só no fim a fila fica por ordem de qualidade:

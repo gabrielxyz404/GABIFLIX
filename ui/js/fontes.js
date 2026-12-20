@@ -46,7 +46,7 @@
         name = name.replace(UPACC, '\u00b7'); title = title.replace(UPACC, '\u00b7');
         var all = name + '\n' + title;
         var it = { st: st, addon: txt(st && st.addon && st.addon.name).trim(), service: '', cached: false, quality: '', qRank: 0, sizeGb: 0, pt: false,
-            hdrFmt: '', audio: '', subsPt: false, type: '', upscaled: false, not4k: false, measuredH: 0, key: '', gRank: 0, qEff: 0, verText: rawName + ' ' + rawTitle };
+            hdrFmt: '', audio: '', langs: [], subsPt: false, type: '', upscaled: false, not4k: false, measuredH: 0, key: '', gRank: 0, qEff: 0, verText: rawName + ' ' + rawTitle };
         // serviço de debrid e se já está pronto
         var flag = null, m;
         if ((m = SVC_BRACKET.exec(all))) { it.service = m[1].toUpperCase(); flag = m[2]; }
@@ -75,6 +75,7 @@
             if (!isNaN(v)) it.sizeGb = z[2].toUpperCase().charAt(0) === 'M' ? v / 1024 : v;
         }
         it.pt = PT.test(all);
+        it.langs = st ? FP.sources.langCodes(FP.sources.langs(st)) : [];   // a língua do áudio (PT-BR, EN, DE...; "Multi"); vazio = não se sabe (as mesmas regras de SourceLangs.java)
         it.subsPt = SUBS_PT.test(all);
         // áudio
         var ch = CH71.test(all) ? '7.1' : CH51.test(all) ? '5.1' : CH20.test(all) ? '2.0' : '';
@@ -130,14 +131,34 @@
         if (it.subsPt) p.push('legendas PT');
         return p.length ? join(p) : 'Sem detalhes';
     }
-    /** "WEB-DL · 18,4 GB · PT" */
-    function metaLine(it) {
+    /** "WEB-DL · 18,4 GB · PT" (noPt: sem o "PT": o cartão mostra as línguas à parte, em langLine) */
+    function metaLine(it, noPt) {
         var p = [];
         if (it.type) p.push(it.type);
         var sz = sizeLabel(it.sizeGb);
         if (sz) p.push(sz);
-        if (it.pt) p.push('PT');
+        if (it.pt && !noPt) p.push('PT');
         return join(p);
+    }
+    /** as línguas do áudio, "DE/EN" ou "Multi"; vazio se a fonte não diz (nada se inventa) */
+    function langLine(it) { return it.langs.join('/'); }
+
+    // ---------- língua do áudio preferida e o filtro de qualidade (as mesmas regras de SourceItem.java) ----------
+    var audioPref = '';
+    /** "" (nenhuma), "pt", "en", "de", "es", "fr" ou "it": as fontes com essa língua vão à frente e "Tocar a melhor" prefere-as */
+    function setAudioPref(c) { audioPref = String(c || '').toLowerCase(); }
+    function langMatch(it) {
+        if (!audioPref) return false;
+        for (var i = 0; i < it.langs.length; i++) { var c = it.langs[i]; if (c.toLowerCase() === audioPref || (audioPref === 'pt' && c === 'PT-BR')) return true; }
+        return false;
+    }
+    /** 4K (também o ampliado) ou 1080p */
+    function high(it) { return it.qEff >= 3; }
+    /** as fontes a mostrar: só 4K e 1080p; se não houver nenhuma, as restantes (720p, SD, CAM e as sem resolução conhecida) para não ficar sem nada, mas só quando a procura acabou
+     *  (para um 720p que chega primeiro não aparecer e desaparecer logo a seguir) */
+    function visible(items, done) {
+        var hi = items.filter(high);
+        return hi.length || !done ? hi : items.slice();
     }
     /** "18,4 GB", "4 GB", "850 MB"; vazio se o addon não disse o tamanho. Arredonda como o Java (meio para cima sobre o valor decimal) */
     function sizeLabel(gb) {
@@ -198,6 +219,8 @@
     /** positivo se a é melhor que b: pronta na hora, qualidade, tamanho razoável, HDR, áudio, sem marca de outra versão, e por fim a mais pequena */
     function compareBest(a, b) {
         if (a.cached !== b.cached) return a.cached ? 1 : -1;
+        var la = langMatch(a), lb = langMatch(b);
+        if (la !== lb) return la ? 1 : -1;   // a língua do áudio preferida vem antes da qualidade (só há 4K/1080p à vista)
         if (a.qEff !== b.qEff) return cmp(a.qEff, b.qEff);
         var ta = sizeTier(a), tb = sizeTier(b);
         if (ta !== tb) return cmp(tb, ta);
@@ -227,6 +250,6 @@
     /** só as fontes que tocam: link direto http(s) (torrents sem Real-Debrid/TorBox não tocam) (links da internet, que abrem o navegador, não são fontes) */
     function usable(st) { return !!st && /^https?:\/\//i.test(st.url || '') && !st.externalUrl && !st.ytId; }
 
-    FP.fontes = { applyTier: applyTier, parse: parse, serviceName: serviceName, stateLabel: stateLabel, kindLine: kindLine, metaLine: metaLine, sizeLabel: sizeLabel, groupOf: groupOf, groupRank: groupRank,
+    FP.fontes = { applyTier: applyTier, parse: parse, serviceName: serviceName, stateLabel: stateLabel, kindLine: kindLine, metaLine: metaLine, langLine: langLine, setAudioPref: setAudioPref, langMatch: langMatch, high: high, visible: visible, sizeLabel: sizeLabel, groupOf: groupOf, groupRank: groupRank,
         hdrRank: hdrRank, audioRank: audioRank, sizeTier: sizeTier, compareBest: compareBest, setTitle: setTitle, versionMark: versionMark, best: best, groups: groups, usable: usable };
 })(window);
