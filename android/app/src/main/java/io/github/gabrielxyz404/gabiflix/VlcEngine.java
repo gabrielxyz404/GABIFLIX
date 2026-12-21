@@ -135,6 +135,7 @@ final class VlcEngine implements Engine {
 
     @Override public long displayedPictures() { return stat("displayedPictures"); }
     @Override public long lostPictures() { return stat("lostPictures"); }
+    @Override public long readBytes() { return stat("readBytes"); }
     @Override public String decoderInfo() { return null; }
     @Override public boolean appDrawsEmbedded() { return false; }
     @Override public SubtitleOverlay embeddedCues() { return null; }

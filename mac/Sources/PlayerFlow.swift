@@ -364,6 +364,21 @@ final class PlayerFlow {
         }
     }
 
+    /// «Esta fonte está lenta» -> «Trocar para uma mais leve»: procura (em segundo plano) a fonte mais leve do mesmo título/episódio; completion na thread principal com nil = nenhuma
+    func lighter(posMs: Int64, completion: @escaping (FlowRequest?) -> Void) {
+        guard switches < PlayerFlow.maxSwitches, !x.bases.isEmpty else { completion(nil); return }
+        DispatchQueue.global(qos: .utility).async { [self] in
+            let found = SourceResolver.streams(bases: x.bases, type: isSeries ? "series" : "movie", videoId: videoId)
+            let pick = SlowSource.lighter(cur: cur, cands: found, triedIds: triedIds, triedUrls: triedUrls)
+            log?("fonte lenta: \(found.count) fontes, mais leve=\(pick.map { "sim " + String(EpisodeFlow.height($0)) + "p " + SlowSource.sizeText($0.size) } ?? "nenhuma")")
+            DispatchQueue.main.async {
+                guard let p = pick else { completion(nil); return }
+                completion(.swap(src: p, posMs: posMs, switches: self.switches + 1,
+                                 triedIds: Array(self.triedIds) + [EpisodeFlow.identity(p)], triedUrls: Array(self.triedUrls) + [p.url]))
+            }
+        }
+    }
+
     // ---------- fonte de outra versão (SourceVersion) ----------
     private var subOk = false, audioRefused = false, verChecked = false, verPending = false
 

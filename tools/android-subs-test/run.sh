@@ -562,6 +562,72 @@ if [ "$P" = tv ]; then
 fi
 note "ARRANQUE falhas=$ARRFAIL"
 
+# ================= 6p. LENTA: «Esta fonte está lenta» =================
+# O servidor de teste local (latencia.py, porta 8010) serve lenta.mkv (~2,5 Mbps) a ~1,2 Mbps: o leitor pára a meio, ≥ 3 vezes / ≥ 10 s.
+# Caso A: há uma fonte 1080p mais leve (fontes-lenta.py, porta 8011): o aviso aparece (captura), «Trocar para uma mais leve» reabre noutra fonte no mesmo ponto.
+# Caso B: só há a fonte lenta: o botão diz «Escolher outra fonte» (captura) e «Continuar» fecha o aviso sem sair do filme.
+LENFAIL=0
+lenfail() { note "FALHA LENTA: $1"; LENFAIL=$((LENFAIL+1)); }
+python3 tools/android-subs-test/latencia.py 8010 /tmp/video 300 150000 >/dev/null 2>&1 &
+LENLAT=$!
+lenta_abre() {   # $1 = modo do addon (leve|sem), $2 = porta do addon
+  python3 tools/android-subs-test/fontes-lenta.py $2 http://10.0.2.2:8010/lenta.mkv http://10.0.2.2:8000/teste.mkv $1 >/dev/null 2>&1 &
+  LENADD=$!; sleep 1
+  adb shell am force-stop $PKG; sleep 1; adb shell pm clear $PKG >/dev/null; adb logcat -c; mark "LENTA $1"
+  X="--es gfBases '[{\"n\":\"fake\",\"b\":\"http://10.0.2.2:$2\"}]' --es gfMetaBase http://10.0.2.2:$2 --es gfSrcAddon fake --es gfSrcName Fake_2160p --es gfSrcFile Filme.Lento.2008.2160p.UHD.BluRay.REMUX.DTS-X.7.1.mkv --es gfSrcTitle '58.3 GB' --es gfTrace 1 --es gfRx 1"
+  if [ "$P" = tv ]; then adb shell "am start -n $PKG/.tv.TvHomeActivity --es gfTestUrl http://10.0.2.2:8010/lenta.mkv --es gfTestSubs '' --es gfTestType movie --es gfTestId tt0000020 --es gfTestTitle 'Filme Lento' $X"
+  else adb shell "am start -n $PKG/.PlayerActivity --es url http://10.0.2.2:8010/lenta.mkv --es type movie --es id tt0000020 --es title 'Filme Lento' $X"; fi
+}
+lenta_espera_aviso() {   # espera o aviso pela deteção real (até ~4 min); se não vier, força-o e diz
+  for t in $(seq 1 120); do sleep 2; glog | grep -q "FONTE_LENTA paragens=.*(aviso)" && return 0; done
+  lenfail "a deteção não disparou sozinha em 4 min (forço o aviso só para ver o resto)"; teste lenta 1; sleep 3; return 1
+}
+# --- caso A
+lenta_abre leve 8011
+lenta_espera_aviso
+for t in $(seq 1 10); do sleep 1; glog | grep -q "fonte lenta: .*mais leve=sim" && break; done
+sleep 2; snap 13z-lenta-aviso
+glog | sed -n '/=== LENTA leve/,$p' > $OUT/lenta-aviso.txt
+grep -q "FONTE_LENTA paragens=" $OUT/lenta-aviso.txt || lenfail "A: sem a linha FONTE_LENTA"
+grep -q "mais leve=sim 1080p" $OUT/lenta-aviso.txt || lenfail "A: não achou a fonte 1080p mais leve"
+dump | python3 tools/android-subs-test/ui.py texts > $OUT/lenta-aviso-textos.txt
+grep -q "Esta fonte está lenta" $OUT/lenta-aviso-textos.txt || lenfail "A: o título do aviso não está no ecrã"
+grep -q "Trocar para uma mais leve" $OUT/lenta-aviso-textos.txt || lenfail "A: falta o botão «Trocar para uma mais leve»"
+if [ "$P" = tv ]; then key KEYCODE_DPAD_CENTER   # o foco já vem no botão de trocar
+else xy=$(dump | python3 tools/android-subs-test/ui.py xy "Trocar para uma mais leve"); [ -n "$xy" ] && adb shell input tap $xy || lenfail "A: não achei o botão na árvore"; fi
+for t in $(seq 1 15); do sleep 2; glog | grep -q "fonte de reserva: trocando para" && break; done
+sleep 25; snap 13z-lenta-depois-de-trocar
+glog | sed -n '/=== LENTA leve/,$p' > $OUT/lenta-troca.txt
+grep -q "FONTE_LENTA .* trocou=sim (mais leve)" $OUT/lenta-troca.txt || lenfail "A: não registou a troca"
+grep "fonte de reserva: trocando para" $OUT/lenta-troca.txt | grep -q "1080p" || lenfail "A: não trocou para a fonte 1080p"
+POS=$(grep -oE "trocando para .* em [0-9]+ ms" $OUT/lenta-troca.txt | grep -oE "em [0-9]+" | head -1 | grep -oE "[0-9]+")
+note "LENTA A: trocou no ponto ${POS:-?} ms"
+[ -n "$POS" ] && [ "$POS" -ge 3000 ] || lenfail "A: a troca não manteve o ponto (${POS:-?} ms)"
+glog | grep -E "arranque: ponto|retomada|a andar no ponto certo|tempo a andar" | tail -3 >> $LOG
+adb shell dumpsys activity activities | grep -m1 -E "mResumedActivity" | grep -q "PlayerActivity" || lenfail "A: depois de trocar não está no leitor"
+adb logcat -d | grep -E "FATAL EXCEPTION" | head -5 >> $OUT/crash.txt
+kill $LENADD 2>/dev/null
+# --- caso B
+lenta_abre sem 8012
+lenta_espera_aviso
+for t in $(seq 1 10); do sleep 1; glog | grep -q "fonte lenta: .*mais leve=nenhuma" && break; done
+sleep 2; snap 13z-lenta-sem-leve
+glog | sed -n '/=== LENTA sem/,$p' > $OUT/lenta-sem.txt
+grep -q "mais leve=nenhuma" $OUT/lenta-sem.txt || lenfail "B: devia não haver fonte mais leve"
+dump | python3 tools/android-subs-test/ui.py texts > $OUT/lenta-sem-textos.txt
+grep -q "Escolher outra fonte" $OUT/lenta-sem-textos.txt || lenfail "B: o botão devia dizer «Escolher outra fonte»"
+if [ "$P" = tv ]; then key KEYCODE_DPAD_LEFT KEYCODE_DPAD_CENTER   # esquerda = Continuar
+else xy=$(dump | python3 tools/android-subs-test/ui.py xy "Continuar"); [ -n "$xy" ] && adb shell input tap $xy || lenfail "B: não achei «Continuar»"; fi
+sleep 3
+glog | sed -n '/=== LENTA sem/,$p' | grep -q "FONTE_LENTA continuar trocou=nao" || lenfail "B: «Continuar» não fechou o aviso"
+adb shell dumpsys activity activities | grep -m1 -E "mResumedActivity" | grep -q "PlayerActivity" || lenfail "B: «Continuar» saiu do leitor"
+# escondido, o OK não pode ser tomado pelo aviso: na TV continua a pausar/tocar como sempre
+if [ "$P" = tv ]; then key KEYCODE_DPAD_CENTER; sleep 2; glog | sed -n '/=== LENTA sem/,$p' | grep -q "FONTE_LENTA .*trocou=sim" && lenfail "B: o OK com o aviso escondido acionou a troca"; fi
+adb logcat -d | grep -E "FATAL EXCEPTION" | head -5 >> $OUT/crash.txt
+kill $LENADD $LENLAT 2>/dev/null
+adb shell am force-stop $PKG; adb shell pm clear $PKG >/dev/null
+note "LENTA falhas=$LENFAIL"
+
 # ================= 7. três modos de Tela (16:9 e 2,39:1) =================
 scales() { # rótulo
   for i in 1 2 3; do
@@ -597,4 +663,4 @@ if [ "$P" = tel ]; then
   adb shell dumpsys activity activities | grep -m2 mResumedActivity >> $LOG
   adb logcat -d | grep -E "FATAL EXCEPTION" | head >> $OUT/crash.txt
 fi
-exit $(( ${TRFAIL:-0} + ${ENFAIL:-0} + ${VFFAIL:-0} + ${NXFAIL:-0} + ${ABFAIL:-0} + ${MEMFAIL:-0} + ${ALFAIL:-0} + ${MOTFAIL:-0} + ${SOLFAIL:-0} + ${ARRFAIL:-0} ))
+exit $(( ${TRFAIL:-0} + ${ENFAIL:-0} + ${VFFAIL:-0} + ${NXFAIL:-0} + ${ABFAIL:-0} + ${MEMFAIL:-0} + ${ALFAIL:-0} + ${MOTFAIL:-0} + ${SOLFAIL:-0} + ${ARRFAIL:-0} + ${LENFAIL:-0} ))

@@ -91,6 +91,8 @@ jobs:
           # MOTOR (TV): vídeos com áudio que o Exo não descodifica no emulador (AC3, DTS): têm de cair no VLC sozinhos
           ffmpeg -loglevel error -f lavfi -i testsrc2=size=1280x720:rate=24 -f lavfi -i sine=frequency=440:sample_rate=48000 -t 150 -c:v libx264 -preset veryfast -pix_fmt yuv420p -c:a ac3 ac3.mkv
           ffmpeg -loglevel error -f lavfi -i testsrc2=size=1280x720:rate=24 -f lavfi -i sine=frequency=440:sample_rate=48000 -t 150 -c:v libx264 -preset veryfast -pix_fmt yuv420p -c:a dca -strict -2 -ar 48000 dts.mkv || cp ac3.mkv dts.mkv
+          # LENTA: ~2,5 Mbps constantes (o servidor de teste serve-o a ~1,2 Mbps, para o leitor parar a meio)
+          ffmpeg -loglevel error -f lavfi -i testsrc2=size=1280x720:rate=24 -f lavfi -i sine=frequency=440:sample_rate=48000 -t 240 -c:v libx264 -preset veryfast -pix_fmt yuv420p -b:v 2500k -minrate 2500k -maxrate 2500k -bufsize 2500k -x264-params nal-hrd=cbr -c:a aac lenta.mkv
           nohup npx --yes http-server -p 8000 -s /tmp/video >/dev/null 2>&1 &
           sleep 8; curl -sI http://127.0.0.1:8000/teste.mkv | head -1
       - name: KVM

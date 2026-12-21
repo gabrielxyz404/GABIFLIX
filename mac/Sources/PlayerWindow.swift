@@ -346,6 +346,20 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
     /** fonte de outra versão sem outra fonte para onde passar: o botão discreto "Outra fonte" por baixo do aviso (10 s) */
     private let otherSourceBtn = NSButton(title: "Outra fonte", target: nil, action: nil)
     private var otherSourceUntil = Date.distantPast
+    // «Esta fonte está lenta» (SlowSource.swift)
+    private var slowDet = SlowDetector()
+    private let slowCard = NSView()
+    private let slowTitle = NSTextField(labelWithString: SlowSource.titleWarn)
+    private let slowSwapBtn = NSButton(title: SlowSource.btnLighter, target: nil, action: nil)
+    private let slowKeepBtn = NSButton(title: SlowSource.btnKeep, target: nil, action: nil)
+    private var slowUntil = Date.distantPast
+    private var slowReq: FlowRequest?
+    private var slowGraceUntil = Date.distantPast
+    private var slowShownFlag = false, slowSwapped = false
+    private var statusGate = StatusLogGate()
+    private var lastListsKey = ""
+    // download medido (VLCMedia.statistics.readBytes): total e só durante as paragens, para a linha «rede:»
+    private var dlLastBytes: Int64 = -1, dlLastAt = 0.0, dlTotalBytes: Int64 = 0, dlTotalSecs = 0.0, dlStallBytes: Int64 = 0, dlStallSecs = 0.0, dlStuckTicks = 0
     /** a nota breve "Legendas acertadas" (canto superior direito): só aparece quando o motor mexeu na legenda, ~2,5 s; nunca há indicador durante a análise */
     private let tuneLabel = NSTextField(labelWithString: "")
     private var tuneUntil = Date.distantPast
@@ -445,6 +459,32 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
         otherSourceBtn.isHidden = true
         otherSourceBtn.translatesAutoresizingMaskIntoConstraints = false
         root.addSubview(otherSourceBtn)
+        slowCard.wantsLayer = true
+        slowCard.layer?.cornerRadius = 12
+        slowCard.layer?.backgroundColor = NSColor(white: 0, alpha: 0.7).cgColor
+        slowCard.isHidden = true
+        slowCard.translatesAutoresizingMaskIntoConstraints = false
+        slowTitle.textColor = .white
+        slowTitle.font = .boldSystemFont(ofSize: 15)
+        slowTitle.alignment = .center
+        slowTitle.translatesAutoresizingMaskIntoConstraints = false
+        for (b, act) in [(slowSwapBtn, #selector(slowSwapTapped)), (slowKeepBtn, #selector(slowKeepTapped))] {
+            b.bezelStyle = .rounded
+            b.isBordered = false
+            b.wantsLayer = true
+            b.layer?.cornerRadius = 9
+            b.layer?.backgroundColor = NSColor(white: 1, alpha: 0.22).cgColor
+            b.font = .systemFont(ofSize: 13, weight: .semibold)
+            b.contentTintColor = .white
+            b.focusRingType = .none
+            b.target = self
+            b.action = act
+            b.translatesAutoresizingMaskIntoConstraints = false
+        }
+        slowCard.addSubview(slowTitle)
+        slowCard.addSubview(slowSwapBtn)
+        slowCard.addSubview(slowKeepBtn)
+        root.addSubview(slowCard)
 
         tuneLabel.stringValue = "  Legendas acertadas  "
         tuneLabel.textColor = NSColor(white: 1, alpha: 0.75)
@@ -599,6 +639,20 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
             otherSourceBtn.topAnchor.constraint(equalTo: noticeLabel.bottomAnchor, constant: 8),
             otherSourceBtn.widthAnchor.constraint(equalToConstant: 130),
             otherSourceBtn.heightAnchor.constraint(equalToConstant: 30),
+            slowCard.centerXAnchor.constraint(equalTo: root.centerXAnchor),
+            slowCard.topAnchor.constraint(equalTo: root.topAnchor, constant: 130),
+            slowCard.widthAnchor.constraint(equalToConstant: 380),
+            slowCard.heightAnchor.constraint(equalToConstant: 96),
+            slowTitle.topAnchor.constraint(equalTo: slowCard.topAnchor, constant: 12),
+            slowTitle.centerXAnchor.constraint(equalTo: slowCard.centerXAnchor),
+            slowSwapBtn.leadingAnchor.constraint(equalTo: slowCard.leadingAnchor, constant: 14),
+            slowSwapBtn.bottomAnchor.constraint(equalTo: slowCard.bottomAnchor, constant: -14),
+            slowSwapBtn.widthAnchor.constraint(equalToConstant: 210),
+            slowSwapBtn.heightAnchor.constraint(equalToConstant: 32),
+            slowKeepBtn.trailingAnchor.constraint(equalTo: slowCard.trailingAnchor, constant: -14),
+            slowKeepBtn.bottomAnchor.constraint(equalTo: slowCard.bottomAnchor, constant: -14),
+            slowKeepBtn.widthAnchor.constraint(equalToConstant: 120),
+            slowKeepBtn.heightAnchor.constraint(equalToConstant: 32),
             tuneLabel.trailingAnchor.constraint(equalTo: root.trailingAnchor, constant: -28),
             tuneLabel.topAnchor.constraint(equalTo: root.topAnchor, constant: 54),
 
@@ -892,7 +946,7 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
         let tv = (player.videoSize.width, player.videoSize.height)
         let line = "\(df.string(from: Date())) versao=\(AnalysisReport.appVersion()) visto_s=\(Int(Double(playTicks + stallTicks) * 0.4)) paragens=\(stallCount) parado_s=\(Int(Double(stallTicks) * 0.4))"
             + " imagens_perdidas=\(lostVideoFrames()) traducao_s=\(Int(Double(trTicks) * 0.4)) legendas=\(cands.count) traduzida=\(trCand != nil ? "sim" : "nao")"
-            + " acerto_audio=\(audioAuto != nil ? "sim" : "nao") engasgos_com_audio=\(audioAuto?.capStallsTotal ?? 0) video=\(Int(tv.0))x\(Int(tv.1)) fluxo=\(AnalysisReport.streamType(url)) macos=\(ProcessInfo.processInfo.operatingSystemVersionString)\n"
+            + " acerto_audio=\(audioAuto != nil ? "sim" : "nao") engasgos_com_audio=\(audioAuto?.capStallsTotal ?? 0) video=\(Int(tv.0))x\(Int(tv.1)) \(redeFields()) aviso_lenta=\(slowShownFlag ? "sim" : "nao") trocou=\(slowSwapped ? "sim" : "nao") fluxo=\(AnalysisReport.streamType(url)) macos=\(ProcessInfo.processInfo.operatingSystemVersionString)\n"
         if let h = try? FileHandle(forWritingTo: f) { h.seekToEndOfFile(); h.write(Data(line.utf8)); h.closeFile() }
         else { try? line.write(to: f, atomically: true, encoding: .utf8) }
         // o mesmo resumo vai para o servidor de relatórios (o relatório diário vê onde o Mac engasga); só filmes vistos mais de 5 min
@@ -920,6 +974,51 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
             if let n = d[k] as? NSNumber { return n.intValue }
         }
         return -1
+    }
+
+    /** bytes lidos da rede até agora (VLCMedia.statistics.readBytes); -1 se o VLCKit não diz */
+    private func readBytesSoFar() -> Int64 {
+        guard let m = player.media, m.responds(to: NSSelectorFromString("statistics")),
+              let d = m.value(forKey: "statistics") as? [String: Any] else { return -1 }
+        for k in ["readBytes", "read_bytes", "demuxReadBytes"] {
+            if let n = d[k] as? NSNumber { return n.int64Value }
+        }
+        return -1
+    }
+
+    /** de 2 em 2 s: bytes lidos desde a última amostra, contados no total e (se o intervalo foi sobretudo parado) à parte, para medir a ligação */
+    private func sampleDownload() {
+        let b = readBytesSoFar()
+        let now = Date().timeIntervalSince1970
+        defer { dlStuckTicks = 0 }
+        guard b >= 0 else { return }
+        if dlLastBytes >= 0 && b >= dlLastBytes && now > dlLastAt {
+            let db = b - dlLastBytes, dt = now - dlLastAt
+            dlTotalBytes += db; dlTotalSecs += dt
+            if dlStuckTicks >= 3 { dlStallBytes += db; dlStallSecs += dt }
+        }
+        dlLastBytes = b; dlLastAt = now
+    }
+
+    /** download medido em Mbps: durante as paragens (a ligação a limitar) se houve ≥ 4 s delas; senão a média de tudo; 0 = não se sabe */
+    private func downloadMbps() -> Double {
+        if dlStallSecs >= 4 { return Double(dlStallBytes) * 8 / dlStallSecs / 1_000_000 }
+        if dlTotalSecs >= 10 { return Double(dlTotalBytes) * 8 / dlTotalSecs / 1_000_000 }
+        return 0
+    }
+
+    /** os mesmos números em pares chave=valor sem espaços (o resumo FLUIDEZ separa por espaços) */
+    private func redeFields() -> String {
+        let v = SlowSource.videoMbps(sizeBytes: flow.cur.size, durationMs: Int64(player.media?.length.intValue ?? 0))
+        let d = downloadMbps()
+        return "ficheiro=" + SlowSource.sizeText(flow.cur.size).replacingOccurrences(of: " ", with: "") + " debito_video_mbps=" + (v > 0 ? String(Int(v.rounded())) : "?") + " download_mbps=" + (d > 0 ? String(Int(d.rounded())) : "?")
+    }
+
+    /** «rede: ficheiro=58,3 GB debito_video=62 Mbps download=35 Mbps paragens=10 parado_s=31 → …» (só números; nada de endereços) */
+    private func redeLine() -> String {
+        let tv = player.videoSize
+        return SlowSource.redeLine(sizeBytes: flow.cur.size, durationMs: Int64(player.media?.length.intValue ?? 0), width: Int(tv.width), height: Int(tv.height),
+                                   downloadMbps: downloadMbps(), stops: stallCount, stalledS: Int(Double(stallTicks) * 0.4))
     }
 
     /** seek rápido do VLC (input-fast-seek): vai para a chave mais próxima em vez de descodificar até ao tempo exato. FP_FAST_SEEK=0/1 só para a prova */
@@ -959,12 +1058,24 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
         if startedPlaying && !userPaused {
             sameTicks = t > 0 && t == prevTickTime && state != .paused && !ended ? sameTicks + 1 : 0
             let stuck = sameTicks >= 3   // o VLCKit diz "carregando" com o vídeo a andar: só conta como parado ao fim de ~1,2 s sem o tempo avançar
-            if stuck { stallTicks += 1; if !inStall { inStall = true; stallCount += 1 } } else { inStall = false; playTicks += 1 }
+            if stuck { stallTicks += 1; dlStuckTicks += 1; if !inStall { inStall = true; stallCount += 1 } } else { inStall = false; playTicks += 1 }
+            if slowDet.tick(now: Date().timeIntervalSince1970, stalled: stuck, ignore: Date() < slowGraceUntil) { showSlowCard() }
             if tradutor?.isRunning ?? false { trTicks += 1 }
         }
         prevTickTime = t
         let len = Int64(player.media?.length.intValue ?? 0)
-        log("estado=\(state.rawValue) tempo=\(t) duração=\(len) tocando=\(player.isPlaying) legendas=\(addedSubs)/\(cands.count) faixasLeg=\((player.videoSubTitlesNames as? [String]) ?? []) audio=\((player.audioTrackNames as? [String]) ?? [])")
+        if tickN % 5 == 4 { sampleDownload() }
+        // a linha de estado só entra no anel (e no REPORTE) quando algo muda ou a cada 10 s; as listas de faixas só quando mudam (nos testes, sempre, como antes)
+        let stKey = "\(state.rawValue)|\(player.isPlaying)|\(addedSubs)/\(cands.count)|\(player.currentVideoSubTitleIndex)|\(player.currentAudioTrackIndex)"
+        if statusGate.shouldLog(key: stKey, now: Date().timeIntervalSince1970) || PlayerWindowController.testLog {
+            var lists = ""
+            let lk = "\((player.videoSubTitlesNames as? [String]) ?? [])|\((player.audioTrackNames as? [String]) ?? [])"
+            if lk != lastListsKey || PlayerWindowController.testLog {
+                lastListsKey = lk
+                lists = " faixasLeg=\((player.videoSubTitlesNames as? [String]) ?? []) audio=\((player.audioTrackNames as? [String]) ?? [])"
+            }
+            log("estado=\(state.rawValue) tempo=\(t) duração=\(len) tocando=\(player.isPlaying) legendas=\(addedSubs)/\(cands.count)" + lists)
+        }
         if t > 0 { lastTime = t }
         if len > 0 { lastLength = len }
 
@@ -983,6 +1094,7 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
                 playingSince = Date()
                 firstFrameUptimeMs = max(1, Int(DispatchTime.now().uptimeNanoseconds / 1_000_000))
                 log("primeiro quadro: tempo=\(t) ms")
+                slowGraceUntil = Date().addingTimeInterval(10)
                 DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { [weak self] in self?.checkReal4k() }
                 startOverlay()
                 DispatchQueue.main.asyncAfter(deadline: .now() + 2.5) { [weak self] in self?.selectEmbeddedPortuguese() }
@@ -1020,6 +1132,7 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
         if tickN % 5 == 0 { checkSourceSize() }
         if !noticeLabel.isHidden && Date() > noticeUntil { noticeLabel.isHidden = true }
         if !otherSourceBtn.isHidden && Date() > otherSourceUntil { otherSourceBtn.isHidden = true }
+        if !slowCard.isHidden && Date() > slowUntil { hideSlowCard(why: "ignorado") }
         hideTuned(force: false)
 
         setPlayIcon(player.isPlaying)
@@ -1330,6 +1443,7 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
         let now = nowMs(), from = Int64(player.time.intValue)
         guard seeker.started(from: from, target: ms, now: now, playing: player.isPlaying) else { log("seek repetido ignorado: \(ms) ms"); return }
         userSeekCount += 1
+        slowGraceUntil = Date().addingTimeInterval(8)   // um salto do utilizador não conta como fonte lenta
         if probeOn { let pn = nowMs(); if probeFirstIssue < 0 { probeFirstIssue = pn }; probeLastIssue = pn }
         player.time = VLCTime(int: Int32(truncatingIfNeeded: ms))
         let dt = nowMs() - now
@@ -2722,6 +2836,8 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
         b += "posição \(format(max(0, t))) de \(format(max(0, len))) | a tocar=\(player.isPlaying)\n"
         b += "legenda: faixa \(player.currentVideoSubTitleIndex) | atraso \(subDelayMs) ms | áudio faixa \(player.currentAudioTrackIndex)\n"
         b += "lingua=\(subLang)\n"
+        b += redeLine() + "\n"
+        b += "fonte_lenta: aviso=\(slowShownFlag ? "sim" : "nao") trocou=\(slowSwapped ? "sim" : "nao")\n"
         PlayerWindowController.ringLock.lock()
         let recent = PlayerWindowController.ring.suffix(160).joined(separator: "\n")
         PlayerWindowController.ringLock.unlock()
@@ -4376,6 +4492,38 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
         notice(SourceVersion.message, seconds: 10)
         otherSourceBtn.isHidden = false
         otherSourceUntil = Date().addingTimeInterval(10)
+    }
+
+    // ---------- «Esta fonte está lenta» ----------
+    /** o aviso: procura primeiro a fonte mais leve (em fundo) para o botão dizer a verdade; some sozinho ao fim de ~12 s */
+    private func showSlowCard() {
+        guard !finished, !advancing, !switchingSource, slowCard.isHidden, !metaId.isEmpty else { return }
+        let tv = player.videoSize
+        log("FONTE_LENTA paragens=\(stallCount) parado_s=\(Int(Double(stallTicks) * 0.4)) video=\(Int(tv.width))x\(Int(tv.height)) trocou=nao (aviso)")
+        slowShownFlag = true
+        flow.lighter(posMs: max(Int64(player.time.intValue), lastTime)) { [weak self] req in
+            guard let self = self, !self.finished, !self.advancing else { return }
+            self.slowReq = req
+            self.slowSwapBtn.title = req != nil ? SlowSource.btnLighter : SlowSource.btnPicker
+            self.slowCard.isHidden = false
+            self.slowUntil = Date().addingTimeInterval(SlowSource.showSeconds)
+        }
+    }
+
+    private func hideSlowCard(why: String) {
+        slowCard.isHidden = true
+        log("FONTE_LENTA \(why) trocou=\(slowSwapped ? "sim" : "nao")")
+    }
+
+    @objc private func slowKeepTapped() { hideSlowCard(why: "continuar") }
+
+    @objc private func slowSwapTapped() {
+        guard !advancing, !metaId.isEmpty else { return }
+        slowSwapped = true
+        slowCard.isHidden = true
+        let tv = player.videoSize
+        log("FONTE_LENTA paragens=\(stallCount) parado_s=\(Int(Double(stallTicks) * 0.4)) video=\(Int(tv.width))x\(Int(tv.height)) trocou=sim (" + (slowReq != nil ? "mais leve" : "página de fontes") + ")")
+        if let r = slowReq { flowAdvance(r) } else { flowAdvance(.picker(id: metaId)) }
     }
 
     @objc private func otherSourceTapped() {

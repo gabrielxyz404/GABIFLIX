@@ -91,6 +91,8 @@ interface Engine {
     /** quadros mostrados desde o início do filme (-1 se o motor não diz) */
     long displayedPictures();
     long lostPictures();
+    /** bytes lidos da rede desde o início do filme (-1 se o motor não diz): serve para medir a velocidade de download dos relatórios */
+    default long readBytes() { return -1; }
     /** o descodificador usado, para o registo e a telemetria; null = o leitor deduz (VLC: pelas threads do MediaCodec) */
     String decoderInfo();
 

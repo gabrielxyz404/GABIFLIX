@@ -477,6 +477,38 @@ final class PlayerFlow {
         return null;
     }
 
+    // ---------- «Esta fonte está lenta» ----------
+
+    /** procura (em segundo plano) a fonte mais leve do mesmo título/episódio; done corre na thread da tela com null = nenhuma (o botão passa a «Escolher outra fonte») */
+    void findLighter(java.util.function.Consumer<EpisodeFlow.Src> done) {
+        if (destroyed || switching || switches >= MAX_SWITCHES || bases.isEmpty()) { done.accept(null); return; }
+        final String vid = videoId.isEmpty() ? "" : videoId;
+        Thread t = new Thread(() -> {
+            EpisodeFlow.Src pick = null;
+            try {
+                List<EpisodeFlow.Src> found = SourceResolver.streams(bases, series ? "series" : "movie", vid, 10000);
+                pick = SlowSource.lighter(cur, found, triedIds, triedUrls);
+                a.glog("fonte lenta: " + found.size() + " fontes, mais leve=" + (pick == null ? "nenhuma" : "sim " + EpisodeFlow.heightOf(pick) + "p " + SlowSource.sizeText(pick.size)));
+            } catch (Throwable e) { a.glog("fonte lenta: procura falhou: " + e); }
+            final EpisodeFlow.Src p = pick;
+            ui.post(() -> { if (!destroyed) done.accept(p); });
+        }, "gf-lenta");
+        t.setDaemon(true);
+        t.start();
+    }
+
+    /** reabre o leitor nesta fonte, no mesmo ponto (as faixas lembradas e as legendas voltam a ser postas como numa troca de reserva). false = não deu */
+    boolean swapTo(EpisodeFlow.Src p, long posMs) {
+        if (destroyed || switching || p == null || switches >= MAX_SWITCHES) return false;
+        switching = true;
+        JSONArray tried = new JSONArray();
+        for (String s : triedIds) tried.put(s);
+        for (String s : triedUrls) tried.put(s);
+        tried.put(EpisodeFlow.identity(p)); tried.put(p.url);
+        a.openSwitch(p, posMs, switches + 1, tried.toString());
+        return true;
+    }
+
     boolean canFallback() { return !destroyed && !bases.isEmpty() && switches < MAX_SWITCHES; }
 
     EpisodeFlow.Src current() { return cur; }

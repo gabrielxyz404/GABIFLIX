@@ -37,6 +37,7 @@ jobs:
           ./mac/tests/abertura/run.sh
           ./mac/tests/trailer/run.sh
           ./mac/tests/subtranslate/run.sh
+          ./mac/tests/lenta/run.sh
           python3 tools/versao/test_versao.py
       - name: Montar o FramePlay.app
         env:

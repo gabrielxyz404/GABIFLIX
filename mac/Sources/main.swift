@@ -534,7 +534,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKScriptMessageHandler
             guard let u = URL(string: src.url) else { return }
             openPlayer(url: u, subs: subs, type: type, id: nid, start: 0, title: x.title, extra: x)
         case .picker(let nid):
-            if time > 0 { sendToSite(time: time, length: length, ended: true, url: oldUrl, videoId: oldId) }
+            // `ended` vem do leitor: true só no fim do episódio (próximo episódio sem fonte igual); «Escolher outra fonte» a meio não marca como visto
+            if time > 0 { sendToSite(time: time, length: length, ended: ended, url: oldUrl, videoId: oldId) }
             player = nil
             window.makeKeyAndOrderFront(nil)
             let q = (try? String(data: JSONSerialization.data(withJSONObject: [nid]), encoding: .utf8)) ?? "[\"\"]"

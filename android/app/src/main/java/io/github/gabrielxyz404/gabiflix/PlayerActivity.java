@@ -836,6 +836,7 @@ public class PlayerActivity extends Activity {
         b.append("título ").append(metaId == null ? "?" : metaId).append(" (").append(metaType == null ? "?" : metaType).append(")").append(tv ? " | TV" : "").append('\n');
         b.append("do clique ao filme a andar: ").append(total < 0 ? "?" : (total / 1000.0) + " s").append(" | só o leitor: ").append(player / 1000.0).append(" s\n");
         if (click > 0) b.append("do clique ao leitor abrir: ").append((perfT0 - click) / 1000.0).append(" s (escolha da fonte: ").append(how == null ? "?" : how).append(")\n");
+        b.append(redeLine()).append('\n');
         b.append("começou no minuto ").append(startMs / 60000).append(" | o filme estava em ").append(filmMs / 1000).append(" s ao arrancar\n");
         synchronized (perfSteps) { b.append("fases do leitor:\n"); for (String s : perfSteps) b.append("  ").append(s).append('\n'); }
         b.append(SubtitleSync.recent(25, "fonte", "SOURCE", "seek", "arranque", "tempo"));
@@ -858,6 +859,8 @@ public class PlayerActivity extends Activity {
             b.append("lingua=").append(subLang).append('\n');
             b.append("áudio: faixa ").append(player == null ? "?" : player.getAudioTrack()).append(" | estado do acerto: ").append(audioStatus == null ? "—" : audioStatus).append('\n');
             if (flow != null) b.append("fonte: ").append(flow.current().name).append(" · ").append(flow.current().title).append('\n');
+            b.append(redeLine()).append('\n');
+            b.append("fonte_lenta: aviso=").append(slowShownOnce ? "sim" : "nao").append(" trocou=").append(slowSwapped ? "sim" : "nao").append('\n');
         } catch (Throwable ignored) {}
         synchronized (perfSteps) { b.append("arranque:\n"); for (String s : perfSteps) b.append("  ").append(s).append('\n'); }
         b.append("\nregisto recente:\n").append(SubtitleSync.recent(160));
@@ -966,6 +969,17 @@ public class PlayerActivity extends Activity {
         root.addView(acertarLabel, alp);
         setContentView(root);
         flow = new PlayerFlow(this, root, tv, metaType, metaId);   // cartão do próximo episódio + fonte de reserva
+        slowCard = new SlowCard(this, tv);   // «Esta fonte está lenta»
+        {
+            FrameLayout.LayoutParams slc = new FrameLayout.LayoutParams(-2, -2, Gravity.TOP | Gravity.END);
+            slc.topMargin = tv ? tvSafeY() + dp(40) : dp(60); slc.rightMargin = tv ? tvSafeX() : dp(14);
+            root.addView(slowCard, slc);
+            slowCard.setListener(new SlowCard.Listener() {
+                @Override public void onSwap() { slowSwapTapped(); }
+                @Override public void onKeep() { hideSlow("continuar"); }
+            });
+            ui.postDelayed(slowTick, 1000);
+        }
         skipIntro = new SkipIntroButton(this, tv);
         {
             FrameLayout.LayoutParams slp = new FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM | Gravity.END);
@@ -1107,6 +1121,7 @@ public class PlayerActivity extends Activity {
                                 }
                             }
                             else if (cmd.equals("taps")) runTapsProbe(val);   // só nos testes: N toques em «avançar» e o tempo até aparecer o quadro novo
+                            else if (cmd.equals("lenta")) testShowSlow();   // só nos testes: faz aparecer o aviso «Esta fonte está lenta» já
                             else if (cmd.equals("estado")) {   // só nos testes: uma linha com o que está na tela (o teste de estresse confere cada ação por ela)
                                 glog("ESTADO tempo=" + player.getTime() + " tocando=" + player.isPlaying() + " fim=" + ended + " spu=" + player.getSpuTrack() + " audio=" + player.getAudioTrack()
                                     + " legenda=" + (subOverlay != null && subOverlay.getVisibility() == View.VISIBLE ? "visivel" : "nada") + " tela=" + SCALE_NAMES[scaleIndex]
@@ -1525,7 +1540,7 @@ public class PlayerActivity extends Activity {
                 break;
             case Engine.Event.TimeChanged:
                 long t = player.getTime(), len = player.getLength();
-                if (!perfTime && t > 0) { perfTime = true; perf("tempo a andar (" + t + " ms)"); maybeReportStart(t); }
+                if (!perfTime && t > 0) { perfTime = true; slowGraceUntil = SystemClock.uptimeMillis() + 10_000; perf("tempo a andar (" + t + " ms)"); maybeReportStart(t); }
                 if (!perfPoint && perfTime && !buffering && t >= (perfWant > 0 ? perfWant + 1000 : 1)) { perfPoint = true; perf("a andar no ponto certo (" + t + " ms)"); }   // numa retomada o motor já diz t=ponto antes de ter os dados do salto: só conta quando o tempo avançou 1 s
                 if (len > 0) seek.setSeekable(true);
                 long nowT = SystemClock.uptimeMillis();
@@ -1875,6 +1890,109 @@ public class PlayerActivity extends Activity {
             glog("recuperação: reposto: legenda " + target + " (" + dl.size() + " baixadas), áudio " + player.getAudioTrack() + ", atraso " + subDelayMs + " ms, posição " + player.getTime() + " ms");
         } catch (Throwable th) { glog("recuperação: repor faixas: " + th); }
     }
+
+    // ---------- «Esta fonte está lenta» (a lógica pura está em SlowSource) ----------
+    private SlowCard slowCard;
+    private final SlowSource.Detector slowDet = new SlowSource.Detector();
+    private long slowGraceUntil = 0, bufSinceMs = 0, slowHideAt = 0;
+    private EpisodeFlow.Src slowPick;
+    private boolean slowShownOnce = false, slowSwapped = false;
+    private int slowN = 0;
+    // download medido (Engine.readBytes): total e só durante as paragens, para a linha «rede:»
+    private long dlLast = -1, dlLastAt = 0, dlTotalBytes = 0, dlStallBytes = 0;
+    private double dlTotalS = 0, dlStallS = 0;
+    private int dlStuckSteps = 0;
+
+    private final Runnable slowTick = new Runnable() {
+        @Override public void run() {
+            if (destroyed || handedOff) return;
+            try { slowStep(); } catch (Throwable ignored) {}
+            ui.postDelayed(this, 500);
+        }
+    };
+
+    private void slowStep() {
+        if (player == null) return;
+        long now = SystemClock.uptimeMillis();
+        if (slowCard != null && slowCard.isUp() && now >= slowHideAt) hideSlow("ignorado");
+        boolean b = buffering;
+        if (b) { if (bufSinceMs == 0) bufSinceMs = now; } else bufSinceMs = 0;
+        // parado = a carregar há mais de ~1,2 s (como o Mac); nunca no arranque, logo a seguir a um salto, em pausa ou a refazer a ligação
+        boolean stalled = b && bufSinceMs > 0 && now - bufSinceMs >= 1200;
+        boolean ignore = !perfTime || loading || seekSpinning || now < slowGraceUntil || pausedByUser || lifecyclePaused || rateHold || rebuilding || resumeTarget >= 0;
+        if (stalled && !ignore) dlStuckSteps++;
+        if (++slowN % 4 == 0) sampleDownload();
+        if (slowDet.tick(now / 1000.0, stalled, ignore)) showSlow();
+    }
+
+    /** de 2 em 2 s: bytes lidos desde a última amostra, no total e (se o intervalo foi sobretudo parado) à parte, para medir a ligação */
+    private void sampleDownload() {
+        long b = -1;
+        try { b = player == null ? -1 : player.readBytes(); } catch (Throwable ignored) {}
+        long now = SystemClock.uptimeMillis();
+        int stuck = dlStuckSteps;
+        dlStuckSteps = 0;
+        if (b < 0) return;
+        if (dlLast >= 0 && now > dlLastAt) {
+            long db = b - dlLast;
+            if (db < 0) db += 1L << 32;   // o contador do libVLC é de 32 bits
+            double dt = (now - dlLastAt) / 1000.0;
+            dlTotalBytes += db; dlTotalS += dt;
+            if (stuck >= 3) { dlStallBytes += db; dlStallS += dt; }
+        }
+        dlLast = b; dlLastAt = now;
+    }
+
+    /** download medido em Mbps: durante as paragens (a ligação a limitar) se houve ≥ 4 s delas; senão a média de tudo; 0 = não se sabe */
+    private double downloadMbps() {
+        if (dlStallS >= 4) return dlStallBytes * 8.0 / dlStallS / 1_000_000.0;
+        if (dlTotalS >= 10) return dlTotalBytes * 8.0 / dlTotalS / 1_000_000.0;
+        return 0;
+    }
+
+    /** «rede: ficheiro=58,3 GB debito_video=62 Mbps download=35 Mbps paragens=10 parado_s=31 → …»: só números, nada de endereços */
+    private String redeLine() {
+        long len = 0; int w = 0, h = 0;
+        try { len = player == null ? 0 : player.getLength(); Engine.VideoInfo v = player == null ? null : player.getCurrentVideoTrack(); if (v != null) { w = v.width; h = v.height; } } catch (Throwable ignored) {}
+        return SlowSource.redeLine(flow == null ? 0 : flow.current().size, len, w, h, downloadMbps(), slowDet.stopsTotal(), slowDet.stalledTotalS());
+    }
+
+    private void showSlow() {
+        if (destroyed || handedOff || ended || flow == null || slowCard == null || metaId == null || slowCard.isUp()) return;
+        int w = 0, h = 0;
+        try { Engine.VideoInfo v = player.getCurrentVideoTrack(); if (v != null) { w = v.width; h = v.height; } } catch (Throwable ignored) {}
+        glog("FONTE_LENTA paragens=" + slowDet.stopsTotal() + " parado_s=" + slowDet.stalledTotalS() + " video=" + w + "x" + h + " trocou=nao (aviso)");
+        slowShownOnce = true;
+        flow.findLighter(p -> {
+            if (destroyed || handedOff || ended) return;
+            slowPick = p;
+            slowCard.setSwapText(p != null ? SlowSource.BTN_LIGHTER : SlowSource.BTN_PICKER);
+            slowCard.show();
+            slowHideAt = SystemClock.uptimeMillis() + SlowSource.SHOW_MS;
+        });
+    }
+
+    private void hideSlow(String why) {
+        if (slowCard == null || !slowCard.isUp()) return;
+        slowCard.hide();
+        glog("FONTE_LENTA " + why + " trocou=" + (slowSwapped ? "sim" : "nao"));
+    }
+
+    private void slowSwapTapped() {
+        if (slowCard == null || !slowCard.isUp() || handedOff || ended) return;
+        slowCard.hide();
+        slowSwapped = true;
+        int w = 0, h = 0;
+        try { Engine.VideoInfo v = player.getCurrentVideoTrack(); if (v != null) { w = v.width; h = v.height; } } catch (Throwable ignored) {}
+        glog("FONTE_LENTA paragens=" + slowDet.stopsTotal() + " parado_s=" + slowDet.stalledTotalS() + " video=" + w + "x" + h + " trocou=sim (" + (slowPick != null ? "mais leve" : "página de fontes") + ")");
+        if (slowPick != null && flow.swapTo(slowPick, flowPosMs())) return;
+        slowSwapped = true;
+        try { savePosition(true); } catch (Throwable ignored) {}   // «Escolher outra fonte» a meio não marca o filme como visto: guarda o ponto
+        openSamePicker();
+    }
+
+    /** só nos testes (gfRx, cmd lenta): faz aparecer o aviso já, como se a deteção tivesse disparado */
+    void testShowSlow() { showSlow(); }
 
     // ---------- próximo episódio e fonte de reserva (a lógica está em PlayerFlow / EpisodeFlow) ----------
     long flowLastCueEnd() { SubtitleSync.Cand c = ovCand; return c != null && c.lastMs > 0 ? c.lastMs + subDelayMs : 0; }
@@ -2460,6 +2578,11 @@ public class PlayerActivity extends Activity {
             if (k == android.view.KeyEvent.KEYCODE_BACK && down && e.getRepeatCount() == 0) panelBackEat = true;   // o "soltar" do Voltar não pode sair do player
             if (flow.onKey(k, down, e.getRepeatCount())) return true;
         }
+        // aviso «Esta fonte está lenta» à vista: OK = o botão selecionado, esquerda/direita trocam, Voltar = Continuar; escondido, não toma nenhuma tecla
+        if (slowCard != null && slowCard.isUp()) {
+            if (k == android.view.KeyEvent.KEYCODE_BACK && down && e.getRepeatCount() == 0) panelBackEat = true;
+            if (slowCard.onKey(k, down, e.getRepeatCount())) return true;
+        }
         // «Saltar abertura» à vista na TV, sem os controlos: o OK salta
         if (tv && skipIntro != null && skipIntro.isUp() && !controlsShown && (k == android.view.KeyEvent.KEYCODE_DPAD_CENTER || k == android.view.KeyEvent.KEYCODE_ENTER || k == android.view.KeyEvent.KEYCODE_NUMPAD_ENTER)) {
             if (down && e.getRepeatCount() == 0) doSkipIntro();
@@ -2646,6 +2769,7 @@ public class PlayerActivity extends Activity {
         long now = SystemClock.uptimeMillis(), from = player.getTime();
         if (!seeker.started(from, ms, now, player.isPlaying())) { glog("seek repetido ignorado: " + ms + " ms"); return; }
         userSeekCount++;
+        slowGraceUntil = SystemClock.uptimeMillis() + 8000;   // um salto do utilizador não conta como fonte lenta
         if (probeOn) { long pn = SystemClock.uptimeMillis(); if (probeFirstIssue < 0) probeFirstIssue = pn; probeLastIssue = pn; }
         long c0 = SystemClock.uptimeMillis();
         player.setTime(ms);

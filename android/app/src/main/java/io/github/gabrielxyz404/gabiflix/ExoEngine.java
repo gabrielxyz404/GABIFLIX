@@ -78,6 +78,7 @@ final class ExoEngine implements Engine {
     private final ArrayList<String> slaveNames = new ArrayList<>();
     private int audioWanted = Integer.MIN_VALUE;   // MIN_VALUE = a escolha automática do Exo
     private int spuWanted = -1;
+    private final java.util.concurrent.atomic.AtomicLong netBytes = new java.util.concurrent.atomic.AtomicLong();
     private final CueLog cues = new CueLog();
     private volatile boolean embeddedText = false;
 
@@ -91,7 +92,13 @@ final class ExoEngine implements Engine {
                 .setUserAgent(UA)
                 .setAllowCrossProtocolRedirects(true)   // links do debrid: http -> https
                 .setConnectTimeoutMs(15_000)
-                .setReadTimeoutMs(20_000);
+                .setReadTimeoutMs(20_000)
+                .setTransferListener(new androidx.media3.datasource.TransferListener() {   // só conta os bytes que vêm da rede (a velocidade de download dos relatórios)
+                    @Override public void onTransferInitializing(androidx.media3.datasource.DataSource s, androidx.media3.datasource.DataSpec d, boolean network) {}
+                    @Override public void onTransferStart(androidx.media3.datasource.DataSource s, androidx.media3.datasource.DataSpec d, boolean network) {}
+                    @Override public void onBytesTransferred(androidx.media3.datasource.DataSource s, androidx.media3.datasource.DataSpec d, boolean network, int bytes) { if (network) netBytes.addAndGet(bytes); }
+                    @Override public void onTransferEnd(androidx.media3.datasource.DataSource s, androidx.media3.datasource.DataSpec d, boolean network) {}
+                });
         // o armazenamento do Exo fica na memória Java (byte[]): sem teto, um 4K de muitos Mbit/s juntava ~130 MB. 40 MB chegam para alguns segundos de um remux
         DefaultLoadControl load = new DefaultLoadControl.Builder()
                 .setBufferDurationsMs(Math.max(10_000, netCacheMs), 30_000, fastStart ? Math.max(1_000, Math.min(netCacheMs, 1_500)) : Math.max(1_500, Math.min(netCacheMs, 3_000)), 4_000)   // arranque: começa a tocar com 1,5 s à frente (antes 3 s); depois de uma falta de buffer continua a esperar 4 s, por isso os engasgos não pioram
@@ -443,6 +450,7 @@ final class ExoEngine implements Engine {
 
     @Override public long displayedPictures() { return -1; }
     @Override public long lostPictures() { return dropped; }
+    @Override public long readBytes() { return netBytes.get(); }
 
     @Override public String decoderInfo() {
         String d = decoderName;

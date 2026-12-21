@@ -39,7 +39,12 @@ final class SubtitleSync {
         try { CrashReporter.crumb(s); } catch (Throwable ignored) {}
         try {
             synchronized (RING) {
-                RING.add(System.currentTimeMillis() + "|" + s);
+                // a mesma linha (só os números mudam) repetida a cada poucos segundos enchia o anel e o REPORTE só cobria segundos: só entra se mudou ou passaram 10 s
+                long nowMs = System.currentTimeMillis();
+                String norm = s.replaceAll("[0-9]+", "#");
+                if (norm.equals(lastNorm) && nowMs - lastNormAt < 10_000 && !RING.isEmpty()) return;
+                lastNorm = norm; lastNormAt = nowMs;
+                RING.add(nowMs + "|" + s);
                 while (RING.size() > 600) RING.removeFirst();
             }
         } catch (Throwable ignored) {}
@@ -47,6 +52,8 @@ final class SubtitleSync {
 
     /** as últimas linhas do registro (para a tela "Detalhes" do painel de legendas): só as que começam com um dos prefixos; hora local no começo de cada uma */
     private static final java.util.ArrayDeque<String> RING = new java.util.ArrayDeque<>();
+    private static String lastNorm = "";
+    private static long lastNormAt = 0;
     static String recent(int max, String... prefixes) {
         java.util.ArrayList<String> out = new java.util.ArrayList<>();
         synchronized (RING) {
