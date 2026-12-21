@@ -68,10 +68,11 @@ jobs:
           PY
             grep -E "buffer_ms=|prefetch" /tmp/frameplay-player.log /tmp/telas/app-$1.log | head -3 | cut -c1-200
             ps -o rss= -p $(pgrep -x FramePlay | head -1) 2>/dev/null | awk -v l=$1 '{printf "%s RSS=%d MB\n", l, $1/1024}' | tee -a /tmp/telas/resumo.txt
+            echo "--- $1: eventos do registo ---"; grep -vE "estado=|AUDIOSYNC|audiosync" /tmp/frameplay-player.log | sed -E 's/^([0-9]+\.[0-9]+) /\1 /' | cut -c1-170 | head -45
             cp /tmp/frameplay-player.log /tmp/telas/player-$1.log 2>/dev/null || true
             pkill -x FramePlay || true; sleep 3
           }
-          for rep in 1 2; do
+          for rep in 1; do
             run_one a3000-$rep 3000 ""
             run_one b8000-$rep 8000 ""
             run_one c15000-$rep 15000 ""

@@ -1013,6 +1013,18 @@ public class PlayerActivity extends Activity {
         // quanto o libVLC enche antes de começar a tocar (só nos testes o valor vem da intent: gfNetCache, em ms)
         int netCache = NET_CACHE_MS;
         try { String gc = gx("gfNetCache"); if (gc != null) netCache = Integer.parseInt(gc); } catch (Throwable ignored) {}
+        // telemóvel (libVLC) com um 4K de débito alto: enche mais à frente se o aparelho tiver RAM de sobra (>= 4 GB); a TV usa o Exo (BufferPlan.decide) e o resto fica como estava
+        if (!tv && gx("gfNetCache") == null) {
+            try {
+                android.app.ActivityManager am0 = (android.app.ActivityManager) getSystemService(ACTIVITY_SERVICE);
+                android.app.ActivityManager.MemoryInfo mi0 = new android.app.ActivityManager.MemoryInfo();
+                am0.getMemoryInfo(mi0);
+                boolean hi = BufferPlan.high(0, claim4k, getIntent().getLongExtra("gfSrcSize", 0), 0);
+                int nc = BufferPlan.vlcNetCacheMs(hi, mi0.totalMem >> 20, netCache);
+                if (nc != netCache) glog("buffer_ms: " + nc + " (4K, RAM " + (mi0.totalMem >> 20) + " MB; antes " + netCache + ")");
+                netCache = nc;
+            } catch (Throwable ignored) {}
+        }
         netCacheMs = netCache;
         // o player anterior (se acabou de fechar) ainda pode estar a soltar o libVLC na fila: o Fire TV Stick só tem um descodificador 4K, por isso
         // espera por ele (no máximo 3 s; normalmente 0 ms) antes de criar o novo
