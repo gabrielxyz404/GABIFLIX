@@ -1,0 +1,25 @@
+name: TMDB sonda (só leitura, sem publicar)
+on:
+  push:
+    branches: ['tmdb-sonda-**']
+permissions:
+  contents: read
+jobs:
+  sonda:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Cinemeta beast
+        run: |
+          B=https://v3-cinemeta.strem.io
+          for T in movie series; do
+            for S in "" "&skip=20" "&skip=40"; do
+              echo "== $T beast $S"
+              curl -s -m 30 "$B/catalog/$T/top/search=beast$S.json" | python3 -c "
+          import sys,json
+          d=json.load(sys.stdin); ms=d.get('metas',[]); print(len(ms))
+          print([(m.get('id'),m.get('name'),m.get('releaseInfo'),bool(m.get('poster'))) for m in ms])"
+            done
+          done
+          echo "== meta"; curl -s -m 30 "$B/meta/movie/tt13223398.json" | head -c 400
+          echo; echo "== beast 2022"; curl -s -m 30 "$B/catalog/movie/top/search=beast%202022.json" | python3 -c "import sys,json;print([(m['id'],m['name']) for m in json.load(sys.stdin)['metas']][:6])"
