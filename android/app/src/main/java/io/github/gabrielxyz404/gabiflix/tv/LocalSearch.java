@@ -126,12 +126,22 @@ final class LocalSearch {
         return out;
     }
 
-    /** primeiro o que veio do índice local, depois o do Cinemeta que ainda não está na lista */
+    /**
+     * primeiro o que veio do índice local, depois o do Cinemeta que ainda não está na lista. O código repetido não entra, mas o seu nome fica em «alt» no que já lá estava
+     * («Beast» do Cinemeta e «A Besta» do TMDB são o mesmo filme): quem escreve qualquer dos dois encontra-o como nome igual.
+     */
     static List<JSONObject> merge(List<JSONObject> local, List<JSONObject> remote) {
         List<JSONObject> out = new ArrayList<>(local);
-        Set<String> seen = new HashSet<>();
-        for (JSONObject m : local) seen.add(m.optString("id"));
-        if (remote != null) for (JSONObject m : remote) if (seen.add(m.optString("id"))) out.add(m);
+        java.util.Map<String, Integer> at = new java.util.HashMap<>();
+        for (int i = 0; i < out.size(); i++) at.put(out.get(i).optString("id"), i);
+        if (remote != null) for (JSONObject m : remote) {
+            String id = m.optString("id");
+            Integer i = at.get(id);
+            if (i == null) { at.put(id, out.size()); out.add(m); continue; }
+            String n = m.optString("name"), cur = out.get(i).optString("alt");
+            if (n.isEmpty() || n.equals(out.get(i).optString("name")) || ("|" + cur + "|").contains("|" + n + "|")) continue;
+            try { JSONObject c = new JSONObject(out.get(i).toString()); c.put("alt", cur.isEmpty() ? n : cur + "|" + n); out.set(i, c); } catch (Exception ignored) {}
+        }
         return out;
     }
 
@@ -208,13 +218,22 @@ final class LocalSearch {
         List<List<JSONObject>> g = new ArrayList<>();
         for (int i = 0; i < 5; i++) g.add(new ArrayList<JSONObject>());
         for (JSONObject m : kept) {
-            boolean ex = !q.isEmpty() && normalize(baseName(m)).equals(q), ym = !year.isEmpty() && yearOf(m).startsWith(year);
+            boolean ex = !q.isEmpty() && named(m, q), ym = !year.isEmpty() && yearOf(m).startsWith(year);
             int n = failed.contains(m.optString("id")) ? 4 : ex && (ym || year.isEmpty()) ? 0 : ym ? 1 : ex ? 2 : 3;
             g.get(n).add(m);
         }
         List<JSONObject> out = new ArrayList<>();
         for (List<JSONObject> l : g) out.addAll(l);
         return label(out);
+    }
+
+    /** o nome (ou um dos outros nomes do mesmo código) é exatamente o termo */
+    private static boolean named(JSONObject m, String q) {
+        if (normalize(baseName(m)).equals(q)) return true;
+        String alt = m.optString("alt");
+        if (alt.isEmpty()) return false;
+        for (String a : alt.split("\\|")) if (normalize(a).equals(q)) return true;
+        return false;
     }
 
     /** o nome sem o ano que o rótulo possa ter acrescentado */

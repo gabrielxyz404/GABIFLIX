@@ -47,12 +47,12 @@ def run(prof):
         if "/catalog/movie/top/search=" in route.request.url: return route.fulfill(status=200, headers={"access-control-allow-origin": "*", "content-type": "application/json"}, body=json.dumps({"metas": BEAST}))
         route.fallback()
     ctx.route(re.compile(r".*cinemeta.*/catalog/movie/top/search=.*"), cine)
-    saved = st.tmdb; st.tmdb = {}   # o addon de mentira devolve sempre a mesma lista: aqui não conta
+    # (o addon TMDB de mentira devolve «A Besta» tt13223398 a qualquer pesquisa: o termo «beast» é o nome do Cinemeta para o mesmo código)
     go(pg, BASE, "beast"); n = names(pg); h = hrefs(pg); print(prof, n[:5], h[:5])
     check(prof + ": «beast» mostra tt13223398 (Beast 2022) entre os 3 primeiros", any("tt13223398" in x for x in h[:3]), h[:5])
     if SHOTS: pg.screenshot(path=os.path.join(SHOTS, f"depois-{prof}-beast.png"))
     ctx.unroute(re.compile(r".*cinemeta.*/catalog/movie/top/search=.*"), cine)
-    st.tmdb = saved; st.tmdb_fail = True
+    st.tmdb_fail = True
     go(pg, BASE, "interstellar"); n = names(pg)
     check(prof + ": addon TMDB em erro: a pesquisa segue com o resto", any(x in n for x in ("Interstellar", "Interestelar")), n[:4]); st.tmdb_fail = False
     check(prof + ": 0 erros na consola", not errs, errs[:2]); ctx.close()
