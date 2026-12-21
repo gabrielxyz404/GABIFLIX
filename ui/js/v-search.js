@@ -194,13 +194,13 @@
         if (tm && tm.items) tm.items.forEach(function (m) { if (m.id && !seen[m.id] && !isJunk(m, false)) { seen[m.id] = true; out.push(m); } });
         var max = Math.max.apply(null, [0].concat(lists.map(function (l) { return l.length; })));
         for (var i = 0; i < max; i++) lists.forEach(function (l) { var m = l[i]; if (m && m.id && !seen[m.id] && !isJunk(m, false)) { seen[m.id] = true; out.push(m); } });
-        // mesmo nome e ano: fica o que tem capa (o 1.º se ambos ou nenhum)
+        // mesmo nome e ano: se só um tem capa fica esse (o 1.º se nenhum); com capa nos dois ficam os dois
         var byKey = {}, drop = {};
         out.forEach(function (m) {
             var key = norm(m.name || '') + '|' + yearOf(m); if (!yearOf(m)) return;
             var o = byKey[key];
             if (!o) { byKey[key] = m; return; }
-            if (!o.poster && m.poster) { drop[o.id] = 1; byKey[key] = m; } else drop[m.id] = 1;
+            if (!o.poster && m.poster) { drop[o.id] = 1; byKey[key] = m; } else if (!(o.poster && m.poster)) drop[m.id] = 1;   // os dois com capa: são títulos diferentes (há dois «Beast» de 2022), ficam os dois
         });
         out = out.filter(function (m) { return !drop[m.id]; });
         // dois títulos com o mesmo nome (A Besta 2022 e 2024): o ano vai junto ao nome para se distinguirem

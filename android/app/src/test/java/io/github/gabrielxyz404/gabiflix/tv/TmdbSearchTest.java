@@ -83,4 +83,17 @@ public class TmdbSearchTest {
         assertEquals("Matrix", r.get(0).optString("name"));
         assertTrue(!r.get(0).has("nameBase"));
     }
+
+    /** «beast»: o Cinemeta devolve dois «Beast» de 2022 (tt11301946 e tt13223398, o do Idris Elba), os dois com capa: nenhum pode desaparecer, em qualquer ordem */
+    @Test public void twoDifferentTitlesWithSameNameAndYearBothStay() throws Exception {
+        for (boolean swap : new boolean[]{false, true}) {
+            JSONObject a = m("tt13223398", "Beast", "2022", "https://x/a.jpg"), b = m("tt11301946", "Beast", "2022", "https://x/b.jpg");
+            List<JSONObject> in = swap ? java.util.Arrays.asList(b, a, m("tt7708226", "Beast", "2026", "https://x/c.jpg")) : java.util.Arrays.asList(a, b, m("tt7708226", "Beast", "2026", "https://x/c.jpg"));
+            List<String> r = ids(LocalSearch.clean(in, "beast", new HashSet<String>(), new HashSet<String>()));
+            assertTrue(r.contains("tt13223398") && r.contains("tt11301946") && r.contains("tt7708226"));
+        }
+        // o mesmo título repetido, um sem capa: fica o que tem capa
+        List<String> r = ids(LocalSearch.clean(java.util.Arrays.asList(m("tt1", "Beast", "2022", ""), m("tt2", "Beast", "2022", "https://x/b.jpg")), "beast", new HashSet<String>(), new HashSet<String>()));
+        assertEquals(java.util.Arrays.asList("tt2"), r);
+    }
 }

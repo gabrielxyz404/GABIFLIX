@@ -1,7 +1,7 @@
 """Pesquisa pelo nome em português (addon TMDB de mentira, sem rede): «a besta» acha a Besta de 2022 (tt13223398) ao lado da de 2024 do índice local, com o ano a distinguir;
 «a besta 2022» põe a de 2022 em 1.º; «tmdb:» converte-se em «tt»; o que não converte fica de fora; sem repetidos; falha do addon não estraga a pesquisa; em inglês nem o pede.
 Uso: ENGINE=chromium|webkit BASE=http://localhost:8099 [BASE_OLD=...] [SHOTS=pasta] python3 pesquisa_tmdb.py"""
-import os, json
+import os, json, re
 from playwright.sync_api import sync_playwright
 from common import new_ctx, collect_errors, BASE
 ENGINE = os.environ.get("ENGINE", "chromium"); SHOTS = os.environ.get("SHOTS", ""); BASE_OLD = os.environ.get("BASE_OLD", "")
@@ -19,6 +19,13 @@ def names(pg): return pg.evaluate("[].map.call(document.querySelectorAll('.fp-s-
 def hrefs(pg): return pg.evaluate("[].map.call(document.querySelectorAll('.fp-s-item'),function(e){return e.getAttribute('href')})")
 def go(pg, base, q):
     pg.goto(f"{base}/ui/index.html#/search?search={q}"); pg.wait_for_selector(".fp-s-item", timeout=25000); pg.wait_for_timeout(2500)
+def cm(i, n, y): return {"id": i, "type": "movie", "name": n, "releaseInfo": y, "poster": poster(i), "imdb_id": i}
+# resposta real do Cinemeta a «beast» (1.ª página): há DOIS «Beast» de 2022 (tt13223398 é o do Idris Elba) e muito «Beast» à volta
+BEAST = [cm("tt7526136", "Heart of the Beast", "2026"), cm("tt13223398", "Beast", "2022"), cm("tt7708226", "Beast", "2026"), cm("tt11301946", "Beast", "2022"),
+         cm("tt4123432", "Fantastic Beasts: The Secrets of Dumbledore", "2022"), cm("tt3183660", "Fantastic Beasts and Where to Find Them", "2016"), cm("tt1152398", "Beastly", "2011"),
+         cm("tt0101414", "Beauty and the Beast", "1991"), cm("tt29256561", "The Beast", "2026"), cm("tt5090568", "Transformers: Rise of the Beasts", "2023"), cm("tt5628302", "Beast", "2017"),
+         cm("tt2771200", "Beauty and the Beast", "2017"), cm("tt9288046", "The Sea Beast", "2022"), cm("tt15006566", "The Beasts", "2022"), cm("tt0203119", "Sexy Beast", "2000"),
+         cm("tt29468874", "Beast of War", "2025"), cm("tt1365050", "Beasts of No Nation", "2015"), cm("tt14407336", "The Beast", "2023")]
 def run(prof):
     b = getattr(run.p, ENGINE).launch(); ctx, st = new_ctx(b, prof); seed(st)
     ctx.add_init_script("localStorage.setItem('fp.auth2', JSON.stringify({key:'fake-auth-key',email:'tester@example.com'}));localStorage.setItem('fp.auth', JSON.stringify({key:'fake-auth-key',email:'tester@example.com'}))")
@@ -35,7 +42,17 @@ def run(prof):
     go(pg, BASE, "a%20besta%202022"); n = names(pg); h = hrefs(pg); print(prof, n[:4], h[:4])
     check(prof + ": «a besta 2022» põe tt13223398 em 1.º", h[:1] and "tt13223398" in h[0], h[:3])
     if SHOTS: pg.screenshot(path=os.path.join(SHOTS, f"depois-{prof}-a-besta-2022.png"))
-    st.tmdb_fail = True
+    # «beast» (inglês): o Cinemeta devolve vários «Beast» e dois de 2022; o do Idris Elba tem de aparecer, entre os primeiros
+    def cine(route):
+        if "/catalog/movie/top/search=" in route.request.url: return route.fulfill(status=200, headers={"access-control-allow-origin": "*", "content-type": "application/json"}, body=json.dumps({"metas": BEAST}))
+        route.fallback()
+    ctx.route(re.compile(r".*cinemeta.*/catalog/movie/top/search=.*"), cine)
+    saved = st.tmdb; st.tmdb = {}   # o addon de mentira devolve sempre a mesma lista: aqui não conta
+    go(pg, BASE, "beast"); n = names(pg); h = hrefs(pg); print(prof, n[:5], h[:5])
+    check(prof + ": «beast» mostra tt13223398 (Beast 2022) entre os 3 primeiros", any("tt13223398" in x for x in h[:3]), h[:5])
+    if SHOTS: pg.screenshot(path=os.path.join(SHOTS, f"depois-{prof}-beast.png"))
+    ctx.unroute(re.compile(r".*cinemeta.*/catalog/movie/top/search=.*"), cine)
+    st.tmdb = saved; st.tmdb_fail = True
     go(pg, BASE, "interstellar"); n = names(pg)
     check(prof + ": addon TMDB em erro: a pesquisa segue com o resto", any(x in n for x in ("Interstellar", "Interestelar")), n[:4]); st.tmdb_fail = False
     check(prof + ": 0 erros na consola", not errs, errs[:2]); ctx.close()
