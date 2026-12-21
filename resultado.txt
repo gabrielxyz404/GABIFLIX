@@ -1,0 +1,37 @@
+cenario=api23-1080p-1gb api=23 abi=x86 modelo=sdk_google_atv_x86
+ecra=Physical size: 1920x1080   Physical density: 320  
+ram=MemTotal: 1030740 kB  heapsize=256m lowram=
+OK    instalou
+OK    abre a página inicial da TV
+arranque frio (emulador, só para comparar cenários): ThisTime: 287 TotalTime: 287 WaitTime: 341 
+OK    navega com DPAD sem fechar (    mFocusedApp=Token{2f8109a ActivityRecord{add9145 u0 io.github.gabrielxyz404.gabiflix/.tv.TvHomeActivity t6}}   mCurrentFocus=Window{a45d44a u0 io.github.gabrielxyz404.gabiflix/io.github.gabrielxyz404.gabiflix.tv.TvHomeActivity} )
+MEDIDA cenario=api23-1080p-1gb api=23 arranque_total_ms=288 arranque_displayed_ms=288 (total:  291 258 304 276 288 | displayed:  291 258 304 276 288) pss_kb_apos_30s=38591 pss_mb=37 apk_bytes=49005519 apk_mb=46
+OK    medições feitas com a app viva
+OK    abertura: montada e já removida 3 s depois
+OK    abertura não volta depois de abrir e fechar a ficha
+Starting: Intent { cmp=io.github.gabrielxyz404.gabiflix/.tv.TvHomeActivity (has extras) }
+OK    abre a ficha de um título
+OK    navega na ficha com DPAD
+OK    BACK na ficha não fecha a app com erro (    mFocusedApp=Token{ce78184 ActivityRecord{815eb97 u0 io.github.gabrielxyz404.gabiflix/.tv.TvHomeActivity t13}}   mCurrentFocus=Window{c98f720 u0 io.github.gabrielxyz404.gabiflix/io.github.gabrielxyz404.gabiflix.tv.TvHomeActivity} )
+Starting: Intent { cmp=io.github.gabrielxyz404.gabiflix/.tv.TvHomeActivity (has extras) }
+OK    abre a pesquisa
+OK    pesquisa -> abrir resultado: a ficha abre
+OK    pesquisa -> abrir resultado: a ficha fica aberta 10 s depois
+OK    a ficha aberta da pesquisa navega com DPAD
+OK    BACK da ficha volta à pesquisa
+OK    ficha da série Pokémon abre
+OK    ficha da série Pokémon fica aberta
+Starting: Intent { cmp=io.github.gabrielxyz404.gabiflix/.tv.TvHomeActivity (has extras) }
+OK    abre o leitor
+OK    o leitor continua aberto 15 s depois
+OK    pausa/avança com o comando sem fechar
+OK    BACK no leitor sai sem matar a app
+mem:  Native Heap 76065 75772 0 0 112576 107514 5061
+mem:  Java Heap: 19964
+mem:  Native Heap: 75772
+mem:  Graphics: 0
+mem:  TOTAL: 126365 TOTAL SWAP (KB): 0
+OK    sem erro fatal nem ANR da app no registo
+OK    sem NoSuchMethod/NoClassDef/TLS no registo
+OK    captura da página inicial não está vazia (1408067 bytes)
+total de falhas: 0
