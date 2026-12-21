@@ -798,12 +798,14 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
     /** o VLCMedia do filme; startMs > 0 abre já nessa posição (usado ao refazer a ligação depois de uma queda) */
     private func makeMedia(startMs: Int64 = 0) -> VLCMedia {
         let media = VLCMedia(url: url)
-        // o Mac tem memória de sobra: 4K / débito alto enche mais à frente (ver BufferPlan); FP_NET_CACHE (e FP_PREFETCH_KB) só para a prova
+        // o Mac tem memória de sobra: lê bastante à frente sem atrasar o arranque (ver BufferPlan); FP_NET_CACHE e FP_PREFETCH_KB só para a prova
         let high = BufferPlan.isHigh(height: Int(player.videoSize.height), claims4k: flow.x.srcClaim4k || SourceRes.claims4k(flow.cur.name, flow.cur.title, flow.cur.filename), sizeBytes: flow.cur.size, durationMs: Int64(player.media?.length.intValue ?? 0))
-        bufferMs = BufferPlan.netCacheMs(high: high, env: ProcessInfo.processInfo.environment["FP_NET_CACHE"])
+        bufferMs = BufferPlan.netCacheMs(env: ProcessInfo.processInfo.environment["FP_NET_CACHE"])
+        let prefetch = BufferPlan.prefetchKB(high: high, env: ProcessInfo.processInfo.environment["FP_PREFETCH_KB"])
+        prefetchMB = prefetch / 1024
         media.addOption(":network-caching=" + String(bufferMs))
-        if let kb = ProcessInfo.processInfo.environment["FP_PREFETCH_KB"] { media.addOption(":prefetch-buffer-size=" + kb) }
-        log("buffer_ms=\(bufferMs) (\(high ? "4K ou débito alto" : "normal"))")
+        media.addOption(":prefetch-buffer-size=" + String(prefetch))
+        log("buffer_ms=\(bufferMs) prefetch_mb=\(prefetchMB) (\(high ? "4K ou débito alto" : "normal"))")
         if PlayerWindowController.fastSeek { media.addOption(":input-fast-seek") }
         media.addOption(":http-reconnect")
         media.addOption(":sub-language=pob,por,pt")
@@ -952,7 +954,7 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
         let tv = (player.videoSize.width, player.videoSize.height)
         let line = "\(df.string(from: Date())) versao=\(AnalysisReport.appVersion()) visto_s=\(Int(Double(playTicks + stallTicks) * 0.4)) paragens=\(stallCount) parado_s=\(Int(Double(stallTicks) * 0.4))"
             + " imagens_perdidas=\(lostVideoFrames()) traducao_s=\(Int(Double(trTicks) * 0.4)) legendas=\(cands.count) traduzida=\(trCand != nil ? "sim" : "nao")"
-            + " acerto_audio=\(audioAuto != nil ? "sim" : "nao") engasgos_com_audio=\(audioAuto?.capStallsTotal ?? 0) video=\(Int(tv.0))x\(Int(tv.1)) buffer_ms=\(bufferMs) mem_pico_mb=\(max(memPeakMB, PlayerWindowController.residentMB())) \(redeFields()) aviso_lenta=\(slowShownFlag ? "sim" : "nao") trocou=\(slowSwapped ? "sim" : "nao") fluxo=\(AnalysisReport.streamType(url)) macos=\(ProcessInfo.processInfo.operatingSystemVersionString)\n"
+            + " acerto_audio=\(audioAuto != nil ? "sim" : "nao") engasgos_com_audio=\(audioAuto?.capStallsTotal ?? 0) video=\(Int(tv.0))x\(Int(tv.1)) buffer_ms=\(bufferMs) prefetch_mb=\(prefetchMB) mem_pico_mb=\(max(memPeakMB, PlayerWindowController.residentMB())) \(redeFields()) aviso_lenta=\(slowShownFlag ? "sim" : "nao") trocou=\(slowSwapped ? "sim" : "nao") fluxo=\(AnalysisReport.streamType(url)) macos=\(ProcessInfo.processInfo.operatingSystemVersionString)\n"
         if let h = try? FileHandle(forWritingTo: f) { h.seekToEndOfFile(); h.write(Data(line.utf8)); h.closeFile() }
         else { try? line.write(to: f, atomically: true, encoding: .utf8) }
         // o mesmo resumo vai para o servidor de relatórios (o relatório diário vê onde o Mac engasga); só filmes vistos mais de 5 min
@@ -1057,7 +1059,7 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
     private var inStall = false
     private var sameTicks = 0
     /** :network-caching decidido para este filme (ms) e a memória residente máxima amostrada durante o filme (MB), para o resumo FLUIDEZ */
-    private var bufferMs = 0, memPeakMB = 0, memTicks = 0
+    private var bufferMs = 0, prefetchMB = 0, memPeakMB = 0, memTicks = 0
 
     private func tick() {
         memTicks += 1

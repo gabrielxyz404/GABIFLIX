@@ -73,11 +73,13 @@ public class BufferPlanTest {
         assertTrue(BufferPlan.high(0, false, 5 * GB, 600_000));                  // 5 GB em 10 min = 68 Mbps
     }
 
-    @Test public void telemovelSoSobeEm4kComRamDeSobra() {
-        assertEquals(8000, BufferPlan.vlcNetCacheMs(true, 8000, 3000));
-        assertEquals(8000, BufferPlan.vlcNetCacheMs(true, 4000, 3000));
-        assertEquals(3000, BufferPlan.vlcNetCacheMs(true, 3500, 3000));
-        assertEquals(3000, BufferPlan.vlcNetCacheMs(false, 8000, 3000));
+    @Test public void telemovelSoLeMaisAFrenteEm4kComRamDeSobra() {
+        assertEquals(65536, BufferPlan.vlcPrefetchKb(true, 7600, false, false));
+        assertEquals(65536, BufferPlan.vlcPrefetchKb(true, 3700, false, false));   // telefone «de 4 GB»
+        assertEquals(0, BufferPlan.vlcPrefetchKb(true, 2800, false, false));
+        assertEquals(0, BufferPlan.vlcPrefetchKb(false, 7600, false, false));
+        assertEquals(0, BufferPlan.vlcPrefetchKb(true, 7600, true, false));
+        assertEquals(0, BufferPlan.vlcPrefetchKb(true, 7600, false, true));
     }
 
     @Test public void forcadoNosTestes() {

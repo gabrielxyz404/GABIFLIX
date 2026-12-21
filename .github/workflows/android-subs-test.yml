@@ -34,7 +34,10 @@ jobs:
         env:
           FRAMEPLAY_ABIS: x86,x86_64
           FRAMEPLAY_BENCH: "1"   # ganchos de teste (extras gf*, SubTestActivity exportada): só nos APK de emulador, nunca no público
-        run: gradle -p android assembleRelease --no-daemon -q
+        run: |
+          gradle -p android assembleRelease --no-daemon -q
+          # o telemóvel usa :prefetch-buffer-size em 4K: confirma que o libVLC do APK tem a opção
+          unzip -p android/app/build/outputs/apk/release/app-release.apk lib/x86/libvlc.so | strings | grep -m3 -E "^prefetch-(buffer|read)-size$" || echo "::warning::o libvlc.so não traz prefetch-buffer-size"
       - name: Vídeos e legendas de teste
         run: |
           timeout 300 sudo apt-get install -y -qq ffmpeg >/dev/null || (sudo apt-get update -qq && timeout 300 sudo apt-get install -y -qq ffmpeg >/dev/null)

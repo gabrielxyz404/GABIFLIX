@@ -21,6 +21,9 @@ final class VlcEngine implements Engine {
     private LibVLC libVLC;
     private MediaPlayer player;
     private int netCacheMs = PlayerActivity.NET_CACHE_MS;
+    private int prefetchKb = 0;
+    /** quanto o libVLC lê à frente (KiB) sem atrasar o arranque; 0 = o de origem. Vale para o próximo open() */
+    void setPrefetchKb(int kb) { prefetchKb = Math.max(0, kb); }
 
     /** as opções são as de sempre (ver o onCreate do leitor): reconexão HTTP, cache de rede e, na TV, o filtro de laço saltado */
     VlcEngine(Context c, boolean tv, int netCacheMs) {
@@ -76,6 +79,7 @@ final class VlcEngine implements Engine {
         Media media = new Media(libVLC, Uri.parse(url));
         media.setHWDecoderEnabled(true, false);
         media.addOption(":network-caching=" + netCacheMs);
+        if (prefetchKb > 0) media.addOption(":prefetch-buffer-size=" + prefetchKb);
         if (startAtMs > 1000) media.addOption(String.format(Locale.ROOT, ":start-time=%.3f", startAtMs / 1000.0));
         player.setMedia(media);
         media.release();

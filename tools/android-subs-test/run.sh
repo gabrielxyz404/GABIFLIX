@@ -628,19 +628,23 @@ kill $LENADD $LENLAT 2>/dev/null
 adb shell am force-stop $PKG; adb shell pm clear $PKG >/dev/null
 note "LENTA falhas=$LENFAIL"
 
-# ================= 6q. BUFFER4K (só TV): teto de buffer adaptativo num vídeo 2160p de débito alto =================
+# ================= 6q. BUFFER4K: buffer num vídeo 2160p de débito alto =================
+# TV (Exo): «main40» (extra gfBufferMb=40, o comportamento da main) contra «adaptativo». Telemóvel (libVLC): «antes» (gfPrefetchKb=0) contra «depois» (64 MB lidos à frente).
 # buffer4k.mkv (~70 Mbps, 2160p) servido por latencia.py (porta 8020) a ~200 Mbps com uma «queda da rede» de 7 s a cada 25 s: com 40 MB à frente (a main: ~4 s) a queda
 # faz parar; com mais à frente não. Corre duas vezes no mesmo APK: «main40» (extra gfBufferMb=40, o comportamento da main) e «adaptativo» (o teto que a app decide).
 # Regista o MB decidido, o pico de PSS/Native (dumpsys meminfo de 5 em 5 s durante 60 s), as paragens (GFPERF) e os pedidos de memória do sistema (onTrimMemory).
 BUFFAIL=0
-if [ "$P" = tv ]; then
+if true; then
   buffail() { note "FALHA BUFFER4K: $*"; BUFFAIL=$((BUFFAIL+1)); }
   python3 tools/android-subs-test/latencia.py 8020 /tmp/video 300 25000000 25 7 >/dev/null 2>&1 &
   BUFLAT=$!
   sleep 2
+  pos_now() { glog | grep -oE "^pos [0-9]+" | tail -1 | grep -oE "[0-9]+"; }
   buffer4k_run() {   # $1 = rótulo (main40|adaptativo), $2 = extra opcional
     adb shell am force-stop $PKG; sleep 1; adb shell pm clear $PKG >/dev/null; adb logcat -c; mark "BUFFER4K $1"
-    adb shell am start -n $PKG/.tv.TvHomeActivity --es gfTestUrl "http://10.0.2.2:8020/buffer4k.mkv" --es gfTestSubs '' --es gfMotor exo --es gfSrcName Fake_2160p --es gfSrcFile Filme.Buffer.2020.2160p.UHD.mkv --es gfTrace 1 --es gfRx 1 $2
+    X="--es gfSrcName Fake_2160p --es gfSrcFile Filme.Buffer.2020.2160p.UHD.mkv --es gfTrace 1 --es gfRx 1"
+    if [ "$P" = tv ]; then adb shell "am start -n $PKG/.tv.TvHomeActivity --es gfTestUrl http://10.0.2.2:8020/buffer4k.mkv --es gfTestSubs '' --es gfMotor exo $X $2"
+    else adb shell "am start -n $PKG/.PlayerActivity --es url http://10.0.2.2:8020/buffer4k.mkv $X $2"; fi
     sleep 25
     B0=$(pos_now); T0=$(date +%s); PEAK=0; PEAKN=0
     for i in $(seq 1 12); do
@@ -664,17 +668,27 @@ if [ "$P" = tv ]; then
     echo "$1 $((PEAK/1024)) $NSTOP $STALL $NTRIM" >> $OUT/buffer4k-resumo.txt
     adb logcat -d | grep -E "FATAL EXCEPTION" | head -5 >> $OUT/crash.txt
   }
-  buffer4k_run main40 "--es gfBufferMb 40"
-  buffer4k_run adaptativo ""
-  grep -qE "buffer: 40 MB .*forçado" $OUT/buffer4k-main40.txt || buffail "o extra gfBufferMb=40 não ficou registado"
-  AD=$(grep -m1 -oE "buffer: [0-9]+ MB" $OUT/buffer4k-adaptativo.txt | grep -oE "[0-9]+")
-  [ -n "$AD" ] && [ "$AD" -ge 40 ] || buffail "a decisão do teto não ficou registada (adaptativo)"
-  read -r _ PA SA TA NA < <(grep "^adaptativo " $OUT/buffer4k-resumo.txt)
-  read -r _ PM SM TM NM < <(grep "^main40 " $OUT/buffer4k-resumo.txt)
-  [ "${PA:-0}" -gt 0 ] || buffail "não mediu a memória"
-  [ "${PA:-0}" -le 450 ] || buffail "o pico de PSS ficou em ${PA} MB (> 450 MB)"
-  [ "${NA:-0}" = 0 ] || buffail "o sistema pediu memória durante o filme (onTrimMemory) $NA vezes"
-  note "BUFFER4K comparação: main40 (pico ${PM:-?} MB, paragens ${SM:-?}, parado ~${TM:-?} s) -> adaptativo ${AD:-?} MB (pico ${PA:-?} MB, paragens ${SA:-?}, parado ~${TA:-?} s)"
+  if [ "$P" = tv ]; then
+    buffer4k_run main40 "--es gfBufferMb 40"
+    buffer4k_run adaptativo ""
+    grep -qE "buffer: 40 MB .*forçado" $OUT/buffer4k-main40.txt || buffail "o extra gfBufferMb=40 não ficou registado"
+    AD=$(grep -m1 -oE "buffer: [0-9]+ MB" $OUT/buffer4k-adaptativo.txt | grep -oE "[0-9]+")
+    [ -n "$AD" ] && [ "$AD" -ge 40 ] || buffail "a decisão do teto não ficou registada (adaptativo)"
+    read -r _ PA SA TA NA < <(grep "^adaptativo " $OUT/buffer4k-resumo.txt)
+    read -r _ PM SM TM NM < <(grep "^main40 " $OUT/buffer4k-resumo.txt)
+    [ "${PA:-0}" -gt 0 ] || buffail "não mediu a memória"
+    [ "${PA:-0}" -le 450 ] || buffail "o pico de PSS ficou em ${PA} MB (> 450 MB)"
+    [ "${NA:-0}" = 0 ] || buffail "o sistema pediu memória durante o filme (onTrimMemory) $NA vezes"
+    note "BUFFER4K comparação: main40 (pico ${PM:-?} MB, paragens ${SM:-?}, parado ~${TM:-?} s) -> adaptativo ${AD:-?} MB (pico ${PA:-?} MB, paragens ${SA:-?}, parado ~${TA:-?} s)"
+  else
+    buffer4k_run antes "--es gfPrefetchKb 0"
+    buffer4k_run depois "--es gfPrefetchKb 65536"
+    read -r _ PA SA TA NA < <(grep "^depois " $OUT/buffer4k-resumo.txt)
+    read -r _ PM SM TM NM < <(grep "^antes " $OUT/buffer4k-resumo.txt)
+    [ "${PA:-0}" -gt 0 ] || buffail "não mediu a memória"
+    [ "${NA:-0}" = 0 ] || buffail "o sistema pediu memória durante o filme (onTrimMemory) $NA vezes"
+    note "BUFFER4K comparação telemóvel: antes (pico ${PM:-?} MB, parado ~${TM:-?} s) -> 64 MB à frente (pico ${PA:-?} MB, parado ~${TA:-?} s)"
+  fi
   adb shell dumpsys activity activities | grep -m1 -E "mResumedActivity" | grep -q "PlayerActivity" || buffail "depois dos 60 s já não está no leitor"
   kill $BUFLAT 2>/dev/null
   adb shell am force-stop $PKG; adb shell pm clear $PKG >/dev/null
