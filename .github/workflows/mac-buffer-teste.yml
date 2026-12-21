@@ -44,10 +44,10 @@ jobs:
           mkdir -p /tmp/telas
           : > /tmp/telas/resumo.txt
           now() { python3 -c 'import time;print(time.time())'; }
-          run_one() {   # $1 = rótulo, $2 = FP_PREFETCH_KB
+          run_one() {   # $1 = rótulo, $2 = FP_PREFETCH_KB, $3 = queda (s; 0 = sem quedas)
             rm -f /tmp/frameplay-player.log
             defaults delete FramePlay 2>/dev/null || true
-            python3 "$GITHUB_WORKSPACE/tools/android-subs-test/latencia.py" 8030 /tmp/srv 300 25000000 20 7 > /dev/null 2>&1 &
+            python3 "$GITHUB_WORKSPACE/tools/android-subs-test/latencia.py" 8030 /tmp/srv 300 25000000 20 $3 > /dev/null 2>&1 &
             SRV=$!; sleep 1
             FP_PREFETCH_KB=$2 $APP --gf-test-play http://127.0.0.1:8030/alto.mkv - > /tmp/telas/app-$1.log 2>&1 &
             APID=$!; RSS=0
@@ -79,13 +79,15 @@ jobs:
           print(line); open('/tmp/telas/resumo.txt', 'a').write(line + '\n')
           PY
             grep -m1 -E "buffer_ms=" /tmp/frameplay-player.log | cut -c1-200
+            echo "--- $1: eventos"; grep -E "recuper|FONTE_LENTA|AVISO|primeiro quadro|arranque" /tmp/frameplay-player.log | cut -c1-170 | head -12
             cp /tmp/frameplay-player.log /tmp/telas/player-$1.log 2>/dev/null || true
             kill $APID $SRV 2>/dev/null || true; sleep 3
           }
+          run_one semquedas-p16 16384 0
+          run_one semquedas-p128 131072 0
           for rep in 1 2; do
-            run_one antes-$rep 16384
-            run_one p64-$rep 65536
-            run_one p128-$rep 131072
+            run_one quedas4-p16-$rep 16384 4
+            run_one quedas4-p128-$rep 131072 4
           done
           cat /tmp/telas/resumo.txt
       - name: Guardar o resumo
