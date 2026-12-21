@@ -18,4 +18,4 @@ jobs:
       - name: Testes
         run: |
           gradle -p android testReleaseUnitTest --no-daemon -q --tests '*TmdbSearchTest' --tests '*LocalSearchTest' > jvm.log 2>&1 || true
-          for f in android/app/build/test-results/testReleaseUnitTest/*.xml; do grep -A6 "<failure" "$f" | cut -c1-600 | head -30; done
+          cat jvm.log | head -40
