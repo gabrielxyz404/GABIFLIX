@@ -50,7 +50,7 @@ def run(prof):
     print(prof, names)
     pk = [n for n in names if n.startswith("Pok")]
     check(prof + ": lixo escondido (Reaction, Trailer, sem ano e sem capa)", not any(("Reaction" in n or "Trailer" in n or "Sem Nada" in n) for n in names), names)
-    check(prof + ": termo igual («pokemon» -> «Pokémon») em 1.º", names[:1] == ["Pokémon"], names[:3])
+    check(prof + ": termo igual («pokemon» -> «Pokémon») em 1.º", names[:1] in (["Pokémon"], ["Pokémon (1997)"]), names[:3])   # com dois «Pokémon» de 1997 (o do índice e o da fixture, códigos diferentes) o ano vai junto ao nome
     check(prof + ": a capa que falha em todo o lado vai para o fim", pk[-1:] == ["Pokémon Dead Poster"], pk)
     check(prof + ": capa pequena em falta tenta a média", any("/medium/tt9500001/" in h for h in hits), [h for h in hits if "9500001" in h])
     check(prof + ": sem ciclo de pedidos de capa", len([h for h in hits if "tt9500009" in h]) <= 3, len(hits))
