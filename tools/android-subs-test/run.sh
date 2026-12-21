@@ -628,6 +628,59 @@ kill $LENADD $LENLAT 2>/dev/null
 adb shell am force-stop $PKG; adb shell pm clear $PKG >/dev/null
 note "LENTA falhas=$LENFAIL"
 
+# ================= 6q. BUFFER4K (só TV): teto de buffer adaptativo num vídeo 2160p de débito alto =================
+# buffer4k.mkv (~70 Mbps, 2160p) servido por latencia.py (porta 8020) a ~200 Mbps com uma «queda da rede» de 7 s a cada 25 s: com 40 MB à frente (a main: ~4 s) a queda
+# faz parar; com mais à frente não. Corre duas vezes no mesmo APK: «main40» (extra gfBufferMb=40, o comportamento da main) e «adaptativo» (o teto que a app decide).
+# Regista o MB decidido, o pico de PSS/Native (dumpsys meminfo de 5 em 5 s durante 60 s), as paragens (GFPERF) e os pedidos de memória do sistema (onTrimMemory).
+BUFFAIL=0
+if [ "$P" = tv ]; then
+  buffail() { note "FALHA BUFFER4K: $*"; BUFFAIL=$((BUFFAIL+1)); }
+  python3 tools/android-subs-test/latencia.py 8020 /tmp/video 300 25000000 25 7 >/dev/null 2>&1 &
+  BUFLAT=$!
+  sleep 2
+  buffer4k_run() {   # $1 = rótulo (main40|adaptativo), $2 = extra opcional
+    adb shell am force-stop $PKG; sleep 1; adb shell pm clear $PKG >/dev/null; adb logcat -c; mark "BUFFER4K $1"
+    adb shell am start -n $PKG/.tv.TvHomeActivity --es gfTestUrl "http://10.0.2.2:8020/buffer4k.mkv" --es gfTestSubs '' --es gfMotor exo --es gfSrcName Fake_2160p --es gfSrcFile Filme.Buffer.2020.2160p.UHD.mkv --es gfTrace 1 --es gfRx 1 $2
+    sleep 25
+    B0=$(pos_now); T0=$(date +%s); PEAK=0; PEAKN=0
+    for i in $(seq 1 12); do
+      sleep 5
+      adb shell dumpsys meminfo $PKG > $OUT/buffer4k-$1-meminfo.txt 2>&1
+      pss=$(grep -m1 -oE "TOTAL PSS: +[0-9]+" $OUT/buffer4k-$1-meminfo.txt | grep -oE "[0-9]+"); [ -z "$pss" ] && pss=$(grep -m1 -E "^ +TOTAL +[0-9]+" $OUT/buffer4k-$1-meminfo.txt | awk '{print $2}')
+      nat=$(grep -m1 -E "Native Heap" $OUT/buffer4k-$1-meminfo.txt | awk '{print $3}')
+      [ -n "$pss" ] && [ "$pss" -gt "$PEAK" ] && PEAK=$pss
+      [ -n "$nat" ] && [ "$nat" -gt "$PEAKN" ] && PEAKN=$nat
+    done
+    B1=$(pos_now); T1=$(date +%s)
+    WALL=$((T1-T0)); PLAYED=$(( (${B1:-0}-${B0:-0})/1000 )); STALL=$((WALL-PLAYED)); [ $STALL -lt 0 ] && STALL=0
+    glog | sed -n "/=== BUFFER4K $1/,\$p" > $OUT/buffer4k-$1.txt
+    adb logcat -d -s GFPERF:I | sed 's/^.*GFPERF *: //' > $OUT/buffer4k-$1-perf.txt
+    NSTOP=$(grep -c "parou para encher o buffer" $OUT/buffer4k-$1-perf.txt)
+    DEC=$(grep -m1 -oE "buffer: [0-9]+ MB \([^)]*\)" $OUT/buffer4k-$1.txt)
+    NTRIM=$(grep -c "o sistema pediu memória" $OUT/buffer4k-$1.txt)
+    START=$(grep -m1 -oE "player \+[0-9]+ ms: (a andar no ponto certo|tempo a andar)" $OUT/buffer4k-$1-perf.txt | grep -oE "\+[0-9]+")
+    snap 6q-buffer4k-$1
+    note "BUFFER4K $1: decisão=[${DEC:-?}] pico PSS=$((PEAK/1024)) MB pico Native=$((PEAKN/1024)) MB | 60 s: tocou ${PLAYED}s de ${WALL}s (parado ~${STALL}s), paragens=$NSTOP | pedidos de memória do sistema=$NTRIM | arranque +${START:-?} ms"
+    echo "$1 $((PEAK/1024)) $NSTOP $STALL $NTRIM" >> $OUT/buffer4k-resumo.txt
+    adb logcat -d | grep -E "FATAL EXCEPTION" | head -5 >> $OUT/crash.txt
+  }
+  buffer4k_run main40 "--es gfBufferMb 40"
+  buffer4k_run adaptativo ""
+  grep -qE "buffer: 40 MB .*forçado" $OUT/buffer4k-main40.txt || buffail "o extra gfBufferMb=40 não ficou registado"
+  AD=$(grep -m1 -oE "buffer: [0-9]+ MB" $OUT/buffer4k-adaptativo.txt | grep -oE "[0-9]+")
+  [ -n "$AD" ] && [ "$AD" -ge 40 ] || buffail "a decisão do teto não ficou registada (adaptativo)"
+  read -r _ PA SA TA NA < <(grep "^adaptativo " $OUT/buffer4k-resumo.txt)
+  read -r _ PM SM TM NM < <(grep "^main40 " $OUT/buffer4k-resumo.txt)
+  [ "${PA:-0}" -gt 0 ] || buffail "não mediu a memória"
+  [ "${PA:-0}" -le 450 ] || buffail "o pico de PSS ficou em ${PA} MB (> 450 MB)"
+  [ "${NA:-0}" = 0 ] || buffail "o sistema pediu memória durante o filme (onTrimMemory) $NA vezes"
+  note "BUFFER4K comparação: main40 (pico ${PM:-?} MB, paragens ${SM:-?}, parado ~${TM:-?} s) -> adaptativo ${AD:-?} MB (pico ${PA:-?} MB, paragens ${SA:-?}, parado ~${TA:-?} s)"
+  adb shell dumpsys activity activities | grep -m1 -E "mResumedActivity" | grep -q "PlayerActivity" || buffail "depois dos 60 s já não está no leitor"
+  kill $BUFLAT 2>/dev/null
+  adb shell am force-stop $PKG; adb shell pm clear $PKG >/dev/null
+fi
+note "BUFFER4K falhas=$BUFFAIL"
+
 # ================= 7. três modos de Tela (16:9 e 2,39:1) =================
 scales() { # rótulo
   for i in 1 2 3; do
@@ -663,4 +716,4 @@ if [ "$P" = tel ]; then
   adb shell dumpsys activity activities | grep -m2 mResumedActivity >> $LOG
   adb logcat -d | grep -E "FATAL EXCEPTION" | head >> $OUT/crash.txt
 fi
-exit $(( ${TRFAIL:-0} + ${ENFAIL:-0} + ${VFFAIL:-0} + ${NXFAIL:-0} + ${ABFAIL:-0} + ${MEMFAIL:-0} + ${ALFAIL:-0} + ${MOTFAIL:-0} + ${SOLFAIL:-0} + ${ARRFAIL:-0} + ${LENFAIL:-0} ))
+exit $(( ${TRFAIL:-0} + ${ENFAIL:-0} + ${VFFAIL:-0} + ${NXFAIL:-0} + ${ABFAIL:-0} + ${MEMFAIL:-0} + ${ALFAIL:-0} + ${MOTFAIL:-0} + ${SOLFAIL:-0} + ${ARRFAIL:-0} + ${LENFAIL:-0} + ${BUFFAIL:-0} ))

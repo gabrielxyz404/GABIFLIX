@@ -1,12 +1,26 @@
 #!/usr/bin/env python3
 """Servidor de teste com a latência de uma fonte real (debrid): espera DELAY_MS antes de cada resposta e limita o débito (BPS).
-Suporta Range (o Exo pede 'bytes=N-' ao saltar). Uso: latencia.py PORTA PASTA [DELAY_MS] [BYTES_POR_SEGUNDO]"""
+Suporta Range (o Exo pede 'bytes=N-' ao saltar). Uso: latencia.py PORTA PASTA [DELAY_MS] [BYTES_POR_SEGUNDO] [CADA_S] [PAUSA_S]
+CADA_S e PAUSA_S (opcionais): a cada CADA_S segundos desde o arranque do servidor a ligação «cai» PAUSA_S segundos (nada é enviado), como uma falha da rede real."""
 import os, re, sys, time
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 
 PORT = int(sys.argv[1]); ROOT = sys.argv[2]
 DELAY = int(sys.argv[3]) / 1000.0 if len(sys.argv) > 3 else 1.0
 BPS = int(sys.argv[4]) if len(sys.argv) > 4 else 4_000_000
+EVERY = float(sys.argv[5]) if len(sys.argv) > 5 else 0.0
+PAUSE = float(sys.argv[6]) if len(sys.argv) > 6 else 0.0
+T0 = time.time()
+
+def dip_wait():
+    """dentro de uma queda (a cada EVERY s, durante PAUSE s) espera que ela acabe"""
+    if EVERY <= 0 or PAUSE <= 0: return
+    el = time.time() - T0
+    k = int(el // EVERY)
+    if k >= 1:
+        end = T0 + k * EVERY + PAUSE
+        now = time.time()
+        if now < end: time.sleep(end - now)
 
 class H(BaseHTTPRequestHandler):
     protocol_version = "HTTP/1.1"
@@ -33,6 +47,7 @@ class H(BaseHTTPRequestHandler):
             with open(path, "rb") as f:
                 f.seek(a); left = b - a + 1
                 while left > 0:
+                    dip_wait()
                     chunk = f.read(min(65536, left)); self.wfile.write(chunk); left -= len(chunk)
                     time.sleep(len(chunk) / float(BPS))
         except (BrokenPipeError, ConnectionResetError): pass

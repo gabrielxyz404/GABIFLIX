@@ -6,7 +6,7 @@ name: Mac lenta teste (sem publicar)
 on:
   workflow_dispatch:
   push:
-    branches: [mac-lenta-run]
+    branches: [mac-lenta-run, buffer-4k]
 
 permissions:
   contents: write
@@ -56,6 +56,8 @@ jobs:
           sleep 2; shot 01-aviso-fonte-lenta
           grep -E "FONTE_LENTA|fonte lenta" /tmp/frameplay-player.log | cut -c1-300
           grep -q "mesma resolucao=sim 2160p" /tmp/frameplay-player.log || bad "não achou outra fonte 4K"
+          grep -E "buffer_ms=" /tmp/frameplay-player.log | head -3 | cut -c1-200
+          grep -q "buffer_ms=" /tmp/frameplay-player.log || bad "o leitor não registou o buffer_ms"
           cmd "slowswap"
           for i in $(seq 1 20); do sleep 2; grep -q "fonte de reserva: trocando para" /tmp/frameplay-player.log && break; done
           sleep 25; shot 02-depois-de-trocar

@@ -85,7 +85,12 @@ final class ExoEngine implements Engine {
     private boolean firstFrame = false, failedSent = false, endedSent = false, tracksChecked = false;
     private int lastState = Player.STATE_IDLE;
 
-    ExoEngine(Context c, int netCacheMs, boolean tunnel, boolean fastStart) {
+    private final BufferPlan.Plan plan;
+    /** o teto de memória decidido para esta fonte (ver {@link BufferPlan}) */
+    BufferPlan.Plan bufferPlan() { return plan; }
+
+    ExoEngine(Context c, int netCacheMs, boolean tunnel, boolean fastStart, BufferPlan.Plan plan) {
+        this.plan = plan;
         this.app = c.getApplicationContext();
         this.tunnel = tunnel;
         DefaultHttpDataSource.Factory http = new DefaultHttpDataSource.Factory()
@@ -99,10 +104,11 @@ final class ExoEngine implements Engine {
                     @Override public void onBytesTransferred(androidx.media3.datasource.DataSource s, androidx.media3.datasource.DataSpec d, boolean network, int bytes) { if (network) netBytes.addAndGet(bytes); }
                     @Override public void onTransferEnd(androidx.media3.datasource.DataSource s, androidx.media3.datasource.DataSpec d, boolean network) {}
                 });
-        // o armazenamento do Exo fica na memória Java (byte[]): sem teto, um 4K de muitos Mbit/s juntava ~130 MB. 40 MB chegam para alguns segundos de um remux
+        // o armazenamento do Exo fica na memória Java (byte[]): sem teto, um 4K de muitos Mbit/s juntava ~130 MB. 40 MB chegam para 1080p; num 4K de ~76 Mbps
+        // dão só ~4 s à frente, por isso o teto é adaptativo (BufferPlan: 40/64/96 MB conforme o vídeo e a memória livre ao abrir a fonte)
         DefaultLoadControl load = new DefaultLoadControl.Builder()
-                .setBufferDurationsMs(Math.max(10_000, netCacheMs), 30_000, fastStart ? Math.max(1_000, Math.min(netCacheMs, 1_500)) : Math.max(1_500, Math.min(netCacheMs, 3_000)), 4_000)   // arranque: começa a tocar com 1,5 s à frente (antes 3 s); depois de uma falta de buffer continua a esperar 4 s, por isso os engasgos não pioram
-                .setTargetBufferBytes(40 * 1024 * 1024)
+                .setBufferDurationsMs(Math.max(10_000, netCacheMs), Math.max(30_000, plan.maxBufferMs), fastStart ? Math.max(1_000, Math.min(netCacheMs, 1_500)) : Math.max(1_500, Math.min(netCacheMs, 3_000)), 4_000)   // arranque: começa a tocar com 1,5 s à frente (antes 3 s); depois de uma falta de buffer continua a esperar 4 s, por isso os engasgos não pioram
+                .setTargetBufferBytes(plan.bytes())
                 .setPrioritizeTimeOverSizeThresholds(false)
                 .build();
         DefaultRenderersFactory rf = new DefaultRenderersFactory(app)

@@ -3,7 +3,7 @@ name: Mac compila (só montar o app, sem publicar)
 # Verificação rápida de que o app do Mac compila (mesma montagem do mac.yml, mas sem testes nem publicação).
 on:
   push:
-    branches: [run-mac-compila, 'mac-trailer-run-**', 'mac-analise-addon-run-**', 'tradutor-aparelho-run-**']
+    branches: [run-mac-compila, buffer-4k, 'mac-trailer-run-**', 'mac-analise-addon-run-**', 'tradutor-aparelho-run-**']
   workflow_dispatch:
 
 permissions:
@@ -38,6 +38,7 @@ jobs:
           ./mac/tests/trailer/run.sh
           ./mac/tests/subtranslate/run.sh
           ./mac/tests/lenta/run.sh
+          ./mac/tests/buffer/run.sh
           python3 tools/versao/test_versao.py
       - name: Montar o FramePlay.app
         env:

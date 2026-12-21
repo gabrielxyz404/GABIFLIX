@@ -8,7 +8,7 @@ on:
         description: branch onde as fotos são publicadas
         default: android-revisao-out
   push:
-    branches: [android-revisao-run]
+    branches: [android-revisao-run, buffer-4k]
 
 permissions:
   contents: write
@@ -93,6 +93,10 @@ jobs:
           ffmpeg -loglevel error -f lavfi -i testsrc2=size=1280x720:rate=24 -f lavfi -i sine=frequency=440:sample_rate=48000 -t 150 -c:v libx264 -preset veryfast -pix_fmt yuv420p -c:a dca -strict -2 -ar 48000 dts.mkv || cp ac3.mkv dts.mkv
           # LENTA: ~2,5 Mbps constantes (o servidor de teste serve-o a ~1,2 Mbps, para o leitor parar a meio)
           ffmpeg -loglevel error -f lavfi -i testsrc2=size=1280x720:rate=24 -f lavfi -i sine=frequency=440:sample_rate=48000 -t 240 -c:v libx264 -preset veryfast -pix_fmt yuv420p -b:v 2500k -minrate 2500k -maxrate 2500k -bufsize 2500k -x264-params nal-hrd=cbr -c:a aac lenta.mkv
+          # BUFFER4K: 2160p H.264 a ~70 Mbps constantes (8 s de filtro de teste repetidos até 100 s, sem recodificar); a app decide o teto do buffer pela fonte «Fake_2160p»
+          ffmpeg -loglevel error -f lavfi -i testsrc2=size=3840x2160:rate=24 -f lavfi -i sine=frequency=440:sample_rate=48000 -t 8 -c:v libx264 -preset ultrafast -pix_fmt yuv420p -b:v 70M -minrate 70M -maxrate 70M -bufsize 70M -x264-params nal-hrd=cbr -c:a aac b4k-8s.mkv
+          ffmpeg -loglevel error -stream_loop 12 -i b4k-8s.mkv -c copy -t 100 buffer4k.mkv && rm b4k-8s.mkv
+          ls -l buffer4k.mkv
           nohup npx --yes http-server -p 8000 -s /tmp/video >/dev/null 2>&1 &
           sleep 8; curl -sI http://127.0.0.1:8000/teste.mkv | head -1
       - name: KVM

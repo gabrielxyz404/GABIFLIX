@@ -1,0 +1,91 @@
+name: Mac buffer teste (sem publicar)
+
+# Mede o arranque do Mac com :network-caching de 3000 (o de antes), 8000 e 15000 ms (e 3000 com o pré-carregamento do VLC), num vídeo de ~60 Mbps servido
+# por latencia.py a ~100 Mbps com uma queda da rede de 7 s a cada 25 s: tempo do play() ao primeiro quadro, ao tempo a andar, paragens e memória residente.
+# Serve para escolher os valores de BufferPlan.swift sem tornar o arranque mais lento. NÃO publica nada.
+on:
+  workflow_dispatch:
+  push:
+    branches: [mac-buffer-run, buffer-4k]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mac-buffer-teste-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  app:
+    runs-on: macos-15
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Montar o FramePlay.app
+        env:
+          FRAMEPLAY_VERSION: 0.0.${{ github.run_number }}
+          FRAMEPLAY_BUILD: ${{ github.run_number }}
+        run: |
+          set -o pipefail
+          ./mac/build.sh 2>&1 | tee build.log
+      - name: Vídeo de débito alto
+        run: |
+          brew install ffmpeg > /dev/null 2>&1 || brew install ffmpeg
+          mkdir -p /tmp/srv && cd /tmp/srv
+          ffmpeg -loglevel error -f lavfi -i testsrc2=size=1920x1080:rate=24 -f lavfi -i sine=frequency=440:sample_rate=48000 -t 8 -c:v libx264 -preset ultrafast -pix_fmt yuv420p -b:v 60M -minrate 60M -maxrate 60M -bufsize 60M -x264-params nal-hrd=cbr -c:a aac p8.mkv
+          ffmpeg -loglevel error -stream_loop 12 -i p8.mkv -c copy -t 100 alto.mkv && rm p8.mkv
+          ls -l alto.mkv
+          cd "$GITHUB_WORKSPACE"
+          (nohup python3 tools/android-subs-test/latencia.py 8030 /tmp/srv 300 12500000 25 7 > /dev/null 2>&1 &)
+          sleep 3; curl -sI http://127.0.0.1:8030/alto.mkv | head -1
+      - name: Medir o arranque
+        run: |
+          xattr -cr mac/build/FramePlay.app
+          APP=mac/build/FramePlay.app/Contents/MacOS/FramePlay
+          mkdir -p /tmp/telas
+          : > /tmp/telas/resumo.txt
+          now() { python3 -c 'import time;print(time.time())'; }
+          run_one() {   # $1 = rótulo, $2 = FP_NET_CACHE, $3 = FP_PREFETCH_KB (ou vazio)
+            rm -f /tmp/frameplay-player.log
+            defaults delete FramePlay 2>/dev/null || true
+            if [ -n "$3" ]; then export FP_PREFETCH_KB=$3; else unset FP_PREFETCH_KB; fi
+            FP_NET_CACHE=$2 $APP --gf-test-play http://127.0.0.1:8030/alto.mkv - > /tmp/telas/app-$1.log 2>&1 &
+            for i in $(seq 1 60); do sleep 1; grep -q "primeiro quadro" /tmp/frameplay-player.log 2>/dev/null && break; done
+            sleep 55   # cobre uma queda da rede de 7 s (aos 25 s) e a seguinte (aos 50 s)
+            python3 - "$1" <<'PY'
+          import re, sys
+          lab = sys.argv[1]
+          L = open('/tmp/frameplay-player.log', errors='replace').read().splitlines()
+          def ts(pat):
+              for l in L:
+                  if re.search(pat, l):
+                      try: return float(l.split(' ', 1)[0])
+                      except ValueError: return None
+          a = ts(r'arranque: play\(\)'); f = ts(r'primeiro quadro'); t = ts(r'tempo a andar|estado=playing|a tocar')
+          par = [l for l in L if re.search(r'parou a carregar|paragem|buffering', l, re.I)]
+          print('%s: play->primeiro quadro = %s s | linhas de paragem no registo = %d' % (lab, ('%.2f' % (f - a)) if a and f else '?', len(par)))
+          open('/tmp/telas/resumo.txt', 'a').write('%s primeiro_quadro_s=%s paragens_linhas=%d\n' % (lab, ('%.2f' % (f - a)) if a and f else '?', len(par)))
+          PY
+            grep -E "buffer_ms=|prefetch" /tmp/frameplay-player.log /tmp/telas/app-$1.log | head -3 | cut -c1-200
+            ps -o rss= -p $(pgrep -x FramePlay | head -1) 2>/dev/null | awk -v l=$1 '{printf "%s RSS=%d MB\n", l, $1/1024}' | tee -a /tmp/telas/resumo.txt
+            cp /tmp/frameplay-player.log /tmp/telas/player-$1.log 2>/dev/null || true
+            pkill -x FramePlay || true; sleep 3
+          }
+          for rep in 1 2; do
+            run_one a3000-$rep 3000 ""
+            run_one b8000-$rep 8000 ""
+            run_one c15000-$rep 15000 ""
+            run_one d3000prefetch64-$rep 3000 65536
+          done
+          cat /tmp/telas/resumo.txt
+      - name: Guardar o resumo
+        if: always()
+        run: |
+          mkdir -p /tmp/telas && cp build.log /tmp/telas/ 2>/dev/null || true
+          cat /tmp/telas/resumo.txt 2>/dev/null || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mac-buffer-resumo
+          path: /tmp/telas/
+          retention-days: 7

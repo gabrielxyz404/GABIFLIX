@@ -68,10 +68,14 @@ public class PlayerActivity extends Activity {
 
     /** o sistema está apertado de memória (RUNNING_LOW / RUNNING_CRITICAL) com o filme aberto: solta o que o player pode soltar sem mexer na reprodução */
     static void onMemoryPressure(int level) {
+        memPressureAt = SystemClock.elapsedRealtime();
         java.lang.ref.WeakReference<PlayerActivity> r = current;
         final PlayerActivity a = r == null ? null : r.get();
         if (a == null || a.player == null || a.isFinishing()) return;
-        a.ui.post(() -> a.trimCaches(level));
+        a.ui.post(() -> {
+            if (a.bufferPlan != null) a.glog("buffer: o sistema pediu memória (nível " + level + "): o teto fica nos " + a.bufferPlan.mb + " MB e a próxima abertura usa 40 MB (o Exo não muda o teto a meio do filme)");
+            a.trimCaches(level);
+        });
     }
 
     private void trimCaches(int level) {
@@ -837,6 +841,7 @@ public class PlayerActivity extends Activity {
         b.append("do clique ao filme a andar: ").append(total < 0 ? "?" : (total / 1000.0) + " s").append(" | só o leitor: ").append(player / 1000.0).append(" s\n");
         if (click > 0) b.append("do clique ao leitor abrir: ").append((perfT0 - click) / 1000.0).append(" s (escolha da fonte: ").append(how == null ? "?" : how).append(")\n");
         b.append(redeLine()).append('\n');
+        b.append(bufferLine()).append('\n');
         b.append("começou no minuto ").append(startMs / 60000).append(" | o filme estava em ").append(filmMs / 1000).append(" s ao arrancar\n");
         synchronized (perfSteps) { b.append("fases do leitor:\n"); for (String s : perfSteps) b.append("  ").append(s).append('\n'); }
         b.append(SubtitleSync.recent(25, "fonte", "SOURCE", "seek", "arranque", "tempo"));
@@ -860,6 +865,7 @@ public class PlayerActivity extends Activity {
             b.append("áudio: faixa ").append(player == null ? "?" : player.getAudioTrack()).append(" | estado do acerto: ").append(audioStatus == null ? "—" : audioStatus).append('\n');
             if (flow != null) b.append("fonte: ").append(flow.current().name).append(" · ").append(flow.current().title).append('\n');
             b.append(redeLine()).append('\n');
+            b.append(bufferLine()).append('\n');
             b.append("fonte_lenta: aviso=").append(slowShownOnce ? "sim" : "nao").append(" trocou=").append(slowSwapped ? "sim" : "nao").append('\n');
         } catch (Throwable ignored) {}
         synchronized (perfSteps) { b.append("arranque:\n"); for (String s : perfSteps) b.append("  ").append(s).append('\n'); }
@@ -1035,6 +1041,7 @@ public class PlayerActivity extends Activity {
         glog("arranque: ponto guardado " + savedPoint + " ms, " + player.name() + (exoOpenedAt > 0 ? " abre já nele" : " abre do início"));
         player.open(url, exoOpenedAt, netCacheMs);
         player.play();
+        startPeakSampler();
         perf("play() chamado" + (exoOpenedAt > 0 ? " (aberto já em " + exoOpenedAt + " ms)" : ""));
         if (gx("gfPrepararProximo") != null) {   // só nos APK de teste: prepara já um "episódio seguinte" (id~~endereço), como a meio de um episódio
             String[] pp = gx("gfPrepararProximo").split("~~", 2);
@@ -1374,9 +1381,40 @@ public class PlayerActivity extends Activity {
         glog("motor: " + motorName + (x != null ? " (extra gfMotor)" : " (preferência \"" + pref + "\")") + (tv ? " | TV" : " | telemóvel"));
     }
 
+    /** o teto do buffer do Exo nesta fonte (null com o libVLC); ver BufferPlan */
+    private BufferPlan.Plan bufferPlan;
+    /** o sistema pediu memória (RUNNING_LOW ou pior) em: SystemClock.elapsedRealtime, 0 = nunca. Vale 10 min: as próximas aberturas ficam nos 40 MB */
+    private static volatile long memPressureAt = 0;
+    private static final long PRESSURE_MS = 10 * 60_000L;
+
+    private BufferPlan.Plan decideBuffer() {
+        long avail = 0, thr = 0, total = 0;
+        boolean low = false, lowRam = false;
+        try {
+            android.app.ActivityManager am = (android.app.ActivityManager) getSystemService(ACTIVITY_SERVICE);
+            android.app.ActivityManager.MemoryInfo mi = new android.app.ActivityManager.MemoryInfo();
+            am.getMemoryInfo(mi);
+            avail = mi.availMem >> 20; thr = mi.threshold >> 20; total = mi.totalMem >> 20; low = mi.lowMemory;
+            lowRam = am.isLowRamDevice();
+        } catch (Throwable ignored) {}
+        Runtime r = Runtime.getRuntime();
+        long javaFree = (r.maxMemory() - (r.totalMemory() - r.freeMemory())) >> 20;
+        long mp = memPressureAt;
+        boolean pressure = mp > 0 && SystemClock.elapsedRealtime() - mp < PRESSURE_MS;
+        long size = 0;
+        try { size = getIntent().getLongExtra("gfSrcSize", 0); } catch (Throwable ignored) {}
+        boolean high = BufferPlan.high(0, claim4k, size, 0);
+        BufferPlan.Plan p = BufferPlan.decide(high, avail, thr, total, javaFree, low, lowRam, pressure);
+        String force = gx("gfBufferMb");   // só nos testes: força o teto (comparar com os 40 MB de antes)
+        if (force != null) try { int mb = Integer.parseInt(force); p = BufferPlan.forced(mb, p); } catch (Throwable ignored) {}
+        glog(p.crumb() + " | livre-limiar " + (avail - thr) + " MB, total " + total + " MB, pilha Java livre " + javaFree + " MB, poucaMemoria=" + low + ", baixaRAM=" + lowRam + ", pedido=" + pressure);
+        CrashReporter.crumbMem(p.crumb());
+        return p;
+    }
+
     private Engine newEngine(String m) {
         if ("exo".equals(m)) {
-            try { return new ExoEngine(this, netCacheMs, gx("gfTunnel") != null, gx("gfArranqueAntigo") == null); }
+            try { bufferPlan = decideBuffer(); return new ExoEngine(this, netCacheMs, gx("gfTunnel") != null, gx("gfArranqueAntigo") == null, bufferPlan); }
             catch (Throwable t) { glog("motor da Fire TV não deu: não arrancou (" + t + "); volto ao VLC"); motorFellBack = true; }
         }
         motorName = "vlc";
@@ -1951,6 +1989,39 @@ public class PlayerActivity extends Activity {
     }
 
     /** «rede: ficheiro=58,3 GB debito_video=62 Mbps download=35 Mbps paragens=10 parado_s=31 → …»: só números, nada de endereços */
+    /** «buffer=96 MB (4K, livre 820 MB) | pico_pss=412 MB …» (Exo) ou «buffer_ms=3000 | pico_pss=…» (libVLC): para ver nos relatórios reais se o teto chegou e se houve memória cheia */
+    private String bufferLine() {
+        String b = bufferPlan != null && "exo".equals(motorName) ? "buffer=" + bufferPlan.mb + " MB (" + bufferPlan.why + ")" : "buffer_ms=" + netCacheMs;
+        return b + " | " + peak.text() + " | " + App.trimSummary();
+    }
+
+    private final MemPeak peak = new MemPeak();
+    private volatile boolean peakRun = false;
+
+    /** amostra o PSS do processo de 10 em 10 s enquanto o leitor está aberto (thread própria, prioridade mínima; ler o PSS custa uns ms) */
+    private void startPeakSampler() {
+        if (peakRun) return;
+        peakRun = true;
+        Thread th = new Thread(() -> {
+            long lastLog = 0;
+            while (peakRun && !destroyed) {
+                try {
+                    android.os.Debug.MemoryInfo mi = new android.os.Debug.MemoryInfo();
+                    android.os.Debug.getMemoryInfo(mi);
+                    long pss = mi.getTotalPss() >> 10, nat = android.os.Debug.getNativeHeapAllocatedSize() >> 20;
+                    long at = -1; try { Engine e = player; if (e != null) at = e.getTime(); } catch (Throwable ignored) {}
+                    peak.add(pss, nat, at);
+                    long now = SystemClock.elapsedRealtime();
+                    if (now - lastLog >= 60_000) { lastLog = now; glog("memória do filme: pss=" + pss + " MB nativo=" + nat + " MB | " + peak.text()); }
+                } catch (Throwable ignored) {}
+                try { Thread.sleep(10_000); } catch (InterruptedException e) { return; }
+            }
+        }, "gf-mem-pico");
+        th.setPriority(Thread.MIN_PRIORITY);
+        th.setDaemon(true);
+        th.start();
+    }
+
     private String redeLine() {
         long len = 0; int w = 0, h = 0;
         try { len = player == null ? 0 : player.getLength(); Engine.VideoInfo v = player == null ? null : player.getCurrentVideoTrack(); if (v != null) { w = v.width; h = v.height; } } catch (Throwable ignored) {}
@@ -5365,6 +5436,8 @@ public class PlayerActivity extends Activity {
         abandonAudioFocus();
         if (testFocusReq != null && audioMgr != null && android.os.Build.VERSION.SDK_INT >= 26) { try { audioMgr.abandonAudioFocusRequest(testFocusReq); } catch (Throwable ignored) {} testFocusReq = null; }
         destroyed = true;
+        peakRun = false;
+        glog("memória do filme ao fechar: " + peak.text() + (bufferPlan != null ? " | buffer=" + bufferPlan.mb + " MB" : " | buffer_ms=" + netCacheMs));
         releaseRateMode();
         if (ovExec != null) { ovExec.shutdownNow(); ovExec = null; }
         final Engine p = player;
