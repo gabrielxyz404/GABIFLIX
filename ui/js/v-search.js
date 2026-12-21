@@ -206,7 +206,8 @@
         pop(localList(sp.name)); (tm && tm.lists || []).forEach(pop); lists.forEach(pop);
         localList(q).concat(sp.year ? localList(sp.name) : []).forEach(function (m) { note(m); if (!seen[m.id]) { seen[m.id] = true; localIds[m.id] = 1; out.push(m); } });
         // depois o addon TMDB (nome na língua da app), antes dos catálogos da conta: é ele que dá «A Besta» a quem escreve em português
-        if (tm && tm.items) tm.items.forEach(function (m) { note(m); if (m.id && !seen[m.id] && !isJunk(m, false)) { seen[m.id] = true; out.push(m); } });
+        (tm && tm.lists || []).forEach(function (l) { l.forEach(note); });   // todos os nomes (pt, br, en) do mesmo código contam como nome igual
+        if (tm && tm.items) tm.items.forEach(function (m) { if (m.id && !seen[m.id] && !isJunk(m, false)) { seen[m.id] = true; out.push(m); } });
         var max = Math.max.apply(null, [0].concat(lists.map(function (l) { return l.length; })));
         for (var i = 0; i < max; i++) lists.forEach(function (l) { var m = l[i]; note(m); if (m && m.id && !seen[m.id] && !isJunk(m, false)) { seen[m.id] = true; out.push(m); } });
         // mesmo nome e ano: se só um tem capa fica esse (o 1.º se nenhum); com capa nos dois ficam os dois

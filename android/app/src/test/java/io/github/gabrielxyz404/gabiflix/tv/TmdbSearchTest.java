@@ -78,7 +78,8 @@ public class TmdbSearchTest {
         assertTrue(names(r).contains("As Bestas"));
         // sem ano no termo: as duas «A Besta» vêm primeiro, ainda com o ano; voltar a limpar a lista já limpa dá o mesmo
         List<JSONObject> r2 = LocalSearch.clean(merged, "a besta", new HashSet<String>(), new HashSet<String>());
-        assertEquals(java.util.Arrays.asList("A Besta (2024)", "A Besta (2022)"), names(r2).subList(0, 2));
+        assertEquals(new HashSet<String>(java.util.Arrays.asList("A Besta (2024)", "A Besta (2022)")), new HashSet<String>(names(r2).subList(0, 2)));
+        assertEquals("A Besta (2022)", names(r2).get(0));   // as duas são exatas: a que o TMDB põe no topo (mais popular) vai primeiro
         assertEquals(names(r2), names(LocalSearch.clean(r2, "a besta", new HashSet<String>(), new HashSet<String>())));
     }
 

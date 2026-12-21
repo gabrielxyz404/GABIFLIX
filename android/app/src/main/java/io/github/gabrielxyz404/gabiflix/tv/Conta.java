@@ -489,7 +489,11 @@ final class Conta {
                     JSONObject m = l.get(i), first = seen.get(m.optString("id"));
                     try {
                         if (first == null) { JSONObject c = new JSONObject(m.toString()); seen.put(c.optString("id"), c); out.add(c); }
-                        else first.put("rr", first.optDouble("rr", 0) + m.optDouble("rr", 0));   // várias listas com o título: mais popular
+                        else {
+                            first.put("rr", first.optDouble("rr", 0) + m.optDouble("rr", 0));   // várias listas com o título: mais popular
+                            String n = m.optString("name"), cur = first.optString("alt");   // e o nome nessa língua (pt, br, en) também conta como nome igual
+                            if (!n.isEmpty() && !n.equals(first.optString("name")) && !("|" + cur + "|").contains("|" + n + "|")) first.put("alt", cur.isEmpty() ? n : cur + "|" + n);
+                        }
                     } catch (Exception ignored) {}
                 }
             }
