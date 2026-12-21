@@ -586,15 +586,15 @@ lenta_espera_aviso() {   # espera o aviso pela deteção real (até ~4 min); se 
 lenta_abre leve 8011
 lenta_espera_aviso
 for t in $(seq 1 10); do sleep 1; glog | grep -q "fonte lenta: .*mais leve=sim" && break; done
-sleep 2; snap 13z-lenta-aviso
+sleep 1; DUMPA=$(dump); snap 13z-lenta-aviso
 glog | sed -n '/=== LENTA leve/,$p' > $OUT/lenta-aviso.txt
 grep -q "FONTE_LENTA paragens=" $OUT/lenta-aviso.txt || lenfail "A: sem a linha FONTE_LENTA"
 grep -q "mais leve=sim 1080p" $OUT/lenta-aviso.txt || lenfail "A: não achou a fonte 1080p mais leve"
-dump | python3 tools/android-subs-test/ui.py texts > $OUT/lenta-aviso-textos.txt
+echo "$DUMPA" | python3 tools/android-subs-test/ui.py texts > $OUT/lenta-aviso-textos.txt
 grep -q "Esta fonte está lenta" $OUT/lenta-aviso-textos.txt || lenfail "A: o título do aviso não está no ecrã"
 grep -q "Trocar para uma mais leve" $OUT/lenta-aviso-textos.txt || lenfail "A: falta o botão «Trocar para uma mais leve»"
 if [ "$P" = tv ]; then key KEYCODE_DPAD_CENTER   # o foco já vem no botão de trocar
-else xy=$(dump | python3 tools/android-subs-test/ui.py xy "Trocar para uma mais leve"); [ -n "$xy" ] && adb shell input tap $xy || lenfail "A: não achei o botão na árvore"; fi
+else xy=$(echo "$DUMPA" | python3 tools/android-subs-test/ui.py xy "Trocar para uma mais leve"); [ -n "$xy" ] && adb shell input tap $xy || lenfail "A: não achei o botão na árvore"; fi
 for t in $(seq 1 15); do sleep 2; glog | grep -q "fonte de reserva: trocando para" && break; done
 sleep 25; snap 13z-lenta-depois-de-trocar
 glog | sed -n '/=== LENTA leve/,$p' > $OUT/lenta-troca.txt
@@ -611,13 +611,13 @@ kill $LENADD 2>/dev/null
 lenta_abre sem 8012
 lenta_espera_aviso
 for t in $(seq 1 10); do sleep 1; glog | grep -q "fonte lenta: .*mais leve=nenhuma" && break; done
-sleep 2; snap 13z-lenta-sem-leve
+sleep 1; DUMPB=$(dump); snap 13z-lenta-sem-leve   # o aviso só fica 12 s: uma única leitura da árvore serve para o texto e para o toque
 glog | sed -n '/=== LENTA sem/,$p' > $OUT/lenta-sem.txt
 grep -q "mais leve=nenhuma" $OUT/lenta-sem.txt || lenfail "B: devia não haver fonte mais leve"
-dump | python3 tools/android-subs-test/ui.py texts > $OUT/lenta-sem-textos.txt
+echo "$DUMPB" | python3 tools/android-subs-test/ui.py texts > $OUT/lenta-sem-textos.txt
 grep -q "Escolher outra fonte" $OUT/lenta-sem-textos.txt || lenfail "B: o botão devia dizer «Escolher outra fonte»"
 if [ "$P" = tv ]; then key KEYCODE_DPAD_LEFT KEYCODE_DPAD_CENTER   # esquerda = Continuar
-else xy=$(dump | python3 tools/android-subs-test/ui.py xy "Continuar"); [ -n "$xy" ] && adb shell input tap $xy || lenfail "B: não achei «Continuar»"; fi
+else xy=$(echo "$DUMPB" | python3 tools/android-subs-test/ui.py xy "Continuar"); [ -n "$xy" ] && adb shell input tap $xy || lenfail "B: não achei «Continuar»"; fi
 sleep 3
 glog | sed -n '/=== LENTA sem/,$p' | grep -q "FONTE_LENTA continuar trocou=nao" || lenfail "B: «Continuar» não fechou o aviso"
 adb shell dumpsys activity activities | grep -m1 -E "mResumedActivity" | grep -q "PlayerActivity" || lenfail "B: «Continuar» saiu do leitor"
