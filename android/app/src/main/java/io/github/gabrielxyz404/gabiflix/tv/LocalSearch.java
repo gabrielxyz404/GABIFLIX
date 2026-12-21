@@ -197,10 +197,10 @@ final class LocalSearch {
                 Integer at = byKey.get(key);
                 if (at != null) {
                     JSONObject o = kept.get(at);
-                    if (o.optString("poster", "").isEmpty() && !m.optString("poster", "").isEmpty()) kept.set(at, m);
-                    continue;
-                }
-                byKey.put(key, kept.size());
+                    boolean op = !o.optString("poster", "").isEmpty(), mp = !m.optString("poster", "").isEmpty();
+                    if (!op && mp) { kept.set(at, m); continue; }
+                    if (!(op && mp)) continue;   // com capa nos dois são títulos diferentes (há dois «Beast» de 2022): ficam os dois
+                } else byKey.put(key, kept.size());
             }
             kept.add(m);
         }
