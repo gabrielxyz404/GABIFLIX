@@ -28,6 +28,9 @@
         // endereços de antes (metadetails, intro, continuewatching, discover) já não têm página: caem no Início
         var name = r.parts[0] || ''; if (OLD[name]) name = '';
         if (FP.api.signedIn() && name === 'login') { location.replace('#/'); return; }
+        // «Quem está a ver?»: com sessão e sem perfil escolhido nesta janela, tudo passa primeiro pelo ecrã dos perfis (a ligação pedida fica para depois)
+        if (name === 'perfis' && !FP.api.signedIn()) { location.replace('#/login'); return; }
+        if (FP.api.signedIn() && FP.profiles && !FP.profiles.id() && name !== 'perfis' && name !== 'login') { FP.profiles.after = location.hash; location.replace('#/perfis'); return; }
         var view = null;
         for (var i = 0; i < routes.length && !view; i++) { var m = name === routes[i].name ? routes[i] : null; if (m) view = m.fn(r.parts.slice(1)); }
         if (!view) view = routes.filter(function (x) { return x.name === (name ? 'notfound' : ''); })[0].fn([]);

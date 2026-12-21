@@ -3,6 +3,9 @@
     'use strict';
     var FP = w.FP;
     FP.store.start();
+    // perfil já escolhido nesta janela (recarregou a página): confirma que ainda existe na conta; se foi apagado noutro aparelho, volta ao ecrã dos perfis
+    if (FP.api.signedIn() && FP.profiles.id()) FP.profiles.load().catch(function () {});
+    FP.on('profile-gone', function () { FP.router.go('#/perfis'); });
     FP.on('signedout', function () { FP.router.go('#/login'); });
     // Voltar (botão da app Android, Esc e ⌘[ no Mac). Fecha primeiro o que estiver aberto por cima (menu, janela de fontes, menus de opções, janelas dos addons);
     // se não havia nada: no Android responde 'none' e a app faz o Voltar normal da página; no Mac a própria página volta uma tela (a app do Mac não faz mais nada

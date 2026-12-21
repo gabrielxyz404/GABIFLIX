@@ -65,7 +65,7 @@
         [['auto', FP.t('Automática')]].concat(FP.langs.map(function (l) { return [l, FP.langName(l)]; })).forEach(function (o) {
             var b = el('button', 'fp-set-seg-b' + (o[0] === cur ? ' is-on' : ''), o[1]); b.type = 'button'; b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', o[0] === cur ? 'true' : 'false'); b.dataset.v = o[0]; b.setAttribute('data-fp', 'lang-' + o[0]);
             if (o[0] !== 'auto') b.setAttribute('lang', o[0]);
-            b.addEventListener('click', function () { if (o[0] !== FP.langPref()) FP.setLang(o[0]); }); sg.appendChild(b);
+            b.addEventListener('click', function () { if (o[0] !== FP.langPref()) { FP.setLang(o[0]); if (FP.profiles) FP.profiles.savePref({ appLang: o[0] }); } }); sg.appendChild(b);
         });
         cw.appendChild(sg); c.appendChild(cw); g.appendChild(c); return g;
     }
@@ -80,14 +80,81 @@
         function paint() { var cur = FP.settings.get('audioLang') || ''; [].forEach.call(sg.children, function (b) { var on = b.dataset.v === cur; b.classList.toggle('is-on', on); b.setAttribute('aria-checked', on ? 'true' : 'false'); }); }
         AUDIO_LANGS.forEach(function (o) {
             var b = el('button', 'fp-set-seg-b', FP.t(o[1])); b.type = 'button'; b.setAttribute('role', 'radio'); b.dataset.v = o[0]; b.setAttribute('data-fp', 'audio-' + (o[0] || 'none'));
-            b.addEventListener('click', function () { FP.settings.set('audioLang', o[0]); paint(); }); sg.appendChild(b);
+            b.addEventListener('click', function () { FP.settings.set('audioLang', o[0]); if (FP.profiles) FP.profiles.savePref({ audioLang: o[0] }); paint(); }); sg.appendChild(b);
         });
         paint(); cw.appendChild(sg); c.appendChild(cw); g.appendChild(c); return g;
     }
 
+
+    // ---------- Perfis (N de 5): lista, adicionar, editar e apagar. Só aqui se gerem os perfis ----------
+    var SUB_LANGS = [['', 'Nenhuma'], ['pt', 'Português'], ['en', 'Inglês'], ['de', 'Alemão'], ['es', 'Espanhol'], ['fr', 'Francês'], ['it', 'Italiano']];
+    function segOf(name, opts, cur, onPick, label) {
+        var g = el('div', 'fp-set-seg fp-set-lang'); g.setAttribute('role', 'radiogroup'); g.setAttribute('aria-label', label); g.setAttribute('data-fp', name);
+        opts.forEach(function (o) {
+            var b = el('button', 'fp-set-seg-b' + (o[0] === cur ? ' is-on' : ''), o[1]); b.type = 'button'; b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', o[0] === cur ? 'true' : 'false'); b.dataset.v = o[0]; b.setAttribute('data-fp', name + '-' + (o[0] || 'none'));
+            b.addEventListener('click', function () { cur = o[0]; [].forEach.call(g.children, function (c) { var on = c.dataset.v === cur; c.classList.toggle('is-on', on); c.setAttribute('aria-checked', on ? 'true' : 'false'); }); onPick(o[0]); }); g.appendChild(b);
+        });
+        return g;
+    }
+    function profilesCard(body, setTitle) {
+        var P = FP.profiles, wrap = el('div', 'fp-sa-grid'), card = el('div', 'fp-sa-card fp-sa-wide'); wrap.appendChild(card); wrap.setAttribute('data-fp', 'set-perfis');
+        function title() { setTitle(FP.t('Perfis ({n} de {m})', { n: P.list().length, m: P.MAX })); }
+        function listView() {
+            title(); card.replaceChildren();
+            var l = el('div', 'fp-pfs-list');
+            P.list().forEach(function (p) {
+                var r = el('button', 'fp-pfs-row'); r.type = 'button'; r.setAttribute('data-fp', 'perfil-' + p.id); r.setAttribute('aria-label', p.name);
+                r.appendChild(FP.avatar(p.avatar)); r.appendChild(el('span', 'fp-pfs-name', p.name));
+                r.appendChild(el('span', 'fp-pfs-r', (p.id === P.id() ? FP.t('Em uso') + ' · ' : '') + FP.t('Editar') + ' ›')); r.addEventListener('click', function () { editor(p); }); l.appendChild(r);
+            });
+            if (P.list().length < P.MAX) {
+                var a = el('button', 'fp-pfs-row fp-pfs-add'); a.type = 'button'; a.setAttribute('data-fp', 'perfil-novo');
+                var plus = FP.avatar('a1'); plus.removeAttribute('data-avatar'); plus.textContent = '+'; a.appendChild(plus); a.appendChild(el('span', 'fp-pfs-name', FP.t('Adicionar perfil'))); a.addEventListener('click', function () { editor(null); }); l.appendChild(a);
+            }
+            card.appendChild(l);
+        }
+        function editor(p) {
+            var isNew = !p, d = p ? { name: p.name, avatar: p.avatar, appLang: p.appLang, audioLang: p.audioLang, subLang: p.subLang } : { name: '', avatar: freeAvatar(), appLang: FP.langPref(), audioLang: '', subLang: 'pt' };
+            card.replaceChildren();
+            var f = el('div', 'fp-pfs-ed'), back = el('button', 'fp-pfs-back', '‹ ' + FP.t('Perfis')); back.type = 'button'; back.setAttribute('data-fp', 'perfil-voltar'); back.addEventListener('click', listView); f.appendChild(back);
+            var ab = el('button', 'fp-pf-bigav'); ab.type = 'button'; ab.setAttribute('data-fp', 'pf-pick-avatar');
+            function paint() { ab.replaceChildren(FP.avatar(d.avatar), el('span', 'fp-pf-bigav-l', FP.t('Escolher imagem'))); }
+            paint(); ab.addEventListener('click', function () { FP.avatarSheet(d.avatar, function (id) { d.avatar = id; paint(); ab.focus(); }); }); f.appendChild(ab);
+            var nl = el('div'); nl.appendChild(el('div', 'fp-pfs-lab', FP.t('Nome')));
+            var inp = el('input', 'fp-pf-input'); inp.type = 'text'; inp.maxLength = 20; inp.value = d.name; inp.setAttribute('data-fp', 'pf-name'); inp.setAttribute('aria-label', FP.t('Nome')); inp.autocomplete = 'off'; nl.appendChild(inp); f.appendChild(nl);
+            var err = el('div', 'fp-pf-err'); err.setAttribute('role', 'alert'); err.hidden = true;
+            var l1 = el('div'); l1.appendChild(el('div', 'fp-pfs-lab', FP.t('Língua da app'))); l1.appendChild(segOf('pf-app', [['auto', FP.t('Automática')]].concat(FP.langs.map(function (x) { return [x, FP.langName(x)]; })), d.appLang, function (v) { d.appLang = v; }, FP.t('Língua da app'))); f.appendChild(l1);
+            var l2 = el('div'); l2.appendChild(el('div', 'fp-pfs-lab', FP.t('Língua do áudio'))); l2.appendChild(segOf('pf-audio', SUB_LANGS.map(function (o) { return [o[0], FP.t(o[1])]; }), d.audioLang, function (v) { d.audioLang = v; }, FP.t('Língua do áudio'))); f.appendChild(l2);
+            var l3 = el('div'); l3.appendChild(el('div', 'fp-pfs-lab', FP.t('Legendas'))); l3.appendChild(segOf('pf-subs', SUB_LANGS.map(function (o) { return [o[0], FP.t(o[1])]; }), d.subLang, function (v) { d.subLang = v; }, FP.t('Legendas'))); f.appendChild(l3);
+            f.appendChild(err);
+            var acts = el('div', 'fp-pfs-acts'), ok = el('button', 'fp-pf-btn is-main', isNew ? FP.t('Criar perfil') : FP.t('Guardar')); ok.type = 'button'; ok.setAttribute('data-fp', 'pf-save');
+            ok.addEventListener('click', function () {
+                var nm = inp.value.replace(/\s+/g, ' ').trim(); err.hidden = true;
+                if (!nm) { err.textContent = FP.t('Escreve um nome.'); err.hidden = false; inp.focus(); return; }
+                d.name = nm; ok.disabled = true;
+                (isNew ? P.create(d) : P.update(p.id, d)).then(listView, function (e) { ok.disabled = false; err.textContent = e && e.api && e.api.code === 10 ? FP.t('Já tens 5 perfis.') : FP.t('Sem ligação. Tenta outra vez.'); err.hidden = false; });
+            });
+            acts.appendChild(ok); f.appendChild(acts);
+            if (!isNew) {
+                var del = el('button', 'fp-pf-btn fp-pfs-del', FP.t('Apagar perfil')); del.type = 'button'; del.setAttribute('data-fp', 'pf-delete');
+                del.addEventListener('click', function () {
+                    FP.confirmBox(FP.t('Apagar o perfil {n}? A lista e o histórico deste perfil perdem-se.', { n: p.name }), FP.t('Apagar'), function () {
+                        P.remove(p.id).then(function (was) { if (was) FP.router.go('#/perfis'); else listView(); }, function () { err.textContent = FP.t('Sem ligação. Tenta outra vez.'); err.hidden = false; });
+                    }, 'pf-confirm-delete');
+                }); acts.appendChild(del);
+            }
+            card.appendChild(f);
+        }
+        function freeAvatar() { var used = P.list().map(function (x) { return x.avatar; }); return FP.avatarIds.filter(function (a) { return used.indexOf(a) < 0; })[0] || 'a1'; }
+        listView(); body.appendChild(wrap);
+        P.load().then(function () { if (card.querySelector('.fp-pfs-list')) listView(); }, function () {});
+    }
+
     // ---------- página: pílulas em cima e cartões grandes ----------
     function sections() {
-        var s = [{ id: 'conta', title: FP.t('Conta') }, { id: 'interface', title: FP.t('Interface') }];
+        var s = [{ id: 'conta', title: FP.t('Conta') }];
+        if (FP.api.signedIn() && FP.profiles) s.push({ id: 'perfis', title: FP.t('Perfis ({n} de {m})', { n: FP.profiles.list().length, m: FP.profiles.MAX }) });
+        s.push({ id: 'interface', title: FP.t('Interface') });
         if (hasSubtitleTest() || FP.hasNative()) s.push({ id: 'leitor', title: FP.t('Leitor') });
         return s;
     }
@@ -104,6 +171,7 @@
             [].forEach.call(tabs.children, function (t) { var on = t.dataset.id === id; t.classList.toggle('is-on', on); t.setAttribute('aria-selected', on ? 'true' : 'false'); });
             body.replaceChildren();
             if (id === 'conta') { var g = el('div', 'fp-sa-grid'), c = el('div', 'fp-sa-card fp-sa-wide'); c.appendChild(account()); g.appendChild(c); body.appendChild(g); body.appendChild(versionLine()); }
+            else if (id === 'perfis') { profilesCard(body, function (t) { var tb = tabs.querySelector('[data-id=perfis]'); if (tb) tb.textContent = t; }); }
             else if (id === 'interface') { body.appendChild(langCard()); body.appendChild(zoomCard()); body.appendChild(audioCard()); }
             else if (id === 'leitor') { if (FP.hasNative()) body.appendChild(translateCard()); if (hasSubtitleTest()) body.appendChild(subtitleTestCard()); }
         }

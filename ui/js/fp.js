@@ -14,7 +14,7 @@
     // só para os testes automáticos no emulador: ?fpt=http://10.0.2.2:<porta> aponta a conta, os metadados e a sessão para um servidor de teste local
     try {
         var tm = /[?&]fpt=(http:\/\/10\.0\.2\.2:\d+)/.exec(location.search);
-        if (tm) { FP.API_BASE = tm[1] + '/api/'; FP.CINEMETA = tm[1]; if (!localStorage.getItem('fp.auth2')) localStorage.setItem('fp.auth2', JSON.stringify({ key: 'fake-auth-key', email: 'tester@example.com' })); }
+        if (tm) { FP.API_BASE = tm[1] + '/api/'; FP.CINEMETA = tm[1]; if (!localStorage.getItem('fp.auth2')) localStorage.setItem('fp.auth2', JSON.stringify({ key: 'fake-auth-key', email: 'tester@example.com' })); if (!sessionStorage.getItem('fp.perfil')) sessionStorage.setItem('fp.perfil', 'perfil-teste'); }
     } catch (e) {}
 
     // brilho de carregamento só enquanto o cartão está (quase) no ecrã: centenas de capas fora do ecrã a animar gastavam estilo a cada imagem

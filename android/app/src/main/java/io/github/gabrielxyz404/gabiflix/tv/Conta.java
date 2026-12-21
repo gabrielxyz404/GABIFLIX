@@ -66,6 +66,21 @@ final class Conta {
         prefs(c).edit().clear().apply();
         addons = null;
         LIB.clear();
+        Perfis.clear();
+    }
+
+    // ---------- perfis da conta (até 5; a biblioteca é por perfil, os addons são da conta) ----------
+    static JSONObject profilesGet(Context c) throws Exception { return api(c, "profilesGet", new JSONObject().put("type", "ProfilesGet")).getJSONObject("result"); }
+    static JSONObject profileCreate(Context c, JSONObject p) throws Exception { return api(c, "profileCreate", new JSONObject(p.toString()).put("type", "ProfileCreate")).getJSONObject("result"); }
+    static JSONObject profileUpdate(Context c, JSONObject p) throws Exception { return api(c, "profileUpdate", new JSONObject(p.toString()).put("type", "ProfileUpdate")).getJSONObject("result"); }
+    static void profileDelete(Context c, String id) throws Exception { api(c, "profileDelete", new JSONObject().put("type", "ProfileDelete").put("id", id)); }
+
+    /** pedido da biblioteca DO PERFIL em uso; sem perfil escolhido nunca se toca na biblioteca (a antiga, sem perfil, fica como está). Nos testes sem perfil o corpo segue como era. */
+    private static JSONObject libApi(Context c, String method, JSONObject body) throws Exception {
+        String pid = Perfis.id();
+        if (pid != null) body.put("profileId", pid);
+        else if (!testApi()) throw new IllegalStateException("sem perfil");
+        return api(c, method, body);
     }
 
     // ---------- conta ----------
@@ -670,8 +685,8 @@ final class Conta {
         if (fakeLib) return LIB.peek();
         return LIB.get(maxAgeMs, () -> {
             Map<String, JSONObject> map = new ConcurrentHashMap<>();
-            if (loggedIn(c)) {
-                Object r = api(c, "datastoreGet", new JSONObject().put("collection", "libraryItem").put("ids", new JSONArray()).put("all", true)).opt("result");
+            if (loggedIn(c) && (Perfis.id() != null || testApi())) {
+                Object r = libApi(c, "datastoreGet", new JSONObject().put("collection", "libraryItem").put("ids", new JSONArray()).put("all", true)).opt("result");
                 JSONArray arr = r instanceof JSONArray ? (JSONArray) r : null;
                 if (arr != null) for (int i = 0; i < arr.length(); i++) {
                     JSONObject it = arr.optJSONObject(i);
@@ -867,7 +882,7 @@ final class Conta {
     private static void put(Context c, JSONObject it) throws Exception {
         LIB.mutated();
         it.put("_mtime", now());
-        api(c, "datastorePut", new JSONObject().put("collection", "libraryItem").put("changes", new JSONArray().put(it)));
+        libApi(c, "datastorePut", new JSONObject().put("collection", "libraryItem").put("changes", new JSONArray().put(it)));
     }
 
     /** várias alterações da biblioteca num só pedido (Mais Tarde: remover ou marcar vários de uma vez); os itens são os da cópia local, já alterados */
@@ -877,7 +892,7 @@ final class Conta {
         String t = now();
         JSONArray changes = new JSONArray();
         for (JSONObject it : items) { it.put("_mtime", t); changes.put(it); }
-        api(c, "datastorePut", new JSONObject().put("collection", "libraryItem").put("changes", changes));
+        libApi(c, "datastorePut", new JSONObject().put("collection", "libraryItem").put("changes", changes));
     }
 
     /** menos que isto parado num episódio = ainda não começou (o episódio seguinte fica com 1 ms para continuar no "Continuar assistindo") */
@@ -891,7 +906,7 @@ final class Conta {
         JSONObject mine = itemFor(c, meta);
         if (fakeLib) return mine;
         try {
-            Object r = api(c, "datastoreGet", new JSONObject().put("collection", "libraryItem").put("ids", new JSONArray().put(meta.optString("id"))).put("all", false)).opt("result");
+            Object r = libApi(c, "datastoreGet", new JSONObject().put("collection", "libraryItem").put("ids", new JSONArray().put(meta.optString("id"))).put("all", false)).opt("result");
             JSONArray arr = r instanceof JSONArray ? (JSONArray) r : null;
             JSONObject remote = arr != null && arr.length() > 0 ? arr.optJSONObject(0) : null;
             if (remote != null && meta.optString("id").equals(remote.optString("_id"))) {
