@@ -97,6 +97,8 @@ adb shell input text "matrix"; sleep 1; shot t-pesquisa-digitado 1
 key ENTER; sleep 12; shot t-pesquisa-resultados 1
 tela_abre --es gfTestQuery pokemon --ez gfTestQueryGrid true; espera TvSearchActivity 30; sleep 18; shot t-pesquisa-resultados-foco 1
 key DPAD_UP; shot t-pesquisa-filtro-foco 1; key DPAD_RIGHT; shot t-pesquisa-filtro-foco2 1; key DPAD_CENTER; sleep 4; shot t-pesquisa-filtro-aplicado 1
+tela_abre --es gfTestQuery "'a besta'"; espera TvSearchActivity 30; sleep 25; shot t-pesquisa-a-besta 1
+tela_abre --es gfTestQuery "'a besta 2022'"; espera TvSearchActivity 30; sleep 25; shot t-pesquisa-a-besta-2022 1
 tela_abre --es gfTestQuery zzqxjkw; espera TvSearchActivity 30; sleep 15; shot t-pesquisa-semresultados 1
 
 # Mais tarde (com 9 títulos de mentira, vazio) e Perfil/Definições (a única folha de definições da TV)
