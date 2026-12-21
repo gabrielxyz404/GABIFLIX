@@ -629,7 +629,7 @@ adb shell am force-stop $PKG; adb shell pm clear $PKG >/dev/null
 note "LENTA falhas=$LENFAIL"
 
 # ================= 6q. BUFFER4K: buffer num vídeo 2160p de débito alto =================
-# TV (Exo): «main40» (extra gfBufferMb=40, o comportamento da main) contra «adaptativo». Telemóvel (libVLC): «antes» (gfPrefetchKb=0) contra «depois» (64 MB lidos à frente).
+# TV (Exo): «main40» (extra gfBufferMb=40, o comportamento da main) contra «adaptativo». Telemóvel (libVLC): «antes» (gfNetCache=3000) contra «depois» (8000 ms, o que um 4K usa num telefone com >= 4 GB).
 # buffer4k.mkv (~70 Mbps, 2160p) servido por latencia.py (porta 8020) a ~200 Mbps com uma «queda da rede» de 7 s a cada 25 s: com 40 MB à frente (a main: ~4 s) a queda
 # faz parar; com mais à frente não. Corre duas vezes no mesmo APK: «main40» (extra gfBufferMb=40, o comportamento da main) e «adaptativo» (o teto que a app decide).
 # Regista o MB decidido, o pico de PSS/Native (dumpsys meminfo de 5 em 5 s durante 60 s), as paragens (GFPERF) e os pedidos de memória do sistema (onTrimMemory).
@@ -681,13 +681,13 @@ if true; then
     [ "${NA:-0}" = 0 ] || buffail "o sistema pediu memória durante o filme (onTrimMemory) $NA vezes"
     note "BUFFER4K comparação: main40 (pico ${PM:-?} MB, paragens ${SM:-?}, parado ~${TM:-?} s) -> adaptativo ${AD:-?} MB (pico ${PA:-?} MB, paragens ${SA:-?}, parado ~${TA:-?} s)"
   else
-    buffer4k_run antes "--es gfPrefetchKb 0"
-    buffer4k_run depois "--es gfPrefetchKb 65536"
+    buffer4k_run antes "--es gfNetCache 3000"
+    buffer4k_run depois "--es gfNetCache 8000"
     read -r _ PA SA TA NA < <(grep "^depois " $OUT/buffer4k-resumo.txt)
     read -r _ PM SM TM NM < <(grep "^antes " $OUT/buffer4k-resumo.txt)
     [ "${PA:-0}" -gt 0 ] || buffail "não mediu a memória"
     [ "${NA:-0}" = 0 ] || buffail "o sistema pediu memória durante o filme (onTrimMemory) $NA vezes"
-    note "BUFFER4K comparação telemóvel: antes (pico ${PM:-?} MB, parado ~${TM:-?} s) -> 64 MB à frente (pico ${PA:-?} MB, parado ~${TA:-?} s)"
+    note "BUFFER4K comparação telemóvel: antes (pico ${PM:-?} MB, parado ~${TM:-?} s) -> 8000 ms (pico ${PA:-?} MB, parado ~${TA:-?} s)"
   fi
   adb shell dumpsys activity activities | grep -m1 -E "mResumedActivity" | grep -q "PlayerActivity" || buffail "depois dos 60 s já não está no leitor"
   kill $BUFLAT 2>/dev/null

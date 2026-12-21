@@ -68,15 +68,14 @@ public final class BufferPlan {
         return new Plan(mb, mb > BASE_MB ? HIGH_MAX_MS : BASE_MAX_MS, "forçado nos testes (a decisão era " + p.mb + " MB)");
     }
 
-    /** o pré-carregamento do libVLC no telemóvel em 4K (KiB) */
-    public static final int VLC_PREFETCH_KB = 65536;
+    /** o pré-buffer do libVLC no telemóvel num 4K (ms) */
+    public static final int VLC_HIGH_CACHE_MS = 8000;
 
     /**
-     * Telemóvel (libVLC): num 4K com RAM de sobra (>= 4 GB; um telefone «de 4 GB» diz um pouco menos, por isso 3,5 GB) o VLC lê 64 MB à frente em vez dos 16 MB
-     * de origem (:prefetch-buffer-size). NÃO se mexe no :network-caching: esse atrasa o arranque (no Mac, 3 s -> 8 s levou o primeiro quadro de ~9 para ~34 s).
-     * 0 = não mexer.
+     * Telemóvel (libVLC): num 4K com RAM de sobra (>= 4 GB; um telefone «de 4 GB» diz um pouco menos, por isso 3,5 GB) o :network-caching sobe para 8 s.
+     * Custa arranque: o libVLC só começa a tocar depois de o encher (medido no Mac: 3 s -> primeiro quadro aos ~5 s; 8 s -> ~11 s).
      */
-    public static int vlcPrefetchKb(boolean high, long totalMb, boolean lowMemory, boolean pressure) {
-        return high && totalMb >= 3500 && !lowMemory && !pressure ? VLC_PREFETCH_KB : 0;
+    public static int vlcNetCacheMs(boolean high, long totalMb, boolean lowMemory, boolean pressure, int baseMs) {
+        return high && totalMb >= 3500 && !lowMemory && !pressure ? Math.max(baseMs, VLC_HIGH_CACHE_MS) : baseMs;
     }
 }

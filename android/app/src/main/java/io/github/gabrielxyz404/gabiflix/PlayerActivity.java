@@ -1013,6 +1013,19 @@ public class PlayerActivity extends Activity {
         // quanto o libVLC enche antes de começar a tocar (só nos testes o valor vem da intent: gfNetCache, em ms)
         int netCache = NET_CACHE_MS;
         try { String gc = gx("gfNetCache"); if (gc != null) netCache = Integer.parseInt(gc); } catch (Throwable ignored) {}
+        // telemóvel (libVLC) num 4K com RAM de sobra: enche mais à frente (BufferPlan.vlcNetCacheMs); a TV usa o Exo (decideBuffer) e o resto fica como estava
+        if (!tv && gx("gfNetCache") == null) {
+            try {
+                android.app.ActivityManager am0 = (android.app.ActivityManager) getSystemService(ACTIVITY_SERVICE);
+                android.app.ActivityManager.MemoryInfo mi0 = new android.app.ActivityManager.MemoryInfo();
+                am0.getMemoryInfo(mi0);
+                boolean high = BufferPlan.high(0, claim4k, getIntent().getLongExtra("gfSrcSize", 0), 0);
+                long mp = memPressureAt;
+                boolean pressure = mp > 0 && SystemClock.elapsedRealtime() - mp < PRESSURE_MS;
+                netCache = BufferPlan.vlcNetCacheMs(high, mi0.totalMem >> 20, mi0.lowMemory, pressure, netCache);
+                if (high) glog("buffer_ms: " + netCache + " (4K, RAM " + (mi0.totalMem >> 20) + " MB)");
+            } catch (Throwable ignored) {}
+        }
         netCacheMs = netCache;
         // o player anterior (se acabou de fechar) ainda pode estar a soltar o libVLC na fila: o Fire TV Stick só tem um descodificador 4K, por isso
         // espera por ele (no máximo 3 s; normalmente 0 ms) antes de criar o novo
@@ -1412,26 +1425,6 @@ public class PlayerActivity extends Activity {
         return p;
     }
 
-    /** quanto o libVLC lê à frente (KiB, :prefetch-buffer-size); 0 = o de origem (16 MB). Só no telemóvel e em 4K (BufferPlan.vlcPrefetchKb) */
-    private int vlcPrefetchKb;
-
-    private int decidePrefetch() {
-        String force = gx("gfPrefetchKb");   // só nos testes: força o valor (0 = sem a opção, como antes)
-        if (force != null) try { return Integer.parseInt(force); } catch (Throwable ignored) {}
-        if (tv) return 0;   // a Fire TV tem pouca RAM: o libVLC (reserva) fica como estava
-        try {
-            android.app.ActivityManager am = (android.app.ActivityManager) getSystemService(ACTIVITY_SERVICE);
-            android.app.ActivityManager.MemoryInfo mi = new android.app.ActivityManager.MemoryInfo();
-            am.getMemoryInfo(mi);
-            long mp = memPressureAt;
-            boolean pressure = mp > 0 && SystemClock.elapsedRealtime() - mp < PRESSURE_MS;
-            boolean high = BufferPlan.high(0, claim4k, getIntent().getLongExtra("gfSrcSize", 0), 0);
-            int kb = BufferPlan.vlcPrefetchKb(high, mi.totalMem >> 20, mi.lowMemory, pressure);
-            if (high) glog("buffer: libVLC lê " + (kb > 0 ? kb / 1024 : 16) + " MB à frente (4K, RAM " + (mi.totalMem >> 20) + " MB)");
-            return kb;
-        } catch (Throwable t) { return 0; }
-    }
-
     private Engine newEngine(String m) {
         if ("exo".equals(m)) {
             try { bufferPlan = decideBuffer(); return new ExoEngine(this, netCacheMs, gx("gfTunnel") != null, gx("gfArranqueAntigo") == null, bufferPlan); }
@@ -1439,10 +1432,7 @@ public class PlayerActivity extends Activity {
         }
         motorName = "vlc";
         CrashReporter.motor = "vlc";
-        VlcEngine v = new VlcEngine(this, tv, netCacheMs);
-        vlcPrefetchKb = decidePrefetch();
-        v.setPrefetchKb(vlcPrefetchKb);
-        return v;
+        return new VlcEngine(this, tv, netCacheMs);
     }
 
     /** o contentor de vídeo não é o do motor (o Exo falhou ao arrancar depois de a vista estar feita): refaz-o */
@@ -2014,7 +2004,7 @@ public class PlayerActivity extends Activity {
     /** «rede: ficheiro=58,3 GB debito_video=62 Mbps download=35 Mbps paragens=10 parado_s=31 → …»: só números, nada de endereços */
     /** «buffer=96 MB (4K, livre 820 MB) | pico_pss=412 MB …» (Exo) ou «buffer_ms=3000 | pico_pss=…» (libVLC): para ver nos relatórios reais se o teto chegou e se houve memória cheia */
     private String bufferLine() {
-        String b = bufferPlan != null && "exo".equals(motorName) ? "buffer=" + bufferPlan.mb + " MB (" + bufferPlan.why + ")" : "buffer_ms=" + netCacheMs + " prefetch_mb=" + (vlcPrefetchKb > 0 ? vlcPrefetchKb / 1024 : 16);
+        String b = bufferPlan != null && "exo".equals(motorName) ? "buffer=" + bufferPlan.mb + " MB (" + bufferPlan.why + ")" : "buffer_ms=" + netCacheMs;
         return b + " | " + peak.text() + " | " + App.trimSummary();
     }
 
