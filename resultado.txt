@@ -1,0 +1,39 @@
+cenario=api34-1080p-2gb api=34 abi=x86 modelo=AOSP TV on x86
+ecra=Physical size: 1920x1080  Physical density: 320 
+ram=MemTotal: 2021524 kB heapsize=512m lowram=
+OK    instalou
+OK    abre a página inicial da TV
+arranque frio (emulador, só para comparar cenários): TotalTime: 1757 WaitTime: 1791 
+OK    navega com DPAD sem fechar (  mCurrentFocus=Window{2431de5 u0 io.github.gabrielxyz404.gabiflix/io.github.gabrielxyz404.gabiflix.tv.TvHomeActivity}   mFocusedApp=ActivityRecord{2b60a4e u0 io.github.gabrielxyz404.gabiflix/.tv.TvHomeActivity t9} )
+MEDIDA cenario=api34-1080p-2gb api=34 arranque_total_ms=1330 arranque_displayed_ms=1330 (total:  1330 1478 1278 1402 1322 | displayed:  1330 1478 1278 1402 1322) pss_kb_apos_30s=44681 pss_mb=43 apk_bytes=49043733 apk_mb=46
+OK    medições feitas com a app viva
+OK    abertura: montada e já removida 3 s depois
+OK    abertura não volta depois de abrir e fechar a ficha
+Starting: Intent { cmp=io.github.gabrielxyz404.gabiflix/.tv.TvHomeActivity (has extras) }
+OK    abre a ficha de um título
+OK    navega na ficha com DPAD
+OK    BACK na ficha não fecha a app com erro (  mCurrentFocus=Window{e3733de u0 io.github.gabrielxyz404.gabiflix/io.github.gabrielxyz404.gabiflix.tv.TvHomeActivity}   mFocusedApp=ActivityRecord{ee41718 u0 io.github.gabrielxyz404.gabiflix/.tv.TvHomeActivity t16} )
+Starting: Intent { cmp=io.github.gabrielxyz404.gabiflix/.tv.TvHomeActivity (has extras) }
+OK    abre a pesquisa
+OK    pesquisa -> abrir resultado: a ficha abre
+OK    pesquisa -> abrir resultado: a ficha fica aberta 10 s depois
+OK    a ficha aberta da pesquisa navega com DPAD
+OK    BACK da ficha volta à pesquisa
+OK    ficha da série Pokémon abre
+OK    ficha da série Pokémon fica aberta
+Starting: Intent { cmp=io.github.gabrielxyz404.gabiflix/.tv.TvHomeActivity (has extras) }
+OK    abre o leitor
+OK    o leitor continua aberto 15 s depois
+OK    pausa/avança com o comando sem fechar
+OK    BACK no leitor sai sem matar a app
+mem:  Native Heap 46379 46312 12 1 48628 69576 54527 5594
+mem:  Java Heap: 6244 29908
+mem:  Native Heap: 46312 48628
+mem:  Graphics: 0 0
+mem:  TOTAL PSS: 96552 TOTAL RSS: 208440 TOTAL SWAP PSS: 79
+--- capturas de ecrãs (telas.sh) ---
+capturas de ecrãs: feitas (112)
+OK    sem erro fatal nem ANR da app no registo
+OK    sem NoSuchMethod/NoClassDef/TLS no registo
+OK    captura da página inicial não está vazia (40550 bytes)
+total de falhas: 0
