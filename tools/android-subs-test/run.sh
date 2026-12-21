@@ -630,28 +630,35 @@ note "LENTA falhas=$LENFAIL"
 
 # ================= 6q. BUFFER4K: buffer num vídeo 2160p de débito alto =================
 # TV (Exo): «main40» (extra gfBufferMb=40, o comportamento da main) contra «adaptativo». Telemóvel (libVLC): «antes» (gfNetCache=3000) contra «depois» (8000 ms, o que um 4K usa num telefone com >= 4 GB).
+# buffer4k.mkv (2160p, ~25 Mbps) servido por latencia.py (porta 8020, um servidor novo por corrida: as quedas caem sempre nos mesmos instantes) a 12 MB/s nominais,
+# com uma «queda da rede» de 16 s a cada 45 s. Com 40 MB à frente (~13 s) a queda faz parar; com 96 MB (~30 s) não. O débito é moderado de propósito: a rede do
+# emulador tem de encher o teto, senão não se mede a memória com ele cheio. Regista o MB decidido, o pico de PSS / Java Heap / Native (de 5 em 5 s durante 90 s),
+# o tempo parado, as paragens (GFPERF) e os pedidos de memória do sistema (onTrimMemory).
+# TV (Exo): «main40» (extra gfBufferMb=40, o comportamento da main) contra «adaptativo». Telemóvel (libVLC): «antes» (gfNetCache=3000) contra «depois» (8000 ms, o que um 4K usa num telefone com >= 4 GB).
 # buffer4k.mkv (~70 Mbps, 2160p) servido por latencia.py (porta 8020) a ~200 Mbps com uma «queda da rede» de 7 s a cada 25 s: com 40 MB à frente (a main: ~4 s) a queda
 # faz parar; com mais à frente não. Corre duas vezes no mesmo APK: «main40» (extra gfBufferMb=40, o comportamento da main) e «adaptativo» (o teto que a app decide).
 # Regista o MB decidido, o pico de PSS/Native (dumpsys meminfo de 5 em 5 s durante 60 s), as paragens (GFPERF) e os pedidos de memória do sistema (onTrimMemory).
 BUFFAIL=0
 if true; then
   buffail() { note "FALHA BUFFER4K: $*"; BUFFAIL=$((BUFFAIL+1)); }
-  python3 tools/android-subs-test/latencia.py 8020 /tmp/video 300 25000000 25 7 >/dev/null 2>&1 &
-  BUFLAT=$!
-  sleep 2
   pos_now() { glog | grep -oE "^pos [0-9]+" | tail -1 | grep -oE "[0-9]+"; }
   buffer4k_run() {   # $1 = rótulo (main40|adaptativo), $2 = extra opcional
     adb shell am force-stop $PKG; sleep 1; adb shell pm clear $PKG >/dev/null; adb logcat -c; mark "BUFFER4K $1"
+    python3 tools/android-subs-test/latencia.py 8020 /tmp/video 300 12000000 45 16 >/dev/null 2>&1 &
+    BUFLAT=$!
+    sleep 1
     X="--es gfSrcName Fake_2160p --es gfSrcFile Filme.Buffer.2020.2160p.UHD.mkv --es gfTrace 1 --es gfRx 1"
     if [ "$P" = tv ]; then adb shell "am start -n $PKG/.tv.TvHomeActivity --es gfTestUrl http://10.0.2.2:8020/buffer4k.mkv --es gfTestSubs '' --es gfMotor exo $X $2"
     else adb shell "am start -n $PKG/.PlayerActivity --es url http://10.0.2.2:8020/buffer4k.mkv $X $2"; fi
     sleep 25
-    B0=$(pos_now); T0=$(date +%s); PEAK=0; PEAKN=0
-    for i in $(seq 1 12); do
+    B0=$(pos_now); T0=$(date +%s); PEAK=0; PEAKN=0; PEAKJ=0
+    for i in $(seq 1 18); do
       sleep 5
       adb shell dumpsys meminfo $PKG > $OUT/buffer4k-$1-meminfo.txt 2>&1
       pss=$(grep -m1 -oE "TOTAL PSS: +[0-9]+" $OUT/buffer4k-$1-meminfo.txt | grep -oE "[0-9]+"); [ -z "$pss" ] && pss=$(grep -m1 -E "^ +TOTAL +[0-9]+" $OUT/buffer4k-$1-meminfo.txt | awk '{print $2}')
       nat=$(grep -m1 -E "Native Heap" $OUT/buffer4k-$1-meminfo.txt | awk '{print $3}')
+      jav=$(grep -m1 -E "Java Heap:" $OUT/buffer4k-$1-meminfo.txt | awk '{print $3}')
+      [ -n "$jav" ] && [ "$jav" -gt "$PEAKJ" ] && PEAKJ=$jav
       [ -n "$pss" ] && [ "$pss" -gt "$PEAK" ] && PEAK=$pss
       [ -n "$nat" ] && [ "$nat" -gt "$PEAKN" ] && PEAKN=$nat
     done
@@ -664,9 +671,10 @@ if true; then
     NTRIM=$(grep -c "o sistema pediu memória" $OUT/buffer4k-$1.txt)
     START=$(grep -m1 -oE "player \+[0-9]+ ms: (a andar no ponto certo|tempo a andar)" $OUT/buffer4k-$1-perf.txt | grep -oE "\+[0-9]+")
     snap 6q-buffer4k-$1
-    note "BUFFER4K $1: decisão=[${DEC:-?}] pico PSS=$((PEAK/1024)) MB pico Native=$((PEAKN/1024)) MB | 60 s: tocou ${PLAYED}s de ${WALL}s (parado ~${STALL}s), paragens=$NSTOP | pedidos de memória do sistema=$NTRIM | arranque +${START:-?} ms"
+    note "BUFFER4K $1: decisão=[${DEC:-?}] pico PSS=$((PEAK/1024)) MB pico Java=$((PEAKJ/1024)) MB pico Native=$((PEAKN/1024)) MB | 90 s: tocou ${PLAYED}s de ${WALL}s (parado ~${STALL}s), paragens=$NSTOP | pedidos de memória do sistema=$NTRIM | arranque +${START:-?} ms"
     echo "$1 $((PEAK/1024)) $NSTOP $STALL $NTRIM" >> $OUT/buffer4k-resumo.txt
     adb logcat -d | grep -E "FATAL EXCEPTION" | head -5 >> $OUT/crash.txt
+    kill $BUFLAT 2>/dev/null
   }
   if [ "$P" = tv ]; then
     buffer4k_run main40 "--es gfBufferMb 40"
@@ -689,8 +697,7 @@ if true; then
     [ "${NA:-0}" = 0 ] || buffail "o sistema pediu memória durante o filme (onTrimMemory) $NA vezes"
     note "BUFFER4K comparação telemóvel: antes (pico ${PM:-?} MB, parado ~${TM:-?} s) -> 8000 ms (pico ${PA:-?} MB, parado ~${TA:-?} s)"
   fi
-  adb shell dumpsys activity activities | grep -m1 -E "mResumedActivity" | grep -q "PlayerActivity" || buffail "depois dos 60 s já não está no leitor"
-  kill $BUFLAT 2>/dev/null
+  adb shell dumpsys activity activities | grep -m1 -E "mResumedActivity" | grep -q "PlayerActivity" || buffail "depois dos 90 s já não está no leitor"
   adb shell am force-stop $PKG; adb shell pm clear $PKG >/dev/null
 fi
 note "BUFFER4K falhas=$BUFFAIL"
