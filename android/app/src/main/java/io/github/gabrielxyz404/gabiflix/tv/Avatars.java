@@ -66,7 +66,7 @@ final class Avatars {
             clip.reset();
             clip.addRoundRect(new RectF(0, 0, s, s), s * 0.22f, s * 0.22f, Path.Direction.CW);
             cv.clipPath(clip);
-            draw(cv, id, s);
+            Avatars.draw(cv, id, s);
         }
         @Override protected void onMeasure(int w, int h) {
             int s = MeasureSpec.getSize(w);
