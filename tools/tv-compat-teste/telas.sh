@@ -97,8 +97,6 @@ adb shell input text "matrix"; sleep 1; shot t-pesquisa-digitado 1
 key ENTER; sleep 12; shot t-pesquisa-resultados 1
 tela_abre --es gfTestQuery pokemon --ez gfTestQueryGrid true; espera TvSearchActivity 30; sleep 18; shot t-pesquisa-resultados-foco 1
 key DPAD_UP; shot t-pesquisa-filtro-foco 1; key DPAD_RIGHT; shot t-pesquisa-filtro-foco2 1; key DPAD_CENTER; sleep 4; shot t-pesquisa-filtro-aplicado 1
-tela_abre --es gfTestQuery "'a besta'"; espera TvSearchActivity 30; sleep 25; shot t-pesquisa-a-besta 1
-tela_abre --es gfTestQuery "'a besta 2022'"; espera TvSearchActivity 30; sleep 25; shot t-pesquisa-a-besta-2022 1
 tela_abre --es gfTestQuery zzqxjkw; espera TvSearchActivity 30; sleep 15; shot t-pesquisa-semresultados 1
 
 # Mais tarde (com 9 títulos de mentira, vazio) e Perfil/Definições (a única folha de definições da TV)
@@ -121,6 +119,11 @@ sleep 1; shot t-esqueletos-catalogo-b 0.5
 tela_abre --es gfTestScreen catalog:netflix:0; espera TvCatalogActivity 30; sleep 12; key DPAD_DOWN; sleep 2
 adb shell input keyevent DPAD_CENTER; shot t-ficha-logo-apos-ok 1.2
 espera TvDetailActivity 10; shot t-ficha-logo-apos-ok-2s 2
+
+# pesquisa «a besta» com a TV em português (API 33+: língua só deste app; nas outras o comando não existe e fica a língua do emulador)
+adb shell cmd locale set-app-locales $PKG --locales pt-PT >/dev/null 2>&1
+tela_abre --es gfTestQuery "'a besta'"; espera TvSearchActivity 30; sleep 28; shot t-pesquisa-a-besta 1   # nomes em português (addon TMDB): a Besta de 2022 ao lado da de 2024
+tela_abre --es gfTestQuery "'a besta 2022'"; espera TvSearchActivity 30; sleep 28; shot t-pesquisa-a-besta-2022 1
 
 res "capturas de ecrãs: feitas ($(ls "$OUT"/$ROT-t-*.png 2>/dev/null | wc -l))"
 adb shell am force-stop $PKG
