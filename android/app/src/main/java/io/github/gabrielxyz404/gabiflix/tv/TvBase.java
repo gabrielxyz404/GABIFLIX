@@ -165,7 +165,7 @@ public abstract class TvBase extends Activity {
         if (p.kind == io.github.gabrielxyz404.gabiflix.ContinueRules.Kind.NONE || p.videoId == null && !movie) { PosterAdapter.open(this, item); return; }
         final String vid = movie ? id : p.videoId;
         final JSONObject meta;
-        try { meta = new JSONObject().put("id", id).put("type", type).put("name", item.optString("name")).put("poster", item.optString("poster", "")); }
+        try { meta = new JSONObject().put("id", id).put("type", type).put("name", item.optString("nameBase", item.optString("name"))).put("poster", item.optString("poster", "")); }
         catch (Exception e) { PosterAdapter.open(this, item); return; }
         resumeDirect(meta, vid, movie, () -> PosterAdapter.open(this, item, vid));
     }

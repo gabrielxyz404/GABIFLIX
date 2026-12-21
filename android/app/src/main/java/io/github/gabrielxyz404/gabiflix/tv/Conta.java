@@ -32,7 +32,7 @@ final class Conta {
     static void useTestApi(String base) {
         if (base == null || !base.startsWith("http://10.0.2.2")) return;
         if (!base.endsWith("/")) base += "/";
-        API = base + "api/"; CINEMETA = base + "cinemeta";
+        API = base + "api/"; CINEMETA = base + "cinemeta"; TMDB = base + "tmdb/";
         CastPhotos.useTestBase(base);   // a Wikipédia de mentira (fotos do elenco) está no mesmo servidor de teste
     }
 
@@ -51,6 +51,8 @@ final class Conta {
 
     static String site() { return io.github.gabrielxyz404.gabiflix.Site.resolve(); }
     static String CINEMETA = "https://v3-cinemeta.strem.io";
+    /** o addon público TMDB (sem chave): pesquisa pelo nome na língua da app e fichas localizadas */
+    static String TMDB = "https://tmdb.elfhosted.com/";
 
     private static SharedPreferences prefs(Context c) { return c.getSharedPreferences("gf-tv", Context.MODE_PRIVATE); }
     static String authKey(Context c) { return prefs(c).getString("authKey2", null); }
@@ -442,6 +444,75 @@ final class Conta {
             for (int i = 0; more != null && i < more.length() && first.length() < 80; i++) first.put(more.get(i));
         } catch (Exception ignored) {}
         return first;
+    }
+
+    // ---------- pesquisa pelo nome na língua da app (addon TMDB) ----------
+    // O Cinemeta só conhece nomes em inglês («a besta» não dá «Beast»). O addon TMDB pesquisa nos nomes da língua pedida e devolve o título localizado com o código IMDb
+    // (ou «tmdb:123», que se converte em «tt…» pela ficha do próprio addon; sem conversão o item fica de fora). Falha ou língua inglesa: lista vazia.
+    private static final String TMDB_SEARCH_ID = "tmdb.search";
+    private static final int TMDB_MAX = 10;
+
+    private static String enc(String s) {
+        try { return java.net.URLEncoder.encode(s, "UTF-8").replace("+", "%20"); } catch (Exception e) { return s; }
+    }
+
+    static List<JSONObject> tmdbSearch(String q) { return tmdbSearch(q, Tr.lang(), u -> Net.get(u, 8000)); }
+
+    /** separado de {@link #tmdbSearch(String)} para o teste da JVM trocar a rede por pedidos simulados (e a língua) */
+    static List<JSONObject> tmdbSearch(String q, String lang, Fetch fetch) {
+        final String[] tags = "pt".equals(lang) ? new String[]{"pt-PT", "pt-BR"} : "es".equals(lang) ? new String[]{"es-ES"} : "fr".equals(lang) ? new String[]{"fr-FR"} : "de".equals(lang) ? new String[]{"de-DE"} : new String[0];
+        List<JSONObject> out = new ArrayList<>();
+        if (tags.length == 0 || q == null || q.trim().length() < 2) return out;
+        final String[] types = {"movie", "series"};
+        final List<List<JSONObject>> got = new ArrayList<>();
+        final List<Thread> ts = new ArrayList<>();
+        for (int i = 0; i < tags.length * types.length; i++) got.add(null);
+        for (int i = 0; i < tags.length * types.length; i++) {
+            final int at = i; final String tag = tags[i / types.length], type = types[i % types.length];
+            Thread t = new Thread(() -> { List<JSONObject> l = tmdbOne(tag, type, q.trim(), fetch); synchronized (got) { got.set(at, l); } }, "gf-tmdb-search");
+            t.setPriority(Thread.NORM_PRIORITY - 1); t.start(); ts.add(t);
+        }
+        long end = System.currentTimeMillis() + 9000;
+        for (Thread t : ts) { try { t.join(Math.max(1, end - System.currentTimeMillis())); } catch (InterruptedException e) { Thread.currentThread().interrupt(); break; } }
+        Set<String> seen = new HashSet<>();
+        synchronized (got) {
+            // 1.ª língua primeiro (filmes e séries intercalados), depois as outras
+            for (int g = 0; g < tags.length; g++) {
+                List<JSONObject> a = got.get(g * 2), b = got.get(g * 2 + 1);
+                int n = Math.max(a == null ? 0 : a.size(), b == null ? 0 : b.size());
+                for (int i = 0; i < n; i++) for (List<JSONObject> l : java.util.Arrays.asList(a, b)) {
+                    if (l != null && i < l.size() && seen.add(l.get(i).optString("id"))) out.add(l.get(i));
+                }
+            }
+        }
+        return out;
+    }
+
+    private static List<JSONObject> tmdbOne(String tag, String type, String q, Fetch fetch) {
+        List<JSONObject> out = new ArrayList<>();
+        String root = TMDB + enc("{\"language\":\"" + tag + "\"}");
+        try {
+            JSONArray metas = new JSONObject(fetch.get(root + "/catalog/" + type + "/" + TMDB_SEARCH_ID + "/search=" + enc(q) + ".json")).optJSONArray("metas");
+            for (int i = 0; metas != null && i < metas.length() && out.size() < TMDB_MAX; i++) {
+                JSONObject m = metas.optJSONObject(i);
+                if (m == null || m.optString("name").isEmpty()) continue;
+                String id = m.optString("id");
+                if (id.matches("tt\\d+")) { /* já é IMDb */ }
+                else if (id.matches("tmdb:\\d+")) {
+                    try {
+                        JSONObject meta = new JSONObject(fetch.get(root + "/meta/" + type + "/" + enc(id) + ".json")).optJSONObject("meta");
+                        String tt = meta == null ? "" : meta.optString("imdb_id");
+                        if (!tt.matches("tt\\d+")) tt = meta == null ? "" : meta.optString("id");
+                        if (!tt.matches("tt\\d+")) continue;
+                        id = tt;
+                    } catch (Exception e) { continue; }
+                } else continue;
+                JSONObject o = new JSONObject(m.toString()); o.put("id", id); o.put("type", type);
+                if (LocalSearch.isJunk(o)) continue;
+                out.add(o);
+            }
+        } catch (Exception ignored) {}
+        return out;
     }
 
     // ---------- catálogos do FramePlay (os mesmos do celular) ----------

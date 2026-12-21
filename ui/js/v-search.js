@@ -85,6 +85,72 @@
     function hasCatalogResource(m) { return (m.resources || []).some(function (r) { return r === 'catalog' || (r && r.name === 'catalog'); }); }
     function catUrl(c, q, skip) { return c.base + '/catalog/' + encodeURIComponent(c.type) + '/' + encodeURIComponent(c.id) + '/search=' + encodeURIComponent(q) + (skip ? '&skip=' + skip : '') + '.json'; }
 
+    // ---------- pesquisa pelo nome na língua da app (addon público TMDB, sem chave) ----------
+    // O Cinemeta só conhece nomes em inglês («a besta» não dá «Beast»): o addon TMDB pesquisa nos nomes da língua pedida e devolve o título localizado com o código IMDb.
+    // Códigos «tmdb:123» convertem-se em «tt…» pela ficha (os que não convertem ficam de fora). Qualquer falha dá lista vazia: a pesquisa segue só com o resto.
+    var TM_BASE = 'https://tmdb.elfhosted.com/', TM_LANGS = { pt: ['pt-PT', 'pt-BR'], es: ['es-ES'], fr: ['fr-FR'], de: ['de-DE'] }, tmCatMem = {}, TM_MAX = 10;
+    function tmRoot(tag) { return TM_BASE + encodeURIComponent('{"language":"' + tag + '"}'); }
+    function getJ(url, ctl, ms) {
+        return FP.fetch(url, { signal: ctl ? ctl.signal : undefined, timeout: ms || 8000 }).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); });
+    }
+    // catálogos de pesquisa do addon (pelo manifesto; sem ele, o «tmdb.search» de sempre)
+    function tmCats(tag, ctl) {
+        if (tmCatMem[tag]) return tmCatMem[tag];
+        var fb = [{ type: 'movie', id: 'tmdb.search' }, { type: 'series', id: 'tmdb.search' }];
+        tmCatMem[tag] = getJ(tmRoot(tag) + '/manifest.json', ctl, 6000).then(function (mf) {
+            var out = [];
+            ((mf && mf.catalogs) || []).forEach(function (c) {
+                if (!c || !c.id || (c.type !== 'movie' && c.type !== 'series')) return;
+                var ok = (c.extra || []).some(function (e) { return e && e.name === 'search'; }) || (c.extraSupported || []).indexOf('search') >= 0;
+                var need = (c.extra || []).some(function (e) { return e && e.isRequired && e.name !== 'search'; });
+                if (ok && !need) out.push({ type: c.type, id: c.id });
+            });
+            return out.length ? out : fb;
+        }, function () { delete tmCatMem[tag]; return fb; });
+        return tmCatMem[tag];
+    }
+    // «tmdb:123» -> «tt…» pela ficha do próprio addon; null se não der
+    function tmToImdb(tag, type, id, ctl) {
+        return getJ(tmRoot(tag) + '/meta/' + type + '/' + encodeURIComponent(id) + '.json', ctl, 6000).then(function (d) {
+            var m = (d && d.meta) || {}, c = [m.imdb_id, m.id];
+            for (var i = 0; i < c.length; i++) if (/^tt\d+$/.test(String(c[i] || ''))) return c[i];
+            return null;
+        }, function () { return null; });
+    }
+    function tmOne(tag, c, term, ctl) {
+        return getJ(tmRoot(tag) + '/catalog/' + c.type + '/' + encodeURIComponent(c.id) + '/search=' + encodeURIComponent(term) + '.json', ctl).then(function (d) {
+            var metas = ((d && d.metas) || []).filter(function (m) { return m && m.id && m.name; }).slice(0, TM_MAX);
+            return Promise.all(metas.map(function (m) {
+                var o = Object.assign({}, m, { type: c.type });
+                if (/^tt\d+$/.test(String(m.id))) return o;
+                if (!/^tmdb:\d+$/.test(String(m.id))) return null;
+                return tmToImdb(tag, c.type, m.id, ctl).then(function (tt) { if (!tt) return null; o.id = tt; return o; });
+            })).then(function (l) { return l.filter(Boolean).filter(function (m) { return !isJunk(m, false); }); });
+        }).catch(function () { return []; });
+    }
+    // todas as línguas e os dois tipos em paralelo; ordem: 1.ª língua (filmes e séries intercalados), depois as outras
+    function tmSearch(term, ctl) {
+        var tags = TM_LANGS[FP.lang()] || [];
+        if (!tags.length || norm(term).length < 2) return Promise.resolve([]);
+        return Promise.all(tags.map(function (tag) {
+            return tmCats(tag, ctl).then(function (cats) { return Promise.all(cats.map(function (c) { return tmOne(tag, c, term, ctl); })); });
+        })).then(function (byLang) {
+            var out = [], seen = {};
+            byLang.forEach(function (lists) {
+                var max = Math.max.apply(null, [0].concat(lists.map(function (l) { return l.length; })));
+                for (var i = 0; i < max; i++) lists.forEach(function (l) { var m = l[i]; if (m && !seen[m.id]) { seen[m.id] = 1; out.push(m); } });
+            });
+            return out;
+        }, function () { return []; });
+    }
+    // «a besta 2022» / «2022 a besta»: o ano desambigua (os catálogos por nome não o entendem); devolve { name, year }
+    function splitYear(q) {
+        var t = String(q || '').trim(), m = t.match(/^(.+?)\s+((?:19|20)\d\d)$/) || t.match(/^((?:19|20)\d\d)\s+(.+)$/), a, b;
+        if (!m) return { name: t, year: '' };
+        a = m[1]; b = m[2];
+        return /^(?:19|20)\d\d$/.test(a) ? { name: b, year: a } : { name: a, year: b };
+    }
+
     // ---------- limpeza e ordem ----------
     var JUNK = /\b(reactions?|reacts?|blind wave|abridged|fan film|fan edit|trailers?|teasers?|making of|behind the scenes)\b/;
     var failedPoster = {};   // ids cuja capa não carregou de nenhuma maneira: vão para o fim
@@ -102,24 +168,30 @@
         var map = FP.data.indexMap && FP.data.indexMap(), e = map && map[m.id]; if (e) add(e.poster);
         return out;
     }
-    // título igual ao termo (sem acentos/maiúsculas) primeiro; capa que falhou por último; mantém a ordem de chegada dentro de cada grupo
-    function rank(items, q) {
+    // ordem: título igual ao termo (e do ano pedido, se houver) primeiro, depois o do ano pedido, depois o título igual, o resto; capa que falhou por último; a ordem de chegada mantém-se dentro de cada grupo
+    function rank(items, q, year) {
         var nq = norm(q).trim();
-        function g(m) { return failedPoster[m.id] ? 2 : (nq && norm(m.name || '').trim() === nq ? 0 : 1); }
+        function g(m) {
+            if (failedPoster[m.id]) return 4;
+            var ex = !!nq && norm(m.name || '').trim() === nq, ym = !!year && yearOf(m).slice(0, 4) === year;
+            return ex && (ym || !year) ? 0 : ym ? 1 : ex ? 2 : 3;
+        }
         return items.map(function (m, i) { return { m: m, i: i, g: g(m) }; }).sort(function (a, b) { return a.g - b.g || a.i - b.i; }).map(function (x) { return x.m; });
     }
 
     // junta tudo: primeiro o índice em português; depois os catálogos intercalados (1º filme, 1ª série, 2º filme...), sem repetir códigos
-    function collect(q, cats, got) {
-        var localIds = {}, imap = FP.data.indexMap && FP.data.indexMap();
-        var lists = [], loading = false;
+    function collect(q, cats, got, tm) {
+        var sp = splitYear(q), localIds = {}, imap = FP.data.indexMap && FP.data.indexMap();
+        var lists = [], loading = !!(tm && !tm.done);
         cats.forEach(function (c, i) {
             var r = got[i];
             if (r === undefined) { loading = true; return; }
             if (r) lists.push(r.map(function (m) { var o = Object.assign({ type: c.type }, m), e = imap && imap[m.id]; if (e && e.type && e.type !== o.type) o.type = e.type; return o; }));   // o índice local já sabe o tipo certo
         });
         var seen = {}, out = [];
-        localList(q).forEach(function (m) { if (!seen[m.id]) { seen[m.id] = true; localIds[m.id] = 1; out.push(m); } });
+        localList(q).concat(sp.year ? localList(sp.name) : []).forEach(function (m) { if (!seen[m.id]) { seen[m.id] = true; localIds[m.id] = 1; out.push(m); } });
+        // depois o addon TMDB (nome na língua da app), antes dos catálogos da conta: é ele que dá «A Besta» a quem escreve em português
+        if (tm && tm.items) tm.items.forEach(function (m) { if (m.id && !seen[m.id] && !isJunk(m, false)) { seen[m.id] = true; out.push(m); } });
         var max = Math.max.apply(null, [0].concat(lists.map(function (l) { return l.length; })));
         for (var i = 0; i < max; i++) lists.forEach(function (l) { var m = l[i]; if (m && m.id && !seen[m.id] && !isJunk(m, false)) { seen[m.id] = true; out.push(m); } });
         // mesmo nome e ano: fica o que tem capa (o 1.º se ambos ou nenhum)
@@ -131,13 +203,19 @@
             if (!o.poster && m.poster) { drop[o.id] = 1; byKey[key] = m; } else drop[m.id] = 1;
         });
         out = out.filter(function (m) { return !drop[m.id]; });
-        return { items: rank(out, q), loading: loading, total: cats.length };
+        // dois títulos com o mesmo nome (A Besta 2022 e 2024): o ano vai junto ao nome para se distinguirem
+        var cnt = {};
+        out.forEach(function (m) { var k = norm(m.name || ''); cnt[k] = (cnt[k] || 0) + 1; });
+        out = out.map(function (m) { var y = yearOf(m).slice(0, 4); return cnt[norm(m.name || '')] > 1 && /^\d{4}$/.test(y) ? Object.assign({}, m, { dup: y }) : m; });
+        return { items: rank(out, sp.name, sp.year), loading: loading, total: cats.length };
     }
 
     function detailHref(m) { return '#/detail/' + encodeURIComponent(m.type) + '/' + encodeURIComponent(m.id); }
     var onFail = null;
+    function label(m) { var n = FP.nm(m); return m.dup && n ? n + ' (' + m.dup + ')' : n; }
+    function key(m) { return m.id + (m.dup ? '|' + m.dup : ''); }
     function card(m, vis) {
-        var a = el('a', 'fp-s-item'); a.href = detailHref(m); a.setAttribute('aria-label', FP.nm(m) || FP.t('Título')); a.setAttribute('data-fp', 'search-item');
+        var a = el('a', 'fp-s-item'); a.href = detailHref(m); a.setAttribute('aria-label', label(m) || FP.t('Título')); a.setAttribute('data-fp', 'search-item');
         var box = el('span', 'fp-s-poster'), img = el('img');
         img.alt = ''; img.loading = 'lazy'; img.decoding = 'async';
         img.onload = function () { box.classList.add('img-ready'); if (vis) vis.unwatch(box); };
@@ -149,8 +227,8 @@
             if (next) { tried.push(next); img.src = next; } else giveUp();
         };
         if (first) { tried.push(first); img.src = first; if (vis) vis.watch(box); } else { box.classList.add('no-img'); failedPoster[m.id] = 1; }
-        box.appendChild(img); box.appendChild(el('span', 'fp-s-fallback', FP.nm(m)));
-        a.appendChild(box); a.appendChild(el('span', 'fp-s-name', FP.nm(m)));
+        box.appendChild(img); box.appendChild(el('span', 'fp-s-fallback', label(m)));
+        a.appendChild(box); a.appendChild(el('span', 'fp-s-name', label(m)));
         return a;
     }
 
@@ -179,7 +257,7 @@
             var bar = chips();
             [].forEach.call(bar.children, function (b) { var on = b.getAttribute('data-filter') === filter; b.classList.toggle('is-active', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
             var items = filter ? data.items.filter(function (m) { return m.type === filter; }) : data.items;
-            var sig = (filter || '*') + '|' + items.map(function (m) { return m.id; }).join(',') + '|' + (data.loading && !items.length ? 'L' : '');
+            var sig = (filter || '*') + '|' + items.map(key).join(',') + '|' + (data.loading && !items.length ? 'L' : '');
             var body = root.querySelector('.fp-s-body');
             if (sig === lastSig && body) return;
             lastSig = sig;
@@ -197,11 +275,11 @@
             // a grelha cresce com cada catálogo que responde: os cartões que já lá estão ficam (imagens e posição), só entram, saem ou mudam de sítio os que mudaram
             if (!grid || grid.parentNode !== body) { vis.stop(); vis = FP.visWatcher(); nodes = {}; body.replaceChildren(); grid = el('div', 'fp-s-grid'); body.appendChild(grid); }
             var want = {};
-            items.forEach(function (m) { want[m.id] = 1; });
+            items.forEach(function (m) { want[key(m)] = 1; });
             Object.keys(nodes).forEach(function (id) { if (!want[id]) { vis.unwatch(nodes[id].firstChild); nodes[id].remove(); delete nodes[id]; } });
             var ref = grid.firstChild;
             items.forEach(function (m) {
-                var n = nodes[m.id] || (nodes[m.id] = card(m, vis));
+                var n = nodes[key(m)] || (nodes[key(m)] = card(m, vis));
                 if (n === ref) ref = ref.nextSibling; else grid.insertBefore(n, ref);
             });
         }
@@ -235,11 +313,13 @@
             var term = q.trim();
             addHist(q);
             data = { items: [], loading: true, total: 1 }; render();
-            var got = [], cats = [], stopped = false, ctls = [];
+            var got = [], cats = [], stopped = false, ctls = [], tm = { done: false, items: [] };
             cancel = function () { stopped = true; ctls.forEach(function (c) { try { c.abort(); } catch (e) {} }); };
-            function update() { if (stopped || !alive) return; data = collect(term, cats, got); render(); }
+            function update() { if (stopped || !alive) return; data = collect(term, cats, got, tm); render(); }
             var rq = 0; onFail = function () { if (rq) return; rq = setTimeout(function () { rq = 0; update(); }, 500); };
             loadIndex(update);
+            var tctl = typeof AbortController === 'function' ? new AbortController() : null; if (tctl) ctls.push(tctl);
+            tmSearch(splitYear(term).name, tctl).then(function (l) { tm.items = l; }, function () {}).then(function () { tm.done = true; update(); });
             FP.store.addonsNow().then(function (addons) {
                 if (stopped) return;
                 cats = searchCatalogs(addons); got = cats.map(function () { return undefined; });

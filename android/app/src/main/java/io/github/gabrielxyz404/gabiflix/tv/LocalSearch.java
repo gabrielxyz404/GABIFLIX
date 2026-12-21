@@ -76,8 +76,32 @@ final class LocalSearch {
         return -1;
     }
 
-    /** os melhores resultados (filmes e séries misturados; a ordem do índice, que põe os populares primeiro, desempata) */
+    private static final java.util.regex.Pattern YEAR_END = java.util.regex.Pattern.compile("^(.+?)\\s+((?:19|20)\\d\\d)$"), YEAR_START = java.util.regex.Pattern.compile("^((?:19|20)\\d\\d)\\s+(.+)$");
+
+    /** «a besta 2022» / «2022 a besta»: {nome, ano} (ano vazio se o termo não traz um); o ano desambigua, os catálogos por nome não o entendem */
+    static String[] splitYear(String q) {
+        String t = q == null ? "" : q.trim();
+        java.util.regex.Matcher a = YEAR_END.matcher(t);
+        if (a.matches()) return new String[]{a.group(1), a.group(2)};
+        java.util.regex.Matcher b = YEAR_START.matcher(t);
+        if (b.matches()) return new String[]{b.group(2), b.group(1)};
+        return new String[]{t, ""};
+    }
+
+    /** os melhores resultados; com ano no termo («a besta 2022»), os do termo inteiro e depois os do nome sem o ano */
     static List<JSONObject> search(List<Entry> index, String query, int limit) {
+        List<JSONObject> out = search1(index, query, limit);
+        String[] sp = splitYear(query);
+        if (!sp[1].isEmpty()) {
+            Set<String> seen = new HashSet<>();
+            for (JSONObject m : out) seen.add(m.optString("id"));
+            for (JSONObject m : search1(index, sp[0], limit)) if (out.size() < limit && seen.add(m.optString("id"))) out.add(m);
+        }
+        return out;
+    }
+
+    /** os melhores resultados (filmes e séries misturados; a ordem do índice, que põe os populares primeiro, desempata) */
+    private static List<JSONObject> search1(List<Entry> index, String query, int limit) {
         String q = normalize(query);
         List<JSONObject> out = new ArrayList<>();
         if (index == null || q.length() < 2) return out;
@@ -160,7 +184,8 @@ final class LocalSearch {
      * nome igual ao termo primeiro, depois o resto pela ordem em que chegou, e no fim as capas que falharam.
      */
     static List<JSONObject> clean(List<JSONObject> in, String query, Set<String> localIds, Set<String> failed) {
-        String q = normalize(query);
+        String[] sp = splitYear(query);
+        String q = normalize(sp[0]), year = sp[1];
         List<JSONObject> kept = new ArrayList<>();
         java.util.Map<String, Integer> byKey = new java.util.HashMap<>();
         for (JSONObject m : in) {
@@ -168,7 +193,7 @@ final class LocalSearch {
             if (!localIds.contains(id) && isJunk(m)) continue;
             String y = yearOf(m);
             if (!y.isEmpty()) {
-                String key = normalize(m.optString("name")) + "|" + y;
+                String key = normalize(baseName(m)) + "|" + y;
                 Integer at = byKey.get(key);
                 if (at != null) {
                     JSONObject o = kept.get(at);
@@ -179,14 +204,40 @@ final class LocalSearch {
             }
             kept.add(m);
         }
-        List<JSONObject> g0 = new ArrayList<>(), g1 = new ArrayList<>(), g2 = new ArrayList<>();
+        // grupos: 0 = nome igual (e do ano pedido, se houver), 1 = do ano pedido, 2 = nome igual, 3 = o resto, 4 = capa falhada
+        List<List<JSONObject>> g = new ArrayList<>();
+        for (int i = 0; i < 5; i++) g.add(new ArrayList<JSONObject>());
         for (JSONObject m : kept) {
-            if (failed.contains(m.optString("id"))) g2.add(m);
-            else if (!q.isEmpty() && normalize(m.optString("name")).equals(q)) g0.add(m);
-            else g1.add(m);
+            boolean ex = !q.isEmpty() && normalize(baseName(m)).equals(q), ym = !year.isEmpty() && yearOf(m).startsWith(year);
+            int n = failed.contains(m.optString("id")) ? 4 : ex && (ym || year.isEmpty()) ? 0 : ym ? 1 : ex ? 2 : 3;
+            g.get(n).add(m);
         }
-        g0.addAll(g1); g0.addAll(g2);
-        return g0;
+        List<JSONObject> out = new ArrayList<>();
+        for (List<JSONObject> l : g) out.addAll(l);
+        return label(out);
+    }
+
+    /** o nome sem o ano que o rótulo possa ter acrescentado */
+    private static String baseName(JSONObject m) { return m.optString("nameBase", m.optString("name")); }
+
+    /** dois títulos com o mesmo nome («A Besta» 2022 e 2024): o ano vai junto ao nome para se distinguirem; sem repetição volta o nome simples */
+    private static List<JSONObject> label(List<JSONObject> in) {
+        java.util.Map<String, Integer> cnt = new java.util.HashMap<>();
+        for (JSONObject m : in) { String k = normalize(baseName(m)); Integer c = cnt.get(k); cnt.put(k, c == null ? 1 : c + 1); }
+        List<JSONObject> out = new ArrayList<>(in.size());
+        for (JSONObject m : in) {
+            String base = baseName(m), y = yearOf(m);
+            y = y.length() >= 4 && y.substring(0, 4).matches("\\d{4}") ? y.substring(0, 4) : "";
+            String want = cnt.get(normalize(base)) > 1 && !y.isEmpty() ? base + " (" + y + ")" : base;
+            if (want.equals(m.optString("name"))) { out.add(m); continue; }
+            try {
+                JSONObject c = new JSONObject(m.toString());
+                if (want.equals(base)) c.remove("nameBase"); else c.put("nameBase", base);
+                c.put("name", want);
+                out.add(c);
+            } catch (Exception e) { out.add(m); }
+        }
+        return out;
     }
 
     // ---------- carregamento (uma vez por abertura do app) ----------
