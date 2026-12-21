@@ -1,0 +1,27 @@
+name: TMDB sonda (só leitura, sem publicar)
+on:
+  push:
+    branches: ['tmdb-sonda-**']
+permissions:
+  contents: read
+jobs:
+  sonda:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Addon TMDB real
+        run: |
+          B=https://tmdb.elfhosted.com
+          for L in pt-PT pt-BR; do
+            C=$(python3 -c "import urllib.parse,sys;print(urllib.parse.quote('{\"language\":\"$L\"}'))")
+            echo "== $L manifesto"; curl -s -m 30 "$B/$C/manifest.json" | python3 -c "import sys,json;d=json.load(sys.stdin);print([(c['type'],c['id'],[e['name'] for e in c.get('extra',[])]) for c in d['catalogs'] if any(e['name']=='search' for e in c.get('extra',[]))])"
+            for T in movie series; do
+              echo "== $L $T 'a besta'"; curl -s -m 30 "$B/$C/catalog/$T/tmdb.search/search=a%20besta.json" | python3 -c "import sys,json;d=json.load(sys.stdin);print([(m.get('id'),m.get('name'),m.get('releaseInfo'),bool(m.get('poster'))) for m in d.get('metas',[])][:8])"
+            done
+          done
+          C=$(python3 -c "import urllib.parse;print(urllib.parse.quote('{\"language\":\"pt-PT\"}'))")
+          echo "== meta tmdb:"; curl -s -m 30 "$B/$C/catalog/movie/tmdb.search/search=a%20besta.json" | python3 -c "
+          import sys,json,urllib.request,urllib.parse
+          d=json.load(sys.stdin); ids=[m['id'] for m in d.get('metas',[]) if str(m['id']).startswith('tmdb:')][:2]; print('tmdb ids',ids)
+          for i in ids:
+              r=json.load(urllib.request.urlopen('$B/$C/meta/movie/'+urllib.parse.quote(i)+'.json',timeout=30)); m=r.get('meta',{}); print(i,m.get('imdb_id'),m.get('id'),m.get('name'))"
