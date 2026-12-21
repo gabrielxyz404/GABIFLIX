@@ -120,5 +120,11 @@ tela_abre --es gfTestScreen catalog:netflix:0; espera TvCatalogActivity 30; slee
 adb shell input keyevent DPAD_CENTER; shot t-ficha-logo-apos-ok 1.2
 espera TvDetailActivity 10; shot t-ficha-logo-apos-ok-2s 2
 
+# pesquisa «a besta» com a TV em português (API 33+: língua só deste app; nas outras o comando não existe e fica a língua do emulador)
+adb shell cmd locale set-app-locales $PKG --locales pt-PT >/dev/null 2>&1
+tela_abre --es gfTestQuery beast; espera TvSearchActivity 30; sleep 28; shot t-pesquisa-beast 1   # «Beast» (2022, Idris Elba) tem de aparecer
+tela_abre --es gfTestQuery "'a besta'"; espera TvSearchActivity 30; sleep 28; shot t-pesquisa-a-besta 1   # nomes em português (addon TMDB): a Besta de 2022 ao lado da de 2024
+tela_abre --es gfTestQuery "'a besta 2022'"; espera TvSearchActivity 30; sleep 28; shot t-pesquisa-a-besta-2022 1
+
 res "capturas de ecrãs: feitas ($(ls "$OUT"/$ROT-t-*.png 2>/dev/null | wc -l))"
 adb shell am force-stop $PKG

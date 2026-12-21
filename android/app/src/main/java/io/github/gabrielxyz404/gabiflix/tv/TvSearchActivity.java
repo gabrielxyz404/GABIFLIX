@@ -183,7 +183,13 @@ public class TvSearchActivity extends TvBase {
                 refreshStatus();
                 focusGridIfReady();
             });
-            return LocalSearch.merge(local, Conta.search(q));
+            // 3) o addon TMDB pesquisa nos nomes da língua da app («a besta» -> «Beast»), ao mesmo tempo que o Cinemeta; ordem: local, TMDB, Cinemeta
+            final java.util.concurrent.atomic.AtomicReference<List<JSONObject>> tm = new java.util.concurrent.atomic.AtomicReference<>();
+            Thread tt = new Thread(() -> tm.set(Conta.tmdbSearch(LocalSearch.splitYear(q)[0])), "gf-tmdb");
+            tt.setPriority(Thread.NORM_PRIORITY - 1); tt.start();
+            List<JSONObject> cine = Conta.search(q);
+            try { tt.join(10000); } catch (InterruptedException e) { Thread.currentThread().interrupt(); }
+            return LocalSearch.merge(LocalSearch.merge(local, tm.get()), cine);
         }, (list, err) -> {
             if (my != seq || !alive()) return;
             if (list == null) {   // falhou (sem internet, servidor parado): diz isso em vez de "nada encontrado", e mantém o que já apareceu da busca local

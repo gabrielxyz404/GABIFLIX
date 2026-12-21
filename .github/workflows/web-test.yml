@@ -103,6 +103,8 @@ jobs:
           prova fontes fontes_web.py
           prova menu menu_test.py
           prova linguas linguas.py   # interface em pt, en, es, fr e de (telemóvel 412 e Mac 1440): sem chaves por traduzir nem português escondido, sem transbordos, troca em Definições sem recarregar; grava capturas
+          prova pesquisa-tmdb pesquisa_tmdb.py BASE_OLD=http://localhost:8098   # pesquisa em português pelo addon TMDB (de mentira): «a besta» acha a de 2022, o ano desambigua; capturas antes (main) x depois
+          prova pesquisa-pares pesquisa_pares.py   # 16 pares português/inglês (filmes e séries, TMDB e Cinemeta de mentira, sósias à frente): os dois nomes dão o mesmo título nos 3 primeiros; capturas de «a besta» e «beast»
           prova maistarde maistarde_v2.py
           prova maistarde-nova maistarde_nova.py   # Mais Tarde nova (telemóvel e Mac): sem etiqueta em cada capa, grupos por data, estado vazio curto; o Mac com o seu desenho (D7)
           prova catalogo-recuo catalogo_recuo.py   # pesquisa/ficha com recuo de tipo e de capa, lixo escondido, termo igual primeiro
