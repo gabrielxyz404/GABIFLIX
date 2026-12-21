@@ -83,6 +83,13 @@ public class TvProfilesActivity extends TvBase {
         return t;
     }
 
+    /** título de ecrã, centrado */
+    private TextView ttl(String s, float designPx) {
+        TextView t = txt(s, designPx, true, 0xFFFFFFFF);
+        t.setGravity(Gravity.CENTER);
+        return t;
+    }
+
     private void screen(View content) {
         root.removeAllViews();
         root.addView(content, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
@@ -129,14 +136,14 @@ public class TvProfilesActivity extends TvBase {
         nm.setMaxLines(1);
         nm.setEllipsize(TextUtils.TruncateAt.END);
         nm.setGravity(Gravity.CENTER);
-        nm.setMaxWidth(du(sizeDu + 40));
+        nm.setMaxWidth(du(Math.max(sizeDu + 40, 460)));
         LinearLayout.LayoutParams nl = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         nl.topMargin = du(14);
         cell.addView(nm, nl);
         cell.setOnFocusChangeListener((v, has) -> {
             GradientDrawable g = new GradientDrawable();
             g.setColor(Color.TRANSPARENT);
-            g.setCornerRadius(du(sizeDu) * 0.26f);
+            g.setCornerRadius(du(sizeDu) * 0.22f + pad);
             if (has) g.setStroke(ring, 0xFFFFFFFF);
             box.setBackground(g);
             nm.setTextColor(has ? 0xFFFFFFFF : 0xFFA0A0AA);
@@ -170,6 +177,7 @@ public class TvProfilesActivity extends TvBase {
         e.setTextColor(Ui.TEXT);
         e.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, 36f * Ui.scale(this));
         e.setSingleLine(true);
+        e.setShowSoftInputOnFocus(false);   // o teclado só abre com OK: com o foco a passar pelo campo as setas continuam a andar pelo ecrã
         e.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_WORDS);
         e.setImeOptions(EditorInfo.IME_ACTION_DONE);
         e.setFilters(new android.text.InputFilter[]{new android.text.InputFilter.LengthFilter(20)});
@@ -194,7 +202,7 @@ public class TvProfilesActivity extends TvBase {
 
     private void showError() {
         LinearLayout col = column();
-        col.addView(txt(Tr.t("Quem está a ver?"), 64, true, 0xFFFFFFFF));
+        col.addView(ttl(Tr.t("Quem está a ver?"), 64));
         col.addView(txt(Tr.t("Sem ligação. Tenta outra vez."), 32, false, 0xFFA0A0AA), wrap(du(24)));
         TextView again = bigButton(Tr.t("Tentar de novo"), true);
         again.setOnClickListener(v -> recreate());
@@ -206,7 +214,7 @@ public class TvProfilesActivity extends TvBase {
     // ---------- «Quem está a ver?» ----------
     private void showPick() {
         LinearLayout col = column();
-        col.addView(txt(Tr.t("Quem está a ver?"), 64, true, 0xFFFFFFFF));
+        col.addView(ttl(Tr.t("Quem está a ver?"), 64));
         LinearLayout row = new LinearLayout(this);
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setGravity(Gravity.CENTER);
@@ -241,7 +249,7 @@ public class TvProfilesActivity extends TvBase {
 
     private void showFirst() {
         LinearLayout col = column();
-        col.addView(txt(Tr.t("Cria o primeiro perfil"), 64, true, 0xFFFFFFFF));
+        col.addView(ttl(Tr.t("Cria o primeiro perfil"), 64));
         final Avatars.AvatarView[] holder = new Avatars.AvatarView[1];
         final View pick = avatarCell(firstAvatar, Tr.t("Escolher imagem"), 200, 28, null);
         holder[0] = findAvatar(pick);
@@ -347,9 +355,9 @@ public class TvProfilesActivity extends TvBase {
         LinearLayout col = new LinearLayout(this);
         col.setOrientation(LinearLayout.VERTICAL);
         col.setGravity(Gravity.CENTER_HORIZONTAL);
-        col.setPadding(Ui.safeX(this), Ui.safeY(this) + du(80), Ui.safeX(this), Ui.safeY(this));
+        col.setPadding(Ui.safeX(this), Ui.safeY(this) + du(110), Ui.safeX(this), Ui.safeY(this));
         List<JSONObject> l = Perfis.list();
-        col.addView(txt(Tr.f("Perfis (%d de %d)", l.size(), Perfis.MAX), 56, true, 0xFFFFFFFF));
+        col.addView(ttl(Tr.f("Perfis (%d de %d)", l.size(), Perfis.MAX), 56));
         View first = null;
         JSONObject cur = Perfis.current();
         for (final JSONObject p : l) {
@@ -415,8 +423,8 @@ public class TvProfilesActivity extends TvBase {
         LinearLayout col = new LinearLayout(this);
         col.setOrientation(LinearLayout.VERTICAL);
         col.setGravity(Gravity.CENTER_HORIZONTAL);
-        col.setPadding(Ui.safeX(this), Ui.safeY(this) + du(80), Ui.safeX(this), Ui.safeY(this));
-        col.addView(txt(isNew ? Tr.t("Novo perfil") : Tr.t("Editar perfil"), 56, true, 0xFFFFFFFF));
+        col.setPadding(Ui.safeX(this), Ui.safeY(this) + du(110), Ui.safeX(this), Ui.safeY(this));
+        col.addView(ttl(isNew ? Tr.t("Novo perfil") : Tr.t("Editar perfil"), 56));
         final View pick = avatarCell(editAvatar, Tr.t("Escolher imagem"), 140, 28, null);
         final Avatars.AvatarView av = findAvatar(pick);
         pick.setOnClickListener(v -> chooseAvatar(editAvatar, id -> { editAvatar = id; av.set(id); }));
