@@ -96,4 +96,17 @@ public class TmdbSearchTest {
         List<String> r = ids(LocalSearch.clean(java.util.Arrays.asList(m("tt1", "Beast", "2022", ""), m("tt2", "Beast", "2022", "https://x/b.jpg")), "beast", new HashSet<String>(), new HashSet<String>()));
         assertEquals(java.util.Arrays.asList("tt2"), r);
     }
+
+    /** «beast»: o TMDB (pt) chama «A Besta» ao filme que o Cinemeta chama «Beast»: pesquisar «beast» tem de o pôr entre os nomes iguais, e «a besta» também */
+    @Test public void sameCodeUnderTwoNamesMatchesEither() throws Exception {
+        List<JSONObject> tmdb = java.util.Arrays.asList(m("tt13223398", "A Besta", "2022", "https://x/t.jpg"));
+        List<JSONObject> cine = java.util.Arrays.asList(m("tt7526136", "Heart of the Beast", "2026", "https://x/h.jpg"), m("tt13223398", "Beast", "2022", "https://x/c.jpg"), m("tt7708226", "Beast", "2026", "https://x/d.jpg"));
+        List<JSONObject> merged = LocalSearch.merge(LocalSearch.merge(new ArrayList<JSONObject>(), tmdb), cine);
+        assertEquals(3, merged.size());
+        assertEquals("A Besta", merged.get(0).optString("name"));
+        List<String> r = ids(LocalSearch.clean(merged, "beast", new HashSet<String>(), new HashSet<String>()));
+        assertEquals("tt13223398", r.get(0));
+        assertEquals("tt7708226", r.get(1));
+        assertEquals("tt13223398", ids(LocalSearch.clean(merged, "a besta", new HashSet<String>(), new HashSet<String>())).get(0));
+    }
 }

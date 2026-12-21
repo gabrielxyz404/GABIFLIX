@@ -169,11 +169,11 @@
         return out;
     }
     // ordem: título igual ao termo (e do ano pedido, se houver) primeiro, depois o do ano pedido, depois o título igual, o resto; capa que falhou por último; a ordem de chegada mantém-se dentro de cada grupo
-    function rank(items, q, year) {
+    function rank(items, q, year, alt) {
         var nq = norm(q).trim();
         function g(m) {
             if (failedPoster[m.id]) return 4;
-            var ex = !!nq && norm(m.name || '').trim() === nq, ym = !!year && yearOf(m).slice(0, 4) === year;
+            var ex = !!nq && ((alt && alt[m.id]) || [norm(m.name || '').trim()]).indexOf(nq) >= 0, ym = !!year && yearOf(m).slice(0, 4) === year;
             return ex && (ym || !year) ? 0 : ym ? 1 : ex ? 2 : 3;
         }
         return items.map(function (m, i) { return { m: m, i: i, g: g(m) }; }).sort(function (a, b) { return a.g - b.g || a.i - b.i; }).map(function (x) { return x.m; });
@@ -188,12 +188,13 @@
             if (r === undefined) { loading = true; return; }
             if (r) lists.push(r.map(function (m) { var o = Object.assign({ type: c.type }, m), e = imap && imap[m.id]; if (e && e.type && e.type !== o.type) o.type = e.type; return o; }));   // o índice local já sabe o tipo certo
         });
-        var seen = {}, out = [];
-        localList(q).concat(sp.year ? localList(sp.name) : []).forEach(function (m) { if (!seen[m.id]) { seen[m.id] = true; localIds[m.id] = 1; out.push(m); } });
+        var seen = {}, out = [], alt = {};   // alt: todos os nomes com que cada código apareceu («Beast» no Cinemeta, «A Besta» no TMDB): o termo igual a qualquer um conta
+        function note(m) { if (m && m.id) (alt[m.id] = alt[m.id] || []).push(norm(m.name || '').trim()); }
+        localList(q).concat(sp.year ? localList(sp.name) : []).forEach(function (m) { note(m); if (!seen[m.id]) { seen[m.id] = true; localIds[m.id] = 1; out.push(m); } });
         // depois o addon TMDB (nome na língua da app), antes dos catálogos da conta: é ele que dá «A Besta» a quem escreve em português
-        if (tm && tm.items) tm.items.forEach(function (m) { if (m.id && !seen[m.id] && !isJunk(m, false)) { seen[m.id] = true; out.push(m); } });
+        if (tm && tm.items) tm.items.forEach(function (m) { note(m); if (m.id && !seen[m.id] && !isJunk(m, false)) { seen[m.id] = true; out.push(m); } });
         var max = Math.max.apply(null, [0].concat(lists.map(function (l) { return l.length; })));
-        for (var i = 0; i < max; i++) lists.forEach(function (l) { var m = l[i]; if (m && m.id && !seen[m.id] && !isJunk(m, false)) { seen[m.id] = true; out.push(m); } });
+        for (var i = 0; i < max; i++) lists.forEach(function (l) { var m = l[i]; note(m); if (m && m.id && !seen[m.id] && !isJunk(m, false)) { seen[m.id] = true; out.push(m); } });
         // mesmo nome e ano: se só um tem capa fica esse (o 1.º se nenhum); com capa nos dois ficam os dois
         var byKey = {}, drop = {};
         out.forEach(function (m) {
@@ -207,7 +208,7 @@
         var cnt = {};
         out.forEach(function (m) { var k = norm(m.name || ''); cnt[k] = (cnt[k] || 0) + 1; });
         out = out.map(function (m) { var y = yearOf(m).slice(0, 4); return cnt[norm(m.name || '')] > 1 && /^\d{4}$/.test(y) ? Object.assign({}, m, { dup: y }) : m; });
-        return { items: rank(out, sp.name, sp.year), loading: loading, total: cats.length };
+        return { items: rank(out, sp.name, sp.year, alt), loading: loading, total: cats.length };
     }
 
     function detailHref(m) { return '#/detail/' + encodeURIComponent(m.type) + '/' + encodeURIComponent(m.id); }
