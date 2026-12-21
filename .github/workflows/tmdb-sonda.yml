@@ -1,0 +1,21 @@
+name: JVM sonda (só leitura)
+on:
+  push:
+    branches: ['tmdb-sonda-**']
+permissions:
+  contents: read
+jobs:
+  jvm:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: pesquisa-tmdb }
+      - uses: actions/setup-java@v5
+        with: { distribution: temurin, java-version: 17 }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.9' }
+      - name: Testes
+        run: |
+          gradle -p android testReleaseUnitTest --no-daemon -q --tests '*TmdbSearchTest' --tests '*LocalSearchTest' > jvm.log 2>&1 || true
+          for f in android/app/build/test-results/testReleaseUnitTest/*.xml; do grep -A6 "<failure" "$f" | cut -c1-600 | head -30; done
