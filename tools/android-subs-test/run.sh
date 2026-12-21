@@ -538,8 +538,8 @@ if [ "$P" = tv ]; then
     adb shell am start -W -n $PKG/.tv.TvHomeActivity --es gfTestUrl "http://10.0.2.2:8001/teste.mkv" --es gfTestSubs http://10.0.2.2:8000/a1.srt --es gfMotor exo --es gfTrace 1 --es gfRx 1 --es gfStartMs 100000 $1 >/dev/null
   }
   for i in 1 2 3; do
-    for modo in antigo novo; do
-      if [ $modo = antigo ]; then arr_launch "--es gfArranqueAntigo 1"; else arr_launch ""; fi
+    for modo in antigo novo ponto; do
+      case $modo in antigo) arr_launch "--es gfArranqueAntigo 1";; novo) arr_launch "";; ponto) arr_launch "--es gfAbrirNoPonto 1";; esac
       sleep 28
       adb logcat -d -s GFPERF:I | sed 's/^.*GFPERF *: //' > $OUT/arranque-$modo-$i.txt; glog | grep -E "arranque: ponto|retomada" >> $OUT/arranque-$modo-$i.txt
       L=$(grep -E "player \+[0-9]+ ms: (a andar no ponto certo|tempo a andar|primeiro quadro|play\(\) chamado)" $OUT/arranque-$modo-$i.txt | tr '\n' ' ')
@@ -548,7 +548,7 @@ if [ "$P" = tv ]; then
       echo "$modo ${T:-0}" >> $OUT/arranque-tempos.txt
     done
   done
-  for modo in antigo novo; do
+  for modo in antigo novo ponto; do
     v=$(grep "^$modo " $OUT/arranque-tempos.txt | awk '{print $2}' | sort -n | tr '\n' ' ')
     note "ARRANQUE $modo (ms, ordenados): $v"
   done

@@ -1017,7 +1017,7 @@ public class PlayerActivity extends Activity {
         if (gx("gfStartMs") != null) try { prefs().edit().putLong(key(), Long.parseLong(gx("gfStartMs"))).commit(); } catch (Throwable ignored) {}   // só nos testes: o ponto guardado de onde se retoma
         long savedPoint = metaId != null ? startMs : prefs().getLong(key(), 0);
         perfWant = PlayerStart.resumeValid(savedPoint, 0) ? savedPoint : 0;
-        exoOpenedAt = PlayerStart.exoOpenAt(tv, "exo".equals(player.name()), savedPoint, gx("gfArranqueAntigo") != null);
+        exoOpenedAt = PlayerStart.exoOpenAt(tv, "exo".equals(player.name()), savedPoint, gx("gfAbrirNoPonto") == null);   // experimental, desligado: no emulador com latência abrir já no ponto ficou MAIS lento (o Exo busca o índice do MKV antes do 1.º dado); só com o extra de teste gfAbrirNoPonto
         glog("arranque: ponto guardado " + savedPoint + " ms, " + player.name() + (exoOpenedAt > 0 ? " abre já nele" : " abre do início"));
         player.open(url, exoOpenedAt, netCacheMs);
         player.play();
