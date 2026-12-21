@@ -450,7 +450,7 @@ final class Conta {
     // O Cinemeta só conhece nomes em inglês («a besta» não dá «Beast»). O addon TMDB pesquisa nos nomes da língua pedida e devolve o título localizado com o código IMDb
     // (ou «tmdb:123», que se converte em «tt…» pela ficha do próprio addon; sem conversão o item fica de fora). Falha ou língua inglesa: lista vazia.
     private static final String TMDB_SEARCH_ID = "tmdb.search";
-    private static final int TMDB_MAX = 10;
+    private static final int TMDB_MAX = 8;
 
     private static String enc(String s) {
         try { return java.net.URLEncoder.encode(s, "UTF-8").replace("+", "%20"); } catch (Exception e) { return s; }
@@ -489,29 +489,44 @@ final class Conta {
     }
 
     private static List<JSONObject> tmdbOne(String tag, String type, String q, Fetch fetch) {
-        List<JSONObject> out = new ArrayList<>();
-        String root = TMDB + enc("{\"language\":\"" + tag + "\"}");
+        final String root = TMDB + enc("{\"language\":\"" + tag + "\"}");
+        final List<JSONObject> cand = new ArrayList<>();
         try {
             JSONArray metas = new JSONObject(fetch.get(root + "/catalog/" + type + "/" + TMDB_SEARCH_ID + "/search=" + enc(q) + ".json")).optJSONArray("metas");
-            for (int i = 0; metas != null && i < metas.length() && out.size() < TMDB_MAX; i++) {
+            for (int i = 0; metas != null && i < metas.length() && cand.size() < TMDB_MAX; i++) {
                 JSONObject m = metas.optJSONObject(i);
                 if (m == null || m.optString("name").isEmpty()) continue;
                 String id = m.optString("id");
-                if (id.matches("tt\\d+")) { /* já é IMDb */ }
-                else if (id.matches("tmdb:\\d+")) {
-                    try {
-                        JSONObject meta = new JSONObject(fetch.get(root + "/meta/" + type + "/" + enc(id) + ".json")).optJSONObject("meta");
-                        String tt = meta == null ? "" : meta.optString("imdb_id");
-                        if (!tt.matches("tt\\d+")) tt = meta == null ? "" : meta.optString("id");
-                        if (!tt.matches("tt\\d+")) continue;
-                        id = tt;
-                    } catch (Exception e) { continue; }
-                } else continue;
-                JSONObject o = new JSONObject(m.toString()); o.put("id", id); o.put("type", type);
+                if (!id.matches("tt\\d+") && !id.matches("tmdb:\\d+")) continue;
+                JSONObject o = new JSONObject(m.toString()); o.put("type", type);
                 if (LocalSearch.isJunk(o)) continue;
-                out.add(o);
+                cand.add(o);
             }
-        } catch (Exception ignored) {}
+        } catch (Exception e) { return new ArrayList<>(); }
+        // «tmdb:123» -> «tt…» pela ficha do addon, todos ao mesmo tempo (um depois do outro eram ~1-2 s cada); o que não converte fica de fora
+        final String[] tt = new String[cand.size()];
+        List<Thread> ts = new ArrayList<>();
+        for (int i = 0; i < cand.size(); i++) {
+            final int at = i; final String id = cand.get(i).optString("id");
+            if (id.startsWith("tt")) { tt[at] = id; continue; }
+            Thread t = new Thread(() -> {
+                try {
+                    JSONObject meta = new JSONObject(fetch.get(root + "/meta/" + type + "/" + enc(id) + ".json")).optJSONObject("meta");
+                    String x = meta == null ? "" : meta.optString("imdb_id");
+                    if (!x.matches("tt\\d+")) x = meta == null ? "" : meta.optString("id");
+                    if (x.matches("tt\\d+")) tt[at] = x;
+                } catch (Exception ignored) {}
+            }, "gf-tmdb-meta");
+            t.setPriority(Thread.NORM_PRIORITY - 1); t.start(); ts.add(t);
+        }
+        long end = System.currentTimeMillis() + 7000;
+        for (Thread t : ts) { try { t.join(Math.max(1, end - System.currentTimeMillis())); } catch (InterruptedException e) { Thread.currentThread().interrupt(); break; } }
+        List<JSONObject> out = new ArrayList<>();
+        for (int i = 0; i < cand.size(); i++) {
+            String x = tt[i];   // escrito por outra thread antes do join: visível aqui (o que não acabou a tempo fica de fora)
+            if (x == null) continue;
+            try { cand.get(i).put("id", x); out.add(cand.get(i)); } catch (JSONException ignored) {}
+        }
         return out;
     }
 

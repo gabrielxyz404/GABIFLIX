@@ -88,7 +88,7 @@
     // ---------- pesquisa pelo nome na língua da app (addon público TMDB, sem chave) ----------
     // O Cinemeta só conhece nomes em inglês («a besta» não dá «Beast»): o addon TMDB pesquisa nos nomes da língua pedida e devolve o título localizado com o código IMDb.
     // Códigos «tmdb:123» convertem-se em «tt…» pela ficha (os que não convertem ficam de fora). Qualquer falha dá lista vazia: a pesquisa segue só com o resto.
-    var TM_BASE = 'https://tmdb.elfhosted.com/', TM_LANGS = { pt: ['pt-PT', 'pt-BR'], es: ['es-ES'], fr: ['fr-FR'], de: ['de-DE'] }, tmCatMem = {}, TM_MAX = 10;
+    var TM_BASE = 'https://tmdb.elfhosted.com/', TM_LANGS = { pt: ['pt-PT', 'pt-BR'], es: ['es-ES'], fr: ['fr-FR'], de: ['de-DE'] }, tmCatMem = {}, TM_MAX = 8;
     function tmRoot(tag) { return TM_BASE + encodeURIComponent('{"language":"' + tag + '"}'); }
     function getJ(url, ctl, ms) {
         return FP.fetch(url, { signal: ctl ? ctl.signal : undefined, timeout: ms || 8000 }).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); });
