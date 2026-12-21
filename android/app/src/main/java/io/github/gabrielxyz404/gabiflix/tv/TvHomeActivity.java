@@ -821,7 +821,7 @@ public class TvHomeActivity extends TvBase {
     protected void onResume() {
         super.onResume();
         // «Quem está a ver?» sempre ao abrir (e depois de entrar na conta): sem perfil escolhido nada se lê da biblioteca
-        if (Conta.loggedIn(this) && !Perfis.has()) { startActivity(new Intent(this, TvProfilesActivity.class)); return; }
+        if (Conta.loggedIn(this) && !Conta.isTestLogin(this) && !Perfis.has()) { startActivity(new Intent(this, TvProfilesActivity.class)); return; }
         if (builtLang != null && !builtLang.equals(Tr.lang())) { recreate(); return; }   // o perfil escolhido tem outra língua da app: a Início desenha-se de novo
         list.removeCallbacks(rotate);
         list.postDelayed(rotate, ROTATE_MS);

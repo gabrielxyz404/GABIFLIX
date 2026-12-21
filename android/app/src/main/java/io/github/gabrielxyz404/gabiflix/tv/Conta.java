@@ -58,6 +58,8 @@ final class Conta {
     static String authKey(Context c) { return prefs(c).getString("authKey2", null); }
     static String email(Context c) { return prefs(c).getString("email2", null); }
     static boolean loggedIn(Context c) { return authKey(c) != null; }
+    /** só nos testes: a conta de mentira de testLogin (não passa por «Quem está a ver?») */
+    static boolean isTestLogin(Context c) { return "teste".equals(authKey(c)); }
 
     /** esquece addons e biblioteca guardados (vêm de novo no próximo pedido) */
     static void forget() { addons = null; LIB.clear(); }
