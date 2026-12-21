@@ -37,7 +37,7 @@ def run(prof):
     check(prof + ": «tmdb:555» converteu-se em tt0000555", any("tt0000555" in x for x in h), h[:8])
     check(prof + ": sem ficha IMDb fica de fora; o título brasileiro repetido não entra", not any("tmdb" in x for x in h) and "A Fera" not in n and "A Besta Sem Ficha" not in n, n)
     check(prof + ": sem códigos repetidos", len(h) == len(set(h)), h)
-    check(prof + ": pediu pt-PT e pt-BR", any("pt-PT" in u or "pt%2DPT" in u for u in st.tmdb_hits) and any("pt-BR" in u for u in st.tmdb_hits), st.tmdb_hits[:4])
+    check(prof + ": pediu pt-PT, pt-BR e en-US", all(any(l in u for u in st.tmdb_hits) for l in ("pt-PT", "pt-BR", "en-US")), st.tmdb_hits[:4])
     if SHOTS: pg.screenshot(path=os.path.join(SHOTS, f"depois-{prof}-a-besta.png"))
     go(pg, BASE, "a%20besta%202022"); n = names(pg); h = hrefs(pg); print(prof, n[:4], h[:4])
     check(prof + ": «a besta 2022» põe tt13223398 em 1.º", h[:1] and "tt13223398" in h[0], h[:3])
@@ -56,10 +56,10 @@ def run(prof):
     go(pg, BASE, "interstellar"); n = names(pg)
     check(prof + ": addon TMDB em erro: a pesquisa segue com o resto", any(x in n for x in ("Interstellar", "Interestelar")), n[:4]); st.tmdb_fail = False
     check(prof + ": 0 erros na consola", not errs, errs[:2]); ctx.close()
-    # em inglês nem pede ao addon
+    # em inglês pede ao addon em inglês e em português (o mesmo filme por qualquer dos dois nomes)
     ctx, st = new_ctx(b, prof); seed(st); ctx.add_init_script("localStorage.setItem('fp.auth2', JSON.stringify({key:'fake-auth-key',email:'tester@example.com'}));localStorage.setItem('fp.auth', JSON.stringify({key:'fake-auth-key',email:'tester@example.com'}));localStorage.setItem('fp.lang','en')")
     pg = ctx.new_page(); go(pg, BASE, "interstellar")
-    check(prof + ": em inglês não pede ao addon TMDB", not [u for u in st.tmdb_hits if "/catalog/" in u], st.tmdb_hits[:2]); ctx.close()
+    check(prof + ": em inglês pede ao addon TMDB em en-US e pt-PT", any("en-US" in u and "/catalog/" in u for u in st.tmdb_hits) and any("pt-PT" in u and "/catalog/" in u for u in st.tmdb_hits), st.tmdb_hits[:3]); ctx.close()
     if BASE_OLD and SHOTS:   # antes (main), só a captura
         ctx, st = new_ctx(b, prof); seed(st); ctx.add_init_script("localStorage.setItem('fp.auth2', JSON.stringify({key:'fake-auth-key',email:'tester@example.com'}));localStorage.setItem('fp.auth', JSON.stringify({key:'fake-auth-key',email:'tester@example.com'}))")
         pg = ctx.new_page(); go(pg, BASE_OLD, "a%20besta"); pg.screenshot(path=os.path.join(SHOTS, f"antes-{prof}-a-besta.png")); ctx.close()
