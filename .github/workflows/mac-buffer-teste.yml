@@ -49,7 +49,7 @@ jobs:
             defaults delete FramePlay 2>/dev/null || true
             python3 "$GITHUB_WORKSPACE/tools/android-subs-test/latencia.py" 8030 /tmp/srv 300 25000000 20 $3 > /dev/null 2>&1 &
             SRV=$!; sleep 1
-            FP_PREFETCH_KB=$2 $APP --gf-test-play http://127.0.0.1:8030/alto.mkv - > /tmp/telas/app-$1.log 2>&1 &
+            FP_PREFETCH_KB=$2 FP_NET_CACHE=${4:-3000} $APP --gf-test-play http://127.0.0.1:8030/alto.mkv - > /tmp/telas/app-$1.log 2>&1 &
             APID=$!; RSS=0
             for i in $(seq 1 80); do sleep 1; r=$(ps -o rss= -p $APID 2>/dev/null | tr -d ' '); [ -n "$r" ] && [ "$r" -gt "$RSS" ] && RSS=$r; done
             python3 - "$1" "$((RSS/1024))" <<'PY'
@@ -83,11 +83,10 @@ jobs:
             cp /tmp/frameplay-player.log /tmp/telas/player-$1.log 2>/dev/null || true
             kill $APID $SRV 2>/dev/null || true; sleep 3
           }
-          run_one semquedas-p16 16384 0
-          run_one semquedas-p128 131072 0
           for rep in 1 2; do
-            run_one quedas4-p16-$rep 16384 4
-            run_one quedas4-p128-$rep 131072 4
+            run_one semquedas-c3000-$rep 16384 0 3000
+            run_one semquedas-c8000-$rep 16384 0 8000
+            run_one quedas4-c8000-$rep 16384 4 8000
           done
           cat /tmp/telas/resumo.txt
       - name: Guardar o resumo
