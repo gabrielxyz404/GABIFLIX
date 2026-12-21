@@ -8,7 +8,11 @@
         return { c: c, l: l };
     }
     function chip(ic, n, label) { var b = el('span', 'fp-mv-chip'); b.appendChild(FP.line(ic, 14)); b.appendChild(el('b', '', String(n))); b.appendChild(document.createTextNode(' ' + label)); return b; }
-    function avatar(si) { var av = el('div', 'fp-menu-avatar'); av.classList.toggle('is-anon', !si); return av; }
+    function avatar(si) {
+        var av = el('div', 'fp-menu-avatar'), pr = si && FP.profiles && FP.profiles.current();
+        if (pr) { av.classList.add('is-prof'); av.appendChild(FP.avatar(pr.avatar)); } else av.classList.toggle('is-anon', !si);
+        return av;
+    }
     function logout(close, cls) {
         var si = FP.api.signedIn(), b = el('button', cls); b.type = 'button'; b.setAttribute('data-fp', 'logout'); b.setAttribute('role', 'menuitem');
         b.appendChild(FP.line('logout', 16)); b.appendChild(document.createTextNode(si ? FP.t('Terminar sessão') : FP.t('Iniciar sessão')));
@@ -31,9 +35,22 @@
         {
             pop.appendChild(el('div', 'fp-mv-handle'));
             var head = el('div', 'fp-mv-a-head'), det = el('div', 'fp-mv-a-det');
-            head.appendChild(avatar(si)); det.appendChild(el('div', 'fp-mv-a-mail', mail));
+            var pr = si && FP.profiles && FP.profiles.current(), others = el('div', 'fp-mv-others'), ab = null;
+            if (pr) {
+                // o avatar do perfil em uso abre a fila dos outros perfis; tocar num troca de perfil na hora
+                ab = el('button', 'fp-mv-a-av'); ab.type = 'button'; ab.setAttribute('data-fp', 'menu-profile'); ab.setAttribute('aria-expanded', 'false'); ab.setAttribute('aria-label', FP.t('Trocar de perfil')); ab.appendChild(avatar(si)); head.appendChild(ab);
+                det.appendChild(el('div', 'fp-mv-a-name', pr.name)); det.appendChild(el('div', 'fp-mv-a-mail', mail));
+                others.hidden = true; others.setAttribute('data-fp', 'menu-others');
+                FP.profiles.list().filter(function (p) { return p.id !== pr.id; }).forEach(function (p) {
+                    var o = el('button', 'fp-mv-o'); o.type = 'button'; o.setAttribute('data-fp', 'menu-o-' + p.id); o.setAttribute('aria-label', p.name); o.appendChild(FP.avatar(p.avatar)); o.appendChild(el('span', 'n', p.name));
+                    o.addEventListener('click', function () { close(); FP.profiles.select(p.id).then(function () { FP.router.refresh(); }, function () {}); });
+                    others.appendChild(o);
+                });
+                if (!others.children.length) { ab.disabled = true; ab.classList.add('is-solo'); }
+                ab.addEventListener('click', function () { others.hidden = !others.hidden; ab.setAttribute('aria-expanded', others.hidden ? 'false' : 'true'); });
+            } else { head.appendChild(avatar(si)); det.appendChild(el('div', 'fp-mv-a-mail', mail)); }
             var chips = el('div', 'fp-mv-chips'); chips.appendChild(chip('play', n.c, FP.t('a continuar'))); chips.appendChild(chip('list', n.l, FP.t('em Mais tarde'))); det.appendChild(chips);
-            head.appendChild(det); pop.appendChild(head);
+            head.appendChild(det); pop.appendChild(head); if (pr) pop.appendChild(others);
             var grid = el('div', 'fp-mv-tiles' + (list.length === 4 ? ' is-4' : ''));
             list.forEach(function (it) {
                 var t = el('button', 'fp-mv-tile'); t.type = 'button'; t.setAttribute('role', 'menuitem'); t.setAttribute('data-fp', it.id);

@@ -120,16 +120,74 @@ async function addonCollectionSet(env, u, body) {
 
 function coll(body) { if (!COLLECTIONS.has(body.collection)) throw new ApiError('Unknown collection', 7); }
 
+// ---------- perfis ----------
+const MAX_PROFILES = 5;
+const APP_LANGS = new Set(['auto', 'pt', 'en', 'es', 'fr', 'de']), MEDIA_LANGS = new Set(['', 'pt', 'en', 'de', 'es', 'fr', 'it']);
+const profOut = (r) => ({ id: r.id, name: r.name, avatar: r.avatar, appLang: r.app_lang, audioLang: r.audio_lang, subLang: r.sub_lang, created: r.created });
+const PCOLS = 'id, name, avatar, app_lang, audio_lang, sub_lang, created';
+async function profileList(env, u) { return (await env.DB.prepare(`SELECT ${PCOLS} FROM profiles WHERE user_id = ? ORDER BY pos, created`).bind(u.id).all()).results; }
+function cleanName(v) {
+  const n = typeof v === 'string' ? v.replace(/\s+/g, ' ').trim() : '';
+  if (!n || [...n].length > 20) throw new ApiError('Invalid profile name', 9);
+  return n;
+}
+function cleanAvatar(v) { if (typeof v !== 'string' || !/^a([1-9]|1[0-2])$/.test(v)) throw new ApiError('Invalid avatar', 9); return v; }
+function cleanLang(v, set) { if (typeof v !== 'string' || !set.has(v)) throw new ApiError('Invalid language', 9); return v; }
+async function profilesGet(env, u) { return { profiles: (await profileList(env, u)).map(profOut), max: MAX_PROFILES }; }
+async function profileCreate(env, u, body) {
+  const name = cleanName(body.name), avatar = cleanAvatar(body.avatar);
+  const app = body.appLang === undefined ? 'auto' : cleanLang(body.appLang, APP_LANGS);
+  const aud = body.audioLang === undefined ? '' : cleanLang(body.audioLang, MEDIA_LANGS);
+  const sub = body.subLang === undefined ? 'pt' : cleanLang(body.subLang, MEDIA_LANGS);
+  const have = await profileList(env, u);
+  if (have.length >= MAX_PROFILES) throw new ApiError('Profile limit reached', 10);
+  const id = hex(rand(6)), t = iso();
+  // o INSERT confirma o limite na própria instrução (dois pedidos em paralelo não passam dos 5)
+  await env.DB.prepare(`INSERT INTO profiles (user_id, id, name, avatar, app_lang, audio_lang, sub_lang, pos, created)
+    SELECT ?, ?, ?, ?, ?, ?, ?, (SELECT COALESCE(MAX(pos) + 1, 0) FROM profiles WHERE user_id = ?), ? WHERE (SELECT COUNT(*) FROM profiles WHERE user_id = ?) < ${MAX_PROFILES}`).bind(u.id, id, name, avatar, app, aud, sub, u.id, t, u.id).run();
+  const now = await env.DB.prepare(`SELECT ${PCOLS} FROM profiles WHERE user_id = ? AND id = ?`).bind(u.id, id).first();
+  if (!now) throw new ApiError('Profile limit reached', 10);
+  return profOut(now);
+}
+async function profileUpdate(env, u, body) {
+  const cur = await env.DB.prepare(`SELECT ${PCOLS} FROM profiles WHERE user_id = ? AND id = ?`).bind(u.id, String(body.id || '')).first();
+  if (!cur) throw new ApiError('Profile not found', 11);
+  const n = {
+    name: body.name === undefined ? cur.name : cleanName(body.name),
+    avatar: body.avatar === undefined ? cur.avatar : cleanAvatar(body.avatar),
+    app_lang: body.appLang === undefined ? cur.app_lang : cleanLang(body.appLang, APP_LANGS),
+    audio_lang: body.audioLang === undefined ? cur.audio_lang : cleanLang(body.audioLang, MEDIA_LANGS),
+    sub_lang: body.subLang === undefined ? cur.sub_lang : cleanLang(body.subLang, MEDIA_LANGS),
+  };
+  await env.DB.prepare('UPDATE profiles SET name = ?, avatar = ?, app_lang = ?, audio_lang = ?, sub_lang = ? WHERE user_id = ? AND id = ?').bind(n.name, n.avatar, n.app_lang, n.audio_lang, n.sub_lang, u.id, cur.id).run();
+  return profOut({ ...cur, ...n });
+}
+async function profileDelete(env, u, body) {
+  const id = String(body.id || '');
+  if (!(await env.DB.prepare('SELECT 1 AS x FROM profiles WHERE user_id = ? AND id = ?').bind(u.id, id).first())) throw new ApiError('Profile not found', 11);
+  await env.DB.batch([env.DB.prepare('DELETE FROM plibrary WHERE user_id = ? AND profile_id = ?').bind(u.id, id), env.DB.prepare('DELETE FROM profiles WHERE user_id = ? AND id = ?').bind(u.id, id)]);
+  return { success: true };
+}
+
+// A biblioteca é por perfil quando o pedido traz profileId (tem de ser um perfil desta conta). Sem profileId (apps antigas) fica a tabela library de sempre.
+async function scope(env, u, body) {
+  if (body.profileId === undefined || body.profileId === null) return { t: 'library', w: 'user_id = ?', a: [u.id], cols: '', vals: [] };
+  const id = typeof body.profileId === 'string' ? body.profileId : '';
+  if (!id || !(await env.DB.prepare('SELECT 1 AS x FROM profiles WHERE user_id = ? AND id = ?').bind(u.id, id).first())) throw new ApiError('Profile not found', 11);
+  return { t: 'plibrary', w: 'user_id = ? AND profile_id = ?', a: [u.id, id], cols: 'profile_id, ', vals: [id] };
+}
+
 async function datastoreGet(env, u, body) {
   coll(body);
+  const sc = await scope(env, u, body);
   let rows;
-  if (body.all) rows = (await env.DB.prepare('SELECT data FROM library WHERE user_id = ?').bind(u.id).all()).results;
+  if (body.all) rows = (await env.DB.prepare(`SELECT data FROM ${sc.t} WHERE ${sc.w}`).bind(...sc.a).all()).results;
   else {
     const ids = Array.isArray(body.ids) ? body.ids.filter((x) => typeof x === 'string').slice(0, 500) : [];
     rows = [];
     for (let i = 0; i < ids.length; i += CHUNK) {
       const part = ids.slice(i, i + CHUNK);
-      rows.push(...(await env.DB.prepare(`SELECT data FROM library WHERE user_id = ? AND id IN (${part.map(() => '?').join(',')})`).bind(u.id, ...part).all()).results);
+      rows.push(...(await env.DB.prepare(`SELECT data FROM ${sc.t} WHERE ${sc.w} AND id IN (${part.map(() => '?').join(',')})`).bind(...sc.a, ...part).all()).results);
     }
   }
   return rows.map((r) => JSON.parse(r.data));
@@ -138,22 +196,24 @@ async function datastorePut(env, u, body) {
   coll(body);
   const ch = body.changes;
   if (!Array.isArray(ch) || ch.length > MAX_CHANGES) throw new ApiError('Invalid changes', 8);
-  const sql = `INSERT INTO library (user_id, id, type, name, poster, mtime, removed, data) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-    ON CONFLICT(user_id, id) DO UPDATE SET type = excluded.type, name = excluded.name, poster = excluded.poster, mtime = excluded.mtime, removed = excluded.removed, data = excluded.data
-    WHERE excluded.mtime >= library.mtime`;   // a alteração mais recente ganha
+  const sc = await scope(env, u, body), key = sc.t === 'plibrary' ? 'user_id, profile_id, id' : 'user_id, id';
+  const sql = `INSERT INTO ${sc.t} (user_id, ${sc.cols}id, type, name, poster, mtime, removed, data) VALUES (?, ${sc.vals.map(() => '?, ').join('')}?, ?, ?, ?, ?, ?, ?)
+    ON CONFLICT(${key}) DO UPDATE SET type = excluded.type, name = excluded.name, poster = excluded.poster, mtime = excluded.mtime, removed = excluded.removed, data = excluded.data
+    WHERE excluded.mtime >= ${sc.t}.mtime`;   // a alteração mais recente ganha
   const t = iso(), st = [];
   for (const it of ch) {
     if (!it || typeof it !== 'object' || typeof it._id !== 'string' || !it._id || it._id.length > 200) throw new ApiError('Invalid item', 8);
     const mtime = typeof it._mtime === 'string' && it._mtime ? it._mtime : t;
     const obj = Object.assign({}, it, { _mtime: mtime });
-    st.push(env.DB.prepare(sql).bind(u.id, it._id, String(it.type || ''), String(it.name || ''), String(it.poster || ''), mtime, it.removed ? 1 : 0, JSON.stringify(obj)));
+    st.push(env.DB.prepare(sql).bind(u.id, ...sc.vals, it._id, String(it.type || ''), String(it.name || ''), String(it.poster || ''), mtime, it.removed ? 1 : 0, JSON.stringify(obj)));
   }
   for (let i = 0; i < st.length; i += CHUNK) await env.DB.batch(st.slice(i, i + CHUNK));
   return { success: true };
 }
 async function datastoreMeta(env, u, body) {
   coll(body);
-  return (await env.DB.prepare('SELECT id, mtime FROM library WHERE user_id = ?').bind(u.id).all()).results.map((r) => [r.id, r.mtime]);
+  const sc = await scope(env, u, body);
+  return (await env.DB.prepare(`SELECT id, mtime FROM ${sc.t} WHERE ${sc.w}`).bind(...sc.a).all()).results.map((r) => [r.id, r.mtime]);
 }
 
 const METHODS = {
@@ -166,6 +226,10 @@ const METHODS = {
   datastoreGet: async (env, b) => datastoreGet(env, await authed(env, b), b),
   datastorePut: async (env, b) => datastorePut(env, await authed(env, b), b),
   datastoreMeta: async (env, b) => datastoreMeta(env, await authed(env, b), b),
+  profilesGet: async (env, b) => profilesGet(env, await authed(env, b)),
+  profileCreate: async (env, b) => profileCreate(env, await authed(env, b), b),
+  profileUpdate: async (env, b) => profileUpdate(env, await authed(env, b), b),
+  profileDelete: async (env, b) => profileDelete(env, await authed(env, b), b),
 };
 
 export default {

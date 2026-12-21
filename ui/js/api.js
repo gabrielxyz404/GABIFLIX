@@ -44,6 +44,9 @@
             return auth;
         }, function (e) { var x = new Error(errText(e)); x.api = e && e.api; throw x; });
     }
+    function pid() { return FP.profiles ? FP.profiles.id() : ''; }
+    function lib(b) { var p = pid(); if (!p) return Promise.reject(new Error('sem perfil')); return call('datastoreGet', Object.assign({ collection: 'libraryItem', profileId: p }, b)); }
+    function libPut(items) { var p = pid(); if (!p) return Promise.reject(new Error('sem perfil')); return call('datastorePut', { collection: 'libraryItem', profileId: p, changes: items }); }
     var api = FP.api = {
         call: call,
         signedIn: function () { return !!auth; },
@@ -57,14 +60,22 @@
             auth = null;
             FP.ls.del(KEY);
             FP.ls.del('fp.lib'); FP.ls.del('fp.addons'); FP.ls.del('gf-vlc-session');
+            try { sessionStorage.removeItem('fp.perfil'); var ks = []; for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (k && k.indexOf('fp.lib.') === 0) ks.push(k); } ks.forEach(function (k) { localStorage.removeItem(k); }); } catch (e) {}
+            if (FP.profiles) FP.profiles.reset();
         },
         getUser: function () { return call('getUser', { type: 'GetUser' }); },
         addonCollection: function () { return call('addonCollectionGet', { type: 'AddonCollectionGet', update: true }).then(function (r) { return (r && r.addons) || []; }); },
         addonCollectionSet: function (addons) { return call('addonCollectionSet', { type: 'AddonCollectionSet', addons: addons }); },
-        // biblioteca inteira (Mais Tarde e Continuar a ver)
-        library: function () { return call('datastoreGet', { collection: 'libraryItem', ids: [], all: true }).then(function (r) { return Array.isArray(r) ? r : []; }); },
-        libraryItem: function (id) { return call('datastoreGet', { collection: 'libraryItem', ids: [id], all: false }).then(function (r) { return Array.isArray(r) && r[0] && r[0]._id === id ? r[0] : null; }); },
-        libraryPut: function (item) { return call('datastorePut', { collection: 'libraryItem', changes: [item] }); }
+        // biblioteca inteira (Mais Tarde e Continuar a ver) DO PERFIL em uso; sem perfil escolhido não há biblioteca (nunca se toca na antiga, sem perfil)
+        library: function () { return lib({ ids: [], all: true }).then(function (r) { return Array.isArray(r) ? r : []; }); },
+        libraryItem: function (id) { return lib({ ids: [id], all: false }).then(function (r) { return Array.isArray(r) && r[0] && r[0]._id === id ? r[0] : null; }); },
+        libraryPut: function (item) { return libPut([item]); },
+        // perfis da conta (até 5): cada um com nome, avatar e línguas; a biblioteca é por perfil, os addons são da conta
+        profiles: function () { return call('profilesGet', { type: 'ProfilesGet' }); },
+        profileCreate: function (p) { return call('profileCreate', Object.assign({ type: 'ProfileCreate' }, p)); },
+        profileUpdate: function (id, p) { return call('profileUpdate', Object.assign({ type: 'ProfileUpdate', id: id }, p)); },
+        profileDelete: function (id) { return call('profileDelete', { type: 'ProfileDelete', id: id }); },
+        libPutMany: function (items) { return libPut(items); }
     };
 })(window);
 
@@ -72,5 +83,5 @@
 (function (w) {
     'use strict';
     var api = w.FP.api;
-    api.libraryPutMany = function (items) { return api.call('datastorePut', { collection: 'libraryItem', changes: items }); };
+    api.libraryPutMany = function (items) { return api.libPutMany(items); };
 })(window);

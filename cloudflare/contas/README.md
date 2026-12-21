@@ -3,7 +3,13 @@
 Conta própria do FramePlay, sem o Stremio. O Worker imita o subconjunto da API `api.strem.io` que a app usa
 (`POST /api/<método>`, corpo `{type, authKey, ...}`, resposta `{result}` ou `{error:{message,code}}`), por isso os clientes só trocam o endereço base.
 
-Métodos: `login`, `register` (só e-mails de ALLOWED_EMAILS; sem verificação externa), `logout`, `getUser`, `addonCollectionGet/Set`, `datastoreGet/Put/Meta` (coleção `libraryItem`).
+Métodos: `login`, `register` (só e-mails de ALLOWED_EMAILS; sem verificação externa), `logout`, `getUser`, `addonCollectionGet/Set`, `datastoreGet/Put/Meta` (coleção `libraryItem`) e os perfis.
+
+## Perfis (até 5 por conta)
+`profilesGet` -> `{profiles:[{id,name,avatar,appLang,audioLang,subLang,created}], max:5}`; `profileCreate {name, avatar, appLang?, audioLang?, subLang?}`; `profileUpdate {id, ...}`; `profileDelete {id}` (apaga também a biblioteca do perfil).
+`avatar` é `a1`..`a12`; `appLang` auto|pt|en|es|fr|de; `audioLang` e `subLang` ""|pt|en|de|es|fr|it. Erros: 9 dados inválidos, 10 limite de 5, 11 perfil não existe (ou não é desta conta).
+A biblioteca por perfil: `datastoreGet/Put/Meta` com `profileId` usam a tabela `plibrary` (chave user_id + profile_id + id); sem `profileId` (apps antigas) fica a tabela `library` de sempre, que nunca é apagada nem migrada (as contas começam do zero nos perfis). Os addons são da conta.
+O esquema é aditivo (`CREATE TABLE IF NOT EXISTS`): aplicar `schema.sql` de novo é seguro.
 
 ## Criar (uma vez)
 1. `wrangler d1 create frameplay-contas`; pôr o `database_id` em `wrangler.jsonc`.

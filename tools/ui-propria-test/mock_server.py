@@ -40,6 +40,7 @@ class H(BaseHTTPRequestHandler):
         if name == "login": res = {"authKey": "fake-auth-key", "user": mocks.USER}
         elif name == "getUser": res = mocks.USER
         elif name == "addonCollectionGet": res = {"addons": ADDONS, "lastModified": "2026-11-01T00:00:00.000Z"}
+        elif name == "profilesGet": res = {"profiles": [{"id": "perfil-teste", "name": "Teste", "avatar": "a1", "appLang": "auto", "audioLang": "", "subLang": "pt", "created": "2026-12-01T00:00:00.000Z"}], "max": 5}
         elif name == "datastoreGet": res = lib
         elif name == "datastoreMeta": res = [[i["_id"], 1790000000000] for i in lib]
         elif name == "datastorePut":

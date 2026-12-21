@@ -170,3 +170,96 @@ test('erros: método desconhecido, GET, JSON mau', async () => {
   const r = await worker.fetch(new Request('https://x.test/api/login', { method: 'POST', body: '{' }), env);
   assert.equal((await r.json()).error.code, 400);
 });
+
+// ---------- perfis ----------
+const prof = (env, key, extra = {}) => call(env, 'profileCreate', { authKey: key, name: 'Gabriel', avatar: 'a1', ...extra });
+
+test('perfis: conta nova sem perfis; criar, listar, editar, apagar', async () => {
+  const env = mk(), key = await reg(env, A);
+  const l0 = await call(env, 'profilesGet', { authKey: key });
+  assert.deepEqual(l0.result.profiles, []); assert.equal(l0.result.max, 5);
+  const c = await prof(env, key, { name: '  Gabriel  ', appLang: 'en', audioLang: 'de', subLang: 'pt' });
+  assert.ok(c.result.id); assert.equal(c.result.name, 'Gabriel'); assert.equal(c.result.appLang, 'en'); assert.equal(c.result.audioLang, 'de');
+  const d = await prof(env, key, { name: 'Namorada', avatar: 'a12' });
+  assert.equal(d.result.appLang, 'auto'); assert.equal(d.result.audioLang, ''); assert.equal(d.result.subLang, 'pt');
+  const l = (await call(env, 'profilesGet', { authKey: key })).result.profiles;
+  assert.deepEqual(l.map((p) => p.name), ['Gabriel', 'Namorada']);
+  const u = await call(env, 'profileUpdate', { authKey: key, id: d.result.id, name: 'Ela', avatar: 'a3', subLang: '' });
+  assert.equal(u.result.name, 'Ela'); assert.equal(u.result.avatar, 'a3'); assert.equal(u.result.subLang, ''); assert.equal(u.result.appLang, 'auto');
+  assert.equal((await call(env, 'profileDelete', { authKey: key, id: d.result.id })).result.success, true);
+  assert.equal((await call(env, 'profilesGet', { authKey: key })).result.profiles.length, 1);
+  assert.equal((await call(env, 'profileDelete', { authKey: key, id: d.result.id })).error.code, 11);
+  assert.equal((await call(env, 'profileUpdate', { authKey: key, id: 'nao-existe', name: 'X' })).error.code, 11);
+});
+
+test('perfis: máximo 5, validação e ordem estável depois de apagar', async () => {
+  const env = mk(), key = await reg(env, A), ids = [];
+  for (let i = 0; i < 5; i++) ids.push((await prof(env, key, { name: 'P' + i, avatar: 'a' + (i + 1) })).result.id);
+  assert.equal((await prof(env, key, { name: 'Sexto' })).error.code, 10);
+  assert.equal(env.DB.raw.prepare('SELECT COUNT(*) n FROM profiles').get().n, 5);
+  await call(env, 'profileDelete', { authKey: key, id: ids[1] });
+  assert.ok((await prof(env, key, { name: 'Novo' })).result.id);
+  assert.deepEqual((await call(env, 'profilesGet', { authKey: key })).result.profiles.map((p) => p.name), ['P0', 'P2', 'P3', 'P4', 'Novo']);
+  for (const bad of [{ name: '' }, { name: '   ' }, { name: 'x'.repeat(21) }, { name: 5 }, { avatar: 'a13' }, { avatar: 'a0' }, { avatar: '<x>' }, { appLang: 'xx' }, { audioLang: 'zz' }, { subLang: 'klingon' }]) {
+    await call(env, 'profileDelete', { authKey: key, id: ids[2] });
+    assert.equal((await prof(env, key, bad)).error.code, 9, JSON.stringify(bad));
+  }
+});
+
+test('perfis: sem sessão não há acesso e cada conta só vê os seus', async () => {
+  const env = mk(), ka = await reg(env, A), kb = await reg(env, B);
+  assert.equal((await call(env, 'profilesGet', { authKey: 'x' })).error.code, 1);
+  assert.equal((await call(env, 'profileCreate', { name: 'X', avatar: 'a1' })).error.code, 1);
+  const pa = (await prof(env, ka, { name: 'Da A' })).result;
+  assert.deepEqual((await call(env, 'profilesGet', { authKey: kb })).result.profiles, []);
+  assert.equal((await call(env, 'profileUpdate', { authKey: kb, id: pa.id, name: 'Roubado' })).error.code, 11);
+  assert.equal((await call(env, 'profileDelete', { authKey: kb, id: pa.id })).error.code, 11);
+  assert.equal((await call(env, 'profilesGet', { authKey: ka })).result.profiles[0].name, 'Da A');
+});
+
+test('perfis: biblioteca isolada por perfil e a antiga fica intacta', async () => {
+  const env = mk(), key = await reg(env, A), other = await reg(env, B);
+  await call(env, 'datastorePut', { authKey: key, collection: 'libraryItem', changes: [item('tt0000001')] });   // biblioteca antiga (sem perfil)
+  const p1 = (await prof(env, key, { name: 'Um' })).result.id, p2 = (await prof(env, key, { name: 'Dois', avatar: 'a2' })).result.id;
+  const get = async (pid, all = true, ids = []) => (await call(env, 'datastoreGet', { authKey: key, collection: 'libraryItem', all, ids, profileId: pid })).result;
+  assert.deepEqual(await get(p1), []);   // começa do zero
+  await call(env, 'datastorePut', { authKey: key, collection: 'libraryItem', profileId: p1, changes: [item('tt1'), item('tt2')] });
+  await call(env, 'datastorePut', { authKey: key, collection: 'libraryItem', profileId: p2, changes: [item('tt2', { name: 'outro' })] });
+  assert.deepEqual((await get(p1)).map((x) => x._id).sort(), ['tt1', 'tt2']);
+  assert.deepEqual((await get(p2)).map((x) => x._id), ['tt2']);
+  assert.equal((await get(p2))[0].name, 'outro'); assert.equal((await get(p1, false, ['tt2']))[0].name, 'T tt2');
+  assert.equal((await get(p2, false, ['tt1'])).length, 0);
+  const meta = (await call(env, 'datastoreMeta', { authKey: key, collection: 'libraryItem', profileId: p2 })).result;
+  assert.deepEqual(meta.map((m) => m[0]), ['tt2']);
+  // regra da alteração mais recente por perfil
+  await call(env, 'datastorePut', { authKey: key, collection: 'libraryItem', profileId: p1, changes: [item('tt1', { name: 'velho', _mtime: '2026-11-01T00:00:00.000Z' })] });
+  assert.equal((await get(p1, false, ['tt1']))[0].name, 'T tt1');
+  // a biblioteca antiga nunca mistura nem é apagada
+  const old = (await call(env, 'datastoreGet', { authKey: key, collection: 'libraryItem', all: true })).result;
+  assert.deepEqual(old.map((x) => x._id), ['tt0000001']);
+  // outro perfil que não é meu ou que não existe: erro, nunca dados
+  const pb = (await prof(env, other, { name: 'Do B' })).result.id;
+  assert.equal((await call(env, 'datastoreGet', { authKey: key, collection: 'libraryItem', all: true, profileId: pb })).error.code, 11);
+  assert.equal((await call(env, 'datastorePut', { authKey: key, collection: 'libraryItem', profileId: pb, changes: [item('tt9')] })).error.code, 11);
+  assert.equal((await call(env, 'datastoreMeta', { authKey: key, collection: 'libraryItem', profileId: 'zzz' })).error.code, 11);
+  assert.equal((await call(env, 'datastoreGet', { authKey: other, collection: 'libraryItem', all: true, profileId: pb })).result.length, 0);
+});
+
+test('perfis: apagar um perfil apaga a sua biblioteca e só a dele', async () => {
+  const env = mk(), key = await reg(env, A);
+  const p1 = (await prof(env, key, { name: 'Um' })).result.id, p2 = (await prof(env, key, { name: 'Dois' })).result.id;
+  await call(env, 'datastorePut', { authKey: key, collection: 'libraryItem', profileId: p1, changes: [item('tt1')] });
+  await call(env, 'datastorePut', { authKey: key, collection: 'libraryItem', profileId: p2, changes: [item('tt1')] });
+  await call(env, 'profileDelete', { authKey: key, id: p1 });
+  assert.equal(env.DB.raw.prepare('SELECT COUNT(*) n FROM plibrary WHERE profile_id = ?').get(p1).n, 0);
+  assert.equal(env.DB.raw.prepare('SELECT COUNT(*) n FROM plibrary WHERE profile_id = ?').get(p2).n, 1);
+});
+
+test('perfis: o esquema é aditivo (aplicar duas vezes não falha nem apaga)', async () => {
+  const env = mk(), key = await reg(env, A);
+  await call(env, 'datastorePut', { authKey: key, collection: 'libraryItem', changes: [item('tt1')] });
+  const pid = (await prof(env, key)).result.id;
+  env.DB.raw.exec(readFileSync(new URL('./schema.sql', import.meta.url), 'utf8'));
+  assert.equal(env.DB.raw.prepare('SELECT COUNT(*) n FROM library').get().n, 1);
+  assert.equal(env.DB.raw.prepare('SELECT COUNT(*) n FROM profiles WHERE id = ?').get(pid).n, 1);
+});

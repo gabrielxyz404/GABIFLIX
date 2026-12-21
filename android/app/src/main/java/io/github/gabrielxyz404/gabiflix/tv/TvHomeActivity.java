@@ -434,6 +434,7 @@ public class TvHomeActivity extends TvBase {
         showRec(first0 >= 0 ? first0 : 0, true);
         focusHero(0);
         prefetch();
+        builtLang = Tr.lang();
         if (abertura != null) abertura.montar();   // por cima da Início, que continua a carregar por baixo
         // Um fecho com erro NÃO mostra nada aos pais (era uma janela com o rasto técnico): o CrashReporter já guardou o erro (java-*.txt) e envia-o sozinho
         // no arranque seguinte. Aqui só se apaga o ficheiro antigo da TV, que ficava à espera de ser mostrado.
@@ -819,6 +820,9 @@ public class TvHomeActivity extends TvBase {
     @Override
     protected void onResume() {
         super.onResume();
+        // «Quem está a ver?» sempre ao abrir (e depois de entrar na conta): sem perfil escolhido nada se lê da biblioteca
+        if (Conta.loggedIn(this) && !Conta.isTestLogin(this) && !Perfis.has()) { startActivity(new Intent(this, TvProfilesActivity.class)); return; }
+        if (builtLang != null && !builtLang.equals(Tr.lang())) { recreate(); return; }   // o perfil escolhido tem outra língua da app: a Início desenha-se de novo
         list.removeCallbacks(rotate);
         list.postDelayed(rotate, ROTATE_MS);
         if (recReal) { Feature f = current(); if (f != null && f.meta != null) paintLater(Conta.inLibrary(this, TvImages.idOf(f.meta))); }   // a ficha pode ter posto ou tirado o título da lista
@@ -829,6 +833,7 @@ public class TvHomeActivity extends TvBase {
 
     @Override
     protected void onDestroy() {
+        if (isFinishing()) Perfis.forgetCurrent();   // a app fechou: a próxima abertura volta a perguntar quem está a ver
         if (abertura != null) abertura.limpar();
         contRetry.cancel();
         for (Retry r : heroRetry.values()) r.cancel();
@@ -968,12 +973,21 @@ public class TvHomeActivity extends TvBase {
         return weight >= 800 ? Ui.interXBold(c) : Ui.inter(c, weight >= 600);
     }
 
+    private String sheetAvatar;   // só enquanto a folha da conta se desenha
+    private String builtLang;     // língua em que esta Início desenhou os textos
+
     void onAccount() {
         if (!Conta.loggedIn(this)) { startActivity(new Intent(this, TvLoginActivity.class)); return; }
         final boolean rateOn = io.github.gabrielxyz404.gabiflix.PlayerActivity.readMatchRate(this);
         // o interruptor da cadência (a TV passa para os 24 Hz do filme enquanto ele carrega); ligado por omissão. É um interruptor desenhado (ligado/desligado à vista) e não fecha a folha.
-        sheet(Conta.email(this), "", new String[]{Tr.t("Ajustar a TV ao filme"), Tr.t("Língua do áudio") + ": " + AudioPref.label(AudioPref.get(this)), Tr.t("Sair da conta"), Tr.t("Fechar")},
-                new Runnable[]{null, this::chooseAudioLang, this::confirmLogout, null}, 0, rateOn);
+        // O perfil em uso (avatar e nome) vem em cima; «Trocar de perfil» e «Perfis (N de 5)» (Definições dos perfis) logo a seguir.
+        final org.json.JSONObject pr = Perfis.current();
+        if (pr != null) sheetAvatar = pr.optString("avatar", "a1");
+        final String title = pr != null ? pr.optString("name") : Conta.email(this);
+        final String sub = pr != null ? Conta.email(this) : "";
+        sheet(title, sub, new String[]{Tr.t("Ajustar a TV ao filme"), Tr.t("Trocar de perfil"), Tr.f("Perfis (%d de %d)", Perfis.list().size(), Perfis.MAX), Tr.t("Língua do áudio") + ": " + AudioPref.label(AudioPref.get(this)), Tr.t("Sair da conta"), Tr.t("Fechar")},
+                new Runnable[]{null, () -> startActivity(new Intent(this, TvProfilesActivity.class).putExtra("switching", true)), () -> startActivity(new Intent(this, TvProfilesActivity.class).putExtra("manage", true)), this::chooseAudioLang, this::confirmLogout, null}, 0, rateOn);
+        sheetAvatar = null;
     }
 
     /** «Língua do áudio preferida»: as fontes com esta língua aparecem primeiro e «Tocar a melhor» prefere-as. Gravada neste aparelho. A atual leva «✓». */
@@ -1024,13 +1038,25 @@ public class TvHomeActivity extends TvBase {
         outfit(t, 600);
         t.setMaxLines(2);
         t.setEllipsize(TextUtils.TruncateAt.END);
-        card.addView(t);
+        LinearLayout titles = new LinearLayout(this);
+        titles.setOrientation(LinearLayout.VERTICAL);
+        titles.addView(t);
         if (subtitle != null && !subtitle.isEmpty()) {
             TextView st = Ui.text(this, subtitle, 15, false, Ui.MUTED);
             outfit(st, 400);
             st.setPadding(0, Ui.dp(this, 6), 0, 0);
-            card.addView(st);
+            titles.addView(st);
         }
+        if (sheetAvatar != null) {   // o avatar do perfil em uso ao lado do nome
+            LinearLayout head = new LinearLayout(this);
+            head.setOrientation(LinearLayout.HORIZONTAL);
+            head.setGravity(Gravity.CENTER_VERTICAL);
+            head.addView(new Avatars.AvatarView(this, sheetAvatar), new LinearLayout.LayoutParams(Ui.dp(this, 64), Ui.dp(this, 64)));
+            LinearLayout.LayoutParams tl = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+            tl.leftMargin = Ui.dp(this, 16);
+            head.addView(titles, tl);
+            card.addView(head);
+        } else card.addView(titles);
         card.addView(Ui.space(this, 1, 18));
         final View[] btn = new View[labels.length];
         for (int i = 0; i < labels.length; i++) {

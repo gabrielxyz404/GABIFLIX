@@ -24,6 +24,22 @@ key DPAD_DOWN; shot t-entrar-foco2 1; key DPAD_DOWN DPAD_DOWN; shot t-entrar-foc
 tela_abre --es gfTestScreen criar; espera TvLoginActivity 30; shot t-criar-conta 3
 tela_abre --ez gfTestLibrary true; espera TvSearchActivity 30; shot t-maistarde-semconta 5
 
+# perfis (sem rede, perfis de mentira): «Quem está a ver?» (3 perfis, foco no 1.º e depois no 2.º), «Cria o primeiro perfil», Definições > Perfis (N de 5), editar, folha dos avatares e a confirmação de apagar
+tela_abre --es gfTestScreen perfis; espera TvProfilesActivity 30; shot t-perfis-quem 3
+key DPAD_RIGHT; shot t-perfis-quem-foco2 1
+tela_abre --es gfTestScreen perfis-criar; espera TvProfilesActivity 30; shot t-perfis-primeiro 3
+key DPAD_CENTER; shot t-perfis-primeiro-avatares 2
+tela_abre --es gfTestScreen perfis-definicoes; espera TvProfilesActivity 30; shot t-perfis-definicoes 3
+key DPAD_CENTER; sleep 1; shot t-perfis-editar 2
+key DPAD_CENTER; shot t-perfis-editar-avatares 2
+key BACK; sleep 1
+key DPAD_DOWN DPAD_DOWN; key DPAD_CENTER; shot t-perfis-editar-lingua-app 2
+key BACK; sleep 1
+key DPAD_DOWN DPAD_DOWN DPAD_DOWN DPAD_RIGHT DPAD_RIGHT; shot t-perfis-editar-botoes 1
+key DPAD_CENTER; shot t-perfis-apagar-confirmar 2
+tela_abre --es gfTestScreen perfis-conta; sleep 5; shot t-perfis-conta 1
+key DPAD_DOWN; shot t-perfis-conta-foco-trocar 1
+
 # Início
 tela_abre; espera TvHomeActivity 45; shot t-inicio-topo 10
 key DPAD_DOWN; shot t-inicio-foco-1 2

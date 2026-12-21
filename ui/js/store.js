@@ -5,11 +5,14 @@
     var S = FP.store = { addons: null, lib: null, libReady: false, addonsReady: false };
 
     function iso() { return new Date().toISOString(); }
+    // a cópia local da biblioteca é por perfil (fp.lib.<perfil>); sem perfil escolhido não há cópia
+    function LK() { var p = FP.profiles && FP.profiles.id(); return p ? 'fp.lib.' + p : ''; }
+    S.libKey = LK;
     function visible(it) { return !it.removed || it.temp; }
 
     // ---------- cópia local ----------
     S.loadCache = function () {
-        var a = FP.ls.getJSON('fp.addons', null), l = FP.ls.getJSON('fp.lib', null);
+        var a = FP.ls.getJSON('fp.addons', null), l = LK() ? FP.ls.getJSON(LK(), null) : null;
         if (Array.isArray(a)) { S.addons = a; }
         if (Array.isArray(l)) { S.lib = {}; l.forEach(function (it) { if (it && it._id) S.lib[it._id] = it; }); }
     };
@@ -18,7 +21,7 @@
         var keep = Object.keys(S.lib).map(function (k) { return S.lib[k]; }).filter(function (it) {
             return (it.state && it.state.timeOffset > 0 && visible(it)) || (!it.removed && !it.temp);
         }).slice(0, 300);
-        FP.ls.setJSON('fp.lib', keep);
+        if (LK()) FP.ls.setJSON(LK(), keep);
     }
 
     // ---------- carregar ----------
@@ -57,14 +60,22 @@
         if (!api.signedIn()) return;
         lastSync = Date.now();
         S.refreshAddons().catch(function () {});
-        S.refreshLibrary().catch(function () {});
+        if (LK()) S.refreshLibrary().catch(function () {});
         // a app fica aberta dias (Mac) ou volta do fundo horas depois (telemóvel): ao voltar à vista atualiza addons e biblioteca, no máximo de 5 em 5 minutos
         document.addEventListener('visibilitychange', function () {
             if (document.hidden || !api.signedIn() || Date.now() - lastSync < SYNC_MIN) return;
             lastSync = Date.now();
             S.refreshAddons().catch(function () {});
-            S.refreshLibrary().catch(function () {});
+            if (LK()) S.refreshLibrary().catch(function () {});
         });
+    };
+    // trocar de perfil: a biblioteca do perfil anterior sai da memória, entra a cópia do novo (se houver) e a conta atualiza-a; quem desenha ouve 'library'
+    S.switchProfile = function () {
+        S.lib = null; S.libReady = false;
+        var l = LK() ? FP.ls.getJSON(LK(), null) : null;
+        if (Array.isArray(l)) { S.lib = {}; l.forEach(function (it) { if (it && it._id) S.lib[it._id] = it; }); }
+        FP.emit('library');
+        return LK() && api.signedIn() ? S.refreshLibrary().catch(function () {}) : Promise.resolve();
     };
     // espera os addons (cache ou rede) sem atrasar quem já os tem
     S.addonsNow = function () {
@@ -372,7 +383,7 @@
     function saveCache() {
         if (!S.lib) return;
         var keep = Object.keys(S.lib).map(function (k) { return S.lib[k]; }).filter(function (it) { return (it.state && it.state.timeOffset > 0 && (!it.removed || it.temp)) || (!it.removed && !it.temp); }).slice(0, 300);
-        FP.ls.setJSON('fp.lib', keep);
+        if (S.libKey()) FP.ls.setJSON(S.libKey(), keep);
     }
     function many(ids, mut) {
         var now = new Date().toISOString(), items = [];

@@ -13,6 +13,9 @@ import java.util.Locale;
  */
 public final class Tr {
     private static Context app;
+    /** língua do perfil em uso (pt, en, es, fr, de) ou null: a do aparelho. Os textos passam a vir dos recursos nessa língua. */
+    private static volatile String forced;
+    private static Context localized;
     private static final HashMap<String, Integer> IDS = new HashMap<>();
 
     private Tr() {}
@@ -24,6 +27,7 @@ public final class Tr {
     public static String lang() {
         Context c = app;
         if (c == null) return "pt";
+        String f = forced; if (f != null) return f;
         try {
             android.content.res.Configuration cf = c.getResources().getConfiguration();
             if (android.os.Build.VERSION.SDK_INT >= 24) {
@@ -34,6 +38,25 @@ public final class Tr {
             }
         } catch (RuntimeException ignored) {}
         return "pt";
+    }
+
+    /** a língua da app do perfil: «auto»/null volta à do aparelho. Devolve true se a língua em uso mudou (quem já desenhou textos tem de se desenhar de novo). */
+    public static boolean setLang(String code) {
+        String before = lang();
+        String f = ok(code);
+        synchronized (IDS) {
+            IDS.clear();
+            forced = f;
+            localized = null;
+            if (f != null && app != null) {
+                try {
+                    android.content.res.Configuration cf = new android.content.res.Configuration(app.getResources().getConfiguration());
+                    cf.setLocale(new Locale(f));
+                    localized = app.createConfigurationContext(cf);
+                } catch (RuntimeException e) { localized = null; forced = null; }
+            }
+        }
+        return !before.equals(lang());
     }
 
     private static String ok(String g) { return "pt".equals(g) || "en".equals(g) || "es".equals(g) || "fr".equals(g) || "de".equals(g) ? g : null; }
@@ -50,7 +73,8 @@ public final class Tr {
             }
         }
         if (id == 0) return pt;
-        try { return c.getString(id); } catch (RuntimeException e) { return pt; }
+        Context r = localized;
+        try { return (r != null ? r : c).getString(id); } catch (RuntimeException e) { return pt; }
     }
 
     /** texto com %s / %d: o formato é o texto em português (traduzido por {@link #t}) */

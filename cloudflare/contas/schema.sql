@@ -41,3 +41,31 @@ CREATE TABLE IF NOT EXISTS login_attempts (
   ts         INTEGER NOT NULL             -- ms
 );
 CREATE INDEX IF NOT EXISTS login_attempts_k ON login_attempts(k, ts);
+
+-- PERFIS (aditivo: nada do que existe muda). Até 5 por conta; os addons continuam partilhados pela conta.
+CREATE TABLE IF NOT EXISTS profiles (
+  user_id    TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  id         TEXT NOT NULL,               -- 12 hex
+  name       TEXT NOT NULL,
+  avatar     TEXT NOT NULL,               -- a1..a12 (desenhos da app)
+  app_lang   TEXT NOT NULL DEFAULT 'auto',-- auto|pt|en|es|fr|de
+  audio_lang TEXT NOT NULL DEFAULT '',    -- ''|pt|en|de|es|fr|it
+  sub_lang   TEXT NOT NULL DEFAULT 'pt',  -- ''|pt|en|de|es|fr|it
+  pos        INTEGER NOT NULL DEFAULT 0,  -- ordem de criação
+  created    TEXT NOT NULL,
+  PRIMARY KEY (user_id, id)
+);
+
+-- biblioteca por perfil (Mais tarde, Continuar a ver, vistos). A tabela library antiga fica intacta (sem perfil; já ninguém a lê).
+CREATE TABLE IF NOT EXISTS plibrary (
+  user_id    TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  profile_id TEXT NOT NULL,
+  id         TEXT NOT NULL,
+  type       TEXT,
+  name       TEXT,
+  poster     TEXT,
+  mtime      TEXT NOT NULL,
+  removed    INTEGER NOT NULL DEFAULT 0,
+  data       TEXT NOT NULL,
+  PRIMARY KEY (user_id, profile_id, id)
+);

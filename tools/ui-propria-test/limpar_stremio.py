@@ -59,7 +59,7 @@ with sync_playwright() as p:
         ctx, pg, errs, st = open_(b, prof, w, h, "#/settings"); print("=== Definições", tag)
         pg.wait_for_selector(".fp-sa-tab", timeout=20000)
         tabs = pg.evaluate("[].map.call(document.querySelectorAll('.fp-sa-tab'), function(t){return t.textContent})")
-        ok(tabs == ["Conta", "Interface"], f"{tag}: sem a ponte nativa há dois separadores: Conta e Interface ({tabs})")
+        ok([t for t in tabs if not t.startswith("Perfis")] == ["Conta", "Interface"], f"{tag}: sem a ponte nativa há dois separadores: Conta e Interface, mais Perfis ({tabs})")
         ok(pg.locator("[data-fp=set-logout]").count() == 1 and "tester@example.com" in pg.evaluate("document.querySelector('.fp-menu-mail').textContent"), f"{tag}: Conta mostra o e-mail e Terminar sessão")
         ok(pg.locator("[data-fp=set-export]").count() == 0, f"{tag}: «Exportar dados» saiu")
         ok(pg.evaluate("document.querySelector('[data-fp=set-version]').textContent.indexOf('FramePlay') === 0"), f"{tag}: versão no fim da Conta")
@@ -88,7 +88,7 @@ with sync_playwright() as p:
     ok(not errs, f"migração: sem erros ({errs[:2]})"); ctx.close()
     # com a ponte nativa (app Android): aparece o separador Leitor com o Teste de legendas
     ctx, pg, errs, st = open_(b, "phone", 412, 915, "#/settings", bridge=True); pg.wait_for_selector(".fp-sa-tab", timeout=20000)
-    ok(pg.evaluate("[].map.call(document.querySelectorAll('.fp-sa-tab'), function(t){return t.textContent})") == ["Conta", "Interface", "Leitor"], "ponte nativa: separadores Conta, Interface e Leitor")
+    ok(pg.evaluate("[].map.call(document.querySelectorAll('.fp-sa-tab'), function(t){return t.textContent})") == ["Conta", "Perfis (0 de 5)", "Interface", "Leitor"], "ponte nativa: separadores Conta, Perfis, Interface e Leitor")
     pg.click("[data-fp=tab-leitor]"); pg.wait_for_timeout(300); ok(pg.locator("[data-fp=set-subtest]").count() == 1, "ponte nativa: o Teste de legendas está no Leitor"); ctx.close()
 
     # ---- 3. ?addon=<endereço> ----

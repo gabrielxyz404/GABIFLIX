@@ -219,7 +219,7 @@
     FP.shell = function (route, signedIn) {
         if (!top) build();
         root.removeAttribute('data-fp-leaving');
-        top.hidden = route === 'login';
+        top.hidden = route === 'login' || route === 'perfis';
         var nf = route === 'notfound'; top.classList.toggle('is-nf', nf); nfTitle.hidden = !nf;
         var home = route === 'home' || route === '' || route === 'servico';
         var mac = !FP.phone();
@@ -230,7 +230,7 @@
         var wideApp = FP.app === 'mac' || (FP.app === 'android' && mac);   // Mac e tablet Android: o mesmo topo (voltar + nome «FramePlay» que leva ao Início); a barra lateral do tablet não tem ligações
         backBtn.hidden = home || (wideApp ? false : ((cfg && mac) || lib || srch || adn));   // Mac: a seta de voltar em todas as páginas internas, como o topo compacto do telemóvel
         logoBox.hidden = !(home || cfg || lib || srch || adn) || (FP.app === 'mac' && mac && route === 'servico');
-        var showHome = wideApp && route !== 'login';
+        var showHome = wideApp && route !== 'login' && route !== 'perfis';
         homeBtn.hidden = !showHome; svcSlot.hidden = !(svcNode && route === 'servico');
         if (route !== 'servico' && svcNode) { svcNode = null; applySvc(); }
         if (FP._inlineRoute) FP._inlineRoute(route === '' ? 'home' : route);
@@ -239,12 +239,12 @@
         titleEl.hidden = route === 'servico' || (srch && !isSearch);
         if (isSearch) { logoBox.setAttribute('role', 'button'); logoBox.tabIndex = 0; logoBox.setAttribute('aria-label', FP.t('Pesquisar')); titleEl.textContent = FP.t('Pesquisar'); }
         else { logoBox.removeAttribute('role'); logoBox.removeAttribute('tabindex'); logoBox.removeAttribute('aria-label'); titleEl.textContent = cfg ? FP.t('Definições') : lib ? FP.t('Mais tarde') : adn ? 'Addons' : FP.t('Início'); }
-        bnav.hidden = route === 'login' || mac || !(home || lib || srch || adn);
+        bnav.hidden = route === 'login' || route === 'perfis' || mac || !(home || lib || srch || adn);
         // Pesquisar e Mais tarde: o Tab vai do campo/lista aos filtros e aos cartões (os botões do cabeçalho e da barra de baixo não entram na sequência)
         [].forEach.call(document.querySelectorAll('.fp-top-btn, .fp-tab'), function (b) { if (lib || srch || adn) b.tabIndex = -1; else b.removeAttribute('tabindex'); });
         var cur = adn ? '' : lib ? 'clock' : srch ? 'search' : 'home';
         [].forEach.call(bnav.querySelectorAll('.fp-tab'), function (a) { var n = a.getAttribute('data-fp').slice(4), on = n === cur; a.classList.toggle('selected', on); setIcon(a, n, on, 23.8); });
-        FP._side.hidden = route === 'login' || nf || !mac || !!FP.app;
+        FP._side.hidden = route === 'login' || route === 'perfis' || nf || !mac || !!FP.app;
         var scur = adn ? '' : cfg ? 'gear' : lib ? 'clock' : srch ? 'search' : 'home';
         [].forEach.call(FP._side.querySelectorAll('.fp-side-link'), function (a) { var n = a.getAttribute('data-fp').slice(5), on = n === scur; a.classList.toggle('selected', on); setIcon(a, n, on, 30.8); });
     };

@@ -136,9 +136,14 @@ WIKI_FILM = {"Realizador Um"}
 class State:
     def __init__(self): self.addons = json.loads(json.dumps(ADDONS)); self.addon_sets = []; self.catalog_fail = False; self.catalog_total = 250; self.puts = []; self.logins = 0; self.stream_hits = []; self.lib = library(); self.fail_login = False; self.search_fail = False; self.wiki_hits = []; self.wiki_fail = False; self.cat_hits = []; self.tmdb = {}; self.tmdb_hits = []; self.tmdb_fail = False
 
-def install(ctx, st, site_host="localhost:8099", abertura=False):
+def install(ctx, st, site_host="localhost:8099", abertura=False, perfil="p1"):
     # a abertura animada (arranque a frio) cobre a página e apanhava os cliques: nas provas que não são dela, a janela já "abriu" (sessionStorage do próprio site)
     if not abertura: ctx.add_init_script("try{sessionStorage.setItem('fp.ab','1')}catch(e){}")
+    # perfis: as provas que não são dos perfis já têm um perfil escolhido nesta janela (a prova dos perfis passa perfil=None e vê «Quem está a ver?»)
+    if perfil: ctx.add_init_script("try{if(!sessionStorage.getItem('fp.perfil'))sessionStorage.setItem('fp.perfil','%s')}catch(e){}" % perfil)
+    if not hasattr(st, "profiles"):
+        st.profiles = [{"id": "p1", "name": "Teste", "avatar": "a1", "appLang": "auto", "audioLang": "", "subLang": "pt", "created": "2026-12-01T00:00:00.000Z"}]; st.libs = {}; st.profile_calls = []
+    def lib_of(pid): return st.lib if pid == "p1" else st.libs.setdefault(pid, [])
     def api(route):
         req = route.request
         if req.method == "OPTIONS": return route.fulfill(status=204, headers=CORS)
@@ -158,13 +163,30 @@ def install(ctx, st, site_host="localhost:8099", abertura=False):
         elif name == "getUser": res = USER
         elif name == "addonCollectionGet": res = {"addons": st.addons, "lastModified": "2026-11-01T00:00:00.000Z"}
         elif name == "addonCollectionSet": st.addon_sets.append(body.get("addons")); st.addons = body.get("addons") or []
+        elif name == "profilesGet": res = {"profiles": st.profiles, "max": 5}
+        elif name == "profileCreate":
+            st.profile_calls.append(name)
+            if len(st.profiles) >= 5: return route.fulfill(status=200, headers={**CORS, "content-type": "application/json"}, body=json.dumps({"error": {"message": "Profile limit reached", "code": 10}}))
+            pr = {"id": "p%d" % (len(st.profiles) + 1 + len(st.profile_calls)), "name": body["name"], "avatar": body["avatar"], "appLang": body.get("appLang", "auto"), "audioLang": body.get("audioLang", ""), "subLang": body.get("subLang", "pt"), "created": "2026-12-02T00:00:00.000Z"}
+            st.profiles.append(pr); res = pr
+        elif name == "profileUpdate":
+            st.profile_calls.append(name)
+            pr = [x for x in st.profiles if x["id"] == body.get("id")][0]
+            pr.update({k: body[k] for k in ("name", "avatar", "appLang", "audioLang", "subLang") if k in body}); res = pr
+        elif name == "profileDelete":
+            st.profile_calls.append(name); st.profiles = [x for x in st.profiles if x["id"] != body.get("id")]; st.libs.pop(body.get("id"), None)
         elif name == "datastoreGet":
+            if not body.get("profileId"): st.legacy_hits = getattr(st, "legacy_hits", 0) + 1
             ids = body.get("ids") or []
-            res = [i for i in st.lib if not ids or i["_id"] in ids]
-        elif name == "datastoreMeta": res = [[i["_id"], 1790000000000] for i in st.lib]
+            res = [i for i in lib_of(body.get("profileId") or "p1") if not ids or i["_id"] in ids]
+        elif name == "datastoreMeta": res = [[i["_id"], 1790000000000] for i in lib_of(body.get("profileId") or "p1")]
         elif name == "datastorePut":
+            pid = body.get("profileId") or "p1"
+            if not body.get("profileId"): st.legacy_hits = getattr(st, "legacy_hits", 0) + 1
             for ch in body.get("changes", []):
-                st.puts.append(ch); st.lib = [i for i in st.lib if i["_id"] != ch["_id"]] + [ch]
+                st.puts.append(ch); cur = [i for i in lib_of(pid) if i["_id"] != ch["_id"]] + [ch]
+                if pid == "p1": st.lib = cur
+                else: st.libs[pid] = cur
         route.fulfill(status=200, headers={**CORS, "content-type": "application/json"}, body=json.dumps({"result": res}))
     ctx.route("https://frameplay-contas.frameplay-casa.workers.dev/api/**", api)
     ctx.route("https://api.strem.io/api/**", api)   # só para a main (ponto de comparação das provas «igual à main»); a app nova não lhe toca

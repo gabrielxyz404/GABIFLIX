@@ -77,6 +77,8 @@ final class TvTestHooks {
             if (in.getBooleanExtra("gfTestApiLive", false)) Conta.testLogin(a.getApplicationContext());   // conta de mentira, mas a biblioteca vem da API de teste (caminho de verdade)
             else Conta.fakeLibrary(a.getApplicationContext(), testLibrary(in.getStringExtra("gfTestLib")));
             Conta.testShiftHours(in.getIntExtra("gfTestHourShift", 0));
+            // com a API de teste já há um perfil em uso (os ecrãs de teste não passam por «Quem está a ver?»), salvo gfTestPerfis (provas dos perfis)
+            if (!in.getBooleanExtra("gfTestPerfis", false) && !Perfis.has()) Perfis.select(a.getApplicationContext(), Perfis.make("perfil-teste", "Teste", "a1", "auto", "", "pt"));
         }
     }
 
@@ -284,6 +286,26 @@ final class TvTestHooks {
             case "login": a.startActivity(new Intent(a, TvLoginActivity.class)); break;
             case "criar": a.startActivity(new Intent(a, TvLoginActivity.class).putExtra("gfTestCreate", true)); break;   // só testes: o ecrã já em «Criar conta»
             case "account": Conta.fakeLibrary(c, new java.util.concurrent.ConcurrentHashMap<>()); a.onAccount(); break;
+            // só testes: «Quem está a ver?» com 3 perfis (o 1.º com o foco), «Cria o primeiro perfil» e Definições > Perfis (N de 5); sem rede
+            case "perfis": case "perfis-criar": case "perfis-definicoes": {
+                java.util.List<JSONObject> l = new java.util.ArrayList<>();
+                if (!"perfis-criar".equals(p[0])) {
+                    l.add(Perfis.make("p1", "Gabriel", "a1", "auto", "", "pt")); l.add(Perfis.make("p2", "Namorada", "a2", "de", "de", "pt")); l.add(Perfis.make("p3", "Convidado", "a3", "auto", "", ""));
+                }
+                Perfis.fake(l);
+                if ("perfis-definicoes".equals(p[0])) Perfis.select(c, l.get(0));
+                else Perfis.forgetCurrent();
+                a.startActivity(new Intent(a, TvProfilesActivity.class).putExtra("gfTestOffline", true).putExtra("manage", "perfis-definicoes".equals(p[0])).putExtra("switching", true));
+                break;
+            }
+            case "perfis-conta": {   // só testes: a folha da conta com o perfil em uso (avatar e nome) e «Trocar de perfil»
+                java.util.List<JSONObject> l = new java.util.ArrayList<>();
+                l.add(Perfis.make("p1", "Gabriel", "a1", "auto", "", "pt")); l.add(Perfis.make("p2", "Namorada", "a2", "de", "de", "pt")); l.add(Perfis.make("p3", "Convidado", "a3", "auto", "", ""));
+                Perfis.fake(l); Perfis.select(c, l.get(0));
+                Conta.fakeLibrary(c, new java.util.concurrent.ConcurrentHashMap<>());
+                a.onAccount();
+                break;
+            }
             case "libraryempty": Conta.fakeLibrary(c, new java.util.concurrent.ConcurrentHashMap<>()); a.startActivity(new Intent(a, TvSearchActivity.class).putExtra("library", true)); break;
             case "library":
                 Net.async(() -> {
