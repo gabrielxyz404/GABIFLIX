@@ -65,7 +65,7 @@ with sync_playwright() as p:
         ok(pg.evaluate("document.querySelector('[data-fp=set-version]').textContent.indexOf('FramePlay') === 0"), f"{tag}: versão no fim da Conta")
         pg.click("[data-fp=tab-interface]"); pg.wait_for_timeout(300)
         ok(pg.locator("[data-fp=set-interfaceScale] button").count() == 5, f"{tag}: Interface tem o zoom (5 valores)")
-        ok(pg.locator(".fp-sa-card").count() == 2 and pg.locator("[data-fp=set-interfaceScale]").count() == 1 and pg.locator("[data-fp=set-lingua]").count() == 1 and pg.locator("[data-fp=set-lingua] button").count() == 6 and pg.locator("select, .fp-set-toggle, .fp-set-colors").count() == 0, f"{tag}: Interface só tem o zoom e a Língua da app (sem seletores, interruptores nem cores)")
+        ok(pg.locator(".fp-sa-card").count() == 3 and pg.locator("[data-fp=set-audioLang]").count() == 1 and pg.locator("[data-fp=set-interfaceScale]").count() == 1 and pg.locator("[data-fp=set-lingua]").count() == 1 and pg.locator("[data-fp=set-lingua] button").count() == 6 and pg.locator("select, .fp-set-toggle, .fp-set-colors").count() == 0, f"{tag}: Interface só tem o zoom, a Língua da app e a Língua do áudio (sem seletores, interruptores nem cores)")
         pg.screenshot(path=f"{SHOTS}/definicoes-interface-{w}-{ENGINE}.png")
         pg.click("[data-fp=set-interfaceScale] button >> nth=2"); pg.wait_for_timeout(500)   # 125%
         ok(pg.evaluate("FP.scale") == 1.25 and abs(pg.evaluate("parseFloat(document.documentElement.style.zoom)") - 1.25) < 1e-6, f"{tag}: o zoom 125% aplica-se")

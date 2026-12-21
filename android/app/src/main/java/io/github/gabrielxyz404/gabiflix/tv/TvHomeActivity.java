@@ -972,8 +972,26 @@ public class TvHomeActivity extends TvBase {
         if (!Conta.loggedIn(this)) { startActivity(new Intent(this, TvLoginActivity.class)); return; }
         final boolean rateOn = io.github.gabrielxyz404.gabiflix.PlayerActivity.readMatchRate(this);
         // o interruptor da cadência (a TV passa para os 24 Hz do filme enquanto ele carrega); ligado por omissão. É um interruptor desenhado (ligado/desligado à vista) e não fecha a folha.
-        sheet(Conta.email(this), "", new String[]{Tr.t("Ajustar a TV ao filme"), Tr.t("Sair da conta"), Tr.t("Fechar")},
-                new Runnable[]{null, this::confirmLogout, null}, 0, rateOn);
+        sheet(Conta.email(this), "", new String[]{Tr.t("Ajustar a TV ao filme"), Tr.t("Língua do áudio") + ": " + AudioPref.label(AudioPref.get(this)), Tr.t("Sair da conta"), Tr.t("Fechar")},
+                new Runnable[]{null, this::chooseAudioLang, this::confirmLogout, null}, 0, rateOn);
+    }
+
+    /** «Língua do áudio preferida»: as fontes com esta língua aparecem primeiro e «Tocar a melhor» prefere-as. Gravada neste aparelho. A atual leva «✓». */
+    private void chooseAudioLang() {
+        if (!alive()) return;
+        final String cur = AudioPref.get(this);
+        final int n = AudioPref.CODES.length;
+        String[] labels = new String[n + 1];
+        Runnable[] acts = new Runnable[n + 1];
+        int focus = 0;
+        for (int i = 0; i < n; i++) {
+            final String code = AudioPref.CODES[i];
+            labels[i] = (code.equals(cur) ? "✓   " : "") + AudioPref.label(code);
+            acts[i] = () -> { AudioPref.set(this, code); onAccount(); };
+            if (code.equals(cur)) focus = i;
+        }
+        labels[n] = Tr.t("Cancelar");
+        sheet(Tr.t("Língua do áudio preferida"), Tr.t("As fontes com esta língua aparecem primeiro."), labels, acts, focus);
     }
 
     /**

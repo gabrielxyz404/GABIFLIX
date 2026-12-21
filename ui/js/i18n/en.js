@@ -334,5 +334,16 @@
 "{s} APRESENTA":"{s} PRESENTS",
 "{s} para {t}":"{s} for {t}",
 "Áudio PT":"PT audio",
-"… mais":"… more"
+"… mais":"… more",
+"Áudio":"Audio",
+"Nenhuma":"None",
+"Português":"Portuguese",
+"Inglês":"English",
+"Alemão":"German",
+"Espanhol":"Spanish",
+"Francês":"French",
+"Italiano":"Italian",
+"Língua do áudio preferida":"Preferred audio language",
+"Na escolha de fontes, as que têm esta língua de áudio aparecem primeiro e «Tocar a melhor» prefere-as. Só conta entre as fontes 4K e 1080p.":"When choosing a source, the ones with this audio language come first and “Play the best” prefers them. It only counts among 4K and 1080p sources.",
+"{n} de {t} fontes":"{n} of {t} sources"
 };

@@ -84,6 +84,12 @@ tela_abre --ez gfTestPicker true --ez gfTestPickerRich true; sleep 6; shot t-fon
 key DPAD_RIGHT DPAD_RIGHT; shot t-fontes-cartoes-foco 1
 key DPAD_DOWN; shot t-fontes-cartoes-baixo 1
 tela_abre --ez gfTestPicker true --ez gfTest4k true; sleep 6; shot t-fontes-4k 3
+tela_abre --ez gfTestPicker true --ez gfTestPickerAudio true; sleep 6; shot t-fontes-audio 3
+tela_abre --ez gfTestPicker true --ez gfTestPickerAudio true --es gfTestAudioPref de; sleep 6; shot t-fontes-audio-alemao 3
+# 185 fontes como num filme popular: 4K e 1080p (5 melhores de cada), foco na «★ MELHOR» e depois na 1.ª do 1080p
+tela_abre --ez gfTestPicker true --ez gfTestPickerMany true --es gfTestAudioPref none; sleep 7; shot t-fontes-muitas 3
+key DPAD_DOWN DPAD_DOWN; shot t-fontes-muitas-1080p 2
+key DPAD_DOWN DPAD_DOWN; shot t-fontes-muitas-1080p-baixo 2
 
 # pesquisa
 tela_abre --es gfTestScreen search; espera TvSearchActivity 30; shot t-pesquisa-teclado 5
@@ -98,6 +104,7 @@ tela_abre --es gfTestScreen library; espera TvSearchActivity 30; espera TvLibrar
 key DPAD_DOWN; shot t-maistarde-foco 1; key DPAD_UP DPAD_UP; shot t-maistarde-filtros 1; key DPAD_CENTER; sleep 1; shot t-maistarde-filtro-aberto 1
 tela_abre --es gfTestScreen libraryempty; espera TvLibraryActivity 20; sleep 6; shot t-maistarde-vazio 1
 tela_abre --es gfTestScreen account; sleep 6; shot t-definicoes-perfil 1
+key DPAD_DOWN DPAD_CENTER; sleep 1; shot t-definicoes-audio-lingua 1
 key DPAD_DOWN; shot t-definicoes-perfil-foco2 1; key DPAD_CENTER; sleep 2; shot t-definicoes-sair-confirmar 1
 
 # erros: sem rede (o site de teste aponta para uma porta fechada da máquina do emulador)
