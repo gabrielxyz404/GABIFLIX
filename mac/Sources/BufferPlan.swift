@@ -9,7 +9,7 @@ enum BufferPlan {
     /// ficheiro enorme sem duração conhecida (um filme de 2 h a 40 Mbps ~ 36 GB): conta como débito alto
     static let bigFile: Int64 = 30 * 1_073_741_824
     static let normalMs = 3000
-    static let highMs = 8000
+    static let highMs = 3000   // medido: 8000 atrasava o arranque do 4K ~6 s para pouco ganho; fica igual ao resto (a ajuda no 4K lento é trocar de fonte)
 
     static func isHigh(height: Int, claims4k: Bool, sizeBytes: Int64, durationMs: Int64) -> Bool {
         if height >= 2160 || claims4k { return true }

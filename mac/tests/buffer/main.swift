@@ -12,7 +12,7 @@ check("58 GB em 2 h 13: alto", BufferPlan.isHigh(height: 1080, claims4k: false, 
 check("5 GB em 10 min (68 Mbps): alto", BufferPlan.isHigh(height: 0, claims4k: false, sizeBytes: 5 * gb, durationMs: 600_000), true)
 check("sem duração, 6 GB: não é alto", BufferPlan.isHigh(height: 0, claims4k: false, sizeBytes: 6 * gb, durationMs: 0), false)
 check("sem duração, 45 GB: alto", BufferPlan.isHigh(height: 0, claims4k: false, sizeBytes: 45 * gb, durationMs: 0), true)
-check("4K usa 8000 ms", BufferPlan.netCacheMs(high: true), 8000)
+check("4K usa 3000 ms (8000 atrasava o arranque)", BufferPlan.netCacheMs(high: true), 3000)
 check("o resto fica nos 3000 ms", BufferPlan.netCacheMs(high: false), 3000)
 check("FP_NET_CACHE manda nos ensaios", BufferPlan.netCacheMs(high: true, env: "3000"), 3000)
 check("FP_NET_CACHE inválido é ignorado", BufferPlan.netCacheMs(high: false, env: "abc"), 3000)

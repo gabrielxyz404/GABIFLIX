@@ -69,7 +69,7 @@ public final class BufferPlan {
     }
 
     /** o pré-buffer do libVLC no telemóvel num 4K (ms) */
-    public static final int VLC_HIGH_CACHE_MS = 8000;
+    public static final int VLC_HIGH_CACHE_MS = 3000;   // medido no emulador: 8000 arrancava ~6 s mais tarde e parava mais; o telemóvel fica nos 3000 de sempre
 
     /**
      * Telemóvel (libVLC): num 4K com RAM de sobra (>= 4 GB; um telefone «de 4 GB» diz um pouco menos, por isso 3,5 GB) o :network-caching sobe para 8 s.
