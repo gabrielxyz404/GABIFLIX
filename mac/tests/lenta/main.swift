@@ -77,6 +77,45 @@ var nolink = src("rd", "Filme.1080p.sem.link.mkv", 2)
 nolink.url = ""
 check("sem link direto não serve", SlowSource.lighter(cur: cur, cands: [cur, nolink], triedIds: [], triedUrls: []) == nil, true)
 
+// ---------- outra fonte da MESMA resolução (4K -> 4K) ----------
+func named(_ addon: String, _ name: String, _ file: String, _ gb: Double) -> EpisodeFlow.Src {
+    var s = src(addon, file, gb)
+    s.name = name
+    return s
+}
+do {
+    let cur4 = named("torbox", "[TB] 4K", "Hulk.2008.2160p.UHD.REMUX.mkv", 58.3)
+    let outra = named("rd", "[RD+] 4K", "Hulk.2008.2160p.WEB-DL.HEVC.mkv", 22.0)
+    let leve = named("torbox", "1080p", "Hulk.2008.1080p.BluRay.mkv", 8.0)
+    let c1 = SlowSource.choose(cur: cur4, cands: [cur4, leve, outra], triedIds: [], triedUrls: [])
+    check("4K lenta com outra 4K em cache noutro serviço: escolhe essa", c1.src?.filename, outra.filename)
+    check("tipo: mesma resolução", c1.kind == .same, true)
+    check("botão: outra fonte 4K", SlowSource.buttonText(c1, curHeight: 2160), "Trocar para outra fonte 4K")
+    check("relatório: mesma resolução", SlowSource.reportText(c1, curHeight: 2160), "mesma resolucao 2160p")
+    let semCache = named("rd", "[RD] 4K", "Hulk.2008.2160p.HEVC.WEB.mkv", 30.0)
+    check("em cache primeiro", SlowSource.choose(cur: cur4, cands: [cur4, semCache, outra], triedIds: [], triedUrls: []).src?.filename, outra.filename)
+    let c2 = SlowSource.choose(cur: cur4, cands: [cur4, leve], triedIds: [], triedUrls: [])
+    check("4K com só 1080p: desce", c2.src?.filename, leve.filename)
+    check("tipo: mais leve", c2.kind == .lighter, true)
+    check("botão: mais leve", SlowSource.buttonText(c2, curHeight: 2160), "Trocar para uma mais leve")
+    check("relatório: mais leve", SlowSource.reportText(c2, curHeight: 2160), "mais leve")
+    let c3 = SlowSource.choose(cur: cur4, cands: [cur4], triedIds: [], triedUrls: [])
+    check("nada: botão Escolher outra fonte", SlowSource.buttonText(c3, curHeight: 2160), "Escolher outra fonte")
+    check("1080p lenta com outra 1080p", SlowSource.buttonText(SlowSource.Choice(src: leve, kind: .same), curHeight: 1080), "Trocar para outra fonte 1080p")
+    let mesmo = named("rd", "[RD] 4K", "Hulk.2008.2160p.UHD.REMUX.mkv", 58.0)
+    let outro = named("torbox", "[TB] 4K", "Hulk.2008.2160p.HEVC.WEB.mkv", 30.0)
+    check("ficheiro diferente antes do mesmo ficheiro noutro serviço", SlowSource.choose(cur: cur4, cands: [cur4, mesmo, outro], triedIds: [], triedUrls: []).src?.filename, outro.filename)
+    check("sem ficheiro diferente: o mesmo noutro serviço", SlowSource.choose(cur: cur4, cands: [cur4, mesmo], triedIds: [], triedUrls: []).src?.filename, mesmo.filename)
+    let a = named("rd", "[RD] 4K", "Hulk.2160p.A.mkv", 50.0), b = named("rd", "[RD] 4K", "Hulk.2160p.B.mkv", 28.0), d = named("rd", "[RD] 4K", "Hulk.2160p.D.mkv", 70.0)
+    check("tamanho bom de 4K (15–40 GB) e mais leve", SlowSource.choose(cur: cur4, cands: [cur4, d, a, b], triedIds: [], triedUrls: []).src?.filename, b.filename)
+    check("sem a boa: qualquer menor", SlowSource.choose(cur: cur4, cands: [cur4, d, a], triedIds: [], triedUrls: []).src?.filename, a.filename)
+    let b2 = named("rd", "[RD+] 4K", "Hulk.2160p.B.mkv", 28.0), d2 = named("rd", "[RD] 4K", "Hulk.2160p.D.mkv", 20.0)
+    let ids: Set<String> = [EpisodeFlow.identity(cur4), EpisodeFlow.identity(b2)]
+    let urls: Set<String> = [cur4.url, b2.url]
+    check("troca repetida não volta às tentadas", SlowSource.choose(cur: b2, cands: [cur4, b2, d2], triedIds: ids, triedUrls: urls).src?.filename, d2.filename)
+    check("tudo tentado: nada", SlowSource.choose(cur: d2, cands: [cur4, b2, d2], triedIds: ids.union([EpisodeFlow.identity(d2)]), triedUrls: urls.union([d2.url])).kind == .none, true)
+}
+
 // ---------- linha rede: ----------
 check("tamanho em GB", SlowSource.sizeText(Int64(58.3 * 1_073_741_824.0)), "58,3 GB")
 check("tamanho em MB", SlowSource.sizeText(700 * 1_048_576), "700 MB")

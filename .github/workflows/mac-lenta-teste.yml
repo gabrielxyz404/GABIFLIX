@@ -1,7 +1,7 @@
 name: Mac lenta teste (sem publicar)
 
 # «Esta fonte está lenta» no Mac: monta o app, serve um vídeo de ~2,5 Mbps a ~1,2 Mbps (latencia.py) para o leitor parar a meio, espera o aviso
-# (captura), carrega «Trocar para uma mais leve» (addon falso fontes-lenta.py) e confirma que reabre noutra fonte. NÃO publica nada.
+# (captura), carrega «Trocar para outra fonte 4K» (addon falso fontes-lenta.py: outra 4K e uma 1080p) e confirma que reabre na outra 4K. NÃO publica nada.
 # As capturas vão para o ramo mac-lenta-fotos (não mexe em mac-revisao-app).
 on:
   workflow_dispatch:
@@ -36,7 +36,7 @@ jobs:
           cd "$GITHUB_WORKSPACE"
           (nohup python3 tools/android-subs-test/latencia.py 8010 /tmp/srv 300 150000 > /dev/null 2>&1 &)
           (nohup python3 -m http.server 8765 --bind 127.0.0.1 --directory /tmp/srv > /dev/null 2>&1 &)
-          (nohup python3 tools/android-subs-test/fontes-lenta.py 8011 http://127.0.0.1:8010/lenta.mkv http://127.0.0.1:8765/lenta.mkv leve 0.5 > /dev/null 2>&1 &)
+          (nohup python3 tools/android-subs-test/fontes-lenta.py 8011 http://127.0.0.1:8010/lenta.mkv http://127.0.0.1:8765/lenta.mkv leve > /dev/null 2>&1 &)
           sleep 3; curl -sI http://127.0.0.1:8765/lenta.mkv | head -1; curl -s http://127.0.0.1:8011/stream/series/tt0000020:1:1.json | head -c 120
       - name: Testar o aviso
         run: |
@@ -52,16 +52,17 @@ jobs:
           $APP --gf-test-play http://127.0.0.1:8010/lenta.mkv - --gf-test-ep tt0000020:1:1 "fake|http://127.0.0.1:8011" http://127.0.0.1:8011 Filme.Lento.2008.2160p.UHD.BluRay.REMUX.mkv 60000 > /tmp/telas/app.log 2>&1 &
           for i in $(seq 1 150); do sleep 2; grep -q "FONTE_LENTA paragens=.*(aviso)" /tmp/frameplay-player.log 2>/dev/null && break; done
           if ! grep -q "FONTE_LENTA paragens=.*(aviso)" /tmp/frameplay-player.log 2>/dev/null; then bad "a deteção não disparou sozinha em 5 min (forço o aviso)"; cmd "slow"; fi
-          for i in $(seq 1 10); do sleep 1; grep -q "fonte lenta: .*mais leve=" /tmp/frameplay-player.log && break; done
+          for i in $(seq 1 10); do sleep 1; grep -q "fonte lenta: .*mesma resolucao=" /tmp/frameplay-player.log && break; done
           sleep 2; shot 01-aviso-fonte-lenta
           grep -E "FONTE_LENTA|fonte lenta" /tmp/frameplay-player.log | cut -c1-300
-          grep -q "mais leve=sim" /tmp/frameplay-player.log || bad "não achou a fonte mais leve"
+          grep -q "mesma resolucao=sim 2160p" /tmp/frameplay-player.log || bad "não achou outra fonte 4K"
           cmd "slowswap"
           for i in $(seq 1 20); do sleep 2; grep -q "fonte de reserva: trocando para" /tmp/frameplay-player.log && break; done
           sleep 25; shot 02-depois-de-trocar
           grep -E "FONTE_LENTA|trocando para|primeiro quadro|retomar" /tmp/frameplay-player.log | cut -c1-300
           grep -q "FONTE_LENTA .*trocou=sim" /tmp/frameplay-player.log || bad "não registou a troca"
-          grep -q "fonte de reserva: trocando para fake | .*" /tmp/frameplay-player.log || bad "não trocou de fonte"
+          grep -q "fonte de reserva: trocando para fake | .*2160p" /tmp/frameplay-player.log || bad "não trocou para a outra 4K"
+          grep -q "trocou=sim (mesma resolucao 2160p)" /tmp/frameplay-player.log || bad "o relatório não diz mesma resolução"
           [ "$(grep -c 'primeiro quadro' /tmp/frameplay-player.log)" -ge 2 ] || bad "a fonte nova não chegou a tocar"
           grep -c "estado=" /tmp/frameplay-player.log | sed 's/^/linhas de estado no registo de teste: /'
           cp /tmp/frameplay-player.log /tmp/telas/player.log 2>/dev/null || true

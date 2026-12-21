@@ -354,6 +354,7 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
     private let slowKeepBtn = NSButton(title: SlowSource.btnKeep, target: nil, action: nil)
     private var slowUntil = Date.distantPast
     private var slowReq: FlowRequest?
+    private var slowChoice: SlowSource.Choice?
     private var slowGraceUntil = Date.distantPast
     private var slowShownFlag = false, slowSwapped = false
     private var statusGate = StatusLogGate()
@@ -3568,7 +3569,7 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
             } else {
                 log("snap: main código=\(fpTrySnapshot(player, path as NSString, 192, 0))")
             }
-        case "slowswap": slowSwapTapped()   // só nos testes: o clique em «Trocar para uma mais leve»
+        case "slowswap": slowSwapTapped()   // só nos testes: o clique em «Trocar para outra fonte 4K» ou «… mais leve»
         case "slow": showSlowCard()   // só nos testes: faz aparecer o aviso «Esta fonte está lenta» já
         case "power": log("sono: segurando=\(PowerGuard.shared.isHeld) pausadoPeloUtilizador=\(userPaused) estado=\(player.state.rawValue) tempo=\(player.time.intValue)")
         case "watch": log("vigia: degrau=\(watchdog.level) refazeres=\(watchdog.rebuilds) parado=\(Int(watchdog.stalledSeconds(now: Date().timeIntervalSince1970))) s tempo=\(player.time.intValue)")
@@ -4503,10 +4504,11 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
         let tv = player.videoSize
         log("FONTE_LENTA paragens=\(stallCount) parado_s=\(Int(Double(stallTicks) * 0.4)) video=\(Int(tv.width))x\(Int(tv.height)) trocou=nao (aviso)")
         slowShownFlag = true
-        flow.lighter(posMs: max(Int64(player.time.intValue), lastTime)) { [weak self] req in
+        flow.lighter(posMs: max(Int64(player.time.intValue), lastTime)) { [weak self] choice, req in
             guard let self = self, !self.finished, !self.advancing else { return }
             self.slowReq = req
-            self.slowSwapBtn.title = req != nil ? SlowSource.btnLighter : SlowSource.btnPicker
+            self.slowChoice = choice
+            self.slowSwapBtn.title = SlowSource.buttonText(choice, curHeight: EpisodeFlow.height(self.flow.cur))
             self.slowCard.isHidden = false
             self.slowUntil = Date().addingTimeInterval(SlowSource.showSeconds)
         }
@@ -4525,7 +4527,7 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
         slowSwapped = true
         slowCard.isHidden = true
         let tv = player.videoSize
-        log("FONTE_LENTA paragens=\(stallCount) parado_s=\(Int(Double(stallTicks) * 0.4)) video=\(Int(tv.width))x\(Int(tv.height)) trocou=sim (" + (slowReq != nil ? "mais leve" : "página de fontes") + ")")
+        log("FONTE_LENTA paragens=\(stallCount) parado_s=\(Int(Double(stallTicks) * 0.4)) video=\(Int(tv.width))x\(Int(tv.height)) trocou=sim (" + SlowSource.reportText(slowReq != nil ? slowChoice : nil, curHeight: EpisodeFlow.height(flow.cur)) + ")")
         if let r = slowReq { flowAdvance(r) } else { flowAdvance(.picker(id: metaId)) }
     }
 

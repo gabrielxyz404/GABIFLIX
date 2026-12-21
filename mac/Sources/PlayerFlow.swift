@@ -364,17 +364,17 @@ final class PlayerFlow {
         }
     }
 
-    /// «Esta fonte está lenta» -> «Trocar para uma mais leve»: procura (em segundo plano) a fonte mais leve do mesmo título/episódio; completion na thread principal com nil = nenhuma
-    func lighter(posMs: Int64, completion: @escaping (FlowRequest?) -> Void) {
-        guard switches < PlayerFlow.maxSwitches, !x.bases.isEmpty else { completion(nil); return }
+    /// «Esta fonte está lenta»: procura (em segundo plano) outra fonte da mesma resolução (senão a mais leve) do mesmo título/episódio; completion na thread principal com kind .none = nenhuma
+    func lighter(posMs: Int64, completion: @escaping (SlowSource.Choice, FlowRequest?) -> Void) {
+        guard switches < PlayerFlow.maxSwitches, !x.bases.isEmpty else { completion(SlowSource.Choice(src: nil, kind: .none), nil); return }
         DispatchQueue.global(qos: .utility).async { [self] in
             let found = SourceResolver.streams(bases: x.bases, type: isSeries ? "series" : "movie", videoId: videoId)
-            let pick = SlowSource.lighter(cur: cur, cands: found, triedIds: triedIds, triedUrls: triedUrls)
-            log?("fonte lenta: \(found.count) fontes, mais leve=\(pick.map { "sim " + String(EpisodeFlow.height($0)) + "p " + SlowSource.sizeText($0.size) } ?? "nenhuma")")
+            let pick = SlowSource.choose(cur: cur, cands: found, triedIds: triedIds, triedUrls: triedUrls)
+            log?("fonte lenta: \(found.count) fontes, " + (pick.src.map { (pick.kind == .same ? "mesma resolucao=sim " : "mais leve=sim ") + String(EpisodeFlow.height($0)) + "p " + SlowSource.sizeText($0.size) } ?? "outra=nenhuma"))
             DispatchQueue.main.async {
-                guard let p = pick else { completion(nil); return }
-                completion(.swap(src: p, posMs: posMs, switches: self.switches + 1,
-                                 triedIds: Array(self.triedIds) + [EpisodeFlow.identity(p)], triedUrls: Array(self.triedUrls) + [p.url]))
+                guard let p = pick.src else { completion(pick, nil); return }
+                completion(pick, .swap(src: p, posMs: posMs, switches: self.switches + 1,
+                                       triedIds: Array(self.triedIds) + [EpisodeFlow.identity(p)], triedUrls: Array(self.triedUrls) + [p.url]))
             }
         }
     }

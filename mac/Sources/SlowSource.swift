@@ -50,6 +50,7 @@ enum SlowSource {
     /// o rótulo da posição do botão de troca conforme haja ou não fonte mais leve
     static let titleWarn = "Esta fonte está lenta"
     static let btnLighter = "Trocar para uma mais leve"
+    static let btnSamePrefix = "Trocar para outra fonte "
     static let btnPicker = "Escolher outra fonte"
     static let btnKeep = "Continuar"
     static let showSeconds = 12.0
@@ -90,6 +91,69 @@ enum SlowSource {
             if best == nil || bestKey.lexicographicallyPrecedes(key) { best = c; bestKey = key }
         }
         return best
+    }
+
+    /// o que o botão vai fazer: same = outra fonte da mesma resolução; lighter = desce (mais leve); none = «Escolher outra fonte»
+    enum ChoiceKind { case same, lighter, none }
+    struct Choice {
+        var src: EpisodeFlow.Src?
+        var kind: ChoiceKind
+    }
+
+    /// «4K» / «1080p» (o texto do botão e do relatório)
+    static func resLabel(_ h: Int) -> String { h >= 2160 ? "4K" : "\(h)p" }
+
+    /// o texto do botão conforme o que vai acontecer; curHeight = altura da fonte atual
+    static func buttonText(_ c: Choice?, curHeight: Int) -> String {
+        guard let c = c, c.src != nil else { return btnPicker }
+        return c.kind == .same ? btnSamePrefix + resLabel(curHeight) : btnLighter
+    }
+
+    /// o texto do relatório: «mesma resolucao 2160p» / «mais leve» / «página de fontes»
+    static func reportText(_ c: Choice?, curHeight: Int) -> String {
+        guard let c = c, c.src != nil else { return "página de fontes" }
+        return c.kind == .same ? "mesma resolucao \(curHeight)p" : "mais leve"
+    }
+
+    /// «tamanho bom» por resolução (GB), como a página de fontes (ui/js/fontes.js sizeFit): 4K 15–40, 1080p 4–15, 720p 0,6–4
+    private static func goodGb(_ h: Int) -> (Double, Double) {
+        if h >= 1440 { return (15, 40) }
+        if h >= 1080 { return (4, 15) }
+        if h >= 720 { return (0.6, 4) }
+        return (0, 1e9)
+    }
+
+    /// Regra nova: primeiro OUTRA fonte da MESMA resolução (outra identidade, não tentada, outro link); entre elas: já em cache no debrid (a mesma marca
+    /// que SourceVersion.debridBonus lê: [RD+]/[TB+]/⚡/cached), outro ficheiro antes do mesmo ficheiro noutro serviço, outro addon antes do mesmo,
+    /// e por tamanho: mais leve que a atual dentro do «tamanho bom», depois qualquer menor, depois o resto. Só sem nenhuma assim, cai em `lighter`
+    /// (resolução menor); sem nada, .none («Escolher outra fonte»).
+    static func choose(cur: EpisodeFlow.Src, cands: [EpisodeFlow.Src], triedIds: Set<String>, triedUrls: Set<String>) -> Choice {
+        let ch = EpisodeFlow.height(cur)
+        let curId = EpisodeFlow.identity(cur)
+        let curFile = cur.filename.trimmingCharacters(in: .whitespaces).lowercased()
+        let good = goodGb(ch)
+        var best: EpisodeFlow.Src? = nil
+        var bestKey: [Int64] = []
+        if ch > 0 {
+            for c in cands {
+                if c.url.isEmpty || c.url == cur.url || triedUrls.contains(c.url) { continue }
+                let id = EpisodeFlow.identity(c)
+                if id == curId || triedIds.contains(id) { continue }
+                if EpisodeFlow.height(c) != ch { continue }
+                let cached = SourceVersion.debridBonus(c) >= 60
+                let otherFile = c.filename.trimmingCharacters(in: .whitespaces).lowercased() != curFile
+                let otherAddon = c.addon != cur.addon
+                let gb = Double(c.size) / 1_073_741_824.0
+                let lighterSz = cur.size > 0 && c.size > 0 && c.size < cur.size
+                let tier: Int64 = lighterSz && gb >= good.0 && gb <= good.1 ? 2 : (lighterSz ? 1 : 0)
+                let sizeKey: Int64 = tier > 0 ? c.size : (c.size > 0 ? -c.size : Int64.min / 2)
+                let key: [Int64] = [cached ? 1 : 0, otherFile ? 1 : 0, otherAddon ? 1 : 0, tier, sizeKey]
+                if best == nil || bestKey.lexicographicallyPrecedes(key) { best = c; bestKey = key }
+            }
+        }
+        if let b = best { return Choice(src: b, kind: .same) }
+        if let l = lighter(cur: cur, cands: cands, triedIds: triedIds, triedUrls: triedUrls) { return Choice(src: l, kind: .lighter) }
+        return Choice(src: nil, kind: .none)
     }
 
     // ---------- a linha «rede:» dos relatórios ----------

@@ -11,7 +11,7 @@ import java.util.Set;
 final class SlowSource {
     private SlowSource() {}
 
-    static final String TITLE = "Esta fonte está lenta", BTN_LIGHTER = "Trocar para uma mais leve", BTN_PICKER = "Escolher outra fonte", BTN_KEEP = "Continuar";
+    static final String TITLE = "Esta fonte está lenta", BTN_LIGHTER = "Trocar para uma mais leve", BTN_SAME_PREFIX = "Trocar para outra fonte ", BTN_PICKER = "Escolher outra fonte", BTN_KEEP = "Continuar";
     static final long SHOW_MS = 12_000;
 
     /**
@@ -94,6 +94,70 @@ final class SlowSource {
             if (best == null || less(bestKey, key)) { best = c; bestKey = key; }
         }
         return best;
+    }
+
+    /** o que o botão vai fazer: SAME = outra fonte da mesma resolução; LIGHTER = desce (mais leve); NONE = «Escolher outra fonte» */
+    static final class Choice {
+        static final int NONE = 0, SAME = 1, LIGHTER = 2;
+        final EpisodeFlow.Src src;
+        final int kind;
+        Choice(EpisodeFlow.Src src, int kind) { this.src = src; this.kind = kind; }
+    }
+
+    /** «4K» / «1080p» (o texto do botão e do relatório) */
+    static String resLabel(int h) { return h >= 2160 ? "4K" : h + "p"; }
+
+    /** o texto do botão conforme o que vai acontecer; curHeight = altura da fonte atual */
+    static String buttonText(Choice c, int curHeight) {
+        if (c == null || c.src == null) return BTN_PICKER;
+        return c.kind == Choice.SAME ? BTN_SAME_PREFIX + resLabel(curHeight) : BTN_LIGHTER;
+    }
+
+    /** o texto do relatório: «mesma resolucao 2160p» / «mais leve» / «página de fontes» */
+    static String reportText(Choice c, int curHeight) {
+        if (c == null || c.src == null) return "página de fontes";
+        return c.kind == Choice.SAME ? "mesma resolucao " + curHeight + "p" : "mais leve";
+    }
+
+    /** «tamanho bom» por resolução (GB), como a página de fontes (tv/SourceItem.sizeFit e ui/js/fontes.js): 4K 15–40, 1080p 4–15, 720p 0,6–4 */
+    private static double[] goodGb(int h) {
+        if (h >= 1440) return new double[]{15, 40};
+        if (h >= 1080) return new double[]{4, 15};
+        if (h >= 720) return new double[]{0.6, 4};
+        return new double[]{0, 1e9};
+    }
+
+    /**
+     * Regra nova: primeiro OUTRA fonte da MESMA resolução (outra identidade, não tentada, outro link); entre elas: já em cache no debrid (a mesma marca
+     * que SourceSwap.debridBonus lê: [RD+]/[TB+]/⚡/cached), outro ficheiro antes do mesmo ficheiro noutro serviço, outro addon antes do mesmo,
+     * e por tamanho: mais leve que a atual dentro do «tamanho bom», depois qualquer menor, depois o resto. Só sem nenhuma assim, cai em {@link #lighter}
+     * (resolução menor); sem nada, NONE («Escolher outra fonte»).
+     */
+    static Choice choose(EpisodeFlow.Src cur, List<EpisodeFlow.Src> cands, Set<String> triedIds, Set<String> triedUrls) {
+        int ch = EpisodeFlow.heightOf(cur);
+        String curId = EpisodeFlow.identity(cur);
+        String curFile = cur.filename == null ? "" : cur.filename.trim().toLowerCase(Locale.ROOT);
+        double[] good = goodGb(ch);
+        EpisodeFlow.Src best = null;
+        long[] bestKey = null;
+        if (ch > 0) for (EpisodeFlow.Src c : cands) {
+            if (c.url == null || c.url.isEmpty() || c.url.equals(cur.url) || triedUrls.contains(c.url)) continue;
+            String id = EpisodeFlow.identity(c);
+            if (id.equals(curId) || triedIds.contains(id)) continue;
+            if (EpisodeFlow.heightOf(c) != ch) continue;
+            boolean cached = SourceSwap.debridBonus(c) >= 60;
+            boolean otherFile = !c.filename.trim().toLowerCase(Locale.ROOT).equals(curFile);
+            boolean otherAddon = !c.addon.equals(cur.addon);
+            double gb = c.size / 1073741824.0;
+            boolean lighter = cur.size > 0 && c.size > 0 && c.size < cur.size;
+            int tier = lighter && gb >= good[0] && gb <= good[1] ? 2 : lighter ? 1 : 0;
+            long sizeKey = tier > 0 ? c.size : (c.size > 0 ? -c.size : Long.MIN_VALUE / 2);
+            long[] key = {cached ? 1 : 0, otherFile ? 1 : 0, otherAddon ? 1 : 0, tier, sizeKey};
+            if (best == null || less(bestKey, key)) { best = c; bestKey = key; }
+        }
+        if (best != null) return new Choice(best, Choice.SAME);
+        EpisodeFlow.Src l = lighter(cur, cands, triedIds, triedUrls);
+        return l != null ? new Choice(l, Choice.LIGHTER) : new Choice(null, Choice.NONE);
     }
 
     private static boolean less(long[] a, long[] b) {

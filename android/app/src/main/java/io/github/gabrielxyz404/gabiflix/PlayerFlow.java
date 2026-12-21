@@ -479,18 +479,18 @@ final class PlayerFlow {
 
     // ---------- «Esta fonte está lenta» ----------
 
-    /** procura (em segundo plano) a fonte mais leve do mesmo título/episódio; done corre na thread da tela com null = nenhuma (o botão passa a «Escolher outra fonte») */
-    void findLighter(java.util.function.Consumer<EpisodeFlow.Src> done) {
-        if (destroyed || switching || switches >= MAX_SWITCHES || bases.isEmpty()) { done.accept(null); return; }
+    /** procura (em segundo plano) outra fonte da mesma resolução (senão a mais leve) do mesmo título/episódio; done corre na thread da tela com kind NONE = nenhuma (o botão passa a «Escolher outra fonte») */
+    void findLighter(java.util.function.Consumer<SlowSource.Choice> done) {
+        if (destroyed || switching || switches >= MAX_SWITCHES || bases.isEmpty()) { done.accept(new SlowSource.Choice(null, SlowSource.Choice.NONE)); return; }
         final String vid = videoId.isEmpty() ? "" : videoId;
         Thread t = new Thread(() -> {
-            EpisodeFlow.Src pick = null;
+            SlowSource.Choice pick = new SlowSource.Choice(null, SlowSource.Choice.NONE);
             try {
                 List<EpisodeFlow.Src> found = SourceResolver.streams(bases, series ? "series" : "movie", vid, 10000);
-                pick = SlowSource.lighter(cur, found, triedIds, triedUrls);
-                a.glog("fonte lenta: " + found.size() + " fontes, mais leve=" + (pick == null ? "nenhuma" : "sim " + EpisodeFlow.heightOf(pick) + "p " + SlowSource.sizeText(pick.size)));
+                pick = SlowSource.choose(cur, found, triedIds, triedUrls);
+                a.glog("fonte lenta: " + found.size() + " fontes, " + (pick.src == null ? "outra=nenhuma" : (pick.kind == SlowSource.Choice.SAME ? "mesma resolucao=sim " : "mais leve=sim ") + EpisodeFlow.heightOf(pick.src) + "p " + SlowSource.sizeText(pick.src.size)));
             } catch (Throwable e) { a.glog("fonte lenta: procura falhou: " + e); }
-            final EpisodeFlow.Src p = pick;
+            final SlowSource.Choice p = pick;
             ui.post(() -> { if (!destroyed) done.accept(p); });
         }, "gf-lenta");
         t.setDaemon(true);

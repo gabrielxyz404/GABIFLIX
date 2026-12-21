@@ -1895,7 +1895,7 @@ public class PlayerActivity extends Activity {
     private SlowCard slowCard;
     private final SlowSource.Detector slowDet = new SlowSource.Detector();
     private long slowGraceUntil = 0, bufSinceMs = 0, slowHideAt = 0;
-    private EpisodeFlow.Src slowPick;
+    private SlowSource.Choice slowPick;
     private boolean slowShownOnce = false, slowSwapped = false;
     private int slowN = 0;
     // download medido (Engine.readBytes): total e só durante as paragens, para a linha «rede:»
@@ -1966,7 +1966,7 @@ public class PlayerActivity extends Activity {
         flow.findLighter(p -> {
             if (destroyed || handedOff || ended) return;
             slowPick = p;
-            slowCard.setSwapText(p != null ? SlowSource.BTN_LIGHTER : SlowSource.BTN_PICKER);
+            slowCard.setSwapText(SlowSource.buttonText(p, flow.current() == null ? 0 : EpisodeFlow.heightOf(flow.current())));
             slowCard.show();
             slowHideAt = SystemClock.uptimeMillis() + SlowSource.SHOW_MS;
         });
@@ -1984,8 +1984,8 @@ public class PlayerActivity extends Activity {
         slowSwapped = true;
         int w = 0, h = 0;
         try { Engine.VideoInfo v = player.getCurrentVideoTrack(); if (v != null) { w = v.width; h = v.height; } } catch (Throwable ignored) {}
-        glog("FONTE_LENTA paragens=" + slowDet.stopsTotal() + " parado_s=" + slowDet.stalledTotalS() + " video=" + w + "x" + h + " trocou=sim (" + (slowPick != null ? "mais leve" : "página de fontes") + ")");
-        if (slowPick != null && flow.swapTo(slowPick, flowPosMs())) return;
+        glog("FONTE_LENTA paragens=" + slowDet.stopsTotal() + " parado_s=" + slowDet.stalledTotalS() + " video=" + w + "x" + h + " trocou=sim (" + SlowSource.reportText(slowPick, flow.current() == null ? 0 : EpisodeFlow.heightOf(flow.current())) + ")");
+        if (slowPick != null && slowPick.src != null && flow.swapTo(slowPick.src, flowPosMs())) return;
         slowSwapped = true;
         try { savePosition(true); } catch (Throwable ignored) {}   // «Escolher outra fonte» a meio não marca o filme como visto: guarda o ponto
         openSamePicker();

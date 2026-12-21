@@ -98,6 +98,76 @@ public class SlowSourceTest {
         assertNull("evita a mesma fonte", SlowSource.lighter(cur, Collections.singletonList(cur), new HashSet<>(), new HashSet<>()));
     }
 
+    private static EpisodeFlow.Src named(String addon, String name, String file, double gb) {
+        EpisodeFlow.Src s = src(addon, file, gb);
+        s.name = name;
+        return s;
+    }
+
+    @Test
+    public void quatroKLentaTrocaParaOutra4K() {
+        EpisodeFlow.Src cur = named("torbox", "[TB] 4K", "Hulk.2008.2160p.UHD.REMUX.mkv", 58.3);
+        EpisodeFlow.Src outra = named("rd", "[RD+] 4K", "Hulk.2008.2160p.WEB-DL.HEVC.mkv", 22.0);
+        EpisodeFlow.Src leve = named("torbox", "1080p", "Hulk.2008.1080p.BluRay.mkv", 8.0);
+        SlowSource.Choice c = SlowSource.choose(cur, Arrays.asList(cur, leve, outra), new HashSet<>(), new HashSet<>());
+        assertEquals(SlowSource.Choice.SAME, c.kind);
+        assertEquals("outra 4K em cache noutro serviço", outra.filename, c.src.filename);
+        assertEquals("Trocar para outra fonte 4K", SlowSource.buttonText(c, 2160));
+        assertEquals("mesma resolucao 2160p", SlowSource.reportText(c, 2160));
+        // em cache ganha a uma 4K que não está em cache
+        EpisodeFlow.Src semCache = named("rd", "[RD] 4K", "Hulk.2008.2160p.HEVC.WEB.mkv", 30.0);
+        assertEquals("em cache primeiro", outra.filename, SlowSource.choose(cur, Arrays.asList(cur, semCache, outra), new HashSet<>(), new HashSet<>()).src.filename);
+    }
+
+    @Test
+    public void quatroKSoComFullHDDesce() {
+        EpisodeFlow.Src cur = named("torbox", "[TB] 4K", "Hulk.2008.2160p.UHD.REMUX.mkv", 58.3);
+        EpisodeFlow.Src leve = named("torbox", "1080p", "Hulk.2008.1080p.BluRay.mkv", 8.0);
+        SlowSource.Choice c = SlowSource.choose(cur, Arrays.asList(cur, leve), new HashSet<>(), new HashSet<>());
+        assertEquals(SlowSource.Choice.LIGHTER, c.kind);
+        assertEquals(leve.filename, c.src.filename);
+        assertEquals("Trocar para uma mais leve", SlowSource.buttonText(c, 2160));
+        assertEquals("mais leve", SlowSource.reportText(c, 2160));
+        SlowSource.Choice n = SlowSource.choose(cur, Collections.singletonList(cur), new HashSet<>(), new HashSet<>());
+        assertEquals(SlowSource.Choice.NONE, n.kind);
+        assertEquals("Escolher outra fonte", SlowSource.buttonText(n, 2160));
+        assertEquals("1080p lenta com outra 1080p", "Trocar para outra fonte 1080p",
+                SlowSource.buttonText(new SlowSource.Choice(leve, SlowSource.Choice.SAME), 1080));
+    }
+
+    @Test
+    public void ficheiroDiferenteAntesDoMesmoFicheiroNoutroServico() {
+        EpisodeFlow.Src cur = named("torbox", "[TB] 4K", "Hulk.2008.2160p.UHD.REMUX.mkv", 58.3);
+        EpisodeFlow.Src mesmo = named("rd", "[RD] 4K", "Hulk.2008.2160p.UHD.REMUX.mkv", 58.0);
+        EpisodeFlow.Src outro = named("torbox", "[TB] 4K", "Hulk.2008.2160p.HEVC.WEB.mkv", 30.0);
+        assertEquals("ficheiro diferente", outro.filename, SlowSource.choose(cur, Arrays.asList(cur, mesmo, outro), new HashSet<>(), new HashSet<>()).src.filename);
+        assertEquals("sem ficheiro diferente: o mesmo noutro serviço", mesmo.filename, SlowSource.choose(cur, Arrays.asList(cur, mesmo), new HashSet<>(), new HashSet<>()).src.filename);
+    }
+
+    @Test
+    public void tamanhoBomDe4KEntreAsMesmas() {
+        EpisodeFlow.Src cur = named("torbox", "[TB] 4K", "Hulk.2008.2160p.UHD.REMUX.mkv", 58.3);
+        EpisodeFlow.Src a = named("rd", "[RD] 4K", "Hulk.2160p.A.mkv", 50.0);   // menor mas fora de 15–40 GB
+        EpisodeFlow.Src b = named("rd", "[RD] 4K", "Hulk.2160p.B.mkv", 28.0);   // dentro do bom
+        EpisodeFlow.Src d = named("rd", "[RD] 4K", "Hulk.2160p.D.mkv", 70.0);   // mais pesada
+        assertEquals(b.filename, SlowSource.choose(cur, Arrays.asList(cur, d, a, b), new HashSet<>(), new HashSet<>()).src.filename);
+        assertEquals("sem a boa: qualquer menor", a.filename, SlowSource.choose(cur, Arrays.asList(cur, d, a), new HashSet<>(), new HashSet<>()).src.filename);
+    }
+
+    @Test
+    public void trocaRepetidaNaoVoltaAsTentadas() {
+        EpisodeFlow.Src cur = named("torbox", "[TB] 4K", "Hulk.2008.2160p.UHD.REMUX.mkv", 58.3);
+        EpisodeFlow.Src b = named("rd", "[RD+] 4K", "Hulk.2160p.B.mkv", 28.0), d = named("rd", "[RD] 4K", "Hulk.2160p.D.mkv", 20.0);
+        List<EpisodeFlow.Src> pool = Arrays.asList(cur, b, d);
+        HashSet<String> ids = new HashSet<>(Arrays.asList(EpisodeFlow.identity(cur), EpisodeFlow.identity(b)));
+        HashSet<String> urls = new HashSet<>(Arrays.asList(cur.url, b.url));
+        // agora a lenta é b (já tentada a cur): vai para d, nunca volta a cur
+        SlowSource.Choice c = SlowSource.choose(b, pool, ids, urls);
+        assertEquals(d.filename, c.src.filename);
+        ids.add(EpisodeFlow.identity(d)); urls.add(d.url);
+        assertEquals("tudo tentado: nada", SlowSource.Choice.NONE, SlowSource.choose(d, pool, ids, urls).kind);
+    }
+
     @Test
     public void semTamanhoVaiPelaResolucao() {
         EpisodeFlow.Src a = src("rd", "Filme.2160p.mkv", 0), b = src("rd", "Filme.1080p.mkv", 0), c = src("rd", "Filme.720p.mkv", 0);
