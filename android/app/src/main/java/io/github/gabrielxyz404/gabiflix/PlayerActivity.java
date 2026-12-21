@@ -1526,7 +1526,7 @@ public class PlayerActivity extends Activity {
             case Engine.Event.TimeChanged:
                 long t = player.getTime(), len = player.getLength();
                 if (!perfTime && t > 0) { perfTime = true; perf("tempo a andar (" + t + " ms)"); maybeReportStart(t); }
-                if (!perfPoint && perfTime && !buffering && t + 1500 >= perfWant) { perfPoint = true; perf("a andar no ponto certo (" + t + " ms)"); }   // numa retomada o 1.º t>0 vem antes do salto; este só depois dele
+                if (!perfPoint && perfTime && !buffering && t >= (perfWant > 0 ? perfWant + 1000 : 1)) { perfPoint = true; perf("a andar no ponto certo (" + t + " ms)"); }   // numa retomada o motor já diz t=ponto antes de ter os dados do salto: só conta quando o tempo avançou 1 s
                 if (len > 0) seek.setSeekable(true);
                 long nowT = SystemClock.uptimeMillis();
                 if (seeker.onTime(t, nowT)) seekLanded();
