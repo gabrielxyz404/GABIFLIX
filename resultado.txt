@@ -1,0 +1,37 @@
+cenario=api24-720p-1gb api=24 abi=x86 modelo=sdk_google_atv_x86
+ecra=Physical size: 1280x720  Physical density: 213 
+ram=MemTotal: 1030472 kB heapsize=256m lowram=
+OK    instalou
+OK    abre a página inicial da TV
+arranque frio (emulador, só para comparar cenários): ThisTime: 295 TotalTime: 427 WaitTime: 433 
+OK    navega com DPAD sem fechar (    mFocusedApp=Token{b1ced5e ActivityRecord{9b49699 u0 io.github.gabrielxyz404.gabiflix/.tv.TvProfilesActivity t5}}   mCurrentFocus=Window{ac34a36 u0 io.github.gabrielxyz404.gabiflix/io.github.gabrielxyz404.gabiflix.tv.TvProfilesActivity} )
+MEDIDA cenario=api24-720p-1gb api=24 arranque_total_ms=458 arranque_displayed_ms=0 (total:  456 458 476 493 392 | displayed:  0 0 0 0 0) pss_kb_apos_30s=30525 pss_mb=29 apk_bytes=49043813 apk_mb=46
+OK    medições feitas com a app viva
+OK    abertura: montada e já removida 3 s depois
+FALHA abertura voltou ou a Início perdeu o foco (montada=1 vistas=0     mFocusedApp=Token{91215d0 ActivityRecord{df03193 u0 com.google.android.leanbacklauncher/.MainActivity t1}}   mCurrentFocus=Window{4ef9160 u0 com.google.android.leanbacklauncher/com.google.android.leanbacklauncher.MainActivity} )
+Starting: Intent { cmp=io.github.gabrielxyz404.gabiflix/.tv.TvHomeActivity (has extras) }
+FALHA a ficha não abriu em 30 s (    mFocusedApp=Token{b553bbf ActivityRecord{1f78dde u0 io.github.gabrielxyz404.gabiflix/.tv.TvProfilesActivity t12}}   mCurrentFocus=Window{708e3b7 u0 io.github.gabrielxyz404.gabiflix/io.github.gabrielxyz404.gabiflix.tv.TvProfilesActivity} )
+FALHA a ficha fechou ao navegar (    mFocusedApp=Token{b553bbf ActivityRecord{1f78dde u0 io.github.gabrielxyz404.gabiflix/.tv.TvProfilesActivity t12}}   mCurrentFocus=Window{708e3b7 u0 io.github.gabrielxyz404.gabiflix/io.github.gabrielxyz404.gabiflix.tv.TvProfilesActivity} )
+OK    BACK na ficha não fecha a app com erro (    mFocusedApp=Token{91215d0 ActivityRecord{df03193 u0 com.google.android.leanbacklauncher/.MainActivity t1}}   mCurrentFocus=Window{4ef9160 u0 com.google.android.leanbacklauncher/com.google.android.leanbacklauncher.MainActivity} )
+Starting: Intent { cmp=io.github.gabrielxyz404.gabiflix/.tv.TvHomeActivity (has extras) }
+FALHA a pesquisa não abriu em 30 s (    mFocusedApp=Token{7728795 ActivityRecord{fc9eb4c u0 io.github.gabrielxyz404.gabiflix/.tv.TvProfilesActivity t13}}   mCurrentFocus=Window{d9d144d u0 io.github.gabrielxyz404.gabiflix/io.github.gabrielxyz404.gabiflix.tv.TvProfilesActivity} )
+FALHA pesquisa -> abrir resultado: a ficha não abriu (    mFocusedApp=Token{7728795 ActivityRecord{fc9eb4c u0 io.github.gabrielxyz404.gabiflix/.tv.TvProfilesActivity t13}}   mCurrentFocus=Window{344bf7c u0 io.github.gabrielxyz404.gabiflix/io.github.gabrielxyz404.gabiflix.tv.TvProfilesActivity} )
+FALHA pesquisa -> abrir resultado: a ficha fechou ou a app morreu (    mFocusedApp=Token{7728795 ActivityRecord{fc9eb4c u0 io.github.gabrielxyz404.gabiflix/.tv.TvProfilesActivity t13}}   mCurrentFocus=Window{344bf7c u0 io.github.gabrielxyz404.gabiflix/io.github.gabrielxyz404.gabiflix.tv.TvProfilesActivity} )
+FALHA a ficha da pesquisa fechou ao navegar (    mFocusedApp=Token{7728795 ActivityRecord{fc9eb4c u0 io.github.gabrielxyz404.gabiflix/.tv.TvProfilesActivity t13}}   mCurrentFocus=Window{344bf7c u0 io.github.gabrielxyz404.gabiflix/io.github.gabrielxyz404.gabiflix.tv.TvProfilesActivity} )
+FALHA BACK da ficha não voltou à pesquisa (    mFocusedApp=Token{91215d0 ActivityRecord{df03193 u0 com.google.android.leanbacklauncher/.MainActivity t1}}   mCurrentFocus=Window{4ef9160 u0 com.google.android.leanbacklauncher/com.google.android.leanbacklauncher.MainActivity} )
+FALHA ficha da série Pokémon não abriu (    mFocusedApp=Token{19b684f ActivityRecord{a9f52ae u0 io.github.gabrielxyz404.gabiflix/.tv.TvProfilesActivity t14}}   mCurrentFocus=Window{f361247 u0 io.github.gabrielxyz404.gabiflix/io.github.gabrielxyz404.gabiflix.tv.TvProfilesActivity} )
+FALHA ficha da série Pokémon fechou (    mFocusedApp=Token{19b684f ActivityRecord{a9f52ae u0 io.github.gabrielxyz404.gabiflix/.tv.TvProfilesActivity t14}}   mCurrentFocus=Window{f361247 u0 io.github.gabrielxyz404.gabiflix/io.github.gabrielxyz404.gabiflix.tv.TvProfilesActivity} )
+Starting: Intent { cmp=io.github.gabrielxyz404.gabiflix/.tv.TvHomeActivity (has extras) }
+FALHA o leitor não abriu em 40 s (    mFocusedApp=Token{2fdd840 ActivityRecord{660b7c3 u0 io.github.gabrielxyz404.gabiflix/.tv.TvProfilesActivity t15}}   mCurrentFocus=Window{e766f58 u0 io.github.gabrielxyz404.gabiflix/io.github.gabrielxyz404.gabiflix.tv.TvProfilesActivity} )
+FALHA o leitor fechou ou a app morreu em 15 s (    mFocusedApp=Token{2fdd840 ActivityRecord{660b7c3 u0 io.github.gabrielxyz404.gabiflix/.tv.TvProfilesActivity t15}}   mCurrentFocus=Window{e766f58 u0 io.github.gabrielxyz404.gabiflix/io.github.gabrielxyz404.gabiflix.tv.TvProfilesActivity} )
+FALHA o leitor fechou ao usar o comando (    mFocusedApp=Token{2fdd840 ActivityRecord{660b7c3 u0 io.github.gabrielxyz404.gabiflix/.tv.TvProfilesActivity t15}}   mCurrentFocus=Window{fd47ce9 u0 io.github.gabrielxyz404.gabiflix/io.github.gabrielxyz404.gabiflix.tv.TvProfilesActivity} )
+OK    BACK no leitor sai sem matar a app
+mem:  Native Heap 6426 6368 0 0 19456 17556 1899
+mem:  Java Heap: 17660
+mem:  Native Heap: 6368
+mem:  Graphics: 0
+mem:  TOTAL: 36785 TOTAL SWAP PSS: 0
+OK    sem erro fatal nem ANR da app no registo
+OK    sem NoSuchMethod/NoClassDef/TLS no registo
+OK    captura da página inicial não está vazia (36056 bytes)
+total de falhas: 13
