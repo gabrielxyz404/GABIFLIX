@@ -36,7 +36,9 @@ def titulos(ctx, lg):
     def tmdb(route):
         u = route.request.url
         if route.request.method == "OPTIONS": return route.fulfill(status=204, headers=cors)
-        m = re.search(r"/meta/(\w+)/(tt\d+)\.json", u); ty, tt = m.group(1), m.group(2)
+        m = re.search(r"/meta/(\w+)/(tt\d+)\.json", u)
+        if not m: return route.fulfill(status=200, headers=cors, body=J.dumps({"metas": [], "catalogs": []}))   # pesquisa por nome e manifesto (v-search.js): nada
+        ty, tt = m.group(1), m.group(2)
         d, ep, ov = LOC.get(lg, LOC["es"]); meta = {"id": tt, "type": ty, "name": "Nome local " + lg, "description": d if ty == "movie" else d + " (série)"}
         if ty == "series": meta["videos"] = [{"id": f"{tt}:{s}:{e}", "season": s, "episode": e, "name": f"{ep} {s}x{e} ({lg})", "overview": ov} for s in (1, 2) for e in (1, 2, 3)]
         route.fulfill(status=200, headers=cors, body=J.dumps({"meta": meta}))
