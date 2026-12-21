@@ -134,7 +134,7 @@ WIKI_DISAMB = {"Christopher Nolan"}
 WIKI_FILM = {"Realizador Um"}
 
 class State:
-    def __init__(self): self.addons = json.loads(json.dumps(ADDONS)); self.addon_sets = []; self.catalog_fail = False; self.catalog_total = 250; self.puts = []; self.logins = 0; self.stream_hits = []; self.lib = library(); self.fail_login = False; self.search_fail = False; self.wiki_hits = []; self.wiki_fail = False; self.cat_hits = []
+    def __init__(self): self.addons = json.loads(json.dumps(ADDONS)); self.addon_sets = []; self.catalog_fail = False; self.catalog_total = 250; self.puts = []; self.logins = 0; self.stream_hits = []; self.lib = library(); self.fail_login = False; self.search_fail = False; self.wiki_hits = []; self.wiki_fail = False; self.cat_hits = []; self.tmdb = {}; self.tmdb_hits = []; self.tmdb_fail = False
 
 def install(ctx, st, site_host="localhost:8099", abertura=False):
     # a abertura animada (arranque a frio) cobre a página e apanhava os cliques: nas provas que não são dela, a janela já "abriu" (sessionStorage do próprio site)
@@ -190,6 +190,24 @@ def install(ctx, st, site_host="localhost:8099", abertura=False):
             return route.fulfill(status=200, headers=h, body=json.dumps({"metas": catalog_metas(m.group(1), m.group(2), ex.get("genre"), int(ex.get("skip", 0)), st.catalog_total)}))
         route.fulfill(status=200, headers=h, body=json.dumps({"metas": []}))
     ctx.route(CINEMETA + "/**", cine)
+
+    def tmdb(route):
+        """addon público TMDB (tmdb.elfhosted.com) de mentira: o que está em st.tmdb["<língua>:<tipo>"] responde à pesquisa; sem nada, lista vazia (as provas nunca tocam na rede real)"""
+        import urllib.parse as up
+        u = route.request.url; h = {**CORS, "content-type": "application/json"}
+        if route.request.method == "OPTIONS": return route.fulfill(status=204, headers=CORS)
+        st.tmdb_hits.append(u)
+        if st.tmdb_fail: return route.fulfill(status=500, headers=CORS, body="erro")
+        path = up.unquote(u.split("tmdb.elfhosted.com", 1)[1]); lg = (re.match(r'/\{"language":"([^"]+)"\}', path) or [None, "en-US"])[1]
+        if path.endswith("/manifest.json"):
+            return route.fulfill(status=200, headers=h, body=json.dumps({"id": "tmdb.mock", "name": "TMDB", "resources": ["catalog", "meta"], "types": ["movie", "series"],
+                "catalogs": [{"type": t, "id": "tmdb.top", "name": "Popular", "extra": [{"name": "skip"}]} for t in ("movie", "series")] + [{"type": t, "id": "tmdb.search", "name": "Pesquisa", "extra": [{"name": "search", "isRequired": True}]} for t in ("movie", "series")]}))
+        m = re.search(r"/catalog/(\w+)/tmdb\.search/search=(.*)\.json", path)
+        if m: return route.fulfill(status=200, headers=h, body=json.dumps({"metas": st.tmdb.get(lg + ":" + m.group(1), [])}))
+        m = re.search(r"/meta/(\w+)/(tmdb:\d+)\.json", path)
+        if m: return route.fulfill(status=200, headers=h, body=json.dumps({"meta": st.tmdb.get("meta:" + m.group(2), {})}))
+        route.fulfill(status=200, headers=h, body=json.dumps({"meta": {}, "metas": []}))
+    ctx.route("https://tmdb.elfhosted.com/**", tmdb)
 
     def strm(route):
         u = route.request.url; h = {**CORS, "content-type": "application/json"}
@@ -247,4 +265,4 @@ def install(ctx, st, site_host="localhost:8099", abertura=False):
         u = route.request.url
         if u.startswith(("http://localhost", "http://127.0.0.1", "data:", "blob:")): return route.continue_()
         route.fulfill(status=204, headers=CORS, body="")
-    ctx.route(re.compile(r"^https://(?!api\.strem\.io|frameplay-contas\.frameplay-casa\.workers\.dev|en\.wikipedia\.org|thumb\.wikimedia\.org|v3-cinemeta\.strem\.io|mock-streams2?\.test|fake-addon-[^/]*\.test|images\.(metahub\.space|justwatch\.com)|live\.metahub\.space).*"), other)
+    ctx.route(re.compile(r"^https://(?!api\.strem\.io|tmdb\.elfhosted\.com|frameplay-contas\.frameplay-casa\.workers\.dev|en\.wikipedia\.org|thumb\.wikimedia\.org|v3-cinemeta\.strem\.io|mock-streams2?\.test|fake-addon-[^/]*\.test|images\.(metahub\.space|justwatch\.com)|live\.metahub\.space).*"), other)
