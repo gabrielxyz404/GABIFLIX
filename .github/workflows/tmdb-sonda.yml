@@ -12,14 +12,8 @@ jobs:
       - name: Cinemeta beast
         run: |
           B=https://v3-cinemeta.strem.io
-          for T in movie series; do
-            for S in "" "&skip=20" "&skip=40"; do
-              echo "== $T beast $S"
-              curl -s -m 30 "$B/catalog/$T/top/search=beast$S.json" | python3 -c "
+          curl -s -m 30 "$B/catalog/movie/top/search=beast.json" | python3 -c "
           import sys,json
-          d=json.load(sys.stdin); ms=d.get('metas',[]); print(len(ms))
-          print([(m.get('id'),m.get('name'),m.get('releaseInfo'),bool(m.get('poster'))) for m in ms])"
-            done
-          done
-          echo "== meta"; curl -s -m 30 "$B/meta/movie/tt13223398.json" | head -c 400
-          echo; echo "== beast 2022"; curl -s -m 30 "$B/catalog/movie/top/search=beast%202022.json" | python3 -c "import sys,json;print([(m['id'],m['name']) for m in json.load(sys.stdin)['metas']][:6])"
+          for m in json.load(sys.stdin)['metas'][:4]: print(json.dumps({k:m.get(k) for k in ('id','type','name','releaseInfo','year','poster','imdb_id','posterShape')}))"
+          for u in "https://images.metahub.space/poster/small/tt13223398/img" "https://images.metahub.space/poster/medium/tt13223398/img" "https://images.metahub.space/poster/small/tt11301946/img"; do echo "$u $(curl -s -o /dev/null -m 30 -w '%{http_code} %{size_download}' $u)"; done
+          echo "== series"; curl -s -m 30 "$B/catalog/series/top/search=beast.json" | python3 -c "import sys,json;print([(m['id'],m['name'],m.get('releaseInfo')) for m in json.load(sys.stdin)['metas']])"
