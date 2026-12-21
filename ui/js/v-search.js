@@ -88,7 +88,8 @@
     // ---------- pesquisa pelo nome na língua da app (addon público TMDB, sem chave) ----------
     // O Cinemeta só conhece nomes em inglês («a besta» não dá «Beast»): o addon TMDB pesquisa nos nomes da língua pedida e devolve o título localizado com o código IMDb.
     // Códigos «tmdb:123» convertem-se em «tt…» pela ficha (os que não convertem ficam de fora). Qualquer falha dá lista vazia: a pesquisa segue só com o resto.
-    var TM_BASE = 'https://tmdb.elfhosted.com/', TM_LANGS = { pt: ['pt-PT', 'pt-BR'], es: ['es-ES'], fr: ['fr-FR'], de: ['de-DE'] }, tmCatMem = {}, TM_MAX = 8;
+    var TM_BASE = 'https://tmdb.elfhosted.com/', TM_LANGS = { pt: ['pt-PT', 'pt-BR', 'en-US'], en: ['en-US', 'pt-PT'], es: ['es-ES', 'en-US'], fr: ['fr-FR', 'en-US'], de: ['de-DE', 'en-US'] }, tmCatMem = {}, tmImdb = {}, TM_MAX = 6;
+    // sempre em português E em inglês, seja qual for a língua da app: «a besta» e «beast» dão o mesmo filme (o TMDB também casa os títulos alternativos)
     function tmRoot(tag) { return TM_BASE + encodeURIComponent('{"language":"' + tag + '"}'); }
     function getJ(url, ctl, ms) {
         return FP.fetch(url, { signal: ctl ? ctl.signal : undefined, timeout: ms || 8000 }).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); });
@@ -111,11 +112,14 @@
     }
     // «tmdb:123» -> «tt…» pela ficha do próprio addon; null se não der
     function tmToImdb(tag, type, id, ctl) {
-        return getJ(tmRoot(tag) + '/meta/' + type + '/' + encodeURIComponent(id) + '.json', ctl, 6000).then(function (d) {
+        var ck = type + '/' + id;
+        if (tmImdb[ck]) return tmImdb[ck];   // o código IMDb não depende da língua: pedido uma só vez
+        tmImdb[ck] = getJ(tmRoot(tag) + '/meta/' + type + '/' + encodeURIComponent(id) + '.json', ctl, 6000).then(function (d) {
             var m = (d && d.meta) || {}, c = [m.imdb_id, m.id];
             for (var i = 0; i < c.length; i++) if (/^tt\d+$/.test(String(c[i] || ''))) return c[i];
             return null;
-        }, function () { return null; });
+        }, function () { return null; }).then(function (tt) { if (!tt) delete tmImdb[ck]; return tt; });
+        return tmImdb[ck];
     }
     function tmOne(tag, c, term, ctl) {
         return getJ(tmRoot(tag) + '/catalog/' + c.type + '/' + encodeURIComponent(c.id) + '/search=' + encodeURIComponent(term) + '.json', ctl).then(function (d) {
@@ -130,18 +134,18 @@
     }
     // todas as línguas e os dois tipos em paralelo; ordem: 1.ª língua (filmes e séries intercalados), depois as outras
     function tmSearch(term, ctl) {
-        var tags = TM_LANGS[FP.lang()] || [];
-        if (!tags.length || norm(term).length < 2) return Promise.resolve([]);
+        var tags = TM_LANGS[FP.lang()] || TM_LANGS.pt;
+        if (norm(term).length < 2) return Promise.resolve({ items: [], lists: [] });
         return Promise.all(tags.map(function (tag) {
             return tmCats(tag, ctl).then(function (cats) { return Promise.all(cats.map(function (c) { return tmOne(tag, c, term, ctl); })); });
         })).then(function (byLang) {
-            var out = [], seen = {};
-            byLang.forEach(function (lists) {
+            var out = [], seen = {}, all = [];
+            byLang.forEach(function (lists) { all = all.concat(lists);
                 var max = Math.max.apply(null, [0].concat(lists.map(function (l) { return l.length; })));
                 for (var i = 0; i < max; i++) lists.forEach(function (l) { var m = l[i]; if (m && !seen[m.id]) { seen[m.id] = 1; out.push(m); } });
             });
-            return out;
-        }, function () { return []; });
+            return { items: out, lists: all };
+        }, function () { return { items: [], lists: [] }; });
     }
     // «a besta 2022» / «2022 a besta»: o ano desambigua (os catálogos por nome não o entendem); devolve { name, year }
     function splitYear(q) {
@@ -169,14 +173,21 @@
         return out;
     }
     // ordem: título igual ao termo (e do ano pedido, se houver) primeiro, depois o do ano pedido, depois o título igual, o resto; capa que falhou por último; a ordem de chegada mantém-se dentro de cada grupo
-    function rank(items, q, year, alt) {
-        var nq = norm(q).trim();
+    function rank(items, q, year, alt, rr) {
+        var nq = nkey(q);
         function g(m) {
             if (failedPoster[m.id]) return 4;
-            var ex = !!nq && ((alt && alt[m.id]) || [norm(m.name || '').trim()]).indexOf(nq) >= 0, ym = !!year && yearOf(m).slice(0, 4) === year;
+            var ex = !!nq && ((alt && alt[m.id]) || [nkey(m.name || '')]).indexOf(nq) >= 0, ym = !!year && yearOf(m).slice(0, 4) === year;
             return ex && (ym || !year) ? 0 : ym ? 1 : ex ? 2 : 3;
         }
-        return items.map(function (m, i) { return { m: m, i: i, g: g(m) }; }).sort(function (a, b) { return a.g - b.g || a.i - b.i; }).map(function (x) { return x.m; });
+        // dentro de cada grupo: o mais popular primeiro (soma de 1/(posição) nas listas de cada fonte: o que várias fontes põem no topo ganha), depois a ordem de chegada
+        return items.map(function (m, i) { return { m: m, i: i, g: g(m), r: (rr && rr[m.id]) || 0 }; }).sort(function (a, b) { return a.g - b.g || b.r - a.r || a.i - b.i; }).map(function (x) { return x.m; });
+    }
+    // chave de comparação de títulos: sem acentos, maiúsculas, pontuação nem artigo inicial («A Besta» = «besta», «The Godfather» = «godfather»)
+    var ART = { a: 1, o: 1, as: 1, os: 1, um: 1, uma: 1, the: 1, an: 1, el: 1, la: 1, le: 1, les: 1, los: 1, las: 1, l: 1, der: 1, die: 1, das: 1 };
+    function nkey(s) {
+        var n = norm(s).trim(), t = n.split(' ');
+        return t.length > 1 && ART[t[0]] ? t.slice(1).join(' ') : n;
     }
 
     // junta tudo: primeiro o índice em português; depois os catálogos intercalados (1º filme, 1ª série, 2º filme...), sem repetir códigos
@@ -189,7 +200,10 @@
             if (r) lists.push(r.map(function (m) { var o = Object.assign({ type: c.type }, m), e = imap && imap[m.id]; if (e && e.type && e.type !== o.type) o.type = e.type; return o; }));   // o índice local já sabe o tipo certo
         });
         var seen = {}, out = [], alt = {};   // alt: todos os nomes com que cada código apareceu («Beast» no Cinemeta, «A Besta» no TMDB): o termo igual a qualquer um conta
-        function note(m) { if (m && m.id) (alt[m.id] = alt[m.id] || []).push(norm(m.name || '').trim()); }
+        var rr = {};
+        function note(m) { if (m && m.id) (alt[m.id] = alt[m.id] || []).push(nkey(m.name || '')); }
+        function pop(l) { l.forEach(function (m, i) { if (m && m.id) rr[m.id] = (rr[m.id] || 0) + 1 / (1 + i); }); }
+        pop(localList(sp.name)); (tm && tm.lists || []).forEach(pop); lists.forEach(pop);
         localList(q).concat(sp.year ? localList(sp.name) : []).forEach(function (m) { note(m); if (!seen[m.id]) { seen[m.id] = true; localIds[m.id] = 1; out.push(m); } });
         // depois o addon TMDB (nome na língua da app), antes dos catálogos da conta: é ele que dá «A Besta» a quem escreve em português
         if (tm && tm.items) tm.items.forEach(function (m) { note(m); if (m.id && !seen[m.id] && !isJunk(m, false)) { seen[m.id] = true; out.push(m); } });
@@ -208,7 +222,7 @@
         var cnt = {};
         out.forEach(function (m) { var k = norm(m.name || ''); cnt[k] = (cnt[k] || 0) + 1; });
         out = out.map(function (m) { var y = yearOf(m).slice(0, 4); return cnt[norm(m.name || '')] > 1 && /^\d{4}$/.test(y) ? Object.assign({}, m, { dup: y }) : m; });
-        return { items: rank(out, sp.name, sp.year, alt), loading: loading, total: cats.length };
+        return { items: rank(out, sp.name, sp.year, alt, rr), loading: loading, total: cats.length };
     }
 
     function detailHref(m) { return '#/detail/' + encodeURIComponent(m.type) + '/' + encodeURIComponent(m.id); }
@@ -314,13 +328,13 @@
             var term = q.trim();
             addHist(q);
             data = { items: [], loading: true, total: 1 }; render();
-            var got = [], cats = [], stopped = false, ctls = [], tm = { done: false, items: [] };
+            var got = [], cats = [], stopped = false, ctls = [], tm = { done: false, items: [], lists: [] };
             cancel = function () { stopped = true; ctls.forEach(function (c) { try { c.abort(); } catch (e) {} }); };
             function update() { if (stopped || !alive) return; data = collect(term, cats, got, tm); render(); }
             var rq = 0; onFail = function () { if (rq) return; rq = setTimeout(function () { rq = 0; update(); }, 500); };
             loadIndex(update);
             var tctl = typeof AbortController === 'function' ? new AbortController() : null; if (tctl) ctls.push(tctl);
-            tmSearch(splitYear(term).name, tctl).then(function (l) { tm.items = l; }, function () {}).then(function () { tm.done = true; update(); });
+            tmSearch(splitYear(term).name, tctl).then(function (r) { tm.items = r.items; tm.lists = r.lists; }, function () {}).then(function () { tm.done = true; update(); });
             FP.store.addonsNow().then(function (addons) {
                 if (stopped) return;
                 cats = searchCatalogs(addons); got = cats.map(function () { return undefined; });

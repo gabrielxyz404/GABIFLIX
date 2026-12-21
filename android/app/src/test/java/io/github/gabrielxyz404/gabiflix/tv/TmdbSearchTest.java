@@ -44,10 +44,14 @@ public class TmdbSearchTest {
         assertEquals("movie", r.get(0).optString("type"));
     }
 
-    @Test public void englishAsksNothing() {
-        final AtomicInteger calls = new AtomicInteger();
-        assertTrue(Conta.tmdbSearch("beast", "en", url -> { calls.incrementAndGet(); return metas(); }).isEmpty());
-        assertEquals(0, calls.get());
+    @Test public void everyLanguageAsksPortugueseAndEnglish() {
+        final java.util.Set<String> tags = java.util.Collections.synchronizedSet(new HashSet<String>());
+        for (String lg : new String[]{"pt", "en", "es"}) {
+            tags.clear();
+            Conta.tmdbSearch("beast", lg, url -> { for (String t : new String[]{"pt-PT", "pt-BR", "en-US", "es-ES"}) if (url.contains(t)) tags.add(t); return metas(); });
+            assertTrue(lg, tags.contains("en-US"));
+            assertTrue(lg, tags.contains("en".equals(lg) ? "pt-PT" : "pt".equals(lg) ? "pt-PT" : "es-ES"));
+        }
     }
 
     @Test public void failureGivesEmptyList() {
@@ -108,5 +112,81 @@ public class TmdbSearchTest {
         assertEquals("tt13223398", r.get(0));
         assertEquals("tt7708226", r.get(1));
         assertEquals("tt13223398", ids(LocalSearch.clean(merged, "a besta", new HashSet<String>(), new HashSet<String>())).get(0));
+    }
+
+    // ---------- bateria de pares português/inglês (sem rede) ----------
+    // {código, tipo, pt-PT, pt-BR, inglês, ano, consultas separadas por «;»}
+    private static final String[][] PARES = {
+        {"tt13223398", "movie", "A Besta", "A Fera", "Beast", "2022", "a besta;beast"},
+        {"tt0068646", "movie", "O Padrinho", "O Poderoso Chefão", "The Godfather", "1972", "o padrinho;o poderoso chefão;the godfather"},
+        {"tt0317248", "movie", "Cidade de Deus", "Cidade de Deus", "City of God", "2002", "cidade de deus;city of god"},
+        {"tt0816692", "movie", "Interstellar", "Interestelar", "Interstellar", "2014", "interestelar;interstellar"},
+        {"tt2096673", "movie", "Divertida-Mente", "Divertida Mente", "Inside Out", "2015", "divertida mente;inside out"},
+        {"tt0232500", "movie", "Velocidade Furiosa", "Velozes e Furiosos", "The Fast and the Furious", "2001", "velozes e furiosos;velocidade furiosa;the fast and the furious"},
+        {"tt0137523", "movie", "Clube de Combate", "Clube da Luta", "Fight Club", "1999", "clube de combate;clube da luta;fight club"},
+        {"tt0245429", "movie", "A Viagem de Chihiro", "A Viagem de Chihiro", "Spirited Away", "2001", "a viagem de chihiro;spirited away"},
+        {"tt0468569", "movie", "O Cavaleiro das Trevas", "Batman: O Cavaleiro das Trevas", "The Dark Knight", "2008", "o cavaleiro das trevas;the dark knight"},
+        {"tt0361748", "movie", "Sacanas Sem Lei", "Bastardos Inglórios", "Inglourious Basterds", "2009", "sacanas sem lei;bastardos inglorios;inglourious basterds"},
+        {"tt0133093", "movie", "Matrix", "Matrix", "The Matrix", "1999", "matrix;the matrix"},
+        {"tt0944947", "series", "A Guerra dos Tronos", "Game of Thrones", "Game of Thrones", "2011", "a guerra dos tronos;game of thrones"},
+        {"tt2560140", "series", "Ataque dos Titãs", "Ataque dos Titãs", "Attack on Titan", "2013", "ataque dos titas;attack on titan"},
+        {"tt2861424", "series", "Rick e Morty", "Rick e Morty", "Rick and Morty", "2013", "rick e morty;rick and morty"},
+        {"tt0386676", "series", "O Escritório", "The Office", "The Office", "2005", "o escritorio;the office"},
+    };
+
+    private static String norm(String s) { return LocalSearch.normalize(s); }
+
+    /** o TMDB de mentira: casa o termo com qualquer dos nomes (pt-PT, pt-BR, inglês) e mostra o nome na língua pedida; em português o sósia vem antes do alvo, em inglês o alvo primeiro */
+    private static Conta.Fetch tmdbFake() {
+        return url -> {
+            String lg = url.contains("pt-PT") ? "pt-PT" : url.contains("pt-BR") ? "pt-BR" : "en-US";
+            String type = url.contains("/catalog/series/") || url.contains("/meta/series/") ? "series" : "movie";
+            if (url.contains("/meta/")) {
+                String id = java.net.URLDecoder.decode(url.substring(url.indexOf("/meta/" + type + "/") + 7 + type.length()).replace(".json", ""), "UTF-8");
+                for (int n = 0; n < PARES.length; n++) if (id.equals("tmdb:" + (1000 + n)) || id.equals("tmdb:" + (9000 + n)))
+                    return "{\"meta\":{\"id\":\"" + id + "\",\"imdb_id\":\"" + (id.equals("tmdb:" + (1000 + n)) ? PARES[n][0] : "tt99" + (100000 + n)) + "\"}}";
+                return "{\"meta\":{}}";
+            }
+            String q = norm(java.net.URLDecoder.decode(url.substring(url.indexOf("search=") + 7).replace(".json", ""), "UTF-8"));
+            List<String[]> hit = new ArrayList<>();   // {alvo|sósia, n}
+            for (int n = 0; n < PARES.length; n++) {
+                if (!PARES[n][1].equals(type)) continue;
+                if (!(norm(PARES[n][2]).contains(q) || norm(PARES[n][3]).contains(q) || norm(PARES[n][4]).contains(q))) continue;
+                boolean pt = lg.startsWith("pt");
+                if (pt) { hit.add(new String[]{"s", "" + n}); hit.add(new String[]{"a", "" + n}); } else { hit.add(new String[]{"a", "" + n}); hit.add(new String[]{"s", "" + n}); }
+            }
+            StringBuilder b = new StringBuilder("{\"metas\":[");
+            for (int i = 0; i < hit.size(); i++) {
+                int n = Integer.parseInt(hit.get(i)[1]); boolean alvo = hit.get(i)[0].equals("a");
+                String nm = lg.equals("en-US") ? PARES[n][4] : lg.equals("pt-BR") ? PARES[n][3] : PARES[n][2];
+                int y = Integer.parseInt(PARES[n][5]);
+                b.append(i > 0 ? "," : "").append("{\"id\":\"tmdb:").append(alvo ? 1000 + n : 9000 + n).append("\",\"name\":\"").append(nm).append("\",\"releaseInfo\":\"").append(alvo ? y : (n % 2 == 1 ? y + 1 : y - 3)).append("\",\"poster\":\"https://x/p.jpg\"}");
+            }
+            return b.append("]}").toString();
+        };
+    }
+
+    /** o Cinemeta de mentira: só conhece o nome inglês; os sósias vêm à frente do alvo (como os dois «Beast» de 2022) */
+    private static List<JSONObject> cinemeta(String q, String type) throws Exception {
+        List<JSONObject> out = new ArrayList<>(); String nq = norm(q);
+        for (int pass = 0; pass < 2; pass++) for (int n = 0; n < PARES.length; n++) {
+            if (!PARES[n][1].equals(type) || !norm(PARES[n][4]).contains(nq)) continue;
+            boolean alvo = pass == 1; int y = Integer.parseInt(PARES[n][5]);
+            out.add(m(alvo ? PARES[n][0] : "tt99" + (100000 + n), PARES[n][4], "" + (alvo ? y : (n % 2 == 1 ? y + 1 : y - 3)), "https://x/c.jpg").put("type", type).put("rr", 1.0 / (1 + out.size())));
+        }
+        return out;
+    }
+
+    @Test public void portugueseOrEnglishTitleGivesTheSameFilmInTheTopThree() throws Exception {
+        int checked = 0;
+        for (String[] p : PARES) for (String q : p[6].split(";")) {
+            List<JSONObject> tm = Conta.tmdbSearch(q, "pt", tmdbFake());
+            List<JSONObject> cine = new ArrayList<>(cinemeta(q, "movie")); cine.addAll(cinemeta(q, "series"));
+            List<JSONObject> merged = LocalSearch.merge(LocalSearch.merge(new ArrayList<JSONObject>(), tm), cine);
+            List<String> r = ids(LocalSearch.clean(merged, q, new HashSet<String>(), new HashSet<String>()));
+            assertTrue("«" + q + "» -> " + p[4] + " " + p[0] + " em " + r.subList(0, Math.min(5, r.size())), r.subList(0, Math.min(3, r.size())).contains(p[0]));
+            checked++;
+        }
+        assertTrue(checked >= 30);
     }
 }

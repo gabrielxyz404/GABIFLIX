@@ -427,7 +427,7 @@ final class Conta {
             JSONArray arr = got[t];   // got[1] foi escrito pela outra thread antes do join(): visível aqui
             if (arr != null) for (int i = 0; i < arr.length() && i < 80; i++) {
                 JSONObject m = arr.optJSONObject(i);
-                try { if (m != null && seen.add(m.optString("id"))) { if (!m.has("type")) m.put("type", types[t]); out.add(m); } } catch (JSONException ignored) {}
+                try { if (m != null && seen.add(m.optString("id"))) { if (!m.has("type")) m.put("type", types[t]); m.put("rr", 1.0 / (1 + i)); out.add(m); } } catch (JSONException ignored) {}
             }
         }
         return out;
@@ -450,7 +450,9 @@ final class Conta {
     // O Cinemeta só conhece nomes em inglês («a besta» não dá «Beast»). O addon TMDB pesquisa nos nomes da língua pedida e devolve o título localizado com o código IMDb
     // (ou «tmdb:123», que se converte em «tt…» pela ficha do próprio addon; sem conversão o item fica de fora). Falha ou língua inglesa: lista vazia.
     private static final String TMDB_SEARCH_ID = "tmdb.search";
-    private static final int TMDB_MAX = 8;
+    private static final int TMDB_MAX = 6;
+    /** «tmdb:123» -> «tt…»: não depende da língua, pede-se uma vez só */
+    private static final java.util.Map<String, String> TMDB_IMDB = new ConcurrentHashMap<>();
 
     private static String enc(String s) {
         try { return java.net.URLEncoder.encode(s, "UTF-8").replace("+", "%20"); } catch (Exception e) { return s; }
@@ -460,9 +462,11 @@ final class Conta {
 
     /** separado de {@link #tmdbSearch(String)} para o teste da JVM trocar a rede por pedidos simulados (e a língua) */
     static List<JSONObject> tmdbSearch(String q, String lang, Fetch fetch) {
-        final String[] tags = "pt".equals(lang) ? new String[]{"pt-PT", "pt-BR"} : "es".equals(lang) ? new String[]{"es-ES"} : "fr".equals(lang) ? new String[]{"fr-FR"} : "de".equals(lang) ? new String[]{"de-DE"} : new String[0];
+        // sempre em português E em inglês, seja qual for a língua da app: «a besta» e «beast» dão o mesmo filme (o TMDB também casa os títulos alternativos)
+        final String[] tags = "en".equals(lang) ? new String[]{"en-US", "pt-PT"} : "es".equals(lang) ? new String[]{"es-ES", "en-US"} : "fr".equals(lang) ? new String[]{"fr-FR", "en-US"}
+                : "de".equals(lang) ? new String[]{"de-DE", "en-US"} : new String[]{"pt-PT", "pt-BR", "en-US"};
         List<JSONObject> out = new ArrayList<>();
-        if (tags.length == 0 || q == null || q.trim().length() < 2) return out;
+        if (q == null || q.trim().length() < 2) return out;
         final String[] types = {"movie", "series"};
         final List<List<JSONObject>> got = new ArrayList<>();
         final List<Thread> ts = new ArrayList<>();
@@ -474,14 +478,19 @@ final class Conta {
         }
         long end = System.currentTimeMillis() + 9000;
         for (Thread t : ts) { try { t.join(Math.max(1, end - System.currentTimeMillis())); } catch (InterruptedException e) { Thread.currentThread().interrupt(); break; } }
-        Set<String> seen = new HashSet<>();
+        java.util.Map<String, JSONObject> seen = new java.util.HashMap<>();
         synchronized (got) {
             // 1.ª língua primeiro (filmes e séries intercalados), depois as outras
             for (int g = 0; g < tags.length; g++) {
                 List<JSONObject> a = got.get(g * 2), b = got.get(g * 2 + 1);
                 int n = Math.max(a == null ? 0 : a.size(), b == null ? 0 : b.size());
                 for (int i = 0; i < n; i++) for (List<JSONObject> l : java.util.Arrays.asList(a, b)) {
-                    if (l != null && i < l.size() && seen.add(l.get(i).optString("id"))) out.add(l.get(i));
+                    if (l == null || i >= l.size()) continue;
+                    JSONObject m = l.get(i), first = seen.get(m.optString("id"));
+                    try {
+                        if (first == null) { JSONObject c = new JSONObject(m.toString()); seen.put(c.optString("id"), c); out.add(c); }
+                        else first.put("rr", first.optDouble("rr", 0) + m.optDouble("rr", 0));   // várias listas com o título: mais popular
+                    } catch (Exception ignored) {}
                 }
             }
         }
@@ -509,12 +518,14 @@ final class Conta {
         for (int i = 0; i < cand.size(); i++) {
             final int at = i; final String id = cand.get(i).optString("id");
             if (id.startsWith("tt")) { tt[at] = id; continue; }
+            String known = TMDB_IMDB.get(type + "/" + id);
+            if (known != null) { tt[at] = known; continue; }
             Thread t = new Thread(() -> {
                 try {
                     JSONObject meta = new JSONObject(fetch.get(root + "/meta/" + type + "/" + enc(id) + ".json")).optJSONObject("meta");
                     String x = meta == null ? "" : meta.optString("imdb_id");
                     if (!x.matches("tt\\d+")) x = meta == null ? "" : meta.optString("id");
-                    if (x.matches("tt\\d+")) tt[at] = x;
+                    if (x.matches("tt\\d+")) { tt[at] = x; TMDB_IMDB.put(type + "/" + id, x); }
                 } catch (Exception ignored) {}
             }, "gf-tmdb-meta");
             t.setPriority(Thread.NORM_PRIORITY - 1); t.start(); ts.add(t);
@@ -525,7 +536,7 @@ final class Conta {
         for (int i = 0; i < cand.size(); i++) {
             String x = tt[i];   // escrito por outra thread antes do join: visível aqui (o que não acabou a tempo fica de fora)
             if (x == null) continue;
-            try { cand.get(i).put("id", x); out.add(cand.get(i)); } catch (JSONException ignored) {}
+            try { cand.get(i).put("id", x).put("rr", 1.0 / (1 + i)); out.add(cand.get(i)); } catch (JSONException ignored) {}
         }
         return out;
     }

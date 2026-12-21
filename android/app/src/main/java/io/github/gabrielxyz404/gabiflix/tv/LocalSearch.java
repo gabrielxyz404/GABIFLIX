@@ -115,9 +115,10 @@ final class LocalSearch {
         }
         List<Entry> hits = new ArrayList<>();
         for (List<Entry> b : buckets) for (Entry e : b) if (hits.size() < limit) hits.add(e);
+        int pos = 0;
         for (Entry e : hits) {
             try {
-                JSONObject m = new JSONObject().put("id", e.id).put("type", e.series ? "series" : "movie").put("name", e.name);
+                JSONObject m = new JSONObject().put("rr", 1.0 / (1 + pos++)).put("id", e.id).put("type", e.series ? "series" : "movie").put("name", e.name);
                 if (!e.poster.isEmpty()) m.put("poster", e.poster);
                 if (!e.year.isEmpty()) m.put("releaseInfo", e.year);
                 out.add(m);
@@ -139,8 +140,13 @@ final class LocalSearch {
             Integer i = at.get(id);
             if (i == null) { at.put(id, out.size()); out.add(m); continue; }
             String n = m.optString("name"), cur = out.get(i).optString("alt");
-            if (n.isEmpty() || n.equals(out.get(i).optString("name")) || ("|" + cur + "|").contains("|" + n + "|")) continue;
-            try { JSONObject c = new JSONObject(out.get(i).toString()); c.put("alt", cur.isEmpty() ? n : cur + "|" + n); out.set(i, c); } catch (Exception ignored) {}
+            boolean newName = !(n.isEmpty() || n.equals(out.get(i).optString("name")) || ("|" + cur + "|").contains("|" + n + "|"));
+            try {
+                JSONObject c = new JSONObject(out.get(i).toString());
+                c.put("rr", c.optDouble("rr", 0) + m.optDouble("rr", 0));   // a mesma obra em várias fontes: mais popular
+                if (newName) c.put("alt", cur.isEmpty() ? n : cur + "|" + n);
+                out.set(i, c);
+            } catch (Exception ignored) {}
         }
         return out;
     }
@@ -195,7 +201,7 @@ final class LocalSearch {
      */
     static List<JSONObject> clean(List<JSONObject> in, String query, Set<String> localIds, Set<String> failed) {
         String[] sp = splitYear(query);
-        String q = normalize(sp[0]), year = sp[1];
+        String q = nkey(sp[0]), year = sp[1];
         List<JSONObject> kept = new ArrayList<>();
         java.util.Map<String, Integer> byKey = new java.util.HashMap<>();
         for (JSONObject m : in) {
@@ -223,16 +229,29 @@ final class LocalSearch {
             g.get(n).add(m);
         }
         List<JSONObject> out = new ArrayList<>();
-        for (List<JSONObject> l : g) out.addAll(l);
+        for (List<JSONObject> l : g) {
+            // dentro do grupo, o mais popular primeiro (soma de 1/posição nas listas de cada fonte); a ordem de chegada desempata (a ordenação é estável)
+            java.util.Collections.sort(l, (a, b) -> Double.compare(b.optDouble("rr", 0), a.optDouble("rr", 0)));
+            out.addAll(l);
+        }
         return label(out);
+    }
+
+    private static final Set<String> ART = new HashSet<>(java.util.Arrays.asList("a", "o", "as", "os", "um", "uma", "the", "an", "el", "la", "le", "les", "los", "las", "l", "der", "die", "das"));
+
+    /** chave de comparação de títulos: sem acentos, maiúsculas, pontuação nem artigo inicial («A Besta» = «besta», «The Godfather» = «godfather») */
+    static String nkey(String s) {
+        String n = normalize(s);
+        int sp = n.indexOf(' ');
+        return sp > 0 && ART.contains(n.substring(0, sp)) ? n.substring(sp + 1) : n;
     }
 
     /** o nome (ou um dos outros nomes do mesmo código) é exatamente o termo */
     private static boolean named(JSONObject m, String q) {
-        if (normalize(baseName(m)).equals(q)) return true;
+        if (nkey(baseName(m)).equals(q)) return true;
         String alt = m.optString("alt");
         if (alt.isEmpty()) return false;
-        for (String a : alt.split("\\|")) if (normalize(a).equals(q)) return true;
+        for (String a : alt.split("\\|")) if (nkey(a).equals(q)) return true;
         return false;
     }
 
