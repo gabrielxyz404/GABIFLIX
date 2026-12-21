@@ -1,0 +1,37 @@
+OK    chromium phone: a abertura aparece no arranque (cubo F/P, nome FramePlay) e a animação está ligada {'existe': True, 'attr': True, 'display': 'flex', 'ab': {'saiu': None, 'inicioAntes': None, 'viu': 304.5, 'ini': 545.8000000000175}, 'hash': '', 'fa': ['ab-top', 'ab-l', 'ab-r'], 'txt': 'FPFramePlay'}
+OK    chromium phone: sai sozinha em <= 2 s depois de começar a animar (1788 ms; 2334 ms desde o pedido da página) {'saiu': 2333.5, 'inicioAntes': True, 'viu': 304.5, 'ini': 545.8000000000175}
+OK    chromium phone: a página principal carregou por baixo (já estava desenhada quando a abertura saiu) {'saiu': 2333.5, 'inicioAntes': True, 'viu': 304.5, 'ini': 545.8000000000175}
+OK    chromium phone: não reaparece ao navegar entre páginas #/
+OK    chromium phone: não reaparece ao recarregar a UI 
+OK    chromium phone: numa janela nova (arranque a frio) volta a aparecer 
+OK    chromium phone: sem erros na consola []
+OK    chromium phone: um clique salta a abertura (saiu em 232 ms) {'saiu': 598.7000000000116, 'inicioAntes': True, 'viu': 50.30000000001746, 'ini': 75.39999999999418}
+OK    chromium phone: o clique que saltou não abriu nada na página (continua no Início) 
+OK    chromium phone: sem erros na consola (clique) []
+OK    chromium phone: a tecla Enter salta a abertura [{'saiu': 605.6999999999825, 'inicioAntes': True, 'viu': 51.69999999998254, 'ini': 66.19999999998254}, 0]
+OK    chromium phone: sem erros na consola (Enter) []
+OK    chromium phone: a tecla Escape salta a abertura [{'saiu': 595.2999999999884, 'inicioAntes': True, 'viu': 43.79999999998836, 'ini': 58}, 0]
+OK    chromium phone: sem erros na consola (Escape) []
+OK    chromium phone: com GfSemAbertura no agente (app já aberta neste processo, ou testes) não há abertura {'existe': False, 'attr': False, 'display': None, 'ab': {'saiu': None, 'inicioAntes': None, 'viu': None, 'ini': None}, 'hash': '', 'fa': [], 'txt': ''}
+OK    chromium phone: movimento reduzido: só um fade curto (684 ms), sem animar as faces (['none', 'none', 'none'], {'saiu': 755.2000000000116, 'inicioAntes': True, 'viu': 46.20000000001164, 'ini': 71.70000000001164})
+OK    chromium phone: sem erros na consola (movimento reduzido) []
+OK    chromium mac: a abertura aparece no arranque (cubo F/P, nome FramePlay) e a animação está ligada {'existe': True, 'attr': True, 'display': 'flex', 'ab': {'saiu': None, 'inicioAntes': None, 'viu': 48.29999999998836, 'ini': 80.89999999999418}, 'hash': '', 'fa': ['ab-top', 'ab-l', 'ab-r'], 'txt': 'FPFramePlay'}
+OK    chromium mac: sai sozinha em <= 2 s depois de começar a animar (1793 ms; 1874 ms desde o pedido da página) {'saiu': 1874.2999999999884, 'inicioAntes': True, 'viu': 48.29999999998836, 'ini': 80.89999999999418}
+OK    chromium mac: a página principal carregou por baixo (já estava desenhada quando a abertura saiu) {'saiu': 1874.2999999999884, 'inicioAntes': True, 'viu': 48.29999999998836, 'ini': 80.89999999999418}
+OK    chromium mac: não reaparece ao navegar entre páginas #/
+OK    chromium mac: não reaparece ao recarregar a UI 
+OK    chromium mac: numa janela nova (arranque a frio) volta a aparecer 
+OK    chromium mac: sem erros na consola []
+OK    chromium mac: um clique salta a abertura (saiu em 234 ms) {'saiu': 589.3000000000175, 'inicioAntes': True, 'viu': 45.20000000001164, 'ini': 71.5}
+OK    chromium mac: o clique que saltou não abriu nada na página (continua no Início) 
+OK    chromium mac: sem erros na consola (clique) []
+OK    chromium mac: a tecla Enter salta a abertura [{'saiu': 590.1000000000058, 'inicioAntes': True, 'viu': 47.20000000001164, 'ini': 66}, 0]
+OK    chromium mac: sem erros na consola (Enter) []
+OK    chromium mac: a tecla Escape salta a abertura [{'saiu': 591.8000000000175, 'inicioAntes': True, 'viu': 49.89999999999418, 'ini': 73}, 0]
+OK    chromium mac: sem erros na consola (Escape) []
+OK    chromium mac: com GfSemAbertura no agente (app já aberta neste processo, ou testes) não há abertura {'existe': False, 'attr': False, 'display': None, 'ab': {'saiu': None, 'inicioAntes': None, 'viu': None, 'ini': None}, 'hash': '', 'fa': [], 'txt': ''}
+OK    chromium mac: movimento reduzido: só um fade curto (699 ms), sem animar as faces (['none', 'none', 'none'], {'saiu': 764.1000000000058, 'inicioAntes': True, 'viu': 45.20000000001164, 'ini': 65.20000000001164})
+OK    chromium mac: sem erros na consola (movimento reduzido) []
+OK    chromium: as animações da abertura só mexem em transform e opacity ['opacity', 'transform']
+
+35/35 OK
