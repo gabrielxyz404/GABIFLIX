@@ -70,7 +70,8 @@ final class PlayerFlow {
         this.type = type == null ? "" : type;
         this.videoId = videoId == null ? "" : videoId;
         Intent in = a.getIntent();
-        bases = SourceResolver.parseBases(in.getStringExtra(X_BASES));
+        bases = SourceResolver.parseBases(a.offline() ? null : in.getStringExtra(X_BASES));
+        if (a.offline()) resolved = noticeChecked = shortCleared = verChecked = true;   // filme transferido: nada a perguntar à rede (episódio seguinte, ficha, outras fontes)
         metaBase = in.getStringExtra(X_META_BASE);
         series = "series".equals(this.type) && EpisodeFlow.parseEpisodeId(this.videoId) != null;
         seriesId = EpisodeFlow.seriesIdOf(this.videoId);
