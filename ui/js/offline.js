@@ -243,7 +243,7 @@
         var b = button('fp-dl-line is-toggle', null, attr, fn); b.setAttribute('role', 'switch'); b.setAttribute('aria-checked', on ? 'true' : 'false');
         b.appendChild(el('span', null, label)); b.appendChild(el('b', on ? 'is-on' : '', on ? FP.t('Ligado') : FP.t('Desligado'))); return b;
     }
-    function nextOn() { return FP.ls.get(NEXT) !== '0'; }
+    function nextOn() { return FP.ls.get(NEXT) === '1'; }   // desligado de origem: gastaria dados móveis sem a pessoa pedir
     function draw() {
         if (!page) return;
         page.replaceChildren();
