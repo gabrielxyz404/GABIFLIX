@@ -175,7 +175,8 @@ def install(ctx, st, site_host="localhost:8099", abertura=False, perfil="p1"):
             pr = {"id": "p%d" % (len(st.profiles) + 1 + len(st.profile_calls)), "name": body["name"], "avatar": body["avatar"], "appLang": body.get("appLang", "auto"), "audioLang": body.get("audioLang", ""), "subLang": body.get("subLang", "pt"), "created": "2026-12-02T00:00:00.000Z"}
             st.profiles.append(pr); res = pr
         elif name == "profileUpdate":
-            st.profile_calls.append(name)
+            st.profile_calls.append(name); st.profile_bodies = getattr(st, "profile_bodies", []) + [body]
+            if getattr(st, "profile_down", False): return route.fulfill(status=500, headers=CORS, body="erro")
             pr = [x for x in st.profiles if x["id"] == body.get("id")][0]
             pr.update({k: body[k] for k in ("name", "avatar", "appLang", "audioLang", "subLang") if k in body}); res = pr
         elif name == "profileDelete":

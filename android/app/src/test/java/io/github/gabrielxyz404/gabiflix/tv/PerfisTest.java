@@ -88,6 +88,28 @@ public class PerfisTest {
         assertEquals("Deutsch", Perfis.appLangLabel("de"));
     }
 
+    @Test public void mudarSoOAudioGuardaORestoEDesfazSemPisarOMaisNovo() {
+        List<JSONObject> l = new ArrayList<>();
+        l.add(Perfis.make("p1", "Gabriel", "a3", "de", "pt", "en")); l.add(p("p2", "B"));
+        Perfis.fake(l);
+        Perfis.setCurrentForTest(Perfis.find("p1"));
+        assertEquals("pt", Perfis.putAudio("p1", "fr", null));
+        JSONObject now = Perfis.current();
+        assertEquals("fr", now.optString("audioLang"));
+        assertEquals("Gabriel", now.optString("name"));
+        assertEquals("a3", now.optString("avatar"));
+        assertEquals("de", now.optString("appLang"));
+        assertEquals("en", now.optString("subLang"));
+        assertEquals("fr", Perfis.find("p1").optString("audioLang"));
+        // a gravação de «fr» falhou, mas entretanto escolheu-se «it»: não se desfaz
+        Perfis.putAudio("p1", "it", null);
+        assertNull(Perfis.putAudio("p1", "pt", "fr"));
+        assertEquals("it", Perfis.current().optString("audioLang"));
+        assertEquals("it", Perfis.putAudio("p1", "pt", "it"));
+        assertEquals("pt", Perfis.current().optString("audioLang"));
+        assertNull(Perfis.putAudio("nao-existe", "en", null));
+    }
+
     @Test public void trocarLinguaSemContextoNaoRebenta() {
         assertFalse(Tr.setLang("de"));
         assertEquals("pt", Tr.lang());

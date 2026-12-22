@@ -96,6 +96,22 @@ with sync_playwright() as p:
         ok(hash_(pg) == "#/perfis" and pg.locator(".fp-pf-card").count() == 3, f"{tag}: apagar o perfil em uso leva ao ecrã dos perfis")
         ok(not errs, f"{tag}: sem erros na consola {errs[:2]}")
         ctx.close()
+        # Definições > «Língua do áudio preferida»: grava no perfil em uso (só o áudio), mostra o dele, e se falhar volta ao antigo com erro
+        ctx, st = novo(b, dev, [P("p1", "Gabriel", "a1", audioLang="de", subLang="en")]); errs = []; pg = ctx.new_page(); collect_errors(pg, errs)
+        pg.goto(BASE + "/ui/index.html#/"); pg.click("[data-fp=pf-p1]"); pg.wait_for_timeout(1000)
+        pg.evaluate("FP.settings.set('audioLang','it')")   # valor velho neste aparelho: vale o do perfil
+        pg.goto(BASE + "/ui/index.html#/settings?sec=interface"); pg.wait_for_selector("[data-fp=audio-de]", timeout=10000)
+        marcado = "document.querySelector('[data-fp=set-audioLang] .is-on').dataset.v"
+        ok(pg.evaluate(marcado) == "de", f"{tag}: a opção mostra a língua do perfil")
+        pg.click("[data-fp=audio-fr]"); pg.wait_for_timeout(700)
+        b0 = (getattr(st, "profile_bodies", None) or [{}])[-1]
+        ok(st.profiles[0]["audioLang"] == "fr" and pg.evaluate("FP.profiles.current().audioLang") == "fr" and pg.evaluate(marcado) == "fr", f"{tag}: grava no perfil e vale logo")
+        ok(sorted(k for k in b0 if k not in ("authKey", "type")) == ["audioLang", "id"] and (st.profiles[0]["name"], st.profiles[0]["subLang"]) == ("Gabriel", "en"), f"{tag}: só vai o áudio; o resto do perfil fica {sorted(b0)}")
+        st.profile_down = True
+        pg.click("[data-fp=audio-es]"); pg.wait_for_selector(".fp-toast.is-error", timeout=8000)
+        ok(pg.evaluate("FP.profiles.current().audioLang") == "fr" and pg.evaluate(marcado) == "fr" and pg.evaluate("FP.settings.get('audioLang')") == "fr" and st.profiles[0]["audioLang"] == "fr", f"{tag}: falhou a gravar: erro e fica o valor antigo")
+        ok(not [e for e in errs if "500" not in e], f"{tag}: sem erros na consola {errs[:2]}")
+        ctx.close()
         # conta sem perfis: criar o primeiro
         ctx, st = novo(b, dev, []); errs = []; pg = ctx.new_page(); collect_errors(pg, errs)
         pg.goto(BASE + "/ui/index.html#/"); pg.wait_for_selector("[data-fp=pf-create]", timeout=15000)

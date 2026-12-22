@@ -80,7 +80,7 @@ final class SourcePicker {
         this.a = a;
         this.onPick = onPick;
         SourceItem.setTitle(title);   // desempate por "outra versão"
-        SourceItem.setAudioPref(AudioPref.get(a));   // língua do áudio preferida (Definições)
+        SourceItem.setAudioPref(AudioPref.current(a));   // língua do áudio do perfil em uso
         SourceItem.setBusy(null);   // até a conta responder, nada em uso
         DisplayMetrics dm = a.getResources().getDisplayMetrics();
         S = Math.max(0.3f, Math.min(dm.widthPixels / 1920f, dm.heightPixels / 1080f));

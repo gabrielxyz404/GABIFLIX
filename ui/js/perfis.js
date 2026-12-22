@@ -76,6 +76,20 @@
                 FP.emit('profiles'); if (id === cur) FP.emit('profile', p); return p;
             });
         },
+        // a língua do áudio que vale: a do perfil em uso (a conta manda); sem perfil, a deste aparelho
+        audioLang: function () { var p = P.current(); return String((p ? p.audioLang : FP.settings.get('audioLang')) || ''); },
+        // Definições > «Língua do áudio preferida»: vale já e é gravada no perfil em uso; se a gravação falhar volta o valor antigo (e a promessa falha)
+        saveAudio: function (code) {
+            var p = P.current(), old = P.audioLang();
+            FP.settings.set('audioLang', code);
+            if (!p) return Promise.resolve();
+            p.audioLang = code; save();
+            return FP.api.profileUpdate(p.id, { audioLang: code }).catch(function (e) {
+                var q = find(p.id);
+                if (q && q.audioLang === code) { q.audioLang = old; save(); if (p.id === cur) FP.settings.set('audioLang', old); }
+                throw e;
+            });
+        },
         // muda uma preferência do perfil em uso (Definições > Interface): a app já a aplicou, só falta guardá-la na conta
         savePref: function (patch) {
             var p = P.current(); if (!p) return Promise.resolve();

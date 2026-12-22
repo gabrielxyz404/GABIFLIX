@@ -88,6 +88,28 @@ final class Perfis {
         return false;
     }
 
+    /**
+     * Muda só a língua do áudio de um perfil na memória (nome, avatar e as outras línguas ficam; a biblioteca não se mexe). Devolve o valor que lá estava, ou null se o perfil
+     * já não existe. Com {@code only != null} só muda se o valor atual ainda for esse (desfazer uma gravação que falhou sem pisar uma escolha mais nova).
+     */
+    static String putAudio(String id, String code, String only) {
+        List<JSONObject> l = new ArrayList<>(list);
+        for (int i = 0; i < l.size(); i++) {
+            JSONObject p = l.get(i);
+            if (!p.optString("id").equals(id)) continue;
+            String old = p.optString("audioLang", "");
+            if (only != null && !only.equals(old)) return null;
+            JSONObject now;
+            try { now = new JSONObject(p.toString()).put("audioLang", code); }
+            catch (JSONException e) { throw new IllegalStateException(e); }
+            l.set(i, now);
+            list = l;
+            if (cur != null && id.equals(cur.optString("id"))) cur = now;
+            return old;
+        }
+        return null;
+    }
+
     static void added(JSONObject p) { List<JSONObject> l = new ArrayList<>(list); l.add(p); list = l; loaded = true; }
 
     static void removed(String id) {

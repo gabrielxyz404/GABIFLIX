@@ -70,17 +70,23 @@
         cw.appendChild(sg); c.appendChild(cw); g.appendChild(c); return g;
     }
 
-    // "Língua do áudio preferida": as fontes com essa língua aparecem primeiro na escolha de fontes e «Tocar a melhor» prefere-as. Guardada neste aparelho (FP.settings.audioLang)
+    // "Língua do áudio preferida": as fontes com essa língua aparecem primeiro na escolha de fontes e «Tocar a melhor» prefere-as. É a do perfil em uso (gravada na conta; o leitor usa a mesma)
     var AUDIO_LANGS = [['', 'Nenhuma'], ['pt', 'Português'], ['en', 'Inglês'], ['de', 'Alemão'], ['es', 'Espanhol'], ['fr', 'Francês'], ['it', 'Italiano']];
     function audioCard() {
         var g = el('div', 'fp-sa-grid'), c = el('div', 'fp-sa-card'), top = el('div', 'fp-sa-top'), ic = el('span', 'fp-sa-ic'), cw = el('div', 'fp-sa-ctl'), sg = el('div', 'fp-set-seg fp-set-lang');
         g.style.marginTop = '14px'; sg.setAttribute('role', 'radiogroup'); sg.setAttribute('data-fp', 'set-audioLang');
         ic.appendChild(FP.line('audio')); top.appendChild(ic); c.appendChild(top); c.appendChild(el('div', 'fp-sa-t', FP.t('Língua do áudio preferida')));
         c.appendChild(el('div', 'fp-sa-d', FP.t('Na escolha de fontes, as que têm esta língua de áudio aparecem primeiro e «Tocar a melhor» prefere-as. Só conta entre as fontes 4K e 1080p.')));
-        function paint() { var cur = FP.settings.get('audioLang') || ''; [].forEach.call(sg.children, function (b) { var on = b.dataset.v === cur; b.classList.toggle('is-on', on); b.setAttribute('aria-checked', on ? 'true' : 'false'); }); }
+        function now() { return FP.profiles ? FP.profiles.audioLang() : FP.settings.get('audioLang') || ''; }
+        function paint() { var cur = now(); [].forEach.call(sg.children, function (b) { var on = b.dataset.v === cur; b.classList.toggle('is-on', on); b.setAttribute('aria-checked', on ? 'true' : 'false'); }); }
         AUDIO_LANGS.forEach(function (o) {
             var b = el('button', 'fp-set-seg-b', FP.t(o[1])); b.type = 'button'; b.setAttribute('role', 'radio'); b.dataset.v = o[0]; b.setAttribute('data-fp', 'audio-' + (o[0] || 'none'));
-            b.addEventListener('click', function () { FP.settings.set('audioLang', o[0]); if (FP.profiles) FP.profiles.savePref({ audioLang: o[0] }); paint(); }); sg.appendChild(b);
+            b.addEventListener('click', function () {
+                if (o[0] === now()) return;
+                if (!FP.profiles) { FP.settings.set('audioLang', o[0]); paint(); return; }
+                FP.profiles.saveAudio(o[0]).catch(function () { paint(); if (FP.toast) FP.toast('error', FP.t('Não foi possível guardar'), FP.t('Verifica a ligação e tenta de novo.')); });
+                paint();
+            }); sg.appendChild(b);
         });
         paint(); cw.appendChild(sg); c.appendChild(cw); g.appendChild(c); return g;
     }

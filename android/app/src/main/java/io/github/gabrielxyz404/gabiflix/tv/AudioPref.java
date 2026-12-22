@@ -3,7 +3,8 @@ package io.github.gabrielxyz404.gabiflix.tv;
 import android.content.Context;
 
 /**
- * A língua do áudio preferida das Definições da TV: "" (nenhuma), "pt", "en", "de", "es", "fr" ou "it". Gravada neste aparelho (não se apaga ao sair da conta).
+ * A língua do áudio preferida das Definições da TV: "" (nenhuma), "pt", "en", "de", "es", "fr" ou "it". Vale a do perfil em uso (a conta grava-a; o leitor usa a mesma);
+ * sem perfil, a gravada neste aparelho (não se apaga ao sair da conta).
  * As fontes com essa língua vão à frente na janela de fontes e «Tocar a melhor» prefere-as (SourceItem.setAudioPref).
  */
 final class AudioPref {
@@ -15,6 +16,15 @@ final class AudioPref {
 
     static String get(Context c) {
         String v = prefs(c).getString("audioLang", "");
+        for (String x : CODES) if (x.equals(v)) return v;
+        return "";
+    }
+
+    /** a que vale agora: a do perfil em uso, senão a deste aparelho */
+    static String current(Context c) {
+        org.json.JSONObject p = Perfis.current();
+        if (p == null) return get(c);
+        String v = p.optString("audioLang", "");
         for (String x : CODES) if (x.equals(v)) return v;
         return "";
     }

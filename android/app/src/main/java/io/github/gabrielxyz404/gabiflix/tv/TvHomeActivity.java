@@ -985,15 +985,15 @@ public class TvHomeActivity extends TvBase {
         if (pr != null) sheetAvatar = pr.optString("avatar", "a1");
         final String title = pr != null ? pr.optString("name") : Conta.email(this);
         final String sub = pr != null ? Conta.email(this) : "";
-        sheet(title, sub, new String[]{Tr.t("Ajustar a TV ao filme"), Tr.t("Trocar de perfil"), Tr.f("Perfis (%d de %d)", Perfis.list().size(), Perfis.MAX), Tr.t("Língua do áudio") + ": " + AudioPref.label(AudioPref.get(this)), Tr.t("Sair da conta"), Tr.t("Fechar")},
+        sheet(title, sub, new String[]{Tr.t("Ajustar a TV ao filme"), Tr.t("Trocar de perfil"), Tr.f("Perfis (%d de %d)", Perfis.list().size(), Perfis.MAX), Tr.t("Língua do áudio") + ": " + AudioPref.label(AudioPref.current(this)), Tr.t("Sair da conta"), Tr.t("Fechar")},
                 new Runnable[]{null, () -> startActivity(new Intent(this, TvProfilesActivity.class).putExtra("switching", true)), () -> startActivity(new Intent(this, TvProfilesActivity.class).putExtra("manage", true)), this::chooseAudioLang, this::confirmLogout, null}, 0, rateOn);
         sheetAvatar = null;
     }
 
-    /** «Língua do áudio preferida»: as fontes com esta língua aparecem primeiro e «Tocar a melhor» prefere-as. Gravada neste aparelho. A atual leva «✓». */
+    /** «Língua do áudio preferida»: as fontes com esta língua aparecem primeiro e «Tocar a melhor» prefere-as. É a do perfil em uso, gravada na conta (o leitor usa a mesma). A atual leva «✓». */
     private void chooseAudioLang() {
         if (!alive()) return;
-        final String cur = AudioPref.get(this);
+        final String cur = AudioPref.current(this);
         final int n = AudioPref.CODES.length;
         String[] labels = new String[n + 1];
         Runnable[] acts = new Runnable[n + 1];
@@ -1001,11 +1001,25 @@ public class TvHomeActivity extends TvBase {
         for (int i = 0; i < n; i++) {
             final String code = AudioPref.CODES[i];
             labels[i] = (code.equals(cur) ? "✓   " : "") + AudioPref.label(code);
-            acts[i] = () -> { AudioPref.set(this, code); onAccount(); };
+            acts[i] = () -> { saveAudioLang(code); onAccount(); };
             if (code.equals(cur)) focus = i;
         }
         labels[n] = Tr.t("Cancelar");
         sheet(Tr.t("Língua do áudio preferida"), Tr.t("As fontes com esta língua aparecem primeiro."), labels, acts, focus);
+    }
+
+    /** vale já (fontes e leitor) e grava no perfil em uso; se a gravação falhar volta o valor antigo e diz porquê. Só vai o id e o áudio: o resto do perfil fica como está. */
+    private void saveAudioLang(final String code) {
+        final android.content.Context c = getApplicationContext();
+        final String id = Perfis.id();
+        final String old = id == null ? null : Perfis.putAudio(id, code, null);
+        AudioPref.set(c, code);
+        if (old == null || old.equals(code)) return;
+        Net.async(() -> Conta.profileUpdate(c, new org.json.JSONObject().put("id", id).put("audioLang", code)), (res, e) -> {
+            if (e == null && res != null) return;
+            if (Perfis.putAudio(id, old, code) != null && id.equals(Perfis.id())) AudioPref.set(c, old);
+            Toast.makeText(c, Tr.t("Sem ligação. Tenta outra vez."), Toast.LENGTH_LONG).show();
+        });
     }
 
     /**

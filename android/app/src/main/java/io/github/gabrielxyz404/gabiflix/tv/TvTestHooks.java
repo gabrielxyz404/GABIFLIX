@@ -147,7 +147,10 @@ final class TvTestHooks {
                     l.add(sc);
                 }
             }
-            if (i.hasExtra("gfTestAudioPref")) AudioPref.set(a, i.getStringExtra("gfTestAudioPref"));   // só nos testes: a língua do áudio preferida
+            if (i.hasExtra("gfTestAudioPref")) {   // só nos testes: a língua do áudio preferida (e a do perfil em uso, que é a que vale)
+                AudioPref.set(a, i.getStringExtra("gfTestAudioPref"));
+                try { if (Perfis.current() != null) Perfis.current().put("audioLang", i.getStringExtra("gfTestAudioPref")); } catch (org.json.JSONException ignored) { }
+            }
             // só nos testes: outro aparelho a ver (rd) ou o TorBox cheio (tb), sem servidor
             String em = i.getStringExtra("gfTestEmUso");
             if (em == null) EmUso.testState = null;
