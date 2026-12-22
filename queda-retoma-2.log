@@ -1,0 +1,481 @@
+12-22 19:16:30.729  3272  3272 I GFLIFE  : PlayerActivity.onCreate recriada=false
+12-22 19:16:30.729  3272  3272 I GabiFlixPlayer: filme transferido: sem pedidos à rede
+12-22 19:16:30.730  3272  3272 I GabiFlixPlayer: perfil=perfil legendas=pt áudio=-
+12-22 19:16:30.731  3272  3272 I GabiFlixPlayer: língua das legendas: pt (do perfil)
+12-22 19:16:30.740  3272  3378 I GabiFlixPlayer: legendas transferidas: PT=1 DE=0 EN=1 de 2
+12-22 19:16:30.740  3272  3378 I GabiFlixPlayer: hash não calculado: link não é http; arquivo=null
+12-22 19:16:30.740  3272  3378 I GabiFlixPlayer: Filme transferido; addon: 2 itens, PT=1, referências=0, hash igual=0
+12-22 19:16:30.741  3272  3378 I GabiFlixPlayer: candidatas para baixar: 1 (do site: 0)
+12-22 19:16:30.741  3272  3272 I GabiFlixPlayer: motor: vlc (preferência "auto") | telemóvel
+12-22 19:16:30.754  3272  3272 I GFPERF  : player +25 ms: motor vlc vai ser criado
+12-22 19:16:30.772  3272  3272 D VLC/JNI/VLCObject: JNI interface loaded.
+12-22 19:16:30.776  3272  3272 I GFPERF  : player +48 ms: motor pronto
+12-22 19:16:30.777  3272  3272 I GFPERF  : player +49 ms: MediaPlayer pronto
+12-22 19:16:30.777  3272  3272 I GabiFlixPlayer: arranque: ponto guardado 36000 ms, vlc abre do início
+12-22 19:16:30.793  3272  3378 I GabiFlixPlayer: sem referência embutida: o arquivo não é MKV (só MKV/WebM tem a legenda lida)
+12-22 19:16:30.793  3272  3378 I GabiFlixPlayer: legendas PT válidas: 1 de 1; referências baixadas: 0
+12-22 19:16:30.800  3272  3272 I GFPERF  : player +71 ms: play() chamado
+12-22 19:16:30.837  3272  3272 I GabiFlixPlayer: ciclo: onStart, tocando=false, tempo=-1, escala=0, atraso=0, vista=SurfaceView 0x0, vout=true
+12-22 19:16:30.853  3272  3272 I GabiFlixPlayer: ciclo: onResume, tocando=false, tempo=-1, escala=0, atraso=0, vista=SurfaceView 0x0, vout=true
+12-22 19:16:30.856  3272  3385 I GabiFlixPlayer: memória do filme: pss=94 MB nativo=29 MB | pico_pss=94 MB pico_nativo=29 MB (amostras=1)
+12-22 19:16:30.857  3272  3378 I GabiFlixPlayer: alinhamento com 0 referência(s):
+12-22 19:16:30.857  3272  3378 I GabiFlixPlayer:   sem referência (nem outro idioma, nem PT do hash) e menos de 2 PT para comparar: ranking antigo
+12-22 19:16:30.857  3272  3378 I GabiFlixPlayer:   alinhadas: 0
+12-22 19:16:30.858  3272  3378 I GabiFlixPlayer: pré-arranque: duração do ficheiro pelo cabeçalho não chegou a tempo (usa a do leitor); espera extra 0 ms (sonda 127 ms desde o início, 0 bytes)
+12-22 19:16:30.868  3272  3272 I GabiFlixPlayer: tradução no aparelho: desligada (offline e o modelo não está no aparelho)
+12-22 19:16:30.873  3272  3272 I GFCrash : ANALISE: filme transferido, não enviado
+12-22 19:16:30.901  3272  3388 E VLC     : [0000795f78c02520/d3c] libvlc window: request 1 not implemented
+12-22 19:16:30.901  3272  3388 E VLC     : [0000795f78c02520/d3c] libvlc window: request 0 not implemented
+12-22 19:16:30.901  3272  3388 E VLC     : [0000795f78c02520/d3c] libvlc window: request 0 not implemented
+12-22 19:16:31.002  3272  3388 E VLC     : [0000795f78c02520/d3c] libvlc window: request 1 not implemented
+12-22 19:16:31.456  3272  3396 E VLC     : [0000796028c6cfa0/d44] libvlc decoder: output: 2130708361 unknown, 320x180 stride 0 0, crop 0 0 0 0
+12-22 19:16:31.941  3272  3388 E VLC     : [0000795f78c02520/d3c] libvlc window: request 3 not implemented
+12-22 19:16:32.278  3272  3290 I GFCrash : CRASH_NATIVE: filme transferido, não enviado
+12-22 19:16:32.663  3272  3272 I GFPERF  : player +1935 ms: primeiro quadro (Vout)
+12-22 19:16:32.663  3272  3272 I GabiFlixPlayer: ciclo: evento Vout, saídas=1
+12-22 19:16:32.675  3272  3272 I GabiFlixPlayer: legenda embutida (libVLC) ativa: true
+12-22 19:16:32.675  3272  3272 I GFPERF  : player +1947 ms: evento Playing
+12-22 19:16:32.684  3272  3388 E VLC     : [0000795f78c02520/d3c] libvlc window: request 1 not implemented
+12-22 19:16:32.763  3272  3272 I GabiFlixPlayer: áudio: foco concedido
+12-22 19:16:32.799  3272  3272 I GFPERF  : player +2071 ms: tempo a andar (36000 ms)
+12-22 19:16:32.910  3272  3272 I GFPERF  : player +2182 ms: parou para encher o buffer #1 (tempo do filme 36000 ms)
+12-22 19:16:33.060  3414  3414 W libc    : Access denied finding property "ro.debuggable"
+12-22 19:16:33.061  3414  3414 W libc    : Access denied finding property "ro.debuggable"
+12-22 19:16:33.066  3414  3414 W libc    : Access denied finding property "odsign.verification.success"
+12-22 19:16:33.066  3414  3414 W libc    : Access denied finding property "ro.debuggable"
+12-22 19:16:33.215  3414  3414 W libc    : Access denied finding property "ro.product.name_for_attestation"
+12-22 19:16:33.216  3414  3414 W libc    : Access denied finding property "ro.product.brand_for_attestation"
+12-22 19:16:33.216  3414  3414 W libc    : Access denied finding property "ro.product.model_for_attestation"
+12-22 19:16:33.216  3414  3414 W libc    : Access denied finding property "ro.debuggable"
+12-22 19:16:33.864  3272  3272 I GabiFlixPlayer: 4K real: imagem 320x180
+12-22 19:16:34.101  3272  3386 F libc    : Fatal signal 11 (SIGSEGV), code 1 (SEGV_MAPERR), fault addr 0x0 in tid 3386 (VlcObject), pid 3272 (xyz404.gabiflix)
+12-22 19:16:34.183  3272  3272 I GabiFlixPlayer: vistas do vídeo: SurfaceView(vídeo) SurfaceView
+12-22 19:16:34.184  3272  3272 I GabiFlixPlayer: AUDIOSYNC T0 primeiro_quadro
+12-22 19:16:34.185  3272  3272 I GabiFlixPlayer: AUDIOSYNC pronto (sem limite de dados; automático=true, começa 0 s depois de a legenda ficar ativa; resultado confiante vale 30 dias e não se reverifica; sem confiança: 1 nova tentativa em 45 s; salto grande = 600 s)
+12-22 19:16:34.264  3272  3272 I GabiFlixPlayer: retomada: confirmada em 36000 ms
+12-22 19:16:34.265  3272  3272 I GabiFlixPlayer: legenda PT embutida: não há
+12-22 19:16:34.265  3272  3272 I GabiFlixPlayer: ranking das legendas:
+12-22 19:16:34.265  3272  3272 I GabiFlixPlayer:   referência de fim=1792500ms (grupo de 1 legendas parecidas), duração=1800000ms
+12-22 19:16:34.265  3272  3272 I GabiFlixPlayer:   #0 fim=1792500ms hash=false corrigida=false nota=-0.0500
+12-22 19:16:34.266  3272  3272 I GabiFlixPlayer: escolhida: candidata #0; melhor baixada: #0 alinhada=false nota=0.00 deslocamento=0ms hash=false corrigida=false; 1 no menu
+12-22 19:16:34.296  3272  3272 I GabiFlixPlayer: atraso da legenda ativa (d3:tt0000001|u:bc291e38|emb:Track 1 - [sub0]): 0 ms
+12-22 19:16:34.303  3429  3429 F DEBUG   : *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** ***
+12-22 19:16:34.304  3429  3429 F DEBUG   : Build fingerprint: 'Android/sdk_phone64_x86_64/emu64x:14/UE1A.230829.036.A1/11228894:userdebug/test-keys'
+12-22 19:16:34.304  3429  3429 F DEBUG   : Revision: '0'
+12-22 19:16:34.304  3429  3429 F DEBUG   : ABI: 'x86_64'
+12-22 19:16:34.304  3429  3429 F DEBUG   : Timestamp: 2026-12-22 19:16:34.131623446+0000
+12-22 19:16:34.304  3429  3429 F DEBUG   : Process uptime: 8s
+12-22 19:16:34.305  3429  3429 F DEBUG   : Cmdline: io.github.gabrielxyz404.gabiflix
+12-22 19:16:34.305  3429  3429 F DEBUG   : pid: 3272, tid: 3386, name: VlcObject  >>> io.github.gabrielxyz404.gabiflix <<<
+12-22 19:16:34.305  3429  3429 F DEBUG   : uid: 10141
+12-22 19:16:34.305  3429  3429 F DEBUG   : signal 11 (SIGSEGV), code 1 (SEGV_MAPERR), fault addr 0x0000000000000000
+12-22 19:16:34.305  3429  3429 F DEBUG   : Cause: null pointer dereference
+12-22 19:16:34.305  3429  3429 F DEBUG   :     rax 0000000000000000  rbx 0000795f78bfc380  rcx 0000795de21544b9  rdx 0000795de741ca80
+12-22 19:16:34.305  3429  3429 F DEBUG   :     r8  0000000000000000  r9  0000795e68a9d660  r10 0000000000015478  r11 00000000000000e2
+12-22 19:16:34.305  3429  3429 F DEBUG   :     r12 0000795de411a0e4  r13 0000796018a44cc0  r14 0000000000000304  r15 0000795de741ca80
+12-22 19:16:34.305  3429  3429 F DEBUG   :     rdi 0000000000000000  rsi 0000000000000000
+12-22 19:16:34.305  3429  3429 F DEBUG   :     rbp 0000000000000001  rsp 0000795de741c988  rip 0000795de2154621
+12-22 19:16:34.305  3429  3429 F DEBUG   : 10 total frames
+12-22 19:16:34.305  3429  3429 F DEBUG   : backtrace:
+12-22 19:16:34.305  3429  3429 F DEBUG   :       #00 pc 000000000053f621  /data/app/~~0KTmFa1Q9YEoTeKJJ7mQRQ==/io.github.gabrielxyz404.gabiflix-62HZsBob5Zw5_CLhPSchtA==/lib/x86_64/libvlc.so (BuildId: 6cc66d5bdb7e435a5b371aca4560ddf3b10bc670)
+12-22 19:16:34.305  3429  3429 F DEBUG   :       #01 pc 00000000004f229d  /data/app/~~0KTmFa1Q9YEoTeKJJ7mQRQ==/io.github.gabrielxyz404.gabiflix-62HZsBob5Zw5_CLhPSchtA==/lib/x86_64/libvlc.so (demux_vaControl+173) (BuildId: 6cc66d5bdb7e435a5b371aca4560ddf3b10bc670)
+12-22 19:16:34.305  3429  3429 F DEBUG   :       #02 pc 00000000004b072a  /data/app/~~0KTmFa1Q9YEoTeKJJ7mQRQ==/io.github.gabrielxyz404.gabiflix-62HZsBob5Zw5_CLhPSchtA==/lib/x86_64/libvlc.so (BuildId: 6cc66d5bdb7e435a5b371aca4560ddf3b10bc670)
+12-22 19:16:34.305  3429  3429 F DEBUG   :       #03 pc 00000000004b20bb  /data/app/~~0KTmFa1Q9YEoTeKJJ7mQRQ==/io.github.gabrielxyz404.gabiflix-62HZsBob5Zw5_CLhPSchtA==/lib/x86_64/libvlc.so (BuildId: 6cc66d5bdb7e435a5b371aca4560ddf3b10bc670)
+12-22 19:16:34.305  3429  3429 F DEBUG   :       #04 pc 00000000004b1769  /data/app/~~0KTmFa1Q9YEoTeKJJ7mQRQ==/io.github.gabrielxyz404.gabiflix-62HZsBob5Zw5_CLhPSchtA==/lib/x86_64/libvlc.so (BuildId: 6cc66d5bdb7e435a5b371aca4560ddf3b10bc670)
+12-22 19:16:34.305  3429  3429 F DEBUG   :       #05 pc 00000000004af70b  /data/app/~~0KTmFa1Q9YEoTeKJJ7mQRQ==/io.github.gabrielxyz404.gabiflix-62HZsBob5Zw5_CLhPSchtA==/lib/x86_64/libvlc.so (BuildId: 6cc66d5bdb7e435a5b371aca4560ddf3b10bc670)
+12-22 19:16:34.305  3429  3429 F DEBUG   :       #06 pc 00000000004aff22  /data/app/~~0KTmFa1Q9YEoTeKJJ7mQRQ==/io.github.gabrielxyz404.gabiflix-62HZsBob5Zw5_CLhPSchtA==/lib/x86_64/libvlc.so (BuildId: 6cc66d5bdb7e435a5b371aca4560ddf3b10bc670)
+12-22 19:16:34.306  3429  3429 F DEBUG   :       #07 pc 00000000004de0a4  /data/app/~~0KTmFa1Q9YEoTeKJJ7mQRQ==/io.github.gabrielxyz404.gabiflix-62HZsBob5Zw5_CLhPSchtA==/lib/x86_64/libvlc.so (BuildId: 6cc66d5bdb7e435a5b371aca4560ddf3b10bc670)
+12-22 19:16:34.306  3429  3429 F DEBUG   :       #08 pc 00000000000cd06a  /apex/com.android.runtime/lib64/bionic/libc.so (__pthread_start(void*)+58) (BuildId: fa337969c798946280caa45e2d71a2e7)
+12-22 19:16:34.306  3429  3429 F DEBUG   :       #09 pc 0000000000062d88  /apex/com.android.runtime/lib64/bionic/libc.so (__start_thread+56) (BuildId: fa337969c798946280caa45e2d71a2e7)
+12-22 19:16:34.991  3439  3439 I GFUpdate: MainActivity.onCreate recriada=true
+12-22 19:16:35.002  3439  3439 I GFUpdate: taxa do ecrã: sem modos
+12-22 19:16:35.471  3439  3439 I GFUpdate: MainActivity: sem rede: abre a cópia da app
+12-22 19:16:35.471  3439  3439 I GFUpdate: MainActivity: o site abriu: ecrã de erro fora
+12-22 19:16:39.012  3439  3456 I GFCrash : corpo de CRASH_NATIVE:
+12-22 19:16:39.012  3439  3456 I GFCrash : FramePlay 1.0 (build 999999) | CRASH_NATIVE | processo io.github.gabrielxyz404.gabiflix
+12-22 19:16:39.012  3439  3456 I GFCrash : Aparelho: unknown Android SDK built for x86_64 | Android 14 (API 34) | RAM 2475 MB, livre 1559 MB | tv=false
+12-22 19:16:39.012  3439  3456 I GFCrash : ABI: [x86_64] (64 bits: [x86_64]) processo=64 bits
+12-22 19:16:39.012  3439  3456 I GFCrash : Código: 5  estado: 11  importância: 100 (FOREGROUND)  player vivo: sim  processo principal: sim
+12-22 19:16:39.012  3439  3456 I GFCrash : Hora da morte: 2026-12-22 19:16:34
+12-22 19:16:39.012  3439  3456 I GFCrash : Descrição: crash
+12-22 19:16:39.012  3439  3456 I GFCrash : PSS: 0 kB  RSS: 0 kB
+12-22 19:16:39.012  3439  3456 I GFCrash : 
+12-22 19:16:39.012  3439  3456 I GFCrash : Rasto do sistema (tombstone):
+12-22 19:16:39.012  3439  3456 I GFCrash : TAndroid/sdk_phone64_x86_64/emu64x:14/UE1A.230829.036.A1/11228894:userdebug/test-keys
+12-22 19:16:39.012  3439  3456 I GFCrash : 0""2026-12-22 19:16:34.131623446+0000(
+12-22 19:16:39.012  3439  3456 I GFCrash : OB)u:r:untrusted_app:s0:c141,c256,c512,c768
+12-22 19:16:39.012  3439  3456 I GFCrash : J io.github.gabrielxyz404.gabiflixR
+12-22 19:16:39.012  3439  3456 I GFCrash : SIGSEGV
+12-22 19:16:39.012  3439  3456 I GFCrash : SEGV_MAPERR@
+12-22 19:16:39.012  3439  3456 I GFCrash : null pointer dereference
+12-22 19:16:39.012  3439  3456 I GFCrash : RenderThread
+12-22 19:16:39.012  3439  3456 I GFCrash : __epoll_pwait(
+12-22 19:16:39.012  3439  3456 I GFCrash : 2./apex/com.android.runtime/lib64/bionic/libc.soB <token>"
+12-22 19:16:39.012  3439  3456 I GFCrash : "2android::Looper::pollOnce(int, int*, int*, void**)(
+12-22 19:16:39.012  3439  3456 I GFCrash : /system/lib64/libutils.soB <token>"
+12-22 19:16:39.012  3439  3456 I GFCrash : "=android::uirenderer::renderthread::RenderThread::threadLoop()(
+12-22 19:16:39.012  3439  3456 I GFCrash : /system/lib64/libhwui.soB <token>"y
+12-22 19:16:39.012  3439  3456 I GFCrash : "#android::Thread::_threadLoop(void*)(
+12-22 19:16:39.012  3439  3456 I GFCrash : /system/lib64/libutils.soB <token>"
+12-22 19:16:39.012  3439  3456 I GFCrash : __pthread_start(void*)(:2./apex/com.android.runtime/lib64/bionic/libc.soB <token>"x
+12-22 19:16:39.012  3439  3456 I GFCrash : __start_thread(82./apex/com.android.runtime/lib64/bionic/libc.soB <token>
+12-22 19:16:39.012  3439  3456 I GFCrash : VlcObject
+12-22 19:16:39.012  3439  3456 I GFCrash : syscall(
+12-22 19:16:39.012  3439  3456 I GFCrash : 2./apex/com.android.runtime/lib64/bionic/libc.soB <token>"
+12-22 19:16:39.012  3439  3456 I GFCrash : 2s/data/app/~~<token>==/io.github.gabrielxyz404.<token>==/lib/x86_64/libvlc.soB(<token>"
+12-22 19:16:39.012  3439  3456 I GFCrash : vlc_cond_wait(
+12-22 19:16:39.012  3439  3456 I GFCrash : 2s/data/app/~~<token>==/io.github.gabrielxyz404.<token>==/lib/x86_64/libvlc.soB(<token>"
+12-22 19:16:39.012  3439  3456 I GFCrash : 2s/data/app/~~<token>==/io.github.gabrielxyz404.<token>==/lib/x86_64/libvlc.soB(<token>"
+12-22 19:16:39.012  3439  3456 I GFCrash : 2s/data/app/~~<token>==/io.github.gabrielxyz404.<token>==/lib/x86_64/libvlc.soB(<token>"
+12-22 19:16:39.012  3439  3456 I GFCrash : __pthread_start(void*)(:2./apex/com.android.runtime/lib64/bionic/libc.soB <token>"x
+12-22 19:16:39.012  3439  3456 I GFCrash : __start_thread(82./apex/com.android.runtime/lib64/bionic/libc.soB <token>
+12-22 19:16:39.012  3439  3456 I GFCrash : HeapTaskDaemon
+12-22 19:16:39.012  3439  3456 I GFCrash : syscall(
+12-22 19:16:39.012  3439  3456 I GFCrash : 2./apex/com.android.runtime/lib64/bionic/libc.soB <token>"
+12-22 19:16:39.012  3439  3456 I GFCrash : ":art::ConditionVariable::TimedWait(art::Thread*, long, int)(
+12-22 19:16:39.012  3439  3456 I GFCrash : 2%/apex/com.android.art/lib64/libart.soB <token>"
+12-22 19:16:39.012  3439  3456 I GFCrash : "-art::gc::TaskProcessor::GetTask(art::Thread*)(
+12-22 19:16:39.012  3439  3456 I GFCrash : 2%/apex/com.android.art/lib64/libart.soB <token>"
+12-22 19:16:39.012  3439  3456 I GFCrash : "1art::gc::TaskProcessor::RunAllTasks(art::Thread*)(C2%/apex/com.android.art/lib64/libart.soB <token>"
+12-22 19:16:39.012  3439  3456 I GFCrash : art_jni_trampoline(
+12-22 19:16:39.012  3439  3456 I GFCrash : 2-/system/framework/x86_64/boot-core-libart.oatB(<token>"
+12-22 19:16:39.012  3439  3456 I GFCrash : ",java.lang.Daemons$HeapTaskDaemon.runInternal(
+12-22 19:16:39.012  3439  3456 I GFCrash : 2-/system/framework/x86_64/boot-core-libart.oatB(<token>"
+12-22 19:16:39.012  3439  3456 I GFCrash : java.lang.Daemons$Daemon.run(
+12-22 19:16:39.012  3439  3456 I GFCrash : 2-/system/framework/x86_64/boot-core-libart.oatB(<token>"w
+12-22 19:16:39.012  3439  3456 I GFCrash : java.lang.Thread.run(T2!/system/framework/x86_64/boot.oatB(<token>"x
+12-22 19:16:39.012  3439  3456 I GFCrash : art_quick_invoke_stub(
+12-22 19:16:39.012  3439  3456 I GFCrash : 2%/apex/com.android.art/lib64/libart.soB <token>"
+12-22 19:16:39.012  3439  3456 I GFCrash : "\art::ArtMethod::Invoke(art::Thread*, unsigned int*, unsigned int, art::JValue*, char const*)(
+12-22 19:16:39.012  3439  3456 I GFCrash : 2%/apex/com.android.art/lib64/libart.soB <token>"
+12-22 19:16:39.012  3439  3456 I GFCrash : ""art::Thread::CreateCallback(void*)(
+12-22 19:16:39.012  3439  3456 I GFCrash : 2%/apex/com.android.art/lib64/libart.soB <token>"
+12-22 19:16:39.012  3439  3456 I GFCrash : __pthread_start(void*)(:2./apex/com.android.runtime/lib64/bionic/libc.soB <token>"x
+12-22 19:16:39.012  3439  3456 I GFCrash : __start_thread(82./apex/com.android.runtime/lib64/bionic/libc.soB <token>
+12-22 19:16:39.012  3439  3456 I GFCrash : NetworkService
+12-22 19:16:39.012  3439  3456 I GFCrash : __epoll_pwait(
+12-22 19:16:39.012  3439  3456 I GFCrash : 2./apex/com.android.runtime/lib64/bionic/libc.soB <token>"|
+12-22 19:16:39.012  3439  3456 I GFCrash : 26/product/app/webview/webview.apk!libwebviewchromium.so8
+12-22 19:16:39.012  3439  3456 I GFCrash : 7B(<token>
+12-22 19:16:39.012  3439  3456 I GFCrash : ThreadPoolSingl
+12-22 19:16:39.012  3439  3456 I GFCrash : syscall(
+12-22 19:16:39.012  3439  3456 I GFCrash : 2./apex/com.android.runtime/lib64/bionic/libc.soB <token>"
+12-22 19:16:39.012  3439  3456 I GFCrash : "A__futex_wait_ex(void volatile*, bool, int, bool, timespec const*)(
+12-22 19:16:39.012  3439  3456 I GFCrash : 2./apex/com.android.runtime/lib64/bionic/libc.soB <token>"{
+12-22 19:16:39.012  3439  3456 I GFCrash : pthread_cond_wait(22./apex/com.android.runtime/lib64/bionic/libc.soB <token>"|
+12-22 19:16:39.012  3439  3456 I GFCrash : 26/product/app/webview/webview.apk!libwebviewchromium.so8
+12-22 19:16:39.012  3439  3456 I GFCrash : 7B(<token>
+12-22 19:16:39.012  3439  3456 I GFCrash : InteractionJank
+12-22 19:16:39.012  3439  3456 I GFCrash : __epoll_pwait(
+12-22 19:16:39.012  3439  3456 I GFCrash : 2./apex/com.android.runtime/lib64/bionic/libc.soB <token>"
+12-22 19:16:39.012  3439  3456 I GFCrash : "2android::Looper::pollOnce(int, int*, int*, void**)(
+12-22 19:16:39.012  3439  3456 I GFCrash : /system/lib64/libutils.soB <token>"
+12-22 19:16:39.012  3439  3456 I GFCrash : "Oandroid::android_os_MessageQueue_nativePollOnce(_JNIEnv*, _jobject*, long, int)(#2#/system/lib64/libandroid_runtime.soB <token>"
+12-22 19:16:39.012  3439  3456 I GFCrash : art_jni_trampoline(
+12-22 19:16:39.012  3439  3456 I GFCrash : 2+/system/framework/x86_64/boot-framework.oatB(<token>"
+12-22 19:16:39.012  3439  3456 I GFCrash : android.os.MessageQueue.next(
+12-22 19:16:39.012  3439  3456 I GFCrash : 2+/system/framework/x86_64/boot-framework.oatB(<token>"
+12-22 19:16:39.012  3439  3456 I GFCrash : android.os.Looper.loopOnce(
+12-22 19:16:39.012  3439  3456 I GFCrash : 2+/system/framework/x86_64/boot-framework.oatB(<token>"
+12-22 19:16:39.012  3439  3456 I GFCrash : android.os.Looper.loop(
+12-22 19:16:39.012  3439  3456 I GFCrash : 2+/system/framework/x86_64/boot-framework.oatB(<token>"
+12-22 19:16:39.012  3439  3456 I GFCrash : android.os.HandlerThread.run(
+12-22 19:16:39.012  3439  3456 I GFCrash : 2+/system/framework/x86_64/boot-framework.oatB(<token>"x
+12-22 19:16:39.012  3439  3456 I GFCrash : art_quick_invoke_stub(
+12-22 19:16:39.012  3439  3456 I GFCrash : 2%/apex/com.android.art/lib64/libart.soB <token>"
+12-22 19:16:39.012  3439  3456 I GFCrash : "\art::ArtMethod::Invoke(art::Thread*, unsigned int*, unsigned int, art::JValue*, char const*)(
+12-22 19:16:39.012  3439  3456 I GFCrash : 2%/apex/com.android.art/lib64/libart.soB <token>"
+12-22 19:16:39.012  3439  3456 I GFCrash : ""art::Thread::CreateCallback(void*)(
+12-22 19:16:39.012  3439  3456 I GFCrash : 2%/apex/com.android.art/lib64/libart.soB <token>"
+12-22 19:16:39.012  3439  3456 I GFCrash : __pthread_start(void*)(:2./apex/com.android.runtime/lib64/bionic/libc.soB <token>"x
+12-22 19:16:39.012  3439  3456 I GFCrash : __start_thread(82./apex/com.android.runtime/lib64/bionic/libc.soB <token>
+12-22 19:16:39.012  3439  3456 I GFCrash : gf-crumbs
+12-22 19:16:39.012  3439  3456 I GFCrash : __epoll_pwait(
+12-22 19:16:39.012  3439  3456 I GFCrash : 2./apex/com.android.runtime/lib64/bionic/libc.soB <token>"
+12-22 19:16:39.012  3439  3456 I GFCrash : "2android::Looper::pollOnce(int, int*, int*, void**)(
+12-22 19:16:39.012  3439  3456 I GFCrash : /system/lib64/libutils.soB <token>"
+12-22 19:16:39.012  3439  3456 I GFCrash : "Oandroid::android_os_MessageQueue_nativePollOnce(_JNIEnv*, _jobject*, long, int)(#2#/system/lib64/libandroid_runtime.soB <token>"
+12-22 19:16:39.012  3439  3456 I GFCrash : art_jni_trampoline(
+12-22 19:16:39.012  3439  3456 I GFCrash : 2+/system/framework/x86_64/boot-framework.oatB(<token>"
+12-22 19:16:39.012  3439  3456 I GFCrash : android.os.MessageQueue.next(
+12-22 19:16:39.012  3439  3456 I GFCrash : 2+/system/framework/x86_64/boot-framework.oatB(<token>"
+12-22 19:16:39.012  3439  3456 I GFCrash : android.os.Looper.loopOnce(
+12-22 19:16:39.012  3439  3456 I GFCrash : 2+/system/framework/x86_64/boot-framework.oatB(<token>"
+12-22 19:16:39.012  3439  3456 I GFCrash : android.os.Looper.loop(
+12-22 19:16:39.012  3439  3456 I GFCrash : 2+/system/framework/x86_64/boot-framework.oatB(<token>"
+12-22 19:16:39.012  3439  3456 I GFCrash : android.os.HandlerThread.run(
+12-22 19:16:39.012  3439  3456 I GFCrash : 2+/system/framework/x86_64/boot-framework.oatB(<token>"x
+12-22 19:16:39.012  3439  3456 I GFCrash : art_quick_invoke_stub(
+12-22 19:16:39.012  3439  3456 I GFCrash : 2%/apex/com.android.art/lib64/libart.soB <token>"
+12-22 19:16:39.012  3439  3456 I GFCrash : "\art::ArtMethod::Invoke(art::Thread*, unsigned int*, unsigned int, art::JValue*, char const*)(
+12-22 19:16:39.012  3439  3456 I GFCrash : 2%/apex/com.android.art/lib64/libart.soB <token>"
+12-22 19:16:39.012  3439  3456 I GFCrash : ""art::Thread::CreateCallback(void*)(
+12-22 19:16:39.012  3439  3456 I GFCrash : 2%/apex/com.android.art/lib64/libart.soB <token>"
+12-22 19:16:39.012  3439  3456 I GFCrash : __pthread_start(void*)(:2./apex/com.android.runtime/lib64/bionic/libc.soB <token>"x
+12-22 19:16:39.012  3439  3456 I GFCrash : __start_thread(82./apex/com.android.runtime/lib64/bionic/libc.soB <token>
+12-22 19:16:39.012  3439  3456 I GFCrash : binder:3272_5
+12-22 19:16:39.012  3439  3456 I GFCrash : __ioctl(
+12-22 19:16:39.012  3439  3456 I GFCrash : 2./apex/com.android.runtime/lib64/bionic/libc.soB <token>"p
+12-22 19:16:39.012  3439  3456 I GFCrash : ioctl(
+12-22 19:16:39.012  3439  3456 I GFCrash : 2./apex/com.android.runtime/lib64/bionic/libc.soB <token>"
+12-22 19:16:39.012  3439  3456 I GFCrash : "-android::IPCThreadState::joinThreadPool(bool)(
+12-22 19:16:39.012  3439  3456 I GFCrash : /system/lib64/libbinder.soB <token>"w
+12-22 19:16:39.012  3439  3456 I GFCrash : "!android::PoolThread::threadLoop()(
+12-22 19:16:39.012  3439  3456 I GFCrash : /system/lib64/libbinder.soB <token>"y
+12-22 19:16:39.012  3439  3456 I GFCrash : "#android::Thread::_threadLoop(void*)(
+12-22 19:16:39.012  3439  3456 I GFCrash : /system/lib64/libutils.soB <token>"
+12-22 19:16:39.012  3439  3456 I GFCrash : "/android::AndroidRuntime::javaThreadShell(void*)(
+12-22 19:16:39.012  3439  3456 I GFCrash : 2#/system/lib64/libandroid_runtime.soB <token>"
+12-22 19:16:39.012  3439  3456 I GFCrash : __pthread_start(void*)(:2./apex/com.android.runtime/lib64/bionic/libc.soB <token>"x
+12-22 19:16:39.012  3439  3456 I GFCrash : __start_thread(82./apex/com.android.runtime/lib64/bionic/libc.soB <token>
+12-22 19:16:39.012  3439  3456 I GFCrash : perfetto_hprof_
+12-22 19:16:39.012  3439  3456 I GFCrash : read(
+12-22 19:16:39.012  3439  3456 I GFCrash : 2./apex/com.android.runtime/lib64/bionic/libc.soB <token>"
+12-22 19:16:39.012  3439  3456 I GFCrash : void
+12-22 19:16:39.012  3439  3456 I GFCrash : …(cortado)
+12-22 19:16:39.012  3439  3456 I GFCrash : 
+12-22 19:16:39.012  3439  3456 I GFCrash : Registo de queda do sistema (logcat, filtrado):
+12-22 19:16:39.012  3439  3456 I GFCrash : 12-22 19:16:34.101 F/libc    ( 3272): Fatal signal 11 (SIGSEGV), code 1 (SEGV_MAPERR), fault addr 0x0 in tid 3386 (VlcObject), pid 3272 (xyz404.gabiflix)
+12-22 19:16:39.012  3439  3456 I GFCrash : 12-22 19:16:34.305 F/DEBUG   ( 3429): pid: 3272, tid: 3386, name: VlcObject  >>> io.github.gabrielxyz404.gabiflix <<<
+12-22 19:16:39.012  3439  3456 I GFCrash : 12-22 19:16:34.305 F/DEBUG   ( 3429): signal 11 (SIGSEGV), code 1 (SEGV_MAPERR), fault addr 0x0000000000000000
+12-22 19:16:39.012  3439  3456 I GFCrash : 12-22 19:16:34.305 F/DEBUG   ( 3429): Cause: null pointer dereference
+12-22 19:16:39.012  3439  3456 I GFCrash : 12-22 19:16:34.305 F/DEBUG   ( 3429): backtrace:
+12-22 19:16:39.012  3439  3456 I GFCrash : 12-22 19:16:34.305 F/DEBUG   ( 3429):       #00 pc 000000000053f621  /data/app/~~<token>==/io.github.gabrielxyz404.<token>==/lib/x86_64/libvlc.so
+12-22 19:16:39.012  3439  3456 I GFCrash : 12-22 19:16:34.305 F/DEBUG   ( 3429):       #01 pc 00000000004f229d  /data/app/~~<token>==/io.github.gabrielxyz404.<token>==/lib/x86_64/libvlc.so (demux_vaControl+173)
+12-22 19:16:39.012  3439  3456 I GFCrash : 12-22 19:16:34.305 F/DEBUG   ( 3429):       #02 pc 00000000004b072a  /data/app/~~<token>==/io.github.gabrielxyz404.<token>==/lib/x86_64/libvlc.so
+12-22 19:16:39.012  3439  3456 I GFCrash : 12-22 19:16:34.305 F/DEBUG   ( 3429):       #03 pc 00000000004b20bb  /data/app/~~<token>==/io.github.gabrielxyz404.<token>==/lib/x86_64/libvlc.so
+12-22 19:16:39.012  3439  3456 I GFCrash : 12-22 19:16:34.305 F/DEBUG   ( 3429):       #04 pc 00000000004b1769  /data/app/~~<token>==/io.github.gabrielxyz404.<token>==/lib/x86_64/libvlc.so
+12-22 19:16:39.012  3439  3456 I GFCrash : 12-22 19:16:34.305 F/DEBUG   ( 3429):       #05 pc 00000000004af70b  /data/app/~~<token>==/io.github.gabrielxyz404.<token>==/lib/x86_64/libvlc.so
+12-22 19:16:39.012  3439  3456 I GFCrash : 12-22 19:16:34.305 F/DEBUG   ( 3429):       #06 pc 00000000004aff22  /data/app/~~<token>==/io.github.gabrielxyz404.<token>==/lib/x86_64/libvlc.so
+12-22 19:16:39.012  3439  3456 I GFCrash : 12-22 19:16:34.306 F/DEBUG   ( 3429):       #07 pc 00000000004de0a4  /data/app/~~<token>==/io.github.gabrielxyz404.<token>==/lib/x86_64/libvlc.so
+12-22 19:16:39.012  3439  3456 I GFCrash : 12-22 19:16:34.306 F/DEBUG   ( 3429):       #08 pc 00000000000cd06a  /apex/com.android.runtime/lib64/bionic/libc.so (__pthread_start(void*)+58)
+12-22 19:16:39.012  3439  3456 I GFCrash : 12-22 19:16:34.306 F/DEBUG   ( 3429):       #09 pc 0000000000062d88  /apex/com.android.runtime/lib64/bionic/libc.so (__start_thread+56)
+12-22 19:16:39.012  3439  3456 I GFCrash : 
+12-22 19:16:39.012  3439  3456 I GFCrash : 
+12-22 19:16:39.012  3439  3456 I GFCrash : Migalhas do processo main antes da morte:
+12-22 19:16:39.012  3439  3456 I GFCrash : 19:16:28.036 processo main iniciado, versão 1.0 (build 999999), pid 3272
+12-22 19:16:39.012  3439  3456 I GFCrash : 19:16:28.127 MainActivity criada intent=268435456
+12-22 19:16:39.012  3439  3456 I GFCrash : 19:16:28.233 MainActivity iniciada
+12-22 19:16:39.012  3439  3456 I GFCrash : 19:16:28.234 MainActivity retomada
+12-22 19:16:39.012  3439  3456 I GFCrash : 19:16:30.712 MainActivity pausada
+12-22 19:16:39.012  3439  3456 I GFCrash : 19:16:30.729 PlayerActivity criada intent=0
+12-22 19:16:39.012  3439  3456 I GFCrash : 19:16:30.729 filme transferido: sem pedidos à rede
+12-22 19:16:39.012  3439  3456 I GFCrash : 19:16:30.730 perfil=perfil legendas=pt áudio=-
+12-22 19:16:39.012  3439  3456 I GFCrash : 19:16:30.731 língua das legendas: pt (do perfil)
+12-22 19:16:39.012  3439  3456 I GFCrash : 19:16:30.740 legendas transferidas: PT=1 DE=0 EN=1 de 2
+12-22 19:16:39.012  3439  3456 I GFCrash : 19:16:30.740 hash não calculado: link não é http; arquivo=null
+12-22 19:16:39.012  3439  3456 I GFCrash : 19:16:30.740 Filme transferido; addon: 2 itens, PT=1, referências=0, hash igual=0
+12-22 19:16:39.012  3439  3456 I GFCrash : 19:16:30.741 candidatas para baixar: 1 (do site: 0)
+12-22 19:16:39.012  3439  3456 I GFCrash : 19:16:30.741 motor: vlc (preferência "auto") | telemóvel
+12-22 19:16:39.012  3439  3456 I GFCrash : 19:16:30.777 arranque: ponto guardado 36000 ms, vlc abre do início
+12-22 19:16:39.012  3439  3456 I GFCrash : 19:16:30.793 sem referência embutida: o arquivo não é MKV (só MKV/WebM tem a legenda lida)
+12-22 19:16:39.012  3439  3456 I GFCrash : 19:16:30.793 legendas PT válidas: 1 de 1; referências baixadas: 0
+12-22 19:16:39.012  3439  3456 I GFCrash : 19:16:30.837 PlayerActivity iniciada
+12-22 19:16:39.012  3439  3456 I GFCrash : 19:16:30.852 ciclo: onStart, tocando=false, tempo=-1, escala=0, atraso=0, vista=SurfaceView 0x0, vout=true
+12-22 19:16:39.012  3439  3456 I GFCrash : 19:16:30.853 PlayerActivity retomada
+12-22 19:16:39.012  3439  3456 I GFCrash : 19:16:30.853 ciclo: onResume, tocando=false, tempo=-1, escala=0, atraso=0, vista=SurfaceView 0x0, vout=true
+12-22 19:16:39.012  3439  3456 I GFCrash : 19:16:30.856 memória do filme: pss=94 MB nativo=29 MB | pico_pss=94 MB pico_nativo=29 MB (amostras=1)
+12-22 19:16:39.012  3439  3456 I GFCrash : 19:16:30.857 alinhamento com 0 referência(s):   sem referência (nem outro idioma, nem PT do hash) e menos de 2 PT para comparar: ranking antigo   alinhadas: 0
+12-22 19:16:39.012  3439  3456 I GFCrash : 19:16:30.858 pré-arranque: duração do ficheiro pelo cabeçalho não chegou a tempo (usa a do leitor); espera extra 0 ms (sonda 127 ms desde o início, 0 bytes)
+12-22 19:16:39.012  3439  3456 I GFCrash : 19:16:30.868 tradução no aparelho: desligada (offline e o modelo não está no aparelho)
+12-22 19:16:39.012  3439  3456 I GFCrash : 19:16:32.664 ciclo: evento Vout, saídas=1
+12-22 19:16:39.012  3439  3456 I GFCrash : 19:16:32.675 legenda embutida (libVLC) ativa: true
+12-22 19:16:39.012  3439  3456 I GFCrash : 19:16:32.763 áudio: foco concedido
+12-22 19:16:39.012  3439  3456 I GFCrash : 19:16:33.048 MainActivity parada
+12-22 19:16:39.012  3439  3456 I GFCrash : 19:16:33.864 4K real: imagem 320x180
+12-22 19:16:39.012  3439  3456 I GFCrash : 19:16:34.183 vistas do vídeo: SurfaceView(vídeo) SurfaceView
+12-22 19:16:39.012  3439  3456 I GFCrash : 19:16:34.184 AUDIOSYNC T0 primeiro_quadro
+12-22 19:16:39.012  3439  3456 I GFCrash : 19:16:34.185 AUDIOSYNC pronto (sem limite de dados; automático=true, começa 0 s depois de a legenda ficar ativa; resultado confiante vale 30 dias e não se reverifica; sem confiança: 1 nova tentativa em 45 s; salto grande = 600 s)
+12-22 19:16:39.012  3439  3456 I GFCrash : 19:16:34.264 retomada: confirmada em 36000 ms
+12-22 19:16:39.012  3439  3456 I GFCrash : 19:16:34.265 legenda PT embutida: não há
+12-22 19:16:39.012  3439  3456 I GFCrash : 19:16:34.265 ranking das legendas:   referência de fim=1792500ms (grupo de 1 legendas parecidas), duração=1800000ms   #0 fim=1792500ms hash=false corrigida=false nota=-0.0500
+12-22 19:16:39.012  3439  3456 I GFCrash : 19:16:34.266 escolhida: candidata #0; melhor baixada: #0 alinhada=false nota=0.00 deslocamento=0ms hash=false corrigida=false; 1 no menu
+12-22 19:16:39.012  3439  3456 I GFCrash : 19:16:34.297 atraso da legenda ativa (d3:tt0000001|u:bc291e38|emb:Track 1 - [sub0]): 0 ms
+12-22 19:16:39.013  3439  3456 W GFCrash : POST CRASH_NATIVE falhou: java.net.UnknownHostException: Unable to resolve host "frameplay-relatorios.frameplay-casa.workers.dev": No address associated with hostname
+12-22 19:16:39.048  3439  3456 I GFCrash : corpo de CRASH_NATIVE:
+12-22 19:16:39.048  3439  3456 I GFCrash : FramePlay 1.0 (build 999999) | CRASH_NATIVE | processo io.github.gabrielxyz404.gabiflix
+12-22 19:16:39.048  3439  3456 I GFCrash : Aparelho: unknown Android SDK built for x86_64 | Android 14 (API 34) | RAM 2475 MB, livre 1557 MB | tv=false
+12-22 19:16:39.048  3439  3456 I GFCrash : ABI: [x86_64] (64 bits: [x86_64]) processo=64 bits
+12-22 19:16:39.048  3439  3456 I GFCrash : Código: 5  estado: 11  importância: 100 (FOREGROUND)  player vivo: sim  processo principal: sim
+12-22 19:16:39.048  3439  3456 I GFCrash : Hora da morte: 2026-12-22 19:16:18
+12-22 19:16:39.048  3439  3456 I GFCrash : Descrição: crash
+12-22 19:16:39.048  3439  3456 I GFCrash : PSS: 0 kB  RSS: 0 kB
+12-22 19:16:39.048  3439  3456 I GFCrash : 
+12-22 19:16:39.048  3439  3456 I GFCrash : Rasto do sistema (tombstone):
+12-22 19:16:39.048  3439  3456 I GFCrash : TAndroid/sdk_phone64_x86_64/emu64x:14/UE1A.230829.036.A1/11228894:userdebug/test-keys
+12-22 19:16:39.048  3439  3456 I GFCrash : 0""2026-12-22 19:16:18.305615995+0000(
+12-22 19:16:39.048  3439  3456 I GFCrash : OB)u:r:untrusted_app:s0:c141,c256,c512,c768
+12-22 19:16:39.048  3439  3456 I GFCrash : J io.github.gabrielxyz404.gabiflixR
+12-22 19:16:39.048  3439  3456 I GFCrash : SIGSEGV
+12-22 19:16:39.048  3439  3456 I GFCrash : SEGV_MAPERR@
+12-22 19:16:39.048  3439  3456 I GFCrash : null pointer dereference
+12-22 19:16:39.048  3439  3456 I GFCrash : CleanupReferenc
+12-22 19:16:39.048  3439  3456 I GFCrash : syscall(
+12-22 19:16:39.048  3439  3456 I GFCrash : 2./apex/com.android.runtime/lib64/bionic/libc.soB <token>"
+12-22 19:16:39.048  3439  3456 I GFCrash : "6art::ConditionVariable::WaitHoldingLocks(art::Thread*)(k2%/apex/com.android.art/lib64/libart.soB <token>"
+12-22 19:16:39.048  3439  3456 I GFCrash : "Cart::Monitor::Wait(art::Thread*, long, int, bool, art::ThreadState)(
+12-22 19:16:39.048  3439  3456 I GFCrash : 2%/apex/com.android.art/lib64/libart.soB <token>"
+12-22 19:16:39.048  3439  3456 I GFCrash : "eart::Monitor::Wait(art::Thread*, art::ObjPtr<art::mirror::Object>, long, int, bool, art::ThreadState)(
+12-22 19:16:39.048  3439  3456 I GFCrash : 2%/apex/com.android.art/lib64/libart.soB <token>"u
+12-22 19:16:39.048  3439  3456 I GFCrash : art_jni_trampoline(^2!/system/framework/x86_64/boot.oatB(<token>"
+12-22 19:16:39.048  3439  3456 I GFCrash : "#java.lang.ref.ReferenceQueue.remove(
+12-22 19:16:39.048  3439  3456 I GFCrash : 2!/system/framework/x86_64/boot.oatB(<token>"
+12-22 19:16:39.048  3439  3456 I GFCrash : "#java.lang.ref.ReferenceQueue.remove(32!/system/framework/x86_64/boot.oatB(<token>"o
+12-22 19:16:39.048  3439  3456 I GFCrash : nterp_helper(
+12-22 19:16:39.048  3439  3456 I GFCrash : 2%/apex/com.android.art/lib64/libart.soB <token>"@
+12-22 19:16:39.048  3439  3456 I GFCrash : Vj.run(
+12-22 19:16:39.048  3439  3456 I GFCrash : 2 /product/app/webview/webview.apk"x
+12-22 19:16:39.048  3439  3456 I GFCrash : art_quick_invoke_stub(
+12-22 19:16:39.048  3439  3456 I GFCrash : 2%/apex/com.android.art/lib64/libart.soB <token>"
+12-22 19:16:39.048  3439  3456 I GFCrash : "\art::ArtMethod::Invoke(art::Thread*, unsigned int*, unsigned int, art::JValue*, char const*)(
+12-22 19:16:39.048  3439  3456 I GFCrash : 2%/apex/com.android.art/lib64/libart.soB <token>"
+12-22 19:16:39.048  3439  3456 I GFCrash : ""art::Thread::CreateCallback(void*)(
+12-22 19:16:39.048  3439  3456 I GFCrash : 2%/apex/com.android.art/lib64/libart.soB <token>"
+12-22 19:16:39.048  3439  3456 I GFCrash : __pthread_start(void*)(:2./apex/com.android.runtime/lib64/bionic/libc.soB <token>"x
+12-22 19:16:39.048  3439  3456 I GFCrash : __start_thread(82./apex/com.android.runtime/lib64/bionic/libc.soB <token>
+12-22 19:16:39.048  3439  3456 I GFCrash : binder:2920_6
+12-22 19:16:39.048  3439  3456 I GFCrash : __ioctl(
+12-22 19:16:39.048  3439  3456 I GFCrash : 2./apex/com.android.runtime/lib64/bionic/libc.soB <token>"p
+12-22 19:16:39.048  3439  3456 I GFCrash : ioctl(
+12-22 19:16:39.048  3439  3456 I GFCrash : 2./apex/com.android.runtime/lib64/bionic/libc.soB <token>"
+12-22 19:16:39.048  3439  3456 I GFCrash : "-android::IPCThreadState::joinThreadPool(bool)(
+12-22 19:16:39.048  3439  3456 I GFCrash : /system/lib64/libbinder.soB <token>"w
+12-22 19:16:39.048  3439  3456 I GFCrash : "!android::PoolThread::threadLoop()(
+12-22 19:16:39.048  3439  3456 I GFCrash : /system/lib64/libbinder.soB <token>"y
+12-22 19:16:39.048  3439  3456 I GFCrash : "#android::Thread::_threadLoop(void*)(
+12-22 19:16:39.048  3439  3456 I GFCrash : /system/lib64/libutils.soB <token>"
+12-22 19:16:39.048  3439  3456 I GFCrash : "/android::AndroidRuntime::javaThreadShell(void*)(
+12-22 19:16:39.048  3439  3456 I GFCrash : 2#/system/lib64/libandroid_runtime.soB <token>"
+12-22 19:16:39.048  3439  3456 I GFCrash : __pthread_start(void*)(:2./apex/com.android.runtime/lib64/bionic/libc.soB <token>"x
+12-22 19:16:39.048  3439  3456 I GFCrash : __start_thread(82./apex/com.android.runtime/lib64/bionic/libc.soB <token>
+12-22 19:16:39.048  3439  3456 I GFCrash : MemoryInfra
+12-22 19:16:39.048  3439  3456 I GFCrash : syscall(
+12-22 19:16:39.048  3439  3456 I GFCrash : 2./apex/com.android.runtime/lib64/bionic/libc.soB <token>"
+12-22 19:16:39.048  3439  3456 I GFCrash : "A__futex_wait_ex(void volatile*, bool, int, bool, timespec const*)(
+12-22 19:16:39.048  3439  3456 I GFCrash : 2./apex/com.android.runtime/lib64/bionic/libc.soB <token>"{
+12-22 19:16:39.048  3439  3456 I GFCrash : pthread_cond_wait(22./apex/com.android.runtime/lib64/bionic/libc.soB <token>"|
+12-22 19:16:39.048  3439  3456 I GFCrash : 26/product/app/webview/webview.apk!libwebviewchromium.so8
+12-22 19:16:39.048  3439  3456 I GFCrash : 7B(<token>
+12-22 19:16:39.048  3439  3456 I GFCrash : gf-mem-pico
+12-22 19:16:39.048  3439  3456 I GFCrash : syscall(
+12-22 19:16:39.048  3439  3456 I GFCrash : 2./apex/com.android.runtime/lib64/bionic/libc.soB <token>"
+12-22 19:16:39.048  3439  3456 I GFCrash : ":art::ConditionVariable::TimedWait(art::Thread*, long, int)(
+12-22 19:16:39.048  3439  3456 I GFCrash : 2%/apex/com.android.art/lib64/libart.soB <token>"
+12-22 19:16:39.048  3439  3456 I GFCrash : "Cart::Monitor::Wait(art::Thread*, long, int, bool, art::ThreadState)(
+12-22 19:16:39.048  3439  3456 I GFCrash : 2%/apex/com.android.art/lib64/libart.soB <token>"
+12-22 19:16:39.048  3439  3456 I GFCrash : "eart::Monitor::Wait(art::Thread*, art::ObjPtr<art::mirror::Object>, long, int, bool, art::ThreadState)(
+12-22 19:16:39.048  3439  3456 I GFCrash : 2%/apex/com.android.art/lib64/libart.soB <token>"u
+12-22 19:16:39.048  3439  3456 I GFCrash : art_jni_trampoline(|2!/system/framework/x86_64/boot.oatB(<token>"z
+12-22 19:16:39.048  3439  3456 I GFCrash : java.lang.Thread.sleep(
+12-22 19:16:39.048  3439  3456 I GFCrash : 2!/system/framework/x86_64/boot.oatB(<token>"y
+12-22 19:16:39.048  3439  3456 I GFCrash : java.lang.Thread.sleep(,2!/system/framework/x86_64/boot.oatB(<token>"o
+12-22 19:16:39.048  3439  3456 I GFCrash : nterp_helper(
+12-22 19:16:39.048  3439  3456 I GFCrash : 2%/apex/com.android.art/lib64/libart.soB <token>"
+12-22 19:16:39.048  3439  3456 I GFCrash : "Jio.github.gabrielxyz404.gabiflix.PlayerActivity.lambda$startPeakSampler$46(
+12-22 19:16:39.048  3439  3456 I GFCrash : 2s/data/app/~~<token>==/io.github.gabrielxyz404.<token>==/oat/x86_64/base.vdex"o
+12-22 19:16:39.048  3439  3456 I GFCrash : nterp_helper(
+12-22 19:16:39.048  3439  3456 I GFCrash : 2%/apex/com.android.art/lib64/libart.soB <token>"
+12-22 19:16:39.048  3439  3456 I GFCrash : "Vio.github.gabrielxyz404.gabiflix.PlayerActivity.$r8$lambda$<token>/data/app/~~<token>==/io.github.gabrielxyz404.<token>==/oat/x86_64/base.vdex"n
+12-22 19:16:39.048  3439  3456 I GFCrash : nterp_helper(82%/apex/com.android.art/lib64/libart.soB <token>"
+12-22 19:16:39.048  3439  3456 I GFCrash : "Nio.github.gabrielxyz404.gabiflix.PlayerActivity$$<token>.run(
+12-22 19:16:39.048  3439  3456 I GFCrash : 2s/data/app/~~<token>==/io.github.gabrielxyz404.<token>==/oat/x86_64/base.vdex"w
+12-22 19:16:39.048  3439  3456 I GFCrash : java.lang.Thread.run(T2!/system/framework/x86_64/boot.oatB(<token>"x
+12-22 19:16:39.048  3439  3456 I GFCrash : art_quick_invoke_stub(
+12-22 19:16:39.048  3439  3456 I GFCrash : 2%/apex/com.android.art/lib64/libart.soB <token>"
+12-22 19:16:39.048  3439  3456 I GFCrash : "\art::ArtMethod::Invoke(art::Thread*, unsigned int*, unsigned int, art::JValue*, char const*)(
+12-22 19:16:39.048  3439  3456 I GFCrash : 2%/apex/com.android.art/lib64/libart.soB <token>"
+12-22 19:16:39.048  3439  3456 I GFCrash : ""art::Thread::CreateCallback(void*)(
+12-22 19:16:39.048  3439  3456 I GFCrash : 2%/apex/com.android.art/lib64/libart.soB <token>"
+12-22 19:16:39.048  3439  3456 I GFCrash : __pthread_start(void*)(:2./apex/com.android.runtime/lib64/bionic/libc.soB <token>"x
+12-22 19:16:39.048  3439  3456 I GFCrash : __start_thread(82./apex/com.android.runtime/lib64/bionic/libc.soB <token>
+12-22 19:16:39.048  3439  3456 I GFCrash : binder:2920_1
+12-22 19:16:39.048  3439  3456 I GFCrash : __ioctl(
+12-22 19:16:39.048  3439  3456 I GFCrash : 2./apex/com.android.runtime/lib64/bionic/libc.soB <token>"p
+12-22 19:16:39.048  3439  3456 I GFCrash : ioctl(
+12-22 19:16:39.048  3439  3456 I GFCrash : 2./apex/com.android.runtime/lib64/bionic/libc.soB <token>"
+12-22 19:16:39.048  3439  3456 I GFCrash : "-android::IPCThreadState::joinThreadPool(bool)(
+12-22 19:16:39.048  3439  3456 I GFCrash : /system/lib64/libbinder.soB <token>"w
+12-22 19:16:39.048  3439  3456 I GFCrash : "!android::PoolThread::threadLoop()(
+12-22 19:16:39.048  3439  3456 I GFCrash : /system/lib64/libbinder.soB <token>"y
+12-22 19:16:39.048  3439  3456 I GFCrash : "#android::Thread::_threadLoop(void*)(
+12-22 19:16:39.048  3439  3456 I GFCrash : /system/lib64/libutils.soB <token>"
+12-22 19:16:39.048  3439  3456 I GFCrash : "/android::AndroidRuntime::javaThreadShell(void*)(
+12-22 19:16:39.048  3439  3456 I GFCrash : 2#/system/lib64/libandroid_runtime.soB <token>"
+12-22 19:16:39.048  3439  3456 I GFCrash : __pthread_start(void*)(:2./apex/com.android.runtime/lib64/bionic/libc.soB <token>"x
+12-22 19:16:39.048  3439  3456 I GFCrash : __start_thread(82./apex/com.android.runtime/lib64/bionic/libc.soB <token>
+12-22 19:16:39.048  3439  3456 I GFCrash : ThreadPoolForeg
+12-22 19:16:39.048  3439  3456 I GFCrash : syscall(
+12-22 19:16:39.048  3439  3456 I GFCrash : 2./apex/com.android.runtime/lib64/bionic/libc.soB <token>"
+12-22 19:16:39.048  3439  3456 I GFCrash : "A__futex_wait_ex(void volatile*, bool, int, bool, timespec const*)(
+12-22 19:16:39.048  3439  3456 I GFCrash : 2./apex/com.android.runtime/lib64/bionic/libc.soB <token>"
+12-22 19:16:39.048  3439  3456 I GFCrash : pthread_cond_timedwait([2./apex/com.android.runtime/lib64/bionic/libc.soB <token>"|
+12-22 19:16:39.048  3439  3456 I GFCrash : 26/product/app/webview/webview.apk!libwebviewchromium.so8
+12-22 19:16:39.048  3439  3456 I GFCrash : 7B(<token>
+12-22 19:16:39.048  3439  3456 I GFCrash : ThreadPoolForeg
+12-22 19:16:39.048  3439  3456 I GFCrash : syscall(
+12-22 19:16:39.048  3439  3456 I GFCrash : 2./apex/com.android.runtime/lib64/bionic/libc.soB <token>"
+12-22 19:16:39.048  3439  3456 I GFCrash : "A__futex_wait_ex(void volatile*, bool, int, bool, timespec const*)(
+12-22 19:16:39.048  3439  3456 I GFCrash : 2./apex/com.android.runtime/lib64/bionic/libc.soB <token>"{
+12-22 19:16:39.048  3439  3456 I GFCrash : pthread_cond_wait(22./apex/com.android.runtime/lib64/bionic/libc.soB <token>"|
+12-22 19:16:39.048  3439  3456 I GFCrash : 26/product/app/webview/webview.apk!libwebviewchromium.so8
+12-22 19:16:39.048  3439  3456 I GFCrash : 7B(<token>
+12-22 19:16:39.048  3439  3456 I GFCrash : binder:2920_5
+12-22 19:16:39.048  3439  3456 I GFCrash : __ioctl(
+12-22 19:16:39.048  3439  3456 I GFCrash : 2./apex/com.android.runtime/lib64/bionic/libc.soB <token>"p
+12-22 19:16:39.048  3439  3456 I GFCrash : ioctl(
+12-22 19:16:39.048  3439  3456 I GFCrash : 2./apex/com.android.runtime/lib64/bionic/libc.soB <token>"
+12-22 19:16:39.048  3439  3456 I GFCrash : "-android::IPCThreadState::joinThreadPool(bool)(
+12-22 19:16:39.048  3439  3456 I GFCrash : /system/lib64/libbinder.soB <token>"w
+12-22 19:16:39.048  3439  3456 I GFCrash : "!android::PoolThread::threadLoop()(
+12-22 19:16:39.048  3439  3456 I GFCrash : /system/lib64/libbinder.soB <token>"y
+12-22 19:16:39.048  3439  3456 I GFCrash : "#android::Thread::_threadLoop(void*)(
+12-22 19:16:39.048  3439  3456 I GFCrash : /system/lib64/libutils.soB <token>"
+12-22 19:16:39.048  3439  3456 I GFCrash : "/android::AndroidRuntime::javaThreadShell(void*)(
+12-22 19:16:39.048  3439  3456 I GFCrash : 2#/system/lib64/libandroid_runtime.soB <token>"
+12-22 19:16:39.048  3439  3456 I GFCrash : __pthread_start(void*)(:2./apex/com.android.runtime/lib64/bionic/libc.soB <token>"x
+12-22 19:16:39.048  3439  3456 I GFCrash : __start_thread(82./apex
+12-22 19:16:39.048  3439  3456 I GFCrash : …(cortado)
+12-22 19:16:39.048  3439  3456 I GFCrash : 
+12-22 19:16:39.048  3439  3456 I GFCrash : Registo de queda do sistema (logcat, filtrado):
+12-22 19:16:39.048  3439  3456 I GFCrash : (nenhuma linha de queda do pid 2920 no registo do sistema; buffer crash=4070 bytes, principal=0 bytes)
+12-22 19:16:39.048  3439  3456 I GFCrash : 
+12-22 19:16:39.048  3439  3456 I GFCrash : Migalhas do processo main antes da morte:
+12-22 19:16:39.048  3439  3456 I GFCrash : 19:16:28.036 processo main iniciado, versão 1.0 (build 999999), pid 3272
+12-22 19:16:39.048  3439  3456 I GFCrash : 19:16:28.127 MainActivity criada intent=268435456
+12-22 19:16:39.048  3439  3456 I GFCrash : 19:16:28.233 MainActivity iniciada
+12-22 19:16:39.048  3439  3456 I GFCrash : 19:16:28.234 MainActivity retomada
+12-22 19:16:39.048  3439  3456 I GFCrash : 19:16:30.712 MainActivity pausada
+12-22 19:16:39.048  3439  3456 I GFCrash : 19:16:30.729 PlayerActivity criada intent=0
+12-22 19:16:39.048  3439  3456 I GFCrash : 19:16:30.729 filme transferido: sem pedidos à rede
+12-22 19:16:39.048  3439  3456 I GFCrash : 19:16:30.730 perfil=perfil legendas=pt áudio=-
+12-22 19:16:39.048  3439  3456 I GFCrash : 19:16:30.731 língua das legendas: pt (do perfil)
+12-22 19:16:39.048  3439  3456 I GFCrash : 19:16:30.740 legendas transferidas: PT=1 DE=0 EN=1 de 2
+12-22 19:16:39.048  3439  3456 I GFCrash : 19:16:30.740 hash não calculado: link não é http; arquivo=null
+12-22 19:16:39.048  3439  3456 I GFCrash : 19:16:30.740 Filme transferido; addon: 2 itens, PT=1, referências=0, hash igual=0
+12-22 19:16:39.048  3439  3456 I GFCrash : 19:16:30.741 candidatas para baixar: 1 (do site: 0)
+12-22 19:16:39.048  3439  3456 I GFCrash : 19:16:30.741 motor: vlc (preferência "auto") | telemóvel
+12-22 19:16:39.048  3439  3456 I GFCrash : 19:16:30.777 arranque: ponto guardado 36000 ms, vlc abre do início
+12-22 19:16:39.048  3439  3456 I GFCrash : 19:16:30.793 sem referência embutida: o arquivo não é MKV (só MKV/WebM tem a legenda lida)
+12-22 19:16:39.048  3439  3456 I GFCrash : 19:16:30.793 legendas PT válidas: 1 de 1; referências baixadas: 0
+12-22 19:16:39.048  3439  3456 I GFCrash : 19:16:30.837 PlayerActivity iniciada
+12-22 19:16:39.048  3439  3456 I GFCrash : 19:16:30.852 ciclo: onStart, tocando=false, tempo=-1, escala=0, atraso=0, vista=SurfaceView 0x0, vout=true
+12-22 19:16:39.048  3439  3456 I GFCrash : 19:16:30.853 PlayerActivity retomada
+12-22 19:16:39.048  3439  3456 I GFCrash : 19:16:30.853 ciclo: onResume, tocando=false, tempo=-1, escala=0, atraso=0, vista=SurfaceView 0x0, vout=true
+12-22 19:16:39.048  3439  3456 I GFCrash : 19:16:30.856 memória do filme: pss=94 MB nativo=29 MB | pico_pss=94 MB pico_nativo=29 MB (amostras=1)
+12-22 19:16:39.048  3439  3456 I GFCrash : 19:16:30.857 alinhamento com 0 referência(s):   sem referência (nem outro idioma, nem PT do hash) e menos de 2 PT para comparar: ranking antigo   alinhadas: 0
+12-22 19:16:39.048  3439  3456 I GFCrash : 19:16:30.858 pré-arranque: duração do ficheiro pelo cabeçalho não chegou a tempo (usa a do leitor); espera extra 0 ms (sonda 127 ms desde o início, 0 bytes)
+12-22 19:16:39.048  3439  3456 I GFCrash : 19:16:30.868 tradução no aparelho: desligada (offline e o modelo não está no aparelho)
+12-22 19:16:39.048  3439  3456 I GFCrash : 19:16:32.664 ciclo: evento Vout, saídas=1
+12-22 19:16:39.048  3439  3456 I GFCrash : 19:16:32.675 legenda embutida (libVLC) ativa: true
+12-22 19:16:39.048  3439  3456 I GFCrash : 19:16:32.763 áudio: foco concedido
+12-22 19:16:39.048  3439  3456 I GFCrash : 19:16:33.048 MainActivity parada
+12-22 19:16:39.048  3439  3456 I GFCrash : 19:16:33.864 4K real: imagem 320x180
+12-22 19:16:39.048  3439  3456 I GFCrash : 19:16:34.183 vistas do vídeo: SurfaceView(vídeo) SurfaceView
+12-22 19:16:39.048  3439  3456 I GFCrash : 19:16:34.184 AUDIOSYNC T0 primeiro_quadro
+12-22 19:16:39.048  3439  3456 I GFCrash : 19:16:34.185 AUDIOSYNC pronto (sem limite de dados; automático=true, começa 0 s depois de a legenda ficar ativa; resultado confiante vale 30 dias e não se reverifica; sem confiança: 1 nova tentativa em 45 s; salto grande = 600 s)
+12-22 19:16:39.048  3439  3456 I GFCrash : 19:16:34.264 retomada: confirmada em 36000 ms
+12-22 19:16:39.048  3439  3456 I GFCrash : 19:16:34.265 legenda PT embutida: não há
+12-22 19:16:39.048  3439  3456 I GFCrash : 19:16:34.265 ranking das legendas:   referência de fim=1792500ms (grupo de 1 legendas parecidas), duração=1800000ms   #0 fim=1792500ms hash=false corrigida=false nota=-0.0500
+12-22 19:16:39.048  3439  3456 I GFCrash : 19:16:34.266 escolhida: candidata #0; melhor baixada: #0 alinhada=false nota=0.00 deslocamento=0ms hash=false corrigida=false; 1 no menu
+12-22 19:16:39.048  3439  3456 I GFCrash : 19:16:34.297 atraso da legenda ativa (d3:tt0000001|u:bc291e38|emb:Track 1 - [sub0]): 0 ms
+12-22 19:16:39.048  3439  3456 W GFCrash : POST CRASH_NATIVE falhou: java.net.UnknownHostException: Unable to resolve host "frameplay-relatorios.frameplay-casa.workers.dev": No address associated with hostname
