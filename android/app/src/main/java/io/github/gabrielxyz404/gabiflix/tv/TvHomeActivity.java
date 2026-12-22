@@ -1018,7 +1018,7 @@ public class TvHomeActivity extends TvBase {
         Net.async(() -> Conta.profileUpdate(c, new org.json.JSONObject().put("id", id).put("audioLang", code)), (res, e) -> {
             if (e == null && res != null) return;
             if (Perfis.putAudio(id, old, code) != null && id.equals(Perfis.id())) AudioPref.set(c, old);
-            Toast.makeText(c, Tr.t("Sem ligação. Tenta outra vez."), Toast.LENGTH_LONG).show();
+            android.widget.Toast.makeText(c, Tr.t("Sem ligação. Tenta outra vez."), android.widget.Toast.LENGTH_LONG).show();
         });
     }
 
