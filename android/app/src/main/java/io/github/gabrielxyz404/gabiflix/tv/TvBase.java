@@ -232,7 +232,15 @@ public abstract class TvBase extends Activity {
         srcHow = null;
         i.putExtra("gfSrcAddon", src.addon == null ? "" : src.addon).putExtra("gfSrcName", src.name == null ? "" : src.name)
                 .putExtra("gfSrcTitle", src.title == null ? "" : src.title);
+        profileExtras(i);
         startActivity(i);
+    }
+
+    /** o perfil em uso vai para o player: id e línguas (a mesma memória por título e a mesma precedência do telemóvel) */
+    static void profileExtras(Intent i) {
+        JSONObject p = Perfis.current();
+        if (p == null) return;
+        i.putExtra("gfPerfil", p.optString("id", "")).putExtra("gfSubLang", p.optString("subLang", "")).putExtra("gfAudioLang", p.optString("audioLang", ""));
     }
 
     /** título do player: o nome, e nas séries o episódio (id no formato tt123:1:2) */

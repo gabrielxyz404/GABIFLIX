@@ -386,6 +386,64 @@ snap 13z-alemao-filme-pt
 kill $ALA 2>/dev/null; adb shell am force-stop $PKG; adb shell pm clear $PKG >/dev/null
 note "ALEMAO falhas=$ALFAIL"
 
+# ================= 6j. PERFIL: a língua das legendas e do áudio é a do perfil em uso, e o que se escolhe à mão fica só nesse perfil =================
+# TV: o gancho escolhe o perfil como a TV (Perfis.select) e o player recebe-o por TvBase.profileExtras; telemóvel: os mesmos extras que a ponte do site manda
+PFFAIL=0
+python3 tools/android-subs-test/addon-falso.py 8005 http://10.0.2.2:8000/en.srt http://10.0.2.2:8000/a2.srt http://10.0.2.2:8000/de.srt > $OUT/perfil-addon.txt 2>&1 & PFA=$!; sleep 1
+abre_pf() {   # perfil (pt|de|en), ficheiro, id, marca, língua do áudio do perfil (opcional)
+  adb shell am force-stop $PKG; sleep 1; adb logcat -c; mark "PERFIL $4"
+  aud=""
+  if [ "$P" = tv ]; then
+    [ -n "${5:-}" ] && aud="--es gfTestPerfilAudio $5"
+    adb shell am start --activity-clear-task -n $PKG/.tv.TvHomeActivity --es gfTestPerfil $1 $aud --es gfTestUrl "http://10.0.2.2:8000/$2" --es gfTestSubs "''" --es gfTestType movie --es gfTestId $3 --es gfSubsBase http://10.0.2.2:8005 --es gfTrace 1 --es gfRx 1
+  else
+    [ -n "${5:-}" ] && aud="--es gfAudioLang $5"
+    adb shell am start -n $PKG/.PlayerActivity --es url "http://10.0.2.2:8000/$2" --es type movie --es id $3 --es gfPerfil ${1}0001 --es gfSubLang $1 $aud --es gfSubsBase http://10.0.2.2:8005 --es gfTrace 1 --es gfRx 1
+  fi
+}
+pflog() { glog | sed -n "/=== PERFIL $1 ===/,\$p" > $OUT/perfil-$1.txt; }
+pfq() { grep -q "$2" $OUT/perfil-$1.txt || { note "FALHA PERFIL $1: $3"; PFFAIL=1; }; }
+pfecra() { grep 'legenda do app: tempo' $OUT/perfil-$1.txt | tail -1 | grep -q "$2" || { note "FALHA PERFIL $1: no ecrã não está a legenda $2"; PFFAIL=1; }; }
+painel() {   # nome da captura, textos que o painel tem de ter
+  n=$1; shift
+  pause; show_controls; click "Legendas"; sleep 1; snap 13p-perfil-$n-painel; texts pf$n
+  for t in "$@"; do grep -q "$t" "$OUT/$(printf %02d $N)-$P-pf$n.txt" || { note "FALHA PERFIL $n: o painel não tem «$t»"; PFFAIL=1; }; done
+}
+adb shell pm clear $PKG >/dev/null
+# o mesmo título em cada perfil, sem escolher nada
+abre_pf de teste.mkv tt0000021 de1; sleep 40; snap 13p-perfil-de-legenda; pflog de1
+pfq de1 'língua das legendas: de (do perfil)' "não abriu em alemão pela língua do perfil"; pfecra de1 DEUTSCH
+painel de "Português" "Deutsch" "Deutsch 1"; click "Fechar"
+abre_pf pt teste.mkv tt0000021 pt1; sleep 40; snap 13p-perfil-pt-legenda; pflog pt1
+pfq pt1 'língua das legendas: pt (do perfil)' "não abriu em português"; pfecra pt1 CHARLIE
+painel pt "Português" "Deutsch" "Português 1"; click "Fechar"
+abre_pf en teste.mkv tt0000021 en1; sleep 40; snap 13p-perfil-en-legenda; pflog en1
+pfq en1 'língua das legendas: en (do perfil)' "não abriu em inglês"; pfecra en1 '\[EN '
+painel en "Português" "English" "English 1"; click "Fechar"
+# escolha à mão num perfil não mexe no outro: no «de» escolhe-se Português; no «pt» (que continua pelo perfil) escolhe-se Deutsch; cada um volta com a sua
+abre_pf de teste.mkv tt0000021 de2; sleep 35; painel de2 "Deutsch"; click "Português"; sleep 8; click "Fechar"; play; sleep 6; pflog de2
+pfq de2 'língua das legendas: pt (escolha da pessoa)' "não registou a escolha"
+abre_pf pt teste.mkv tt0000021 pt2; sleep 35; pflog pt2
+pfq pt2 'língua das legendas: pt (do perfil)' "herdou a escolha do outro perfil"
+painel pt2 "Deutsch"; click "Deutsch"; sleep 10; click "Fechar"; play; sleep 6; pflog pt2
+pfq pt2 'língua das legendas: de (escolha da pessoa)' "não registou a escolha"
+abre_pf de teste.mkv tt0000021 de3; sleep 40; snap 13p-perfil-de-escolheu-pt; pflog de3
+pfq de3 'língua das legendas: pt (lembrada)' "perdeu a sua escolha ou apanhou a do outro"; pfecra de3 CHARLIE
+abre_pf pt teste.mkv tt0000021 pt3; sleep 40; snap 13p-perfil-pt-escolheu-de; pflog pt3
+pfq pt3 'língua das legendas: de (lembrada)' "perdeu a sua escolha"; pfecra pt3 DEUTSCH
+# áudio: dual.mkv abre em japonês; o perfil pede inglês. A faixa escolhida à mão fica só nesse perfil
+abre_pf pt dual.mkv tt0000022 au1 en; sleep 30; pflog au1
+pfq au1 'áudio: a língua do perfil (en)' "não escolheu o áudio do perfil"
+for i in 1 2; do adb shell am broadcast -a io.github.gabrielxyz404.gabiflix.TEST --es cmd audionext --es val 1 >/dev/null; sleep 4; done; pflog au1   # inglês -> desativado -> japonês
+pfq au1 'áudio: escolha guardada' "não guardou o áudio escolhido à mão"
+abre_pf de dual.mkv tt0000022 au2 en; sleep 30; pflog au2
+pfq au2 'áudio: a língua do perfil (en)' "o outro perfil apanhou a escolha do primeiro"
+abre_pf pt dual.mkv tt0000022 au3 en; sleep 30; pflog au3
+grep -qE 'áudio: (voltou à faixa guardada|a língua lembrada \(da série\)).*apan' $OUT/perfil-au3.txt || { note "FALHA PERFIL au3: não repôs a faixa escolhida à mão"; PFFAIL=1; }
+cat $OUT/perfil-*.txt | grep -E "^perfil=|língua das legendas|áudio:" >> $LOG
+kill $PFA 2>/dev/null; adb shell am force-stop $PKG; adb shell pm clear $PKG >/dev/null
+note "PERFIL falhas=$PFFAIL"
+
 # ================= 6m. MOTOR (só TV): motor da Fire TV (Media3/Exo) e a reserva automática para o VLC =================
 # 1) com o Exo (extra gfMotor=exo): primeiro quadro, tempo a andar, salto, legenda da app no ecrã, troca de faixa de áudio;
 # 2) ficheiros que o Exo não toca (AC3 e DTS sem descodificador no emulador): têm de cair no VLC sozinhos, na mesma posição;
@@ -737,4 +795,4 @@ if [ "$P" = tel ]; then
   adb shell dumpsys activity activities | grep -m2 mResumedActivity >> $LOG
   adb logcat -d | grep -E "FATAL EXCEPTION" | head >> $OUT/crash.txt
 fi
-exit $(( ${TRFAIL:-0} + ${ENFAIL:-0} + ${VFFAIL:-0} + ${NXFAIL:-0} + ${ABFAIL:-0} + ${MEMFAIL:-0} + ${ALFAIL:-0} + ${MOTFAIL:-0} + ${SOLFAIL:-0} + ${ARRFAIL:-0} + ${LENFAIL:-0} + ${BUFFAIL:-0} ))
+exit $(( ${TRFAIL:-0} + ${ENFAIL:-0} + ${VFFAIL:-0} + ${NXFAIL:-0} + ${ABFAIL:-0} + ${MEMFAIL:-0} + ${ALFAIL:-0} + ${MOTFAIL:-0} + ${SOLFAIL:-0} + ${ARRFAIL:-0} + ${LENFAIL:-0} + ${BUFFAIL:-0} + ${PFFAIL:-0} ))

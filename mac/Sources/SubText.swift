@@ -1200,6 +1200,40 @@ enum SubtitleText {
     private static let ptWords: Set<String> = Set("não você vocês estou então isso são também muito porque pra obrigado tá nós meu minha ele dela já até bem tudo aqui foi vai tem sim uma".split(separator: " ").map(String.init))
     private static let enWords: Set<String> = Set("the you and that what this with have are not but your i'm it's don't they there just know".split(separator: " ").map(String.init))
 
+    // palavras que quase só aparecem numa destas línguas (igual a SubtitleText.looks do Android)
+    private static func wordSet(_ s: String) -> Set<String> { return Set(s.split(separator: " ").map(String.init)) }
+    private static let enText = wordSet("the you and that what this with have are not but your i'm it's don't they there just know")
+    private static let esText = wordSet("el los las usted pero muy esto ahora estoy tengo quiero yo y qué cómo dónde hay bueno eres nosotros está aquí bien")
+    private static let frText = wordSet("je vous est pas les des une et mais avec dans oui moi toi suis ça ne tu nous c'est j'ai elle pour quoi")
+    private static let itText = wordSet("che non sono gli della questo cosa sei hai io lui anche molto qui è perché ho nel sì")
+
+    /// confere se o texto é mesmo da língua pedida ("pt", "de", "en", "es", "fr", "it")
+    static func looks(_ lang: String, _ text: String) -> Bool {
+        switch lang {
+        case "de": return looksGerman(text)
+        case "en": return looksBy(text, enText, ptWords, deWords)
+        case "es": return looksBy(text, esText, ptWords, itText)
+        case "fr": return looksBy(text, frText, ptWords, enText)
+        case "it": return looksBy(text, itText, ptWords, esText)
+        default: return looksPortuguese(text)
+        }
+    }
+
+    /// palavras típicas em boa proporção e à frente das de duas línguas com que se pode confundir
+    private static func looksBy(_ text: String, _ own: Set<String>, _ a: Set<String>, _ b: Set<String>) -> Bool {
+        var n = 0, na = 0, nb = 0, total = 0
+        var distinct = Set<String>()
+        let s = text.count > 300000 ? String(text.prefix(300000)) : text
+        for w in s.lowercased().split(whereSeparator: { !($0.isLetter || $0 == "'") }) {
+            let word = String(w)
+            total += 1
+            if own.contains(word) { n += 1; distinct.insert(word) }
+            if a.contains(word) { na += 1 }
+            if b.contains(word) { nb += 1 }
+        }
+        return n >= 3 && distinct.count >= 4 && Double(n) >= 0.03 * Double(total) && 2 * n > 3 * max(na, nb)
+    }
+
     /// confere se o texto é mesmo alemão (e não inglês ou português): palavras típicas do alemão em boa proporção, sem o inglês/português a ganhar (igual a SubtitleText.looksGerman do Android)
     static func looksGerman(_ text: String) -> Bool {
         var de = 0, en = 0, pt = 0, total = 0

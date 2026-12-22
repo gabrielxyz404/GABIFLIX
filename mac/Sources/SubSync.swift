@@ -61,6 +61,17 @@ enum SubtitleSync {
         var ok = false
         var note = ""                    // resumo para o registo quando se consultaram vários addons ("" = um só)
         var de: [Found] = []             // alemão (até SubtitlePre.maxDe, pela mesma ordem das PT): só se descarregam quando a língua das legendas do título é «de»
+        // as outras línguas que um perfil pode pedir (mesma regra das alemãs: até maxDe, só se descarregam quando a língua das legendas é essa; sem tradução automática)
+        var enMain: [Found] = [], es: [Found] = [], fr: [Found] = [], it: [Found] = []
+        /// a lista de uma língua ("pt", "de", "en", "es", "fr", "it")
+        func of(_ lang: String) -> [Found] {
+            switch lang { case "de": return de; case "en": return enMain; case "es": return es; case "fr": return fr; case "it": return it; default: return pt }
+        }
+        func add(_ lang: String, _ f: Found) {
+            switch lang { case "de": de.append(f); case "en": enMain.append(f); case "es": es.append(f); case "fr": fr.append(f); case "it": it.append(f); default: pt.append(f) }
+        }
+        /// a pesquisa sem extras completa as línguas que a com extras não trouxe
+        func addOthers(_ plain: SearchResult) { for l in SubtitleSync.otherLangs where of(l).isEmpty { for f in plain.of(l) { add(l, f) } } }
         var en: [Found] = []             // inglês (até 3, as que casam com o hash primeiro): só para a tradução no aparelho (TradutorFlow), nunca mostradas
         var ai: [Found] = []             // PT de addons de tradução por IA (ex.: Auto-Subs): nunca misturadas com as humanas; só último recurso (SubtitleAddons.aiAllowed)
     }
@@ -69,6 +80,25 @@ enum SubtitleSync {
     static func isDeLang(_ lang: String) -> Bool {
         let l = lang.trimmingCharacters(in: .whitespaces).lowercased()
         return l == "ger" || l == "deu" || l == "de" || l == "de-de" || l == "de-at" || l == "de-ch"
+    }
+
+    static let otherLangs = ["de", "en", "es", "fr", "it"]
+
+    /// a língua (das que um perfil pode pedir) de um código de addon: ISO 639-1/-2 e variantes; "pt" para português e para tudo o que não é uma das outras
+    static func otherLangOf(_ lang: String) -> String {
+        let l = lang.trimmingCharacters(in: .whitespaces).lowercased()
+        if isDeLang(l) { return "de" }
+        if l == "eng" || l == "en" || l.hasPrefix("en-") { return "en" }
+        if l == "spa" || l == "es" || l.hasPrefix("es-") || l == "spl" || l == "spn" { return "es" }
+        if l == "fre" || l == "fra" || l == "fr" || l.hasPrefix("fr-") { return "fr" }
+        if l == "ita" || l == "it" || l.hasPrefix("it-") { return "it" }
+        return "pt"
+    }
+
+    /// as até maxDe legendas de uma língua que não é o português, pelo mesmo critério de ordem
+    static func pickOther(_ all: [Found], videoName: String?) -> [Found] {
+        let h = all.map { $0.hashMatch }, ns = all.map { SubtitleAlign.nameSimilarity(videoName, $0.rel) }, fp = all.map { $0.fpsMilli }, vr = all.map { _ in 0 }
+        return SubtitlePre.order(h, ns, fp, vr, SubtitlePre.fileFpsHint(videoName), SubtitlePre.maxDe).map { all[$0] }
     }
 
     static func isPtLang(_ lang: String) -> Bool {
@@ -101,7 +131,8 @@ enum SubtitleSync {
               let arr = json["subtitles"] as? [Any] else { return res }
         res.ok = true
         res.total = arr.count
-        var others: [Found] = [], ptAll: [Found] = [], deAll: [Found] = []
+        var others: [Found] = [], ptAll: [Found] = []
+        var byLang: [String: [Found]] = [:]
         for item in arr {
             guard let o = item as? [String: Any] else { continue }
             let lang = optString(o, "lang").lowercased(), url = optString(o, "url")
@@ -113,14 +144,17 @@ enum SubtitleSync {
             if let n = o["fpsMilli"] as? NSNumber, CFGetTypeID(n) != CFBooleanGetTypeID() { fo.fpsMilli = Swift.max(0, n.intValue) }
             let rel = optString(o, "subtitleFileName") + " " + optString(o, "movieReleaseName") + " " + optString(o, "releaseGroup") + " " + optString(o, "releaseFormat")
             fo.rel = J.str(J.trim(J.u16(rel)))
-            if isPtLang(lang) { ptAll.append(fo) } else { others.append(fo); if isDeLang(lang) { deAll.append(fo) } }   // as alemãs continuam em `others` (podem servir de referência como até aqui)
+            if isPtLang(lang) { ptAll.append(fo) } else {   // continuam em `others` (podem servir de referência como até aqui)
+                others.append(fo)
+                let l = otherLangOf(lang)
+                if l != "pt" { byLang[l, default: []].append(fo) }
+            }
         }
         // as 5 mais compatíveis com o ficheiro (hash primeiro, depois a mesma release, depois o fps compatível; PT-PT antes de PT-BR em empate; resto na ordem do addon)
         let hs = ptAll.map { $0.hashMatch }, ns = ptAll.map { SubtitleAlign.nameSimilarity(videoName, $0.rel) }, fp = ptAll.map { $0.fpsMilli }, vr = ptAll.map { SubtitlePre.variantOfLang($0.lang) }
         for i in SubtitlePre.order(hs, ns, fp, vr, SubtitlePre.fileFpsHint(videoName), SubtitlePre.maxPt) { res.pt.append(ptAll[i]) }
-        // alemão (opção «Deutsch»): até 3, pelo mesmo critério (hash > mesma release > fps > ordem do addon); não mexe nas PT
-        let dhs = deAll.map { $0.hashMatch }, dns = deAll.map { SubtitleAlign.nameSimilarity(videoName, $0.rel) }, dfp = deAll.map { $0.fpsMilli }, dvr = deAll.map { _ in 0 }
-        for i in SubtitlePre.order(dhs, dns, dfp, dvr, SubtitlePre.fileFpsHint(videoName), SubtitlePre.maxDe) { res.de.append(deAll[i]) }
+        // outras línguas (alemão, inglês...): até 3 de cada, pelo mesmo critério (hash > mesma release > fps > ordem do addon); não mexe nas PT
+        for l in otherLangs { for f in pickOther(byLang[l] ?? [], videoName: videoName) { res.add(l, f) } }
         // inglês para a tradução no aparelho (TradutorFlow): as que casam com o hash primeiro; até 3
         for pass in 0..<2 { for f in others where (f.lang == "eng" || f.lang == "en") && f.hashMatch == (pass == 0) && res.en.count < 3 { res.en.append(f) } }
         // referência: de preferência inglês (eng) com hash; até 3

@@ -1,5 +1,6 @@
 package io.github.gabrielxyz404.gabiflix;
 
+import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNull;
 
@@ -99,5 +100,48 @@ public class TrackMemoryTest {
     @Test public void rotuloAlemaoNaoViraTipoDeLegenda() {
         assertNull(TrackMemory.subKind("Deutsch 1"));
         assertNull(TrackMemory.subKind("Deutsch (do vídeo)"));
+    }
+
+    // ---------- perfis ----------
+    @Test public void escolhaDoTituloGanhaAoPerfilEPerfilAoAudio() {
+        assertEquals("pt", TrackMemory.decideSubLang("pt", "de", "l:de"));   // escolhido à mão neste título por este perfil
+        assertEquals("de", TrackMemory.decideSubLang(null, "de", null));     // perfil
+        assertEquals("pt", TrackMemory.decideSubLang(null, "pt", "l:de"));   // o perfil ganha ao áudio alemão
+        assertEquals("fr", TrackMemory.decideSubLang(null, "fr", "l:de"));
+        assertEquals("de", TrackMemory.decideSubLang(null, "", "l:de"));     // "" = como antes
+        assertEquals("pt", TrackMemory.decideSubLang(null, "", "l:en"));
+        assertEquals("pt", TrackMemory.decideSubLang(null, null, null));
+        assertEquals("it", TrackMemory.decideSubLang("it", "en", null));
+    }
+
+    @Test public void chavesPorPerfilSemMisturarEAsAntigasSemPerfil() {
+        String k = TrackMemory.subLangKey("tt1");
+        assertEquals(k, TrackMemory.scoped("", k));
+        assertEquals(k, TrackMemory.scoped(null, k));
+        assertEquals("p:a1|slang:tt1", TrackMemory.scoped("a1", k));
+        assertEquals("p:b2|aglobal", TrackMemory.scoped("b2", "aglobal"));
+        assertNull(TrackMemory.scoped("a1", null));
+        assertEquals("-", TrackMemory.shortProfile(""));
+        assertEquals("abcdef", TrackMemory.shortProfile("abcdef012345"));
+    }
+
+    @Test public void audioDoPerfil() {
+        String[] n = {"Track 1 - [Japanese]", "Track 2 - [English]", "Track 3 - [German]"};
+        assertEquals(1, TrackMemory.decideAudio(null, "en", "l:de", n, 0));       // o perfil antes da última escolha global
+        assertEquals(2, TrackMemory.decideAudio("l:de", "en", null, n, 0));       // a escolha desta série antes do perfil
+        assertEquals(1, TrackMemory.decideAudio("l:fr", "en", null, n, 0));       // a da série não existe aqui: a do perfil
+        assertEquals(2, TrackMemory.decideAudio(null, "fr", "l:de", n, 0));       // o perfil não existe aqui: a global
+        assertEquals(2, TrackMemory.decideAudio(null, "", "l:de", n, 0));
+        assertEquals(-1, TrackMemory.decideAudio("l:fr", "", "l:de", n, 0));      // como antes
+        assertEquals(-1, TrackMemory.decideAudio(null, null, null, n, 0));
+    }
+
+    @Test public void linhaLingua() {
+        assertArrayEquals(new String[]{"pt", "de"}, TrackMemory.langChoices(null, "pt"));
+        assertArrayEquals(new String[]{"pt", "de"}, TrackMemory.langChoices("pt", "pt"));
+        assertArrayEquals(new String[]{"pt", "en"}, TrackMemory.langChoices("en", "en"));
+        assertArrayEquals(new String[]{"pt", "en", "de"}, TrackMemory.langChoices("en", "de"));
+        assertEquals("English", TrackMemory.langName("en"));
+        assertEquals("francês", TrackMemory.langInPt("fr"));
     }
 }

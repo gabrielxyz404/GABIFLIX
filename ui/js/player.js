@@ -24,7 +24,13 @@
             // 4K de verdade: a chave da fonte (nome do ficheiro + tamanho) e se dizia 4K; o leitor mede a imagem e, se não for 4K, regista-o (window.gfNot4k)
             srcKey: FP.sources.res.streamKey(stream), srcClaim4k: FP.sources.res.claims4k(stream.name, stream.description || stream.title) ? 1 : 0,
             // definição "Tradução no aparelho" (ligada por omissão): sem PT, o leitor traduz a inglesa no próprio aparelho (telemóvel e Mac)
-            traducao: FP.settings.get('traducaoAparelho') !== false };
+            traducao: FP.settings.get('traducaoAparelho') !== false,
+            // o perfil em uso e as línguas dele (o leitor lembra as escolhas por perfil); sem perfil vão as das definições
+            perfil: (FP.profiles && FP.profiles.id()) || '', audioLang: lang('audioLang'), subLang: lang('subLang') };
+    }
+    function lang(k) {
+        var p = FP.profiles && FP.profiles.current();
+        return String((p ? p[k] : FP.settings.get(k)) || '');
     }
 
     // devolve true se o player nativo abriu; false se não há ponte (navegador) ou a fonte não tem link direto

@@ -6,20 +6,70 @@ import Foundation
 ///  - Legenda: lembra-se o TIPO de escolha (desligada / inglês / traduzida / português), nunca uma faixa por número.
 enum TrackMemory {
     static let subOff = "off", subEn = "en", subTr = "tr", subPt = "pt"
-    /// língua das legendas de um título: "pt" (omissão) ou "de"
-    static let langPt = "pt", langDe = "de"
+    /// língua das legendas de um título: "pt" (omissão), "de" ou outra das que um perfil pode pedir
+    static let langPt = "pt", langDe = "de", langEn = "en"
+    static let langs = ["pt", "en", "de", "es", "fr", "it"]
 
-    /// só "pt" e "de" valem; o resto (ou nada) = nil (nada lembrado)
+    /// só as línguas de `langs` valem; o resto (ou nada, ou "") = nil (nada lembrado / o perfil não pede língua)
     static func normSubLang(_ v: String?) -> String? {
         guard let t = v?.trimmingCharacters(in: .whitespaces).lowercased() else { return nil }
-        return t == langDe ? langDe : t == langPt ? langPt : nil
+        return langs.contains(t) ? t : nil
     }
 
-    /// Que língua de legendas usar num título. remembered = o que se lembra para a série (ou filme; nil = nada); audioKey = a chave (audioKey) da faixa de áudio em uso.
-    /// Lembrado manda; sem nada lembrado, o áudio alemão pede legendas alemãs; senão é sempre português (a omissão global nunca muda).
-    static func decideSubLang(remembered: String?, audioKey: String?) -> String {
+    /// Que língua de legendas usar num título. remembered = o que ESTE PERFIL escolheu à mão nesta série (ou filme; nil = nada); profileLang = a língua das legendas do perfil
+    /// ("" ou nil = não pede); audioKey = a chave (audioKey) da faixa de áudio em uso. Escolha do título > perfil > áudio alemão > português.
+    static func decideSubLang(remembered: String?, profileLang: String? = nil, audioKey: String?) -> String {
         if let r = normSubLang(remembered) { return r }
+        if let p = normSubLang(profileLang) { return p }
         return audioKey == "l:de" ? langDe : langPt
+    }
+
+    /// as línguas dos itens «Língua»: português, a do perfil (se não é português; senão alemão) e, se for ainda outra, a que o título está a usar
+    static func langChoices(profileLang: String?, current: String?) -> [String] {
+        let p = normSubLang(profileLang)
+        let second = p == nil || p == langPt ? langDe : p!
+        guard let c = normSubLang(current), c != langPt, c != second else { return [langPt, second] }
+        return [langPt, second, c]
+    }
+
+    /// o nome da língua nela própria (menus)
+    static func langName(_ lang: String) -> String {
+        switch lang {
+        case "en": return "English"
+        case "de": return "Deutsch"
+        case "es": return "Español"
+        case "fr": return "Français"
+        case "it": return "Italiano"
+        default: return "Português"
+        }
+    }
+
+    /// o nome da língua em português (avisos: «legendas em alemão»)
+    static func langInPt(_ lang: String) -> String {
+        switch lang {
+        case "en": return "inglês"
+        case "de": return "alemão"
+        case "es": return "espanhol"
+        case "fr": return "francês"
+        case "it": return "italiano"
+        default: return "português"
+        }
+    }
+
+    /// a chave do que se lembra, por perfil. Sem id de perfil ficam as chaves de sempre (o que já estava lembrado não se perde)
+    static func scoped(_ profileId: String, _ key: String) -> String { profileId.isEmpty ? key : "p:" + profileId + "|" + key }
+
+    /// o id curto para relatórios (nunca o nome nem o email); "-" sem perfil
+    static func shortProfile(_ profileId: String) -> String {
+        let t = profileId.filter { $0.isASCII && ($0.isLetter || $0.isNumber) }
+        return t.isEmpty ? "-" : String(t.prefix(6))
+    }
+
+    /// áudio com a língua do perfil: a escolha à mão desta série (deste perfil) > a língua do perfil > a última escolhida à mão (deste perfil). Nunca uma língua que o arquivo não tem
+    static func decideAudio(seriesKey: String?, profileLang: String?, globalKey: String?, names: [String], cur: Int) -> Int? {
+        if seriesKey != nil, let k = pickAudio(key: seriesKey, names: names, cur: cur) { return k }
+        if let p = normSubLang(profileLang), let k = pickAudio(key: "l:" + p, names: names, cur: cur) { return k }
+        return seriesKey != nil ? nil : pickAudio(key: globalKey, names: names, cur: cur)
     }
 
     /// a chave para guardar a língua das legendas: por série (os episódios seguintes herdam) ou por filme

@@ -12,8 +12,9 @@ import java.util.Locale;
 public final class TrackMemory {
     private TrackMemory() {}
 
-    /** língua das legendas de um título: "pt" (omissão) ou "de" */
-    public static final String LANG_PT = "pt", LANG_DE = "de";
+    /** língua das legendas de um título: "pt" (omissão), "de" ou outra das que um perfil pode pedir */
+    public static final String LANG_PT = "pt", LANG_DE = "de", LANG_EN = "en";
+    public static final String[] LANGS = {"pt", "en", "de", "es", "fr", "it"};
 
     public static final String SUB_OFF = "off", SUB_EN = "en", SUB_TR = "tr", SUB_PT = "pt";
 
@@ -71,21 +72,81 @@ public final class TrackMemory {
         return -1;
     }
 
-    /** normaliza o que estava guardado: só "pt" e "de" valem; o resto (ou nada) = null (nada lembrado) */
+    /** só as línguas de LANGS valem; o resto (ou nada, ou "") = null (nada lembrado / o perfil não pede língua) */
     public static String normSubLang(String v) {
         if (v == null) return null;
         String t = v.trim().toLowerCase(Locale.ROOT);
-        return t.equals(LANG_DE) ? LANG_DE : t.equals(LANG_PT) ? LANG_PT : null;
+        for (String l : LANGS) if (l.equals(t)) return l;
+        return null;
     }
 
     /**
-     * Que língua de legendas usar num título. remembered = o que se lembra para a série (ou filme; null = nada); audioKey = a chave (audioKey) da faixa de áudio em uso.
-     * Lembrado manda; sem nada lembrado, o áudio alemão pede legendas alemãs; senão é sempre português (a omissão global nunca muda).
+     * Que língua de legendas usar num título. remembered = o que ESTE PERFIL escolheu à mão nesta série (ou filme; null = nada); profileLang = a língua das legendas do perfil
+     * ("" ou null = não pede); audioKey = a chave (audioKey) da faixa de áudio em uso. Escolha do título > perfil > áudio alemão > português.
      */
-    public static String decideSubLang(String remembered, String audioKey) {
+    public static String decideSubLang(String remembered, String profileLang, String audioKey) {
         String r = normSubLang(remembered);
         if (r != null) return r;
+        String p = normSubLang(profileLang);
+        if (p != null) return p;
         return "l:de".equals(audioKey) ? LANG_DE : LANG_PT;
+    }
+
+    public static String decideSubLang(String remembered, String audioKey) { return decideSubLang(remembered, null, audioKey); }
+
+    /** as línguas da linha «Língua»: português, a do perfil (se não é português; senão alemão) e, se for ainda outra, a que o título está a usar */
+    public static String[] langChoices(String profileLang, String current) {
+        String p = normSubLang(profileLang);
+        String second = p == null || LANG_PT.equals(p) ? LANG_DE : p;
+        String c = normSubLang(current);
+        return c == null || LANG_PT.equals(c) || second.equals(c) ? new String[]{LANG_PT, second} : new String[]{LANG_PT, second, c};
+    }
+
+    /** o nome da língua nela própria (menus) */
+    public static String langName(String lang) {
+        switch (lang == null ? "" : lang) {
+            case "en": return "English";
+            case "de": return "Deutsch";
+            case "es": return "Español";
+            case "fr": return "Français";
+            case "it": return "Italiano";
+            default: return "Português";
+        }
+    }
+
+    /** o nome da língua em português (avisos: «legendas em alemão») */
+    public static String langInPt(String lang) {
+        switch (lang == null ? "" : lang) {
+            case "en": return "inglês";
+            case "de": return "alemão";
+            case "es": return "espanhol";
+            case "fr": return "francês";
+            case "it": return "italiano";
+            default: return "português";
+        }
+    }
+
+    /** a chave do que se lembra, por perfil. Sem id de perfil ficam as chaves de sempre (o que já estava lembrado não se perde) */
+    public static String scoped(String profileId, String key) {
+        return key == null || profileId == null || profileId.isEmpty() ? key : "p:" + profileId + "|" + key;
+    }
+
+    /** o id curto para relatórios (nunca o nome nem o email); "-" sem perfil */
+    public static String shortProfile(String profileId) {
+        if (profileId == null) return "-";
+        String t = profileId.replaceAll("[^A-Za-z0-9]", "");
+        return t.isEmpty() ? "-" : t.substring(0, Math.min(6, t.length()));
+    }
+
+    /**
+     * Áudio com a língua do perfil: a escolha à mão desta série (deste perfil) > a língua do perfil > a última escolhida à mão (deste perfil).
+     * Nunca uma língua que o arquivo não tem; -1 = nada a mudar.
+     */
+    public static int decideAudio(String seriesKey, String profileLang, String globalKey, String[] names, int cur) {
+        if (seriesKey != null) { int k = pickAudio(seriesKey, names, cur); if (k >= 0) return k; }
+        String p = normSubLang(profileLang);
+        if (p != null) { int k = pickAudio("l:" + p, names, cur); if (k >= 0) return k; }
+        return seriesKey != null ? -1 : pickAudio(globalKey, names, cur);
     }
 
     /** a chave para guardar a língua das legendas: por série (os episódios seguintes herdam) ou por filme; null se não há título */

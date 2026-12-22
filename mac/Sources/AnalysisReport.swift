@@ -15,8 +15,10 @@ enum AnalysisReport {
     private static var reportToken: String { (Bundle.main.infoDictionary?["FPReportToken"] as? String) ?? "" }
     /** registro do app (só nos testes vai a algum lugar) */
     static var log: ((String) -> Void)?
-    /// língua das legendas do título aberto (pt|de): vai no relatório ANALISE como lingua=...
+    /// língua das legendas do título aberto (pt|de|en|es|fr|it): vai no relatório ANALISE como lingua=...
     static var subLang = "pt"
+    /// o perfil em uso no leitor: id curto (nunca o nome nem o email) e a língua do áudio dele; "-" = sem perfil/sem língua
+    static var perfil = "-", audioLang = "-"
     /** só nos testes (FP_NO_REPORT=1): o relatório vai só para o registro, não para o ntfy */
     private static var offline: Bool {
         let v = ProcessInfo.processInfo.environment["FP_NO_REPORT"] ?? ""
@@ -80,7 +82,8 @@ enum AnalysisReport {
         b += "motivo=\(reason)\n"
         b += String(format: "escala=%.6f deslocamento_ms=%.0f z=%.1f\n", scale, offsetMs, z)
         b += "legenda=\(subSource) fps_dica=\(fpsHint)\n"
-        b += "lingua=\(subLang == "de" ? "de" : "pt")\n"
+        b += "lingua=\(subLang)\n"
+        b += "perfil=\(perfil) audio=\(audioLang)\n"
         b += addonInfo
         b += "fluxo=\(streamType(url)) duracao_s=\(durationMs / 1000)\n"
         if !engineBody.isEmpty { b += "\n" + engineBody }

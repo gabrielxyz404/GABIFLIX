@@ -58,5 +58,26 @@ check("língua: a memória ganha ao áudio (pt)", TrackMemory.decideSubLang(reme
 check("língua: lixo guardado = nada lembrado", TrackMemory.decideSubLang(remembered: "xx", audioKey: nil), "pt")
 check("língua: rótulo alemão não vira tipo", TrackMemory.subKind("Deutsch 1"), nil as String?)
 
+// ---------- perfis ----------
+check("perfil: escolha do título ganha", TrackMemory.decideSubLang(remembered: "pt", profileLang: "de", audioKey: "l:de"), "pt")
+check("perfil: sem escolha vale o perfil", TrackMemory.decideSubLang(remembered: nil, profileLang: "de", audioKey: nil), "de")
+check("perfil: ganha ao áudio alemão", TrackMemory.decideSubLang(remembered: nil, profileLang: "pt", audioKey: "l:de"), "pt")
+check("perfil vazio: áudio alemão como antes", TrackMemory.decideSubLang(remembered: nil, profileLang: "", audioKey: "l:de"), "de")
+check("perfil vazio: pt", TrackMemory.decideSubLang(remembered: nil, profileLang: "", audioKey: "l:en"), "pt")
+for l in ["en", "es", "fr", "it"] { check("perfil: \(l)", TrackMemory.decideSubLang(remembered: nil, profileLang: l, audioKey: nil), l) }
+check("chave sem perfil = a antiga", TrackMemory.scoped("", TrackMemory.subLangKey("tt1")), "slang:tt1")
+check("chave por perfil", TrackMemory.scoped("a1", TrackMemory.subLangKey("tt1")), "p:a1|slang:tt1")
+check("id curto", TrackMemory.shortProfile("abcdef012345"), "abcdef")
+check("sem perfil", TrackMemory.shortProfile(""), "-")
+let tres = ["Track 1 - [Japanese]", "Track 2 - [English]", "Track 3 - [German]"]
+check("áudio: perfil antes da global", TrackMemory.decideAudio(seriesKey: nil, profileLang: "en", globalKey: "l:de", names: tres, cur: 0), 1)
+check("áudio: série antes do perfil", TrackMemory.decideAudio(seriesKey: "l:de", profileLang: "en", globalKey: nil, names: tres, cur: 0), 2)
+check("áudio: série inexistente cai no perfil", TrackMemory.decideAudio(seriesKey: "l:fr", profileLang: "en", globalKey: nil, names: tres, cur: 0), 1)
+check("áudio: perfil inexistente cai na global", TrackMemory.decideAudio(seriesKey: nil, profileLang: "fr", globalKey: "l:de", names: tres, cur: 0), 2)
+check("áudio: sem perfil como antes", TrackMemory.decideAudio(seriesKey: "l:fr", profileLang: "", globalKey: "l:de", names: tres, cur: 0), nil as Int?)
+check("menu: perfil pt", TrackMemory.langChoices(profileLang: "pt", current: "pt"), ["pt", "de"])
+check("menu: perfil en", TrackMemory.langChoices(profileLang: "en", current: "en"), ["pt", "en"])
+check("menu: perfil en com «de» lembrado", TrackMemory.langChoices(profileLang: "en", current: "de"), ["pt", "en", "de"])
+
 if fails > 0 { print("\(fails) falhas"); exit(1) }
 print("todos ok")

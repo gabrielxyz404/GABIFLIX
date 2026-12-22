@@ -842,6 +842,7 @@ public class PlayerActivity extends Activity {
         if (click > 0) b.append("do clique ao leitor abrir: ").append((perfT0 - click) / 1000.0).append(" s (escolha da fonte: ").append(how == null ? "?" : how).append(")\n");
         b.append(redeLine()).append('\n');
         b.append(bufferLine()).append('\n');
+        b.append("perfil=").append(CrashReporter.perfil).append(" lingua=").append(subLang).append(" audio=").append(CrashReporter.audioLang).append('\n');
         b.append("começou no minuto ").append(startMs / 60000).append(" | o filme estava em ").append(filmMs / 1000).append(" s ao arrancar\n");
         synchronized (perfSteps) { b.append("fases do leitor:\n"); for (String s : perfSteps) b.append("  ").append(s).append('\n'); }
         b.append(SubtitleSync.recent(25, "fonte", "SOURCE", "seek", "arranque", "tempo"));
@@ -861,7 +862,7 @@ public class PlayerActivity extends Activity {
             SubtitleSync.Cand c = activeCand();
             b.append("legenda: ").append(c == null ? (panelTrack == -1 ? "nenhuma" : "do próprio vídeo") : "baixada").append(" | faixa ").append(player == null ? "?" : player.getSpuTrack())
                     .append(" | atraso ").append(delayLabel()).append(" | desenhada pela app=").append(appSubs).append('\n');
-            b.append("lingua=").append(subLang).append('\n');
+            b.append("perfil=").append(CrashReporter.perfil).append(" lingua=").append(subLang).append(" audio=").append(CrashReporter.audioLang).append('\n');
             b.append("áudio: faixa ").append(player == null ? "?" : player.getAudioTrack()).append(" | estado do acerto: ").append(audioStatus == null ? "—" : audioStatus).append('\n');
             if (flow != null) b.append("fonte: ").append(flow.current().name).append(" · ").append(flow.current().title).append('\n');
             b.append(redeLine()).append('\n');
@@ -899,7 +900,8 @@ public class PlayerActivity extends Activity {
         else getSharedPreferences(LAST_PREFS, MODE_PRIVATE).edit().clear().apply();   // na volta de um leitor solto, o ponto guardado ao sair vale (é do mesmo filme)
         if (url == null) { finish(); return; }
         subDelayMs = 0; // o atraso guardado só entra quando a legenda ativa é conhecida (syncDelayToTrack)
-        initSubLang();   // língua das legendas lembrada para este título (omissão: português); tem de ser antes da pesquisa
+        initProfile();   // o perfil em uso (id e línguas), que vem no Intent: a web (telemóvel) e a TV mandam-no
+        initSubLang();   // língua das legendas: a escolhida neste título por este perfil, senão a do perfil; tem de ser antes da pesquisa
         loadSubtitlesInBackground();
 
         tv = MainActivity.isTv(this);
@@ -1898,7 +1900,7 @@ public class PlayerActivity extends Activity {
             if (engineSwitched) {   // os ids das faixas embutidas são os do motor novo: lê-os antes de juntar as legendas baixadas
                 engineSwitched = false;
                 Engine.Track[] t0 = player.getSpuTracks();
-                if (embeddedKnown && t0 != null) { embeddedSpu.clear(); for (Engine.Track d : t0) embeddedSpu.add(d.id); embeddedPtId = findEmbeddedPt(t0, attached.isEmpty()); }
+                if (embeddedKnown && t0 != null) { embeddedSpu.clear(); for (Engine.Track d : t0) embeddedSpu.add(d.id); embeddedPtId = findEmbeddedPt(t0, attached.isEmpty()); embeddedOtherId = findEmbeddedOther(subLang, t0, attached.isEmpty()); }
                 glog("motor trocado: faixas embutidas do " + player.name() + ": " + (t0 == null ? "?" : java.util.Arrays.toString(t0)));
                 switchedRestore = true;
             }
@@ -2944,7 +2946,7 @@ public class PlayerActivity extends Activity {
     private String audioKey() {
         String n = null;
         try { n = SubtitleSync.fileNameOf(url, null); } catch (Throwable ignored) {}
-        return "a:" + (metaId != null ? metaId : "u") + "|" + (n != null ? n : Integer.toHexString(url.hashCode()));
+        return pk("a:" + (metaId != null ? metaId : "u") + "|" + (n != null ? n : Integer.toHexString(url.hashCode())));
     }
 
     private void rememberAudio(int id) {
@@ -2953,8 +2955,8 @@ public class PlayerActivity extends Activity {
             if (at != null) for (Engine.Track d : at) if (d.id == id && d.id != -1 && d.name != null) {
                 android.content.SharedPreferences.Editor ed = getSharedPreferences(TRACK_PREFS, MODE_PRIVATE).edit().putString(audioKey(), d.name);
                 String lk = TrackMemory.audioKey(d.name);
-                if (metaId != null && lk != null) ed.putString("aser:" + EpisodeFlow.seriesIdOf(metaId), lk);   // a língua vale em todos os episódios da série
-                if (lk != null) ed.putString("aglobal", lk);                                                    // e é a preferida nos títulos novos
+                if (metaId != null && lk != null) ed.putString(pk("aser:" + EpisodeFlow.seriesIdOf(metaId)), lk);   // a língua vale em todos os episódios da série
+                if (lk != null) ed.putString(pk("aglobal"), lk);                                                    // e é a preferida nos títulos novos
                 ed.apply();
                 glog("áudio: escolha guardada: " + d.name);
             }
@@ -2973,18 +2975,23 @@ public class PlayerActivity extends Activity {
                 if (d.id != cur) { player.setAudioTrack(d.id); glog("áudio: voltou à faixa guardada: " + d.name); }
                 return;
             }
-            // a língua lembrada para a série (ou filme); sem ela, a última língua escolhida à mão em qualquer título. Nunca uma língua que o arquivo não tem.
+            // a língua lembrada para a série (ou filme); sem ela, a do perfil; sem ela, a última língua escolhida à mão em qualquer título. Nunca uma língua que o arquivo não tem.
             android.content.SharedPreferences sp = getSharedPreferences(TRACK_PREFS, MODE_PRIVATE);
             String sid = metaId == null ? null : EpisodeFlow.seriesIdOf(metaId);
-            String serKey = sid == null ? null : sp.getString("aser:" + sid, null);
-            if (serKey == null && sid != null) serKey = TrackMemory.audioKey(sp.getString("s:" + sid, null));   // memória antiga (nome da faixa)
+            String serKey = sid == null ? null : sp.getString(pk("aser:" + sid), null);
+            if (serKey == null && sid != null) serKey = TrackMemory.audioKey(sp.getString(pk("s:" + sid), null));   // memória antiga (nome da faixa)
             ArrayList<Engine.Track> real = new ArrayList<>();
             for (Engine.Track d : at) if (d.id != -1) real.add(d);
             String[] names = new String[real.size()];
             int curIdx = -1;
             for (int i = 0; i < names.length; i++) { names[i] = real.get(i).name; if (real.get(i).id == cur) curIdx = i; }
-            int k = TrackMemory.decideAudio(serKey, sp.getString("aglobal", null), names, curIdx);
-            if (k >= 0 && real.get(k).id != cur) { player.setAudioTrack(real.get(k).id); glog("áudio: a língua lembrada (" + (serKey != null ? "da série" : "preferida") + "): " + real.get(k).name); }
+            int k = TrackMemory.decideAudio(serKey, profileAudio, sp.getString(pk("aglobal"), null), names, curIdx);
+            if (k >= 0) {
+                boolean fromSeries = TrackMemory.pickAudio(serKey, names, curIdx) >= 0, fromProfile = !fromSeries && profileAudio != null && TrackMemory.pickAudio("l:" + profileAudio, names, curIdx) >= 0;
+                String why = fromSeries ? "a língua lembrada (da série)" : fromProfile ? "a língua do perfil (" + profileAudio + ")" : "a língua lembrada (preferida)";
+                if (real.get(k).id != cur) { player.setAudioTrack(real.get(k).id); glog("áudio: " + why + ": " + real.get(k).name); }
+                else if (fromProfile) glog("áudio: " + why + ": já era a faixa em uso");
+            }
         } catch (Throwable t) { glog("áudio: não repôs: " + t); }
     }
 
@@ -3003,10 +3010,12 @@ public class PlayerActivity extends Activity {
     private void rememberSubKind(int id) {
         try {
             if (metaId == null || player == null) return;
-            String kind = TrackMemory.subKind(subLabelOf(id));
+            String label = subLabelOf(id);
+            // a legenda da língua que o título está a usar (ex.: «Deutsch 1», «English (do vídeo)») é a escolha automática dela
+            String kind = !TrackMemory.LANG_PT.equals(subLang) && label != null && label.startsWith(TrackMemory.langName(subLang)) ? TrackMemory.SUB_PT : TrackMemory.subKind(label);
             if (kind == null) return;
             subKindDone = true;
-            getSharedPreferences(TRACK_PREFS, MODE_PRIVATE).edit().putString("ssub:" + EpisodeFlow.seriesIdOf(metaId), kind).apply();
+            getSharedPreferences(TRACK_PREFS, MODE_PRIVATE).edit().putString(pk("ssub:" + EpisodeFlow.seriesIdOf(metaId)), kind).apply();
             glog("legenda: tipo de escolha guardado: " + kind);
         } catch (Throwable t) { glog("legenda: não guardou o tipo: " + t); }
     }
@@ -3016,7 +3025,7 @@ public class PlayerActivity extends Activity {
         if (subKindDone || player == null || destroyed || metaId == null) return;
         if (userPickedSub) { subKindDone = true; return; }
         try {
-            String kind = getSharedPreferences(TRACK_PREFS, MODE_PRIVATE).getString("ssub:" + EpisodeFlow.seriesIdOf(metaId), null);
+            String kind = getSharedPreferences(TRACK_PREFS, MODE_PRIVATE).getString(pk("ssub:" + EpisodeFlow.seriesIdOf(metaId)), null);
             if (kind == null || TrackMemory.SUB_PT.equals(kind)) { subKindDone = true; return; }
             ArrayList<Object[]> rows = subEntries();
             String[] labels = new String[rows.size()];
@@ -3048,7 +3057,7 @@ public class PlayerActivity extends Activity {
     /** diagnóstico mostrado no topo do menu de legendas */
     private String diagId = "A procurar legendas…", diagRef = "", diagHash = "…", diagEmb = "";
     private static final int NO_TRACK = Integer.MIN_VALUE;
-    private int embeddedPtId = NO_TRACK, embeddedDeId = NO_TRACK;
+    private int embeddedPtId = NO_TRACK, embeddedOtherId = NO_TRACK;   // embeddedOtherId: a embutida da língua que não é o português
     /** a referência de tempo é confiável (outro idioma que casa com o hash, ou PT que casa com o hash) */
     private volatile boolean refTrusted = false;
 
@@ -3070,8 +3079,9 @@ public class PlayerActivity extends Activity {
         final String subsBase = gx("gfSubsBase") != null ? gx("gfSubsBase") : SubtitleSync.SUBS_BASE;   // gfSubsBase: só nos testes (addon de legendas falso)
         // addons de legendas da conta (gfSubBases; o endereço pode levar uma chave pessoal: nunca em logs). Usam-se sempre (não dependem da flag)
         final java.util.List<SubtitleAddons.Addon> subAccount = SubtitleAddons.accountAddons(getIntent().getStringExtra(PlayerFlow.X_SUB_BASES));
-        final boolean deMain = TrackMemory.LANG_DE.equals(subLang);   // língua lembrada: alemão (só então se descarregam as alemãs no arranque); em português nada muda
-        mainLang = deMain ? TrackMemory.LANG_DE : TrackMemory.LANG_PT;
+        final String startLang = subLang;   // só se descarregam as legendas dessa língua no arranque
+        final boolean otherMain = !TrackMemory.LANG_PT.equals(startLang);   // língua do perfil ou lembrada que não é o português; em português nada muda
+        mainLang = startLang;
         final long[] probeBox = {0};
         final java.util.concurrent.CountDownLatch probeDone = new java.util.concurrent.CountDownLatch(1);
         final long preT0 = SystemClock.uptimeMillis();
@@ -3097,14 +3107,14 @@ public class PlayerActivity extends Activity {
             if (sr == null && metaId != null && metaType != null) {
                 String extras = SubtitleSync.extras(vh, fname);
                 if (!extras.isEmpty()) sr = SubtitleAddons.search(subsBase, metaType, metaId, extras, fname, subAccount);
-                if (sr == null || sr.pt.isEmpty()) {
+                if (sr == null || sr.pt.isEmpty() || sr.of(startLang).isEmpty()) {
                     SubtitleSync.SearchResult plain = SubtitleAddons.search(subsBase, metaType, metaId, "", fname, subAccount);
                     if (sr == null) sr = plain;
                     else {
-                        sr.pt.addAll(plain.pt);
+                        if (sr.pt.isEmpty()) sr.pt.addAll(plain.pt);
                         if (sr.refs.isEmpty()) { sr.refs.addAll(plain.refs); sr.refsAssumed = plain.refsAssumed; }
                         if (sr.en.isEmpty()) sr.en.addAll(plain.en);   // inglês para a tradução no aparelho
-                        if (sr.de.isEmpty()) sr.de.addAll(plain.de);   // alemão (só se usa com a língua «de»)
+                        sr.addOthers(plain);   // as outras línguas (só se usam quando a língua das legendas é essa)
                         if (!sr.ok) sr.ok = plain.ok;
                     }
                 }
@@ -3128,8 +3138,8 @@ public class PlayerActivity extends Activity {
 
             ArrayList<SubtitleSync.Found> merged = new ArrayList<>();
             java.util.HashSet<String> seen = new java.util.HashSet<>();
-            if (deMain) {   // língua lembrada «de»: as alemãs no lugar das PT (no máximo 3); as PT só se descarregam se a pessoa voltar ao português
-                if (sr != null) for (SubtitleSync.Found f : sr.de) if (seen.add(f.url)) merged.add(f);
+            if (otherMain) {   // outra língua: as dela no lugar das PT (no máximo 3); as PT só se descarregam se a pessoa voltar ao português
+                if (sr != null) for (SubtitleSync.Found f : sr.of(startLang)) if (seen.add(f.url)) merged.add(f);
                 while (merged.size() > SubtitlePre.MAX_DE) merged.remove(merged.size() - 1);
             } else {
             if (sr != null) for (SubtitleSync.Found f : sr.pt) if (seen.add(f.url)) merged.add(f);
@@ -3213,7 +3223,7 @@ public class PlayerActivity extends Activity {
             String[] testRefs = (BuildConfig.GF_BENCH ? getIntent().getStringArrayExtra("gfTestRefs") : null); // só para os testes: referências de tempo conhecidas (links de legendas)
             if (testRefs != null) { for (String tr : testRefs) { long[] st = fetchRefStarts(tr, refTextBox); if (st != null && st.length >= 20) refStarts.add(st); } refTextsAll = new ArrayList<>(refTextBox); }
             refStartsAll = new ArrayList<>(refStarts);
-            glog("legendas " + (deMain ? "DE" : "PT") + " válidas: " + ok.size() + " de " + merged.size() + "; referências baixadas: " + refStarts.size());
+            glog("legendas " + startLang.toUpperCase(Locale.ROOT) + " válidas: " + ok.size() + " de " + merged.size() + "; referências baixadas: " + refStarts.size());
 
             // 3) alinha cada legenda PT à referência (escala x deslocamento)
             StringBuilder lg = new StringBuilder("alinhamento com " + refStarts.size() + " referência(s):");
@@ -3254,14 +3264,14 @@ public class PlayerActivity extends Activity {
             final java.util.List<SubtitleSync.Found> enForTr = sr == null ? null : new ArrayList<>(sr.en);
             ui.post(() -> {
                 try {
-                    if (deMain) deCands.addAll(ok); else cands.addAll(ok);
+                    candsOf(startLang).addAll(ok);
                     loadedLangs.add(mainLang);
                     candsSnap = new ArrayList<>(ok); diagId = fIdLine; diagRef = fRefLine; diagHash = hashLine; subsDownloaded = true; attachReadySubs();
                 } finally {
                     // com 0 candidatas PT e 0 referências também se chega aqui: a decisão da tradução não depende de haver legendas baixadas
                     try { offerEnglish(enForTr); } catch (Throwable th) { glog("legenda em inglês: " + th); }
                     // com a língua «de» a tradução inglês→português não entra (fica guardada: arranca se a pessoa voltar ao português)
-                    if (!TrackMemory.LANG_PT.equals(subLang)) { trDeferred = enForTr == null ? new ArrayList<SubtitleSync.Found>() : enForTr; glog("tradução no aparelho: adiada (legendas em alemão)"); }
+                    if (!TrackMemory.LANG_PT.equals(subLang)) { trDeferred = enForTr == null ? new ArrayList<SubtitleSync.Found>() : enForTr; glog("tradução no aparelho: adiada (legendas em " + TrackMemory.langInPt(subLang) + ")"); }
                     else try { startTradutor(enForTr); } catch (Throwable th) { glog("tradução no aparelho: erro ao arrancar: " + th); }
                 }
                 if (flow != null && fPreMs >= SourceVersion.MIN_REAL_MS) flow.preVersion(fPreMs, preEnds, preFps, fAnyHashPre);   // fonte de outra versão ANTES de tocar (só com prova)
@@ -3269,9 +3279,27 @@ public class PlayerActivity extends Activity {
         }).start();
     }
 
-    // ---------- língua das legendas do título: português (omissão) ou alemão ----------
-    // Lembrada por série (os episódios seguintes herdam) e por filme. Sem nada lembrado é sempre português (a omissão global nunca muda), exceto com áudio alemão em uso.
-    // Em português o caminho é o de sempre; as legendas alemãs só se descarregam quando a língua passa a «de» (escolha no painel, lembrada, ou áudio alemão).
+    // ---------- o perfil em uso ----------
+    /** id do perfil ("" = sem perfil: chaves antigas); profileSub/profileAudio = as línguas dele (null = não pede) */
+    private String profileId = "", profileSub = null, profileAudio = null;
+    private String[] langChoices = {TrackMemory.LANG_PT, TrackMemory.LANG_DE};
+
+    private void initProfile() {
+        String id = getIntent().getStringExtra("gfPerfil");
+        profileId = id == null ? "" : id.replaceAll("[^A-Za-z0-9_-]", "");
+        profileSub = TrackMemory.normSubLang(getIntent().getStringExtra("gfSubLang"));
+        profileAudio = TrackMemory.normSubLang(getIntent().getStringExtra("gfAudioLang"));
+        CrashReporter.perfil = TrackMemory.shortProfile(profileId);
+        CrashReporter.audioLang = profileAudio == null ? "-" : profileAudio;
+        glog("perfil=" + CrashReporter.perfil + " legendas=" + (profileSub == null ? "-" : profileSub) + " áudio=" + CrashReporter.audioLang);
+    }
+
+    /** a chave do que se lembra, por perfil */
+    private String pk(String k) { return TrackMemory.scoped(profileId, k); }
+
+    // ---------- língua das legendas do título: a do perfil, a escolhida à mão, ou português ----------
+    // Lembrada por perfil e por série (os episódios seguintes herdam) ou filme. Sem nada lembrado vale a língua do perfil; sem ela é português, exceto com áudio alemão em uso.
+    // Em português o caminho é o de sempre; as das outras línguas só se descarregam quando a língua passa a ser essa (perfil, escolha no painel, lembrada, ou áudio alemão).
     private volatile String subLang = TrackMemory.LANG_PT;
     /** a língua que o arranque descarregou (a lembrada ao abrir) */
     private String mainLang = TrackMemory.LANG_PT;
@@ -3280,7 +3308,11 @@ public class PlayerActivity extends Activity {
     private String subLangPrev = null;   // o que estava guardado antes de a pessoa escolher agora (para repor se não houver legendas alemãs)
     private boolean subLangJustSaved = false;
     private volatile SubtitleSync.SearchResult srAll;
-    private final ArrayList<SubtitleSync.Cand> deCands = new ArrayList<>();
+    private final java.util.HashMap<String, ArrayList<SubtitleSync.Cand>> otherCands = new java.util.HashMap<>();
+    /** as candidatas descarregadas de uma língua ("pt" = cands, como sempre) */
+    private ArrayList<SubtitleSync.Cand> candsOf(String lang) {
+        return TrackMemory.LANG_PT.equals(lang) ? cands : otherCands.computeIfAbsent(lang, k -> new ArrayList<>());
+    }
     private final java.util.HashSet<String> loadedLangs = new java.util.HashSet<>();
     private boolean extraLoading = false, focusLangNext = false;
     private java.util.List<SubtitleSync.Found> trDeferred;
@@ -3289,7 +3321,7 @@ public class PlayerActivity extends Activity {
     private String subLangKey() { return metaId == null ? null : TrackMemory.subLangKey(EpisodeFlow.seriesIdOf(metaId)); }
 
     private String savedSubLang() {
-        try { String k = subLangKey(); return k == null ? null : TrackMemory.normSubLang(getSharedPreferences(TRACK_PREFS, MODE_PRIVATE).getString(k, null)); } catch (Throwable t) { return null; }
+        try { String k = subLangKey(); return k == null ? null : TrackMemory.normSubLang(getSharedPreferences(TRACK_PREFS, MODE_PRIVATE).getString(pk(k), null)); } catch (Throwable t) { return null; }
     }
 
     private void saveSubLang(String lang) {
@@ -3297,19 +3329,20 @@ public class PlayerActivity extends Activity {
             String k = subLangKey();
             if (k == null) return;
             android.content.SharedPreferences.Editor ed = getSharedPreferences(TRACK_PREFS, MODE_PRIVATE).edit();
-            if (lang == null) ed.remove(k); else ed.putString(k, lang);
+            if (lang == null) ed.remove(pk(k)); else ed.putString(pk(k), lang);
             ed.apply();
         } catch (Throwable t) { glog("língua das legendas: não guardou: " + t); }
     }
 
-    /** ao abrir: a língua lembrada para a série/filme; senão português (o áudio alemão pode pedir alemão mais tarde, ver audioDeLang) */
+    /** ao abrir: a língua lembrada (deste perfil) para a série/filme; senão a do perfil; senão português (o áudio alemão pode pedir alemão mais tarde, ver audioDeLang) */
     private void initSubLang() {
         String r = savedSubLang();
-        subLang = TrackMemory.decideSubLang(r, null);
-        subLangExplicit = r != null;
+        subLang = TrackMemory.decideSubLang(r, profileSub, null);
+        subLangExplicit = r != null || profileSub != null;
         mainLang = subLang;
+        langChoices = TrackMemory.langChoices(profileSub, subLang);
         CrashReporter.subLang = subLang;
-        glog("língua das legendas: " + subLang + (r != null ? " (lembrada)" : " (omissão)"));
+        glog("língua das legendas: " + subLang + (r != null ? " (lembrada)" : profileSub != null ? " (do perfil)" : " (omissão)"));
     }
 
     /** sem língua lembrada, áudio alemão em uso pede legendas alemãs (o episódio seguinte repete-o pelo áudio lembrado da série) */
@@ -3330,21 +3363,21 @@ public class PlayerActivity extends Activity {
     /** a legenda baixada é da língua mostrada? (a inglesa vale em ambas; a traduzida só em português) */
     private boolean candVisible(SubtitleSync.Cand c) {
         if (c == null || c == enCand) return true;
-        final boolean de = TrackMemory.LANG_DE.equals(subLang);
-        if (c == trCand) return !de;
-        return SubtitleSync.isDeLang(c.lang) == de;
+        if (c == trCand) return TrackMemory.LANG_PT.equals(subLang);
+        return SubtitleSync.otherLangOf(c.lang).equals(subLang);
     }
 
-    private int deIndexOf(SubtitleSync.Cand c) {
+    private int langIndexOf(SubtitleSync.Cand c) {
         int n = 0;
-        for (SubtitleSync.Cand a : attached) { if (SubtitleSync.isDeLang(a.lang)) n++; if (a == c) return n; }
+        String l = SubtitleSync.otherLangOf(c.lang);
+        for (SubtitleSync.Cand a : attached) { if (a != enCand && SubtitleSync.otherLangOf(a.lang).equals(l)) n++; if (a == c) return n; }
         return n + 1;
     }
 
-    /** o arranque acabou de ligar as suas legendas: se entretanto a língua mudou, mostra a outra; sem alemãs nenhumas avisa */
+    /** o arranque acabou de ligar as suas legendas: se entretanto a língua mudou, mostra a outra; sem nenhuma da língua avisa */
     private void onMainAttached() {
         if (!subLang.equals(mainLang)) { ui.post(() -> showLang(subLang)); return; }
-        if (TrackMemory.LANG_DE.equals(subLang) && deCands.isEmpty() && findEmbeddedDe(player == null ? null : player.getSpuTracks(), true) == NO_TRACK) ui.post(this::noGerman);   // o arranque em alemão não achou nenhuma
+        if (!TrackMemory.LANG_PT.equals(subLang) && candsOf(subLang).isEmpty() && findEmbeddedOther(subLang, player == null ? null : player.getSpuTracks(), true) == NO_TRACK) ui.post(this::noLang);   // o arranque nessa língua não achou nenhuma
     }
 
     private void switchSubLang(final String lang, final boolean user) {
@@ -3365,9 +3398,9 @@ public class PlayerActivity extends Activity {
 
     private void showLang(final String lang) {
         if (player == null || destroyed || isFinishing() || !subsAttached) return;
-        final boolean de = TrackMemory.LANG_DE.equals(lang);
-        candsSnap = new ArrayList<>(de ? deCands : cands);
-        if (!de && trDeferred != null) {
+        final boolean pt = TrackMemory.LANG_PT.equals(lang);
+        candsSnap = new ArrayList<>(candsOf(lang));
+        if (pt && trDeferred != null) {
             final java.util.List<SubtitleSync.Found> en = trDeferred;
             trDeferred = null;
             try { startTradutor(en); } catch (Throwable th) { glog("tradução no aparelho: erro ao arrancar: " + th); }
@@ -3376,18 +3409,18 @@ public class PlayerActivity extends Activity {
         selectLangBest(lang, 12);
     }
 
-    /** liga a melhor legenda da língua (a embutida primeiro, como em português; senão a primeira baixada, que é a melhor pela ordem do motor); sem nenhuma em alemão avisa e volta ao português */
+    /** liga a melhor legenda da língua (a embutida primeiro, como em português; senão a primeira baixada, que é a melhor pela ordem do motor); sem nenhuma noutra língua avisa e volta ao português */
     private void selectLangBest(final String lang, final int tries) {
         if (player == null || destroyed || isFinishing() || !lang.equals(subLang)) return;
-        final boolean de = TrackMemory.LANG_DE.equals(lang);
+        final boolean pt = TrackMemory.LANG_PT.equals(lang);
         Engine.Track[] t = player.getSpuTracks();
         boolean haveDl = false;
-        for (SubtitleSync.Cand c : attached) if (c != enCand && c != trCand && SubtitleSync.isDeLang(c.lang) == de) haveDl = true;
-        int id = de ? findEmbeddedDe(t, !haveDl) : findEmbeddedPt(t, !haveDl);
+        for (SubtitleSync.Cand c : attached) if (c != enCand && c != trCand && SubtitleSync.otherLangOf(c.lang).equals(lang)) haveDl = true;
+        int id = pt ? findEmbeddedPt(t, !haveDl) : findEmbeddedOther(lang, t, !haveDl);
         boolean pending = false;
         if (id == NO_TRACK) {
             int idx = -1;
-            for (int i = 0; i < attached.size(); i++) { SubtitleSync.Cand c = attached.get(i); if (c != enCand && c != trCand && SubtitleSync.isDeLang(c.lang) == de) { idx = i; break; } }
+            for (int i = 0; i < attached.size(); i++) { SubtitleSync.Cand c = attached.get(i); if (c != enCand && c != trCand && SubtitleSync.otherLangOf(c.lang).equals(lang)) { idx = i; break; } }
             if (idx >= 0 && t != null) {
                 int n = 0;
                 for (Engine.Track d : t) { if (d.id == -1 || !isDownloaded(d.id)) continue; if (n++ == idx) { id = d.id; break; } }
@@ -3396,7 +3429,7 @@ public class PlayerActivity extends Activity {
         }
         if (pending && tries > 0) { ui.postDelayed(() -> selectLangBest(lang, tries - 1), 300); return; }
         if (id == NO_TRACK) {
-            if (de) { noGerman(); return; }
+            if (!pt) { noLang(); return; }
             player.setSpuTrack(-1);   // sem legendas portuguesas: nada ligado (como no arranque)
             panelTrack = -1;
             syncDelayToTrack(-1);
@@ -3404,19 +3437,20 @@ public class PlayerActivity extends Activity {
             rebuildPanelForLang();
             return;
         }
-        if (de) embeddedDeId = findEmbeddedDe(t, true); else embeddedPtId = findEmbeddedPt(t, true);
+        if (pt) embeddedPtId = findEmbeddedPt(t, true); else embeddedOtherId = findEmbeddedOther(lang, t, true);
         player.setSpuTrack(id);
         panelTrack = id;
         syncDelayToTrack(id);
         subLangJustSaved = false;
         rememberSubKind(id);
-        glog("língua das legendas: ligada a faixa " + id + " (" + (de ? "alemão" : "português") + ")");
+        glog("língua das legendas: ligada a faixa " + id + " (" + TrackMemory.langInPt(lang) + ")");
         rebuildPanelForLang();
     }
 
-    private void noGerman() {
-        glog("legendas alemãs: não há (nem baixadas nem embutidas)");
-        notice("Não há legendas em alemão para este título", 4000);
+    private void noLang() {
+        final String name = TrackMemory.langInPt(subLang);
+        glog("legendas em " + name + ": não há (nem baixadas nem embutidas)");
+        notice("Não há legendas em " + name + " para este título", 4000);
         if (subLangJustSaved) { saveSubLang(subLangPrev); subLangJustSaved = false; }   // a escolha de agora não fica lembrada: não havia
         subLang = TrackMemory.LANG_PT;
         CrashReporter.subLang = subLang;
@@ -3426,14 +3460,15 @@ public class PlayerActivity extends Activity {
     /** descarrega, acerta e liga as legendas da língua que o arranque não descarregou (a lista vem da pesquisa dos addons já feita) */
     private void loadExtraLang(final String lang) {
         if (extraLoading) return;
-        final boolean de = TrackMemory.LANG_DE.equals(lang);
+        final boolean pt = TrackMemory.LANG_PT.equals(lang);
+        final String code = lang.toUpperCase(Locale.ROOT);
         final SubtitleSync.SearchResult sr = srAll;
         final ArrayList<SubtitleSync.Found> list = new ArrayList<>();
-        if (sr != null) for (SubtitleSync.Found f : de ? sr.de : sr.pt) if (!f.ai && list.size() < (de ? SubtitlePre.MAX_DE : SubtitlePre.MAX_PT)) list.add(f);
+        if (sr != null) for (SubtitleSync.Found f : sr.of(lang)) if (!f.ai && list.size() < (pt ? SubtitlePre.MAX_PT : SubtitlePre.MAX_DE)) list.add(f);
         if (list.isEmpty()) { loadedLangs.add(lang); showLang(lang); return; }
         extraLoading = true;
         final ArrayList<long[]> refs = new ArrayList<>(refStartsAll);
-        glog("legendas " + (de ? "DE" : "PT") + ": a descarregar " + list.size() + " (a língua mudou)");
+        glog("legendas " + code + ": a descarregar " + list.size() + " (a língua mudou)");
         new Thread(() -> {
             java.io.File dir = new java.io.File(getCacheDir(), "legendas");
             if (!dir.exists()) dir.mkdirs();
@@ -3451,7 +3486,7 @@ public class PlayerActivity extends Activity {
                 }
             } catch (InterruptedException ignored) {}
             pool.shutdownNow();
-            StringBuilder lg = new StringBuilder("alinhamento (" + (de ? "DE" : "PT") + ") com " + refs.size() + " referência(s):");
+            StringBuilder lg = new StringBuilder("alinhamento (" + code + ") com " + refs.size() + " referência(s):");
             try { SubtitleSync.alignAll(ok, refs, lg); } catch (Throwable th) { lg.append(" erro ").append(th); }
             glog(lg.toString() + "\n  válidas: " + ok.size() + " de " + list.size());
             ui.post(() -> attachExtra(lang, ok));
@@ -3462,10 +3497,10 @@ public class PlayerActivity extends Activity {
         extraLoading = false;
         loadedLangs.add(lang);
         if (player == null || destroyed || isFinishing()) return;
-        final boolean de = TrackMemory.LANG_DE.equals(lang);
+        final String code = lang.toUpperCase(Locale.ROOT);
         if (!ok.isEmpty()) {
-            if (de) deCands.addAll(ok); else cands.addAll(ok);
-            StringBuilder lg = new StringBuilder("ranking das legendas (" + (de ? "DE" : "PT") + "):");
+            candsOf(lang).addAll(ok);
+            StringBuilder lg = new StringBuilder("ranking das legendas (" + code + "):");
             ArrayList<SubtitleSync.Cand> use = SubtitleSync.rank(ok, Math.max(0, player.getLength()), srcName, lg);
             glog(lg.toString());
             for (int i = 0; i < use.size() && i < 6; i++) {
@@ -3478,7 +3513,7 @@ public class PlayerActivity extends Activity {
                     subLabels.add(variantLabel(c, i + 1) + (c.sparse ? " (poucas falas)" : ""));
                 } catch (Exception ignored) {}
             }
-            glog("legendas " + (de ? "DE" : "PT") + ": " + use.size() + " no menu");
+            glog("legendas " + code + ": " + use.size() + " no menu");
         }
         showLang(subLang);   // se a pessoa mudou outra vez entretanto, mostra a que ficou
     }
@@ -3504,7 +3539,7 @@ public class PlayerActivity extends Activity {
         v.setTypeface(sel ? Typeface.DEFAULT_BOLD : Typeface.DEFAULT);
     }
 
-    /** a linha «Língua: Português · Deutsch» no topo da lista do painel (mesmo estilo das linhas; a escolhida destacada) */
+    /** a linha «Língua: Português · <a do perfil, ou Deutsch>» no topo da lista do painel (mesmo estilo das linhas; a escolhida destacada) */
     private void addLangRow() {
         panelLangViews.clear();
         LinearLayout row = new LinearLayout(this);
@@ -3514,18 +3549,16 @@ public class PlayerActivity extends Activity {
         lab.setTextColor(0xFFA0A0A0);
         lab.setPadding(dp(2), 0, dp(8), 0);
         row.addView(lab, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-        final String[] langs = {TrackMemory.LANG_PT, TrackMemory.LANG_DE};
-        final String[] names = {"Português", "Deutsch"};
-        for (int i = 0; i < 2; i++) {
-            final String lg = langs[i];
-            final TextView v = text(names[i], 13, false);
+        for (int i = 0; i < langChoices.length; i++) {
+            final String lg = langChoices[i];
+            final TextView v = text(TrackMemory.langName(lg), 13, false);
             v.setGravity(Gravity.CENTER);
             v.setSingleLine(true);
             v.setPadding(dp(8), dp(8), dp(8), dp(8));
             v.setMinimumHeight(dp(42));
             v.setFocusable(true);
             v.setClickable(true);
-            v.setContentDescription(names[i]);
+            v.setContentDescription(TrackMemory.langName(lg));
             final boolean sel = lg.equals(subLang);
             v.setSelected(sel);
             stylePill(v, sel);
@@ -3602,6 +3635,7 @@ public class PlayerActivity extends Activity {
         subLabels.add("Português (tradução por IA)");
         awaitNewTrack(before, 24, id -> {
             if (id == null || player == null || destroyed) { glog("legenda de IA: o libVLC não mostrou a faixa nova"); return; }
+            if (!TrackMemory.LANG_PT.equals(subLang)) return;   // as legendas estão noutra língua: fica só no menu do português
             if (userPickedSub) { notice("Legenda traduzida por IA disponível no menu de legendas", 4000); return; }
             player.setSpuTrack(id);
             panelTrack = id;
@@ -3623,7 +3657,7 @@ public class PlayerActivity extends Activity {
     private void offerEnglish(final java.util.List<SubtitleSync.Found> en) { offerEnglish(en, 0); }
 
     private void offerEnglish(final java.util.List<SubtitleSync.Found> en, int tries) {
-        if (tv || player == null || destroyed || isFinishing()) return;
+        if (tv || player == null || destroyed || isFinishing() || TrackMemory.LANG_EN.equals(subLang)) return;   // com as legendas em inglês já são a lista principal
         if (!subsAttached) { if (tries < 60) ui.postDelayed(() -> offerEnglish(en, tries + 1), 1000); return; }   // as faixas do ficheiro só se conhecem depois de o vídeo arrancar
         int emb = SubLang.pickEnglish(trackIdsOf(player.getSpuTracks()), trackNamesOf(player.getSpuTracks()), embeddedSpu);
         if (emb != SubLang.NONE) { glog("inglês no menu: a do vídeo (faixa " + emb + ")"); return; }
@@ -3761,7 +3795,7 @@ public class PlayerActivity extends Activity {
     /** há uma inglesa para traduzir e ainda não há tradução deste título */
     private boolean canTranslate() {
         if (tv || tradutor == null || trCand != null || player == null) return false;
-        if (TrackMemory.LANG_DE.equals(subLang)) return false;   // a tradução no aparelho só faz português
+        if (!TrackMemory.LANG_PT.equals(subLang)) return false;   // a tradução no aparelho só faz português
         if (trHasEnglish) return true;
         Engine.Track[] t = player.getSpuTracks();
         return SubLang.pickEnglish(trackIdsOf(t), trackNamesOf(t), embeddedSpu) != SubLang.NONE;
@@ -3820,7 +3854,7 @@ public class PlayerActivity extends Activity {
         if (!r.partial && !r.verified) try { CrashReporter.analise("traducao_aparelho", "ok", r.source.label, 1.0, 0, 0, "traducao", url, Math.max(0, player.getLength()), 1, TradutorFlow.reportBody(r, null, 0)); } catch (Throwable ignored) {}
         awaitNewTrack(before, 24, id -> {
             if (id == null || player == null || destroyed) { glog("tradução no aparelho: o libVLC não mostrou a faixa nova"); return; }
-            if (TrackMemory.LANG_DE.equals(subLang)) { glog("tradução no aparelho: pronta, mas as legendas estão em alemão (fica escondida)"); return; }
+            if (!TrackMemory.LANG_PT.equals(subLang)) { glog("tradução no aparelho: pronta, mas as legendas estão em " + TrackMemory.langInPt(subLang) + " (fica escondida)"); return; }
             if (r.manual && player.getSpuTrack() == trAskedTrack) { userPickedSub = true; glog("tradução pedida: ligada (faixa " + id + ")"); rememberSubKind(id); }
             else if (r.verified && (userPickedSub || hasPt && !r.sameFile)) { rebuildSubPanel(); return; }
             else if (userPickedSub || r.manual) { rebuildSubPanel(); notice("Legenda traduzida no aparelho disponível no menu de legendas", 4000); return; }
@@ -3907,8 +3941,8 @@ public class PlayerActivity extends Activity {
     private static SubtitleSync.Cand candFromText(SubtitleSync.Found fo, int rank, java.io.File f, String text) {
         try {
             if (text == null) return null;
-            boolean deFo = SubtitleSync.isDeLang(fo.lang);
-            if (deFo ? !SubtitleText.looksGerman(text) : !looksPortuguese(text)) return null; // legenda de outro idioma com etiqueta errada
+            final String foLang = SubtitleSync.otherLangOf(fo.lang);
+            if ("pt".equals(foLang) ? !looksPortuguese(text) : !SubtitleText.looks(foLang, text)) return null; // legenda de outro idioma com etiqueta errada
             java.io.File out = text.startsWith("WEBVTT") ? new java.io.File(f.getParentFile(), f.getName().replace(".srt", ".vtt")) : f;
             java.io.FileOutputStream os = new java.io.FileOutputStream(out);
             os.write(text.getBytes(java.nio.charset.StandardCharsets.UTF_8)); // sempre UTF-8: acentos corretos no VLC
@@ -3926,7 +3960,7 @@ public class PlayerActivity extends Activity {
             c.lang = fo.lang;
             c.fpsMilli = fo.fpsMilli;
             c.rawText = text;
-            c.ptVariant = deFo ? io.github.gabrielxyz404.gabiflix.audiosync.PtVariant.UNKNOWN : io.github.gabrielxyz404.gabiflix.audiosync.PtVariant.detect(fo.lang, text);   // aqui (thread de download), nunca na da tela
+            c.ptVariant = !"pt".equals(foLang) ? io.github.gabrielxyz404.gabiflix.audiosync.PtVariant.UNKNOWN : io.github.gabrielxyz404.gabiflix.audiosync.PtVariant.detect(fo.lang, text);   // aqui (thread de download), nunca na da tela
             return c;
         } catch (Exception e) { return null; }
     }
@@ -3957,12 +3991,12 @@ public class PlayerActivity extends Activity {
         return allowForced ? first : NO_TRACK;
     }
 
-    /** legenda alemã que veio dentro do arquivo (a primeira que não seja "forçada"); NO_TRACK se não houver. Mesma regra da PT, pela língua da faixa */
-    private int findEmbeddedDe(Engine.Track[] t, boolean allowForced) {
-        if (t == null) return NO_TRACK;
+    /** legenda de outra língua que veio dentro do arquivo (a primeira que não seja "forçada"); NO_TRACK se não houver. Mesma regra da PT, pela língua da faixa */
+    private int findEmbeddedOther(String lang, Engine.Track[] t, boolean allowForced) {
+        if (t == null || TrackMemory.LANG_PT.equals(lang)) return NO_TRACK;
         int first = NO_TRACK;
         for (Engine.Track d : t) {
-            if (d.id == -1 || !isGerman(d.name)) continue;
+            if (d.id == -1 || !isTrackLang(lang, d.name)) continue;
             if (embeddedKnown && !embeddedSpu.contains(d.id)) continue;
             String n = d.name.toLowerCase(Locale.ROOT);
             if (n.contains("forced") || n.contains("forçad") || n.contains("forcad") || n.contains("foreign") || n.contains("erzwungen")) { if (first == NO_TRACK) first = d.id; continue; }
@@ -3982,12 +4016,12 @@ public class PlayerActivity extends Activity {
         if (t != null) for (Engine.Track d : t) embeddedSpu.add(d.id);
         // a faixa embutida "forçada" só vale se não houver NENHUMA legenda baixada para mostrar no lugar dela
         embeddedPtId = findEmbeddedPt(t, cands.isEmpty());
-        embeddedDeId = findEmbeddedDe(t, deCands.isEmpty());
-        final boolean deMainNow = TrackMemory.LANG_DE.equals(mainLang);
+        embeddedOtherId = findEmbeddedOther(mainLang, t, candsOf(mainLang).isEmpty());
+        final boolean otherMainNow = !TrackMemory.LANG_PT.equals(mainLang);
         final boolean showNow = mainLang.equals(subLang);   // a língua do arranque ainda é a escolhida (senão as baixadas entram sem se ligar)
-        final ArrayList<SubtitleSync.Cand> pool = deMainNow ? deCands : cands;
-        final int embId = !showNow ? NO_TRACK : deMainNow ? embeddedDeId : embeddedPtId;
-        glog((deMainNow ? "legenda DE embutida: " : "legenda PT embutida: ") + (embId == NO_TRACK ? "não há" : "faixa " + embId));
+        final ArrayList<SubtitleSync.Cand> pool = candsOf(mainLang);
+        final int embId = !showNow ? NO_TRACK : otherMainNow ? embeddedOtherId : embeddedPtId;
+        glog("legenda " + mainLang.toUpperCase(Locale.ROOT) + " embutida: " + (embId == NO_TRACK ? "não há" : "faixa " + embId));
         diagEmb = embId == NO_TRACK ? "" : refTrusted ? "PT embutida mantida (há referência confiável do hash; o texto embutido não é lido)"
                 : "PT embutida mantida, sem validação (sem referência de tempo confiável)";
         if (pool.isEmpty()) { onMainAttached(); return; }
@@ -4025,7 +4059,8 @@ public class PlayerActivity extends Activity {
 
     /** "Português (Portugal) 2", "Português (Brasil) 3" ou "Português 4" (variante desconhecida) */
     private static String variantLabel(SubtitleSync.Cand c, int n) {
-        if (SubtitleSync.isDeLang(c.lang)) return "Deutsch " + n;
+        String l = SubtitleSync.otherLangOf(c.lang);
+        if (!"pt".equals(l)) return TrackMemory.langName(l) + " " + n;
         return "Português" + (c.ptVariant == io.github.gabrielxyz404.gabiflix.audiosync.PtVariant.PT ? " (Portugal)" : c.ptVariant == io.github.gabrielxyz404.gabiflix.audiosync.PtVariant.BR ? " (Brasil)" : "") + " " + n;
     }
 
@@ -4035,9 +4070,9 @@ public class PlayerActivity extends Activity {
             if (player == null) return;
             Engine.Track[] t = player.getSpuTracks();
             if (t == null) return;
-            final boolean deNow = TrackMemory.LANG_DE.equals(subLang);
-            int id = deNow ? findEmbeddedDe(t, deCands.isEmpty() && !subsDownloaded) : findEmbeddedPt(t, cands.isEmpty() && !subsDownloaded);
-            if (id != NO_TRACK) { if (deNow) embeddedDeId = id; else embeddedPtId = id; if (!userPickedSub) { player.setSpuTrack(id); syncDelayToTrack(id); } return; }
+            final boolean otherNow = !TrackMemory.LANG_PT.equals(subLang);
+            int id = otherNow ? findEmbeddedOther(subLang, t, candsOf(subLang).isEmpty() && !subsDownloaded) : findEmbeddedPt(t, cands.isEmpty() && !subsDownloaded);
+            if (id != NO_TRACK) { if (otherNow) embeddedOtherId = id; else embeddedPtId = id; if (!userPickedSub) { player.setSpuTrack(id); syncDelayToTrack(id); } return; }
             if (addedSubs > (enCand == null ? 0 : 1) || userPickedSub) return;
             player.setSpuTrack(-1);
         }, 2500);
@@ -4054,6 +4089,21 @@ public class PlayerActivity extends Activity {
     private static final java.util.regex.Pattern DE_NAME = java.util.regex.Pattern.compile("deutsch|german|alem[aã]o|\\bger\\b|\\bdeu\\b|\\bde[-_ ](de|at|ch)\\b", java.util.regex.Pattern.CASE_INSENSITIVE);
     /** o nome que o libVLC dá à faixa diz que é alemã (Deutsch, German, ger, deu, de-DE...) */
     private static boolean isGerman(String name) { return name != null && (DE_NAME.matcher(name).find() || "de".equals(EpisodeFlow.langOfTrackName(name))); }
+    private static final java.util.regex.Pattern ES_NAME = java.util.regex.Pattern.compile("spanish|espa[nñ]ol|castellano|\\bspa\\b|\\bes[-_ ](es|419|mx)\\b", java.util.regex.Pattern.CASE_INSENSITIVE);
+    private static final java.util.regex.Pattern FR_NAME = java.util.regex.Pattern.compile("french|fran[cç]ais|franc[eê]s|\\bfre\\b|\\bfra\\b|\\bfr[-_ ](fr|ca)\\b", java.util.regex.Pattern.CASE_INSENSITIVE);
+    private static final java.util.regex.Pattern IT_NAME = java.util.regex.Pattern.compile("italian|italiano|\\bita\\b|\\bit[-_ ]it\\b", java.util.regex.Pattern.CASE_INSENSITIVE);
+    /** o nome da faixa diz que é desta língua ("de", "en", "es", "fr" ou "it") */
+    private static boolean isTrackLang(String lang, String name) {
+        if (name == null) return false;
+        switch (lang) {
+            case "de": return isGerman(name);
+            case "en": return SubLang.isEnglish(name);
+            case "es": return ES_NAME.matcher(name).find();
+            case "fr": return FR_NAME.matcher(name).find();
+            case "it": return IT_NAME.matcher(name).find();
+            default: return isPortuguese(name);
+        }
+    }
     private boolean isDownloaded(int id) { return addedSubs > 0 && embeddedKnown && id != -1 && !embeddedSpu.contains(id); }
 
     private static String signedSecs(long ms) {
@@ -4117,12 +4167,11 @@ public class PlayerActivity extends Activity {
         @Override public void notice(String s) { PlayerActivity.this.notice(s, 2000); }   // aviso discreto de 2 s (não recebe foco: o D-pad da TV não é afetado)
         @Override public java.util.List<SubtitleSync.Cand> candidates() {
             ArrayList<SubtitleSync.Cand> l = new ArrayList<>(attached); l.remove(enCand); if (trPartial) l.remove(trCand);
-            final boolean de = TrackMemory.LANG_DE.equals(subLang);
-            for (java.util.Iterator<SubtitleSync.Cand> it = l.iterator(); it.hasNext(); ) { SubtitleSync.Cand c = it.next(); if (SubtitleSync.isDeLang(c.lang) != de) it.remove(); }   // em português nada muda (nenhuma é alemã); em alemão só as alemãs
+            for (java.util.Iterator<SubtitleSync.Cand> it = l.iterator(); it.hasNext(); ) { SubtitleSync.Cand c = it.next(); if (!SubtitleSync.otherLangOf(c.lang).equals(subLang)) it.remove(); }   // só as da língua mostrada
             return l;
         }   // a inglesa nunca é alternativa a uma PT
         @Override public String keyOfCand(SubtitleSync.Cand c) { return c == null ? null : "d3:" + (metaId != null ? metaId : "u") + "|" + sourceId() + "|" + (c.url != null ? c.url : "cand" + c.rank) + "#" + c.sig; }
-        @Override public String labelOf(SubtitleSync.Cand c) { int i = attached.indexOf(c); return variantLabel(c, SubtitleSync.isDeLang(c.lang) ? deIndexOf(c) : i + 1); }
+        @Override public String labelOf(SubtitleSync.Cand c) { int i = attached.indexOf(c); return variantLabel(c, "pt".equals(SubtitleSync.otherLangOf(c.lang)) ? i + 1 : langIndexOf(c)); }
         @Override public boolean switchTo(SubtitleSync.Cand c) {
             if (player == null || c == null) return false;
             int idx = attached.indexOf(c), n = 0, id = Integer.MIN_VALUE;
@@ -4297,11 +4346,11 @@ public class PlayerActivity extends Activity {
         ArrayList<Object[]> out = new ArrayList<>(), english = new ArrayList<>();
         Engine.Track[] all = player.getSpuTracks();
         int n = 0, emb = 0, embTotal = 0;
-        final boolean deLang = TrackMemory.LANG_DE.equals(subLang);
-        if (all != null) for (Engine.Track d : all) if (d.id != -1 && !isDownloaded(d.id) && (deLang ? isGerman(d.name) : isPortuguese(d.name))) embTotal++;
+        final String shown = subLang;
+        if (all != null) for (Engine.Track d : all) if (d.id != -1 && !isDownloaded(d.id) && isTrackLang(shown, d.name)) embTotal++;
         if (all != null) for (Engine.Track d : all) {
-            boolean eng = !tv && d.id != -1 && !isDownloaded(d.id) && SubLang.isEnglish(d.name);
-            if (!(d.id == -1 || (deLang ? isGerman(d.name) : isPortuguese(d.name)) || isDownloaded(d.id) || eng)) continue;
+            boolean eng = !tv && d.id != -1 && !TrackMemory.LANG_EN.equals(shown) && !isDownloaded(d.id) && SubLang.isEnglish(d.name);
+            if (!(d.id == -1 || isTrackLang(shown, d.name) || isDownloaded(d.id) || eng)) continue;
             String name;
             if (d.id == -1) name = "Desativado";
             else if (isDownloaded(d.id)) {
@@ -4310,7 +4359,7 @@ public class PlayerActivity extends Activity {
                 name = n <= subLabels.size() ? subLabels.get(n - 1) : "Português " + n;
             }
             else if (eng) { english.add(new Object[]{d.id, SubLang.ENGLISH + " (do vídeo)" + embeddedQualifier(d.name)}); continue; }
-            else { emb++; name = (deLang ? "Deutsch (do vídeo)" : "Português (do vídeo)") + (embTotal > 1 ? " " + emb : "") + embeddedQualifier(d.name); }
+            else { emb++; name = TrackMemory.langName(shown) + " (do vídeo)" + (embTotal > 1 ? " " + emb : "") + embeddedQualifier(d.name); }
             if (SubLang.ENGLISH.equals(name)) english.add(new Object[]{d.id, name}); else out.add(new Object[]{d.id, name});
         }
         panelPtRows = out.size() - 1;
@@ -4465,8 +4514,8 @@ public class PlayerActivity extends Activity {
             panelRows.add(r);
         }
         if (panelPtRows <= 0) {
-            boolean deNone = TrackMemory.LANG_DE.equals(subLang);
-            TextView none = text(aiSubPending && !deNone ? "A preparar a legenda traduzida por IA… pode demorar alguns minutos; o filme não espera." : subsDownloaded && loadedLangs.contains(subLang) ? (deNone ? "Não há legendas em alemão para este vídeo." : "Não há legendas em português para este vídeo.") : "A procurar legendas…", 13, false);
+            boolean otherNone = !TrackMemory.LANG_PT.equals(subLang);
+            TextView none = text(aiSubPending && !otherNone ? "A preparar a legenda traduzida por IA… pode demorar alguns minutos; o filme não espera." : subsDownloaded && loadedLangs.contains(subLang) ? "Não há legendas em " + TrackMemory.langInPt(subLang) + " para este vídeo." : "A procurar legendas…", 13, false);
             none.setTextColor(0xFFA0A0A0);
             none.setPadding(dp(4), dp(6), dp(4), 0);
             panelList.addView(none);
@@ -4825,8 +4874,8 @@ public class PlayerActivity extends Activity {
         int n = embVirtual.size();
         final SubtitleSync.Cand c = new SubtitleSync.Cand();
         c.url = "emb:" + name;
-        final boolean embDe = isGerman(name) && !isPortuguese(name);
-        if (embDe) c.lang = "ger";   // a faixa alemã do vídeo lida pelo app conta como legenda alemã (painel, escolha do motor)
+        final String embLang = !TrackMemory.LANG_PT.equals(subLang) && isTrackLang(subLang, name) && !isPortuguese(name) ? subLang : TrackMemory.LANG_PT;
+        if (!TrackMemory.LANG_PT.equals(embLang)) c.lang = embLang;   // a faixa de outra língua do vídeo lida pelo app conta como legenda dessa língua (painel, escolha do motor)
         c.text = out.srt;
         c.lastMs = lastCueEnd(out.srt);
         c.rank = 500 + n;
@@ -4838,7 +4887,7 @@ public class PlayerActivity extends Activity {
         catch (Throwable t) { concludeAutoSync("erro", "o libVLC não aceitou a legenda lida: " + t, null, "Não consegui confirmar pelo áudio — ajusta à mão", "O player não aceitou a legenda lida do vídeo. Ajuste à mão."); return; }
         addedSubs++;
         attached.add(c);
-        subLabels.add(embDe ? "Deutsch (do vídeo, sincronizável)" : "Português (do vídeo, sincronizável)");
+        subLabels.add(TrackMemory.langName(embLang) + " (do vídeo, sincronizável)");
         awaitNewTrack(before, 24, id -> {
             if (gen != autoGen || !autoRunning || player == null || isFinishing()) return;
             if (id == null) {

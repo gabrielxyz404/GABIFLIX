@@ -391,7 +391,8 @@ public final class CrashReporter {
         b.append("motivo=").append(reason).append('\n');
         b.append(String.format(java.util.Locale.ROOT, "escala=%.6f deslocamento_ms=%.0f z=%.1f", scale, offsetMs, z)).append('\n');
         b.append("legenda=").append(subSource).append(" fps_dica=").append(fpsHint(scale)).append('\n');
-        b.append("lingua=").append("de".equals(subLang) ? "de" : "pt").append('\n');
+        b.append("lingua=").append(subLang).append('\n');
+        b.append("perfil=").append(perfil).append(" audio=").append(audioLang).append('\n');
         b.append(AiSubs.reportLines());
         b.append("fluxo=").append(streamType(url)).append(" duracao_s=").append(durationMs / 1000).append('\n');
         if (motor != null && !motor.isEmpty()) b.append("motor=").append(motor).append('\n');
@@ -646,8 +647,10 @@ public final class CrashReporter {
 
     /** o motor de reprodução do leitor agora ("vlc" ou "exo"; vazio fora do leitor): vai no cabeçalho de cada relatório para comparar os dois motores */
     static volatile String motor = "";
-    /** língua das legendas do título aberto (pt|de): vai no relatório ANALISE como lingua=... */
+    /** língua das legendas do título aberto (pt|de|en|es|fr|it): vai no relatório ANALISE como lingua=... */
     static volatile String subLang = "pt";
+    /** o perfil em uso no leitor: id curto (nunca o nome nem o email) e a língua do áudio dele; "-" = sem perfil/sem língua */
+    static volatile String perfil = "-", audioLang = "-";
 
     private static String header(String kind, String procName) {
         StringBuilder b = new StringBuilder();

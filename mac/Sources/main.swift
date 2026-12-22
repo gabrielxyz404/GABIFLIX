@@ -525,6 +525,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKScriptMessageHandler
         var x = FlowExtras()
         x.bases = p.flowBases
         x.metaBase = p.flowMetaBase
+        let pf = p.flowProfile   // o episódio seguinte e a troca de fonte continuam no mesmo perfil
+        x.profileId = pf.id; x.subLang = pf.sub; x.audioLang = pf.audio
         switch req {
         case .next(let nid, _, let season, let episode, let src):
             // o episódio que acabou vai ao site (Continuar a ver passa para o seguinte) e o seguinte abre com a fonte "igual"

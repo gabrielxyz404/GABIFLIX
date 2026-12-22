@@ -259,6 +259,10 @@ final class TvTestHooks {
         }
         String url = i != null ? i.getStringExtra("gfTestUrl") : null;
         if (url == null) return;
+        // só nos testes: o perfil em uso («pt» ou «de»), escolhido como na TV (Perfis.select); o player recebe-o como recebe de TvBase.play
+        String testPerfil = i.getStringExtra("gfTestPerfil");
+        if (testPerfil != null) Perfis.select(a.getApplicationContext(), Perfis.make(testPerfil + "0001", "Teste " + testPerfil, "a1", "auto",
+                i.getStringExtra("gfTestPerfilAudio") == null ? "" : i.getStringExtra("gfTestPerfilAudio"), testPerfil));
         String testSubs = i.getStringExtra("gfTestSubs"); // só para os testes: abre o player direto com legendas conhecidas (separadas por vírgula)
         if (testSubs != null) {
             String testRefs = i.getStringExtra("gfTestRefs"); // só para os testes: referências de tempo conhecidas (links, separados por vírgula)
@@ -267,6 +271,7 @@ final class TvTestHooks {
             if (i.getExtras() != null) for (String k : i.getExtras().keySet()) if (k.startsWith("gf") && !k.startsWith("gfTest")) pi.putExtra(k, String.valueOf(i.getExtras().get(k))); // só para os testes da sincronização pelo áudio
             // só nos testes do próximo episódio: o player aberto como a TV o abre (tipo, código do vídeo e título)
             if (i.getStringExtra("gfTestId") != null) pi.putExtra("type", i.getStringExtra("gfTestType")).putExtra("id", i.getStringExtra("gfTestId")).putExtra("title", i.getStringExtra("gfTestTitle"));
+            if (testPerfil != null) TvBase.profileExtras(pi);
             a.startActivity(pi);
             return;
         }

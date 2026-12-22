@@ -61,6 +61,7 @@ final class NextPrep {
                         sr.pt.addAll(plain.pt);
                         if (sr.refs.isEmpty()) { sr.refs.addAll(plain.refs); sr.refsAssumed = plain.refsAssumed; }
                         if (sr.en.isEmpty()) sr.en.addAll(plain.en);
+                        sr.addOthers(plain);
                         if (!sr.ok) sr.ok = plain.ok;
                     }
                 }

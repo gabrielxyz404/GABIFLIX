@@ -136,6 +136,14 @@ final class SubtitleSync {
         boolean ok = false;
         String note = "";              // resumo para o registo quando se consultaram vários addons ("" = um só)
         final ArrayList<Found> de = new ArrayList<>();   // alemão (até SubtitlePre.MAX_DE, pela mesma ordem das PT): só se descarregam quando a língua das legendas do título é «de»
+        // as outras línguas que um perfil pode pedir (mesma regra das alemãs: até MAX_DE, só se descarregam quando a língua das legendas é essa; sem tradução automática)
+        final ArrayList<Found> enMain = new ArrayList<>(), es = new ArrayList<>(), fr = new ArrayList<>(), it = new ArrayList<>();
+        /** a lista de uma língua ("pt", "de", "en", "es", "fr", "it") */
+        ArrayList<Found> of(String lang) {
+            switch (lang) { case "de": return de; case "en": return enMain; case "es": return es; case "fr": return fr; case "it": return it; default: return pt; }
+        }
+        /** a pesquisa sem extras completa as línguas que a com extras não trouxe */
+        void addOthers(SearchResult plain) { for (String l : OTHER_LANGS) if (of(l).isEmpty()) of(l).addAll(plain.of(l)); }
         final ArrayList<Found> en = new ArrayList<>();   // inglês (até 3, as que casam com o hash primeiro): só para a tradução no aparelho (TradutorFlow), nunca mostradas
         final ArrayList<Found> ai = new ArrayList<>();   // PT de addons de tradução por IA (ex.: Auto-Subs): nunca misturadas com as humanas; só último recurso (SubtitleAddons.aiAllowed)
     }
@@ -327,6 +335,20 @@ final class SubtitleSync {
         return l.equals("ger") || l.equals("deu") || l.equals("de") || l.equals("de-de") || l.equals("de-at") || l.equals("de-ch");
     }
 
+    static final String[] OTHER_LANGS = {"de", "en", "es", "fr", "it"};
+
+    /** a língua (das que um perfil pode pedir) de um código de addon: ISO 639-1/-2 e variantes; "pt" para português e para tudo o que não é uma das outras */
+    static String otherLangOf(String lang) {
+        if (lang == null) return "pt";
+        String l = lang.trim().toLowerCase(Locale.ROOT);
+        if (isDeLang(l)) return "de";
+        if (l.equals("eng") || l.equals("en") || l.startsWith("en-")) return "en";
+        if (l.equals("spa") || l.equals("es") || l.startsWith("es-") || l.equals("spl") || l.equals("spn")) return "es";
+        if (l.equals("fre") || l.equals("fra") || l.equals("fr") || l.startsWith("fr-")) return "fr";
+        if (l.equals("ita") || l.equals("it") || l.startsWith("it-")) return "it";
+        return "pt";
+    }
+
     static boolean isPtLang(String lang) {
         return lang.equals("pob") || lang.equals("pt-br") || lang.equals("ptb") || lang.equals("ptbr")
                 || lang.equals("por") || lang.equals("pt") || lang.equals("pt-pt");
@@ -384,7 +406,8 @@ final class SubtitleSync {
             if (arr == null) return res;
             res.ok = true;
             res.total = arr.length();
-            ArrayList<Found> others = new ArrayList<>(), ptAll = new ArrayList<>(), deAll = new ArrayList<>();
+            ArrayList<Found> others = new ArrayList<>(), ptAll = new ArrayList<>();
+            java.util.HashMap<String, ArrayList<Found>> byLang = new java.util.HashMap<>();
             for (int i = 0; i < arr.length(); i++) {
                 org.json.JSONObject o = arr.optJSONObject(i);
                 if (o == null) continue;
@@ -397,7 +420,11 @@ final class SubtitleSync {
                 fo.fpsMilli = Math.max(0, o.optInt("fpsMilli"));
                 fo.rel = (o.optString("subtitleFileName", "") + " " + o.optString("movieReleaseName", "") + " " + o.optString("releaseGroup", "") + " " + o.optString("releaseFormat", "")).trim();
                 if (isPtLang(lang)) ptAll.add(fo);
-                else { others.add(fo); if (isDeLang(lang)) deAll.add(fo); }   // as alemãs continuam em "others" (podem servir de referência como até aqui)
+                else {   // continuam em "others" (podem servir de referência como até aqui)
+                    others.add(fo);
+                    String l = otherLangOf(lang);
+                    if (!"pt".equals(l)) byLang.computeIfAbsent(l, k -> new ArrayList<>()).add(fo);
+                }
             }
             // as 5 mais compatíveis com o ficheiro (hash primeiro, depois a mesma release, depois o fps compatível; PT-PT antes de PT-BR em empate; resto na ordem do addon)
             int n = ptAll.size();
@@ -406,13 +433,8 @@ final class SubtitleSync {
             int[] fp = new int[n], vr = new int[n];
             for (int i = 0; i < n; i++) { Found f = ptAll.get(i); hs[i] = f.hashMatch; ns[i] = SubtitleAlign.nameSimilarity(videoName, f.rel); fp[i] = f.fpsMilli; vr[i] = SubtitlePre.variantOfLang(f.lang); }
             for (int i : SubtitlePre.order(hs, ns, fp, vr, SubtitlePre.fileFpsHint(videoName), SubtitlePre.MAX_PT)) res.pt.add(ptAll.get(i));
-            // alemão (opção «Deutsch»): até 3, pelo mesmo critério (hash > mesma release > fps > ordem do addon); não mexe nas PT
-            int dn = deAll.size();
-            boolean[] dh = new boolean[dn];
-            double[] dns = new double[dn];
-            int[] dfp = new int[dn], dvr = new int[dn];
-            for (int i = 0; i < dn; i++) { Found f = deAll.get(i); dh[i] = f.hashMatch; dns[i] = SubtitleAlign.nameSimilarity(videoName, f.rel); dfp[i] = f.fpsMilli; }
-            for (int i : SubtitlePre.order(dh, dns, dfp, dvr, SubtitlePre.fileFpsHint(videoName), SubtitlePre.MAX_DE)) res.de.add(deAll.get(i));
+            // outras línguas (alemão, inglês...): até 3 de cada, pelo mesmo critério (hash > mesma release > fps > ordem do addon); não mexe nas PT
+            for (String l : OTHER_LANGS) { ArrayList<Found> a = byLang.get(l); if (a != null) pickOther(a, videoName, res.of(l)); }
             // inglês para a tradução no aparelho (TradutorFlow): as que casam com o hash primeiro; até 3
             for (int pass = 0; pass < 2; pass++) for (Found f : others) if ((f.lang.equals("eng") || f.lang.equals("en")) && f.hashMatch == (pass == 0) && res.en.size() < 3) res.en.add(f);
             // referência: de preferência inglês (eng) com hash; até 3
@@ -431,6 +453,16 @@ final class SubtitleSync {
             }
         } catch (Exception ignored) {}
         return res;
+    }
+
+    /** as até MAX_DE legendas de uma língua que não é o português, pelo mesmo critério de ordem */
+    static void pickOther(List<Found> all, String videoName, List<Found> out) {
+        int n = all.size();
+        boolean[] h = new boolean[n];
+        double[] ns = new double[n];
+        int[] fp = new int[n], vr = new int[n];
+        for (int i = 0; i < n; i++) { Found f = all.get(i); h[i] = f.hashMatch; ns[i] = SubtitleAlign.nameSimilarity(videoName, f.rel); fp[i] = f.fpsMilli; }
+        for (int i : SubtitlePre.order(h, ns, fp, vr, SubtitlePre.fileFpsHint(videoName), SubtitlePre.MAX_DE)) out.add(all.get(i));
     }
 
     // ---------- alinhamento a uma referência ----------

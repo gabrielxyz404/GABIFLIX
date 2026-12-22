@@ -675,6 +675,39 @@ final class SubtitleText {
         return de >= 3 && de > 2 * Math.max(en, pt) && distinct.size() >= 4 && de >= 0.03 * total;
     }
 
+    // palavras que quase só aparecem numa destas línguas (o espanhol, o italiano e o português partilham muitas)
+    private static final HashSet<String> ES_M = words("el los las usted pero muy esto ahora estoy tengo quiero yo y qué cómo dónde hay bueno eres nosotros está aquí bien");
+    private static final HashSet<String> FR_W = words("je vous est pas les des une et mais avec dans oui moi toi suis ça ne tu nous c'est j'ai elle pour quoi");
+    private static final HashSet<String> IT_W = words("che non sono gli della questo cosa sei hai io lui anche molto qui è perché ho nel sì");
+
+    /** confere se o texto é mesmo da língua pedida ("pt", "de", "en", "es", "fr", "it") */
+    static boolean looks(String lang, String text) {
+        switch (lang) {
+            case "de": return looksGerman(text);
+            case "en": return looksBy(text, EN_W, PT_W, DE_W);
+            case "es": return looksBy(text, ES_M, PT_W, IT_W);
+            case "fr": return looksBy(text, FR_W, PT_W, EN_W);
+            case "it": return looksBy(text, IT_W, PT_W, ES_M);
+            default: return looksPortuguese(text);
+        }
+    }
+
+    /** palavras típicas em boa proporção e à frente das de duas línguas com que se pode confundir */
+    private static boolean looksBy(String text, HashSet<String> own, HashSet<String> a, HashSet<String> b) {
+        int n = 0, na = 0, nb = 0, total = 0;
+        HashSet<String> distinct = new HashSet<>();
+        String s = text.length() > 300000 ? text.substring(0, 300000) : text;
+        Matcher m = WORD.matcher(s);
+        while (m.find()) {
+            String w = m.group().toLowerCase(Locale.ROOT);
+            total++;
+            if (own.contains(w)) { n++; distinct.add(w); }
+            if (a.contains(w)) na++;
+            if (b.contains(w)) nb++;
+        }
+        return n >= 3 && distinct.size() >= 4 && n >= 0.03 * total && 2 * n > 3 * Math.max(na, nb);
+    }
+
     // ---------- fim da última fala ----------
     private static final Pattern CUE_END = Pattern.compile("-->\\s*(?:(\\d+):)?(\\d{1,2}):(\\d\\d)[,.](\\d{3})");
 

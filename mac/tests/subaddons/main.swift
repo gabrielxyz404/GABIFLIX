@@ -87,5 +87,24 @@ do {
     check(!SubtitleText.looksGerman("Não tenho a certeza de que seja uma boa ideia. Você sabe que nós não podemos ficar aqui. Já é tarde e estamos muito cansados."), "português não é alemão")
 }
 
+// ---------- en, es, fr, it: códigos, listas do parse e validação do texto ----------
+for (want, codes) in [("en", ["eng", "en", "en-US"]), ("es", ["spa", "es", "es-419", "spl"]), ("fr", ["fre", "fra", "fr", "fr-CA"]), ("it", ["ita", "it", "it-IT"]), ("pt", ["por", "pob", "", "jpn", "dut"])] {
+    for c in codes { check(SubtitleSync.otherLangOf(c) == want, "código \(c) = \(want)") }
+}
+do {
+    let langs = ["eng", "en", "eng", "eng", "spa", "es-419", "fre", "ita", "ger", "por"]
+    let r = SubtitleSync.parseSearch(json(langs.enumerated().map { sub("https://x/l\($0.offset).srt", $0.element, "i", "a") }), videoName: nil)
+    check(r.of("en").count == 3 && r.of("es").count == 2 && r.of("fr").count == 1 && r.of("it").count == 1 && r.of("de").count == 1 && r.of("pt").count == 1, "parse: cada língua na sua lista, no máximo 3")
+}
+do {
+    let codes = ["en", "es", "fr", "it", "pt"]
+    let texts = ["I do not know what she did for us, but I am here and it is all right. You know that they are not there with us.",
+                 "No sé qué hizo ella por nosotros, pero yo estoy aquí y esto está muy bien. Usted tiene los libros y las llaves.",
+                 "Je ne sais pas ce que vous avez fait pour nous, mais je suis là avec toi et ça va. C'est une des choses que tu dois voir.",
+                 "Non so che cosa hai fatto per noi, ma io sono qui con lui e questo è molto bello. Anche gli altri sono della famiglia.",
+                 "Você não sabe o que ela fez para nós, mas eu também estou aqui. Isso é muito bom porque você está com ele."]
+    for (i, c) in codes.enumerated() { for (j, t) in texts.enumerated() { check(SubtitleText.looks(c, t) == (i == j), "texto \(codes[j]) visto como \(c)") } }
+}
+
 if fails > 0 { print("\(fails) falhas"); exit(1) }
 print("subaddons: tudo ok")
