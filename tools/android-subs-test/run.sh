@@ -416,7 +416,7 @@ pfq de1 'língua das legendas: de (do perfil)' "não abriu em alemão pela líng
 painel de "Português" "Deutsch" "Deutsch 1"; click "Fechar"
 abre_pf pt teste.mkv tt0000021 pt1; sleep 40; snap 13p-perfil-pt-legenda; pflog pt1
 pfq pt1 'língua das legendas: pt (do perfil)' "não abriu em português"; pfecra pt1 CHARLIE
-painel pt "Português" "Deutsch" "Português 1"; click "Fechar"
+painel pt "Português" "Deutsch" "Português (Brasil) 1"; click "Fechar"
 abre_pf en teste.mkv tt0000021 en1; sleep 40; snap 13p-perfil-en-legenda; pflog en1
 pfq en1 'língua das legendas: en (do perfil)' "não abriu em inglês"; pfecra en1 '\[EN '
 painel en "Português" "English" "English 1"; click "Fechar"
@@ -439,7 +439,7 @@ pfq au1 'áudio: escolha guardada' "não guardou o áudio escolhido à mão"
 abre_pf de dual.mkv tt0000022 au2 en; sleep 30; pflog au2
 pfq au2 'áudio: a língua do perfil (en)' "o outro perfil apanhou a escolha do primeiro"
 abre_pf pt dual.mkv tt0000022 au3 en; sleep 30; pflog au3
-grep -qE 'áudio: (voltou à faixa guardada|a língua lembrada \(da série\)).*apan' $OUT/perfil-au3.txt || { note "FALHA PERFIL au3: não repôs a faixa escolhida à mão"; PFFAIL=1; }
+grep -qE 'áudio: (voltou à faixa guardada|a faixa guardada já era a em uso|a língua lembrada \(da série\)).*apan' $OUT/perfil-au3.txt || { note "FALHA PERFIL au3: não repôs a faixa escolhida à mão"; PFFAIL=1; }
 cat $OUT/perfil-*.txt | grep -E "^perfil=|língua das legendas|áudio:" >> $LOG
 kill $PFA 2>/dev/null; adb shell am force-stop $PKG; adb shell pm clear $PKG >/dev/null
 note "PERFIL falhas=$PFFAIL"

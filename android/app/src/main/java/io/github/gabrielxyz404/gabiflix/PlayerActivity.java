@@ -2973,6 +2973,7 @@ public class PlayerActivity extends Activity {
             int cur = player.getAudioTrack();
             if (want != null) for (Engine.Track d : at) if (d.id != -1 && want.equals(d.name)) {
                 if (d.id != cur) { player.setAudioTrack(d.id); glog("áudio: voltou à faixa guardada: " + d.name); }
+                else glog("áudio: a faixa guardada já era a em uso: " + d.name);
                 return;
             }
             // a língua lembrada para a série (ou filme); sem ela, a do perfil; sem ela, a última língua escolhida à mão em qualquer título. Nunca uma língua que o arquivo não tem.
