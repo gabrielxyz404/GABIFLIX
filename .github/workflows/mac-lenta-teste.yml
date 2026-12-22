@@ -33,6 +33,10 @@ jobs:
           brew install ffmpeg > /dev/null 2>&1 || brew install ffmpeg
           mkdir -p /tmp/srv && cd /tmp/srv
           ffmpeg -loglevel error -f lavfi -i testsrc2=size=1280x720:rate=24 -f lavfi -i sine=frequency=440:sample_rate=48000 -t 240 -c:v libx264 -preset ultrafast -pix_fmt yuv420p -b:v 2500k -minrate 2500k -maxrate 2500k -bufsize 2500k -x264-params nal-hrd=cbr -c:a aac lenta.mkv
+          # um clique por segundo em TrueHD e em E-AC-3: a captura do acerto pelo áudio não pode encolher o tempo
+          for a in "truehd -strict -2" "eac3"; do
+            ffmpeg -loglevel error -f lavfi -i testsrc2=size=320x180:rate=24 -f lavfi -i "aevalsrc=if(lt(mod(t\\,1)\\,0.01)\\,0.9*sin(2*PI*1000*t)\\,0):s=48000,aformat=channel_layouts=5.1" -t 100 -c:v libx264 -preset ultrafast -pix_fmt yuv420p -c:a $a cliques-${a%% *}.mkv
+          done
           cd "$GITHUB_WORKSPACE"
           (nohup python3 tools/android-subs-test/latencia.py 8010 /tmp/srv 300 150000 > /dev/null 2>&1 &)
           (nohup python3 -m http.server 8765 --bind 127.0.0.1 --directory /tmp/srv > /dev/null 2>&1 &)
@@ -68,7 +72,18 @@ jobs:
           [ "$(grep -c 'primeiro quadro' /tmp/frameplay-player.log)" -ge 2 ] || bad "a fonte nova não chegou a tocar"
           grep -c "estado=" /tmp/frameplay-player.log | sed 's/^/linhas de estado no registo de teste: /'
           cp /tmp/frameplay-player.log /tmp/telas/player.log 2>/dev/null || true
-          pkill -x FramePlay || true
+          pkill -x FramePlay || true; sleep 3
+          # captura do acerto pelo áudio: 60 s pedidos = 60 s de som e 60 cliques, também em TrueHD
+          for a in eac3 truehd; do
+            rm -f /tmp/frameplay-player.log
+            $APP --gf-test-play http://127.0.0.1:8765/cliques-$a.mkv - > /tmp/telas/cap-$a.log 2>&1 &
+            sleep 15; cmd "captura 10000 60000"
+            for i in $(seq 1 60); do sleep 2; grep -q CAPTURA_TESTE /tmp/frameplay-player.log 2>/dev/null && break; done
+            R=$(grep -m1 -o 'CAPTURA_TESTE.*' /tmp/frameplay-player.log); echo "$a: $R"
+            S=$(echo "$R" | sed -nE 's/.*pcm_s=([0-9]+).*/\1/p'); C=$(echo "$R" | sed -nE 's/.*cliques=([0-9]+).*/\1/p')
+            { [ "${S:-0}" -ge 59 ] && [ "${C:-0}" -ge 59 ]; } || bad "captura em $a: ${S:-0} s e ${C:-0} cliques em 60"
+            pkill -x FramePlay || true; sleep 3
+          done
           echo "falhas: $FAILS"
           [ "$FAILS" = "0" ]
       - name: Guardar as capturas no ramo mac-lenta-fotos
