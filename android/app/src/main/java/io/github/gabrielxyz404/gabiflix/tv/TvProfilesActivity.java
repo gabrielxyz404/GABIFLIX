@@ -178,6 +178,14 @@ public class TvProfilesActivity extends TvBase {
         e.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, 36f * Ui.scale(this));
         e.setSingleLine(true);
         e.setShowSoftInputOnFocus(false);   // o teclado só abre com OK: com o foco a passar pelo campo as setas continuam a andar pelo ecrã
+        // com o teclado desligado no foco, o Android também não o abre no OK: tem de ser pedido aqui
+        e.setOnKeyListener((v, code, ev) -> {
+            if (code != KeyEvent.KEYCODE_DPAD_CENTER && code != KeyEvent.KEYCODE_BUTTON_A) return false;
+            if (ev.getAction() == KeyEvent.ACTION_UP) openKeyboard(e);
+            return true;
+        });
+        e.setOnClickListener(v -> openKeyboard(e));
+        e.setOnFocusChangeListener((v, has) -> { if (!has) closeKeyboard(e); });
         e.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_WORDS);
         e.setImeOptions(EditorInfo.IME_ACTION_DONE);
         e.setFilters(new android.text.InputFilter[]{new android.text.InputFilter.LengthFilter(20)});
@@ -191,6 +199,34 @@ public class TvProfilesActivity extends TvBase {
         e.setBackground(bg);
         if (value != null) e.setText(value);
         return e;
+    }
+
+    private android.view.inputmethod.InputMethodManager ime() {
+        return (android.view.inputmethod.InputMethodManager) getSystemService(INPUT_METHOD_SERVICE);
+    }
+
+    private void openKeyboard(final EditText e) {
+        final android.view.inputmethod.InputMethodManager im = ime();
+        if (im == null) return;
+        e.requestFocus();
+        e.setShowSoftInputOnFocus(true);
+        e.setSelection(e.length());
+        if (!im.showSoftInput(e, 0)) e.postDelayed(() -> { if (alive() && e.hasFocus()) im.showSoftInput(e, 0); }, 200);
+        // há teclados de TV que não dizem ao ecrã que taparam a metade de baixo: o campo sobe para a metade de cima
+        e.postDelayed(() -> {
+            if (!alive() || !e.hasFocus()) return;
+            int[] at = new int[2];
+            e.getLocationOnScreen(at);
+            int over = at[1] + e.getHeight() - Math.round(getResources().getDisplayMetrics().heightPixels * 0.42f);
+            if (over > 0) root.animate().translationY(root.getTranslationY() - over).setDuration(150).start();
+        }, 350);
+    }
+
+    private void closeKeyboard(EditText e) {
+        e.setShowSoftInputOnFocus(false);
+        android.view.inputmethod.InputMethodManager im = ime();
+        if (im != null) im.hideSoftInputFromWindow(e.getWindowToken(), 0);
+        root.animate().translationY(0).setDuration(150).start();
     }
 
     // ---------- carregar / erro ----------
@@ -262,7 +298,7 @@ public class TvProfilesActivity extends TvBase {
         final TextView go = bigButton(Tr.t("Criar perfil"), true);
         go.setOnClickListener(v -> {
             String nm = name.getText().toString().replaceAll("\\s+", " ").trim();
-            if (nm.isEmpty()) { status.setText(Tr.t("Escreve um nome.")); name.requestFocus(); return; }
+            if (nm.isEmpty()) { status.setText(Tr.t("Escreve um nome.")); openKeyboard(name); return; }
             go.setEnabled(false);
             status.setText("");
             final android.content.Context c = getApplicationContext();
@@ -463,7 +499,7 @@ public class TvProfilesActivity extends TvBase {
         cancel.setOnClickListener(v -> showManage());
         save.setOnClickListener(v -> {
             String nm = name.getText().toString().replaceAll("\\s+", " ").trim();
-            if (nm.isEmpty()) { status.setText(Tr.t("Escreve um nome.")); name.requestFocus(); return; }
+            if (nm.isEmpty()) { status.setText(Tr.t("Escreve um nome.")); openKeyboard(name); return; }
             save.setEnabled(false);
             status.setText("");
             final JSONObject body = Perfis.make(isNew ? "" : p.optString("id"), nm, editAvatar, editApp, editAudio, editSub);
