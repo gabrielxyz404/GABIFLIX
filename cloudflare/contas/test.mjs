@@ -263,3 +263,49 @@ test('perfis: o esquema é aditivo (aplicar duas vezes não falha nem apaga)', a
   assert.equal(env.DB.raw.prepare('SELECT COUNT(*) n FROM library').get().n, 1);
   assert.equal(env.DB.raw.prepare('SELECT COUNT(*) n FROM profiles WHERE id = ?').get(pid).n, 1);
 });
+
+// ---------- em uso ----------
+const play = (authKey, extra = {}) => ({ authKey, provider: 'rd', profileId: 'p1', profileName: 'Namorada', device: 'mac', deviceId: 'aparelho-mac-1', title: 'Filme', ...extra });
+
+test('em uso: start, lista sem o próprio aparelho, beat e stop', async () => {
+  const env = mk(); const key = await reg(env, A);
+  const s = (await call(env, 'playingStart', play(key))).result;
+  assert.match(s.playId, /^[0-9a-f]{24}$/); assert.equal(s.ttl, 180);
+  const other = (await call(env, 'playingList', { authKey: key, deviceId: 'aparelho-tv-01' })).result.playing;
+  assert.deepEqual(other, [{ provider: 'rd', profileId: 'p1', profileName: 'Namorada', device: 'mac', title: 'Filme' }]);
+  assert.deepEqual((await call(env, 'playingList', { authKey: key, deviceId: 'aparelho-mac-1' })).result.playing, []);
+  assert.equal((await call(env, 'playingBeat', { authKey: key, playId: s.playId })).result.ok, true);
+  await call(env, 'playingStop', { authKey: key, playId: s.playId });
+  assert.deepEqual((await call(env, 'playingList', { authKey: key, deviceId: 'aparelho-tv-01' })).result.playing, []);
+  assert.equal((await call(env, 'playingBeat', { authKey: key, playId: s.playId })).result.ok, false);
+});
+
+test('em uso: um aparelho tem uma só reprodução; TorBox conta várias', async () => {
+  const env = mk(); const key = await reg(env, A);
+  await call(env, 'playingStart', play(key));
+  await call(env, 'playingStart', play(key, { provider: 'tb' }));
+  for (let i = 0; i < 4; i++) await call(env, 'playingStart', play(key, { provider: 'tb', deviceId: 'outro-aparelho-' + i, device: 'phone' }));
+  const l = (await call(env, 'playingList', { authKey: key, deviceId: 'aparelho-tv-01' })).result.playing;
+  assert.equal(l.length, 5); assert.ok(l.every((x) => x.provider === 'tb'));
+});
+
+test('em uso: expira sem batida em 3 min', async () => {
+  const env = mk(); const key = await reg(env, A);
+  const s = (await call(env, 'playingStart', play(key))).result;
+  env.DB.raw.prepare('UPDATE playing SET beat = beat - 179000').run();
+  assert.equal((await call(env, 'playingList', { authKey: key, deviceId: 'aparelho-tv-01' })).result.playing.length, 1);
+  env.DB.raw.prepare('UPDATE playing SET beat = beat - 2000').run();
+  assert.equal((await call(env, 'playingList', { authKey: key, deviceId: 'aparelho-tv-01' })).result.playing.length, 0);
+  assert.equal((await call(env, 'playingBeat', { authKey: key, playId: s.playId })).result.ok, false);
+});
+
+test('em uso: isolado por conta, exige sessão e dados válidos', async () => {
+  const env = mk(); const a = await reg(env, A), b = await reg(env, B);
+  const s = (await call(env, 'playingStart', play(a))).result;
+  assert.deepEqual((await call(env, 'playingList', { authKey: b, deviceId: 'aparelho-tv-01' })).result.playing, []);
+  assert.equal((await call(env, 'playingBeat', { authKey: b, playId: s.playId })).result.ok, false);
+  await call(env, 'playingStop', { authKey: b, playId: s.playId });
+  assert.equal((await call(env, 'playingList', { authKey: a, deviceId: 'aparelho-tv-01' })).result.playing.length, 1);
+  assert.equal((await call(env, 'playingList', { authKey: 'f'.repeat(64), deviceId: 'x' })).error.code, 1);
+  for (const bad of [{ provider: 'ad' }, { device: 'carro' }, { deviceId: 'x' }]) assert.equal((await call(env, 'playingStart', play(a, bad))).error.code, 12);
+});

@@ -216,6 +216,40 @@ async function datastoreMeta(env, u, body) {
   return (await env.DB.prepare(`SELECT id, mtime FROM ${sc.t} WHERE ${sc.w}`).bind(...sc.a).all()).results.map((r) => [r.id, r.mtime]);
 }
 
+// ---------- em uso (o Real-Debrid aceita 1 reprodução por conta, o TorBox 5): só informa, nunca para nada ----------
+const PLAY_TTL = 180 * 1000, MAX_PLAYS = 20;
+const PROVIDERS = new Set(['rd', 'tb']), DEVICES = new Set(['tv', 'phone', 'mac', 'web']);
+const short = (v, n) => [...String(typeof v === 'string' ? v : '').replace(/\s+/g, ' ').trim()].slice(0, n).join('');
+function cleanDevice(v) { if (typeof v !== 'string' || !/^[A-Za-z0-9_-]{8,40}$/.test(v)) throw new ApiError('Invalid device', 12); return v; }
+async function playingStart(env, u, body) {
+  if (!PROVIDERS.has(body.provider) || !DEVICES.has(body.device)) throw new ApiError('Invalid playback', 12);
+  const dev = cleanDevice(body.deviceId), id = hex(rand(12)), now = Date.now();
+  await env.DB.batch([
+    // um aparelho toca uma coisa de cada vez: a reprodução anterior dele sai, e as que expiraram também
+    env.DB.prepare('DELETE FROM playing WHERE user_id = ? AND (device_id = ? OR beat < ?)').bind(u.id, dev, now - PLAY_TTL),
+    env.DB.prepare('INSERT INTO playing (user_id, play_id, provider, profile_id, profile_name, device, device_id, title, beat) SELECT ?, ?, ?, ?, ?, ?, ?, ?, ? WHERE (SELECT COUNT(*) FROM playing WHERE user_id = ?) < ' + MAX_PLAYS)
+      .bind(u.id, id, body.provider, short(body.profileId, 24), short(body.profileName, 20), body.device, dev, short(body.title, 200), now, u.id),
+  ]);
+  return { playId: id, ttl: PLAY_TTL / 1000 };
+}
+// ok=false: a reprodução já expirou (aparelho suspenso) e o cliente volta a fazer playingStart
+async function playingBeat(env, u, body) {
+  const id = String(body.playId || ''), now = Date.now();
+  if (!(await env.DB.prepare('SELECT 1 AS x FROM playing WHERE user_id = ? AND play_id = ? AND beat >= ?').bind(u.id, id, now - PLAY_TTL).first())) return { ok: false };
+  await env.DB.prepare('UPDATE playing SET beat = ? WHERE user_id = ? AND play_id = ?').bind(now, u.id, id).run();
+  return { ok: true };
+}
+async function playingStop(env, u, body) {
+  await env.DB.prepare('DELETE FROM playing WHERE user_id = ? AND play_id = ?').bind(u.id, String(body.playId || '')).run();
+  return { success: true };
+}
+// o que está a tocar na conta, menos no aparelho que pergunta
+async function playingList(env, u, body) {
+  const dev = typeof body.deviceId === 'string' ? body.deviceId : '';
+  const rows = (await env.DB.prepare('SELECT provider, profile_id, profile_name, device, title FROM playing WHERE user_id = ? AND device_id <> ? AND beat >= ? ORDER BY beat DESC').bind(u.id, dev, Date.now() - PLAY_TTL).all()).results;
+  return { playing: rows.map((r) => ({ provider: r.provider, profileId: r.profile_id, profileName: r.profile_name, device: r.device, title: r.title })) };
+}
+
 const METHODS = {
   login: (env, b, ip) => login(env, b, ip),
   register: (env, b, ip) => register(env, b, ip),
@@ -230,6 +264,10 @@ const METHODS = {
   profileCreate: async (env, b) => profileCreate(env, await authed(env, b), b),
   profileUpdate: async (env, b) => profileUpdate(env, await authed(env, b), b),
   profileDelete: async (env, b) => profileDelete(env, await authed(env, b), b),
+  playingStart: async (env, b) => playingStart(env, await authed(env, b), b),
+  playingBeat: async (env, b) => playingBeat(env, await authed(env, b), b),
+  playingStop: async (env, b) => playingStop(env, await authed(env, b), b),
+  playingList: async (env, b) => playingList(env, await authed(env, b), b),
 };
 
 export default {

@@ -69,3 +69,17 @@ CREATE TABLE IF NOT EXISTS plibrary (
   data       TEXT NOT NULL,
   PRIMARY KEY (user_id, profile_id, id)
 );
+
+-- EM USO (aditivo): o que está a tocar agora, para avisar os outros aparelhos da conta. Uma linha por reprodução; sem batida em 3 min deixa de contar.
+CREATE TABLE IF NOT EXISTS playing (
+  user_id      TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  play_id      TEXT NOT NULL,              -- 24 hex
+  provider     TEXT NOT NULL,              -- rd|tb
+  profile_id   TEXT NOT NULL DEFAULT '',
+  profile_name TEXT NOT NULL DEFAULT '',
+  device       TEXT NOT NULL,              -- tv|phone|mac|web
+  device_id    TEXT NOT NULL,              -- aleatório, por aparelho (para não se avisar a si mesmo)
+  title        TEXT NOT NULL DEFAULT '',
+  beat         INTEGER NOT NULL,           -- ms da última batida
+  PRIMARY KEY (user_id, play_id)
+);
