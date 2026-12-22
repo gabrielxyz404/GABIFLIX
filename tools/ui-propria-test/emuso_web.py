@@ -50,7 +50,7 @@ def run():
             check(f"{t}: TorBox no topo de cada secção, RD no fim e ainda à vista", all(s == sorted(s, key=lambda x: {"TB": 0, "": 1, "RD": 2}[x]) for s in order) and all(s[0] == "TB" for s in order if "TB" in s) and any("RD" in s for s in order), order)
             pg.screenshot(path=f"{OUT}/{tag}-fontes-rd-em-uso.png")
             if tag == "tel412":   # no telemóvel os RD ficam fora do ecrã: arrasta as filas para a captura os mostrar
-                pg.evaluate("document.querySelectorAll('.fp-fs-row').forEach(r=>{var c=r.querySelector('.is-inuse');if(c)r.scrollLeft+=c.getBoundingClientRect().left-200})"); pg.wait_for_timeout(500)
+                pg.evaluate("document.querySelectorAll('.fp-fs-row').forEach(r=>{var c=r.querySelector('.is-inuse');if(c)r.scrollLeft+=c.getBoundingClientRect().left-76})"); pg.wait_for_timeout(500)
                 pg.screenshot(path=f"{OUT}/{tag}-fontes-rd-em-uso-arrastado.png")
             rd = pg.locator(".fp-fs-card.is-inuse").first
             rd.click(); pg.wait_for_selector(".fp-fs-confirm")
