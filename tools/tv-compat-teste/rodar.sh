@@ -154,6 +154,22 @@ if [ -n "$VIDEO" ]; then
   if viva; then ok "BACK no leitor sai sem matar a app"; else mau "a app morreu ao sair do leitor"; fi
 fi
 
+# 3c. «em uso»: o App regista o início, a batida e o fim da reprodução a partir do ciclo de vida do leitor (conta de mentira, API de mentira nesta máquina)
+if [ -n "$VIDEO" ]; then
+  : > "$OUT/emuso.log"
+  python3 -I "$(dirname "$0")/emuso_mock.py" 8001 "$OUT/emuso.log" & EMPID=$!
+  adb shell am force-stop $PKG; sleep 2
+  adb shell input keyevent DPAD_RIGHT
+  adb shell am start -n $PKG/.tv.TvHomeActivity --es gfTestUrl "$VIDEO" --es gfTestEmUsoApi http://10.0.2.2:8001/ >/dev/null 2>&1
+  espera "PlayerActivity" 40; sleep 8
+  if grep -q '^playingStart rd tv' "$OUT/emuso.log"; then ok "em uso: o início foi registado (rd, tv)"; else mau "em uso: sem playingStart ($(tr '\n' ' ' < "$OUT/emuso.log"))"; fi
+  sleep 60
+  if grep -q '^playingBeat' "$OUT/emuso.log"; then ok "em uso: batida ao fim de 60 s"; else mau "em uso: sem batida ($(tr '\n' ' ' < "$OUT/emuso.log"))"; fi
+  for n in 1 2 3; do foco | grep -q PlayerActivity && { key BACK; sleep 2; }; done; sleep 3
+  if grep -q '^playingStop' "$OUT/emuso.log"; then ok "em uso: o fim foi registado ao fechar o leitor"; else mau "em uso: sem playingStop ($(tr '\n' ' ' < "$OUT/emuso.log"))"; fi
+  kill $EMPID 2>/dev/null
+fi
+
 # 4. memória e erros do sistema
 adb shell dumpsys meminfo $PKG 2>/dev/null | grep -E "TOTAL PSS|TOTAL:|Java Heap|Native Heap|Graphics" | head -6 | tr -s ' ' | sed 's/^/mem: /' | tee -a "$OUT/resultado.txt"
 # 4b. auditoria visual: capturas de todos os ecrãs (só em dois cenários: 1080p api34 e 720p api28)

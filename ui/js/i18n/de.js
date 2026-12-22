@@ -373,5 +373,12 @@
 "Quem está a ver?":"Wer schaut?",
 "Cria o primeiro perfil":"Erstelle das erste Profil",
 "Trocar de perfil":"Profil wechseln",
-"Novo perfil":"Neues Profil"
+"Novo perfil":"Neues Profil",
+"Continuar":"Weiter",
+"Telemóvel":"Handy",
+"O Real-Debrid e o TorBox estão em uso.":"Real-Debrid und TorBox werden gerade benutzt.",
+"O TorBox está em uso (5 reproduções). Escolhe uma fonte Real-Debrid.":"TorBox wird gerade benutzt (5 Wiedergaben). Wähle eine Real-Debrid-Quelle.",
+"O Real-Debrid já está em uso noutro aparelho e pode não funcionar. Continuar?":"Real-Debrid wird schon auf einem anderen Gerät benutzt und funktioniert vielleicht nicht. Fortfahren?",
+"O TorBox já está em uso noutro aparelho e pode não funcionar. Continuar?":"TorBox wird schon auf einem anderen Gerät benutzt und funktioniert vielleicht nicht. Fortfahren?",
+"O Real-Debrid está em uso ({quem}). Escolhe uma fonte TorBox.":"Real-Debrid wird gerade benutzt ({quem}). Wähle eine TorBox-Quelle."
 };

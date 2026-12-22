@@ -191,7 +191,14 @@
     S.SRC_FRESH_MS = 2 * 3600 * 1000;
     S.resumeDirect = function (meta, videoId, fallback) {
         var saved = S.savedSource(videoId);
-        if (saved && Date.now() - (saved.t || 0) < S.SRC_FRESH_MS && FP.player.play(meta, videoId, saved)) return;
+        // uma fonte cujo serviço está em uso noutro aparelho não toca às cegas: abre a janela de fontes (com o aviso)
+        function go(st, orElse) {
+            function play() { if (!FP.player.play(meta, videoId, st)) orElse(); }
+            if (!FP.emUso.providerOf(st)) { play(); return; }
+            FP.emUso.check(st).then(function (busy) { if (busy) fallback(); else play(); });
+        }
+        if (saved && Date.now() - (saved.t || 0) < S.SRC_FRESH_MS) go(saved, search); else search();
+        function search() {
         var ref = saved || (meta.type !== 'movie' ? S.latestSourceOfSeries(meta.id, videoId) : null);
         if (!ref) { fallback(); return; }
         var C = FP.continuar, type = meta.type || 'movie';
@@ -206,14 +213,14 @@
         function finish() {
             if (done) return; done = true; clearTimeout(timer); if (cancel) cancel();
             var m = pickSame(last);
-            if (m && FP.player.play(meta, videoId, m.stream)) return;
-            fallback();
+            if (m) go(m.stream, fallback); else fallback();
         }
         S.addonsNow().then(function (addons) {
             if (done) return;
             cancel = FP.addons.streams(addons, type, videoId, function (list, end) { if (done) return; last = list; if (pickSame(list) || end) finish(); });
             timer = setTimeout(finish, 8000);
         }, function () { finish(); });
+        }
     };
     // a fonte mais recente que se tocou noutro episódio desta série (para escolher a «igual» no episódio que vem); null se não há
     S.latestSourceOfSeries = function (seriesId, exceptVideoId) {

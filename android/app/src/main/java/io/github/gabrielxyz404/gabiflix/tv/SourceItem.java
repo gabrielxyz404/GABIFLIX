@@ -316,6 +316,12 @@ final class SourceItem {
         return finished ? new ArrayList<>(all) : hi;
     }
 
+    /** os serviços em uso noutro aparelho («RD», «TB»; ver EmUso): essas fontes ficam para trás e «Tocar a melhor» prefere o outro debrid. As mesmas regras em ui/js/fontes.js */
+    private static volatile java.util.Set<String> busy = java.util.Collections.emptySet();
+    static void setBusy(java.util.Set<String> s) { busy = s == null ? java.util.Collections.<String>emptySet() : s; }
+    boolean inUse() { return busy.contains(service); }
+    private boolean otherDebrid() { return (service.equals("RD") || service.equals("TB")) && !inUse(); }
+
     private static volatile String catalogTitle = "";
     /** o título do catálogo da janela de fontes aberta (vazio = sem desempate por versão) */
     static void setTitle(String t) { catalogTitle = t == null ? "" : t; }
@@ -323,7 +329,9 @@ final class SourceItem {
 
     /** positivo se {@code a} é melhor que {@code b}: pronta na hora, qualidade, tamanho razoável, HDR, áudio, e por fim a mais pequena */
     static int compareBest(SourceItem a, SourceItem b) {
+        if (a.inUse() != b.inUse()) return a.inUse() ? -1 : 1;
         if (a.cached != b.cached) return a.cached ? 1 : -1;
+        if (!busy.isEmpty() && a.otherDebrid() != b.otherDebrid()) return a.otherDebrid() ? 1 : -1;
         if (a.langMatch() != b.langMatch()) return a.langMatch() ? 1 : -1;   // a língua do áudio preferida vem antes da qualidade (só há 4K/1080p à vista)
         if (a.qEff != b.qEff) return Double.compare(a.qEff, b.qEff);
         if (a.sizeFit() != b.sizeFit()) return Integer.compare(b.sizeFit(), a.sizeFit());
@@ -351,7 +359,7 @@ final class SourceItem {
     private int secRank() { return qEff >= 4 ? 4 : qEff >= 3 ? 3 : qEff >= 2 ? 2 : 0; }
 
     private static boolean nearDuplicate(SourceItem a, SourceItem b) {
-        if (a.not4k != b.not4k || !a.quality.equals(b.quality) || !a.hdrFmt.equals(b.hdrFmt) || !a.audio.equals(b.audio) || !a.langs.equals(b.langs)
+        if (a.inUse() != b.inUse() || a.not4k != b.not4k || !a.quality.equals(b.quality) || !a.hdrFmt.equals(b.hdrFmt) || !a.audio.equals(b.audio) || !a.langs.equals(b.langs)
                 || !a.type.equals(b.type) || a.cached != b.cached) return false;
         double x = a.sizeGb, y = b.sizeGb;
         if (x <= 0 || y <= 0) return x <= 0 && y <= 0;
@@ -368,8 +376,11 @@ final class SourceItem {
             if (l.isEmpty()) continue;
             java.util.Collections.sort(l, (x, y) -> compareBest(y, x));   // estável: a ordem do addon mantém-se nos empates
             List<SourceItem> top = new ArrayList<>();
+            int used = 0;   // as em uso vêm no fim da ordem: guardam-se até 2 lugares para continuarem à vista (marcadas, ainda escolhíveis)
+            for (SourceItem it : l) if (it.inUse()) used++;
             for (SourceItem it : l) {
                 if (top.size() >= TOP_N) break;
+                if (!it.inUse() && top.size() >= TOP_N - Math.min(2, used)) continue;
                 boolean dup = false;
                 for (SourceItem t : top) if (nearDuplicate(t, it)) { dup = true; break; }
                 if (!dup) top.add(it);

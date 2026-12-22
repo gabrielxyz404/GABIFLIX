@@ -889,6 +889,10 @@ public class MainActivity extends Activity {
                         if (x.optString("title", "").length() > 0) i.putExtra(PlayerActivity.EXTRA_TITLE, x.optString("title"));
                     }
                 } catch (Exception ignored) {}
+                // «em uso»: quem é este aparelho (a página manda-o com o vídeo); o leitor não vê isto, o App regista o início e o fim por fora
+                org.json.JSONObject em = null;
+                try { if (extraJson != null && !extraJson.isEmpty()) em = new org.json.JSONObject(extraJson).optJSONObject("emUso"); } catch (Exception ignored) {}
+                io.github.gabrielxyz404.gabiflix.tv.EmUso.web(em);
                 startActivity(i);
             });
         }
