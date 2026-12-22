@@ -17,8 +17,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        sha: [3533dc5dab8ebc304b400c03f2bd9bd0617d7a6e, b5c22465f2454ae2303dbd0ebe7bce4d527cc570]
-        var: [retoma, inicio, semlegenda, vivo, http]
+        sha: [2e447dcd7182c8ca993fd21a9cf478b5eb36d24c]
+        var: [retoma, vivo]
     steps:
       - uses: actions/checkout@v4
         with: { ref: '${{ matrix.sha }}' }

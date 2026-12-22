@@ -48,6 +48,7 @@ def pronto(): return wait("!!(window.FP && FP.store && " + ("FP.profiles && FP.p
 assert pronto()
 start = 0 if VAR == "inicio" else 36000
 done = crashes = notopen = 0
+seen = set()
 for i in range(1, N + 1):
     if VAR != "vivo" and i > 1:
         adb("shell", "am", "force-stop", PKG); launch()
@@ -62,6 +63,7 @@ for i in range(1, N + 1):
     time.sleep(12)
     crash = adb("logcat", "-b", "crash", "-d")
     done += 1
+    seen.update(re.findall(r"legendas transferidas: (PT=\d+ DE=\d+ EN=\d+)", adb("logcat", "-d")))
     if "Fatal signal" in crash or "libvlc" in crash:
         crashes += 1
         print("QUEDA volta", i, re.findall(r"#0[01] pc \w+ .*?libvlc\.so(?: \(\w+\+\d+\))?", crash)[:2], flush=True)
@@ -72,5 +74,5 @@ for i in range(1, N + 1):
         if not resumed(): break
         adb("shell", "input", "keyevent", "4"); time.sleep(1.5)
     if resumed(): adb("shell", "am", "force-stop", PKG); launch()
-line = "%s: %d quedas em %d aberturas (%d não abriram)" % (VAR, crashes, done, notopen)
+line = "%s: %d quedas em %d aberturas (%d não abriram) %s" % (VAR, crashes, done, notopen, sorted(seen))
 print(line); open(OUT + "/res.txt", "w").write(line + "\n")
