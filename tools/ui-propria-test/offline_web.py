@@ -34,6 +34,38 @@ def state():
         item("x6", "tt0000103", "Maré Alta", "erro", reason="fonte"),
         item("x7", "tt0000104", "De outro perfil", "concluido", profile="p2", url="file:///d/x7.mkv")]}
 
+def fonte(flags, gb, res="1080p", codec="x264", nome="Pelicula.2019", svc="TB"):
+    f = "%s.%s.WEB.%s" % (nome, res, codec)
+    return {"name": "Torrentio\n[%s+] %s" % (svc, res), "title": "%s %s\n💾 %s GB" % (f, flags, gb), "url": "https://cdn.test/%s-%s-%s.mkv" % (res, gb, len(flags)), "behaviorHints": {"videoSize": int(gb * GB)}}
+EN_IT, EN_ES, EN, ES, IT = "🇬🇧 🇮🇹", "🇬🇧 🇪🇸", "🇬🇧", "🇪🇸", "🇮🇹"
+ESPANHOL = [fonte(EN_IT, 2.9), fonte(EN_ES, 2.2), fonte(EN_ES, 6)]
+# as fontes de mentira de sempre têm só 1080p pesadas: junta-se uma leve para haver «Normal»
+_streams, _meta = mocks.streams, mocks.meta
+mocks.streams = lambda base, i: _streams(base, i) + ([fonte("🇬🇧", 2.3, nome="Interstellar.2014")] if base == mocks.STREAM_BASE else [])
+
+def folha(b, errs, nome, fontes, pais="Spain"):
+    """a folha num filme com estas fontes, perfil com inglês preferido; grava a captura e devolve (texto, linhas das qualidades, pedido à app)"""
+    antes = (mocks.streams, mocks.meta)
+    mocks.streams = lambda base, i: fontes if base == mocks.STREAM_BASE else []
+    mocks.meta = lambda t, i: dict(_meta(t, i), country=pais, runtime="120 min")
+    ctx, st = ctx_for(b)
+    st.profiles = [{"id": "p1", "name": "Teste", "avatar": "a1", "appLang": "auto", "audioLang": "en", "subLang": "pt", "created": "2026-12-01T00:00:00.000Z"}]; st.libs = {}; st.profile_calls = []
+    ctx.add_init_script("localStorage.setItem('fp.perfis',JSON.stringify([{id:'p1',name:'Teste',avatar:'a1',audioLang:'en',subLang:'pt',appLang:'auto'}]))")
+    pg = ctx.new_page(); pg.on("pageerror", lambda e: errs.append(str(e)[:200]))
+    pg.goto(BASE + "/ui/index.html#/detail/movie/" + MOVIE); pg.wait_for_selector("[data-fp=dl-btn]", timeout=20000); pg.wait_for_timeout(1500)
+    push(pg, {"free": 184 * GB, "items": []}); pg.click("[data-fp=dl-btn]"); pg.wait_for_selector(".fp-dl-card"); pg.wait_for_timeout(3000)
+    t = pg.inner_text(".fp-dl-card"); qs = pg.eval_on_selector_all(".fp-dl-opt", "l=>l.map(e=>e.innerText.replace(/\\n/g,' | '))")
+    pg.screenshot(path=OUT + "/" + nome + ".png")
+    add = []
+    if pg.is_enabled("[data-fp=dl-go]"): pg.click("[data-fp=dl-go]"); add = [c for c in pg.evaluate("window.__dl") if c["op"] == "add"]
+    info = dict(go=bool(add), audio=add[0]["item"]["audio"] if add else "", url=add[0]["secret"]["url"] if add else "")
+    ctx.close(); mocks.streams, mocks.meta = antes
+    return t, qs, info
+
+def escolha(pg, fontes, serie=False, pref="en", orig="", minutos=None):
+    return pg.evaluate("a=>{const o=FP.dl.options(a[0],a[1],a[2],{orig:a[3],minutes:a[4]});return{q:Object.fromEntries(o.map(x=>[x.q,x.it.langs.join('/')+' '+Math.round(x.bytes/1073741824*10)/10])),no1080:!!o.no1080}}",
+                       [fontes, serie, pref, orig, minutos])
+
 def push(pg, s): pg.evaluate("s=>window.gfDownloads(s)", s); pg.wait_for_timeout(250)
 
 def ctx_for(b, version=6, prof="phone", native=True, perfil="p1", on=True):
@@ -140,6 +172,49 @@ def run():
         pg.goto(BASE + "/ui/index.html?gfoff=1"); pg.wait_for_selector("[data-fp=dl-page]", timeout=8000)
         check("interruptor desligado, sem rede: abre com o aviso, sem separador nem pedidos à app", "quando houver rede" in pg.inner_text("[data-fp=dl-page]") and pg.locator("[data-fp=tab-download]").count() == 0 and not pg.evaluate("window.__dl"), pg.inner_text("[data-fp=dl-page]"))
         ctx.close()
+        # ---------- que fonte se transfere ----------
+        t, qs, info = folha(b, errs, "folha-espanhol", ESPANHOL)
+        check("filme espanhol, preferida inglês: «Normal» é o EN/ES de 2,2 GB e «Alta» o de 6 GB", len(qs) == 2 and "Normal" in qs[0] and "2,2 GB" in qs[0] and "6 GB" in qs[1] and info["audio"] == "EN/ES", (qs, info))
+        t, qs, info = folha(b, errs, "folha-so-720p", [fonte(EN_ES, 1.1, res="720p")])
+        check("só 720p: diz que não há 1080p e o botão não está ativo", "Não há 1080p para transferir." in t and not qs and not info["go"] and "720p |" not in t, (t, qs, info))
+        t, qs, info = folha(b, errs, "folha-4k-simples", [fonte(EN, 2.2), fonte(EN, 20, res="2160p", codec="x265.HDR"), fonte(EN, 25, res="2160p")])
+        check("a «Máxima» diz só «4K»", len(qs) == 2 and "Máxima | 4K | 25 GB" in qs[1] and "HDR" not in t, qs)
+        ctx, st = ctx_for(b); pg = ctx.new_page(); pg.on("pageerror", lambda e: errs.append(str(e)[:200]))
+        pg.goto(BASE + "/ui/index.html#/"); pg.wait_for_function("window.FP && FP.dl && FP.fontes")
+        r = escolha(pg, ESPANHOL, orig="es"); check("língua antes do tamanho: EN/ES", r["q"] == {"normal": "EN/ES 2.2", "alta": "EN/ES 6"}, r)
+        dois = [fonte(EN_IT, 1.7), fonte(EN_ES, 2.2)]
+        r = escolha(pg, dois, orig=""); check("sem original conhecida: só a preferida, o mais perto do tamanho", r["q"]["normal"] == "EN/IT 1.7", r)
+        r = escolha(pg, dois, orig="es"); check("com original conhecida: a que tem as duas", r["q"]["normal"] == "EN/ES 2.2", r)
+        r = escolha(pg, [fonte(ES, 1.7), fonte(EN, 2.2)], orig="es"); check("sem as duas: a preferida antes da original", r["q"]["normal"] == "EN 2.2", r)
+        r = escolha(pg, [fonte(IT, 1.7), fonte(ES, 2.2)], orig="es"); check("sem a preferida: a original antes do resto", r["q"]["normal"] == "ES 2.2", r)
+        r = escolha(pg, [fonte(EN, 1.7), fonte("Multi", 2.2)], orig="es"); check("«Multi» conta como tendo todas", r["q"]["normal"] == "Multi 2.2", r)
+        r = escolha(pg, [fonte(EN, 1.7, svc="TB"), fonte(EN_ES, 2.2, svc="RD")], orig="es"); check("a língua vem antes de TorBox/Real-Debrid", r["q"]["normal"] == "EN/ES 2.2", r)
+        r = escolha(pg, [fonte(EN_ES, 6), fonte(IT, 2)], orig="es"); check("acima do limite não passa a «Normal», mesmo com a língua certa", r["q"] == {"normal": "IT 2", "alta": "EN/ES 6"}, r)
+        r = escolha(pg, [fonte(IT, 2), fonte(EN, 1.8)], orig="en"); check("original = preferida", r["q"]["normal"] == "EN 1.8", r)
+        r = escolha(pg, [fonte(IT, 1.7), fonte(ES, 2.2)], pref="", orig="es"); check("sem preferida vale a original", r["q"]["normal"] == "ES 2.2", r)
+        r = escolha(pg, [fonte(EN, 1.7), fonte(EN, 1.2, codec="x265")]); check("«Normal» prefere HEVC", r["q"]["normal"] == "EN 1.2", r)
+        r = escolha(pg, [fonte(EN, 1.1), fonte(EN, 0.7, codec="x265")]); check("abaixo do mínimo não há «Normal»", "normal" not in r["q"] and not r["no1080"], r)
+        r = escolha(pg, [fonte(EN, 1.7, codec="x264.HDTS"), fonte(EN, 1.8, codec="CAM")]); check("CAM e TS ficam de fora", r["q"] == {}, r)
+        r = escolha(pg, [fonte(EN, 1.7, nome="Cam.2018")]); check("um filme chamado «Cam» não é uma filmagem", "normal" in r["q"], r)
+        r = escolha(pg, [fonte(EN, 2.9)], minutos=180); check("filme de 3 h: o limite cresce com a duração", r["q"].get("normal") == "EN 2.9", r)
+        r = escolha(pg, [fonte(EN, 0.7), fonte(EN, 2.2)], serie=True, minutos=45); check("série: a mesma proporção por minuto", r["q"] == {"normal": "EN 0.7", "alta": "EN 2.2"}, r)
+        r = escolha(pg, [fonte(EN, 1.1, res="720p")]); check("só 720p: nada para transferir e marca no1080", r == {"q": {}, "no1080": True}, r)
+        seis = fonte("🇬🇧 🇪🇸 🇫🇷 🇮🇹 🇩🇪 🇵🇱", 1.7, codec="x264.Multi.EAC3")
+        r = escolha(pg, [seis, fonte(EN_ES, 2.2, codec="x264.TrueHD.7.1"), fonte(EN_ES, 2.3, codec="x264.EAC3")], orig="es"); check("«Normal»: EN/ES E-AC3 ganha a TrueHD e a seis línguas", r["q"]["normal"] == "EN/ES 2.3", r)
+        for pesado in ("DTS-HD.MA", "DTS-X", "FLAC"):
+            r = escolha(pg, [fonte(EN, 1.7, codec="x264." + pesado), fonte(EN, 2.2, codec="x264.AAC")]); check("«Normal»: áudio leve antes de " + pesado, r["q"]["normal"] == "EN 2.2", r)
+        r = escolha(pg, [fonte("Multi", 1.7), fonte(EN_ES, 2.2)], orig="es"); check("«Multi» perde contra as duas línguas certas", r["q"]["normal"] == "EN/ES 2.2", r)
+        r = escolha(pg, [fonte(EN, 2, res="2160p", codec="x265.HDR"), fonte(EN, 20, res="2160p", codec="x265.DV")])
+        check("4K só em HDR/DV: sem «Máxima»", r["q"] == {} and r["no1080"], r)
+        r = escolha(pg, [fonte(EN, 2)] + [fonte(EN, 20, res="2160p", codec="x265.HDR10"), fonte(EN, 30, res="2160p", codec="x265.SDR")]); check("4K SDR ao lado de HDR: escolhe o SDR", r["q"] == {"normal": "EN 2", "maxima": "EN 30"}, r)
+        r = escolha(pg, [fonte(EN, 1.7, codec="x265.HDR10"), fonte(EN, 2.2)]); check("1080p HDR10 ao lado de 1080p simples: o simples", r["q"] == {"normal": "EN 2.2"}, r)
+        for c in ("HDR10+.x265", "HLG.x265", "DoVi.x265", "BluRay.REMUX", "3D.HSBS", "x264.SBS"):
+            r = escolha(pg, [fonte(EN, 2, codec=c), fonte(EN, 9, codec=c)]); check("fica de fora: " + c, r["q"] == {}, r)
+        r = escolha(pg, [fonte(EN, 2, nome="Step.Up.3D.2010")]); check("«3D» no título não é um ficheiro 3D", "normal" in r["q"], r)
+        ctx.close()
+        for pais, esperado in (("Spain, United States", "EN/IT"), ("Mexico, Spain", "EN/ES")):
+            t, qs, info = folha(b, errs, "folha-pais-" + esperado.replace("/", ""), dois, pais)
+            check("país «%s»: %s" % (pais, esperado), info["audio"] == esperado, (qs, info))
         check("sem erros de JS", not errs, errs)
         b.close()
     print("FALHAS:", fails); sys.exit(1 if fails else 0)

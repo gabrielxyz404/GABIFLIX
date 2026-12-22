@@ -365,6 +365,7 @@
 "Original":"Original",
 "Vai pelo Real-Debrid: enquanto transfere, não dá para o usar noutro aparelho.":"Usa Real-Debrid: mientras descarga, no se puede usar en otro aparato.",
 "Não há nenhuma fonte para transferir.":"No hay ninguna fuente para descargar.",
+"Não há 1080p para transferir.":"No hay 1080p para descargar.",
 "Sem espaço no telemóvel.":"No hay espacio en el teléfono.",
 "Apagar {n} transferências de «{t}»?":"¿Borrar {n} descargas de «{t}»?",
 "Apagar a transferência de «{t}»?":"¿Borrar la descarga de «{t}»?",
