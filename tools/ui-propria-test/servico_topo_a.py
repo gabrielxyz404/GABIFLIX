@@ -209,7 +209,7 @@ with sync_playwright() as p:
             check(f"{tag}: Marvel: «Séries» mostra a lista de séries", "Séries" in sb2[0] and "Filmes" not in sb2[0], sb2)
         # cabeçalho fixo vs conteúdo, em vários serviços e separadores (telemóvel e Mac); 2.ª fila das marcas Disney
         mac = prof == "mac"
-        for sv, tabs_ in [("netflix", ["Filmes", "Séries", "Em alta"]), ("disney", ["Pixar", "NatGeo", "Marvel"])]:
+        for sv, tabs_ in [("netflix", ["Filmes", "Séries"]), ("disney", ["Pixar", "NatGeo", "Marvel"])]:
             abrir(pg, sv)
             for tb in tabs_:
                 lab = {"NatGeo": "National Geographic"}.get(tb, tb)

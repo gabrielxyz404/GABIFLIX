@@ -1,8 +1,16 @@
 package io.github.gabrielxyz404.gabiflix.tv;
 
+import org.json.JSONArray;
+import org.json.JSONException;
+import org.json.JSONObject;
+
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
 /** Os serviços e as abas de cada catálogo (iguais aos do celular). */
 final class Services {
@@ -19,7 +27,7 @@ final class Services {
         String title;
         String file;          // data/<file>.json com { metas: [...] }
         String home, key;     // data/<home>-home.json, campo top10/movie/series
-        boolean top10, numbered, grid, cont, genres, byGenre, timeline;
+        boolean top10, numbered, grid, cont, filas, byGenre, timeline;
         Section(String title) { this.title = title; }
         Section file(String f) { file = f; return this; }
         Section home(String h, String k) { home = h; key = k; return this; }
@@ -85,40 +93,69 @@ final class Services {
             }
         }
         switch (tab) {
-            case "Início":
-                if (s.id.equals("netflix")) {
-                    out.add(new Section("Top 10 filmes hoje").file("netflix-top10-br-movie").top10());
-                    out.add(new Section("Top 10 séries hoje").file("netflix-top10-br-series").top10());
-                } else out.add(new Section("Top 10 em alta").home(s.id, "top10").top10());
-                out.add(new Section("Filmes em alta").home(s.id, "movie"));
-                out.add(new Section("Séries em alta").home(s.id, "series"));
-                out.add(new Section("Filmes brasileiros").home(s.id, "brMovie"));
-                out.add(new Section("Séries brasileiras").home(s.id, "brSeries"));
-                if (s.id.equals("netflix")) { // o que era a aba Bombando
-                    out.add(new Section("Bombando em Portugal: filmes").file("netflix-top10-pt-movie").numbered());
-                    out.add(new Section("Bombando em Portugal: séries").file("netflix-top10-pt-series").numbered());
-                }
-                if (s.id.equals("disney")) for (String[] b : DISNEY_BRANDS) out.add(new Section(b[0]).file("disney-" + b[1]));
-                Section g = new Section("");
-                g.genres = true;
-                g.home = s.id;
-                out.add(g);
+            case "Início":   // uma só entrada: as filas vêm todas de data/<serviço>-filas.json (TvCatalogActivity.loadSection)
+                Section f = new Section("");
+                f.filas = true;
+                f.home = s.id;
+                out.add(f);
                 break;
             case "Filmes": out.add(new Section("Todos os filmes").file(s.id + "-movie").grid().byGenre()); break;
             case "Séries": out.add(new Section("Todas as séries").file(s.id + "-series").grid().byGenre()); break;
-            case "Bombando":
-                out.add(new Section("Top 10 filmes hoje no Brasil").file("netflix-top10-br-movie").numbered());
-                out.add(new Section("Top 10 séries hoje no Brasil").file("netflix-top10-br-series").numbered());
-                out.add(new Section("Top 10 filmes hoje em Portugal").file("netflix-top10-pt-movie").numbered());
-                out.add(new Section("Top 10 séries hoje em Portugal").file("netflix-top10-pt-series").numbered());
-                break;
         }
         return out;
     }
 
-    private static Section cont() {
-        Section c = new Section("Continuar a ver");
-        c.cont = true;
-        return c;
+    // ---------- filas da Início do serviço ----------
+    static final int FILA_MAX = 30, FILA_MIN = 8;
+
+    /** data/<serviço>-filas.json (tools/build-filas.mjs), já por ordem e sem repetidos; se faltar, monta-se com o que houver, também sem repetidos */
+    static JSONObject filas(String svc) throws Exception {
+        try {
+            JSONObject d = Conta.data(svc + "-filas");
+            JSONArray a = d.optJSONArray("filas");
+            if (a != null && a.length() > 0) return d;
+        } catch (Exception ignored) {}   // sem o ficheiro novo: recua para o de sempre (se também falhar, o erro aparece com «Tentar de novo»)
+        JSONObject home = Conta.data(svc + "-home");
+        Map<String, JSONArray> lists = new HashMap<>();
+        List<String> files = new ArrayList<>();
+        if (svc.equals("netflix")) { files.add("netflix-top10-br-movie"); files.add("netflix-top10-br-series"); }
+        if (svc.equals("disney")) for (String[] b : DISNEY_BRANDS) files.add("disney-" + b[1]);
+        for (String file : files) try { lists.put(file, Conta.data(file).optJSONArray("metas")); } catch (Exception ignored) {}
+        return fallback(svc, home, lists);
+    }
+
+    static JSONObject fallback(String svc, JSONObject home, Map<String, JSONArray> lists) throws JSONException {
+        JSONArray out = new JSONArray();
+        Set<String> seen = new HashSet<>();
+        JSONArray movies = lists.get("netflix-top10-br-movie");
+        if (svc.equals("netflix") && movies != null && movies.length() > 0) {
+            add(out, seen, "top10-movie", "Top 10 filmes hoje", movies, 10);
+            add(out, seen, "top10-series", "Top 10 séries hoje", lists.get("netflix-top10-br-series"), 10);
+        } else add(out, seen, "top10", "Top 10 hoje", home.optJSONArray("top10"), 10);
+        if (svc.equals("disney")) for (String[] b : DISNEY_BRANDS) add(out, seen, "marca-" + b[1], b[0], lists.get("disney-" + b[1]), FILA_MAX);
+        add(out, seen, "br-filmes", "Filmes brasileiros", home.optJSONArray("brMovie"), FILA_MAX);
+        add(out, seen, "br-series", "Séries brasileiras", home.optJSONArray("brSeries"), FILA_MAX);
+        JSONArray genres = home.optJSONArray("genres");
+        for (int i = 0; genres != null && i < genres.length(); i++) {
+            JSONObject g = genres.optJSONObject(i);
+            if (g != null) add(out, seen, "g-" + g.optString("code"), g.optString("title"), g.optJSONArray("metas"), FILA_MAX);
+        }
+        if (genres == null || genres.length() == 0) {
+            add(out, seen, "filmes", "Filmes", home.optJSONArray("movie"), FILA_MAX);
+            add(out, seen, "series", "Séries", home.optJSONArray("series"), FILA_MAX);
+        }
+        return new JSONObject().put("filas", out);
+    }
+
+    private static void add(JSONArray out, Set<String> seen, String id, String title, JSONArray list, int max) throws JSONException {
+        JSONArray metas = new JSONArray();
+        Set<String> mine = new HashSet<>();
+        for (int i = 0; list != null && i < list.length() && metas.length() < max; i++) {
+            JSONObject m = list.optJSONObject(i);
+            if (m != null && !seen.contains(m.optString("id")) && mine.add(m.optString("id"))) metas.put(m);
+        }
+        if (metas.length() < FILA_MIN) return;
+        seen.addAll(mine);
+        out.put(new JSONObject().put("id", id).put("title", title).put("metas", metas));
     }
 }

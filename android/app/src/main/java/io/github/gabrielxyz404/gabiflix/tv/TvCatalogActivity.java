@@ -937,7 +937,7 @@ public class TvCatalogActivity extends TvBase {
         List<JSONObject> metas;
         boolean numbered, cont, loaded;
         boolean answered, failed;   // já respondeu (certo ou errado) uma vez / o último pedido falhou
-        boolean genresAdded;        // (só a linha dos géneros) as fileiras de géneros já foram acrescentadas
+        boolean filasAdded;         // (só a linha das filas) as fileiras do ficheiro já foram acrescentadas
         boolean prefetched; // os pôsteres desta fileira já foram pedidos ao Glide
         int focus = -1;   // último pôster selecionado nesta fileira
     }
@@ -985,7 +985,7 @@ public class TvCatalogActivity extends TvBase {
      * houver nenhuma fileira para mostrar, aparece a mensagem com o botão "Tentar de novo".
      */
     private void loadSection(Services.Section sec, Row r, int gen, Retry rt) {
-        Net.<Object>async(() -> { if (sec.genres) return Conta.data(sec.home + "-home"); return load(sec); }, (res, err) -> {
+        Net.<Object>async(() -> { if (sec.filas) return Services.filas(sec.home); return load(sec); }, (res, err) -> {
             if (gen != generation || !alive()) return;
             boolean first = !r.answered;
             r.answered = true;
@@ -998,18 +998,19 @@ public class TvCatalogActivity extends TvBase {
             }
             rt.ok();
             r.failed = false;
-            if (sec.genres) {
+            if (sec.filas) {
                 r.loaded = true;
-                JSONArray gs = ((JSONObject) res).optJSONArray("genres");
-                if (gs != null && !r.genresAdded) {   // (duas respostas seguidas, por exemplo uma nova tentativa e a rede a voltar: os géneros entram uma só vez)
-                    r.genresAdded = true;
+                JSONArray fs = ((JSONObject) res).optJSONArray("filas");
+                if (fs != null && !r.filasAdded) {   // (duas respostas seguidas, por exemplo uma nova tentativa e a rede a voltar: as filas entram uma só vez)
+                    r.filasAdded = true;
                     int at = rows.slots.indexOf(r) + 1;
-                    for (int i = 0; i < gs.length(); i++) {
-                        JSONObject g = gs.optJSONObject(i);
+                    for (int i = 0; i < fs.length(); i++) {
+                        JSONObject g = fs.optJSONObject(i);
                         if (g == null) continue;
                         Row gr = new Row();
-                        gr.title = Tr.t(g.optString("title"));
-                        gr.metas = cap(Conta.metas(g.optJSONArray("metas")), 30);
+                        gr.title = g.has("a") ? Tr.f("Estreias de %d", g.optInt("a")) : Tr.t(g.optString("title"));
+                        gr.numbered = g.optString("id").startsWith("top10");
+                        gr.metas = cap(Conta.metas(g.optJSONArray("metas")), gr.numbered ? 10 : Services.FILA_MAX);
                         gr.loaded = true;
                         rows.slots.add(at++, gr);
                     }
