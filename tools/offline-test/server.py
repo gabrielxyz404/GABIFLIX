@@ -43,7 +43,7 @@ class H(SimpleHTTPRequestHandler):
         if p.startswith("/addon/stream/"):
             return self.reply({"streams": [{"name": "Fontes\n[TB+] 1080p", "title": "Filme.de.Teste.1080p.mp4", "url": BASE + "/video.mp4",
                                             "behaviorHints": {"filename": "Filme.de.Teste.1080p.mp4", "videoSize": os.path.getsize(VIDEO)}}]})
-        if p.startswith("/addon/subtitles/"): return self.reply({"subtitles": [{"id": "1", "url": BASE + "/pt.srt", "lang": "por"}]})
+        if p.startswith("/addon/subtitles/"): return self.reply({"subtitles": [{"id": "1", "url": BASE + "/pt.srt", "lang": "por"}, {"id": "2", "url": BASE + "/pt.srt?en", "lang": "eng"}]})
         if p == "/pt.srt":
             falas = ["Não percebes o que se passa, eu já te disse.", "Porque é que estás aqui? Tenho muito medo do que vão fazer.", "Obrigado, mas isto não é tudo, ela também tem uma filha."]
             t = lambda s, ms: "%02d:%02d:%02d,%03d" % (s // 3600, s // 60 % 60, s % 60, ms)

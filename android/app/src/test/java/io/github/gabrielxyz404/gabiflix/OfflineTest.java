@@ -276,9 +276,22 @@ public class OfflineTest {
         assertTrue(OfflineService.saveSubs(s, s.find("p1", "tt1"), found("por", "ger", "eng", "ger", "eng", "eng", "ger", "ger", "ger"), u -> "1"));
         List<String> l = saved(s);
         assertEquals(2, java.util.Collections.frequency(l, "eng"));
+        // ao lado do vídeo o libVLC carregava-as sozinho e caía ao retomar
+        File[] beside = s.media.listFiles((d, n) -> n.endsWith(".srt"));
+        assertEquals(0, beside.length);
+        assertEquals(l.size(), new File(s.media, OfflineStore.SUB_DIR).listFiles().length);
         assertTrue(java.util.Collections.frequency(l, "ger") >= 1 && java.util.Collections.frequency(l, "ger") <= 4);
         assertFalse(l.contains("por"));
         assertFalse(s.get(s.find("p1", "tt1")).optBoolean("subsNone"));
+    }
+
+    @Test
+    public void apagarLevaAsLegendas() throws Exception {
+        OfflineStore s = one("pt");
+        String id = s.find("p1", "tt1");
+        OfflineService.saveSubs(s, id, found("por", "eng"), u -> "1");
+        s.remove(id);
+        assertEquals(0, new File(s.media, OfflineStore.SUB_DIR).listFiles().length);
     }
 
     @Test

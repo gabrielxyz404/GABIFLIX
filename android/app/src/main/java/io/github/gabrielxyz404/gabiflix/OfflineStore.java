@@ -102,6 +102,11 @@ final class OfflineStore {
 
     /** sem extensão de vídeo: o leitor reconhece o formato pelo conteúdo */
     File video(JSONObject it) { return new File(media, it.optString("id")); }
+    /**
+     * As legendas ficam numa subpasta com nome que o libVLC não procura. Ao lado do vídeo ele carregava-as sozinho (além das que o leitor junta) e, com
+     * duas, a app caía ao retomar (SIGSEGV em demux_vaControl). Também não pode ser «subs» nem «subtitles», que ele também vê.
+     */
+    static final String SUB_DIR = "l";
     File part(String id) { return new File(media, id + ".part"); }
     File poster(String id) { return new File(media, id + ".jpg"); }
 
@@ -188,7 +193,7 @@ final class OfflineStore {
         video(o).delete();
         part(id).delete();
         poster(id).delete();
-        File[] subs = media.listFiles();
+        File[] subs = new File(media, SUB_DIR).listFiles();
         if (subs != null) for (File f : subs) if (f.getName().startsWith(id + ".")) f.delete();
         items.remove(id);
         secrets.remove(id);

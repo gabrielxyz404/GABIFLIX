@@ -369,10 +369,12 @@ public final class OfflineService extends Service {
             try {
                 String text = net.get(f.url);
                 if (text == null || text.trim().isEmpty()) continue;
-                File file = new File(s.media, id + ".sub" + out.length() + ".srt");
+                String name = OfflineStore.SUB_DIR + "/" + id + ".sub" + out.length() + ".srt";
+                File file = new File(s.media, name);
+                file.getParentFile().mkdirs();
                 save(file, text.getBytes(StandardCharsets.UTF_8));
                 String code = lang == null ? ptLang(f.lang) : SubtitleSync.otherLangOf(f.lang).equals(lang) ? f.lang : lang;
-                out.put(new JSONObject().put("file", file.getName()).put("lang", code).put("name", f.origin.isEmpty() ? "OpenSubtitles" : f.origin));
+                out.put(new JSONObject().put("file", name).put("lang", code).put("name", f.origin.isEmpty() ? "OpenSubtitles" : f.origin));
                 got++;
             } catch (Throwable ignored) {}
         }

@@ -152,6 +152,8 @@ def saved(more_than):
 
 log = watch(35, "8-leitor-sem-rede")
 check("legenda local carregada", "legendas transferidas: PT=1" in log, [l for l in log.splitlines() if "legenda" in l.lower()][-8:])
+check("há inglês de reserva (o caso que caía ao retomar)", re.search(r"legendas transferidas: PT=1 DE=0 EN=[1-9]", log), [l for l in log.splitlines() if "legendas transferidas" in l])
+check("o libVLC não carrega as legendas sozinho", "[sub0]" not in log, [l for l in log.splitlines() if "[sub0]" in l][:2])
 check("legenda portuguesa válida e em uso", re.search(r"legendas PT v.lidas: 1 de 1", log), [l for l in log.splitlines() if "legenda" in l.lower()][-8:])
 first = saved(15000)
 check("ao sair, o progresso fica guardado sem rede", first, first)
@@ -172,7 +174,7 @@ crash = adb("logcat", "-d", "-b", "crash")
 check("sem crashes", PKG not in crash, crash[-1500:])
 # só agora, com root: ver os nomes e tentar como outra app
 adb("root"); time.sleep(5); adb("wait-for-device")
-names = sh("ls %s/v" % DIR).split()
+names = sh("ls %s/v %s/v/l" % (DIR, DIR)).split()
 open(OUT + "/pasta.txt", "w").write(sh("ls -lR %s; ls -ld %s/v %s /data/data/%s/no_backup" % (DIR, DIR, DIR, PKG)))
 check("um vídeo com nome ao acaso, sem extensão", any(re.fullmatch(r"[0-9a-f]{24}", n) for n in names), names)
 check("nenhum nome com título ou extensão de vídeo", names and not [n for n in names if re.search(r"(?i)filme|teste|\.(mp4|mkv|avi|webm|ts)$", n)], names)
