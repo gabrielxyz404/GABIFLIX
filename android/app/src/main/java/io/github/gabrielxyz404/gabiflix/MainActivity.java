@@ -105,6 +105,7 @@ public class MainActivity extends Activity {
     /** cria a WebView (e a põe por baixo do ecrã de erro). Também é usada para a refazer quando a anterior morreu em segundo plano. */
     @SuppressLint("SetJavaScriptEnabled")
     private void buildWebView() {
+        if (BuildConfig.GF_BENCH) WebView.setWebContentsDebuggingEnabled(true);   // só nos APK de teste (o emulador lê a página)
         web = new WebView(this);
         web.setBackgroundColor(Color.TRANSPARENT);
         root.addView(web, 0, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
@@ -322,6 +323,7 @@ public class MainActivity extends Activity {
 
     private String offlineUrl() {
         String known = testWebUrl != null ? testWebUrl : uiUrl(getSharedPreferences("gf-site", MODE_PRIVATE).getString("url", Site.NOVO));
+        if (known.indexOf('#') >= 0) known = known.substring(0, known.indexOf('#'));
         return known + (known.indexOf('?') >= 0 ? "&" : "?") + "gfoff=1";
     }
 
