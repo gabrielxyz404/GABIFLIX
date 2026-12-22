@@ -205,7 +205,7 @@ final class SourcePicker {
         });
     }
 
-    private static final int GAP = 28, BANNER_H = 84;
+    private static final int GAP = 28, BANNER_H = 84, GRID_SHIFT = 56;   // a grelha já tem folga por cima: desce menos do que o aviso ocupa
 
     /** o que os outros aparelhos estão a ver: o aviso, as fontes em uso para o fim e a melhor passa a ser a do outro serviço */
     void setUse(EmUso.State s) {
@@ -216,7 +216,7 @@ final class SourcePicker {
         boolean show = !text.isEmpty();
         if (show != (banner.getVisibility() == View.VISIBLE)) {
             banner.setVisibility(show ? View.VISIBLE : View.GONE);
-            shift(grid, show ? BANNER_H : -BANNER_H);
+            shift(grid, show ? GRID_SHIFT : -GRID_SHIFT);
             shift(head, show ? BANNER_H : -BANNER_H);
         }
         if (same) return;
