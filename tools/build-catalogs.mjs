@@ -89,6 +89,7 @@ const POPULAR_Q = `query Pop($country: Country!, $language: Language!, $first: I
     pageInfo { endCursor hasNextPage }
     edges { node {
       objectType
+      ... on Show { totalSeasonCount }
       content(country: $country, language: $language) {
         title
         originalTitle
@@ -99,6 +100,9 @@ const POPULAR_Q = `query Pop($country: Country!, $language: Language!, $first: I
         posterUrl
         backdrops { backdropUrl }
         genres { shortName }
+        runtime
+        productionCountries
+        scoring { imdbScore imdbVotes }
       }
       enName: content(country: US, language: "en") { title }
       offersBR: offers(country: BR, platform: WEB) { monetizationType }
@@ -142,7 +146,13 @@ export function toMeta(node) {
         _desc: c.shortDescription || null,
         _orig: c.originalTitle || null,
         _en: (node.enName && node.enName.title) || null,   // nome internacional (inglês): a app mostra-o quando a língua não é o português
-        _g: genreNumbers(c.genres)
+        _g: genreNumbers(c.genres),
+        // só para as filas da Início do serviço (tools/build-filas.mjs)
+        _rt: c.runtime || 0,
+        _pc: c.productionCountries || [],
+        _sc: (c.scoring && c.scoring.imdbScore) || 0,
+        _vt: (c.scoring && c.scoring.imdbVotes) || 0,
+        _ns: node.totalSeasonCount || 0
     };
 }
 
@@ -184,7 +194,7 @@ function sameTitle(a, b) {
 }
 
 export function clean(metas, keepG = false) {
-    return metas.map(({ _date, _year, _streaming, _cinema, _desc, _orig, _en, _g, ...m }) => {
+    return metas.map(({ _date, _year, _streaming, _cinema, _desc, _orig, _en, _g, _rt, _pc, _sc, _vt, _ns, ...m }) => {
         if (_desc && !DESC.has(m.id)) DESC.set(m.id, _desc.trim());
         if (_en && sameTitle(_en, m.name) === false) m.en = _en.trim();   // só quando difere do nome em português (poupa bytes)
         if (keepG && _g && _g.length) m.g = _g;
@@ -432,6 +442,65 @@ async function netflixTop10(pk, info, ERRORS) {
     }
 }
 
+// ---------- filas da Início de cada serviço: dados para tools/build-filas.mjs (pasta .filas-pool, fora do git) ----------
+const POOL_DIR = '.filas-pool';
+function poolItem(m) {
+    const [c] = clean([m], true);
+    delete c.order;
+    return Object.assign(c, { orig: m._orig || undefined, y: m._year || 0, rt: m._rt, pc: m._pc, sc: m._sc, vt: m._vt, ns: m._ns });
+}
+
+// Top 10 do dia de um serviço no Brasil (o ranking do JustWatch filtrado pelo pacote)
+async function dailyChart(codes, objectType) {
+    const d = await gql(CHARTS_Q, { country: 'BR', language: 'pt-BR', first: 20, filter: { category: 'DAILY_POPULARITY_SAME_CONTENT_TYPE', objectType, packages: codes } }, 2);
+    return clean(d.streamingCharts.edges.map(e => toMeta(e.node)).filter(Boolean));
+}
+
+// «Adicionados recentemente»: o que entrou em cada serviço (Brasil) nos últimos dias, do mais novo para o mais antigo
+const NEW_DAYS = 30;
+const NEW_Q = `query New($country: Country!, $date: Date!, $filter: TitleFilter, $after: String) {
+  newTitles(country: $country, date: $date, first: 100, after: $after, filter: $filter, pageType: NEW) {
+    pageInfo { endCursor hasNextPage }
+    edges {
+      newOffer(platform: WEB) { package { shortName } }
+      node {
+        ... on Movie { content(country: $country, language: "pt") { externalIds { imdbId } } }
+        ... on Season { show { content(country: $country, language: "pt") { externalIds { imdbId } } } }
+      }
+    }
+  }
+}`;
+
+async function recentlyAdded(pk, ERRORS) {
+    const bySvc = {}, svcOf = {};
+    for (const [svc, codes] of Object.entries(pk.BR || {})) { bySvc[svc] = []; for (const c of codes) svcOf[c] = svc; }
+    let failed = 0;
+    for (let d = 0; d < NEW_DAYS && failed < 3; d++) {
+        const date = new Date(Date.now() - d * 864e5).toISOString().slice(0, 10);
+        try {
+            let after = null;
+            for (let page = 0; page < 3; page++) {
+                const r = (await gql(NEW_Q, { country: 'BR', date, after, filter: { packages: Object.keys(svcOf) } }, 2)).newTitles;
+                for (const e of r.edges) {
+                    const svc = svcOf[e.newOffer && e.newOffer.package && e.newOffer.package.shortName];
+                    const c = (e.node && (e.node.show ? e.node.show.content : e.node.content)) || {};
+                    const id = c.externalIds && c.externalIds.imdbId;
+                    if (svc && id && !bySvc[svc].includes(id)) bySvc[svc].push(id);
+                }
+                if (!r.pageInfo.hasNextPage) break;
+                after = r.pageInfo.endCursor;
+            }
+        } catch (e) { failed++; ERRORS.push(`Novidades ${date}: ${e.message}`); }
+    }
+    return bySvc;
+}
+
+// filmes que ganharam um Óscar (Wikidata: P166 = prémio cuja instância é «Óscar»)
+async function oscarWinners() {
+    const rows = await sparql('SELECT DISTINCT ?imdb WHERE { ?a wdt:P31 wd:Q19020 . ?f wdt:P166 ?a . ?f wdt:P345 ?imdb . FILTER(STRSTARTS(?imdb, "tt")) }');
+    return rows.map(b => b.imdb.value);
+}
+
 async function main() {
     await mkdir('data', { recursive: true });
     const ERRORS = [];
@@ -453,6 +522,11 @@ async function main() {
     info.packages = pk;
     console.log('Pacotes encontrados:', JSON.stringify(pk));
 
+    await mkdir(POOL_DIR, { recursive: true });
+    const added = await recentlyAdded(pk, ERRORS);
+    try { await writeFile(`${POOL_DIR}/oscars.json`, JSON.stringify(await oscarWinners())); }
+    catch (e) { ERRORS.push('Óscares (Wikidata): ' + e.message); }
+
     // 2) Catálogo de cada serviço (Brasil + Portugal juntos)
     for (const svc of Object.keys(SERVICES)) {
         const countries = COUNTRIES.filter(c => !(ONLY_BR.has(svc) && c.country !== 'BR') && pk[c.country][svc].length);
@@ -473,6 +547,15 @@ async function main() {
         }
         // códigos de todos os títulos do serviço (para o "Continuar assistindo" saber de onde é cada um)
         await writeFile(`data/${svc}-ids.json`, JSON.stringify([...byType.movie, ...byType.series, ...extraByType.movie, ...extraByType.series].map(m => m.id)));
+
+        // filas da Início: todo o catálogo do serviço (por ordem de popularidade), o Top 10 do dia e o que entrou há pouco
+        const top = { movie: [], series: [] };
+        if (pk.BR && pk.BR[svc] && pk.BR[svc].length) for (const [objectType, type] of [['MOVIE', 'movie'], ['SHOW', 'series']]) {
+            try { top[type] = await dailyChart(pk.BR[svc], objectType); }
+            catch (e) { ERRORS.push(`Top 10 ${svc}/${type}: ${e.message}`); }
+        }
+        const items = t => byType[t].concat(extraByType[t]).map(poolItem);
+        await writeFile(`${POOL_DIR}/${svc}.json`, JSON.stringify({ movie: items('movie'), series: items('series'), top, added: added[svc] || [] }));
 
         // aba Início: destaque, top 10, em alta e fileiras por gênero (arquivo pequeno)
         const home = {

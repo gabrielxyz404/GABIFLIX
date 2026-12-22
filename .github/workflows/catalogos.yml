@@ -11,6 +11,7 @@ on:
       - tools/build-search-index.mjs
       - tools/build-destaques.mjs
       - tools/validar-imdb.mjs
+      - tools/build-filas.mjs
       - .github/workflows/catalogos.yml
 
 permissions:
@@ -35,6 +36,8 @@ jobs:
         run: node tools/build-search-index.mjs
       - name: Validar ids IMDb no Cinemeta (cache em data/imdb-cache.json)
         run: node tools/validar-imdb.mjs
+      - name: Filas da Início de cada serviço (sem títulos repetidos)
+        run: node tools/build-filas.mjs
       - name: Destaques da Início (arquivo pequeno)
         run: node tools/build-destaques.mjs
       - name: Salvar no repositório
