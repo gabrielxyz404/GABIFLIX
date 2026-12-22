@@ -5554,7 +5554,8 @@ public class PlayerActivity extends Activity {
         ui.removeCallbacksAndMessages(null);
         if (memTel != null) { memTel.stop(); memTel = null; }
         java.lang.ref.WeakReference<PlayerActivity> cr = current;
-        if (cr != null && cr.get() == this) { current = null; CrashReporter.motor = ""; }
+        final boolean last = cr != null && cr.get() == this;   // false = outro leitor já abriu (o onCreate dele corre antes deste onDestroy) e as marcas são as dele
+        if (last) { current = null; CrashReporter.motor = ""; }
         if (barThread != null) { barThread.quit(); barThread = null; }
         autoGen++;
         if (audioSync != null) audioSync.stop();
@@ -5590,6 +5591,7 @@ public class PlayerActivity extends Activity {
             });
         }
         android.util.Log.i("GFPERF", "fechar: onDestroy bloqueou a thread da tela " + (SystemClock.elapsedRealtime() - t0) + " ms (" + (closeSync ? "antigo, tudo na tela" : "novo, fila") + "); onDestroy inteiro " + (SystemClock.elapsedRealtime() - tAll) + " ms");
+        if (last) CrashReporter.offline = false;   // no fim: o que se relata ao fechar um filme transferido ainda não sai
         super.onDestroy();
     }
 }
