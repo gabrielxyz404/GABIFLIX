@@ -1,4 +1,4 @@
-"""Fluidez da rolagem HORIZONTAL das filas da página de serviço (Top 10 e «Filmes em alta») com FLING real (dedo rápido e largar), Chromium com emulação de telemóvel.
+"""Fluidez da rolagem HORIZONTAL das filas da página de serviço (Top 10 e a primeira fila temática) com FLING real (dedo rápido e largar), Chromium com emulação de telemóvel.
 Mede por fling: intervalos entre quadros (rAF e Display::DrawAndSwap), quadros perdidos, o pior quadro, o custo de rasterização (RasterTask do compositor: é o que faz «travar» quando entra um bloco novo de capas)
 e o ATRASO DA CAPA: do instante em que a capa entra no ecrã até estar descarregada e descodificada (img.decode()), mais a percentagem que entrou ainda sem imagem.
 Uso: BASES="9ffae=http://localhost:8097|main=http://localhost:8099" CPU=4 RONDAS=3 SERV=netflix OUT=/tmp/o python3 filas_fluidez.py
@@ -56,13 +56,13 @@ def medir(b, sv, url):
                    "raster_n": len(rt), "raster_total_ms": round(sum(rt), 1), "raster_p95_ms": round(pct(rt, .95), 2), "raster_max_ms": round(max(rt or [0]), 2),
                    "capas_entradas": pn, "capas_medidas": len(d), "capa_atraso_p50": round(pct(d, .5), 1), "capa_atraso_p95": round(pct(d, .95), 1), "capa_atraso_max": round(max(d or [0]), 1), "capa_sem_imagem_pct": round(100 * sum(1 for x in pd if x["blank"]) / max(1, len(pd)), 1)}
     def linha(pred):
-        return pg.evaluate("""(pred)=>{var rows=[].slice.call(document.querySelectorAll('.fp-row'));var row=pred==='top10'?document.querySelector('.fp-row-top10'):rows.filter(function(r){var t=r.querySelector('.fp-row-title');return t&&/alta/i.test(t.textContent)&&!r.classList.contains('fp-row-top10')})[0];
+        return pg.evaluate("""(pred)=>{var rows=[].slice.call(document.querySelectorAll('.fp-row'));var row=pred==='top10'?document.querySelector('.fp-row-top10'):rows.filter(function(r){return !r.classList.contains('fp-row-top10')&&r.querySelector('.fp-poster.is-filled')})[0];
           if(!row)row=rows[1];var t=row.querySelector('.fp-row-track');t.scrollIntoView({block:'center'});t.scrollLeft=0;return true}""", pred)
     def pos():
         return pg.evaluate("""()=>{var t=window.__trk;var r=t.getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height/2,sw:t.scrollWidth-t.clientWidth,n:t.querySelectorAll('.fp-poster').length}}""")
     for nome, pred in (("top10", "top10"), ("alta", "alta")):
         pg.evaluate("window.scrollTo(0,0)"); pg.wait_for_timeout(300); linha(pred); pg.wait_for_timeout(700)
-        pg.evaluate("""(pred)=>{var rows=[].slice.call(document.querySelectorAll('.fp-row'));var row=pred==='top10'?document.querySelector('.fp-row-top10'):rows.filter(function(r){var t=r.querySelector('.fp-row-title');return t&&/alta/i.test(t.textContent)&&!r.classList.contains('fp-row-top10')})[0]||rows[1];window.__trk=row.querySelector('.fp-row-track');window.__row=row}""", pred)
+        pg.evaluate("""(pred)=>{var rows=[].slice.call(document.querySelectorAll('.fp-row'));var row=pred==='top10'?document.querySelector('.fp-row-top10'):rows.filter(function(r){return !r.classList.contains('fp-row-top10')&&r.querySelector('.fp-poster.is-filled')})[0]||rows[1];window.__trk=row.querySelector('.fp-row-track');window.__row=row}""", pred)
         pg.evaluate("(w)=>{window.__pdrow=1}", 0); pg.evaluate("document.querySelector('.fp-svcpage')&&0")
         pg.evaluate("(src)=>{(" + WATCH + ")(window.__trk)}", 0)
         ps = pos()

@@ -10,9 +10,9 @@ JAVA = os.path.join(RAIZ, 'android/app/src/main/java/io/github/gabrielxyz404/gab
 RES = os.path.join(RAIZ, 'android/app/src/main/res')
 LINGUAS = ['en', 'es', 'fr', 'de']
 # textos traduzidos só ao mostrar (Tr.t(variavel)), por isso não aparecem como Tr.t("...") no código
-EXTRAS = ['Início', 'Filmes', 'Séries', 'Nos cinemas', 'Clássicos', 'Tudo', 'Bombando', 'Em alta', 'Em alta em', 'Nos cinemas e lançamentos', 'Filmes fora dos streamings', 'Séries fora dos streamings', 'Pela ordem da história', 'Todos os filmes', 'Todas as séries',
-          'Top 10 filmes hoje', 'Top 10 séries hoje', 'Top 10 em alta', 'Filmes em alta', 'Séries em alta', 'Filmes brasileiros', 'Séries brasileiras', 'Bombando em Portugal: filmes', 'Bombando em Portugal: séries', 'Top 10 filmes hoje no Brasil',
-          'Top 10 séries hoje no Brasil', 'Top 10 filmes hoje em Portugal', 'Top 10 séries hoje em Portugal', 'Continuar a ver', 'Adicionados há pouco', 'A–Z', 'Ano',
+EXTRAS = ['Início', 'Filmes', 'Séries', 'Nos cinemas', 'Clássicos', 'Tudo', 'Em alta em', 'Nos cinemas e lançamentos', 'Filmes fora dos streamings', 'Séries fora dos streamings', 'Pela ordem da história', 'Todos os filmes', 'Todas as séries',
+          'Top 10 filmes hoje', 'Top 10 séries hoje', 'Top 10 hoje', 'Filmes brasileiros', 'Séries brasileiras', 'Adicionados recentemente', 'Filmes mais bem avaliados', 'Séries mais bem avaliadas', 'Séries para maratonar', 'Filmes até 90 minutos', 'Para ver em família', 'Vencedores de Óscares',
+          'Crimes reais', 'Comédias românticas', 'Séries coreanas', 'Clássicos dos anos 80 e 90', 'Séries de uma temporada', 'Anos 2000', 'Séries espanholas', 'Séries turcas', 'Feito em Portugal', 'Suspense e mistério', 'Documentários', 'Reality shows', 'Continuar a ver', 'Adicionados há pouco', 'A–Z', 'Ano',
           'Reality show', 'Ação e aventura', 'Animação', 'Comédia', 'Crime', 'Documentário', 'Drama', 'Família', 'Fantasia', 'História', 'Terror', 'Música e musical', 'Romance', 'Ficção científica', 'Desporto', 'Thriller e mistério', 'Guerra', 'Western',
           'Ação', 'Aventura', 'Biografia', 'Film-noir', 'Concursos', 'Música', 'Musical', 'Mistério', 'Notícias', 'Curta-metragem', 'Talk-show', 'Suspense', 'Adulto', 'Super-heróis', 'Infantil', 'Adolescentes', 'Novela', 'Guerra e política',
           'Ficção científica e fantasia', 'Telefilme', 'Anime', '%d título', '%d títulos', '%d título escolhido', '%d títulos escolhidos', 'Remover %d título?', 'Remover %d títulos?',

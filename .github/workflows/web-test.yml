@@ -38,6 +38,8 @@ jobs:
         run: node tools/continuar-netflix-test/continuar.test.js | tail -60
       - name: Mapa de géneros
         run: node --test tools/filtro-genero-test/generos.test.mjs
+      - name: Filas da Início dos serviços (sem títulos repetidos)
+        run: node --test tools/filas-test/filas.test.mjs
 
   web:
     runs-on: ubuntu-latest
@@ -123,6 +125,7 @@ jobs:
           prova abas-troca abas_troca.py BASE_OLD=http://localhost:8098 ROUNDS=2   # troca de abas Filmes/Séries do serviço (Mac e telemóvel): tempos e tarefas longas antes (main) x depois; só regista
           prova filas-pre filas_pre.py   # capas das filas horizontais pedidas e descodificadas antes de entrarem no ecrã (telemóvel e Mac); falha no código anterior
           prova servico-topo-a servico_topo_a.py   # telemóvel: topo «Cinema» fixo, colado ao cimo, sem espaço vazio; Mac sem alterações (distâncias ao cimo medidas)
+          prova filas-repetidos filas_repetidos.py BASE_OLD=http://localhost:8098   # Início de cada serviço sem títulos repetidos nem «em alta»; capturas antes x depois
           prova servico-nova servico_nova.py   # telemóvel «sem ar de IA»: destaque sem caixa de vidro, botão branco, Top 10 só com o n.º 1 vermelho; o Mac fica igual
           prova login-nova login_nova.py   # login: logótipo, campos com etiqueta, erros inline, estado a entrar, sem foco automático
           prova ecra-todo ecra_todo.py   # telemóvel: o topo de cada rota desenha por trás da barra de estado (inset simulado de 32 e 48 px) e o conteúdo começa abaixo dele
@@ -156,7 +159,7 @@ jobs:
         run: |
           mkdir -p /tmp/out/fluidez-servico; cd tools/ui-propria-test
           BASES="9ffae=http://localhost:8097|main=http://localhost:8098|novo=http://localhost:8099" REF=9ffae NOVO=novo MARGEM=40 RONDAS=4 CPU=4 SERV=netflix,disney JSON=cpu4 python3 fluidez_servico.py 2>&1 | grep -v '^Task\|^task' | tee /tmp/out/fluidez-servico/fluidez-servico.log
-      - name: "Fling horizontal das filas (Top 10 e Filmes em alta), referência 9ffae1f51 x esta versão: rasterização e capas que entram sem imagem (só Chromium)"
+      - name: "Fling horizontal das filas (Top 10 e primeira fila temática), referência 9ffae1f51 x esta versão: rasterização e capas que entram sem imagem (só Chromium)"
         if: matrix.motor == 'chromium' && steps.sel.outputs.fluidez == 'sim'
         continue-on-error: true
         env:

@@ -1,4 +1,4 @@
-// Catálogo de um serviço (mesmo desenho e mesmos dados do app atual): abas, destaque, Continuar a ver, Top 10, em alta e uma fila por género.
+// Catálogo de um serviço (mesmo desenho e mesmos dados do app atual): abas, destaque, Top 10 e filas temáticas sem títulos repetidos (data/<serviço>-filas.json).
 (function (w) {
     'use strict';
     var FP = w.FP, el = FP.el;
@@ -6,7 +6,7 @@
     var BG = { netflix: ['#000000', '#4a0710'], disney: ['#000000', '#0a1d52'], prime: ['#000000', '#0b3b55'], hbo: ['#000000', '#2c0b4f'], appletv: ['#000000', '#2d2d31'], paramount: ['#000000', '#0a1d52'], globoplay: ['#0b2a12', '#4d3d05'], clarovideo: ['#000000', '#4f2205'], cinemateca: ['#0b0906', '#3b3020'] };
     var GRAD = { globoplay: ['#f5c518', '#3ecf6b'] };
     var TABS = {
-        netflix: ['Início', 'Filmes', 'Séries', 'Em alta'],
+        netflix: ['Início', 'Filmes', 'Séries'],
         disney: ['Início', 'Filmes', 'Séries', 'Disney', 'Pixar', 'Marvel', 'Star Wars', 'National Geographic'],
         prime: ['Início', 'Filmes', 'Séries'], hbo: ['Início', 'Filmes', 'Séries'], appletv: ['Início', 'Filmes', 'Séries'], paramount: ['Início', 'Filmes', 'Séries'],
         globoplay: ['Início', 'Filmes', 'Séries'], clarovideo: ['Início', 'Filmes', 'Séries'],
@@ -15,7 +15,7 @@
     var DISNEY_BRANDS = [['Disney', 'disney'], ['Pixar', 'pixar'], ['Marvel', 'marvel'], ['Star Wars', 'starwars'], ['National Geographic', 'natgeo']];
     function brandId(name) { for (var i = 0; i < DISNEY_BRANDS.length; i++) if (DISNEY_BRANDS[i][0] === name) return DISNEY_BRANDS[i][1]; return ''; }
     var SERVICE_IDS = ['netflix', 'disney', 'prime', 'hbo', 'appletv', 'paramount', 'globoplay', 'clarovideo'];
-    var ROW_MAX = 30, GENRES_MAX = 99, GRID_BATCH = 60;
+    var ROW_MAX = 30, GRID_BATCH = 60;
     // Géneros: cada título dos catálogos completos traz "g": [números] (tools/build-catalogs.mjs, GENRE_IDS); os mesmos números e nomes estão na TV (TvGenres.java).
     // O JustWatch junta "Ação e aventura", "Thriller e mistério" e "Música e musical" num só género, por isso o nome é o mesmo.
     var GENRE_NAMES = ['Ação e aventura', 'Animação', 'Comédia', 'Crime', 'Documentário', 'Drama', 'Família', 'Fantasia', 'História', 'Terror', 'Música e musical', 'Reality show', 'Romance', 'Ficção científica', 'Desporto', 'Thriller e mistério', 'Guerra', 'Western'];
@@ -51,14 +51,46 @@
         homes[svc].catch(function () { delete homes[svc]; });   // um erro não fica guardado: "Tentar de novo" volta a pedir
         return homes[svc];
     }
-    function loadCatalog(sec) {
-        if (sec.timeline) return marvelTimeline();
-        if (sec.home) {
-            return homeData(sec.home).then(function (h) {
-                if (sec.key === 'genre') { var g = (h.genres || []).filter(function (x) { return x.code === sec.code; })[0]; return (g && g.metas) || []; }
-                return h[sec.key] || [];
+    // Início do serviço: data/<serviço>-filas.json (tools/build-filas.mjs), já por ordem e sem repetidos. Se faltar, monta-se com o que houver, também sem repetidos.
+    var filas = {};
+    function filasData(svc) {
+        if (!filas[svc]) {
+            filas[svc] = FP.json(FP.DATA + svc + '-filas.json?v=' + FP.dataVer).then(function (d) {
+                if (!d || !d.filas || !d.filas.length) throw new Error('filas vazias');
+                return d;
+            }).catch(function (e) {
+                if (e && e.timeout) throw e;
+                return filasRecuo(svc);
             });
+            filas[svc].catch(function () { delete filas[svc]; });
         }
+        return filas[svc];
+    }
+    var FILA_MIN = 8;
+    function filasRecuo(svc) {
+        function lista(file) { return loadCatalog({ file: file }).catch(function () { return []; }); }
+        var nf = svc === 'netflix', brands = svc === 'disney' ? DISNEY_BRANDS : [];
+        return Promise.all([homeData(svc), nf ? lista('netflix-top10-br-movie') : [], nf ? lista('netflix-top10-br-series') : []].concat(brands.map(function (b) { return lista('disney-' + b[1]); }))).then(function (r) {
+            var h = r[0], seen = {}, out = [];
+            function add(title, list, top10, id) {
+                var metas = [];
+                for (var i = 0; i < (list || []).length && metas.length < (top10 ? 10 : ROW_MAX); i++) if (!seen[list[i].id]) { seen[list[i].id] = 1; metas.push(list[i]); }
+                if (metas.length >= FILA_MIN) out.push({ id: id, title: title, top10: top10, metas: metas });
+                else metas.forEach(function (m) { delete seen[m.id]; });
+            }
+            if (nf && r[1].length) { add('Top 10 filmes hoje', r[1], true, 'top10-movie'); add('Top 10 séries hoje', r[2], true, 'top10-series'); }
+            else add('Top 10 hoje', h.top10, true, 'top10');
+            brands.forEach(function (b, i) { add(b[0], r[3 + i], false, 'marca-' + b[1]); });
+            add('Filmes brasileiros', h.brMovie, false, 'br-filmes');
+            add('Séries brasileiras', h.brSeries, false, 'br-series');
+            (h.genres || []).forEach(function (g) { add(g.title, g.metas, false, 'g-' + g.code); });
+            if (!(h.genres || []).length) { add('Filmes', h.movie, false, 'filmes'); add('Séries', h.series, false, 'series'); }
+            return { filas: out };
+        });
+    }
+    function loadCatalog(sec) {
+        if (sec.list) return Promise.resolve(sec.list);
+        if (sec.timeline) return marvelTimeline();
         var key = sec.file || '';
         if (!cache[key]) {
             cache[key] = metas(FP.DATA + sec.file + '.json?v=' + FP.dataVer).then(function (m) { return withExtra(sec.file, m); });
@@ -97,17 +129,6 @@
     }
 
     // ---------- fileiras de cada aba ----------
-    function homeSections(s, extras) {
-        var top = s.id === 'netflix'
-            ? [{ title: 'Top 10 filmes hoje', file: 'netflix-top10-br-movie', top10: true }, { title: 'Top 10 séries hoje', file: 'netflix-top10-br-series', top10: true }]
-            : [{ title: 'Top 10 em alta', home: s.id, key: 'top10', top10: true }];
-        return top.concat([
-            { title: 'Filmes em alta', home: s.id, key: 'movie' },
-            { title: 'Séries em alta', home: s.id, key: 'series' },
-            { title: 'Filmes brasileiros', home: s.id, key: 'brMovie', hideEmpty: true },
-            { title: 'Séries brasileiras', home: s.id, key: 'brSeries', hideEmpty: true }
-        ], extras, [{ genresOf: s.id }]);
-    }
     function sectionsFor(s, tab, sub) {
         if (s.id === 'cinemateca') {
             switch (tab) {
@@ -135,18 +156,11 @@
                     return secs;
                 }
             }
-            if (tab === 'Início') return homeSections(s, DISNEY_BRANDS.map(function (b) { return { title: b[0], file: 'disney-' + b[1] }; }));
         }
         switch (tab) {
-            case 'Início': return homeSections(s, []);
+            case 'Início': return [{ filas: s.id }];
             case 'Filmes': return [{ title: 'Todos os filmes', file: s.id + '-movie', grid: true, byGenre: true }];
             case 'Séries': return [{ title: 'Todas as séries', file: s.id + '-series', grid: true, byGenre: true }];
-            case 'Em alta': return [
-                { title: 'Top 10 filmes hoje no Brasil', file: 'netflix-top10-br-movie', numbered: true },
-                { title: 'Top 10 séries hoje no Brasil', file: 'netflix-top10-br-series', numbered: true },
-                { title: 'Top 10 filmes hoje em Portugal', file: 'netflix-top10-pt-movie', numbered: true },
-                { title: 'Top 10 séries hoje em Portugal', file: 'netflix-top10-pt-series', numbered: true }
-            ];
             default: return [];
         }
     }
@@ -438,18 +452,42 @@
         if (sel != null) apply(sel);
         requestAnimationFrame(function () { btn.classList.add('is-in'); });
     }
-    function renderGenres(sec, ctx) {
-        var box = el('div', 'fp-genres');
-        homeData(sec.genresOf).then(function (h) {
+    // as filas da Início do serviço: um só ficheiro, as primeiras desenhadas logo e as outras quando chegam perto
+    var FILAS_LOGO = 3;
+    function renderFilas(sec, ctx, hero) {
+        var box = el('div', 'fp-genres fp-filas');
+        for (var i = 0; i < 2; i++) {   // espaços reservados enquanto o ficheiro chega
+            var ph = el('section', 'fp-row'), tr = el('div', 'fp-row-track');
+            ph.appendChild(el('h2', 'fp-row-title', '\u00a0'));
+            for (var k = 0; k < 8; k++) { var p = el('div', 'fp-poster'); tr.appendChild(p); if (ctx.vis) ctx.vis.watch(p); }
+            ph.appendChild(tr); box.appendChild(ph);
+        }
+        ctx.busy++;
+        filasData(sec.filas).then(function (d) {
+            ctx.busy--;
             if (!ctx.alive()) return;
-            (h.genres || []).slice(0, GENRES_MAX).forEach(function (g) { box.appendChild(renderSection({ title: g.title, home: sec.genresOf, key: 'genre', code: g.code }, ctx, null, true)); });
-            if (ctx.alive()) ctx.settle();
-        }).catch(function () {});
+            box.textContent = '';
+            if (hero && d.destaque) hero(d.destaque);
+            d.filas.forEach(function (f, i) {
+                var fs = { title: f.title, a: f.a, list: f.metas, top10: f.top10 || /^top10/.test(f.id), id: f.id };
+                box.appendChild(renderSection(fs, ctx, hero && !d.destaque && i === 0 ? hero : null, i >= FILAS_LOGO));
+            });
+            if (!d.filas.length) { box.appendChild(el('div', 'fp-row-msg', FP.t('Nenhum título encontrado.'))); if (hero) hero(false); }
+            ctx.settle();
+        }).catch(function () {
+            ctx.busy--;
+            if (!ctx.alive()) return;
+            box.textContent = '';
+            var msg = el('div', 'fp-row-msg'); msg.appendChild(document.createTextNode(FP.t('Não foi possível carregar.') + ' '));
+            var retry = el('button', 'fp-link', FP.t('Tentar de novo')); retry.type = 'button';
+            retry.addEventListener('click', function () { box.replaceWith(renderFilas(sec, ctx, hero)); });
+            msg.appendChild(retry); box.appendChild(msg); if (hero) hero(false);
+        });
         return box;
     }
     function renderSection(sec, ctx, onFirst, lazy) {
-        if (sec.genresOf) return renderGenres(sec, ctx);
-        var row = el('section', 'fp-row' + (sec.top10 ? ' fp-row-top10' : '')), titleEl = el('h2', 'fp-row-title' + (sec.noTitle ? ' fp-lg-sr' : ''), FP.t(sec.title)), head = null;
+        var row = el('section', 'fp-row' + (sec.top10 ? ' fp-row-top10' : '')), titleEl = el('h2', 'fp-row-title' + (sec.noTitle ? ' fp-lg-sr' : ''), FP.t(sec.title, sec.a ? { a: sec.a } : null)), head = null;
+        if (sec.id) row.setAttribute('data-fila', sec.id);
         if (sec.byGenre) { head = el('div', 'fp-grid-head'); head.appendChild(titleEl); row.appendChild(head); } else row.appendChild(titleEl);
         var track = el('div', sec.grid ? 'fp-poster-grid' : 'fp-row-track' + (sec.timeline ? ' fp-tl' : ''));
         row.appendChild(track);
@@ -704,10 +742,11 @@
             if (tab === 'Início') { hero = el('div', 'fp-hero'); fillHero(hero, null, ctx); body.appendChild(hero); }   // o «Continuar a ver» fica só no Início da app, não nas páginas de serviço
             var heroDone = false;
             var isBrand = s.id === 'disney' && !!brandId(tab), subDone = false;
+            function showHero(m, label) { if (heroDone) return; if (m) heroDone = true; fillHero(hero, m, ctx, label || ''); }
             sectionsFor(s, tab, sub).forEach(function (sec) {
+                if (sec.filas) { body.appendChild(renderFilas(sec, ctx, hero && showHero)); return; }
                 if (isBrand && !subDone && !sec.numbered) { subDone = true; var pk = subPicker(); body.appendChild(pk); subHost = { gen: my, body: body }; }   // a «Ordem cronológica» (Marvel) fica por cima; o seletor vem antes da grelha
-                var hl = sec.top10 ? (FP.lang() === 'pt' ? 'N.º 1 ' + String(sec.title || '').replace(/^Top 10 (em )?/, 'em ') : FP.t('N.º 1') + ' · ' + FP.t(String(sec.title || ''))) : '';
-                body.appendChild(renderSection(sec, ctx, hero && function (m) { if (heroDone) return; if (m) heroDone = true; fillHero(hero, m, ctx, hl); }));
+                body.appendChild(renderSection(sec, ctx, hero && showHero));
             });
             box.appendChild(body); page.appendChild(box);
         }

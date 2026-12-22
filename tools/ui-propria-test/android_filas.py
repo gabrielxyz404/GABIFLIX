@@ -1,4 +1,4 @@
-"""FLING horizontal das filas da página de serviço (Top 10 e «Filmes em alta») no Chrome DO EMULADOR Android da CI, com toques reais (`input swipe` rápido, largar) e inércia do compositor.
+"""FLING horizontal das filas da página de serviço (Top 10 e a primeira fila temática) no Chrome DO EMULADOR Android da CI, com toques reais (`input swipe` rápido, largar) e inércia do compositor.
 Liga-se por CDP (adb forward), instala os dados simulados (mocks.py) e mede, por versão: intervalos de quadro (rAF e Display::DrawAndSwap por tracing da página), quadros perdidos, pior quadro,
 custo de rasterização (RasterTask), gfxinfo do Chrome e o ATRASO DA CAPA (da entrada no ecrã até descodificada) e a % que entrou sem imagem.
 Sinal comparativo (emulador sem GPU real, swiftshader): serve para comparar versões entre si, não como valor absoluto num telemóvel.
@@ -23,7 +23,7 @@ WATCH = """(row)=>{window.__pd=[];window.__pn=0;var seen=new Set();var io=new In
  if(!img){return}
  var p=img.decode?img.decode():Promise.resolve();p.then(function(){requestAnimationFrame(function(){requestAnimationFrame(function(){window.__pd.push({d:performance.now()-t0,blank:!ready})})})},function(){window.__pd.push({d:performance.now()-t0,blank:true,err:1})})})},{threshold:0.01});
  row.querySelectorAll('.fp-poster').forEach(function(p){io.observe(p)})}"""
-ROW = """(pred)=>{var rows=[].slice.call(document.querySelectorAll('.fp-row'));var row=pred==='top10'?document.querySelector('.fp-row-top10'):rows.filter(function(r){var t=r.querySelector('.fp-row-title');return t&&/alta/i.test(t.textContent)&&!r.classList.contains('fp-row-top10')})[0]||rows[1];window.__trk=row.querySelector('.fp-row-track');window.__trk.scrollIntoView({block:'center'});window.__trk.scrollLeft=0}"""
+ROW = """(pred)=>{var rows=[].slice.call(document.querySelectorAll('.fp-row'));var row=pred==='top10'?document.querySelector('.fp-row-top10'):rows.filter(function(r){return !r.classList.contains('fp-row-top10')&&r.querySelector('.fp-poster.is-filled')})[0]||rows[1];window.__trk=row.querySelector('.fp-row-track');window.__trk.scrollIntoView({block:'center'});window.__trk.scrollLeft=0}"""
 def adb(*a): return subprocess.run(["adb", *a], capture_output=True, text=True, timeout=60).stdout
 def pct(a, p):
     a = sorted(a); return a[min(len(a) - 1, int(len(a) * p))] if a else 0
