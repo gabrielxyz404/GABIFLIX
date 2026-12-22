@@ -685,7 +685,11 @@ public final class CrashReporter {
     /** POST de texto simples ao tópico; divide em partes de ~3,6 KB (o ntfy transforma mensagens maiores em anexo). true se todas as partes foram aceitas */
     private static boolean send(String kind, String text) { return send(kind, text, "warning"); }
 
+    /** o leitor está com um filme transferido: só sai o que a pessoa pedir («Reportar um problema»); false = o que ficou em ficheiro sai mais tarde */
+    static volatile boolean offline;
+
     private static boolean send(String kind, String rawText, String tag) {
+        if (offline && !"REPORTE".equals(kind)) { android.util.Log.i("GFCrash", kind + ": filme transferido, não enviado"); return false; }
         // as versões de teste (CI, emuladores: versionCode 1) não enviam: os relatórios são só dos aparelhos de verdade
         if (BuildConfig.VERSION_CODE <= 1) { android.util.Log.i("GFCrash", kind + ": versão de teste, não enviado"); return true; }
         try {

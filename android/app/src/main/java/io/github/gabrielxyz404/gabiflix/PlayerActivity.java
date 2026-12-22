@@ -115,6 +115,10 @@ public class PlayerActivity extends Activity {
     private Engine player;   // o motor: VlcEngine (libVLC) ou ExoEngine (Media3); ver pickMotor
     private FrameLayout videoLayout;
     private String url;
+    /** filme transferido (extra gfOffline, ou um file://…): nenhum pedido à rede; as legendas são as de gfSubsLocais, JSON [{path, lang, name}] */
+    static final String EXTRA_OFFLINE = "gfOffline", EXTRA_LOCAL_SUBS = "gfSubsLocais";
+    private boolean offline;
+    boolean offline() { return offline; }
 
     private View controls;
     private boolean controlsShown = false;
@@ -899,6 +903,9 @@ public class PlayerActivity extends Activity {
         if (bgBack) bgStartPaused = savedInstanceState.getBoolean("gfPaused", false);
         else getSharedPreferences(LAST_PREFS, MODE_PRIVATE).edit().clear().apply();   // na volta de um leitor solto, o ponto guardado ao sair vale (é do mesmo filme)
         if (url == null) { finish(); return; }
+        offline = LocalSubs.isOffline(getIntent().getExtras() == null ? null : getIntent().getExtras().get(EXTRA_OFFLINE), url);
+        CrashReporter.offline = offline;
+        if (offline) { subs = new String[0]; glog("filme transferido: sem pedidos à rede"); }
         subDelayMs = 0; // o atraso guardado só entra quando a legenda ativa é conhecida (syncDelayToTrack)
         initProfile();   // o perfil em uso (id e línguas), que vem no Intent: a web (telemóvel) e a TV mandam-no
         initSubLang();   // língua das legendas: a escolhida neste título por este perfil, senão a do perfil; tem de ser antes da pesquisa
@@ -986,7 +993,7 @@ public class PlayerActivity extends Activity {
                 @Override public void onSwap() { slowSwapTapped(); }
                 @Override public void onKeep() { hideSlow("continuar"); }
             });
-            ui.postDelayed(slowTick, 1000);
+            if (!offline) ui.postDelayed(slowTick, 1000);
         }
         skipIntro = new SkipIntroButton(this, tv);
         {
@@ -1855,7 +1862,7 @@ public class PlayerActivity extends Activity {
         long len = 0;
         try { len = player.getLength(); } catch (Throwable ignored) {}
         if (lastGoodMs > 0 && !noticeShown) { if (metaId == null) prefs().edit().putLong(key(), lastGoodMs).apply(); else reportSession(lastGoodMs, len, false); }
-        messageLabel.setText(noticeShown ? "Esta fonte é um vídeo de aviso, não o filme.\nToque em voltar e escolha outra fonte." : "A ligação ao vídeo caiu e não voltou.\nToque em voltar e escolha outra fonte.");
+        messageLabel.setText(offline ? "Não foi possível abrir este vídeo transferido.\nApaga-o e transfere-o outra vez." : noticeShown ? "Esta fonte é um vídeo de aviso, não o filme.\nToque em voltar e escolha outra fonte." : "A ligação ao vídeo caiu e não voltou.\nToque em voltar e escolha outra fonte.");
         messageLabel.setVisibility(View.VISIBLE);
         setControlsVisible(true);
         if (!noticeShown) CrashReporter.event("PLAYER_QUEDA_SEM_RECUPERACAO", "A recuperação desistiu: " + why + "\nposição=" + lastGoodMs + " de " + len);
@@ -1873,8 +1880,9 @@ public class PlayerActivity extends Activity {
     }
 
     private void startRebuild(long posMs, String why) {
+        if (offline) { java.io.File f = LocalSubs.file(url); if (f != null && !f.isFile()) { giveUp("o ficheiro transferido já não existe"); return; } }
         glog("recuperação: refazendo a ligação na posição " + posMs + " ms: " + why);
-        if (playing) noticeQuiet("Ligação perdida: a reconectar…", 6000);
+        if (playing && !offline) noticeQuiet("Ligação perdida: a reconectar…", 6000);
         final boolean keep = playing;
         if (keep && !rebuilding) {   // o estado a repor é o de ANTES da queda (durante o segundo refazer o player novo ainda não tem faixas)
             try {
@@ -1886,7 +1894,7 @@ public class PlayerActivity extends Activity {
         rebuilding = true; rebuildArmed = false; rebuildKeep = keep; pendingEnd = null; restoreMs = posMs;
         buffering = true; applyChrome();
         spinner.setVisibility(View.VISIBLE);
-        loadingLabel.setText("A reconectar…");
+        loadingLabel.setText(offline ? "A carregar…" : "A reconectar…");
         loadingLabel.setVisibility(View.VISIBLE);
         rec.rebuilt(nowSec());
         final Engine p = player;
@@ -3134,8 +3142,9 @@ public class PlayerActivity extends Activity {
         new Thread(() -> {
             // 1) hash do arquivo (como o desktop do serviço de origem); o link do debrid pode demorar a resolver
             SubtitleSync.VideoHash preVh = NextPrep.hash(url);
-            final SubtitleSync.SearchResult preSr = NextPrep.search(url, metaId);
-            if (preSr != null) glog("legendas deste episódio já preparadas no anterior: sem nova pesquisa");
+            final SubtitleSync.SearchResult preSr = offline ? LocalSubs.parse(getIntent().getStringExtra(EXTRA_LOCAL_SUBS)) : NextPrep.search(url, metaId);
+            if (offline) glog("legendas transferidas: PT=" + preSr.pt.size() + " DE=" + preSr.de.size() + " EN=" + preSr.en.size() + " de " + preSr.total);
+            else if (preSr != null) glog("legendas deste episódio já preparadas no anterior: sem nova pesquisa");
             SubtitleSync.VideoHash vh = preVh != null ? preVh : SubtitleSync.computeHashTimeboxed(url, 25000);
             String fname = SubtitleSync.fileNameOf(url, vh);
             srcHash = vh.hash;
@@ -3168,7 +3177,8 @@ public class PlayerActivity extends Activity {
             }
             final String hashLine = hashHits > 0 ? "sim" : vh.hash != null ? "calculado, sem casamento" : "não";
             String idLine;
-            if (vh.hash == null) idLine = "Vídeo não identificado (sem hash: " + shortReason(vh.error) + ")";
+            if (offline) idLine = "Filme transferido";
+            else if (vh.hash == null) idLine = "Vídeo não identificado (sem hash: " + shortReason(vh.error) + ")";
             else if (sr == null || !sr.ok) idLine = "Hash calculado, mas a busca de legendas falhou";
             else if (!sr.sawMatchField) idLine = "Hash calculado (o addon não confirma a correspondência)";
             else if (hashHits > 0) idLine = "Vídeo identificado ✓";
@@ -3767,7 +3777,7 @@ public class PlayerActivity extends Activity {
         }
         final boolean settingOn = TradutorRegras.settingOn(getIntent().getStringExtra(TradutorFlow.EXTRA));
         final boolean fakeEng = !tv && "1".equals(gx("gfTrFake"));   // só nos APK de teste (emulador x86 sem a biblioteca arm64): motor de mentira
-        final String cannot = fakeEng ? null : TradutorFlow.unavailable(this, tv, true);   // o aparelho não consegue: nem botão
+        final String cannot = fakeEng ? null : offline && !TradutorModelo.present(TradutorFlow.modelDir(this)) ? "offline e o modelo não está no aparelho" : TradutorFlow.unavailable(this, tv, true);   // o aparelho não consegue: nem botão
         String off = cannot != null ? cannot : settingOn ? null : "desligada nas definições";
         trHasEnglish = en != null && !en.isEmpty();
         if (off != null) {
@@ -4124,6 +4134,7 @@ public class PlayerActivity extends Activity {
 
     /** download com tempo-limite total (15 s) e uma nova tentativa para falhas passageiras (ver HttpFetch) */
     static byte[] httpGet(String u) throws java.io.IOException {
+        if (u.startsWith("file:")) return LocalSubs.read(u);   // legenda transferida com o filme (os addons só dão http)
         byte[] pre = NextPrep.bytes(u);   // o episódio anterior já a descarregou
         if (pre != null) return pre;
         return HttpFetch.get(u, 8000, 12000, 15000);
