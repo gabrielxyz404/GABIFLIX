@@ -28,10 +28,10 @@ export function definitions(year) {
         { id: 'melhores-filmes', title: 'Filmes mais bem avaliados', core: true, best: true, is: m => movie(m) && rated(m) },
         { id: 'maratona', title: 'Séries para maratonar', core: true, is: m => series(m) && m.ns >= 3 && !has(m, 'rly') && !has(m, 'doc') },
         { id: 'comedia', title: 'Comédia', core: true, is: m => has(m, 'cmy') },
-        { id: 'br-filmes', title: 'Filmes brasileiros', core: true, br: true, is: m => movie(m) && local('BR')(m) },
+        { id: 'br-filmes', title: 'Filmes brasileiros', core: true, is: m => movie(m) && local('BR')(m) },
         { id: 'suspense', title: 'Suspense e mistério', core: true, is: m => has(m, 'trl') },
         { id: 'curtos', title: 'Filmes até 90 minutos', is: m => movie(m) && m.rt >= 60 && m.rt <= 90 },
-        { id: 'br-series', title: 'Séries brasileiras', core: true, br: true, is: m => series(m) && local('BR')(m) },
+        { id: 'br-series', title: 'Séries brasileiras', core: true, is: m => series(m) && local('BR')(m) },
         { id: 'familia', title: 'Para ver em família', core: true, is: m => has(m, 'fml') && !has(m, 'hrr') },
         { id: 'oscares', title: 'Vencedores de Óscares', oscar: true, is: movie },
         { id: 'ficcao', title: 'Ficção científica', is: m => has(m, 'scf') },
@@ -41,7 +41,7 @@ export function definitions(year) {
         { id: 'terror', title: 'Terror', is: m => has(m, 'hrr') },
         { id: 'comedias-romanticas', title: 'Comédias românticas', is: m => has(m, 'cmy', 'rma') },
         { id: 'coreia', title: 'Séries coreanas', is: m => series(m) && local('KR')(m) && !has(m, 'ani') },
-        { id: 'anos-80-90', title: 'Clássicos dos anos 80 e 90', best: true, is: m => movie(m) && m.y >= 1980 && m.y <= 1999 },
+        { id: 'anos-80-90', title: 'Clássicos dos anos 80 e 90', best: true, is: m => movie(m) && m.y >= 1980 && m.y <= 1999 && m.vt >= 5000 },
         { id: 'crime', title: 'Crime', is: m => has(m, 'crm') && !has(m, 'doc') },
         { id: 'anime', title: 'Anime', is: m => has(m, 'ani') && from(m, 'JP') },
         { id: 'uma-temporada', title: 'Séries de uma temporada', is: m => series(m) && m.ns === 1 && m.y < year && !has(m, 'rly') },
@@ -92,7 +92,8 @@ export function build(svc, pool, { today, brands = [], oscars = new Set() }) {
     const free = m => !used.has(m.id) && !used.has(titleKey(m));
     const take = m => { used.add(m.id); used.add(titleKey(m)); };
     const out = (m, background) => {
-        const r = { id: m.id, type: m.type, name: m.name, poster: m.poster };
+        // produção brasileira: o nome original já é o português (o JustWatch às vezes dá o nome em inglês)
+        const r = { id: m.id, type: m.type, name: m.orig && local('BR')(m) ? m.orig : m.name, poster: m.poster };
         if (m.releaseInfo) r.releaseInfo = m.releaseInfo;
         if (m.en) r.en = m.en;
         if (background && m.background) r.background = m.background;
@@ -166,7 +167,7 @@ export function build(svc, pool, { today, brands = [], oscars = new Set() }) {
     const filas = tops.concat(chosen.map(r => {
         const f = { id: r.id, title: r.title };
         if (r.a) f.a = r.a;
-        f.metas = r.picked.map(m => out(r.br && m.orig ? Object.assign({}, m, { name: m.orig }) : m));   // produção brasileira: o nome original já é o português
+        f.metas = r.picked.map(m => out(m));
         return f;
     }));
     return { destaque, filas };

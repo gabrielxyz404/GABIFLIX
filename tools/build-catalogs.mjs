@@ -480,7 +480,7 @@ async function recentlyAdded(pk, ERRORS) {
         try {
             let after = null;
             for (let page = 0; page < 3; page++) {
-                const r = (await gql(NEW_Q, { country: 'BR', date, after, filter: { packages: Object.keys(svcOf) } }, 2)).newTitles;
+                const r = (await gql(NEW_Q, { country: 'BR', date, after, filter: { packages: Object.keys(svcOf) } }, 4)).newTitles;
                 for (const e of r.edges) {
                     const svc = svcOf[e.newOffer && e.newOffer.package && e.newOffer.package.shortName];
                     const c = (e.node && (e.node.show ? e.node.show.content : e.node.content)) || {};
