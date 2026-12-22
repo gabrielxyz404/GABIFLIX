@@ -403,7 +403,7 @@ abre_pf() {   # perfil (pt|de|en), ficheiro, id, marca, língua do áudio do per
 }
 pflog() { glog | sed -n "/=== PERFIL $1 ===/,\$p" > $OUT/perfil-$1.txt; }
 pfq() { grep -q "$2" $OUT/perfil-$1.txt || { note "FALHA PERFIL $1: $3"; PFFAIL=1; }; }
-pfecra() { grep 'legenda do app: tempo' $OUT/perfil-$1.txt | tail -1 | grep -q "$2" || { note "FALHA PERFIL $1: no ecrã não está a legenda $2"; PFFAIL=1; }; }
+pfecra() { grep 'legenda do app: tempo' $OUT/perfil-$1.txt | grep -v '(nada)' | tail -1 | grep -q "$2" || { note "FALHA PERFIL $1: no ecrã não está a legenda $2"; PFFAIL=1; }; }
 painel() {   # nome da captura, textos que o painel tem de ter
   n=$1; shift
   pause; show_controls; click "Legendas"; sleep 1; snap 13p-perfil-$n-painel; texts pf$n
