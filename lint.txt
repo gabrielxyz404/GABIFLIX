@@ -1,0 +1,121 @@
+NewApi: 125 erros em ficheiros reservados, 0 fora deles
+  reservado  AudioCap.java:111 Call requires API level 23 (current min is 21): android.os.Process#is64Bit
+  reservado  PlayerActivity.java:217 Call requires API level 23 (current min is 21): android.view.Display.Mode#getModeId
+  reservado  PlayerActivity.java:217 Call requires API level 23 (current min is 21): android.view.Display.Mode#getPhysicalHeight
+  reservado  PlayerActivity.java:217 Call requires API level 23 (current min is 21): android.view.Display.Mode#getPhysicalWidth
+  reservado  PlayerActivity.java:217 Call requires API level 23 (current min is 21): android.view.Display.Mode#getRefreshRate
+  reservado  PlayerActivity.java:222 Call requires API level 23 (current min is 21): android.view.Display#getMode
+  reservado  PlayerActivity.java:228 Call requires API level 23 (current min is 21): android.view.Display#getSupportedModes
+  reservado  PlayerActivity.java:300 Field requires API level 23 (current min is 21): android.view.WindowManager.LayoutParams#preferredDisplayModeId
+  reservado  PlayerActivity.java:316 Field requires API level 23 (current min is 21): android.view.WindowManager.LayoutParams#preferredDisplayModeId
+  reservado  PlayerActivity.java:343 Field requires API level 23 (current min is 21): android.view.WindowManager.LayoutParams#preferredDisplayModeId
+  reservado  PlayerActivity.java:353 Field requires API level 23 (current min is 21): android.view.WindowManager.LayoutParams#preferredDisplayModeId
+  reservado  PlayerActivity.java:361 Field requires API level 23 (current min is 21): android.view.WindowManager.LayoutParams#preferredDisplayModeId
+  reservado  PlayerActivity.java:3965 Call requires API level 26, or core library desugaring (current min is 21): java.io.File#toPath
+  reservado  PlayerActivity.java:3965 Call requires API level 26, or core library desugaring (current min is 21): java.nio.file.Files#readAllBytes
+  reservado  PlayerActivity.java:3974 Call requires API level 26, or core library desugaring (current min is 21): java.io.File#toPath
+  reservado  PlayerActivity.java:3974 Call requires API level 26, or core library desugaring (current min is 21): java.nio.file.Files#write
+  reservado  SubTestActivity.java:555 Call requires API level 23 (current min is 21): android.app.Activity#requestPermissions
+  reservado  SubTestAddons.java:73 Call requires API level 24, or core library desugaring (current min is 21): java.util.Map#merge
+  reservado  SubTestAddons.java:89 Call requires API level 24 (current min is 21): java.util.HashMap#merge
+  reservado  SubTestDownload.java:34 Call requires API level 23 (current min is 21): android.content.Context#checkSelfPermission
+  reservado  SubTestDownload.java:86 Field requires API level 29 (current min is 21): android.provider.MediaStore.Downloads#EXTERNAL_CONTENT_URI
+  reservado  SubTestMeasure.java:424 Call requires API level 26, or core library desugaring (current min is 21): java.io.File#toPath
+  reservado  SubTestMeasure.java:424 Call requires API level 26, or core library desugaring (current min is 21): java.nio.file.Files#write
+  reservado  SubTestMeasure.java:604 Call requires API level 26, or core library desugaring (current min is 21): java.io.File#toPath
+  reservado  SubTestMeasure.java:604 Call requires API level 26, or core library desugaring (current min is 21): java.nio.file.Files#write
+  reservado  SubTestMeasure.java:662 Call requires API level 24, or core library desugaring (current min is 21): java.util.Map#putIfAbsent
+  reservado  SubTestMeasure.java:740 Call requires API level 26, or core library desugaring (current min is 21): java.io.File#toPath
+  reservado  SubTestMeasure.java:740 Call requires API level 26, or core library desugaring (current min is 21): java.nio.file.Files#readAllBytes
+  reservado  SubTestMeasure.java:744 Call requires API level 24, or core library desugaring (current min is 21): java.util.Collection#removeIf
+  reservado  SubTestMeasure.java:850 Call requires API level 26, or core library desugaring (current min is 21): java.io.File#toPath
+  reservado  SubTestMeasure.java:850 Call requires API level 26, or core library desugaring (current min is 21): java.nio.file.Files#readAllBytes
+  reservado  SubTestMeasure.java:855 Call requires API level 24, or core library desugaring (current min is 21): java.util.Collection#removeIf
+  reservado  SubTestReplay.java:96 Call requires API level 24 (current min is 21): java.util.ArrayList#sort
+  reservado  SubTestReplay.java:98 Call requires API level 24 (current min is 21): java.util.ArrayList#sort
+  reservado  SubTestReport.java:327 Call requires API level 24 (current min is 21): java.util.HashMap#merge
+  reservado  SubTestReport.java:327 Method reference requires API level 24, or core library desugaring (current min is 21): Integer::sum
+  reservado  SubTestReport.java:328 Call requires API level 24 (current min is 21): java.util.HashMap#merge
+  reservado  SubTestReport.java:328 Method reference requires API level 24, or core library desugaring (current min is 21): Integer::sum
+  reservado  SubTestReport.java:365 Call requires API level 24 (current min is 21): java.util.HashMap#computeIfAbsent
+  reservado  SubTestReport.java:366 Call requires API level 24 (current min is 21): java.util.HashMap#computeIfAbsent
+  reservado  SubTestReport.java:373 Call requires API level 24 (current min is 21): java.util.HashMap#computeIfAbsent
+  reservado  SubTestReport.java:374 Call requires API level 24 (current min is 21): java.util.HashMap#computeIfAbsent
+  reservado  SubTestReport.java:375 Call requires API level 24 (current min is 21): java.util.HashMap#computeIfAbsent
+  reservado  SubTestService.java:173 Call requires API level 26, or core library desugaring (current min is 21): java.io.File#toPath
+  reservado  SubTestService.java:173 Call requires API level 26, or core library desugaring (current min is 21): java.nio.file.Files#write
+  reservado  SubTestService.java:174 Call requires API level 26, or core library desugaring (current min is 21): java.io.File#toPath
+  reservado  SubTestService.java:174 Call requires API level 26, or core library desugaring (current min is 21): java.nio.file.Files#write
+  reservado  SubTestService.java:175 Call requires API level 26, or core library desugaring (current min is 21): java.io.File#toPath
+  reservado  SubTestService.java:175 Call requires API level 26, or core library desugaring (current min is 21): java.nio.file.Files#write
+  reservado  SubTestService.java:181 Call requires API level 26, or core library desugaring (current min is 21): java.io.File#toPath
+  reservado  SubTestService.java:181 Call requires API level 26, or core library desugaring (current min is 21): java.nio.file.Files#copy
+  reservado  SubTestService.java:181 Field requires API level 26, or core library desugaring (current min is 21): java.nio.file.StandardCopyOption#REPLACE_EXISTING
+  reservado  SubTestService.java:181 Implicit cast from StandardCopyOption to CopyOption requires API level 26, or core library desugaring (current min is 21)
+  reservado  SubTestService.java:182 Call requires API level 26, or core library desugaring (current min is 21): java.io.File#toPath
+  reservado  SubTestService.java:182 Call requires API level 26, or core library desugaring (current min is 21): java.nio.file.Files#copy
+  reservado  SubTestService.java:182 Field requires API level 26, or core library desugaring (current min is 21): java.nio.file.StandardCopyOption#REPLACE_EXISTING
+  reservado  SubTestService.java:182 Implicit cast from StandardCopyOption to CopyOption requires API level 26, or core library desugaring (current min is 21)
+  reservado  SubTestService.java:183 Call requires API level 26, or core library desugaring (current min is 21): java.io.File#toPath
+  reservado  SubTestService.java:183 Call requires API level 26, or core library desugaring (current min is 21): java.nio.file.Files#copy
+  reservado  SubTestService.java:183 Field requires API level 26, or core library desugaring (current min is 21): java.nio.file.StandardCopyOption#REPLACE_EXISTING
+  reservado  SubTestService.java:183 Implicit cast from StandardCopyOption to CopyOption requires API level 26, or core library desugaring (current min is 21)
+  reservado  SubTestService.java:271 Call requires API level 23 (current min is 21): new android.app.Notification.Action.Builder
+  reservado  SubTestService.java:288 Call requires API level 23 (current min is 21): android.net.ConnectivityManager#getActiveNetwork
+  reservado  SubTestService.java:299 Call requires API level 23 (current min is 21): android.net.ConnectivityManager#getActiveNetwork
+  reservado  SubTestService.java:78 Cast from StandardCopyOption to CopyOption requires API level 26, or core library desugaring (current min is 21)
+  reservado  SubTestService.java:78 Field requires API level 26, or core library desugaring (current min is 21): java.nio.file.StandardCopyOption#REPLACE_EXISTING
+  reservado  SubTestService.java:79 Call requires API level 26, or core library desugaring (current min is 21): java.io.File#toPath
+  reservado  SubTestService.java:79 Call requires API level 26, or core library desugaring (current min is 21): java.nio.file.Files#copy
+  reservado  SubTestService.java:80 Call requires API level 26, or core library desugaring (current min is 21): java.io.File#toPath
+  reservado  SubTestService.java:80 Call requires API level 26, or core library desugaring (current min is 21): java.nio.file.Files#copy
+  reservado  SubTestTruth.java:342 Call requires API level 24 (current min is 21): java.util.ArrayList#sort
+  reservado  SubTestTruth.java:377 Call requires API level 24 (current min is 21): java.util.ArrayList#sort
+  reservado  SubTestTruth.java:402 Call requires API level 24 (current min is 21): java.util.ArrayList#sort
+  reservado  SubTestTruth.java:444 Call requires API level 24 (current min is 21): java.util.ArrayList#sort
+  reservado  SubTestTruth.java:486 Call requires API level 24 (current min is 21): java.util.ArrayList#sort
+  reservado  SubTestTruth.java:612 Call requires API level 24 (current min is 21): java.util.ArrayList#sort
+  reservado  SubTranslate.java:228 Call requires API level 24, or core library desugaring (current min is 21): java.util.function.BooleanSupplier#getAsBoolean
+  reservado  SubTranslate.java:322 Call requires API level 26, or core library desugaring (current min is 21): java.io.File#toPath
+  reservado  SubTranslate.java:322 Call requires API level 26, or core library desugaring (current min is 21): java.nio.file.Files#write
+  reservado  SubTranslate.java:323 Call requires API level 26, or core library desugaring (current min is 21): java.io.File#toPath
+  reservado  SubTranslate.java:323 Call requires API level 26, or core library desugaring (current min is 21): java.nio.file.Files#deleteIfExists
+  reservado  SubTranslate.java:329 Call requires API level 26, or core library desugaring (current min is 21): java.io.File#toPath
+  reservado  SubTranslate.java:329 Call requires API level 26, or core library desugaring (current min is 21): java.nio.file.Files#readAllBytes
+  reservado  TradutorFlow.java:152 Call requires API level 26, or core library desugaring (current min is 21): java.io.File#toPath
+  reservado  TradutorFlow.java:152 Call requires API level 26, or core library desugaring (current min is 21): java.nio.file.Files#write
+  reservado  TradutorFlow.java:153 Call requires API level 26, or core library desugaring (current min is 21): java.io.File#toPath
+  reservado  TradutorFlow.java:153 Call requires API level 26, or core library desugaring (current min is 21): java.nio.file.Files#write
+  reservado  TradutorFlow.java:172 Call requires API level 26, or core library desugaring (current min is 21): java.io.File#toPath
+  reservado  TradutorFlow.java:172 Call requires API level 26, or core library desugaring (current min is 21): java.nio.file.Files#readAllBytes
+  reservado  TradutorFlow.java:174 Call requires API level 26, or core library desugaring (current min is 21): java.io.File#toPath
+  reservado  TradutorFlow.java:174 Call requires API level 26, or core library desugaring (current min is 21): java.nio.file.Files#readAllBytes
+  reservado  TradutorFlow.java:184 Call requires API level 24, or core library desugaring (current min is 21): java.util.function.BooleanSupplier#getAsBoolean
+  reservado  TradutorFlow.java:189 Call requires API level 26, or core library desugaring (current min is 21): java.io.File#toPath
+  reservado  TradutorFlow.java:189 Call requires API level 26, or core library desugaring (current min is 21): java.nio.file.Files#write
+  reservado  TradutorFlow.java:209 Call requires API level 24, or core library desugaring (current min is 21): java.util.function.BooleanSupplier#getAsBoolean
+  reservado  TradutorFlow.java:211 Call requires API level 24, or core library desugaring (current min is 21): java.util.function.BooleanSupplier#getAsBoolean
+  reservado  TradutorFlow.java:214 Call requires API level 26, or core library desugaring (current min is 21): java.io.File#toPath
+  reservado  TradutorFlow.java:214 Call requires API level 26, or core library desugaring (current min is 21): java.nio.file.Files#readAllBytes
+  reservado  TradutorFlow.java:455 Call requires API level 26, or core library desugaring (current min is 21): java.io.File#toPath
+  reservado  TradutorFlow.java:455 Call requires API level 26, or core library desugaring (current min is 21): java.nio.file.Files#write
+  reservado  TradutorFlow.java:475 Call requires API level 26, or core library desugaring (current min is 21): java.io.File#toPath
+  reservado  TradutorFlow.java:475 Call requires API level 26, or core library desugaring (current min is 21): java.nio.file.Files#readAllBytes
+  reservado  TradutorFlow.java:496 Call requires API level 26, or core library desugaring (current min is 21): java.io.File#toPath
+  reservado  TradutorFlow.java:496 Call requires API level 26, or core library desugaring (current min is 21): java.nio.file.Files#readAllBytes
+  reservado  TradutorFlow.java:559 Call requires API level 24, or core library desugaring (current min is 21): java.util.function.BooleanSupplier#getAsBoolean
+  reservado  TradutorModelo.java:103 Call requires API level 26, or core library desugaring (current min is 21): java.io.File#toPath
+  reservado  TradutorModelo.java:103 Call requires API level 26, or core library desugaring (current min is 21): java.nio.file.Files#write
+  reservado  TradutorModelo.java:116 Call requires API level 26, or core library desugaring (current min is 21): java.io.File#toPath
+  reservado  TradutorModelo.java:116 Call requires API level 26, or core library desugaring (current min is 21): java.nio.file.Files#write
+  reservado  TradutorModelo.java:120 Call requires API level 26, or core library desugaring (current min is 21): java.io.File#toPath
+  reservado  TradutorModelo.java:120 Call requires API level 26, or core library desugaring (current min is 21): java.nio.file.Files#write
+  reservado  TradutorModelo.java:36 Call requires API level 26, or core library desugaring (current min is 21): java.io.File#toPath
+  reservado  TradutorModelo.java:36 Call requires API level 26, or core library desugaring (current min is 21): java.nio.file.Files#readAllBytes
+  reservado  TradutorModelo.java:89 Call requires API level 24, or core library desugaring (current min is 21): java.util.function.BooleanSupplier#getAsBoolean
+  reservado  TradutorService.java:71 Call requires API level 26, or core library desugaring (current min is 21): java.io.File#toPath
+  reservado  TradutorService.java:71 Call requires API level 26, or core library desugaring (current min is 21): java.nio.file.Files#readAllBytes
+  reservado  TradutorService.java:87 Call requires API level 26, or core library desugaring (current min is 21): java.io.File#toPath
+  reservado  TradutorService.java:87 Call requires API level 26, or core library desugaring (current min is 21): java.nio.file.Files#write
+  reservado  TradutorService.java:99 Call requires API level 26, or core library desugaring (current min is 21): java.io.File#toPath
+  reservado  TradutorService.java:99 Call requires API level 26, or core library desugaring (current min is 21): java.nio.file.Files#write

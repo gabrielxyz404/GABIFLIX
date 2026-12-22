@@ -1,0 +1,263 @@
+12-22 16:12:14.737     0     0 I init    : Parsing file /system/etc/init/lmkd.rc...
+12-22 16:12:14.773     0     0 I init    : Parsing file /system/etc/init/tombstoned.rc...
+12-22 16:12:15.154     0     0 I init    : Sending signal 9 to service 'apexd-bootstrap' (pid 75) process group...
+12-22 16:12:15.244     0     0 I init    : Sending signal 9 to service 'exec 1 (/system/bin/modprobe -a -d /system/lib/modules zram.ko)' (pid 123) process group...
+12-22 16:12:15.329     0     0 I init    : Sending signal 9 to service 'boringssl_self_test64_vendor' (pid 129) process group...
+12-22 16:12:15.435     0     0 I init    : starting service 'lmkd'...
+12-22 16:12:15.436     0     0 I init    : Created socket '/dev/socket/lmkd', mode 660, user 1000, group 1000
+12-22 16:12:15.460     0     0 I init    : ... started service 'lmkd' has pid 133
+12-22 16:12:15.522     0     0 I init    : Sending signal 9 to service 'boringssl_self_test64' (pid 137) process group...
+12-22 16:12:15.649     0     0 I init    : Sending signal 9 to service 'exec 2 (/system/bin/vdc checkpoint markBootAttempt)' (pid 150) process group...
+12-22 16:12:15.770     0     0 I init    : Sending signal 9 to service 'exec 3 (/system/bin/recovery-refresh)' (pid 155) process group...
+12-22 16:12:15.812     0     0 I init    : Sending signal 9 to service 'exec 4 (/system/bin/fsverity_init --load-verified-keys)' (pid 163) process group...
+12-22 16:12:16.473     0     0 I init    : Sending signal 9 to service 'vendor.dlkm_loader' (pid 122) process group...
+12-22 16:12:16.873     0     0 I init    : Sending signal 9 to service 'exec 5 (/system/bin/vdc checkpoint prepareCheckpoint)' (pid 190) process group...
+12-22 16:12:16.900     0     0 I init    : Sending signal 9 to service 'exec 6 (/system/bin/vdc --wait cryptfs enablefilecrypto)' (pid 191) process group...
+12-22 16:12:16.917     0     0 I init    : Encryption policy of /data/tombstones set to 18b67fd213aeaca82e428ae7424df85a v2 modes 1/4 flags 0x2
+12-22 16:12:16.920     0     0 I init    : starting service 'tombstoned'...
+12-22 16:12:16.921     0     0 I init    : Created socket '/dev/socket/tombstoned_crash', mode 666, user 1000, group 1000
+12-22 16:12:16.923     0     0 I init    : Created socket '/dev/socket/tombstoned_intercept', mode 666, user 1000, group 1000
+12-22 16:12:16.924     0     0 I init    : Created socket '/dev/socket/tombstoned_java_trace', mode 666, user 1000, group 1000
+12-22 16:12:16.941     0     0 I init    : ... started service 'tombstoned' has pid 194
+12-22 16:12:17.010     0     0 I init    : Sending signal 9 to service 'exec 7 (/system/bin/vdc keymaster earlyBootEnded)' (pid 196) process group...
+12-22 16:12:17.074     0     0 I init    : Sending signal 9 to service 'logd-reinit' (pid 199) process group...
+12-22 16:12:17.118     0     0 I init    : Sending signal 9 to service 'exec 8 (/bin/rm -rf /data/misc/virtualizationservice)' (pid 201) process group...
+12-22 16:12:17.246     0     0 I init    : Sending signal 9 to service 'exec 9 (/system/bin/chattr +F /data/media)' (pid 202) process group...
+12-22 16:12:18.706     0     0 I init    : Sending signal 9 to service 'derive_sdk' (pid 298) process group...
+12-22 16:12:18.747     0     0 I init    : Sending signal 9 to service 'exec 10 (/system/bin/vdc --wait cryptfs init_user0)' (pid 299) process group...
+12-22 16:12:18.816     0     0 I init    : Sending signal 9 to service 'derive_classpath' (pid 301) process group...
+12-22 16:12:18.831     0     0 I init    : Sending signal 9 to service 'art_boot' (pid 302) process group...
+12-22 16:12:19.037     0     0 I init    : Sending signal 9 to service 'odsign' (pid 303) process group...
+12-22 16:12:19.048     0     0 I init    : Service 'odsign' (pid 303) received signal 9
+12-22 16:12:19.051     0     0 I init    : Sending signal 9 to service 'exec 11 (/system/bin/fsverity_init --lock)' (pid 306) process group...
+12-22 16:12:19.071     0     0 I init    : Sending signal 9 to service 'apexd-snapshotde' (pid 307) process group...
+12-22 16:12:19.110     0     0 I init    : Sending signal 9 to service 'qemu-adb-keys' (pid 308) process group...
+12-22 16:12:19.116     0     0 I init    : Sending signal 9 to service 'qemu-device-state' (pid 309) process group...
+12-22 16:12:19.156     0     0 I init    : Sending signal 9 to service 'exec 12 (/system/bin/clean_scratch_files)' (pid 311) process group...
+12-22 16:12:19.168     0     0 I init    : Sending signal 9 to service 'exec 13 (/system/bin/otapreopt_slot)' (pid 315) process group...
+12-22 16:12:19.174     0     0 I init    : Sending signal 9 to service 'ranchu-net' (pid 310) process group...
+12-22 16:12:19.229     0     0 I init    : Sending signal 9 to service 'exec 14 (/system/bin/recovery-persist)' (pid 321) process group...
+12-22 16:12:19.676     0     0 I init    : Sending signal 9 to service 'bpfloader' (pid 322) process group...
+12-22 16:12:19.710     0     0 I init    : Sending signal 9 to service 'update_verifier_nonencrypted' (pid 331) process group...
+12-22 16:12:20.251     0     0 I init    : service 'lmkd' requested start, but it is already running (flags: 36)
+12-22 16:12:20.372     0     0 I init    : Sending signal 9 to service 'exec 15 (/system/bin/gsid run-startup-tasks)' (pid 403) process group...
+12-22 16:12:20.424     0     0 I init    : Sending signal 9 to service 'boringssl_self_test_apex64' (pid 407) process group...
+12-22 16:12:20.659     0     0 I init    : Sending signal 9 to service 'exec 16 (/system/bin/profcollectctl reset)' (pid 406) process group...
+12-22 16:12:20.707     0     0 I init    : Sending signal 9 to service 'exec 17 (/system/bin/bootstat --set_system_boot_reason)' (pid 433) process group...
+12-22 16:12:20.915     0     0 I init    : Sending signal 9 to service 'qemu-adb-setup' (pid 453) process group...
+12-22 16:12:20.882   467   467 I libc    : malloc_limit: Allocation limit enabled, max size 519075420 bytes
+12-22 16:12:20.898   468   468 I libc    : malloc_limit: Allocation limit enabled, max size 134217728 bytes
+12-22 16:12:21.204     0     0 I init    : Sending signal 9 to service 'bootanim' (pid 445) process group...
+12-22 16:12:21.376     0     0 I init    : Sending signal 9 to service 'exec 18 (/system/bin/flags_health_check BOOT_FAILURE)' (pid 494) process group...
+12-22 16:12:21.401     0     0 I init    : Sending signal 9 to service 'usbd' (pid 493) process group...
+12-22 16:12:21.382   477   489 D AT      : AT> AT+CMGF=0
+12-22 16:12:28.304   522   551 I ActivityManager: Connection with lmkd established
+12-22 16:12:28.304   133   133 I lowmemorykiller: lmkd data connection established
+12-22 16:12:28.393   463   463 W idmap2d : failed to find resource 'bool/config_show4GForLTE'
+12-22 16:12:29.073     0     0 I init    : Sending signal 9 to service 'exec 19 (/system/bin/extra_free_kbytes.sh 30375)' (pid 633) process group...
+12-22 16:12:35.679   522   591 E UsbDeviceManager: 	at com.android.server.usb.UsbService$Lifecycle.$r8$lambda$RuGFfXZPzv9JlSTzhIl-GWrBFrQ(UsbService.java:0)
+12-22 16:12:36.736   963   963 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-22 16:12:36.749   522   922 I am_proc_died: [0,963,WebViewLoader-x86_64,-700,0]
+12-22 16:12:36.768   463   598 W idmap2d : failed to find resource 'bool/config_show4GForLTE'
+12-22 16:12:38.744   463   598 W idmap2d : failed to find resource 'bool/config_show4GForLTE'
+12-22 16:12:40.555     0     0 I init    : Sending signal 9 to service 'artd' (pid 640) process group...
+12-22 16:12:40.658     0     0 I init    : Sending signal 9 to service 'exec 20 (/bin/rm -rf /data/per_boot)' (pid 1574) process group...
+12-22 16:12:40.745     0     0 I init    : Sending signal 9 to service 'exec 21 (/system/bin/bootstat --record_boot_complete --record_boot_reason --record_time_since_factory_reset -l)' (pid 1596) process group...
+12-22 16:12:40.814     0     0 I init    : Sending signal 9 to service 'logd-auditctl' (pid 1620) process group...
+12-22 16:12:40.840     0     0 I init    : Sending signal 9 to service 'exec 22 (/system/bin/perfetto -c /data/misc/perfetto-configs/stopboottracetrigger.pbtxt --txt)' (pid 1621) process group...
+12-22 16:12:41.140     0     0 I init    : Sending signal 9 to service 'qemu-props-bootcomplete' (pid 1633) process group...
+12-22 16:12:41.158     0     0 I init    : Sending signal 9 to service 'ranchu-setup' (pid 1635) process group...
+12-22 16:12:41.255     0     0 I init    : Sending signal 9 to service 'dmesgd' (pid 1648) process group...
+12-22 16:12:48.745     0     0 I init    : Sending signal 9 to service 'apexd' (pid 200) process group...
+12-22 16:12:57.879   522   573 I ActivityManager: Killing 3640:com.android.intentresolver/u0a92 (adj 0): change com.android.intentresolver
+12-22 16:12:57.879   522   573 I am_kill : [0,3640,com.android.intentresolver,0,change com.android.intentresolver]
+12-22 16:12:57.892   334   334 I Zygote  : Process 3640 exited due to signal 9 (Killed)
+12-22 16:12:58.526   522   573 I ActivityManager: Killing 3706:com.android.nfc/1027 (adj 0): change com.android.nfc
+12-22 16:12:58.526   522   573 I am_kill : [0,3706,com.android.nfc,0,change com.android.nfc]
+12-22 16:12:58.532   334   334 I Zygote  : Process 3706 exited due to signal 9 (Killed)
+12-22 16:12:59.474   522   573 I ActivityManager: Killing 2420:com.google.android.gm/u0a142 (adj 0): change com.google.android.gm
+12-22 16:12:59.474   522   573 I am_kill : [0,2420,com.google.android.gm,0,change com.google.android.gm]
+12-22 16:13:00.178   334   334 I Zygote  : Process 2420 exited due to signal 9 (Killed)
+12-22 16:13:01.087  1478  3390 W libc    : Access denied finding property "ro.hardware.chipname"
+12-22 16:13:02.484   522   573 I ActivityManager: Killing 4018:com.google.android.settings.intelligence/u0a118 (adj 0): change com.google.android.settings.intelligence
+12-22 16:13:02.484   522   573 I am_kill : [0,4018,com.google.android.settings.intelligence,0,change com.google.android.settings.intelligence]
+12-22 16:13:02.492   334   334 I Zygote  : Process 4018 exited due to signal 9 (Killed)
+12-22 16:13:02.678  3116  3164 W libc    : Access denied finding property "persist.adb.tls_server.enable"
+12-22 16:13:02.679  3116  3164 W libc    : Access denied finding property "service.adb.tls.port"
+12-22 16:13:02.714   522   573 I ActivityManager: Killing 4131:com.google.android.settings.intelligence/u0a118 (adj -10000): change com.google.android.settings.intelligence
+12-22 16:13:02.718   522   573 I am_kill : [0,4131,com.google.android.settings.intelligence,-10000,change com.google.android.settings.intelligence]
+12-22 16:13:02.791   334   334 I Zygote  : Process 4131 exited due to signal 9 (Killed)
+12-22 16:13:03.853  1057  1087 W libc    : Access denied finding property "ro.vendor.aware_available"
+12-22 16:13:03.853  1057  1087 W libc    : Access denied finding property "ro.vendor.aware_available"
+12-22 16:13:03.857  1057  1087 W libc    : Access denied finding property "ro.vendor.aware_available"
+12-22 16:13:05.114  1057  1087 W libc    : Access denied finding property "ro.vendor.aware_available"
+12-22 16:13:05.160  1057  1087 W libc    : Access denied finding property "ro.vendor.aware_available"
+12-22 16:13:05.172  1057  1087 W libc    : Access denied finding property "ro.vendor.aware_available"
+12-22 16:13:05.186  1057  1087 W libc    : Access denied finding property "ro.vendor.aware_available"
+12-22 16:13:05.517     0     0 I init    : Sending signal 9 to service 'vendor.drm-clearkey-service' (pid 4066) process group...
+12-22 16:13:06.315  3116  3376 W libc    : Access denied finding property "persist.adb.tls_server.enable"
+12-22 16:13:06.315  3116  3376 W libc    : Access denied finding property "service.adb.tls.port"
+12-22 16:13:06.385  3116  3164 W libc    : Access denied finding property "persist.adb.tls_server.enable"
+12-22 16:13:06.385  3116  3164 W libc    : Access denied finding property "service.adb.tls.port"
+12-22 16:13:06.728  1478  2493 W libc    : Access denied finding property "ro.hardware.chipname"
+12-22 16:13:06.743  3116  3598 W libc    : Access denied finding property "persist.adb.tls_server.enable"
+12-22 16:13:06.743  3116  3598 W libc    : Access denied finding property "service.adb.tls.port"
+12-22 16:13:07.879  3116  3688 W libc    : Access denied finding property "persist.adb.tls_server.enable"
+12-22 16:13:07.879  3116  3688 W libc    : Access denied finding property "service.adb.tls.port"
+12-22 16:13:08.838     0     0 I init    : Sending signal 9 to service 'idmap2d' (pid 463) process group...
+12-22 16:13:08.853     0     0 I init    : Service 'idmap2d' (pid 463) received signal 9
+12-22 16:13:09.074  1478  4543 W libc    : Access denied finding property "ro.hardware.chipname"
+12-22 16:13:09.304  3116  3688 W libc    : Access denied finding property "persist.adb.tls_server.enable"
+12-22 16:13:09.304  3116  3688 W libc    : Access denied finding property "service.adb.tls.port"
+12-22 16:13:09.870  3116  3376 W libc    : Access denied finding property "persist.adb.tls_server.enable"
+12-22 16:13:09.877  3116  3376 W libc    : Access denied finding property "service.adb.tls.port"
+12-22 16:13:10.388  3116  3598 W libc    : Access denied finding property "persist.adb.tls_server.enable"
+12-22 16:13:10.388  3116  3598 W libc    : Access denied finding property "service.adb.tls.port"
+12-22 16:13:11.081  3116  3598 W libc    : Access denied finding property "persist.adb.tls_server.enable"
+12-22 16:13:11.082  3116  3598 W libc    : Access denied finding property "service.adb.tls.port"
+12-22 16:13:12.111  3116  3598 W libc    : Access denied finding property "persist.adb.tls_server.enable"
+12-22 16:13:12.111  3116  3598 W libc    : Access denied finding property "service.adb.tls.port"
+12-22 16:13:12.936  3116  3598 W libc    : Access denied finding property "persist.adb.tls_server.enable"
+12-22 16:13:12.936  3116  3598 W libc    : Access denied finding property "service.adb.tls.port"
+12-22 16:13:13.906  1057  4209 W libc    : Access denied finding property "ro.vendor.aware_available"
+12-22 16:13:13.906  1057  4209 W libc    : Access denied finding property "ro.vendor.aware_available"
+12-22 16:13:13.907  1057  4209 W libc    : Access denied finding property "ro.vendor.aware_available"
+12-22 16:13:20.963     0     0 I init    : Sending signal 9 to service 'idmap2d' (pid 4629) process group...
+12-22 16:13:20.984     0     0 I init    : Service 'idmap2d' (pid 4629) received signal 9
+12-22 16:13:23.353  3116  3151 W libc    : Access denied finding property "persist.adb.tls_server.enable"
+12-22 16:13:23.354  3116  3151 W libc    : Access denied finding property "service.adb.tls.port"
+12-22 16:13:24.302  1057  1082 W libc    : Access denied finding property "ro.vendor.aware_available"
+12-22 16:13:24.302  1057  1082 W libc    : Access denied finding property "ro.vendor.aware_available"
+12-22 16:13:24.305  1057  1082 W libc    : Access denied finding property "ro.vendor.aware_available"
+12-22 16:13:24.314   522   573 I ActivityManager: Killing 4150:com.google.android.settings.intelligence/u0a118 (adj 0): change com.google.android.settings.intelligence
+12-22 16:13:24.314   522   573 I am_kill : [0,4150,com.google.android.settings.intelligence,0,change com.google.android.settings.intelligence]
+12-22 16:13:24.456   334   334 I Zygote  : Process 4150 exited due to signal 9 (Killed)
+12-22 16:13:24.496  1057  1082 W libc    : Access denied finding property "ro.vendor.aware_available"
+12-22 16:13:24.598  1057  1082 W libc    : Access denied finding property "ro.vendor.aware_available"
+12-22 16:13:24.606  1057  1082 W libc    : Access denied finding property "ro.vendor.aware_available"
+12-22 16:13:25.136  1057  1087 W libc    : Access denied finding property "ro.vendor.aware_available"
+12-22 16:13:25.136  1057  1087 W libc    : Access denied finding property "ro.vendor.aware_available"
+12-22 16:13:25.155  1057  1087 W libc    : Access denied finding property "ro.vendor.aware_available"
+12-22 16:13:26.702  1057  1087 W libc    : Access denied finding property "ro.vendor.aware_available"
+12-22 16:13:26.954  1057  1087 W libc    : Access denied finding property "ro.vendor.aware_available"
+12-22 16:13:27.112  1057  1087 W libc    : Access denied finding property "ro.vendor.aware_available"
+12-22 16:13:27.210  1057  1087 W libc    : Access denied finding property "ro.vendor.aware_available"
+12-22 16:13:34.800  5141  5143 W ziparchive: Unable to open '/data/app/~~DIf7WEkE9EPoMbsCJA2yzA==/io.github.gabrielxyz404.gabiflix-BggOGAscuM6W9rFRozjRwQ==/base.dm': No such file or directory
+12-22 16:13:34.800  5141  5143 W ziparchive: Unable to open '/data/app/~~DIf7WEkE9EPoMbsCJA2yzA==/io.github.gabrielxyz404.gabiflix-BggOGAscuM6W9rFRozjRwQ==/base.dm': No such file or directory
+12-22 16:13:34.812  5141  5143 I artd    : Running dex2oat: /apex/com.android.art/bin/art_exec --drop-capabilities --set-task-profile=Dex2OatBootComplete --set-priority=background --keep-fds=7:8:9:10 -- /apex/com.android.art/bin/dex2oat64 --zip-fd=7 --zip-location=/data/app/~~DIf7WEkE9EPoMbsCJA2yzA==/io.github.gabrielxyz404.gabiflix-BggOGAscuM6W9rFRozjRwQ==/base.apk --oat-fd=8 --oat-location=/data/app/~~DIf7WEkE9EPoMbsCJA2yzA==/io.github.gabrielxyz404.gabiflix-BggOGAscuM6W9rFRozjRwQ==/oat/x86_64/base.odex --output-vdex-fd=9 --swap-fd=10 --class-loader-context=PCL[] --classpath-dir=/data/app/~~DIf7WEkE9EPoMbsCJA2yzA==/io.github.gabrielxyz404.gabiflix-BggOGAscuM6W9rFRozjRwQ== --instruction-set=x86_64 --instruction-set-features=default --instruction-set-variant=x86_64 --compiler-filter=verify --compilation-reason=install --compact-dex-level=none --max-image-block-size=524288 --resolve-startup-const-strings=true --generate-mini-debug-info --runtime-arg -Xtarget-sdk-version:34 --runtime-arg -Xhidden-api-policy:enabled --runtime-arg -Xms64m --runtime-arg -Xmx512m --comments=app-version-name:1.0,app-version-code:999999,art-version:340818082
+12-22 16:13:34.812  5141  5143 I artd    : Opened FDs: 7:/data/app/~~DIf7WEkE9EPoMbsCJA2yzA==/io.github.gabrielxyz404.gabiflix-BggOGAscuM6W9rFRozjRwQ==/base.apk 8:/data/app/~~DIf7WEkE9EPoMbsCJA2yzA==/io.github.gabrielxyz404.gabiflix-BggOGAscuM6W9rFRozjRwQ==/oat/x86_64/base.odex.pTfOfX.tmp 9:/data/app/~~DIf7WEkE9EPoMbsCJA2yzA==/io.github.gabrielxyz404.gabiflix-BggOGAscuM6W9rFRozjRwQ==/oat/x86_64/base.vdex.7Y3w89.tmp 10:/data/app/~~DIf7WEkE9EPoMbsCJA2yzA==/io.github.gabrielxyz404.gabiflix-BggOGAscuM6W9rFRozjRwQ==/oat/x86_64/base.odex.swap.2i6YyZ.tmp 
+12-22 16:13:34.892  5144  5144 W dex2oat64: /apex/com.android.art/bin/dex2oat64 --zip-fd=7 --zip-location=/data/app/~~DIf7WEkE9EPoMbsCJA2yzA==/io.github.gabrielxyz404.gabiflix-BggOGAscuM6W9rFRozjRwQ==/base.apk --oat-fd=8 --oat-location=/data/app/~~DIf7WEkE9EPoMbsCJA2yzA==/io.github.gabrielxyz404.gabiflix-BggOGAscuM6W9rFRozjRwQ==/oat/x86_64/base.odex --output-vdex-fd=9 --swap-fd=10 --class-loader-context=PCL[] --classpath-dir=/data/app/~~DIf7WEkE9EPoMbsCJA2yzA==/io.github.gabrielxyz404.gabiflix-BggOGAscuM6W9rFRozjRwQ== --instruction-set=x86_64 --instruction-set-features=default --instruction-set-variant=x86_64 --compiler-filter=verify --compilation-reason=install --compact-dex-level=none --max-image-block-size=524288 --resolve-startup-const-strings=true --generate-mini-debug-info --runtime-arg -Xtarget-sdk-version:34 --runtime-arg -Xhidden-api-policy:enabled --runtime-arg -Xms64m --runtime-arg -Xmx512m --comments=app-version-name:1.0,app-version-code:999999,art-version:340818082
+12-22 16:13:34.892  5144  5144 I dex2oat64: /apex/com.android.art/bin/dex2oat64 --output-vdex-fd=9 --class-loader-context=PCL[] --classpath-dir=/data/app/~~DIf7WEkE9EPoMbsCJA2yzA==/io.github.gabrielxyz404.gabiflix-BggOGAscuM6W9rFRozjRwQ== --compiler-filter=verify --compilation-reason=install --compact-dex-level=none --max-image-block-size=524288 --resolve-startup-const-strings=true --generate-mini-debug-info --comments=app-version-name:1.0,app-version-code:999999,art-version:340818082
+12-22 16:13:35.749   522   573 I ArtService: Dexopt result: [packageName = io.github.gabrielxyz404.gabiflix] DexContainerFileDexoptResult{dexContainerFile=/data/app/~~DIf7WEkE9EPoMbsCJA2yzA==/io.github.gabrielxyz404.gabiflix-BggOGAscuM6W9rFRozjRwQ==/base.apk, primaryAbi=true, abi=x86_64, actualCompilerFilter=verify, status=PERFORMED, dex2oatWallTimeMillis=942, dex2oatCpuTimeMillis=570, sizeBytes=11556052, sizeBeforeBytes=0}
+12-22 16:13:35.752   522   573 V BackupManagerService: [UserID:0] restoreAtInstall pkg=io.github.gabrielxyz404.gabiflix token=1 restoreSet=0
+12-22 16:13:35.802   522   522 I notification_cancel_all: [1000,522,io.github.gabrielxyz404.gabiflix,0,0,0,5,NULL]
+12-22 16:13:35.810  1052  1052 D CarrierSvcBindHelper: onPackageAdded: io.github.gabrielxyz404.gabiflix
+12-22 16:13:35.818  1052  1368 D ImsResolver: maybeAddedImsService, packageName: io.github.gabrielxyz404.gabiflix
+12-22 16:13:35.838   522   805 I SdkSandboxManager: No SDKs used. Skipping SDK data reconcilation for CallingInfo{mUid=10192, mPackageName='io.github.gabrielxyz404.gabiflix, mAppProcessToken='null'}
+12-22 16:13:35.851   522  2361 I sysui_multi_action: [757,1243,758,4,806,io.github.gabrielxyz404.gabiflix,1241,android.permission.POST_NOTIFICATIONS]
+12-22 16:13:35.923   840   840 I SafetyLabelChangedBroadcastReceiver: received broadcast packageName: io.github.gabrielxyz404.gabiflix, current user: UserHandle{0}, packageChangeEvent: NEW_INSTALL, intent user: UserHandle{0}
+12-22 16:13:35.994  1647  1647 I AiAiEcho: AppFetcherImplV2 updateApps package:[io.github.gabrielxyz404.gabiflix], userId:[0], reason:[package is added.].
+12-22 16:13:36.009  1052  1052 D CarrierSvcBindHelper: onPackageModified: io.github.gabrielxyz404.gabiflix
+12-22 16:13:36.033   522  1936 I wm_create_activity: [0,40848415,8,io.github.gabrielxyz404.gabiflix/.MainActivity,NULL,NULL,NULL,268435456]
+12-22 16:13:36.034   522  1936 V SplashScreenExceptionList: SplashScreen checking exception for package io.github.gabrielxyz404.gabiflix (target sdk:34) -> false
+12-22 16:13:36.037   522  1936 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=io.github.gabrielxyz404.gabiflix/.MainActivity (has extras)} with LAUNCH_MULTIPLE from uid 2000 (BAL_ALLOW_PERMISSION) result code=0
+12-22 16:13:36.094   835   873 V WindowManagerShell: Transition requested: android.os.BinderProxy@7117cef TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=8 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=io.github.gabrielxyz404.gabiflix/.MainActivity } baseActivity=ComponentInfo{io.github.gabrielxyz404.gabiflix/io.github.gabrielxyz404.gabiflix.MainActivity} topActivity=ComponentInfo{io.github.gabrielxyz404.gabiflix/io.github.gabrielxyz404.gabiflix.MainActivity} origActivity=null realActivity=ComponentInfo{io.github.gabrielxyz404.gabiflix/io.github.gabrielxyz404.gabiflix.MainActivity} numActivities=1 lastActiveTime=86760 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@65d33fc} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 128 - 0, 0) topActivityInfo=ActivityInfo{c6e1a85 io.github.gabrielxyz404.gabiflix.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-22 16:13:36.141   522   550 I am_proc_start: [0,5179,10192,io.github.gabrielxyz404.gabiflix,next-top-activity,{io.github.gabrielxyz404.gabiflix/io.github.gabrielxyz404.gabiflix.MainActivity}]
+12-22 16:13:36.148  5179  5179 I xyz404.gabiflix: Using CollectorTypeCC GC.
+12-22 16:13:36.149   522   550 I ActivityManager: Start proc 5179:io.github.gabrielxyz404.gabiflix/u0a192 for next-top-activity {io.github.gabrielxyz404.gabiflix/io.github.gabrielxyz404.gabiflix.MainActivity}
+12-22 16:13:36.151  5179  5179 W xyz404.gabiflix: Unexpected CPU variant for x86: x86_64.
+12-22 16:13:36.151  5179  5179 W xyz404.gabiflix: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, tremont, kabylake, default
+12-22 16:13:36.170  5179  5179 E xyz404.gabiflix: Not starting debugger since process cannot load the jdwp agent.
+12-22 16:13:36.177   522  2326 I am_proc_bound: [0,5179,io.github.gabrielxyz404.gabiflix]
+12-22 16:13:36.183   522  2326 I wm_restart_activity: [0,40848415,8,io.github.gabrielxyz404.gabiflix/.MainActivity]
+12-22 16:13:36.187   522  2326 I wm_set_resumed_activity: [0,io.github.gabrielxyz404.gabiflix/.MainActivity,minimalResumeActivityLocked - onActivityStateChanged]
+12-22 16:13:36.207  5179  5179 D nativeloader: Configuring clns-6 for other apk /data/app/~~DIf7WEkE9EPoMbsCJA2yzA==/io.github.gabrielxyz404.gabiflix-BggOGAscuM6W9rFRozjRwQ==/base.apk. target_sdk_version=34, uses_libraries=, library_path=/data/app/~~DIf7WEkE9EPoMbsCJA2yzA==/io.github.gabrielxyz404.gabiflix-BggOGAscuM6W9rFRozjRwQ==/lib/x86_64:/data/app/~~DIf7WEkE9EPoMbsCJA2yzA==/io.github.gabrielxyz404.gabiflix-BggOGAscuM6W9rFRozjRwQ==/base.apk!/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/io.github.gabrielxyz404.gabiflix
+12-22 16:13:36.221  5179  5179 V GraphicsEnvironment: ANGLE GameManagerService for io.github.gabrielxyz404.gabiflix: false
+12-22 16:13:36.221  5179  5179 V GraphicsEnvironment: io.github.gabrielxyz404.gabiflix is not listed in per-application setting
+12-22 16:13:36.253  5179  5179 I GFUpdate: MainActivity.onCreate recriada=false
+12-22 16:13:36.259   522  2361 D CoreBackPreview: Window{586be7e u0 Splash Screen io.github.gabrielxyz404.gabiflix}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@567bbd7, mPriority=0, mIsAnimationCallback=false}
+12-22 16:13:36.300  1052  1368 D ImsResolver: maybeAddedImsService, packageName: io.github.gabrielxyz404.gabiflix
+12-22 16:13:36.334  1647  1647 I AiAiEcho: AppFetcherImpl onPackageChanged io.github.gabrielxyz404.gabiflix.
+12-22 16:13:36.351  1647  3238 I AiAiEcho: AppIndexer Package:[io.github.gabrielxyz404.gabiflix] UserProfile:[0] Enabled:[true].
+12-22 16:13:36.351  1647  3238 I AiAiEcho: AppFetcherImplV2 updateApps package:[io.github.gabrielxyz404.gabiflix], userId:[0], reason:[package is updated.].
+12-22 16:13:36.473  5179  5179 I GFUpdate: taxa do ecrã: sem modos
+12-22 16:13:36.479   522   539 V WindowManager: Sent Transition #7 createdAt=12-22 16:13:36.021 via request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=8 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=io.github.gabrielxyz404.gabiflix/.MainActivity } baseActivity=ComponentInfo{io.github.gabrielxyz404.gabiflix/io.github.gabrielxyz404.gabiflix.MainActivity} topActivity=ComponentInfo{io.github.gabrielxyz404.gabiflix/io.github.gabrielxyz404.gabiflix.MainActivity} origActivity=null realActivity=ComponentInfo{io.github.gabrielxyz404.gabiflix/io.github.gabrielxyz404.gabiflix.MainActivity} numActivities=1 lastActiveTime=86760 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{640cfea Task{ae2afb1 #8 type=standard A=10192:io.github.gabrielxyz404.gabiflix}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 128 - 0, 0) topActivityInfo=ActivityInfo{1ee02db io.github.gabrielxyz404.gabiflix.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-22 16:13:36.480   522   539 V WindowManager:     info={id=7 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{RemoteToken{640cfea Task{ae2afb1 #8 type=standard A=10192:io.github.gabrielxyz404.gabiflix}}} m=OPEN f=NONE leash=Surface(name=Task=8)/@0xdd088c sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0},{WCT{RemoteToken{7982178 Task{2ee785f #1 type=home}}} m=TO_BACK f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0xffc1e8d sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0}]}
+12-22 16:13:36.622  5179  5179 W xyz404.gabiflix: Entry not found
+12-22 16:13:36.724  5179  5210 I cr_VariationsUtils: Failed reading seed file "/data/user/0/io.github.gabrielxyz404.gabiflix/app_webview/variations_seed_new"
+12-22 16:13:36.725  5179  5210 I cr_VariationsUtils: Failed reading seed file "/data/user/0/io.github.gabrielxyz404.gabiflix/app_webview/variations_seed"
+12-22 16:13:36.948   522   550 I am_proc_start: [0,5228,99000,com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0,,{io.github.gabrielxyz404.gabiflix/org.chromium.content.app.SandboxedProcessService0:0}]
+12-22 16:13:36.948   522   550 I ActivityManager: Start proc 5228:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0ai9000 for  {io.github.gabrielxyz404.gabiflix/org.chromium.content.app.SandboxedProcessService0:0}
+12-22 16:13:37.043   522   984 D ConnectivityService: requestNetwork for uid/pid:10192/5179 activeRequest: null callbackRequest: 132 [NetworkRequest [ REQUEST id=133, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: io.github.gabrielxyz404.gabiflix UnderlyingNetworks: Null] ]] callback flags: 0 order: 2147483647
+12-22 16:13:37.047   522   757 D WifiNetworkFactory: got request NetworkRequest [ REQUEST id=133, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: io.github.gabrielxyz404.gabiflix UnderlyingNetworks: Null] ]
+12-22 16:13:37.047   522   757 D UntrustedWifiNetworkFactory: got request NetworkRequest [ REQUEST id=133, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: io.github.gabrielxyz404.gabiflix UnderlyingNetworks: Null] ]
+12-22 16:13:37.047   522   757 D OemPaidWifiNetworkFactory: got request NetworkRequest [ REQUEST id=133, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: io.github.gabrielxyz404.gabiflix UnderlyingNetworks: Null] ]
+12-22 16:13:37.047   522   757 D MultiInternetWifiNetworkFactory: got request NetworkRequest [ REQUEST id=133, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: io.github.gabrielxyz404.gabiflix UnderlyingNetworks: Null] ]
+12-22 16:13:37.081  1426  3039 I ProximityAuth: [RecentAppsMediator] Package added: (user=UserHandle{0}) io.github.gabrielxyz404.gabiflix
+12-22 16:13:37.085  1426  5099 I FontLog : Package io.github.gabrielxyz404.gabiflix has no metadata [CONTEXT service_id=132 ]
+12-22 16:13:37.134  5179  5179 I GFUpdate: checkAuto: procura
+12-22 16:13:37.178  5179  5179 I wm_on_create_called: [40848415,io.github.gabrielxyz404.gabiflix.MainActivity,performCreate,927]
+12-22 16:13:37.180  5179  5179 I wm_on_start_called: [40848415,io.github.gabrielxyz404.gabiflix.MainActivity,handleStartActivity,0]
+12-22 16:13:37.239  5179  5179 I wm_on_resume_called: [40848415,io.github.gabrielxyz404.gabiflix.MainActivity,RESUME_ACTIVITY,46]
+12-22 16:13:37.302  5179  5179 I wm_on_top_resumed_gained_called: [40848415,io.github.gabrielxyz404.gabiflix.MainActivity,topStateChangedWhenResumed]
+12-22 16:13:37.349   522  1936 D CoreBackPreview: Window{a86b556 u0 io.github.gabrielxyz404.gabiflix/io.github.gabrielxyz404.gabiflix.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@8f8c9d5, mPriority=0, mIsAnimationCallback=false}
+12-22 16:13:37.351   522   543 I input_focus: [Focus request a86b556 io.github.gabrielxyz404.gabiflix/io.github.gabrielxyz404.gabiflix.MainActivity,reason=UpdateInputWindows]
+12-22 16:13:37.540  1478  5295 I BlockstoreStorage: Clearing Blockstore Data for package io.github.gabrielxyz404.gabiflix [CONTEXT service_id=258 ]
+12-22 16:13:37.717   522   623 I input_focus: [Focus entering a86b556 io.github.gabrielxyz404.gabiflix/io.github.gabrielxyz404.gabiflix.MainActivity (server),reason=Window became focusable. Previous reason: NOT_VISIBLE]
+12-22 16:13:37.736   522   539 I sysui_multi_action: [319,463,321,453,322,1685,325,86,757,761,758,7,759,1,806,io.github.gabrielxyz404.gabiflix,871,io.github.gabrielxyz404.gabiflix.MainActivity,904,com.android.shell,905,0,945,167,1320,4,1321,4]
+12-22 16:13:37.742   522   539 I wm_activity_launch_time: [0,40848415,io.github.gabrielxyz404.gabiflix/.MainActivity,1685]
+12-22 16:13:37.742   522   539 I ActivityTaskManager: Displayed io.github.gabrielxyz404.gabiflix/.MainActivity for user 0: +1s685ms
+12-22 16:13:37.744   522  1913 D CoreBackPreview: Window{586be7e u0 Splash Screen io.github.gabrielxyz404.gabiflix EXITING}: Setting back callback null
+12-22 16:13:37.783  5179  5272 I GFUpdate: apks da release: [FramePlay-arm64-v8a.apk, FramePlay.apk, GabiFlix.apk] processadores: [x86_64, arm64-v8a] -> FramePlay-arm64-v8a.apk
+12-22 16:13:37.789   522  2363 W InputManager-JNI: Input channel object '586be7e Splash Screen io.github.gabrielxyz404.gabiflix (client)' was disposed without first being removed with the input manager!
+12-22 16:13:37.797   522  2363 I ImeTracker: io.github.gabrielxyz404.gabiflix:3328521b: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
+12-22 16:13:37.797   522  2363 I ImeTracker: io.github.gabrielxyz404.gabiflix:3328521b: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-22 16:13:37.859  1564  1564 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x12000000 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=io.github.gabrielxyz404.gabiflix fieldId=0 fieldName=null extras=null}, false)
+12-22 16:13:37.993  5179  5179 I GFUpdate: release=404 https://github.com/gabrielxyz404/GABIFLIX/releases/download/android/FramePlay-arm64-v8a.apk minha=999999 manual=false frente=true
+12-22 16:13:38.200  1052  1052 D CarrierSvcBindHelper: onPackageModified: io.github.gabrielxyz404.gabiflix
+12-22 16:13:38.215  1052  1368 D ImsResolver: maybeAddedImsService, packageName: io.github.gabrielxyz404.gabiflix
+12-22 16:13:38.586  1647  1647 I AiAiEcho: AppFetcherImpl onPackageChanged io.github.gabrielxyz404.gabiflix.
+12-22 16:13:38.586  1647  3304 I AiAiEcho: AppIndexer Package:[io.github.gabrielxyz404.gabiflix] UserProfile:[0] Enabled:[true].
+12-22 16:13:38.586  1647  3304 I AiAiEcho: AppFetcherImplV2 updateApps package:[io.github.gabrielxyz404.gabiflix], userId:[0], reason:[package is updated.].
+12-22 16:13:40.515     0     0 I init    : Sending signal 9 to service 'artd' (pid 5141) process group...
+12-22 16:13:42.221   334   334 I Zygote  : Process 1478 exited due to signal 9 (Killed)
+12-22 16:13:42.221   522  1888 I am_proc_died: [0,1478,com.google.android.gms,0,3]
+12-22 16:13:42.239   522  2318 I am_proc_died: [0,1426,com.google.android.gms.persistent,0,3]
+12-22 16:13:42.249   522  2318 I ActivityManager: Killing 5179:io.github.gabrielxyz404.gabiflix/u0a192 (adj 0): depends on provider com.google.android.gms/.fonts.provider.FontsProvider in dying proc com.google.android.gms.persistent (adj -10000)
+12-22 16:13:42.249   522  2318 I am_kill : [0,5179,io.github.gabrielxyz404.gabiflix,0,depends on provider com.google.android.gms/.fonts.provider.FontsProvider in dying proc com.google.android.gms.persistent (adj -10000)]
+12-22 16:13:42.265   334   334 I Zygote  : Process 1426 exited due to signal 9 (Killed)
+12-22 16:13:42.275   522  1888 I am_proc_died: [0,5179,io.github.gabrielxyz404.gabiflix,0,2]
+12-22 16:13:42.275   522  1888 I ActivityManager: Killing 5228:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0a192i0 (adj 0): isolated not needed
+12-22 16:13:42.275   522  1888 I am_kill : [0,5228,com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0,0,isolated not needed]
+12-22 16:13:42.275   522   823 I ImeTracker: io.github.gabrielxyz404.gabiflix:59f5d3e3: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_REMOVE_CLIENT
+12-22 16:13:42.275   522   823 I ImeTracker: io.github.gabrielxyz404.gabiflix:59f5d3e3: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-22 16:13:42.276   522   764 D ConnectivityService: releasing NetworkRequest [ REQUEST id=133, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: io.github.gabrielxyz404.gabiflix UnderlyingNetworks: Null] ] (release request)
+12-22 16:13:42.276   522   536 I WindowManager: WIN DEATH: Window{a86b556 u0 io.github.gabrielxyz404.gabiflix/io.github.gabrielxyz404.gabiflix.MainActivity}
+12-22 16:13:42.276   522   536 W InputManager-JNI: Input channel object 'a86b556 io.github.gabrielxyz404.gabiflix/io.github.gabrielxyz404.gabiflix.MainActivity (client)' was disposed without first being removed with the input manager!
+12-22 16:13:42.279   522  1888 W ActivityTaskManager: Force removing ActivityRecord{26f4c1f u0 io.github.gabrielxyz404.gabiflix/.MainActivity t8}: app died, no saved state
+12-22 16:13:42.279   522  1888 I wm_finish_activity: [0,40848415,8,io.github.gabrielxyz404.gabiflix/.MainActivity,proc died without state saved]
+12-22 16:13:42.279   522  1888 I wm_task_removed: [8,8,0,removeChild, last child = ActivityRecord{26f4c1f u0 io.github.gabrielxyz404.gabiflix/.MainActivity t-1 f}} in Task{ae2afb1 #8 type=standard A=10192:io.github.gabrielxyz404.gabiflix}]
+12-22 16:13:42.280   835   873 V WindowManagerShell: Transition requested: android.os.BinderProxy@2c4988c TransitionRequestInfo { type = CLOSE, triggerTask = TaskInfo{userId=0 taskId=8 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=io.github.gabrielxyz404.gabiflix/.MainActivity } baseActivity=ComponentInfo{io.github.gabrielxyz404.gabiflix/io.github.gabrielxyz404.gabiflix.MainActivity} topActivity=ComponentInfo{io.github.gabrielxyz404.gabiflix/io.github.gabrielxyz404.gabiflix.MainActivity} origActivity=null realActivity=ComponentInfo{io.github.gabrielxyz404.gabiflix/io.github.gabrielxyz404.gabiflix.MainActivity} numActivities=1 lastActiveTime=86907 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@c77cbd5} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 128 - 0, 0) topActivityInfo=ActivityInfo{adadfea io.github.gabrielxyz404.gabiflix.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=true isVisible=true isVisibleRequested=true isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-22 16:13:42.282   334   334 I Zygote  : Process 5179 exited due to signal 9 (Killed)
+12-22 16:13:42.369   522   536 I am_proc_died: [0,5228,com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0,0,10]
+12-22 16:13:42.376   994   994 I Zygote  : Process 5228 exited due to signal 9 (Killed)
+12-22 16:13:42.384   522   539 V WindowManager: Sent Transition #8 createdAt=12-22 16:13:42.279 via request=TransitionRequestInfo { type = CLOSE, triggerTask = TaskInfo{userId=0 taskId=8 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=io.github.gabrielxyz404.gabiflix/.MainActivity } baseActivity=ComponentInfo{io.github.gabrielxyz404.gabiflix/io.github.gabrielxyz404.gabiflix.MainActivity} topActivity=ComponentInfo{io.github.gabrielxyz404.gabiflix/io.github.gabrielxyz404.gabiflix.MainActivity} origActivity=null realActivity=ComponentInfo{io.github.gabrielxyz404.gabiflix/io.github.gabrielxyz404.gabiflix.MainActivity} numActivities=1 lastActiveTime=86907 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{640cfea Task{ae2afb1 #8 type=standard A=10192:io.github.gabrielxyz404.gabiflix}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 128 - 0, 0) topActivityInfo=ActivityInfo{1ee02db io.github.gabrielxyz404.gabiflix.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=true isVisible=true isVisibleRequested=true isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-22 16:13:43.187  5432  5522 W libc    : Access denied finding property "ro.hardware.chipname"
+12-22 16:13:43.942   522  1913 I am_proc_died: [0,4329,com.google.android.gms.ui,0,10]
+12-22 16:13:43.947   334   334 I Zygote  : Process 4329 exited due to signal 9 (Killed)
+12-22 16:13:44.389  3116  3688 W libc    : Access denied finding property "persist.adb.tls_server.enable"
+12-22 16:13:44.394  3116  3688 W libc    : Access denied finding property "service.adb.tls.port"
+12-22 16:13:53.788  3116  3598 W libc    : Access denied finding property "persist.adb.tls_server.enable"
+12-22 16:13:53.788  3116  3598 W libc    : Access denied finding property "service.adb.tls.port"
+12-22 16:13:54.996     0     0 I init    : processing action (persist.device_config.lmkd_native.thrashing_limit_critical=*) from (/system/etc/init/lmkd.rc:44)
+12-22 16:13:54.998     0     0 I init    : processing action (lmkd.reinit=1) from (/system/etc/init/lmkd.rc:10)
+12-22 16:13:55.001     0     0 I init    : starting service 'exec 23 (/system/bin/lmkd --reinit)'...
+12-22 16:13:55.021     0     0 I init    : ... started service 'exec 23 (/system/bin/lmkd --reinit)' has pid 5906
+12-22 16:13:54.768   133   133 I lowmemorykiller: lmkd data connection established
+12-22 16:13:54.805   133   133 I lowmemorykiller: Using psi monitors for memory pressure detection
+12-22 16:13:54.805   133   133 I lowmemorykiller: Properties reinitilized
+12-22 16:13:54.805  5906  5906 I lowmemorykiller: lmkd updated properties successfully
+12-22 16:13:54.806   133   133 I lowmemorykiller: lmkd data connection dropped
+12-22 16:13:54.806   133   133 I lowmemorykiller: closing lmkd data connection
+12-22 16:13:55.065     0     0 I init    : Service 'exec 23 (/system/bin/lmkd --reinit)' (pid 5906) exited with status 0 oneshot service took 0.062000 seconds in background
+12-22 16:13:55.068     0     0 I init    : Sending signal 9 to service 'exec 23 (/system/bin/lmkd --reinit)' (pid 5906) process group...
