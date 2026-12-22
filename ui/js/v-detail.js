@@ -154,6 +154,7 @@
         // «Continuar» (e o episódio seguinte de uma série que já se viu): toca já na fonte de sempre, no minuto onde parou, sem a janela; sem fonte igual abre a janela (FP.store.resumeDirect)
         function openMain(videoId, v, label, isSeries, lib) {
             var m = fullMeta();
+            if (FP.dl && FP.dl.playIfDownloaded(videoId)) return;
             if (FP.hasNative() && (label === 'Continuar' || (isSeries && lib && FP.store.latestSourceOfSeries(id, videoId)))) {
                 if (hint && hint.name && hint.name !== m.name && FP.lang() === 'pt') m = Object.assign({}, m, { name: hint.name });
                 FP.store.resumeDirect(m, videoId, function () { openSheet(videoId, v, false); });
@@ -553,6 +554,12 @@
                     if (FP.hasNative() || isSeries || epView) openMain(videoId, vobj, label, isSeries, lib);
                 };
             });
+            // «Transferir» (só app Android do telemóvel): filme ou o episódio aberto
+            if (FP.dl && FP.dl.supported()) phSet('dl', !isSeries || epView ? videoId : '', function () {
+                if (!ph.dl) { ph.dl = el('div', 'fp-dp-dl-slot'); ph.play.parentNode.insertBefore(ph.dl, ph.play.nextSibling); }
+                ph.dl.replaceChildren(); ph.dl.hidden = isSeries && !epView;
+                if (!ph.dl.hidden) ph.dl.appendChild(FP.dl.button(fullMeta(), videoId, vobj, false));
+            });
             // quatro ações redondas: ligadas às funções de sempre
             var yt = trailerId(meta);
             var canSeen = !isSeries || !!epView, seen = canSeen && watchedNow(meta, isSeries, epView), noSrc = isSeries && !epView && !target;
@@ -618,7 +625,9 @@
                 var nm = realName(v); if (nm) tx.appendChild(el('span', 'fp-d-ep-name', nm));
                 var dt = v.released ? fmtDate(v.released) : ''; if (dt) tx.appendChild(el('span', 'fp-d-ep-date', dt));
                 if (FP.store.episodeWatched(id, v.id, m.videos)) tx.appendChild(el('span', 'fp-d-ep-seen', '✓ ' + FP.t('Visto')));
-                row.appendChild(tx); row.addEventListener('click', function () { openSheet(v.id, v); }); list.appendChild(row);
+                row.appendChild(tx); row.addEventListener('click', function () { if (FP.dl && FP.dl.playIfDownloaded(v.id)) return; openSheet(v.id, v); });
+                if (FP.dl && FP.dl.supported() && !wm) { var wr = el('div', 'fp-dl-eprow'); wr.appendChild(row); wr.appendChild(FP.dl.button(m, v.id, v, true)); list.appendChild(wr); }
+                else list.appendChild(row);
             });
             if (wm) wrap.appendChild(list);
             return wrap;

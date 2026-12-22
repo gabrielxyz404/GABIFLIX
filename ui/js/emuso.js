@@ -39,7 +39,11 @@
     function fetchState() {
         if (!FP.api.signedIn()) return Promise.resolve(state([]));
         return FP.api.call('playingList', { type: 'PlayingList', deviceId: deviceId() })
-            .then(function (r) { return state((r && r.playing) || []); }, function () { return state([]); });
+            .then(function (r) {
+                // a transferência deste telemóvel regista-se para os outros verem; aqui não conta como «outro aparelho» (pausa quando se vê por Real-Debrid)
+                var mine = (FP.dl && FP.dl.emUsoTitle()) || '';
+                return state(((r && r.playing) || []).filter(function (u) { return !mine || u.title !== mine; }));
+            }, function () { return state([]); });
     }
     /** o que está em uso NESTE momento (antes de bloquear ou de tocar às cegas): responde em 1,5 s no máximo; sem resposta, nada em uso */
     function fresh() {

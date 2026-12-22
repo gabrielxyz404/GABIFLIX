@@ -14,6 +14,7 @@
         settings: 'M4 7h8M18 7h2M4 17h2M12 17h8M15 4.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM9 14.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5z',
         addons: 'M5.8 4h2.4A1.8 1.8 0 0 1 10 5.8v2.4A1.8 1.8 0 0 1 8.2 10H5.8A1.8 1.8 0 0 1 4 8.2V5.8A1.8 1.8 0 0 1 5.8 4zM5.8 14h2.4a1.8 1.8 0 0 1 1.8 1.8v2.4A1.8 1.8 0 0 1 8.2 20H5.8A1.8 1.8 0 0 1 4 18.2v-2.4A1.8 1.8 0 0 1 5.8 14zM15.8 4h2.4A1.8 1.8 0 0 1 20 5.8v2.4a1.8 1.8 0 0 1-1.8 1.8h-2.4A1.8 1.8 0 0 1 14 8.2V5.8A1.8 1.8 0 0 1 15.8 4zM17 14v6M14 17h6',
         refresh: 'M19.5 12a7.5 7.5 0 1 1-2.2-5.3M19.5 4.5v4h-4',
+        download: 'M12 4v11M7 11l5 5 5-5M5 20h14',
         clock: 'M12 4.5a7.5 7.5 0 1 0 0 15 7.5 7.5 0 0 0 0-15zM12 8.2V12l2.6 1.6',
         logout: 'M14 4.5h2.5A2.5 2.5 0 0 1 19 7v10a2.5 2.5 0 0 1-2.5 2.5H14M10 8l-4 4 4 4M6 12h9',
         go: 'M9 6l6 6-6 6',
@@ -106,7 +107,7 @@
     // Mac: "Pesquisar" no cabeçalho do Início vira o próprio campo (o mesmo FP.searchInput e o mesmo motor de v-search.js); inline = campo ativo no cabeçalho
     var inline = false, inlineSearched = false, inlineTimer = 0;
     // os ícones da barra de navegação são os de traço do menu; o separador escolhido fica com o traço mais grosso
-    var NAV = { home: 'home', search: 'search', clock: 'clock', gear: 'settings' };
+    var NAV = { home: 'home', search: 'search', clock: 'clock', gear: 'settings', download: 'download' };
     function setIcon(a, n, on, size) {
         var cur = a.querySelector('svg');
         if (!cur) { cur = FP.line(NAV[n], size); a.insertBefore(cur, a.firstChild); }
@@ -193,12 +194,13 @@
         }, true);
 
         bnav = el('nav', 'fp-bnav'); bnav.hidden = true; bnav.setAttribute('aria-label', FP.t('Navegação'));
-        [['home', FP.t('Início'), '#/'], ['clock', FP.t('Mais tarde'), '#/library'], ['search', FP.t('Pesquisar'), '#/search']].forEach(function (t) {
+        [['home', FP.t('Início'), '#/'], ['clock', FP.t('Mais tarde'), '#/library'], ['search', FP.t('Pesquisar'), '#/search']].concat(FP.dl && FP.dl.supported() ? [['download', FP.t('Transferências'), '#/transferencias']] : []).forEach(function (t) {
             var a = el('a', 'fp-tab' + (t[2] === '#/' ? ' selected' : '')); a.href = t[2]; a.setAttribute('data-fp', 'tab-' + t[0]);
             a.appendChild(FP.line(NAV[t[0]])); a.appendChild(el('span', 'fp-tab-label', t[1]));
             a.addEventListener('click', function (e) { e.preventDefault(); FP.router.go(t[2]); });
             bnav.appendChild(a);
         });
+        if (FP.dl && FP.dl.supported()) bnav.classList.add('has-dl');
         var side = el('div', 'fp-side'); side.hidden = true;
         if (!FP.app) {
             // navegador: barra vertical só com ícones (Início, Mais tarde, Pesquisar, Definições)
@@ -228,7 +230,7 @@
         top.classList.toggle('is-detail', route === 'detail');
         var cfg = route === 'settings', lib = route === 'library', srch = route === 'search', adn = route === 'addons';
         var wideApp = FP.app === 'mac' || (FP.app === 'android' && mac);   // Mac e tablet Android: o mesmo topo (voltar + nome «FramePlay» que leva ao Início); a barra lateral do tablet não tem ligações
-        backBtn.hidden = home || (wideApp ? false : ((cfg && mac) || lib || srch || adn));   // Mac: a seta de voltar em todas as páginas internas, como o topo compacto do telemóvel
+        backBtn.hidden = home || (route === 'transferencias' && !/^#\/transferencias\/./.test(location.hash)) || (wideApp ? false : ((cfg && mac) || lib || srch || adn));   // Mac: a seta de voltar em todas as páginas internas, como o topo compacto do telemóvel
         logoBox.hidden = !(home || cfg || lib || srch || adn) || (FP.app === 'mac' && mac && route === 'servico');
         var showHome = wideApp && route !== 'login' && route !== 'perfis';
         homeBtn.hidden = !showHome; svcSlot.hidden = !(svcNode && route === 'servico');
@@ -239,10 +241,10 @@
         titleEl.hidden = route === 'servico' || (srch && !isSearch);
         if (isSearch) { logoBox.setAttribute('role', 'button'); logoBox.tabIndex = 0; logoBox.setAttribute('aria-label', FP.t('Pesquisar')); titleEl.textContent = FP.t('Pesquisar'); }
         else { logoBox.removeAttribute('role'); logoBox.removeAttribute('tabindex'); logoBox.removeAttribute('aria-label'); titleEl.textContent = cfg ? FP.t('Definições') : lib ? FP.t('Mais tarde') : adn ? 'Addons' : FP.t('Início'); }
-        bnav.hidden = route === 'login' || route === 'perfis' || mac || !(home || lib || srch || adn);
+        bnav.hidden = route === 'login' || route === 'perfis' || mac || !(home || lib || srch || adn || route === 'transferencias');
         // Pesquisar e Mais tarde: o Tab vai do campo/lista aos filtros e aos cartões (os botões do cabeçalho e da barra de baixo não entram na sequência)
         [].forEach.call(document.querySelectorAll('.fp-top-btn, .fp-tab'), function (b) { if (lib || srch || adn) b.tabIndex = -1; else b.removeAttribute('tabindex'); });
-        var cur = adn ? '' : lib ? 'clock' : srch ? 'search' : 'home';
+        var cur = route === 'transferencias' ? 'download' : adn ? '' : lib ? 'clock' : srch ? 'search' : 'home';
         [].forEach.call(bnav.querySelectorAll('.fp-tab'), function (a) { var n = a.getAttribute('data-fp').slice(4), on = n === cur; a.classList.toggle('selected', on); setIcon(a, n, on, 23.8); });
         FP._side.hidden = route === 'login' || route === 'perfis' || nf || !mac || !!FP.app;
         var scur = adn ? '' : cfg ? 'gear' : lib ? 'clock' : srch ? 'search' : 'home';
