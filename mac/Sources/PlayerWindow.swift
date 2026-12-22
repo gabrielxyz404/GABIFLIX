@@ -1145,6 +1145,8 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
         stepResume(t)
         restoreVolume()
         applyRememberedAudio()
+        avoidSilentAudio()
+        audioAuto?.audioTrackId = Int(player.currentAudioTrackIndex)
         audioDeLang()
         applyRemembered()
         attachReadySubs()
@@ -1619,6 +1621,7 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
 
     private func chooseAudioTrack(_ id: Int) {
         audioRestoreDone = true
+        silentTries = 0; silentDone = id == -1   // se a escolhida for TrueHD, volta a uma que o Mac toque
         player.currentAudioTrackIndex = Int32(id)
         if id == -1 { return }
         let names = (player.audioTrackNames as? [String]) ?? []
@@ -1633,6 +1636,37 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
             audioLangDone = false
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { [weak self] in self?.audioDeLang() }   // áudio alemão escolhido à mão: sem língua lembrada, legendas em alemão
         }
+    }
+
+    // O VLCKit não traz descodificador de TrueHD/MLP ("codec not found (TrueHD Audio)"): com essa faixa o filme ficava sem som nenhum.
+    private var silentTries = 0, silentDone = false
+    private static let noDecoder: Set<UInt32> = Set(["trhd", "mlp "].map { $0.utf8.enumerated().reduce(UInt32(0)) { $0 | UInt32($1.element) << UInt32(8 * $1.offset) } })
+
+    private func avoidSilentAudio() {
+        guard startedPlaying, audioRestoreDone, !silentDone, !finished else { return }
+        silentTries += 1
+        let audio = ((player.media?.tracksInformation as? [[String: Any]]) ?? []).filter { ($0[VLCMediaTracksInformationType] as? String) == VLCMediaTracksInformationTypeAudio }
+        if audio.isEmpty { silentDone = silentTries > 25; return }
+        silentDone = true
+        func num(_ d: [String: Any], _ k: String) -> Int { return (d[k] as? NSNumber)?.intValue ?? -1 }
+        let bad = audio.filter { PlayerWindowController.noDecoder.contains(UInt32(truncatingIfNeeded: num($0, VLCMediaTracksInformationCodec))) }
+        let badIds = Set(bad.map { num($0, VLCMediaTracksInformationId) })
+        let cur = Int(player.currentAudioTrackIndex)
+        guard !bad.isEmpty, cur == -1 || badIds.contains(cur) else { return }
+        func lang(_ id: Int) -> String { return audio.first { num($0, VLCMediaTracksInformationId) == id }?[VLCMediaTracksInformationLanguage] as? String ?? "" }
+        let want = lang(badIds.contains(cur) ? cur : num(bad[0], VLCMediaTracksInformationId))
+        let names = (player.audioTrackNames as? [String]) ?? []
+        let ids = (player.audioTrackIndexes as? [NSNumber])?.map { $0.intValue } ?? []
+        let ok = ids.enumerated().filter { $0.element != -1 && $0.offset < names.count && !badIds.contains($0.element) }
+        let main = ok.filter { !names[$0.offset].lowercased().contains("comment") }
+        guard let pick = main.first(where: { lang($0.element) == want }) ?? main.first ?? ok.first else {
+            log("áudio: só há TrueHD, que o Mac não toca")
+            notice("Esta fonte só tem som TrueHD, que o Mac não toca. Escolhe outra fonte.", seconds: 8)
+            return
+        }
+        player.currentAudioTrackIndex = Int32(pick.element)
+        log("áudio: a faixa TrueHD não toca no Mac; passa para \(names[pick.offset]) (faixa \(pick.element))")
+        notice("O som TrueHD não toca no Mac: passei para «\(names[pick.offset])»", seconds: 4)
     }
 
     private func cycleAudio() {
@@ -3639,9 +3673,10 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
         case "captura":
             // captura S L (ms): guarda de comprimento / onde cai o primeiro clique (arquivo de cliques, só nos testes)
             let st = n, ln = w.count > 2 ? Int(w[2]) ?? 60000 : 60000
-            let u = url
+            let u = url, trk = Int(player.currentAudioTrackIndex)
             DispatchQueue.global(qos: .utility).async { [weak self] in
-                let r = AudioSyncCore().captureClicksProbe(url: u, startMs: st, lenMs: ln)
+                let probe = AudioSyncCore(); probe.audioTrackId = trk
+                let r = probe.captureClicksProbe(url: u, startMs: st, lenMs: ln)
                 self?.log(r)
             }
         case "flowcancel": flowCancel()

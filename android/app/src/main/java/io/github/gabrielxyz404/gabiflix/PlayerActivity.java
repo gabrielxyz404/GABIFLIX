@@ -4253,6 +4253,7 @@ public class PlayerActivity extends Activity {
         @Override public int audioTrackId() {
             if (player == null) return -1;
             try {
+                if (player instanceof ExoEngine) { int n = ((ExoEngine) player).audioOrder(); return n < 0 ? -1 : AudioCap.BY_ORDER - n; }
                 return player.getAudioTrack();
             } catch (Throwable e) { return -1; }
         }

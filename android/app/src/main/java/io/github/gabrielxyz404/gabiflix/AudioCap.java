@@ -93,6 +93,9 @@ final class AudioCap {
     }
 
     private final Context ctx;
+    /** faixa de áudio pedida pela ordem no ficheiro (BY_ORDER - n, n a partir de 0): o Exo numera as faixas à maneira dele e um número que o libVLC não conhece dá zero som */
+    static final int BY_ORDER = -100;
+
     private volatile boolean cancelled;
     /** engasgo do filme: interrompe SÓ a captura em curso (o VAD, que olha para `cancelled`, não é afetado) */
     private volatile boolean stallCancelled;

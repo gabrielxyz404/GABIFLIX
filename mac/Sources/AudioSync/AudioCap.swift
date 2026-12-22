@@ -58,12 +58,13 @@ final class AudioCap {
     /** Bloqueia até terminar (ou cancelar/estourar o tempo). Chamar só fora da thread principal.
         firstDataS: quanto esperar pelo PRIMEIRO dado (a busca no arquivo remoto); stallS: quanto aceitar sem crescer depois disso (rede ou servidor travado);
         minPartialS: se o tempo ou a leitura acabar com pelo menos tanto áudio, vale como janela mais curta (0 = só a janela inteira). */
-    func capture(url: URL, startMs: Int, durMs: Int, out: URL, timeoutS: Double, firstDataS: Double = 60, stallS: Double = 30, minPartialS: Double = 0) -> Out {
+    func capture(url: URL, startMs: Int, durMs: Int, out: URL, timeoutS: Double, firstDataS: Double = 60, stallS: Double = 30, minPartialS: Double = 0, audioTrackId: Int = -1) -> Out {
         var r = Out()
         try? FileManager.default.removeItem(at: out)
         if isCancelled { r.end = "cancelado"; return r }
         let startS = Double(startMs) / 1000.0, durS = Double(durMs) / 1000.0
-        let opts: [String] = [":no-video", ":no-spu", ":network-caching=600", ":http-reconnect",
+        // no-sout-all: sem isto o VLC grava TODAS as faixas de áudio e fica a que chegar primeiro (medido: a certa só saiu em 3 de 10 capturas)
+        let opts: [String] = [":no-video", ":no-spu", ":network-caching=600", ":http-reconnect", ":no-sout-all"] + (audioTrackId >= 0 ? [":audio-track-id=\(audioTrackId)"] : []) + [
                               ":start-time=\(String(format: "%.3f", startS))", ":stop-time=\(String(format: "%.3f", startS + durS))",
                               ":sout=#transcode{acodec=s16l,channels=1,samplerate=\(AudioWavPcm.fileRate)}:std{access=file,mux=wav,dst=\(out.path)}"]
         var pl: VLCMediaPlayer! = nil

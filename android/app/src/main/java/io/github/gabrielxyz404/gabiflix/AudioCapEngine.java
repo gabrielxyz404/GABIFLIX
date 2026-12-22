@@ -134,7 +134,10 @@ final class AudioCapEngine {
         media.addOption(":network-caching=600");
         if (cfg == 1) { media.addOption(":avcodec-hw=none"); media.addOption(":avcodec-threads=1"); }
         media.addOption(":http-reconnect");
+        // sem isto o libVLC grava TODAS as faixas de áudio e fica a que chegar primeiro: medido, a certa só saiu em 3 de 10 capturas (comentários, dobragens...)
+        media.addOption(":no-sout-all");
         if (audioTrackId >= 0) media.addOption(":audio-track-id=" + audioTrackId);
+        else if (audioTrackId <= AudioCap.BY_ORDER) media.addOption(":audio-track=" + (AudioCap.BY_ORDER - audioTrackId));
         media.addOption(":start-time=" + (startMs / 1000.0));
         media.addOption(":stop-time=" + ((startMs + durMs) / 1000.0));
         media.addOption(":sout=#transcode{acodec=s16l,channels=1,samplerate=" + io.github.gabrielxyz404.gabiflix.audiosync.WavPcm.FILE_RATE + "}:std{access=file,mux=wav,dst=" + out.getAbsolutePath() + "}");

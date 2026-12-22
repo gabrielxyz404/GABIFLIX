@@ -153,6 +153,8 @@ final class AudioSyncCore {
 
     private let dir: URL
     private let cap = AudioCap()
+    /// a faixa de áudio que está a tocar (id do VLC): é essa que se ouve; -1 = a principal do ficheiro
+    var audioTrackId = -1
     /** capturas extras em paralelo (botão numa rede lenta: as latências de cada busca se sobrepõem em vez de somar); cada uma tem o seu player */
     private var extraCaps: [AudioCap] = []
     private let extraLock = NSLock()
@@ -526,7 +528,7 @@ final class AudioSyncCore {
         try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         let wav = dir.appendingPathComponent("clk\(startMs).wav")
         defer { try? FileManager.default.removeItem(at: wav); c.close() }
-        let co = c.capture(url: url, startMs: startMs, durMs: lenMs, out: wav, timeoutS: 120)
+        let co = c.capture(url: url, startMs: startMs, durMs: lenMs, out: wav, timeoutS: 120, audioTrackId: audioTrackId)
         let pcm = AudioCap.readWav(wav)
         var peaks: [Double] = []
         var i = 0
@@ -557,10 +559,10 @@ final class AudioSyncCore {
         let budgetS = deadline.map { Double($0 - AudioSyncCore.nowMs()) / 1000.0 } ?? 420
         if cfg == 1 { cp.close() }
         let co: AudioCap.Out
-        if deadline == nil { co = cp.capture(url: url, startMs: startMs, durMs: lenMs, out: wav, timeoutS: 420, minPartialS: 0) }
+        if deadline == nil { co = cp.capture(url: url, startMs: startMs, durMs: lenMs, out: wav, timeoutS: 420, minPartialS: 0, audioTrackId: audioTrackId) }
         else {
             // primeiro dado em 30 s, parada de 20 s; o PCM que vier, mesmo curto, volta (quem decide se serve é o CaptureFill)
-            co = cp.capture(url: url, startMs: startMs, durMs: lenMs, out: wav, timeoutS: max(5, budgetS), firstDataS: 30, stallS: 20, minPartialS: 0)
+            co = cp.capture(url: url, startMs: startMs, durMs: lenMs, out: wav, timeoutS: max(5, budgetS), firstDataS: 30, stallS: 20, minPartialS: 0, audioTrackId: audioTrackId)
         }
         statLock.lock()
         o.st.captureWallMs += AudioSyncCore.nowMs() - t0

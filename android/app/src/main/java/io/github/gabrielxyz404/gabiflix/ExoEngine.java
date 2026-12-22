@@ -73,7 +73,7 @@ final class ExoEngine implements Engine {
     private volatile String decoderName = "?", audioMime = "?", videoMime = "?";
 
     // faixas
-    private static final class Ref { int id; Tracks.Group group; int idx; }
+    private static final class Ref { int id, order; Tracks.Group group; int idx; }
     private final ArrayList<Ref> audioRefs = new ArrayList<>(), textRefs = new ArrayList<>();
     private final ArrayList<String> slaveNames = new ArrayList<>();
     private int audioWanted = Integer.MIN_VALUE;   // MIN_VALUE = a escolha automática do Exo
@@ -248,7 +248,7 @@ final class ExoEngine implements Engine {
         ArrayList<Ref> a = new ArrayList<>(), t = new ArrayList<>();
         ArrayList<Track> at = new ArrayList<>(), st = new ArrayList<>();
         at.add(new Track(-1, "Desativado")); st.add(new Track(-1, "Desativado"));
-        int an = 0, tn = 0, skippedImage = 0, autoAudio = -1;
+        int an = 0, tn = 0, skippedImage = 0, autoAudio = -1, audioN = 0;
         boolean anyAudio = false, anyAudioOk = false, anyVideo = false, anyVideoOk = false;
         String audioWhy = "", videoWhy = "";
         List<Tracks.Group> groups = tracks.getGroups();
@@ -258,10 +258,11 @@ final class ExoEngine implements Engine {
                 Format f = g.getTrackFormat(i);
                 boolean ok = g.isTrackSupported(i);
                 if (type == C.TRACK_TYPE_AUDIO) {
+                    int order = audioN++;   // conta também as que o aparelho não toca (TrueHD...): é a ordem no ficheiro
                     anyAudio = true; anyAudioOk |= ok;
                     if (!ok) audioWhy += (audioWhy.isEmpty() ? "" : ",") + f.sampleMimeType;
                     if (!ok) continue;
-                    Ref r = new Ref(); r.id = ++an; r.group = g; r.idx = i; a.add(r);
+                    Ref r = new Ref(); r.id = ++an; r.order = order; r.group = g; r.idx = i; a.add(r);
                     at.add(new Track(r.id, trackName(f, "Track", r.id, false)));
                     if (g.isTrackSelected(i)) { autoAudio = r.id; audioMime = String.valueOf(f.sampleMimeType); }
                 } else if (type == C.TRACK_TYPE_VIDEO) {
@@ -400,6 +401,9 @@ final class ExoEngine implements Engine {
     // ---------------- faixas ----------------
     @Override public Track[] getAudioTracks() { return cAudio; }
     @Override public int getAudioTrack() { return audioWanted == Integer.MIN_VALUE ? cAudioSel : audioWanted; }
+
+    /** a posição no ficheiro (a partir de 0) da faixa de áudio em uso; -1 = não se sabe */
+    int audioOrder() { Ref r = find(audioRefs, getAudioTrack()); return r == null ? -1 : r.order; }
 
     @Override public boolean setAudioTrack(int id) {
         onMain(() -> {

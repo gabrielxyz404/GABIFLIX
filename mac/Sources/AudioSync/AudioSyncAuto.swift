@@ -124,6 +124,8 @@ final class AudioSyncAuto {
 
     private let h: AudioSyncHost
     private let core = AudioSyncCore()
+    /// a faixa de áudio a tocar (id do VLC), para a captura ouvir essa
+    var audioTrackId: Int { get { core.audioTrackId } set { core.audioTrackId = newValue } }
     private let queue = DispatchQueue(label: "frameplay.audiosync", qos: .utility)
     private let token = AudioBox<Int>(0)
     private var started = false, stopped = false
