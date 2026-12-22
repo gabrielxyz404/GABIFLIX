@@ -844,10 +844,11 @@ final class AudioSyncAuto {
     /** resultado sem confiança (recusada, erro de captura, engasgo): uma segunda tentativa, 20 min depois, e para */
     private void inconclusive(Sub s, String k, String why, String userMsg) {
         s.attempts++;
-        if (s.attempts >= 4) {
+        // captura falhada: repetir lê centenas de MB em 4K e quase nunca muda o resultado, por isso só uma segunda vez
+        if (s.attempts >= (why.startsWith("erro") ? 2 : 4)) {
             s.st = OFF;
             s.retryPending = false;
-            trigger("sem-confiança", k, "parar: " + why + " (4 tentativas feitas)");
+            trigger("sem-confiança", k, "parar: " + why + " (" + s.attempts + " tentativas feitas)");
             status(userMsg + " Parei de tentar sozinho: usa Sincronizar automaticamente no painel.", TONE_WARN);
         } else {
             s.st = NEW;

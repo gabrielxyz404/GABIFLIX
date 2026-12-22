@@ -784,10 +784,11 @@ final class AudioSyncAuto {
     /** resultado sem confiança (recusada, erro de captura): nova tentativa ~45 s depois (janelas noutro ponto, somando as já ouvidas), outra 10 min depois, e só então pára */
     private func inconclusive(_ s: Sub, _ k: String, _ why: String) {
         s.attempts += 1
-        if s.attempts >= 4 {
+        // captura falhada: repetir lê centenas de MB em 4K e quase nunca muda o resultado, por isso só uma segunda vez
+        if s.attempts >= (why.hasPrefix("erro") ? 2 : 4) {
             s.st = .off
             s.retryPending = false
-            trigger("sem-confiança", k, "parar: \(why) (4 tentativas feitas)")
+            trigger("sem-confiança", k, "parar: \(why) (\(s.attempts) tentativas feitas)")
         } else {
             let wait = s.attempts == 1 ? retryMs : s.attempts == 2 ? 3 * 60_000 : lastRetryMs
             s.st = .new
