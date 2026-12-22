@@ -35,6 +35,7 @@ jobs:
         run: |
           set +e
           gradle -p android lintRelease --no-daemon -q > lint.log 2>&1
+          [ -f android/app/build/reports/lint-newapi.txt ] || { grep -vE 'https?://' lint.log | head -40; }   # o Gradle falhou antes do lint: mostra porquê
           tail -3 lint.log
           python3 tools/tv-compat-teste/lint_filtrar.py android/app/build/reports/lint-newapi.txt | tee -a "$GITHUB_STEP_SUMMARY"
           exit ${PIPESTATUS[0]}
