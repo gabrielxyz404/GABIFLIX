@@ -1,7 +1,7 @@
-"""Diagnóstico temporário: arranques a frio repetidos (instalação limpa); em cada falha guarda a razão da saída e o registo completo."""
-import json, re, subprocess, sys, time, urllib.request
+"""Diagnóstico temporário: a Activity é recriada a meio do arranque (troca da barra de navegação); a página chega a abrir? APK antigo (sem a correção) e novo."""
+import json, subprocess, sys, time, urllib.request
 import websocket
-APK, OUT = sys.argv[1], sys.argv[3]
+NEW, OUT = sys.argv[1], sys.argv[3]
 PKG = "io.github.gabrielxyz404.gabiflix"
 WEB = "http://10.0.2.2:8099/ui/index.html?fpt=http://10.0.2.2:8099#/detail/movie/tt0000001"
 def adb(*a): return subprocess.run(["adb"] + list(a), capture_output=True, text=True, errors="replace").stdout
@@ -22,28 +22,22 @@ def page_ok():
     except Exception:
         return False
     return False
-res = []
-for i in range(14):
-    adb("uninstall", PKG); adb("install", APK)
+res, k = [], 0
+for nome, apk in (("antigo", "/tmp/antigo.apk"), ("novo", NEW)):
+    adb("uninstall", PKG); adb("install", apk)
     adb("shell", "pm", "grant", PKG, "android.permission.POST_NOTIFICATIONS")
-    adb("logcat", "-b", "all", "-c")
-    adb("shell", "am", "start", "-n", PKG + "/.MainActivity", "--es", "gfTestWeb", "'%s'" % WEB)
-    end, ok, first_pid, died = time.time() + 45, False, "", False
-    while time.time() < end:
-        time.sleep(2)
-        pid = adb("shell", "pidof", PKG).strip()
-        if pid and not first_pid: first_pid = pid
-        if first_pid and pid != first_pid: died = True; break
-        if page_ok(): ok = True; break
-    if ok:
-        time.sleep(8)
-        if adb("shell", "pidof", PKG).strip() != first_pid: ok, died = False, True
-    focus = " ".join(l.strip() for l in adb("shell", "dumpsys", "window").splitlines() if "mCurrentFocus" in l)
-    line = "arranque %d: %s%s foco=%s" % (i, "ok" if ok else "FALHA", " (o processo saiu)" if died else "", focus)
-    print(line, flush=True); res.append(line)
-    if not ok:
-        open(OUT + "/falha%d-saida.txt" % i, "w").write(adb("shell", "dumpsys", "activity", "exit-info", PKG))
-        log = adb("logcat", "-b", "all", "-d")
-        open(OUT + "/falha%d.log" % i, "w").write("\n".join(l for l in log.splitlines() if not re.search(r"SearchTargetUtil|bitmap_url", l))[-600000:])
-        with open(OUT + "/falha%d.png" % i, "wb") as f: subprocess.run(["adb", "exec-out", "screencap", "-p"], stdout=f)
+    for atraso in (0.6, 0.9, 1.2, 1.6, 2.0, 2.6):
+        adb("shell", "am", "force-stop", PKG); adb("logcat", "-c")
+        adb("shell", "am", "start", "-n", PKG + "/.MainActivity", "--es", "gfTestWeb", "'%s'" % WEB)
+        time.sleep(atraso)
+        k += 1
+        adb("shell", "cmd", "overlay", "enable-exclusive", "--category", "com.android.internal.systemui.navbar." + ("threebutton" if k % 2 else "gestural"))
+        end, ok = time.time() + 30, False
+        while time.time() < end and not ok:
+            time.sleep(2); ok = page_ok()
+        rec = "recriada=true" in adb("logcat", "-d", "-s", "GFUpdate:I")
+        line = "%s atraso=%.1fs recriada=%s pagina=%s" % (nome, atraso, rec, "abriu" if ok else "NAO ABRIU")
+        print(line, flush=True); res.append(line)
+        if not ok:
+            with open(OUT + "/%s-%.1f.png" % (nome, atraso), "wb") as f: subprocess.run(["adb", "exec-out", "screencap", "-p"], stdout=f)
 open(OUT + "/arranques.txt", "w").write("\n".join(res) + "\n")
