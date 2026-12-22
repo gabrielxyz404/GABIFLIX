@@ -73,7 +73,7 @@ if wait("!!(window.FP&&FP.setLang&&document.querySelector('.fp-d-play'))", 120):
 time.sleep(3)
 check("ficha com «Transferir»", wait("!!document.querySelector('[data-fp=dl-btn]')", 120))
 if fails:   # sem a ficha não há prova: guarda o que o sistema diz
-    open(OUT + "/arranque.log", "w").write("\n".join(l for l in adb("logcat", "-d").splitlines() if re.search(r"GF|chromium|ANR|AndroidRuntime|ActivityManager.*gabiflix|MainActivity", l))[-60000:])
+    open(OUT + "/arranque.log", "w").write("\n".join(l for l in adb("logcat", "-b", "all", "-d").splitlines() if re.search(r"GF|gabiflix|AndroidRuntime|Fatal|DEBUG +:|libc +:|lowmemory|lmkd|Killing|am_kill|am_proc_died|am_crash|tombstone|signal [0-9]", l))[-150000:])
 time.sleep(3); shot("1-ficha")
 js("document.querySelector('[data-fp=dl-btn]').click()")
 check("folha com a qualidade", wait("!!document.querySelector('[data-fp=dl-q-normal]')", 40))
