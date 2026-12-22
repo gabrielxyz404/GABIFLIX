@@ -29,10 +29,23 @@ tela_abre --es gfTestScreen perfis; espera TvProfilesActivity 30; shot t-perfis-
 key DPAD_RIGHT; shot t-perfis-quem-foco2 1
 tela_abre --es gfTestScreen perfis-criar; espera TvProfilesActivity 30; shot t-perfis-primeiro 3
 key DPAD_CENTER; shot t-perfis-primeiro-avatares 2
+# o OK no campo «Nome» tem de abrir o teclado (na TV não há outra maneira de escrever), no primeiro perfil e no editar; o Voltar fecha-o e as setas continuam
+teclado() { adb shell dumpsys input_method 2>/dev/null | tr -d '\r' | grep -q "mInputShown=true"; }
+tela_abre --es gfTestScreen perfis-criar; espera TvProfilesActivity 30; sleep 3
+key DPAD_DOWN; if teclado; then mau "perfis: o teclado abriu só com o foco"; else ok "perfis: o foco no nome não abre o teclado"; fi
+key DPAD_CENTER; sleep 2
+if teclado; then ok "perfis: o OK no nome abre o teclado"; else mau "perfis: o OK no nome não abre o teclado"; fi
+adb shell input text "Gabriel"; shot t-perfis-primeiro-teclado 2
+key BACK; sleep 1; if teclado; then mau "perfis: o Voltar não fecha o teclado"; else ok "perfis: o Voltar fecha o teclado"; fi
+if foco | grep -q TvProfilesActivity; then ok "perfis: o Voltar só fecha o teclado"; else mau "perfis: o Voltar saiu do ecrã"; fi
+key DPAD_DOWN; shot t-perfis-primeiro-escrito 1
 tela_abre --es gfTestScreen perfis-definicoes; espera TvProfilesActivity 30; shot t-perfis-definicoes 3
 key DPAD_CENTER; sleep 1; shot t-perfis-editar 2
 key DPAD_CENTER; shot t-perfis-editar-avatares 2
 key BACK; sleep 1
+key DPAD_DOWN DPAD_CENTER; sleep 2
+if teclado; then ok "perfis: o OK no nome abre o teclado (editar)"; else mau "perfis: o OK no nome não abre o teclado (editar)"; fi
+shot t-perfis-editar-teclado 1; key BACK; sleep 1; key DPAD_UP
 key DPAD_DOWN DPAD_DOWN; key DPAD_CENTER; shot t-perfis-editar-lingua-app 2
 key BACK; sleep 1
 key DPAD_DOWN DPAD_DOWN DPAD_DOWN DPAD_RIGHT DPAD_RIGHT; shot t-perfis-editar-botoes 1
