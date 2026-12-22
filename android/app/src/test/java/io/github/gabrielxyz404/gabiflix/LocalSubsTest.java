@@ -10,7 +10,7 @@ import java.io.File;
 import java.nio.file.Files;
 
 public class LocalSubsTest {
-    private static JSONObject sub(String path, String lang) { return new JSONObject().put("path", path).put("lang", lang).put("name", "Filme 1080p"); }
+    private static JSONObject sub(String path, String lang) throws Exception { return new JSONObject().put("path", path).put("lang", lang).put("name", "Filme 1080p"); }
 
     @Test public void separaPorLinguaELeDoDisco() throws Exception {
         File d = Files.createTempDirectory("subs").toFile(), pt = new File(d, "legenda nº 1.srt"), en = new File(d, "en.srt"), de = new File(d, "de.srt");
