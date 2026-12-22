@@ -1,0 +1,27 @@
+name: Ensaio filas (capturas web)
+on:
+  push:
+    branches: ['filas-explorar-**']
+permissions:
+  contents: write
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - run: |
+          pip install playwright pillow numpy >/dev/null
+          python3 -m playwright install --with-deps chromium >/dev/null
+          nohup python3 -m http.server 8099 >/tmp/srv.log 2>&1 &
+          git worktree add --detach /tmp/principal origin/main
+          (cd /tmp/principal && nohup python3 -m http.server 8098 >/tmp/srv2.log 2>&1 &)
+          sleep 2; mkdir -p /tmp/caps
+          cd tools/ui-propria-test && ENGINE=chromium OUT=/tmp/caps BASE=http://localhost:8099 BASE_OLD=http://localhost:8098 python3 filas_repetidos.py | tee /tmp/caps/registo.txt
+      - name: Guardar
+        if: always()
+        run: |
+          cd /tmp/caps && git init -q -b x && git add -A
+          git -c user.name=ci -c user.email=ci@x commit -qm capturas
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" x:filas-out-${GITHUB_REF_NAME#filas-explorar-}
