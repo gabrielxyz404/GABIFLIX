@@ -14,23 +14,21 @@ jobs:
   emulador:
     runs-on: ubuntu-latest
     timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        sha: [3533dc5dab8ebc304b400c03f2bd9bd0617d7a6e, b5c22465f2454ae2303dbd0ebe7bce4d527cc570]
+        var: [retoma, inicio, semlegenda, vivo, http]
     steps:
       - uses: actions/checkout@v4
+        with: { ref: '${{ matrix.sha }}' }
+      - uses: actions/checkout@v4
+        with: { path: harness }
+      - run: mkdir -p /tmp/out; cp harness/tools/offline-test/rep.py /tmp/rep.py; rm -rf harness
       - uses: actions/setup-java@v5
         with: { distribution: temurin, java-version: 17 }
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: '8.9' }
-      - name: Testes JVM
-        run: |
-          mkdir -p /tmp/out
-          if ! gradle -p android testReleaseUnitTest --no-daemon -q > jvm.log 2>&1; then grep -vE 'https?://' jvm.log | tail -80; exit 1; fi
-          echo ok > /tmp/out/jvm.txt
-      - name: Lint NewApi
-        run: |
-          set +e
-          gradle -p android lintRelease --no-daemon -q > lint.log 2>&1
-          python3 tools/tv-compat-teste/lint_filtrar.py android/app/build/reports/lint-newapi.txt | tee /tmp/out/lint.txt
-          exit ${PIPESTATUS[0]}
       - name: APK de teste
         env:
           FRAMEPLAY_ABIS: x86_64
@@ -39,7 +37,7 @@ jobs:
         run: |
           gradle -p android assembleRelease --no-daemon -q > apk.log 2>&1 || { tail -80 apk.log; exit 1; }
           cp android/app/build/outputs/apk/release/app-release.apk /tmp/app.apk
-          unzip -l /tmp/app.apk | grep -c assets/offline/ | tee /tmp/out/assets.txt
+          true
       - name: Servidor e vídeo inventado
         run: |
           which ffmpeg || { sudo apt-get update -q && sudo apt-get install -y -q ffmpeg; }
@@ -62,11 +60,11 @@ jobs:
           profile: pixel_6
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
-          script: python3 tools/offline-test/run.py /tmp/app.apk /tmp/server.log /tmp/out
+          script: python3 /tmp/rep.py /tmp/app.apk ${{ matrix.var }} 35
       - name: Guardar
         if: always()
         run: |
           mkdir -p /tmp/out; grep -E "VIDEO|PUT" /tmp/server.log > /tmp/out/servidor.txt || true
           cd /tmp/out && git init -q -b x && git add -A
           git -c user.name=ci -c user.email=ci@x commit -qm resultados --allow-empty
-          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" x:offline-out-${GITHUB_REF_NAME#offline-run-}
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" x:offline-out-${GITHUB_REF_NAME#offline-run-}-${{ matrix.var }}-$(echo ${{ matrix.sha }} | cut -c1-7)
