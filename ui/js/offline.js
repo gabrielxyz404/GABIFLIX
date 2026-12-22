@@ -299,7 +299,8 @@
             else if (now - r.t >= 3000) { var v = Math.max(0, i.done - r.done) / ((now - r.t) / 1000); r.speed = r.speed ? r.speed * 0.6 + v * 0.4 : v; r.done = i.done; r.t = now; }
         });
         state = s;
-        holders = holders.filter(function (h) { return h.node.isConnected; });
+        // só sai quem já esteve na página e saiu: a ficha cria o botão antes de o pôr no ecrã
+        holders = holders.filter(function (h) { if (h.node.isConnected) h.seen = true; return h.node.isConnected || !h.seen; }).slice(-300);
         holders.forEach(paintButton);
         var sig = JSON.stringify([s.items, s.wifiOnly, Math.round(s.free / 1e8)]);
         if (sig !== lastSig) { lastSig = sig; draw(); }

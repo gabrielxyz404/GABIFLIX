@@ -64,6 +64,7 @@ def server():
 
 adb("install", "-r", APK, check=True)
 adb("shell", "pm", "grant", PKG, "android.permission.POST_NOTIFICATIONS")
+adb("shell", "settings", "put", "secure", "immersive_mode_confirmations", "confirmed")
 launch()
 check("ficha com «Transferir»", wait("!!document.querySelector('[data-fp=dl-btn]')", 120))
 time.sleep(3); shot("1-ficha")
@@ -74,7 +75,8 @@ js("document.querySelector('[data-fp=dl-go]').click()")
 check("botão a transferir", wait("/A transferir · [1-9]/.test(document.querySelector('[data-fp=dl-btn]').innerText)", 60), js("document.body.innerText"))
 shot("3-botao")
 js("location.hash='#/transferencias'")
-check("página: a transferir", wait("/ de /.test(%s)" % TEXT, 30), js(TEXT))
+check("página: a transferir", wait("/[0-9] [MG]B de [0-9]/.test(%s)" % TEXT, 30), js(TEXT))
+time.sleep(2)
 shot("4-a-transferir")
 
 airplane(True)
@@ -86,10 +88,15 @@ shot("5-aviao-a-meio")
 
 airplane(False)
 check("a rede voltou: a app volta ao normal sozinha", wait("location.search.indexOf('gfoff')<0", 90))
-check("acaba a transferência", wait("!!document.querySelector('.fp-dl-row[data-state=concluido]')", 150), js(TEXT))
+time.sleep(5); js("location.hash='#/transferencias'")
+check("acaba a transferência", wait("!!document.querySelector('.fp-dl-row[data-state=concluido]')", 260), js(TEXT))
 starts = [int(x) for x in re.findall(r"VIDEO from (\d+)", server())]
 check("continuou de onde estava (Range), não recomeçou", any(s > 0 for s in starts), starts)
-shot("6-transferido")
+time.sleep(2); shot("6-transferido")
+js("location.hash='#/detail/movie/tt0000001'")
+check("ficha: «Transferido»", wait("!!document.querySelector('[data-fp=dl-btn][data-state=concluido]')", 40), js("(document.querySelector('[data-fp=dl-btn]')||{}).innerText||''"))
+time.sleep(3); shot("6b-ficha-transferido")
+js("location.hash='#/transferencias'")
 
 # os ficheiros não saem da app: sem root o adb não lista a pasta, a app não é depurável e nada aparece no armazenamento partilhado
 DIR = "/data/data/%s/no_backup/transferencias" % PKG
@@ -118,8 +125,8 @@ shot("8-leitor-sem-rede")
 log = adb("logcat", "-d")
 open(OUT + "/leitor.log", "w").write("\n".join(l for l in log.splitlines() if re.search(r"GF|PlayerActivity|VLC|vlc", l))[-60000:])
 time.sleep(8)
-adb("shell", "input", "keyevent", "4"); time.sleep(2)
-if "PlayerActivity" in "".join(l for l in adb("shell", "dumpsys", "activity", "activities").splitlines() if "ResumedActivity" in l):
+for _ in range(6):
+    if "PlayerActivity" not in "".join(l for l in adb("shell", "dumpsys", "activity", "activities").splitlines() if "ResumedActivity" in l): break
     adb("shell", "input", "keyevent", "4"); time.sleep(3)
 pend = wait("localStorage.getItem('fp.lib.pend.perfil-teste')||''", 20)
 check("o progresso visto sem rede fica guardado", pend and "tt0000001" in pend, pend)

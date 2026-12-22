@@ -5,8 +5,8 @@ from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
 
 ROOT, VIDEO, PORT = sys.argv[1], sys.argv[2], int(sys.argv[3])
 BASE = "http://10.0.2.2:%d" % PORT
-RATE = 400 * 1024   # bytes por segundo: dá tempo de cortar a rede a meio
-PROFILE = {"id": "perfil-teste", "name": "Teste", "avatar": "a1", "appLang": "auto", "audioLang": "", "subLang": "pt"}
+RATE = 110 * 1024   # bytes por segundo: dá tempo de cortar a rede a meio
+PROFILE = {"id": "perfil-teste", "name": "Teste", "avatar": "a1", "appLang": "pt", "audioLang": "", "subLang": "pt"}
 MANIFEST = {"id": "teste.fontes", "version": "1.0.0", "name": "Fontes", "description": "x", "resources": ["stream", "subtitles"], "types": ["movie", "series"], "catalogs": [], "idPrefixes": ["tt"]}
 LIB = {}
 
