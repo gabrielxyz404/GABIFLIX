@@ -404,6 +404,7 @@
 "Original":"Original",
 "Vai pelo Real-Debrid: enquanto transfere, não dá para o usar noutro aparelho.":"Uses Real-Debrid: while downloading, it can't be used on another device.",
 "Não há nenhuma fonte para transferir.":"There is no source to download.",
+"Não há 1080p para transferir.":"There is no 1080p to download.",
 "Sem espaço no telemóvel.":"Not enough space on the phone.",
 "Apagar {n} transferências de «{t}»?":"Delete {n} downloads of “{t}”?",
 "Apagar a transferência de «{t}»?":"Delete the download of “{t}”?",
