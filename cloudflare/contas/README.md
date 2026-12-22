@@ -11,6 +11,9 @@ Métodos: `login`, `register` (só e-mails de ALLOWED_EMAILS; sem verificação 
 A biblioteca por perfil: `datastoreGet/Put/Meta` com `profileId` usam a tabela `plibrary` (chave user_id + profile_id + id); sem `profileId` (apps antigas) fica a tabela `library` de sempre, que nunca é apagada nem migrada (as contas começam do zero nos perfis). Os addons são da conta.
 O esquema é aditivo (`CREATE TABLE IF NOT EXISTS`): aplicar `schema.sql` de novo é seguro.
 
+## Em uso (Real-Debrid 1 de cada vez, TorBox 5)
+`playingStart {provider:'rd'|'tb', profileId, profileName, device:'tv'|'phone'|'mac'|'web', deviceId, title}` -> `{playId, ttl:180}`; `playingBeat {playId}` -> `{ok}` (a cada 60 s; `ok:false` = expirou, voltar a fazer start); `playingStop {playId}`; `playingList {deviceId}` -> `{playing:[{provider,profileId,profileName,device,title}]}` (sem o próprio aparelho). Só informa: nunca para reprodução nenhuma.
+
 ## Criar (uma vez)
 1. `wrangler d1 create frameplay-contas`; pôr o `database_id` em `wrangler.jsonc`.
 2. `wrangler d1 execute frameplay-contas --remote --file=schema.sql`
