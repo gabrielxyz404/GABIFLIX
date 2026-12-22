@@ -161,6 +161,11 @@ def install(ctx, st, site_host="localhost:8099", abertura=False, perfil="p1"):
             if body.get("email") != "autorizado@exemplo.test": return route.fulfill(status=200, headers={**CORS, "content-type": "application/json"}, body=json.dumps({"error": {"message": "Registration is closed", "code": 3}}))
             res = {"authKey": "fake-auth-key", "user": USER}
         elif name == "getUser": res = USER
+        # «em uso»: o que os outros aparelhos estão a ver (st.playing) e o que este regista (st.play_calls)
+        elif name.startswith("playing"):
+            st.play_calls = getattr(st, "play_calls", []); st.play_calls.append((name, body))
+            if getattr(st, "play_down", False): return route.fulfill(status=500, headers=CORS, body="erro")
+            res = {"playing": getattr(st, "playing", [])} if name == "playingList" else {"playId": "play-%d" % len(st.play_calls), "ttl": 180} if name == "playingStart" else {"ok": True}
         elif name == "addonCollectionGet": res = {"addons": st.addons, "lastModified": "2026-11-01T00:00:00.000Z"}
         elif name == "addonCollectionSet": st.addon_sets.append(body.get("addons")); st.addons = body.get("addons") or []
         elif name == "profilesGet": res = {"profiles": st.profiles, "max": 5}

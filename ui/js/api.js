@@ -57,6 +57,7 @@
         login: function (email, password) { return enter('login', { type: 'Login', email: email, password: password, facebook: false }, email); },
         register: function (email, password) { return enter('register', { type: 'Register', email: email, password: password }, email); },
         logout: function () {
+            if (FP.emUso) FP.emUso.stop();
             auth = null;
             FP.ls.del(KEY);
             FP.ls.del('fp.lib'); FP.ls.del('fp.addons'); FP.ls.del('gf-vlc-session');

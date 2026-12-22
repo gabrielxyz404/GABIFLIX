@@ -183,7 +183,7 @@ public abstract class TvBase extends Activity {
         final Conta.Source saved = Conta.savedSource(this, vid);
         final long t0 = android.os.SystemClock.elapsedRealtime();
         clickAt = t0;   // o «Continuar» da ficha: daqui até o filme andar
-        if (Conta.fresh(saved, System.currentTimeMillis())) { srcHow = "fonte guardada ainda válida, sem pedir aos addons"; play(meta, vid, saved); return; }
+        if (Conta.fresh(saved, System.currentTimeMillis())) { srcHow = "fonte guardada ainda válida, sem pedir aos addons"; playUnlessBusy(meta, vid, saved, fallback); return; }
         final Conta.Source cur = saved != null ? saved : (movie ? null : Conta.latestSourceOfSeries(this, meta.optString("id"), vid));
         if (cur == null) { fallback.run(); return; }   // nenhuma fonte para comparar
         final String type = meta.optString("type");
@@ -196,7 +196,7 @@ public abstract class TvBase extends Activity {
             Conta.Source m = Conta.matchSame(cur, last.get());
             long ms = android.os.SystemClock.elapsedRealtime() - t0;
             srcHow = (m != null ? "fonte pedida de novo aos addons e achada" : "fonte pedida de novo aos addons, sem igual: janela das fontes") + " em " + (ms / 100) / 10.0 + " s";
-            if (m != null) play(meta, vid, m); else fallback.run();
+            if (m != null) playUnlessBusy(meta, vid, m, fallback); else fallback.run();
         };
         Conta.streams(getApplicationContext(), type, vid, (all, finished) -> {
             if (done[0]) return;
@@ -205,6 +205,14 @@ public abstract class TvBase extends Activity {
             if (Conta.matchSame(cur, all) != null || finished) finish.run();
         });
         Net.MAIN.postDelayed(finish, 8000);
+    }
+
+    /** «Continuar» numa fonte cujo serviço está em uso noutro aparelho: em vez de tocar às cegas abre a janela de fontes (com o aviso) */
+    private void playUnlessBusy(JSONObject meta, String vid, Conta.Source src, Runnable fallback) {
+        EmUso.check(this, src, busy -> {
+            if (!alive()) return;
+            if (busy) { srcHow = null; fallback.run(); } else play(meta, vid, src);
+        });
     }
 
     /** abre o vídeo no player VLC do app; ao voltar, o progresso vai para o Continuar assistindo */

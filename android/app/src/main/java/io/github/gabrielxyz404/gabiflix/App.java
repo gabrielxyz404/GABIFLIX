@@ -39,13 +39,13 @@ public final class App extends Application {
         CrashReporter.install(this);
         registerActivityLifecycleCallbacks(new ActivityLifecycleCallbacks() {
             private String n(Activity a) { return a.getClass().getSimpleName(); }
-            @Override public void onActivityCreated(Activity a, Bundle b) { CrashReporter.crumb(n(a) + " criada" + (b != null ? " (restaurada)" : "") + " intent=" + (a.getIntent() == null ? "-" : a.getIntent().getFlags())); }
-            @Override public void onActivityStarted(Activity a) { CrashReporter.crumb(n(a) + " iniciada"); }
+            @Override public void onActivityCreated(Activity a, Bundle b) { if (a instanceof PlayerActivity) io.github.gabrielxyz404.gabiflix.tv.EmUso.playerCreated(a); CrashReporter.crumb(n(a) + " criada" + (b != null ? " (restaurada)" : "") + " intent=" + (a.getIntent() == null ? "-" : a.getIntent().getFlags())); }
+            @Override public void onActivityStarted(Activity a) { if (a instanceof PlayerActivity) io.github.gabrielxyz404.gabiflix.tv.EmUso.playerStarted(a); CrashReporter.crumb(n(a) + " iniciada"); }
             @Override public void onActivityResumed(Activity a) { CrashReporter.crumb(n(a) + " retomada"); }
             @Override public void onActivityPaused(Activity a) { CrashReporter.crumb(n(a) + " pausada"); }
-            @Override public void onActivityStopped(Activity a) { CrashReporter.crumb(n(a) + " parada"); }
+            @Override public void onActivityStopped(Activity a) { if (a instanceof PlayerActivity) io.github.gabrielxyz404.gabiflix.tv.EmUso.playerStopped(a); CrashReporter.crumb(n(a) + " parada"); }
             @Override public void onActivitySaveInstanceState(Activity a, Bundle b) { }
-            @Override public void onActivityDestroyed(Activity a) { CrashReporter.crumb(n(a) + " destruída (terminando=" + a.isFinishing() + ")"); }
+            @Override public void onActivityDestroyed(Activity a) { if (a instanceof PlayerActivity) io.github.gabrielxyz404.gabiflix.tv.EmUso.playerDestroyed(a); CrashReporter.crumb(n(a) + " destruída (terminando=" + a.isFinishing() + ")"); }
         });
     }
 }

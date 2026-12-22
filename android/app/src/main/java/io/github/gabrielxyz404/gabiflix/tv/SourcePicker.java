@@ -60,6 +60,19 @@ final class SourcePicker {
     private boolean focusedOnce;
     private String sub = "";
     private int count, total;
+    // «em uso» noutro aparelho (EmUso): aviso no topo, fontes marcadas e, ao escolher uma delas, uma confirmação
+    private final TextView banner;
+    private EmUso.State use = EmUso.NONE;
+    private List<Conta.Source> lastAll;
+    private boolean lastFinished, moved, rebind;
+    private static final long USE_EVERY_MS = 30_000L;
+    private final Runnable askUse = new Runnable() {
+        @Override public void run() {
+            if (!d.isShowing()) return;
+            EmUso.fetch(a, s -> { if (d.isShowing()) setUse(s); });
+            grid.postDelayed(this, USE_EVERY_MS);
+        }
+    };
 
     private int u(float v) { return Math.round(v * S); }
 
@@ -68,6 +81,7 @@ final class SourcePicker {
         this.onPick = onPick;
         SourceItem.setTitle(title);   // desempate por "outra versão"
         SourceItem.setAudioPref(AudioPref.get(a));   // língua do áudio preferida (Definições)
+        SourceItem.setBusy(null);   // até a conta responder, nada em uso
         DisplayMetrics dm = a.getResources().getDisplayMetrics();
         S = Math.max(0.3f, Math.min(dm.widthPixels / 1920f, dm.heightPixels / 1080f));
         d = new Dialog(a, android.R.style.Theme_Translucent_NoTitleBar_Fullscreen);
@@ -115,13 +129,24 @@ final class SourcePicker {
         bs.addState(new int[]{}, Ui.round(0xFFF0EDE6, u(34)));
         bestBtn.setBackground(bs);
         bestBtn.setOnFocusChangeListener((v, has) -> { v.setScaleX(has ? 1.05f : 1f); v.setScaleY(has ? 1.05f : 1f); });
-        bestBtn.setOnClickListener(v -> { if (bestItem != null) { d.dismiss(); onPick.pick(bestItem.src); } });
+        bestBtn.setOnClickListener(v -> { if (bestItem != null) choose(bestItem); });
         LinearLayout.LayoutParams bl = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, u(76));
         bl.leftMargin = u(24);
         header.addView(bestBtn, bl);
         FrameLayout.LayoutParams hl = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP);
         hl.leftMargin = Ui.safeX(a); hl.rightMargin = Ui.safeX(a); hl.topMargin = Math.max(u(60), Ui.safeY(a));   // zona segura (5 %)
         root.addView(header, hl);
+
+        banner = px(a, "", 30, 0xFFFFD45A, 600);
+        banner.setGravity(Gravity.CENTER_VERTICAL);
+        banner.setMaxLines(2);
+        banner.setPadding(u(28), u(16), u(28), u(16));
+        GradientDrawable bbg = Ui.round(0xF22B2410, u(18)); bbg.setStroke(Math.max(1, u(2)), 0x99FFD45A);
+        banner.setBackground(bbg);
+        banner.setVisibility(View.GONE);
+        FrameLayout.LayoutParams wl = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, u(BANNER_H), Gravity.TOP);
+        wl.leftMargin = Ui.safeX(a); wl.rightMargin = Ui.safeX(a); wl.topMargin = u(192);
+        root.addView(banner, wl);
 
         head = px(a, Tr.t("A procurar fontes…"), 24, 0xFF8A8A96, 500);
         FrameLayout.LayoutParams ml = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP | Gravity.START);
@@ -165,7 +190,8 @@ final class SourcePicker {
         d.setOnKeyListener((dlg, code, ev) -> {
             if (ev.getAction() != KeyEvent.ACTION_DOWN) return false;
             View f = d.getCurrentFocus();
-            if (code == KeyEvent.KEYCODE_DPAD_DOWN && f == bestBtn) { focusFirstSource(); return true; }
+            if (code == KeyEvent.KEYCODE_DPAD_DOWN && f == bestBtn) { moved = true; focusFirstSource(); return true; }
+            if (code >= KeyEvent.KEYCODE_DPAD_UP && code <= KeyEvent.KEYCODE_DPAD_RIGHT) moved = true;   // já anda na lista: o aviso que chegue depois não lhe tira o foco
             if (!(f instanceof Card)) return false;
             int p = grid.getChildAdapterPosition(f);
             if (p < 0) return false;
@@ -179,7 +205,83 @@ final class SourcePicker {
         });
     }
 
-    private static final int GAP = 28;
+    private static final int GAP = 28, BANNER_H = 84;
+
+    /** o que os outros aparelhos estão a ver: o aviso, as fontes em uso para o fim e a melhor passa a ser a do outro serviço */
+    void setUse(EmUso.State s) {
+        boolean same = s.busy().equals(use.busy());
+        use = s;
+        String text = s.banner();
+        banner.setText(text);
+        boolean show = !text.isEmpty();
+        if (show != (banner.getVisibility() == View.VISIBLE)) {
+            banner.setVisibility(show ? View.VISIBLE : View.GONE);
+            shift(grid, show ? BANNER_H : -BANNER_H);
+            shift(head, show ? BANNER_H : -BANNER_H);
+        }
+        if (same) return;
+        SourceItem.setBusy(s.busy());
+        rebind = true;
+        if (lastAll != null) {
+            update(lastAll, lastFinished);
+            if (!moved && bestItem != null) grid.post(this::focusFirstSource);
+        }
+    }
+
+    private void shift(View v, int by) {
+        ViewGroup.MarginLayoutParams lp = (ViewGroup.MarginLayoutParams) v.getLayoutParams();
+        lp.topMargin += u(by);
+        v.setLayoutParams(lp);
+    }
+
+    /** escolher uma fonte: se o serviço dela está em uso pergunta antes (nada se para do outro lado) */
+    private void choose(SourceItem it) {
+        if (!it.inUse()) { d.dismiss(); onPick.pick(it.src); return; }
+        confirm(EmUso.confirmText(it.service), () -> { d.dismiss(); onPick.pick(it.src); });
+    }
+
+    private void confirm(String text, Runnable yes) {
+        final Dialog c = new Dialog(a, android.R.style.Theme_Translucent_NoTitleBar_Fullscreen);
+        FrameLayout root = new FrameLayout(a);
+        root.setBackgroundColor(0xD9000000);
+        LinearLayout box = new LinearLayout(a);
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setPadding(u(56), u(48), u(56), u(44));
+        box.setBackground(Ui.round(0xFF1A1A22, u(28)));
+        TextView msg = px(a, text, 36, 0xFFF4F4F6, 600);
+        msg.setGravity(Gravity.CENTER);
+        msg.setLineSpacing(u(8), 1f);
+        box.addView(msg, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        LinearLayout row = new LinearLayout(a);
+        row.setGravity(Gravity.CENTER);
+        TextView no = confirmButton(Tr.t("Cancelar")), ok = confirmButton(Tr.t("Continuar"));
+        no.setOnClickListener(v -> c.dismiss());
+        ok.setOnClickListener(v -> { c.dismiss(); yes.run(); });
+        row.addView(no, new LinearLayout.LayoutParams(u(280), u(80)));
+        LinearLayout.LayoutParams ol = new LinearLayout.LayoutParams(u(280), u(80));
+        ol.leftMargin = u(28);
+        row.addView(ok, ol);
+        LinearLayout.LayoutParams rl = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        rl.topMargin = u(40);
+        box.addView(row, rl);
+        root.addView(box, new FrameLayout.LayoutParams(u(1000), ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER));
+        c.setContentView(root);
+        c.show();
+        no.requestFocus();   // o foco começa em «Cancelar»
+    }
+
+    private TextView confirmButton(String label) {
+        TextView t = px(a, label, 30, 0xFFF4F4F6, 700);
+        t.setGravity(Gravity.CENTER);
+        t.setFocusable(true);
+        t.setClickable(true);
+        StateListDrawable s = new StateListDrawable();
+        s.addState(new int[]{android.R.attr.state_focused}, Ui.round(0xFFF4F4F6, u(40)));
+        s.addState(new int[]{}, Ui.round(0x24FFFFFF, u(40)));
+        t.setBackground(s);
+        t.setTextColor(new android.content.res.ColorStateList(new int[][]{{android.R.attr.state_focused}, {}}, new int[]{0xFF0B0B0F, 0xFFF4F4F6}));
+        return t;
+    }
 
     /** ano/duração e a imagem do filme (desfocada) em cima; ambos opcionais */
     void setInfo(String subText, String backdropUrl) {
@@ -205,9 +307,9 @@ final class SourcePicker {
     /** «Tentar de novo» (sem fontes): quem abriu a janela volta a pedir as fontes */
     void onRetry(Runnable r) { onRetry = r; }
 
-    void show() { d.show(); }
+    void show() { d.show(); grid.post(askUse); }
     void dismiss() { if (d.isShowing()) d.dismiss(); }
-    void onDismiss(Runnable r) { d.setOnDismissListener(x -> r.run()); }
+    void onDismiss(Runnable r) { d.setOnDismissListener(x -> { grid.removeCallbacks(askUse); r.run(); }); }
 
     private TextView px(Context c, String s, float px, int color, int weight) {
         TextView t = new TextView(c);
@@ -223,6 +325,7 @@ final class SourcePicker {
 
     /** chegaram mais fontes (os addons respondem um a um) */
     void update(List<Conta.Source> all, boolean finished) {
+        lastAll = all; lastFinished = finished;
         try { doUpdate(all, finished); }
         catch (Exception e) { TvMsg.log("fontes", e); head.setText(TvMsg.sources(e)); head.setVisibility(View.VISIBLE); }   // o erro técnico vai só para o log
     }
@@ -350,7 +453,8 @@ final class SourcePicker {
             best = nextBest;
             index();
             int fit = fitHeight(next);
-            if (fit != cardH) { cardH = fit; notifyDataSetChanged(); return; }   // a altura mudou: todos os cartões a refazer
+            if (fit != cardH) { cardH = fit; rebind = false; notifyDataSetChanged(); return; }   // a altura mudou: todos os cartões a refazer
+            if (rebind) { rebind = false; notifyDataSetChanged(); return; }
             r.dispatchUpdatesTo(this);
         }
 
@@ -415,7 +519,7 @@ final class SourcePicker {
             CH h = new CH(c);
             c.setOnClickListener(v -> {
                 int p = h.getBindingAdapterPosition();
-                if (p >= 0 && p < items.size() && items.get(p) instanceof SourceItem) { d.dismiss(); onPick.pick(((SourceItem) items.get(p)).src); }
+                if (p >= 0 && p < items.size() && items.get(p) instanceof SourceItem) choose((SourceItem) items.get(p));
             });
             return h;
         }
@@ -584,7 +688,11 @@ final class SourcePicker {
                 svc.setBackground(o);
                 foot.addView(svc, 1, wrap(u(14)));
             }
-            if (isBest) { state.setText("★ " + Tr.t("Melhor").toUpperCase(Locale.ROOT)); state.setTextColor(GREEN); }
+            boolean used = it.inUse();   // esbatido, mas continua a poder escolher-se (o aro do foco fica inteiro)
+            for (int i = 0; i < getChildCount(); i++) if (getChildAt(i) != foot) getChildAt(i).setAlpha(used ? 0.4f : 1f);
+            size.setAlpha(used ? 0.4f : 1f);
+            if (used) { state.setText(Tr.t("Em uso").toUpperCase(Locale.ROOT)); state.setTextColor(AMBER); }
+            else if (isBest) { state.setText("★ " + Tr.t("Melhor").toUpperCase(Locale.ROOT)); state.setTextColor(GREEN); }
             else if (!it.cached) { state.setText(Tr.t("A preparar")); state.setTextColor(GREY); }
             else state.setText("");
             state.setVisibility(state.length() == 0 ? View.GONE : View.VISIBLE);

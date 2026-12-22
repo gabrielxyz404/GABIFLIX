@@ -207,6 +207,11 @@
         return it.sizeGb < min ? 3 : it.sizeGb > max ? 2 : 0;
     }
     function cmp(a, b) { return a < b ? -1 : a > b ? 1 : 0; }
+    // os serviços em uso noutro aparelho ({RD:true}; ver emuso.js): essas fontes ficam para trás e «Tocar a melhor» prefere o outro debrid. As mesmas regras em SourceItem.java
+    var busy = {}, anyBusy = false;
+    function setBusy(b) { busy = b || {}; anyBusy = !!(busy.RD || busy.TB); }
+    function inUse(it) { return !!busy[it.service]; }
+    function otherDebrid(it) { return (it.service === 'RD' || it.service === 'TB') && !inUse(it); }
     // "outra versão": o nome da fonte traz uma marca de recorte (Director's Cut, Extended, "Rocky vs Drago"...) que o título do catálogo não traz. Só desempata (depois de
     // qualidade, tamanho, HDR e áudio), nunca muda a preferência de qualidade. Mesmas marcas de SourceVersion.java/.swift (vetores em tools/versao-fonte).
     var VER_MARK = /(?:^|[^a-z0-9])(director'?s?[ ._-]?cut|extended|unrated|uncut|final[ ._-]?cut|redux|ultimate[ ._-]?(?:cut|edition)|special[ ._-]?edition|vs\.?|versus|remaster(?:ed)?|imax)(?![a-z0-9])/g;
@@ -227,7 +232,9 @@
     function otherVer(it) { return !!ctxTitle && !!it.verText && versionMark(it.verText, ctxTitle) !== ''; }
     /** positivo se a é melhor que b: pronta na hora, qualidade, tamanho razoável, HDR, áudio, sem marca de outra versão, e por fim a mais pequena */
     function compareBest(a, b) {
+        if (inUse(a) !== inUse(b)) return inUse(a) ? -1 : 1;
         if (a.cached !== b.cached) return a.cached ? 1 : -1;
+        if (anyBusy && otherDebrid(a) !== otherDebrid(b)) return otherDebrid(a) ? 1 : -1;
         var la = langMatch(a), lb = langMatch(b);
         if (la !== lb) return la ? 1 : -1;   // a língua do áudio preferida vem antes da qualidade (só há 4K/1080p à vista)
         if (a.qEff !== b.qEff) return cmp(a.qEff, b.qEff);
@@ -248,7 +255,7 @@
     var TOP_N = 5;
     function secRank(it) { var q = it.qEff; return q >= 4 ? 4 : q >= 3 ? 3 : q >= 2 ? 2 : 0; }
     function nearDup(a, b) {
-        if (a.not4k !== b.not4k || a.quality !== b.quality || a.hdrFmt !== b.hdrFmt || a.audio !== b.audio || a.langs.join(',') !== b.langs.join(',') || a.type !== b.type || a.cached !== b.cached) return false;
+        if (inUse(a) !== inUse(b) || a.not4k !== b.not4k || a.quality !== b.quality || a.hdrFmt !== b.hdrFmt || a.audio !== b.audio || a.langs.join(',') !== b.langs.join(',') || a.type !== b.type || a.cached !== b.cached) return false;
         var x = a.sizeGb, y = b.sizeGb;
         if (!(x > 0) || !(y > 0)) return !(x > 0) && !(y > 0);
         return Math.abs(x - y) <= 0.01 * Math.max(x, y);
@@ -260,8 +267,11 @@
             var l = vis.filter(function (it) { return secRank(it) === r; });
             if (!l.length) return;
             l = l.map(function (it, i) { return { it: it, i: i }; }).sort(function (x, y) { return compareBest(y.it, x.it) || x.i - y.i; }).map(function (x) { return x.it; });
-            var top = [];
-            l.forEach(function (it) { if (top.length < TOP_N && !top.some(function (t) { return nearDup(t, it); })) top.push(it); });
+            var top = [], used = l.filter(inUse).length;   // as em uso vêm no fim da ordem: guardam-se até 2 lugares para continuarem à vista (marcadas, ainda escolhíveis)
+            l.forEach(function (it) {
+                if (top.length >= TOP_N || (!inUse(it) && top.length >= TOP_N - Math.min(2, used))) return;
+                if (!top.some(function (t) { return nearDup(t, it); })) top.push(it);
+            });
             out.push({ rank: r, label: r === 4 ? '4K' : r === 3 ? '1080p' : r === 2 ? '720p' : 'Outras', total: l.length, items: top });
         });
         return out;
@@ -286,5 +296,5 @@
     function usable(st) { return !!st && /^https?:\/\//i.test(st.url || '') && !st.externalUrl && !st.ytId; }
 
     FP.fontes = { applyTier: applyTier, parse: parse, serviceName: serviceName, stateLabel: stateLabel, kindLine: kindLine, metaLine: metaLine, langLine: langLine, setAudioPref: setAudioPref, langMatch: langMatch, high: high, visible: visible, sections: sections, secRank: secRank, sizeLabel: sizeLabel, groupOf: groupOf, groupRank: groupRank,
-        hdrRank: hdrRank, audioRank: audioRank, sizeTier: sizeTier, sizeFit: sizeFit, compareBest: compareBest, setTitle: setTitle, versionMark: versionMark, best: best, groups: groups, usable: usable };
+        hdrRank: hdrRank, audioRank: audioRank, sizeTier: sizeTier, sizeFit: sizeFit, compareBest: compareBest, setBusy: setBusy, inUse: inUse, setTitle: setTitle, versionMark: versionMark, best: best, groups: groups, usable: usable };
 })(window);

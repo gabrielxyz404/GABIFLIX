@@ -148,6 +148,15 @@ final class TvTestHooks {
                 }
             }
             if (i.hasExtra("gfTestAudioPref")) AudioPref.set(a, i.getStringExtra("gfTestAudioPref"));   // só nos testes: a língua do áudio preferida
+            // só nos testes: outro aparelho a ver (rd) ou o TorBox cheio (tb), sem servidor
+            String em = i.getStringExtra("gfTestEmUso");
+            if (em == null) EmUso.testState = null;
+            else {
+                java.util.List<EmUso.Use> u = new java.util.ArrayList<>();
+                if (em.contains("rd")) u.add(new EmUso.Use("rd", "Namorada", "mac"));
+                if (em.contains("tb")) for (int n = 0; n < EmUso.TB_MAX; n++) u.add(new EmUso.Use("tb", "Namorada", "phone"));
+                EmUso.testState = new EmUso.State(u);
+            }
             SourcePicker p = new SourcePicker(a, "Filme de teste", src -> {});
             p.show();
             if (i.getBooleanExtra("gfTestPickerLate", false)) {
@@ -274,6 +283,15 @@ final class TvTestHooks {
             org.json.JSONObject meta = new org.json.JSONObject().put("id", "tt1254207").put("type", "movie").put("name", "Big Buck Bunny");
             Conta.Source src = new Conta.Source();
             src.url = url;
+            // só nos testes do «em uso»: conta e perfil de mentira numa API de mentira, e uma fonte com o nome de um serviço
+            String emApi = i.getStringExtra("gfTestEmUsoApi");
+            if (emApi != null) {
+                Conta.useTestApi(emApi);
+                Conta.testLogin(a);
+                Perfis.setCurrentForTest(Perfis.make("p1", "Teste", "a1", "auto", "", "pt"));
+                EmUso.testState = null;
+                src.name = "[RD+] Teste 720p";
+            }
             a.play(meta, "tt1254207", src);
         } catch (Exception ignored) {}
     }

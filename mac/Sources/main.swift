@@ -518,6 +518,34 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKScriptMessageHandler
         player = p
         p.showWindow(nil)
         p.window?.makeKeyAndOrderFront(nil)
+        watchPlaying(p, extra: extra)
+    }
+
+    // ---------- «em uso»: o site diz à conta o que este Mac está a ver (ui/js/emuso.js); aqui só se avisa que o leitor abriu, continua aberto ou fechou ----------
+    private var playingSrc: (name: String, title: String)?
+    private var playingTimer: Timer?
+
+    private func watchPlaying(_ p: PlayerWindowController, extra: FlowExtras) {
+        playingSrc = (extra.src.name, extra.src.title)
+        tellPlaying(true)
+        if playingTimer == nil {
+            playingTimer = Timer.scheduledTimer(withTimeInterval: 10, repeats: true) { [weak self] _ in
+                if self?.playingSrc != nil { self?.tellPlaying(true) }
+            }
+        }
+        var token: NSObjectProtocol?
+        token = NotificationCenter.default.addObserver(forName: NSWindow.willCloseNotification, object: p.window, queue: nil) { [weak self, weak p] _ in
+            if let t = token { NotificationCenter.default.removeObserver(t); token = nil }
+            guard let self = self, let closed = p, self.player === closed else { return }
+            self.playingSrc = nil
+            self.tellPlaying(false)
+        }
+    }
+
+    private func tellPlaying(_ open: Bool) {
+        let v = [playingSrc?.name ?? "", playingSrc?.title ?? ""]
+        let q = (try? String(data: JSONSerialization.data(withJSONObject: v), encoding: .utf8)) ?? "[\"\",\"\"]"
+        web.evaluateJavaScript("(function(){var a=\(q);if(window.gfPlayerState){window.gfPlayerState(\(open ? "true" : "false"),a[0],a[1]);}})()", completionHandler: nil)
     }
 
     /** o player quer outro vídeo: o próximo episódio, outra fonte da mesma qualidade, ou a janela de fontes do episódio seguinte */

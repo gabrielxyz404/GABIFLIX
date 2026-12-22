@@ -40,10 +40,12 @@
         FP.store.rememberSource(videoId, stream);
         var start = FP.store.resumeFor(meta.id, videoId);
         var x = extras(meta, videoId, stream, FP.store.addons);
+        if (FP.app === 'android') x.emUso = FP.emUso.identity();   // a app regista o «em uso» ao abrir e fechar o leitor
         try {
             if (typeof N.playSessionX === 'function') N.playSessionX(stream.url, '[]', String(meta.type || ''), String(videoId || ''), String(Math.round(start || 0)), JSON.stringify(x));
             else N.playSession(stream.url, '[]', String(meta.type || ''), String(videoId || ''), String(Math.round(start || 0)));
         } catch (e) { return false; }
+        if (FP.app === 'mac') FP.emUso.begin(stream, x.title);
         return true;
     }
 

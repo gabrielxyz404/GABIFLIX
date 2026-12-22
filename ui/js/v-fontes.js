@@ -43,9 +43,54 @@
         head.appendChild(h1);
         var bestBtn = el('button', 'fp-fs-best is-off'); bestBtn.type = 'button'; bestBtn.setAttribute('data-fp', 'best'); bestBtn.setAttribute('aria-disabled', 'true');
         bestBtn.appendChild(FP.svg(FP.ICON.play, 20, true)); bestBtn.appendChild(el('span', null, FP.t('Tocar a melhor')));
-        bestBtn.addEventListener('click', function () { if (best) o.onPick(best.st); });
+        bestBtn.addEventListener('click', function () { if (best) choose(best); });
         head.appendChild(bestBtn);
         panel.appendChild(head);
+        // «em uso» noutro aparelho (emuso.js): aviso por cima das fontes, cartões marcados e confirmação ao escolher um deles
+        var banner = el('div', 'fp-fs-inuse'); banner.setAttribute('role', 'alert'); banner.hidden = true; panel.appendChild(banner);
+        var busyKey = '', lastRaw = null, confirmEl = null, touched = false;
+        F.setBusy({});
+        function askUse() { FP.emUso.fetch().then(function (s) { if (!dead) setUse(s); }); }
+        var useT = setInterval(askUse, 30000);
+        function setUse(s) {
+            banner.textContent = s.banner; banner.hidden = !s.banner;
+            var k = Object.keys(s.busy).sort().join();
+            if (k === busyKey) return;
+            busyKey = k; F.setBusy(s.busy);
+            entries.forEach(function (en) { if (en.node) paintUse(en.node, en.it); });
+            if (lastRaw) { if (!touched) { firstFocused = false; var a = document.activeElement; if (a && root.contains(a) && a.classList.contains('fp-fs-card')) a.blur(); hoverCard = touchCard = null; } pending = lastRaw; schedule(); }
+        }
+        function stateHtml(it) {
+            var state = F.stateLabel(it), bolt = /^⚡/.test(state);
+            return F.inUse(it) ? esc(FP.t('Em uso')) : (bolt ? BOLT : '') + esc(FP.t(state.replace(/^⚡\s*/, '')));
+        }
+        function paintUse(node, it) {
+            var used = F.inUse(it);
+            node.classList.toggle('is-inuse', used);
+            node.querySelector('.fp-fs-state').innerHTML = stateHtml(it);
+            node.setAttribute('aria-label', node.getAttribute('data-label') + (used ? ', ' + FP.t('Em uso') : ''));
+        }
+        // nada se para do outro lado: só se confirma que se quer tentar na mesma
+        function choose(it) {
+            if (!F.inUse(it)) { o.onPick(it.st); return; }
+            if (confirmEl) return;
+            var back = document.activeElement;
+            var box = confirmEl = el('div', 'fp-fs-confirm'), card = el('div', 'fp-fs-confirm-box'); card.setAttribute('role', 'alertdialog'); card.setAttribute('aria-modal', 'true');
+            card.appendChild(el('p', null, FP.emUso.confirmText(it.service)));
+            var row = el('div', 'fp-fs-confirm-row'), no = el('button', 'fp-fs-confirm-no', FP.t('Cancelar')), yes = el('button', 'fp-fs-confirm-yes', FP.t('Continuar'));
+            no.type = yes.type = 'button'; row.appendChild(no); row.appendChild(yes); card.appendChild(row); box.appendChild(card); panel.appendChild(box);
+            function shut() { confirmEl = null; box.remove(); document.removeEventListener('keydown', key, true); }
+            function key(e) {
+                if (!box.isConnected) { document.removeEventListener('keydown', key, true); return; }
+                if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); shut(); if (back && back.isConnected) back.focus(); }
+                else if (/^Arrow|^Tab$/.test(e.key)) { e.preventDefault(); e.stopPropagation(); (document.activeElement === no ? yes : no).focus(); }
+            }
+            document.addEventListener('keydown', key, true);
+            no.addEventListener('click', function () { shut(); if (back && back.isConnected) back.focus(); });
+            yes.addEventListener('click', function () { shut(); o.onPick(it.st); });
+            box.addEventListener('click', function (e) { if (e.target === box) shut(); });
+            no.focus();
+        }
         var body = el('div', 'fp-fs-body'); body.tabIndex = -1;
         var groupsEl = el('div', 'fp-fs-groups'); body.appendChild(groupsEl);
         var status = el('div', 'fp-fs-status'); status.setAttribute('role', 'status'); body.appendChild(status);
@@ -62,8 +107,9 @@
             // um só innerHTML (textos escapados): bem mais barato do que criar 6 nós por cartão quando chegam dezenas de fontes
             b.innerHTML = '<span class="fp-fs-ctop"><span class="fp-fs-addon">' + esc(it.addon || FP.t('Fonte')) + '</span><span class="fp-fs-state">' + (bolt ? BOLT : '') + esc(shownState) + '</span></span>' +
                 (shownKind ? '<span class="fp-fs-kind">' + esc(shownKind) + '</span>' : '') + (shownLang ? '<span class="fp-fs-lang">' + esc(shownLang) + '</span>' : '') + '<span class="fp-fs-meta">' + esc([svc, meta].filter(Boolean).join(' · ')) + '</span>';
-            b.setAttribute('aria-label', [svc, it.addon, tl(F.groupOf(it.gRank)), shownState, shownKind, shownLang, meta].filter(Boolean).join(', '));
-            b.addEventListener('click', function () { o.onPick(it.st); });   // sempre ESTA fonte (não a posição, que muda quando chegam outras)
+            b.setAttribute('data-label', [svc, it.addon, tl(F.groupOf(it.gRank)), shownState, shownKind, shownLang, meta].filter(Boolean).join(', '));
+            paintUse(b, it);
+            b.addEventListener('click', function () { choose(it); });   // sempre ESTA fonte (não a posição, que muda quando chegam outras)
             if (!reduce) b.addEventListener('animationend', function () { b.classList.remove('is-new'); });
             return b;
         }
@@ -304,12 +350,14 @@
             if (moved) e.preventDefault();
         });
 
+        root.addEventListener('keydown', function () { touched = true; }, true); root.addEventListener('pointerdown', function () { touched = true; }, true);
         drawStatus(false);
+        askUse();
         return {
-            update: function (list, d) { if (dead) return; pending = { list: list || [], done: !!d }; schedule(); },
+            update: function (list, d) { if (dead) return; pending = lastRaw = { list: list || [], done: !!d }; schedule(); },
             setNotice: function (n) { n = n || ''; if (n === notice) return; notice = n; if (!dead) { var snap = snapshot(); snap.hadFocus = !!(snap.pin && document.activeElement === snap.pin); drawStatus(entries.size > 0); restore(snap); } },
             destroy: function () {
-                dead = true; cancelAnimationFrame(rafId); clearTimeout(deferT); clearTimeout(touchT); clearTimeout(trimT); clearTimeout(sortT); if (ro) { ro.disconnect(); ro = null; }
+                dead = true; clearInterval(useT); F.setBusy({}); cancelAnimationFrame(rafId); clearTimeout(deferT); clearTimeout(touchT); clearTimeout(trimT); clearTimeout(sortT); if (ro) { ro.disconnect(); ro = null; }
                 if (prevFocus && prevFocus.isConnected && prevFocus.focus && root.contains(document.activeElement)) { try { prevFocus.focus({ preventScroll: true }); } catch (e) {} }
             },
             root: panel
