@@ -289,6 +289,13 @@ test('em uso: um aparelho tem uma só reprodução; TorBox conta várias', async
   assert.equal(l.length, 5); assert.ok(l.every((x) => x.provider === 'tb'));
 });
 
+test('perfis: mudar só a língua do áudio não apaga o resto', async () => {
+  const env = mk(); const key = await reg(env, A);
+  const p = (await call(env, 'profileCreate', { authKey: key, name: 'Ela', avatar: 'a3', appLang: 'de', subLang: 'pt' })).result;
+  const u = (await call(env, 'profileUpdate', { authKey: key, id: p.id, audioLang: 'en' })).result;
+  assert.deepEqual([u.name, u.avatar, u.appLang, u.audioLang, u.subLang], ['Ela', 'a3', 'de', 'en', 'pt']);
+});
+
 test('em uso: expira sem batida em 3 min', async () => {
   const env = mk(); const key = await reg(env, A);
   const s = (await call(env, 'playingStart', play(key))).result;

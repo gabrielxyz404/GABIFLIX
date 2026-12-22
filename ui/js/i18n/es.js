@@ -327,10 +327,8 @@
 "Novo perfil":"Nuevo perfil",
 "Continuar":"Seguir",
 "Cancelar":"Cancelar",
-"Telemóvel":"Móvil",
 "O Real-Debrid e o TorBox estão em uso.":"Real-Debrid y TorBox están en uso.",
 "O TorBox está em uso (5 reproduções). Escolhe uma fonte Real-Debrid.":"TorBox está en uso (5 reproducciones). Elige una fuente Real-Debrid.",
-"O Real-Debrid já está em uso noutro aparelho e pode não funcionar. Continuar?":"Real-Debrid ya está en uso en otro dispositivo y puede no funcionar. ¿Continuar?",
 "O TorBox já está em uso noutro aparelho e pode não funcionar. Continuar?":"TorBox ya está en uso en otro dispositivo y puede no funcionar. ¿Continuar?",
-"O Real-Debrid está em uso ({quem}). Escolhe uma fonte TorBox.":"Real-Debrid está en uso ({quem}). Elige una fuente TorBox."
+"O Real-Debrid está em uso. Escolhe uma fonte TorBox.":"Real-Debrid está en uso. Elige una fuente TorBox."
 };

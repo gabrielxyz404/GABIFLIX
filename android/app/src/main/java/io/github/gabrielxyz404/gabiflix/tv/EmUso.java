@@ -21,9 +21,9 @@ import java.util.concurrent.Executors;
 
 /**
  * «Em uso»: o Real-Debrid só aceita 1 reprodução de cada vez por conta (o TorBox 5) e a conta é partilhada por várias pessoas.
- * Duas metades, ambas só informativas (nunca param nem cortam nada, e sem rede não há aviso nem atraso):
+ * Duas metades; nenhuma para nem corta o que os outros veem, e sem rede não há aviso nem bloqueio:
  * 1. diz à conta o que este aparelho está a tocar, a partir do ciclo de vida da PlayerActivity (chamado pelo App; o leitor não sabe de nada);
- * 2. pergunta o que está a tocar nos outros aparelhos, para a janela de fontes avisar.
+ * 2. pergunta o que está a tocar nos outros aparelhos, para a janela de fontes avisar (e não abrir um Real-Debrid ocupado).
  * Serve a TV (conta e perfil do Java) e o telemóvel (a página entrega a identidade com o vídeo: {@link #web}).
  */
 public final class EmUso {
@@ -34,8 +34,8 @@ public final class EmUso {
 
     /** uma reprodução noutro aparelho */
     static final class Use {
-        final String provider, profileName, device;
-        Use(String provider, String profileName, String device) { this.provider = provider; this.profileName = profileName; this.device = device; }
+        final String provider;
+        Use(String provider) { this.provider = provider; }
     }
 
     static final class State {
@@ -52,20 +52,11 @@ public final class EmUso {
             return out;
         }
 
-        /** «Namorada · Mac»: quem está a usar o serviço */
-        String who(String provider) {
-            for (Use u : list) if (provider.equals(u.provider)) {
-                String d = deviceName(u.device);
-                return u.profileName.isEmpty() ? d : u.profileName + " · " + d;
-            }
-            return "";
-        }
-
-        /** o aviso do topo da janela de fontes; vazio quando nada está cheio */
+        /** o aviso do topo da janela de fontes (e a mensagem ao escolher uma fonte Real-Debrid ocupada); vazio quando nada está cheio */
         String banner() {
             Set<String> b = busy();
             if (b.contains("RD") && b.contains("TB")) return Tr.t("O Real-Debrid e o TorBox estão em uso.");
-            if (b.contains("RD")) return Tr.f("O Real-Debrid está em uso (%s). Escolhe uma fonte TorBox.", who("rd"));
+            if (b.contains("RD")) return Tr.t("O Real-Debrid está em uso. Escolhe uma fonte TorBox.");
             if (b.contains("TB")) return Tr.t("O TorBox está em uso (5 reproduções). Escolhe uma fonte Real-Debrid.");
             return "";
         }
@@ -73,12 +64,7 @@ public final class EmUso {
 
     static final State NONE = new State(new ArrayList<Use>());
 
-    static String deviceName(String code) { return "phone".equals(code) ? Tr.t("Telemóvel") : "mac".equals(code) ? "Mac" : "tv".equals(code) ? "TV" : "Web"; }
-
-    static String confirmText(String service) {
-        return "TB".equals(service) ? Tr.t("O TorBox já está em uso noutro aparelho e pode não funcionar. Continuar?")
-                : Tr.t("O Real-Debrid já está em uso noutro aparelho e pode não funcionar. Continuar?");
-    }
+    static String confirmText() { return Tr.t("O TorBox já está em uso noutro aparelho e pode não funcionar. Continuar?"); }
 
     /** «rd», «tb» ou null: o mesmo reconhecimento das etiquetas dos cartões (nome e descrição do stream) */
     static String providerOf(String name, String title) {
@@ -94,7 +80,7 @@ public final class EmUso {
         JSONArray a = result == null ? null : result.optJSONArray("playing");
         if (a != null) for (int i = 0; i < a.length(); i++) {
             JSONObject o = a.optJSONObject(i);
-            if (o != null) l.add(new Use(o.optString("provider"), o.optString("profileName"), o.optString("device")));
+            if (o != null) l.add(new Use(o.optString("provider")));
         }
         return new State(l);
     }
@@ -152,21 +138,27 @@ public final class EmUso {
                 (s, e) -> cb.done(s == null ? NONE : s));
     }
 
-    interface Busy { void done(boolean busy); }
-
-    /** «Continuar»: o serviço desta fonte está cheio? Responde sempre uma vez, ao fim de 1,5 s no máximo (sem resposta: não está) */
-    static void check(Context c, Conta.Source src, Busy cb) {
-        String prov = src == null ? null : providerOf(src.name, src.title);
-        if (prov == null || (testState == null && identity(c) == null)) { cb.done(false); return; }
+    /** o que está em uso NESTE momento (antes de bloquear ou de tocar às cegas): responde sempre uma vez, em 1,5 s no máximo; sem resposta, nada em uso */
+    static void ask(Context c, Cb cb) {
+        if (testState == null && identity(c) == null) { cb.done(NONE); return; }
         final boolean[] done = {false};
-        final Runnable late = () -> { if (!done[0]) { done[0] = true; cb.done(false); } };
+        final Runnable late = () -> { if (!done[0]) { done[0] = true; cb.done(NONE); } };
         Net.MAIN.postDelayed(late, 1500);
         fetch(c, s -> {
             if (done[0]) return;
             done[0] = true;
             Net.MAIN.removeCallbacks(late);
-            cb.done(s.busy().contains("rd".equals(prov) ? "RD" : "TB"));
+            cb.done(s);
         });
+    }
+
+    interface Busy { void done(boolean busy); }
+
+    /** «Continuar»: o serviço desta fonte está cheio? */
+    static void check(Context c, Conta.Source src, Busy cb) {
+        String prov = src == null ? null : providerOf(src.name, src.title);
+        if (prov == null) { cb.done(false); return; }
+        ask(c, s -> cb.done(s.busy().contains("rd".equals(prov) ? "RD" : "TB")));
     }
 
     // ---------- o que este aparelho está a ver ----------

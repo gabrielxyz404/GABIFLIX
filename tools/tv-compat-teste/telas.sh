@@ -107,14 +107,14 @@ tela_abre --ez gfTestPicker true --ez gfTestPickerMany true --es gfTestAudioPref
 key DPAD_DOWN DPAD_DOWN; shot t-fontes-muitas-1080p 2
 key DPAD_DOWN DPAD_DOWN; shot t-fontes-muitas-1080p-baixo 2
 
-# «em uso» noutro aparelho: aviso, RD marcados, TorBox primeiro (foco na melhor TorBox); à direita está a RD: OK pede confirmação
+# «em uso» noutro aparelho: aviso, RD marcados, TorBox primeiro (foco na melhor TorBox); à direita está a RD: OK mostra só a mensagem
 # (em português nas capturas, onde o Android deixa escolher a língua só desta app: API 33+)
 adb shell cmd locale set-app-locales $PKG --locales pt-PT >/dev/null 2>&1
 tela_abre --ez gfTestPicker true --ez gfTestPickerRich true --es gfTestEmUso none; sleep 6; shot t-emuso-normal 3
 tela_abre --ez gfTestPicker true --ez gfTestPickerRich true --es gfTestEmUso rd; sleep 6; shot t-emuso-rd 3
 key DPAD_RIGHT; shot t-emuso-rd-foco-rd 1
-key DPAD_CENTER; sleep 1; shot t-emuso-confirmar 2
-key BACK; shot t-emuso-confirmar-fechada 2
+key DPAD_CENTER; sleep 1; shot t-emuso-mensagem 2
+key DPAD_CENTER; shot t-emuso-mensagem-fechada 2
 tela_abre --ez gfTestPicker true --ez gfTestPickerRich true --es gfTestEmUso tb; sleep 6; shot t-emuso-tb-cheio 3
 adb shell cmd locale set-app-locales $PKG --locales "" >/dev/null 2>&1
 

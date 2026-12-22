@@ -165,7 +165,7 @@ def install(ctx, st, site_host="localhost:8099", abertura=False, perfil="p1"):
         elif name.startswith("playing"):
             st.play_calls = getattr(st, "play_calls", []); st.play_calls.append((name, body))
             if getattr(st, "play_down", False): return route.fulfill(status=500, headers=CORS, body="erro")
-            res = {"playing": getattr(st, "playing", [])} if name == "playingList" else {"playId": "play-%d" % len(st.play_calls), "ttl": 180} if name == "playingStart" else {"ok": True}
+            res = {"playing": [u for u in getattr(st, "playing", []) if u.get("deviceId") != body.get("deviceId")]} if name == "playingList" else {"playId": "play-%d" % len(st.play_calls), "ttl": 180} if name == "playingStart" else {"ok": True}
         elif name == "addonCollectionGet": res = {"addons": st.addons, "lastModified": "2026-11-01T00:00:00.000Z"}
         elif name == "addonCollectionSet": st.addon_sets.append(body.get("addons")); st.addons = body.get("addons") or []
         elif name == "profilesGet": res = {"profiles": st.profiles, "max": 5}

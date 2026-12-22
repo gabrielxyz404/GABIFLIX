@@ -60,12 +60,12 @@ final class SourcePicker {
     private boolean focusedOnce;
     private String sub = "";
     private int count, total;
-    // «em uso» noutro aparelho (EmUso): aviso no topo, fontes marcadas e, ao escolher uma delas, uma confirmação
+    // «em uso» noutro aparelho (EmUso): aviso no topo e fontes marcadas; um Real-Debrid ocupado não abre (o TorBox cheio pede confirmação)
     private final TextView banner;
     private EmUso.State use = EmUso.NONE;
     private List<Conta.Source> lastAll;
-    private boolean lastFinished, moved, rebind;
-    private static final long USE_EVERY_MS = 30_000L;
+    private boolean lastFinished, moved, rebind, asking;
+    private static final long USE_EVERY_MS = 25_000L;   // quando o outro aparelho acaba, a janela desbloqueia sozinha
     private final Runnable askUse = new Runnable() {
         @Override public void run() {
             if (!d.isShowing()) return;
@@ -129,7 +129,7 @@ final class SourcePicker {
         bs.addState(new int[]{}, Ui.round(0xFFF0EDE6, u(34)));
         bestBtn.setBackground(bs);
         bestBtn.setOnFocusChangeListener((v, has) -> { v.setScaleX(has ? 1.05f : 1f); v.setScaleY(has ? 1.05f : 1f); });
-        bestBtn.setOnClickListener(v -> { if (bestItem != null) choose(bestItem); });
+        bestBtn.setOnClickListener(v -> { if (bestItem != null) choose(bestItem, true); });
         LinearLayout.LayoutParams bl = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, u(76));
         bl.leftMargin = u(24);
         header.addView(bestBtn, bl);
@@ -234,13 +234,29 @@ final class SourcePicker {
         v.setLayoutParams(lp);
     }
 
-    /** escolher uma fonte: se o serviço dela está em uso pergunta antes (nada se para do outro lado) */
-    private void choose(SourceItem it) {
-        if (!it.inUse()) { d.dismiss(); onPick.pick(it.src); return; }
-        confirm(EmUso.confirmText(it.service), () -> { d.dismiss(); onPick.pick(it.src); });
+    /** escolher uma fonte: um Real-Debrid não abre enquanto outro aparelho o usa (pergunta-se outra vez nesse momento); nada se para do outro lado */
+    private void choose(SourceItem it, boolean best) {
+        if (asking) return;
+        if (!"RD".equals(it.service)) {
+            if (it.inUse()) dialog(EmUso.confirmText(), () -> open(it)); else open(it);
+            return;
+        }
+        asking = true;
+        EmUso.ask(a, s -> {
+            asking = false;
+            if (!d.isShowing()) return;
+            setUse(s);
+            if (!s.busy().contains("RD")) { open(it); return; }
+            SourceItem other = best ? bestItem : null;   // «Tocar a melhor»: a informação nova pode ter posto outra à frente
+            if (other != null && !"RD".equals(other.service) && !other.inUse()) open(other);
+            else dialog(s.banner(), null);
+        });
     }
 
-    private void confirm(String text, Runnable yes) {
+    private void open(SourceItem it) { d.dismiss(); onPick.pick(it.src); }
+
+    /** com {@code yes} é uma confirmação (Cancelar / Continuar); sem ele, só um aviso com «OK» */
+    private void dialog(String text, Runnable yes) {
         final Dialog c = new Dialog(a, android.R.style.Theme_Translucent_NoTitleBar_Fullscreen);
         FrameLayout root = new FrameLayout(a);
         root.setBackgroundColor(0xD9000000);
@@ -254,20 +270,23 @@ final class SourcePicker {
         box.addView(msg, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         LinearLayout row = new LinearLayout(a);
         row.setGravity(Gravity.CENTER);
-        TextView no = confirmButton(Tr.t("Cancelar")), ok = confirmButton(Tr.t("Continuar"));
+        TextView no = confirmButton(yes == null ? Tr.t("OK") : Tr.t("Cancelar"));
         no.setOnClickListener(v -> c.dismiss());
-        ok.setOnClickListener(v -> { c.dismiss(); yes.run(); });
         row.addView(no, new LinearLayout.LayoutParams(u(280), u(80)));
-        LinearLayout.LayoutParams ol = new LinearLayout.LayoutParams(u(280), u(80));
-        ol.leftMargin = u(28);
-        row.addView(ok, ol);
+        if (yes != null) {
+            TextView ok = confirmButton(Tr.t("Continuar"));
+            ok.setOnClickListener(v -> { c.dismiss(); yes.run(); });
+            LinearLayout.LayoutParams ol = new LinearLayout.LayoutParams(u(280), u(80));
+            ol.leftMargin = u(28);
+            row.addView(ok, ol);
+        }
         LinearLayout.LayoutParams rl = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         rl.topMargin = u(40);
         box.addView(row, rl);
         root.addView(box, new FrameLayout.LayoutParams(u(1000), ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER));
         c.setContentView(root);
         c.show();
-        no.requestFocus();   // o foco começa em «Cancelar»
+        no.requestFocus();   // o foco começa em «Cancelar» / «OK»
     }
 
     private TextView confirmButton(String label) {
@@ -519,7 +538,7 @@ final class SourcePicker {
             CH h = new CH(c);
             c.setOnClickListener(v -> {
                 int p = h.getBindingAdapterPosition();
-                if (p >= 0 && p < items.size() && items.get(p) instanceof SourceItem) choose((SourceItem) items.get(p));
+                if (p >= 0 && p < items.size() && items.get(p) instanceof SourceItem) choose((SourceItem) items.get(p), false);
             });
             return h;
         }

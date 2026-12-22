@@ -366,10 +366,8 @@
 "Trocar de perfil":"Changer de profil",
 "Novo perfil":"Nouveau profil",
 "Continuar":"Reprendre",
-"Telemóvel":"Téléphone",
 "O Real-Debrid e o TorBox estão em uso.":"Real-Debrid et TorBox sont en cours d'utilisation.",
 "O TorBox está em uso (5 reproduções). Escolhe uma fonte Real-Debrid.":"TorBox est en cours d'utilisation (5 lectures). Choisis une source Real-Debrid.",
-"O Real-Debrid já está em uso noutro aparelho e pode não funcionar. Continuar?":"Real-Debrid est déjà utilisé sur un autre appareil et risque de ne pas fonctionner. Continuer ?",
 "O TorBox já está em uso noutro aparelho e pode não funcionar. Continuar?":"TorBox est déjà utilisé sur un autre appareil et risque de ne pas fonctionner. Continuer ?",
-"O Real-Debrid está em uso ({quem}). Escolhe uma fonte TorBox.":"Real-Debrid est en cours d'utilisation ({quem}). Choisis une source TorBox."
+"O Real-Debrid está em uso. Escolhe uma fonte TorBox.":"Real-Debrid est en cours d'utilisation. Choisis une source TorBox."
 };

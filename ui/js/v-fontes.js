@@ -43,15 +43,15 @@
         head.appendChild(h1);
         var bestBtn = el('button', 'fp-fs-best is-off'); bestBtn.type = 'button'; bestBtn.setAttribute('data-fp', 'best'); bestBtn.setAttribute('aria-disabled', 'true');
         bestBtn.appendChild(FP.svg(FP.ICON.play, 20, true)); bestBtn.appendChild(el('span', null, FP.t('Tocar a melhor')));
-        bestBtn.addEventListener('click', function () { if (best) choose(best); });
+        bestBtn.addEventListener('click', function () { if (best) choose(best, true); });
         head.appendChild(bestBtn);
         panel.appendChild(head);
-        // «em uso» noutro aparelho (emuso.js): aviso por cima das fontes, cartões marcados e confirmação ao escolher um deles
+        // «em uso» noutro aparelho (emuso.js): aviso por cima das fontes e cartões marcados; um Real-Debrid ocupado não abre (o TorBox cheio pede confirmação)
         var banner = el('div', 'fp-fs-inuse'); banner.setAttribute('role', 'alert'); banner.hidden = true; panel.appendChild(banner);
-        var busyKey = '', lastRaw = null, confirmEl = null, touched = false;
+        var busyKey = '', lastRaw = null, confirmEl = null, touched = false, asking = false;
         F.setBusy({});
         function askUse() { FP.emUso.fetch().then(function (s) { if (!dead) setUse(s); }); }
-        var useT = setInterval(askUse, 30000);
+        var useT = setInterval(askUse, 25000);   // quando o outro aparelho acaba, a janela desbloqueia sozinha
         function setUse(s) {
             banner.textContent = s.banner; banner.hidden = !s.banner;
             var k = Object.keys(s.busy).sort().join();
@@ -70,24 +70,40 @@
             node.querySelector('.fp-fs-state').innerHTML = stateHtml(it);
             node.setAttribute('aria-label', node.getAttribute('data-label') + (used ? ', ' + FP.t('Em uso') : ''));
         }
-        // nada se para do outro lado: só se confirma que se quer tentar na mesma
-        function choose(it) {
-            if (!F.inUse(it)) { o.onPick(it.st); return; }
-            if (confirmEl) return;
+        // um Real-Debrid não abre enquanto outro aparelho o usa: pergunta-se outra vez nesse momento (a informação da janela pode ter até 25 s)
+        function choose(it, isBest) {
+            if (confirmEl || asking) return;
+            if (it.service !== 'RD') {
+                if (F.inUse(it)) dialog(FP.emUso.confirmText(), function () { o.onPick(it.st); }); else o.onPick(it.st);
+                return;
+            }
+            asking = true;
+            FP.emUso.fresh().then(function (s) {
+                asking = false; if (dead) return;
+                setUse(s);
+                if (!s.busy.RD) { o.onPick(it.st); return; }
+                // «Tocar a melhor»: a informação nova pode ter posto outra à frente
+                var other = isBest ? F.best(Array.from(entries.values(), function (en) { return en.it; })) : null;
+                if (other && other.service !== 'RD' && !F.inUse(other)) o.onPick(other.st); else dialog(s.banner);
+            });
+        }
+        // com «yes» é uma confirmação (Cancelar / Continuar); sem ele, só um aviso com «OK»
+        function dialog(text, yes) {
             var back = document.activeElement;
             var box = confirmEl = el('div', 'fp-fs-confirm'), card = el('div', 'fp-fs-confirm-box'); card.setAttribute('role', 'alertdialog'); card.setAttribute('aria-modal', 'true');
-            card.appendChild(el('p', null, FP.emUso.confirmText(it.service)));
-            var row = el('div', 'fp-fs-confirm-row'), no = el('button', 'fp-fs-confirm-no', FP.t('Cancelar')), yes = el('button', 'fp-fs-confirm-yes', FP.t('Continuar'));
-            no.type = yes.type = 'button'; row.appendChild(no); row.appendChild(yes); card.appendChild(row); box.appendChild(card); panel.appendChild(box);
+            card.appendChild(el('p', null, text));
+            var row = el('div', 'fp-fs-confirm-row'), no = el('button', 'fp-fs-confirm-no', FP.t(yes ? 'Cancelar' : 'OK')), ok = yes ? el('button', 'fp-fs-confirm-yes', FP.t('Continuar')) : null;
+            no.type = 'button'; row.appendChild(no); if (ok) { ok.type = 'button'; row.appendChild(ok); } card.appendChild(row); box.appendChild(card); panel.appendChild(box);
             function shut() { confirmEl = null; box.remove(); document.removeEventListener('keydown', key, true); }
+            function cancel() { shut(); if (back && back.isConnected) back.focus(); }
             function key(e) {
                 if (!box.isConnected) { document.removeEventListener('keydown', key, true); return; }
-                if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); shut(); if (back && back.isConnected) back.focus(); }
-                else if (/^Arrow|^Tab$/.test(e.key)) { e.preventDefault(); e.stopPropagation(); (document.activeElement === no ? yes : no).focus(); }
+                if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); cancel(); }
+                else if (/^Arrow|^Tab$/.test(e.key)) { e.preventDefault(); e.stopPropagation(); (ok && document.activeElement === no ? ok : no).focus(); }
             }
             document.addEventListener('keydown', key, true);
-            no.addEventListener('click', function () { shut(); if (back && back.isConnected) back.focus(); });
-            yes.addEventListener('click', function () { shut(); o.onPick(it.st); });
+            no.addEventListener('click', cancel);
+            if (ok) ok.addEventListener('click', function () { shut(); yes(); });
             box.addEventListener('click', function (e) { if (e.target === box) shut(); });
             no.focus();
         }

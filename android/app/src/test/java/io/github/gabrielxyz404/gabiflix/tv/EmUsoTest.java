@@ -24,7 +24,7 @@ public class EmUsoTest {
 
     private static EmUso.State state(String provider, int n) {
         List<EmUso.Use> l = new ArrayList<>();
-        for (int i = 0; i < n; i++) l.add(new EmUso.Use(provider, "Namorada", "mac"));
+        for (int i = 0; i < n; i++) l.add(new EmUso.Use(provider));
         return new EmUso.State(l);
     }
 
@@ -40,8 +40,7 @@ public class EmUsoTest {
         assertEquals(Collections.singleton("RD"), state("rd", 1).busy());
         assertTrue(state("tb", 4).busy().isEmpty());
         assertEquals(Collections.singleton("TB"), state("tb", 5).busy());
-        assertEquals("Namorada · Mac", state("rd", 1).who("rd"));
-        assertEquals("O Real-Debrid está em uso (Namorada · Mac). Escolhe uma fonte TorBox.", state("rd", 1).banner());
+        assertEquals("O Real-Debrid está em uso. Escolhe uma fonte TorBox.", state("rd", 1).banner());
         assertEquals("", EmUso.NONE.banner());
     }
 
@@ -58,6 +57,13 @@ public class EmUsoTest {
         assertEquals("TB", top.get(2).service);
         assertEquals("RD", top.get(3).service);
         assertEquals("RD", top.get(4).service);
+    }
+
+    @Test public void soComRealDebridAMelhorContinuaASerRdEmUso() {
+        SourceItem.setBusy(new HashSet<>(Arrays.asList("RD")));
+        SourceItem best = SourceItem.best(Arrays.asList(src("[RD+] A 1080p", "x"), src("[RD+] B 4k", "y")));
+        assertEquals("RD", best.service);
+        assertTrue(best.inUse());   // a janela mostra a mensagem em vez de abrir
     }
 
     @Test public void torboxEmCachePorDescarregarAindaGanhaARdEmUso() {

@@ -1,5 +1,6 @@
 // «Em uso»: o Real-Debrid só aceita 1 reprodução de cada vez por conta (o TorBox 5) e a conta é partilhada. Aqui pergunta-se o que está a tocar nos
-// outros aparelhos (para a janela de fontes avisar) e, no Mac, diz-se o que este está a tocar. Só informa: nunca para nada, e sem rede não há aviso.
+// outros aparelhos (para a janela de fontes avisar) e, no Mac, diz-se o que este está a tocar. Nunca para nada do que os outros veem; com o Real-Debrid ocupado a janela não abre
+// fontes Real-Debrid. Sem rede não há aviso nem bloqueio.
 // No telemóvel Android o início e o fim são registados pela própria app (tv/EmUso.java): a página só lhe entrega a identidade com o vídeo.
 // No Mac o leitor é uma janela por cima desta: a app chama window.gfPlayerState(aberto, nome, descrição) ao abrir, de 10 em 10 s e ao fechar.
 (function (w) {
@@ -12,7 +13,6 @@
         return id;
     }
     function device() { return FP.app === 'mac' ? 'mac' : FP.app === 'android' ? 'phone' : 'web'; }
-    function deviceName(c) { return c === 'phone' ? FP.t('Telemóvel') : c === 'mac' ? 'Mac' : c === 'tv' ? 'TV' : 'Web'; }
     function profile() { return (FP.profiles && FP.profiles.current()) || { id: (FP.profiles && FP.profiles.id()) || '', name: '' }; }
     function identity() {
         if (!FP.api.signedIn()) return null;
@@ -31,9 +31,8 @@
         var busy = {};
         if (rd.length >= 1) busy.RD = true;
         if (tb.length >= TB_MAX) busy.TB = true;
-        var who = rd[0] ? (rd[0].profileName ? rd[0].profileName + ' · ' : '') + deviceName(rd[0].device) : '';
         var banner = busy.RD && busy.TB ? FP.t('O Real-Debrid e o TorBox estão em uso.')
-            : busy.RD ? FP.t('O Real-Debrid está em uso ({quem}). Escolhe uma fonte TorBox.', { quem: who })
+            : busy.RD ? FP.t('O Real-Debrid está em uso. Escolhe uma fonte TorBox.')
                 : busy.TB ? FP.t('O TorBox está em uso (5 reproduções). Escolhe uma fonte Real-Debrid.') : '';
         return { busy: busy, banner: banner };
     }
@@ -42,15 +41,17 @@
         return FP.api.call('playingList', { type: 'PlayingList', deviceId: deviceId() })
             .then(function (r) { return state((r && r.playing) || []); }, function () { return state([]); });
     }
-    /** «Continuar»: o serviço desta fonte está cheio? Responde ao fim de 1,5 s no máximo (sem resposta: não está) */
+    /** o que está em uso NESTE momento (antes de bloquear ou de tocar às cegas): responde em 1,5 s no máximo; sem resposta, nada em uso */
+    function fresh() {
+        return Promise.race([fetchState(), new Promise(function (ok) { setTimeout(function () { ok(state([])); }, 1500); })]);
+    }
+    /** «Continuar»: o serviço desta fonte está cheio? */
     function check(st) {
         var p = providerOf(st);
         if (!p || !FP.api.signedIn()) return Promise.resolve(false);
-        return Promise.race([fetchState().then(function (s) { return !!s.busy[p.toUpperCase()]; }), new Promise(function (ok) { setTimeout(function () { ok(false); }, 1500); })]);
+        return fresh().then(function (s) { return !!s.busy[p.toUpperCase()]; });
     }
-    function confirmText(service) {
-        return service === 'TB' ? FP.t('O TorBox já está em uso noutro aparelho e pode não funcionar. Continuar?') : FP.t('O Real-Debrid já está em uso noutro aparelho e pode não funcionar. Continuar?');
-    }
+    function confirmText() { return FP.t('O TorBox já está em uso noutro aparelho e pode não funcionar. Continuar?'); }
 
     // ---------- o que este Mac está a ver ----------
     var ses = null, queue = Promise.resolve();
@@ -89,6 +90,6 @@
     };
     w.addEventListener('pagehide', stop);
 
-    FP.emUso = { identity: identity, providerOf: providerOf, state: state, fetch: fetchState, check: check, confirmText: confirmText, stop: stop,
+    FP.emUso = { identity: identity, providerOf: providerOf, state: state, fetch: fetchState, fresh: fresh, check: check, confirmText: confirmText, stop: stop,
         begin: function (st, title) { lastTitle = String(title || ''); begin(st, title); } };
 })(window);

@@ -153,8 +153,8 @@ final class TvTestHooks {
             if (em == null) EmUso.testState = null;
             else {
                 java.util.List<EmUso.Use> u = new java.util.ArrayList<>();
-                if (em.contains("rd")) u.add(new EmUso.Use("rd", "Namorada", "mac"));
-                if (em.contains("tb")) for (int n = 0; n < EmUso.TB_MAX; n++) u.add(new EmUso.Use("tb", "Namorada", "phone"));
+                if (em.contains("rd")) u.add(new EmUso.Use("rd"));
+                if (em.contains("tb")) for (int n = 0; n < EmUso.TB_MAX; n++) u.add(new EmUso.Use("tb"));
                 EmUso.testState = new EmUso.State(u);
             }
             SourcePicker p = new SourcePicker(a, "Filme de teste", src -> {});
