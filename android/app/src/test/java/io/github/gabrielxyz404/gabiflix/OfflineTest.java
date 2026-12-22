@@ -165,7 +165,9 @@ public class OfflineTest {
         assertTrue(s.add(item("p2", "tt1"), new JSONObject(), 20));
         assertFalse("repetido", s.add(item("p1", "tt1"), new JSONObject(), 30));
         assertEquals(2, s.all().size());
-        String a = OfflineStore.idFor("p1", "tt1"), b = OfflineStore.idFor("p2", "tt1");
+        String a = s.find("p1", "tt1"), b = s.find("p2", "tt1");
+        assertTrue(a.matches("[0-9a-f]{24}"));
+        assertEquals("sem título nem extensão", a, s.video(s.get(a)).getName());
         assertFalse(a.equals(b));
         assertEquals(a, s.next(new HashSet<>()).getString("id"));
         assertEquals(b, s.next(new HashSet<>(Arrays.asList(a))).getString("id"));
@@ -209,7 +211,6 @@ public class OfflineTest {
         assertFalse(OfflineStore.inside(dir, dir.getPath() + "x/a.mkv"));
         assertFalse(OfflineStore.inside(dir, "/etc/passwd"));
         assertFalse(OfflineStore.inside(dir, null));
-        assertEquals("mkv", OfflineStore.ext("../../evil.sh"));
     }
 
     @Test

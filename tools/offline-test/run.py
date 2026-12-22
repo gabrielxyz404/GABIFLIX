@@ -91,6 +91,19 @@ starts = [int(x) for x in re.findall(r"VIDEO from (\d+)", server())]
 check("continuou de onde estava (Range), não recomeçou", any(s > 0 for s in starts), starts)
 shot("6-transferido")
 
+# os ficheiros não saem da app: sem root o adb não lista a pasta, a app não é depurável e nada aparece no armazenamento partilhado
+DIR = "/data/data/%s/no_backup/transferencias" % PKG
+def sh(c): return subprocess.run(["adb", "shell", c], capture_output=True, text=True).stdout.strip()
+check("adb shell sem root", "uid=2000" in sh("id"), sh("id"))
+r = sh("ls %s/v 2>&1" % DIR)
+check("adb shell não lista a pasta", "Permission denied" in r, r)
+r = sh("run-as %s ls 2>&1" % PKG)
+check("a app não é depurável (run-as recusado)", "not debuggable" in r, r)
+r = sh("content query --uri content://media/external/file --projection _data")
+check("nada no MediaStore", ("Row:" in r or "No result" in r) and "transferencias" not in r, r[-500:])
+r = sh("find /sdcard/ -path '*transferencias*' 2>/dev/null")
+check("nada no armazenamento partilhado (o que o USB vê)", not r, r)
+
 airplane(True)
 adb("shell", "am", "force-stop", PKG)
 launch()
@@ -114,8 +127,18 @@ airplane(False)
 end = time.time() + 90
 while time.time() < end and "PUT tt0000001" not in server(): time.sleep(3)
 check("com rede o progresso é enviado", "PUT tt0000001" in server(), server()[-600:])
+check("o vídeo sem extensão tocou mesmo (posição enviada > 5 s)", any(int(float(x)) > 5000 for x in re.findall(r"PUT tt0000001 ([0-9.]+)", server())), server()[-600:])
 shot("9-rede-voltou")
 crash = adb("logcat", "-d", "-b", "crash")
 check("sem crashes", PKG not in crash, crash[-1500:])
+# só agora, com root: ver os nomes e tentar como outra app
+adb("root"); time.sleep(5); adb("wait-for-device")
+names = sh("ls %s/v" % DIR).split()
+open(OUT + "/pasta.txt", "w").write(sh("ls -lR %s; ls -ld %s/v %s /data/data/%s/no_backup" % (DIR, DIR, DIR, PKG)))
+check("um vídeo com nome ao acaso, sem extensão", any(re.fullmatch(r"[0-9a-f]{24}", n) for n in names), names)
+check("nenhum nome com título ou extensão de vídeo", names and not [n for n in names if re.search(r"(?i)filme|teste|\.(mp4|mkv|avi|webm|ts)$", n)], names)
+check("a legenda foi guardada", any(n.endswith(".srt") for n in names), names)
+r = sh("su 10999 ls %s/v 2>&1" % DIR)
+check("outra app (outro uid) não lista a pasta", "Permission denied" in r, r)
 print("FALHAS:", fails)
 sys.exit(1 if fails else 0)

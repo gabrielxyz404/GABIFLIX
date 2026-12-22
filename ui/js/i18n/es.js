@@ -395,6 +395,7 @@
 "a fonte mudou, recomeçou":"la fuente cambió, empezó de nuevo",
 "Ligado":"Activado",
 "Desligado":"Desactivado",
+"Sem internet. A app volta ao normal quando houver rede.":"Sin internet. La app vuelve a la normalidad cuando haya red.",
 "Sem internet. Podes ver o que transferiste.":"Sin internet. Puedes ver lo que descargaste.",
 "Feito":"Listo",
 "{a} usados · {b} livres":"{a} usados · {b} libres",

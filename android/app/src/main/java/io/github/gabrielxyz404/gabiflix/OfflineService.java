@@ -13,7 +13,6 @@ import android.net.ConnectivityManager;
 import android.net.NetworkInfo;
 import android.net.wifi.WifiManager;
 import android.os.Build;
-import android.os.Environment;
 import android.os.IBinder;
 import android.os.PowerManager;
 
@@ -55,9 +54,9 @@ public final class OfflineService extends Service {
     static synchronized OfflineStore store(Context c) {
         if (store == null) {
             Context a = c.getApplicationContext();
-            File ext = a.getExternalFilesDir(null);
-            if (ext != null && !Environment.MEDIA_MOUNTED.equals(Environment.getExternalStorageState())) ext = null;
-            store = new OfflineStore(new File(a.getFilesDir(), "transferencias"), new File(ext != null ? ext : a.getFilesDir(), "transferencias"));
+            // só armazenamento interno: no externo os ficheiros veem-se por cabo USB
+            File dir = new File(a.getNoBackupFilesDir(), "transferencias");
+            store = new OfflineStore(dir, new File(dir, "v"));
         }
         return store;
     }
@@ -67,7 +66,7 @@ public final class OfflineService extends Service {
 
     /** há coisas por transferir: arranca o serviço (e deixa o arranque do telemóvel ligado só enquanto houver) */
     static void kick(Context c) {
-        boolean pending = store(c).pending();
+        boolean pending = BuildConfig.TRANSFERENCIAS && store(c).pending();
         try {
             c.getPackageManager().setComponentEnabledSetting(new ComponentName(c, OfflineBoot.class),
                     pending ? PackageManager.COMPONENT_ENABLED_STATE_ENABLED : PackageManager.COMPONENT_ENABLED_STATE_DISABLED, PackageManager.DONT_KILL_APP);
@@ -92,6 +91,7 @@ public final class OfflineService extends Service {
     @Override
     public int onStartCommand(Intent i, int flags, int startId) {
         foreground(note(null, 0));
+        if (!BuildConfig.TRANSFERENCIAS) { stopSelf(); return START_NOT_STICKY; }
         String a = i == null ? null : i.getAction(), id = i == null ? null : i.getStringExtra("id");
         if (ACTION_PAUSE.equals(a) && id != null) store(this).pause(id);
         if (ACTION_CANCEL.equals(a) && id != null) store(this).remove(id);

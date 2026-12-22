@@ -7,7 +7,7 @@ ROOT, VIDEO, PORT = sys.argv[1], sys.argv[2], int(sys.argv[3])
 BASE = "http://10.0.2.2:%d" % PORT
 RATE = 400 * 1024   # bytes por segundo: dá tempo de cortar a rede a meio
 PROFILE = {"id": "perfil-teste", "name": "Teste", "avatar": "a1", "appLang": "auto", "audioLang": "", "subLang": "pt"}
-MANIFEST = {"id": "teste.fontes", "version": "1.0.0", "name": "Fontes", "description": "x", "resources": ["stream"], "types": ["movie", "series"], "catalogs": [], "idPrefixes": ["tt"]}
+MANIFEST = {"id": "teste.fontes", "version": "1.0.0", "name": "Fontes", "description": "x", "resources": ["stream", "subtitles"], "types": ["movie", "series"], "catalogs": [], "idPrefixes": ["tt"]}
 LIB = {}
 
 class H(SimpleHTTPRequestHandler):
@@ -43,6 +43,10 @@ class H(SimpleHTTPRequestHandler):
         if p.startswith("/addon/stream/"):
             return self.reply({"streams": [{"name": "Fontes\n[TB+] 1080p", "title": "Filme.de.Teste.1080p.mp4", "url": BASE + "/video.mp4",
                                             "behaviorHints": {"filename": "Filme.de.Teste.1080p.mp4", "videoSize": os.path.getsize(VIDEO)}}]})
+        if p.startswith("/addon/subtitles/"): return self.reply({"subtitles": [{"id": "1", "url": BASE + "/pt.srt", "lang": "por"}]})
+        if p == "/pt.srt":
+            b = "".join("%d\n00:00:%02d,000 --> 00:00:%02d,500\nIsto é uma legenda de prova.\n\n" % (n, n, n + 1) for n in range(1, 50)).encode()
+            self.send_response(200); self.send_header("content-length", str(len(b))); self.end_headers(); self.wfile.write(b); return
         if p == "/video.mp4": return self.video()
         return super().do_GET()
 

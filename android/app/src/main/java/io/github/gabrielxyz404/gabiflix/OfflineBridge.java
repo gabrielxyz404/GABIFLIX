@@ -22,6 +22,7 @@ final class OfflineBridge {
 
     /** um comando da página: {"op": "sync" | "add" | "pause" | "resume" | "remove" | "wifi", ...} */
     static void command(Activity a, String json) {
+        if (!BuildConfig.TRANSFERENCIAS) return;
         try {
             JSONObject o = new JSONObject(json == null ? "" : json);
             OfflineStore s = OfflineService.store(a);
@@ -71,7 +72,7 @@ final class OfflineBridge {
 
     /** o link que a página pede para tocar é mesmo um vídeo transferido? */
     static boolean isLocalVideo(Context c, String link) {
-        if (link == null || !link.startsWith("file://")) return false;
+        if (!BuildConfig.TRANSFERENCIAS || link == null || !link.startsWith("file://")) return false;
         return OfflineStore.inside(OfflineService.store(c).media, Uri.parse(link).getPath());
     }
 

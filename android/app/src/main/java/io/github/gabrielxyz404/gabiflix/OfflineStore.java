@@ -8,14 +8,13 @@ import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
-import java.security.MessageDigest;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 
 /**
- * O índice das transferências. Os vídeos ficam em {@code media} (getExternalFilesDir); o índice (index.json) e os segredos (secrets.json: endereços,
- * addons, sessão) ficam em {@code meta} (filesDir, privado). Escrita atómica (tmp + fsync + rename) com cópia anterior (.bak). Nada aqui apaga um vídeo
+ * O índice das transferências. Tudo fica em armazenamento interno privado (noBackupFilesDir): os vídeos em {@code media}; o índice (index.json) e os
+ * segredos (secrets.json: endereços, addons, sessão) em {@code meta}. Nada disto sai da app (nem USB, nem MediaStore, nem cópias de segurança). Escrita atómica (tmp + fsync + rename) com cópia anterior (.bak). Nada aqui apaga um vídeo
  * sem a pessoa pedir ({@link #remove}).
  */
 final class OfflineStore {
@@ -76,16 +75,19 @@ final class OfflineStore {
         }
     }
 
-    /** o id de um vídeo de um perfil: só hexadecimal, por isso serve de nome de ficheiro */
-    static String idFor(String profile, String videoId) {
-        try {
-            byte[] h = MessageDigest.getInstance("SHA-1").digest((profile + "\n" + videoId).getBytes(StandardCharsets.UTF_8));
-            StringBuilder b = new StringBuilder();
-            for (int i = 0; i < 12; i++) b.append(String.format("%02x", h[i] & 0xff));
-            return b.toString();
-        } catch (Exception e) {
-            throw new IllegalStateException(e);
-        }
+    /** id ao acaso, só hexadecimal: é o nome dos ficheiros no disco (não diz o título nem o perfil) */
+    static String newId() {
+        byte[] r = new byte[12];
+        new java.security.SecureRandom().nextBytes(r);
+        StringBuilder b = new StringBuilder();
+        for (byte x : r) b.append(String.format("%02x", x & 0xff));
+        return b.toString();
+    }
+
+    /** o id da transferência deste vídeo neste perfil, ou null */
+    synchronized String find(String profile, String videoId) {
+        for (JSONObject o : all()) if (o.optString("profile").equals(profile) && o.optString("videoId").equals(videoId)) return o.optString("id");
+        return null;
     }
 
     /** o caminho está mesmo dentro da pasta (sem "..", sem ligações para fora)? */
@@ -98,14 +100,10 @@ final class OfflineStore {
         }
     }
 
-    File video(JSONObject it) { return new File(media, it.optString("id") + "." + ext(it.optString("fileName"))); }
+    /** sem extensão de vídeo: o leitor reconhece o formato pelo conteúdo */
+    File video(JSONObject it) { return new File(media, it.optString("id")); }
     File part(String id) { return new File(media, id + ".part"); }
     File poster(String id) { return new File(media, id + ".jpg"); }
-
-    static String ext(String name) {
-        java.util.regex.Matcher m = java.util.regex.Pattern.compile("(?i)\\.(mkv|mp4|avi|m4v|mov|webm|ts)$").matcher(name == null ? "" : name.trim());
-        return m.find() ? m.group(1).toLowerCase(java.util.Locale.ROOT) : "mkv";
-    }
 
     /** cópia do item (quem a muda tem de voltar a gravar com {@link #update}) */
     synchronized JSONObject get(String id) {
@@ -134,8 +132,9 @@ final class OfflineStore {
         try {
             String profile = item.optString("profile"), video = item.optString("videoId");
             if (profile.isEmpty() || video.isEmpty()) return false;
-            String id = idFor(profile, video);
-            JSONObject old = items.optJSONObject(id);
+            String id = find(profile, video);
+            JSONObject old = id == null ? null : items.optJSONObject(id);
+            if (id == null) id = newId();
             if (old != null && !ERROR.equals(old.optString("state"))) return false;
             if (old != null) part(id).delete();   // tentar outra vez com outra fonte: o que havia era de outro ficheiro
             item.put("id", id).put("state", QUEUED).put("reason", "").put("done", 0).put("created", now);

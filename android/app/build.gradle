@@ -21,6 +21,9 @@ android {
         buildConfigField 'String', 'REPORT_URL', '"' + (System.getenv('GABIFLIX_REPORT_URL') ?: '') + '"'
         buildConfigField 'String', 'REPORT_TOKEN', '"' + (System.getenv('GABIFLIX_REPORT_TOKEN') ?: '') + '"'
         buildConfigField 'boolean', 'GF_BENCH', bench ? 'true' : 'false'
+        // interruptor único das transferências (ver sem internet, só telemóvel): ligado por omissão; FRAMEPLAY_TRANSFERENCIAS=0 compila sem botão,
+        // separador nem serviço (abrir sem internet continua a funcionar)
+        buildConfigField 'boolean', 'TRANSFERENCIAS', System.getenv('FRAMEPLAY_TRANSFERENCIAS') == '0' ? 'false' : 'true'
         manifestPlaceholders = [subTestExported: bench ? 'true' : 'false']
         versionCode Integer.parseInt(System.getenv('FRAMEPLAY_VERSION_CODE') ?: '1')
         versionName System.getenv('FRAMEPLAY_VERSION_NAME') ?: '1.0'

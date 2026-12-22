@@ -402,7 +402,7 @@ public class MainActivity extends Activity {
     private boolean dlPushQueued = false;
     private final Runnable dlPush = () -> {
         dlPushQueued = false;
-        if (web == null || !resumed) return;
+        if (!BuildConfig.TRANSFERENCIAS || web == null || !resumed) return;
         web.evaluateJavascript("window.gfDownloads&&window.gfDownloads(" + OfflineBridge.state(this) + ")", null);
     };
     private void queueDownloadsPush() {
@@ -694,6 +694,7 @@ public class MainActivity extends Activity {
             + "progressAck:function(a){send('progressAck',[a])},"
             + "openSubtitleTest:function(a){send('openSubtitleTest',[a])},"
             + "dl:function(a){send('dl',[a])},"
+            + "transferencias:function(){return " + BuildConfig.TRANSFERENCIAS + "},"
             + "version:function(){return 6}};"
             + "})();";
 
@@ -1025,7 +1026,7 @@ public class MainActivity extends Activity {
                         if (x.has("srcKey")) i.putExtra("gfSrcKey", x.optString("srcKey", "")).putExtra("gfSrcClaim4k", x.optInt("srcClaim4k", 0) == 1 ? "1" : "0");   // 4K de verdade: a chave e o que a fonte dizia, já calculados pelo site
                         if (x.optString("metaBase", "").startsWith("http")) i.putExtra("gfMetaBase", x.optString("metaBase"));
                         if (x.optString("title", "").length() > 0) i.putExtra(PlayerActivity.EXTRA_TITLE, x.optString("title"));
-                        if (local) i.putExtra("offline", 1).putExtra("subsLocais", OfflineBridge.localSubs(MainActivity.this, x.optJSONArray("subsLocais")));
+                        if (local) i.putExtra("gfOffline", 1).putExtra("gfSubsLocais", OfflineBridge.localSubs(MainActivity.this, x.optJSONArray("subsLocais")));
                         // ver por Real-Debrid: a transferência por ele espera até voltar do leitor
                         else if ("rd".equals(x.optString("provider"))) OfflineService.holdRd = true;
                     }
@@ -1056,6 +1057,9 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public int version() { return 6; }
+
+        @JavascriptInterface
+        public boolean transferencias() { return BuildConfig.TRANSFERENCIAS; }
 
         /** transferências (ui/js/offline.js) */
         @JavascriptInterface

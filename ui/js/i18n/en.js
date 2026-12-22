@@ -432,6 +432,7 @@
 "a fonte mudou, recomeçou":"source changed, restarted",
 "Ligado":"On",
 "Desligado":"Off",
+"Sem internet. A app volta ao normal quando houver rede.":"No internet. The app returns to normal when you're back online.",
 "Sem internet. Podes ver o que transferiste.":"No internet. You can watch what you downloaded.",
 "Feito":"Done",
 "{a} usados · {b} livres":"{a} used · {b} free",

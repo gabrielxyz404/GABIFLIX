@@ -16,7 +16,7 @@ def check(n, ok, x=""):
     if not ok: fails.append(n)
 
 FAKE = """window.__dl=[];window.__play=[];var F={playSession:function(){},playSessionX:function(){window.__play.push([].slice.call(arguments))},
- dl:function(j){window.__dl.push(JSON.parse(j))},version:function(){return %d}};window.FramePlayNative=window.GabiFlixNative=F;
+ dl:function(j){window.__dl.push(JSON.parse(j))},version:function(){return %d},transferencias:function(){return %s}};window.FramePlayNative=window.GabiFlixNative=F;
 localStorage.setItem('fp.auth2',JSON.stringify({key:'fake-auth-key',email:'tester@example.com'}));
 localStorage.setItem('fp.perfis',JSON.stringify([{id:'p1',name:'Teste',avatar:'a1',audioLang:'',subLang:'pt',appLang:'auto'}]));"""
 
@@ -36,11 +36,11 @@ def state():
 
 def push(pg, s): pg.evaluate("s=>window.gfDownloads(s)", s); pg.wait_for_timeout(250)
 
-def ctx_for(b, version=6, prof="phone", native=True, perfil="p1"):
+def ctx_for(b, version=6, prof="phone", native=True, perfil="p1", on=True):
     kw = dict(common.PROFILES[prof]); kw["locale"] = "pt-PT"; kw["service_workers"] = "block"
     if prof == "phone": kw["viewport"] = {"width": 412, "height": 892}
     ctx = b.new_context(**kw)
-    if native: ctx.add_init_script(FAKE % version)
+    if native: ctx.add_init_script(FAKE % (version, "true" if on else "false"))
     st = mocks.State(); mocks.install(ctx, st, perfil=perfil)
     return ctx, st
 
@@ -117,7 +117,7 @@ def run():
         check("com rede o progresso segue para a conta", any(c["_id"] == "tt0000101" and c["state"]["timeOffset"] == 600000 for c in st.puts) and "tt0000101" not in (pg.evaluate("localStorage.getItem('fp.lib.pend.p1')") or ""), st.puts)
         ctx.close()
 
-        for name, kw in (("app antiga (ponte 5)", dict(version=5)), ("Mac", dict(prof="mac")), ("navegador", dict(prof="browser", native=False))):
+        for name, kw in (("app antiga (ponte 5)", dict(version=5)), ("Mac", dict(prof="mac")), ("interruptor desligado", dict(on=False)), ("navegador", dict(prof="browser", native=False))):
             ctx, st = ctx_for(b, **kw)
             if name == "navegador": ctx.add_init_script("localStorage.setItem('fp.auth2',JSON.stringify({key:'fake-auth-key',email:'t@example.com'}))")
             pg = ctx.new_page(); pg.on("pageerror", lambda e: errs.append(str(e)[:200]))
@@ -126,6 +126,12 @@ def run():
             if name.startswith("app"):
                 pg.screenshot(path=OUT + "/ficha-antes.png")
             ctx.close()
+        # interruptor desligado: sem internet a app abre na mesma, só com o aviso
+        ctx, st = ctx_for(b, on=False); pg = ctx.new_page(); pg.on("pageerror", lambda e: errs.append(str(e)[:200]))
+        ctx.route(re.compile(r"^https://"), lambda r: r.abort())
+        pg.goto(BASE + "/ui/index.html?gfoff=1"); pg.wait_for_selector("[data-fp=dl-page]", timeout=8000)
+        check("interruptor desligado, sem rede: abre com o aviso, sem separador nem pedidos à app", "quando houver rede" in pg.inner_text("[data-fp=dl-page]") and pg.locator("[data-fp=tab-download]").count() == 0 and not pg.evaluate("window.__dl"), pg.inner_text("[data-fp=dl-page]"))
+        ctx.close()
         check("sem erros de JS", not errs, errs)
         b.close()
     print("FALHAS:", fails); sys.exit(1 if fails else 0)

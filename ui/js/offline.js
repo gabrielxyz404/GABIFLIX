@@ -9,7 +9,8 @@
 
     FP.offline = /[?&]gfoff=1/.test(location.search);
 
-    function native() { var N = w.FramePlayNative || w.GabiFlixNative; return FP.app === 'android' && N && typeof N.dl === 'function' && typeof N.version === 'function' && N.version() >= 6 ? N : null; }
+    function native() { var N = w.FramePlayNative || w.GabiFlixNative; return FP.app === 'android' && N && typeof N.dl === 'function' && typeof N.version === 'function' && N.version() >= 6
+        && typeof N.transferencias === 'function' && N.transferencias() ? N : null; }   // transferencias() = interruptor do build
     function supported() { return !!native(); }
     function phone() { return supported() && Math.min(w.innerWidth, w.innerHeight) <= 600 * (FP.scale || 1); }
     function send(cmd) { var N = native(); if (N) try { N.dl(JSON.stringify(cmd)); } catch (e) {} }
@@ -246,6 +247,8 @@
     function draw() {
         if (!page) return;
         page.replaceChildren();
+        // app compilada sem transferências: sem rede só há o aviso
+        if (!supported()) { page.appendChild(el('div', 'fp-dl-offline', FP.t('Sem internet. A app volta ao normal quando houver rede.'))); return; }
         if (FP.offline) page.appendChild(el('div', 'fp-dl-offline', FP.t('Sem internet. Podes ver o que transferiste.')));
         var list = items();
         if (groupOpen) list = list.filter(function (i) { return i.metaId === groupOpen; });
