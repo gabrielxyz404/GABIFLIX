@@ -1,0 +1,24 @@
+name: Ensaio filas (corre os catálogos, não publica)
+on:
+  push:
+    branches: ['filas-explorar-**']
+permissions:
+  contents: write
+jobs:
+  ensaio:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: |
+          set -o pipefail; mkdir -p /tmp/saida
+          { node tools/build-catalogs.mjs && node tools/build-search-index.mjs && node tools/validar-imdb.mjs && node tools/build-filas.mjs && node tools/build-destaques.mjs; } 2>&1 | tee /tmp/saida/registo.txt
+      - name: Guardar
+        if: always()
+        run: |
+          mkdir -p /tmp/saida/data && cp data/*.json /tmp/saida/data/ ; cp -r .filas-pool /tmp/saida/pool || true
+          cd /tmp/saida && git init -q -b x && git add -A
+          git -c user.name=ci -c user.email=ci@x commit -qm ensaio
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" x:filas-out-${GITHUB_REF_NAME#filas-explorar-}
