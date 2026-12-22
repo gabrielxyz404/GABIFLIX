@@ -37,7 +37,7 @@ jobs:
           curl -sfL -o atmos.thd $B/truehd/atmos.thd || echo "::warning::sem amostra Atmos"
           for x in ma.dts atmos.thd; do [ -s $x ] && ffmpeg -loglevel error -y -stream_loop 400 -i $x -c copy -t 120 -f matroska a.mka && ffmpeg -loglevel error $V -i a.mka -map 0:v -map 1:a -t 120 $VC -c:a copy ${x%%.*}.mkv; done
           for f in *.mkv; do echo "$f $(ffprobe -v error -select_streams a -show_entries stream=codec_name,profile,channels,sample_rate:format=duration -of csv=p=0 $f | tr '\n' ' ')"; done
-          (nohup python3 "$GITHUB_WORKSPACE/tools/android-subs-test/latencia.py" 8010 /tmp/srv 20 0 > /dev/null 2>&1 &)
+          (nohup python3 "$GITHUB_WORKSPACE/tools/android-subs-test/latencia.py" 8010 /tmp/srv 20 50000000 > /dev/null 2>&1 &)
           sleep 2; curl -s -o /dev/null -w "servidor com Range: %{http_code}\n" -r 100-200 http://127.0.0.1:8010/eac3.mkv
       - name: Capturar
         run: |
