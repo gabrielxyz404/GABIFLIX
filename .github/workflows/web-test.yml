@@ -104,6 +104,7 @@ jobs:
           prova mac-ajustes mac_ajustes.py
           prova fontes fontes_web.py
           prova emuso emuso_web.py   # «em uso» (Real-Debrid 1, TorBox 5): aviso, fontes marcadas, TorBox primeiro, confirmação, «Continuar», início/fim no Mac
+          prova offline offline_web.py   # «Transferir» (telemóvel Android): botão, folha, página, estados, apagar, sem rede; ponte antiga, Mac e navegador sem nada disto
           prova perfis perfis.py   # perfis; «Língua do áudio preferida» grava no perfil
           prova menu menu_test.py
           prova linguas linguas.py   # interface em pt, en, es, fr e de (telemóvel 412 e Mac 1440): sem chaves por traduzir nem português escondido, sem transbordos, troca em Definições sem recarregar; grava capturas

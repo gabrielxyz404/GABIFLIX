@@ -21,6 +21,9 @@ android {
         buildConfigField 'String', 'REPORT_URL', '"' + (System.getenv('GABIFLIX_REPORT_URL') ?: '') + '"'
         buildConfigField 'String', 'REPORT_TOKEN', '"' + (System.getenv('GABIFLIX_REPORT_TOKEN') ?: '') + '"'
         buildConfigField 'boolean', 'GF_BENCH', bench ? 'true' : 'false'
+        // interruptor único das transferências (ver sem internet, só telemóvel): ligado por omissão; FRAMEPLAY_TRANSFERENCIAS=0 compila sem botão,
+        // separador nem serviço (abrir sem internet continua a funcionar)
+        buildConfigField 'boolean', 'TRANSFERENCIAS', System.getenv('FRAMEPLAY_TRANSFERENCIAS') == '0' ? 'false' : 'true'
         manifestPlaceholders = [subTestExported: bench ? 'true' : 'false']
         versionCode Integer.parseInt(System.getenv('FRAMEPLAY_VERSION_CODE') ?: '1')
         versionName System.getenv('FRAMEPLAY_VERSION_NAME') ?: '1.0'
@@ -69,9 +72,19 @@ android {
     // logótipos dos serviços (versão privada): a pasta privado/servicos/ do repositório entra nos assets como servicos/...
     // Se a pasta não existir (versão pública), o APK compila na mesma e a TV mostra os nomes (ServiceLogos.java)
     sourceSets {
-        main { assets.srcDirs += ['../../privado'] }
+        main { assets.srcDirs += ['../../privado', new File(buildDir, 'generated/offline')] }
     }
 }
+
+// sem internet a app abre com uma cópia da UI que vai na APK (assets/offline), gerada aqui a partir das pastas do site (nada duplicado no git)
+tasks.register('copiaOffline', Sync) {
+    into new File(buildDir, 'generated/offline/offline')
+    from('../../ui') { into 'ui'; exclude 'LEIA-ME.md' }
+    from('../../fonts') { into 'fonts' }
+    from('../../images') { into 'images' }
+    from('../../favicons') { into 'favicons' }
+}
+tasks.configureEach { t -> if (t.name ==~ /(merge.*Assets|.*[Ll]int.*)/) t.dependsOn('copiaOffline') }
 
 dependencies {
     testImplementation 'junit:junit:4.13.2'

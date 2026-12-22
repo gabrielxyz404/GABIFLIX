@@ -84,8 +84,10 @@ public class MainActivity extends Activity {
         // procura versão nova do app em segundo plano (no máximo de 6 em 6 horas); só aqui, nunca no player nem na TV
         if (savedInstanceState == null) AppUpdate.checkAuto(this, () -> resumed && focused);
 
-        if (savedInstanceState != null) web.restoreState(savedInstanceState);
-        else startLoading();
+        android.webkit.WebBackForwardList antes = savedInstanceState != null ? web.restoreState(savedInstanceState) : null;
+        String onde = antes == null || antes.getCurrentItem() == null ? null : antes.getCurrentItem().getUrl();
+        // recriada antes de a página chegar (ficava no ecrã de abertura) ou a partir da cópia sem internet: carrega como num arranque
+        if (onde == null || onde.startsWith("about:") || onde.contains("gfoff=1")) startLoading();
     }
 
     /** texto da página = tamanho da letra do sistema (115 %, 130 %...), limitado a 130 %; televisão sempre a 100 %. */
@@ -105,6 +107,7 @@ public class MainActivity extends Activity {
     /** cria a WebView (e a põe por baixo do ecrã de erro). Também é usada para a refazer quando a anterior morreu em segundo plano. */
     @SuppressLint("SetJavaScriptEnabled")
     private void buildWebView() {
+        if (BuildConfig.GF_BENCH) WebView.setWebContentsDebuggingEnabled(true);   // só nos APK de teste (o emulador lê a página)
         web = new WebView(this);
         web.setBackgroundColor(Color.TRANSPARENT);
         root.addView(web, 0, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
@@ -136,6 +139,12 @@ public class MainActivity extends Activity {
         CookieManager.getInstance().setAcceptThirdPartyCookies(web, true);
 
         web.setWebViewClient(new WebViewClient() {
+            /** cartazes das transferências; sem rede, a cópia da UI que vai na APK (mesmo endereço, mesma origem) */
+            @Override
+            public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
+                return OfflineBridge.intercept(MainActivity.this, request.getUrl().toString(), offlineMode, testBase);
+            }
+
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 return handleUrl(request.getUrl().toString());
@@ -155,7 +164,7 @@ public class MainActivity extends Activity {
             /** a página nova já é visível: reaplica o inset (cobre o caso de o script de início de documento não existir neste WebView) */
             @Override
             public void onPageCommitVisible(WebView view, String url) {
-                if (view == web) injetarInset(view);
+                if (view == web) { pageShown = true; injetarInset(view); }
             }
 
             /** o quadro principal não abriu (sem rede, DNS, ligação recusada, tempo esgotado): ecrã de erro nativo com "Tentar de novo" */
@@ -166,6 +175,7 @@ public class MainActivity extends Activity {
                 if (android.os.Build.VERSION.SDK_INT >= 23 || view != web) return;
                 String d = description == null ? "" : description;
                 if (d.contains("ERR_ABORTED")) return;
+                if (goOffline()) return;
                 showLoadError("erro " + errorCode + " " + d);
             }
 
@@ -175,13 +185,14 @@ public class MainActivity extends Activity {
                 if (view != web || request == null || !request.isForMainFrame()) return;
                 String d = error == null || error.getDescription() == null ? "" : error.getDescription().toString();
                 if (d.contains("ERR_ABORTED")) return;   // uma abertura trocada por outra (o teste dos dois endereços): não é falha
+                if (goOffline()) return;
                 showLoadError("erro " + (error == null ? 0 : error.getErrorCode()) + " " + d);
             }
 
             @Override
             public void onReceivedHttpError(WebView view, WebResourceRequest request, WebResourceResponse response) {
                 if (view != web || request == null || !request.isForMainFrame() || response == null) return;
-                if (response.getStatusCode() >= 500) showLoadError("HTTP " + response.getStatusCode());
+                if (response.getStatusCode() >= 500 && !goOffline()) showLoadError("HTTP " + response.getStatusCode());
             }
 
             @Override
@@ -263,7 +274,15 @@ public class MainActivity extends Activity {
         if (testSite != null && testSite.startsWith("http://10.0.2.2")) { Site.useTestBase(testSite); testWebHost = true; }
         // só para os testes automáticos: carrega o site de outro endereço (a cópia da branch, servida pelo runner)
         String testWeb = BuildConfig.GF_BENCH ? getIntent().getStringExtra("gfTestWeb") : null;
-        if (testWeb != null && testWeb.startsWith("http://10.0.2.2")) { testWebHost = true; testWebUrl = testWeb; web.loadUrl(testWeb); return; }
+        if (testWeb != null && testWeb.startsWith("http://10.0.2.2")) {
+            testWebHost = true; testWebUrl = testWeb;
+            testBase = BridgeOrigins.originOf(testWeb) + "/";
+            if (!networkUp() && goOffline()) return;
+            web.loadUrl(testWeb); armPageTimeout(); return;
+        }
+        // sem rede: a cópia que vai na APK, já, sem esperas
+        if (!networkUp() && goOffline()) return;
+        armPageTimeout();
         // o site pode estar em /FramePlay/ ou em /GABIFLIX/ (o GitHub Pages não redireciona): usa o que responder
         final android.os.Handler ui = new android.os.Handler(android.os.Looper.getMainLooper());
         // abre já no último endereço que respondeu (guardado), sem esperar o teste dos dois: poupa a ida e volta à rede antes de a página
@@ -276,11 +295,120 @@ public class MainActivity extends Activity {
         new Thread(() -> {
             final String u = fast ? Site.probe() : Site.resolve();
             ui.post(() -> {
-                if (isFinishing() || web != target || u == null) return;
+                if (isFinishing() || web != target || u == null || offlineMode) return;
                 if (!u.equals(known)) { sp.edit().putString("url", u).apply(); web.loadUrl(uiUrl(u)); }
                 else if (!fast) web.loadUrl(uiUrl(u));
             });
         }).start();
+    }
+
+    // ---------- sem rede (só telemóvel): a cópia da UI que vai na APK ----------
+    /** tudo o que a página pede ao site vem da cópia da APK (nunca se misturam versões) */
+    private volatile boolean offlineMode = false;
+    private volatile String testBase;
+    private boolean pageShown = false, probing = false;
+    private final Runnable pageTimeout = () -> { if (!pageShown && !offlineMode) goOffline(); };
+    private final Runnable backProbe = this::tryOnline;
+    private ConnectivityManager.NetworkCallback backCb;
+
+    private boolean networkUp() {
+        ConnectivityManager cm = (ConnectivityManager) getSystemService(CONNECTIVITY_SERVICE);
+        android.net.NetworkInfo n = cm == null ? null : cm.getActiveNetworkInfo();
+        return n != null && n.isConnected();
+    }
+
+    private void armPageTimeout() {
+        pageShown = false;
+        uiH.removeCallbacks(pageTimeout);
+        uiH.postDelayed(pageTimeout, 12_000L);
+    }
+
+    private String offlineUrl() {
+        String known = testWebUrl != null ? testWebUrl : uiUrl(getSharedPreferences("gf-site", MODE_PRIVATE).getString("url", Site.NOVO));
+        if (known.indexOf('#') >= 0) known = known.substring(0, known.indexOf('#'));
+        return known + (known.indexOf('?') >= 0 ? "&" : "?") + "gfoff=1";
+    }
+
+    /** passa a servir a cópia da APK; false se não há cópia (fica o ecrã de erro de sempre) */
+    private boolean goOffline() {
+        if (offlineMode) return true;
+        if (web == null || !OfflineBridge.hasBundle(this)) return false;
+        offlineMode = true;
+        uiH.removeCallbacks(pageTimeout);
+        android.util.Log.i("GFUpdate", "MainActivity: sem rede: abre a cópia da app");
+        hideLoadError();
+        final WebView target = web;
+        // depois do aviso de erro da WebView acabar (um loadUrl dentro dele pode perder-se)
+        uiH.post(() -> { if (web == target) web.loadUrl(offlineUrl()); });
+        watchReturn(true);
+        return true;
+    }
+
+    private void watchReturn(boolean on) {
+        uiH.removeCallbacks(backProbe);
+        try {
+            ConnectivityManager cm = (ConnectivityManager) getSystemService(CONNECTIVITY_SERVICE);
+            if (on) {
+                uiH.postDelayed(backProbe, 20_000L);
+                if (backCb != null) return;
+                backCb = new ConnectivityManager.NetworkCallback() {
+                    @Override public void onAvailable(Network network) { uiH.removeCallbacks(backProbe); uiH.postDelayed(backProbe, 1200); }
+                };
+                cm.registerNetworkCallback(new android.net.NetworkRequest.Builder().addCapability(android.net.NetworkCapabilities.NET_CAPABILITY_INTERNET).build(), backCb);
+            } else if (backCb != null) {
+                cm.unregisterNetworkCallback(backCb);
+                backCb = null;
+            }
+        } catch (Throwable t) {
+            backCb = null;
+        }
+    }
+
+    /** a rede voltou: quando o site responder, volta ao normal (só com a app à frente) */
+    private void tryOnline() {
+        if (!offlineMode || probing || isFinishing()) return;
+        if (!resumed || !networkUp()) { uiH.postDelayed(backProbe, 10_000L); return; }
+        probing = true;
+        final String test = testWebUrl;
+        new Thread(() -> {
+            String ok = null;
+            if (test != null) {
+                try {
+                    java.net.HttpURLConnection c = (java.net.HttpURLConnection) new java.net.URL(test).openConnection();
+                    c.setConnectTimeout(3000); c.setReadTimeout(3000);
+                    if (c.getResponseCode() == 200) ok = test;
+                    c.disconnect();
+                } catch (Exception ignored) {}
+            } else {
+                String u = Site.probe();
+                if (u != null) ok = uiUrl(u);
+            }
+            final String url = ok;
+            uiH.post(() -> {
+                probing = false;
+                if (!offlineMode || web == null || isFinishing()) return;
+                if (url == null || !resumed) { uiH.removeCallbacks(backProbe); uiH.postDelayed(backProbe, 15_000L); return; }
+                offlineMode = false;
+                watchReturn(false);
+                android.util.Log.i("GFUpdate", "MainActivity: a rede voltou");
+                // o mesmo sítio da página (#/...), agora do site
+                String at = web.getUrl();
+                int h = at == null ? -1 : at.indexOf('#');
+                web.loadUrl(h < 0 ? url : url.split("#")[0] + at.substring(h));   // nunca dois «#»
+                armPageTimeout();
+            });
+        }, "gf-volta").start();
+    }
+
+    // ---------- transferências ----------
+    private boolean dlPushQueued = false;
+    private final Runnable dlPush = () -> {
+        dlPushQueued = false;
+        if (!BuildConfig.TRANSFERENCIAS || web == null || !MainActivity.this.resumed) return;   // «this.»: o campo é declarado mais abaixo
+        web.evaluateJavascript("window.gfDownloads&&window.gfDownloads(" + OfflineBridge.state(this) + ")", null);
+    };
+    private void queueDownloadsPush() {
+        uiH.post(() -> { if (!dlPushQueued) { dlPushQueued = true; uiH.postDelayed(dlPush, 250); } });
     }
 
     // ---------- ecrã de erro (o site não abre) ----------
@@ -567,7 +695,9 @@ public class MainActivity extends Activity {
             + "checkUpdate:function(){send('checkUpdate',[])},"
             + "progressAck:function(a){send('progressAck',[a])},"
             + "openSubtitleTest:function(a){send('openSubtitleTest',[a])},"
-            + "version:function(){return 5}};"
+            + "dl:function(a){send('dl',[a])},"
+            + "transferencias:function(){return " + BuildConfig.TRANSFERENCIAS + "},"
+            + "version:function(){return 6}};"
             + "})();";
 
     /** Decide o que fazer com cada link aberto pelo site. true = o app cuidou do link. */
@@ -737,6 +867,14 @@ public class MainActivity extends Activity {
             startLoading();
         }
         if (web != null) web.onResume();
+        OfflineService.holdRd = false;
+        OfflineService.playerOpen = false;
+        OfflineService.listener = this::queueDownloadsPush;
+        if (web != null) {   // só telemóvel (a TV nunca tem página): continua o que ficou por transferir
+            OfflineService.kick(this);
+            queueDownloadsPush();
+        }
+        if (offlineMode) tryOnline();
         deliverPlayerProgress();
         pushNot4k();
         // havia um erro à vista e a rede pode ter voltado enquanto estava fora
@@ -831,6 +969,8 @@ public class MainActivity extends Activity {
         AppUpdate.screenGone();
         uiH.removeCallbacksAndMessages(null);
         watchNetwork(false);
+        watchReturn(false);
+        OfflineService.listener = null;
         if (web != null) {
             root.removeView(web);
             web.destroy();
@@ -851,7 +991,9 @@ public class MainActivity extends Activity {
         /** como playSession, com os dados para o próximo episódio e a fonte de reserva: {bases:[{n,b}], srcAddon, srcName, srcTitle, srcFile, srcSize, metaBase} */
         @JavascriptInterface
         public void playSessionX(String link, String subsJson, String type, String id, String startMs, String extraJson) {
-            if (link == null || !(link.startsWith("http://") || link.startsWith("https://"))) return;
+            // um ficheiro só se toca se for um vídeo transferido (dentro da pasta das transferências)
+            final boolean local = OfflineBridge.markedOffline(extraJson) && OfflineBridge.isLocalVideo(MainActivity.this, link);
+            if (link == null || !(local || link.startsWith("http://") || link.startsWith("https://"))) return;
             long now = System.currentTimeMillis();
             if (now - lastOpen < 3000) return; // toques repetidos
             lastOpen = now;
@@ -892,12 +1034,19 @@ public class MainActivity extends Activity {
                         if (x.has("srcKey")) i.putExtra("gfSrcKey", x.optString("srcKey", "")).putExtra("gfSrcClaim4k", x.optInt("srcClaim4k", 0) == 1 ? "1" : "0");   // 4K de verdade: a chave e o que a fonte dizia, já calculados pelo site
                         if (x.optString("metaBase", "").startsWith("http")) i.putExtra("gfMetaBase", x.optString("metaBase"));
                         if (x.optString("title", "").length() > 0) i.putExtra(PlayerActivity.EXTRA_TITLE, x.optString("title"));
+                        if (local) {
+                            i.putExtra("gfOffline", 1);
+                            if (x.optJSONArray("subsLocais") != null) i.putExtra("gfSubsLocais", OfflineBridge.localSubs(MainActivity.this, x.optJSONArray("subsLocais")));
+                        }
+                        // ver por Real-Debrid: a transferência por ele espera até voltar do leitor
+                        else if ("rd".equals(x.optString("provider"))) OfflineService.holdRd = true;
                     }
                 } catch (Exception ignored) {}
                 // «em uso»: quem é este aparelho (a página manda-o com o vídeo); o leitor não vê isto, o App regista o início e o fim por fora
                 org.json.JSONObject em = null;
                 try { if (extraJson != null && !extraJson.isEmpty()) em = new org.json.JSONObject(extraJson).optJSONObject("emUso"); } catch (Exception ignored) {}
                 io.github.gabrielxyz404.gabiflix.tv.EmUso.web(em);
+                OfflineService.playerOpen = true;
                 startActivity(i);
             });
         }
@@ -919,7 +1068,14 @@ public class MainActivity extends Activity {
         public void progressAck(String gen) { runOnUiThread(() -> progressAcked(gen)); }
 
         @JavascriptInterface
-        public int version() { return 5; }
+        public int version() { return 6; }
+
+        @JavascriptInterface
+        public boolean transferencias() { return BuildConfig.TRANSFERENCIAS; }
+
+        /** transferências (ui/js/offline.js) */
+        @JavascriptInterface
+        public void dl(String json) { runOnUiThread(() -> OfflineBridge.command(MainActivity.this, json)); }
 
         /** mensagem do WebMessageListener: {"m":"método","a":[argumentos]}; só os métodos da ponte, nada além */
         void dispatch(String json) {
@@ -928,6 +1084,7 @@ public class MainActivity extends Activity {
                 org.json.JSONArray a = o.optJSONArray("a");
                 String m = o.optString("m", "");
                 switch (m) {
+                    case "dl": dl(arg(a, 0)); break;
                     case "playSession": playSession(arg(a, 0), arg(a, 1), arg(a, 2), arg(a, 3), arg(a, 4)); break;
                     case "playSessionX": playSessionX(arg(a, 0), arg(a, 1), arg(a, 2), arg(a, 3), arg(a, 4), arg(a, 5)); break;
                     case "checkUpdate": checkUpdate(); break;

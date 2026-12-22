@@ -196,7 +196,7 @@
             if (!loaded && !list.length) { box.replaceChildren(el('div', 'fp-pf-spin')); }
             P.load(true).then(function () { if (!alive) return; if (list.length) grid(); else first(); }, function () { if (alive) fail(); });
         }
-        if (loaded && list.length) grid(); else start();
+        if ((loaded || FP.offline) && list.length) grid(); else start();
         if (loaded) P.load(true).then(function () { if (alive && box.querySelector('.fp-pf-grid') && list.length !== box.querySelectorAll('.fp-pf-card').length) grid(); }, function () {});
         return { el: page, route: 'perfis', destroy: function () { alive = false; } };
     });

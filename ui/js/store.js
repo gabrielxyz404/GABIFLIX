@@ -51,13 +51,16 @@
         return api.library().then(function (arr) {
             var map = {};
             arr.forEach(function (it) { if (it && it._id) map[it._id] = it; });
+            var p = pending();
+            Object.keys(p).forEach(function (id) { if (seenAt(p[id]) >= seenAt(map[id])) map[id] = p[id]; });
+            setTimeout(S.flushPending, 0);
             S.lib = map; S.libReady = true; saveLibCache(); FP.emit('library'); return map;
         });
     };
     var lastSync = 0, SYNC_MIN = 5 * 60 * 1000;
     S.start = function () {
         S.loadCache();
-        if (!api.signedIn()) return;
+        if (!api.signedIn() || FP.offline) return;
         lastSync = Date.now();
         S.refreshAddons().catch(function () {});
         if (LK()) S.refreshLibrary().catch(function () {});
@@ -247,7 +250,31 @@
         if (meta.poster) it.poster = meta.poster;
         return it;
     }
-    function put(it) { it._mtime = iso(); saveLibCache(); FP.emit('library'); return api.libraryPut(it); }
+    // sem rede o que se gravou fica em fp.lib.pend.<perfil> e segue quando ela voltar
+    function PK() { var p = FP.profiles && FP.profiles.id(); return p ? 'fp.lib.pend.' + p : ''; }
+    function pending() { var k = PK(); return k ? FP.ls.getJSON(k, {}) : {}; }
+    function setPending(id, it) { var k = PK(); if (!k) return; var all = FP.ls.getJSON(k, {}); if (it) all[id] = it; else delete all[id]; FP.ls.setJSON(k, all); }
+    function seenAt(it) { return String((it && it.state && it.state.lastWatched) || ''); }
+    function put(it) {
+        it._mtime = iso(); saveLibCache(); FP.emit('library');
+        return api.libraryPut(it).then(function (r) { setPending(it._id, null); return r; }, function (e) { if (!e || !e.api) setPending(it._id, it); throw e; });
+    }
+    // nunca passa por cima de um progresso mais recente de outro aparelho
+    var flushing = false;
+    S.flushPending = function () {
+        var k = PK(), all = pending(), ids = Object.keys(all);
+        if (flushing || !ids.length || !api.signedIn()) return Promise.resolve();
+        flushing = true;
+        return ids.reduce(function (chain, id) {
+            return chain.then(function () {
+                return api.libraryItem(id).then(function (remote) {
+                    if (PK() !== k) return null;
+                    if (remote && seenAt(remote) > seenAt(all[id])) { setPending(id, null); return null; }
+                    return api.libraryPut(all[id]).then(function () { if (PK() === k) setPending(id, null); });
+                });
+            });
+        }, Promise.resolve()).catch(function () {}).then(function () { flushing = false; });
+    };
 
     S.setInLibrary = function (meta, add) {
         var it = itemFor(meta);

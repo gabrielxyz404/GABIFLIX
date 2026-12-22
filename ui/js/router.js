@@ -31,6 +31,8 @@
         // «Quem está a ver?»: com sessão e sem perfil escolhido nesta janela, tudo passa primeiro pelo ecrã dos perfis (a ligação pedida fica para depois)
         if (name === 'perfis' && !FP.api.signedIn()) { location.replace('#/login'); return; }
         if (FP.api.signedIn() && FP.profiles && !FP.profiles.id() && name !== 'perfis' && name !== 'login') { FP.profiles.after = location.hash; location.replace('#/perfis'); return; }
+        // sem rede (cópia da app): escolhido o perfil, o que há para ver são as transferências
+        if (FP.offline && FP.api.signedIn() && FP.profiles.id() && name !== 'transferencias' && name !== 'perfis') { location.replace('#/transferencias'); return; }
         var view = null;
         for (var i = 0; i < routes.length && !view; i++) { var m = name === routes[i].name ? routes[i] : null; if (m) view = m.fn(r.parts.slice(1)); }
         if (!view) view = routes.filter(function (x) { return x.name === (name ? 'notfound' : ''); })[0].fn([]);

@@ -48,12 +48,26 @@
         var start = FP.store.resumeFor(meta.id, videoId);
         var x = extras(meta, videoId, stream, FP.store.addons);
         if (clickAt) x.clickMs = Math.max(0, Date.now() - clickAt);
+        x.provider = FP.emUso.providerOf(stream);   // ver por Real-Debrid pausa a transferência por ele
         if (FP.app === 'android') x.emUso = FP.emUso.identity();   // a app regista o «em uso» ao abrir e fechar o leitor
         try {
             if (typeof N.playSessionX === 'function') N.playSessionX(stream.url, '[]', String(meta.type || ''), String(videoId || ''), String(Math.round(start || 0)), JSON.stringify(x));
             else N.playSession(stream.url, '[]', String(meta.type || ''), String(videoId || ''), String(Math.round(start || 0)));
         } catch (e) { return false; }
         if (FP.app === 'mac') FP.emUso.begin(stream, x.title);
+        return true;
+    }
+
+    // um vídeo transferido: o ficheiro e as legendas guardadas; sem addons (nada vai à rede por causa dele)
+    function playLocal(meta, videoId, url, subs) {
+        var N = (w.FramePlayNative || w.GabiFlixNative);
+        if (!N || typeof N.playSessionX !== 'function' || !/^file:\/\//.test(url || '')) return false;
+        if (Date.now() - lastLaunch < 4000) return true;
+        lastLaunch = Date.now();
+        FP.ls.setJSON(SESSION, { stream: { url: url }, streamBase: null, metaBase: FP.CINEMETA, type: meta.type, id: meta.id, videoId: videoId, at: Date.now(), meta: meta });
+        var x = { offline: 1, subsLocais: subs || [], bases: [], subBases: [], title: episodeTitle(meta, videoId), traducao: FP.settings.get('traducaoAparelho') !== false,
+            perfil: (FP.profiles && FP.profiles.id()) || '', audioLang: lang('audioLang'), subLang: lang('subLang') };
+        try { N.playSessionX(url, '[]', String(meta.type || ''), String(videoId || ''), String(Math.round(FP.store.resumeFor(meta.id, videoId) || 0)), JSON.stringify(x)); } catch (e) { return false; }
         return true;
     }
 
@@ -76,6 +90,7 @@
         var sg = sig(videoId, { time: time, length: q.length, ended: q.ended });
         if ((s.done || []).indexOf(sg) >= 0) { pump(); return; }                           // já gravado
         saving = true;
+        if (FP.dl) FP.dl.watched(s.meta, videoId, !!q.ended || (q.length > 0 && FP.continuar.isFinished(time, q.length, s.meta.type === 'movie')));
         FP.store.saveProgress(s.meta, videoId, time, q.length || 0, !!q.ended).catch(function () {}).then(function () {
             var cur = FP.ls.getJSON(SESSION, null);
             if (cur && cur.meta && cur.id === s.id) { cur.videoId = videoId; cur.at = Date.now(); cur.done = (cur.done || []).concat(sg).slice(-6); FP.ls.setJSON(SESSION, cur); }
@@ -95,5 +110,5 @@
         if (id && videoId) location.hash = '#/detail/series/' + encodeURIComponent(id) + '/' + encodeURIComponent(videoId);
     };
 
-    FP.player = { play: play, extras: extras, episodeTitle: episodeTitle };
+    FP.player = { play: play, playLocal: playLocal, extras: extras, episodeTitle: episodeTitle };
 })(window);
