@@ -3505,7 +3505,7 @@ public class PlayerActivity extends Activity {
             glog(lg.toString());
             for (int i = 0; i < use.size() && i < 6; i++) {
                 SubtitleSync.Cand c = use.get(i);
-                { Uri b = blankSubtitle((de ? 200 : 300) + i); if (b != null) c.uri = b; }
+                { Uri b = blankSubtitle((TrackMemory.LANG_PT.equals(lang) ? 300 : 200 + 10 * java.util.Arrays.asList(SubtitleSync.OTHER_LANGS).indexOf(lang)) + i); if (b != null) c.uri = b; }
                 try {
                     player.addSlave(0 /* legenda */, c.uri, false);
                     addedSubs++;
