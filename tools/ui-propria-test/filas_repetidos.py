@@ -33,6 +33,15 @@ def carregar(pg, base, sv):
         if y > pg.evaluate("document.documentElement.scrollHeight"): break
     pg.wait_for_timeout(800)
 
+def foto(pg, path):
+    """página inteira: desliga o content-visibility (as filas fora do ecrã não se pintariam), passa por todas e espera pelas capas à vista"""
+    pg.add_style_tag(content=".fp-svcpage .fp-row{content-visibility:visible !important}")
+    for y in range(0, pg.evaluate("document.documentElement.scrollHeight"), 500):
+        pg.evaluate(f"window.scrollTo(0,{y})"); pg.wait_for_timeout(150)
+    try: pg.wait_for_function("[].every.call(document.querySelectorAll('.fp-row-track img[src]'),function(i){return i.complete})", timeout=20000)
+    except Exception: pass
+    pg.evaluate("window.scrollTo(0,0)"); pg.wait_for_timeout(1200); pg.screenshot(path=path, full_page=True)
+
 PAGINA = """(function(){
   var rows=[].map.call(document.querySelectorAll('.fp-ctab-body section.fp-row:not([hidden])'),function(r){
     return {t:(r.querySelector('.fp-row-title')||{}).textContent||'',ids:[].map.call(r.querySelectorAll('.fp-poster.is-filled'),function(p){return p.getAttribute('data-id')}),
@@ -62,12 +71,12 @@ with sync_playwright() as p:
         for sv in SERVICOS:
             carregar(pg, BASE, sv); verifica(pg, f"{nome} {sv}", sv)
             if sv in FOTOS:
-                pg.evaluate("window.scrollTo(0,0)"); pg.wait_for_timeout(600); pg.screenshot(path=f"{OUT}/{nome}-{sv}-depois.png", full_page=True)
+                foto(pg, f"{OUT}/{nome}-{sv}-depois.png")
         check(f"{nome}: sem erros de JavaScript", not errs, errs[:3]); c.close()
         if OLD:
             c = ctx_for(b, prof, w, h, dpr); pg = c.new_page()
             for sv in FOTOS:
-                carregar(pg, OLD, sv); pg.evaluate("window.scrollTo(0,0)"); pg.wait_for_timeout(600); pg.screenshot(path=f"{OUT}/{nome}-{sv}-antes.png", full_page=True)
+                carregar(pg, OLD, sv); foto(pg, f"{OUT}/{nome}-{sv}-antes.png")
             c.close()
         # recuo: sem o ficheiro novo
         c = ctx_for(b, prof, w, h, dpr); c.route(re.compile(r".*/data/[a-z]+-filas\.json.*"), lambda r: r.fulfill(status=404, body="nao")); pg = c.new_page()
