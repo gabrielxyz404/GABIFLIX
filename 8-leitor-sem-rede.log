@@ -1,0 +1,178 @@
+12-22 22:20:00.745   511  1608 I ActivityTaskManager: START u0 {cmp=io.github.gabrielxyz404.gabiflix/.PlayerActivity (has extras)} with LAUNCH_MULTIPLE from uid 10141 (BAL_ALLOW_VISIBLE_WINDOW) result code=0
+12-22 22:20:00.745   797   818 V WindowManagerShell: Transition requested: android.os.BinderProxy@6202a4a TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=10 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=io.github.gabrielxyz404.gabiflix/.MainActivity } baseActivity=ComponentInfo{io.github.gabrielxyz404.gabiflix/io.github.gabrielxyz404.gabiflix.MainActivity} topActivity=ComponentInfo{io.github.gabrielxyz404.gabiflix/io.github.gabrielxyz404.gabiflix.PlayerActivity} origActivity=null realActivity=ComponentInfo{io.github.gabrielxyz404.gabiflix/io.github.gabrielxyz404.gabiflix.MainActivity} numActivities=2 lastActiveTime=268137 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@7d0bdbb} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 128 - 0, 0) topActivityInfo=ActivityInfo{751f2d8 io.github.gabrielxyz404.gabiflix.PlayerActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=true isVisible=true isVisibleRequested=true isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-22 22:20:00.786  3315  3315 I GFLIFE  : PlayerActivity.onCreate recriada=false
+12-22 22:20:00.787  3315  3315 I GabiFlixPlayer: filme transferido: sem pedidos à rede
+12-22 22:20:00.787  3315  3315 I GabiFlixPlayer: perfil=perfil legendas=pt áudio=-
+12-22 22:20:00.788  3315  3315 I GabiFlixPlayer: língua das legendas: pt (do perfil)
+12-22 22:20:00.790  3315  3439 I GabiFlixPlayer: legendas transferidas: PT=1 DE=0 EN=2 de 3
+12-22 22:20:00.792  3315  3315 I GabiFlixPlayer: motor: vlc (preferência "auto") | telemóvel
+12-22 22:20:00.792  3315  3439 I GabiFlixPlayer: hash não calculado: link não é http; arquivo=null
+12-22 22:20:00.798  3315  3315 I GFPERF  : player +12 ms: motor vlc vai ser criado
+12-22 22:20:00.807  3315  3439 I GabiFlixPlayer: Filme transferido; addon: 3 itens, PT=1, referências=0, hash igual=0
+12-22 22:20:00.808  3315  3439 I GabiFlixPlayer: candidatas para baixar: 1 (do site: 0)
+12-22 22:20:00.810  3315  3315 D VLC/JNI/VLCObject: JNI interface loaded.
+12-22 22:20:00.816  3315  3315 I GFPERF  : player +30 ms: motor pronto
+12-22 22:20:00.817  3315  3315 I GFPERF  : player +31 ms: MediaPlayer pronto
+12-22 22:20:00.817  3315  3315 I GabiFlixPlayer: arranque: ponto guardado 0 ms, vlc abre do início
+12-22 22:20:00.823  3315  3315 I GFPERF  : player +37 ms: play() chamado
+12-22 22:20:00.824  3315  3315 I GabiFlixPlayer: ciclo: onStart, tocando=false, tempo=-1, escala=0, atraso=0, vista=SurfaceView 0x0, vout=true
+12-22 22:20:00.825  3315  3315 I GabiFlixPlayer: ciclo: onResume, tocando=false, tempo=-1, escala=0, atraso=0, vista=SurfaceView 0x0, vout=true
+12-22 22:20:00.831   511  2687 D CoreBackPreview: Window{dd4e228 u0 io.github.gabrielxyz404.gabiflix/io.github.gabrielxyz404.gabiflix.PlayerActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@d88e8e6, mPriority=0, mIsAnimationCallback=false}
+12-22 22:20:00.898  3315  3444 E VLC-std : s_glBindAttribLocation: bind attrib 0 name resolveLevel_and_idx
+12-22 22:20:00.898  3315  3444 E VLC-std : s_glBindAttribLocation: bind attrib 1 name p01
+12-22 22:20:00.898  3315  3444 E VLC-std : s_glBindAttribLocation: bind attrib 2 name p23
+12-22 22:20:00.898  3315  3444 E VLC-std : s_glBindAttribLocation: bind attrib 3 name fanPointAttrib
+12-22 22:20:00.919  3315  3446 I GabiFlixPlayer: memória do filme: pss=89 MB nativo=26 MB | pico_pss=89 MB pico_nativo=26 MB (amostras=1)
+12-22 22:20:01.017  3315  3439 I GabiFlixPlayer: sem referência embutida: o arquivo não é MKV (só MKV/WebM tem a legenda lida)
+12-22 22:20:01.028  3315  3439 I GabiFlixPlayer: legendas PT válidas: 1 de 1; referências baixadas: 0
+12-22 22:20:01.093  3315  3444 E VLC-std : s_glBindAttribLocation: bind attrib 0 name position
+12-22 22:20:01.093  3315  3444 E VLC-std : s_glBindAttribLocation: bind attrib 1 name color
+12-22 22:20:01.165  3315  3439 I GabiFlixPlayer: alinhamento com 0 referência(s):
+12-22 22:20:01.165  3315  3439 I GabiFlixPlayer:   sem referência (nem outro idioma, nem PT do hash) e menos de 2 PT para comparar: ranking antigo
+12-22 22:20:01.165  3315  3439 I GabiFlixPlayer:   alinhadas: 0
+12-22 22:20:01.165  3315  3439 I GabiFlixPlayer: pré-arranque: duração do ficheiro pelo cabeçalho não chegou a tempo (usa a do leitor); espera extra 0 ms (sonda 377 ms desde o início, 0 bytes)
+12-22 22:20:01.218  3315  3444 E VLC-std : s_glBindAttribLocation: bind attrib 0 name position
+12-22 22:20:01.218  3315  3444 E VLC-std : s_glBindAttribLocation: bind attrib 1 name color
+12-22 22:20:01.226  3315  3449 E VLC     : [00007f5541480ba0/d79] libvlc window: request 1 not implemented
+12-22 22:20:01.229  3315  3449 E VLC     : [00007f5541480ba0/d79] libvlc window: request 0 not implemented
+12-22 22:20:01.229  3315  3449 E VLC     : [00007f5541480ba0/d79] libvlc window: request 0 not implemented
+12-22 22:20:01.230  3315  3449 E VLC     : [00007f5541480ba0/d79] libvlc window: request 1 not implemented
+12-22 22:20:01.280  3315  3444 E VLC-std : s_glBindAttribLocation: bind attrib 0 name inPosition
+12-22 22:20:01.280  3315  3444 E VLC-std : s_glBindAttribLocation: bind attrib 1 name inColor
+12-22 22:20:01.280  3315  3444 E VLC-std : s_glBindAttribLocation: bind attrib 2 name inCircleEdge
+12-22 22:20:01.280  3315  3444 E VLC-std : s_glBindAttribLocation: bind attrib 3 name inClipPlane
+12-22 22:20:01.280  3315  3444 E VLC-std : s_glBindAttribLocation: bind attrib 4 name inIsectPlane
+12-22 22:20:01.280  3315  3444 E VLC-std : s_glBindAttribLocation: bind attrib 5 name inRoundCapCenters
+12-22 22:20:01.354  3315  3444 E VLC-std : s_glBindAttribLocation: bind attrib 0 name position
+12-22 22:20:01.354  3315  3444 E VLC-std : s_glBindAttribLocation: bind attrib 1 name color
+12-22 22:20:01.354  3315  3444 E VLC-std : s_glBindAttribLocation: bind attrib 2 name localCoord
+12-22 22:20:01.440  3315  3444 E VLC-std : s_glBindAttribLocation: bind attrib 0 name position
+12-22 22:20:01.440  3315  3444 E VLC-std : s_glBindAttribLocation: bind attrib 1 name color
+12-22 22:20:01.440  3315  3444 E VLC-std : s_glBindAttribLocation: bind attrib 2 name localCoord
+12-22 22:20:01.572  3315  3457 E VLC     : [00007f56015415f0/d81] libvlc decoder: output: 2130708361 unknown, 320x180 stride 0 0, crop 0 0 0 0
+12-22 22:20:01.613  3315  3444 E VLC-std : s_glBindAttribLocation: bind attrib 0 name fillBounds
+12-22 22:20:01.613  3315  3444 E VLC-std : s_glBindAttribLocation: bind attrib 1 name color
+12-22 22:20:01.613  3315  3444 E VLC-std : s_glBindAttribLocation: bind attrib 2 name locations
+12-22 22:20:01.778  3315  3444 E VLC-std : s_glBindAttribLocation: bind attrib 0 name inPosition
+12-22 22:20:01.818  3315  3444 E VLC-std : s_glBindAttribLocation: bind attrib 1 name inColor
+12-22 22:20:01.818  3315  3444 E VLC-std : s_glBindAttribLocation: bind attrib 2 name inTextureCoords
+12-22 22:20:01.880  3315  3392 E SurfaceSyncGroup: Failed to receive transaction ready in 1000ms. Marking SurfaceSyncGroup(wmsSync-VRI[PlayerActivity]#4) as ready
+12-22 22:20:01.883  3315  3392 E SurfaceSyncGroup: Failed to receive transaction ready in 1000ms. Marking SurfaceSyncGroup(VRI[PlayerActivity]#5) as ready
+12-22 22:20:01.885   797   818 V WindowManagerShell: onTransitionReady android.os.BinderProxy@6202a4a: {id=13 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{null m=OPEN f=NONE leash=Surface(name=Surface(name=ActivityRecord{4cf9ea4 u0 io.github.gabrielxyz404.gabiflix/.PlayerActivity)/@0x40cde21 - rotation-leash)/@0xf26631 sb=Rect(0, 0 - 0, 0) eb=Rect(0, 0 - 1080, 2400) d=-1->0 r=-1->0:-1},{null m=TO_BACK f=FILLS_TASK leash=Surface(name=ActivityRecord{13c043a u0 io.github.gabrielxyz404.gabiflix/.MainActivity)/@0xd3ea116 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0}]}
+12-22 22:20:01.885   797   818 V WindowManagerShell: Transition doesn't have explicit remote, search filters for match for {id=13 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{null m=OPEN f=NONE leash=Surface(name=Surface(name=ActivityRecord{4cf9ea4 u0 io.github.gabrielxyz404.gabiflix/.PlayerActivity)/@0x40cde21 - rotation-leash)/@0xf26631 sb=Rect(0, 0 - 0, 0) eb=Rect(0, 0 - 1080, 2400) d=-1->0 r=-1->0:-1},{null m=TO_BACK f=FILLS_TASK leash=Surface(name=ActivityRecord{13c043a u0 io.github.gabrielxyz404.gabiflix/.MainActivity)/@0xd3ea116 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0}]}
+12-22 22:20:01.885   797   818 V WindowManagerShell: start default transition animation, info = {id=13 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{null m=OPEN f=NONE leash=Surface(name=Surface(name=ActivityRecord{4cf9ea4 u0 io.github.gabrielxyz404.gabiflix/.PlayerActivity)/@0x40cde21 - rotation-leash)/@0xf26631 sb=Rect(0, 0 - 0, 0) eb=Rect(0, 0 - 1080, 2400) d=-1->0 r=-1->0:-1},{null m=TO_BACK f=FILLS_TASK leash=Surface(name=ActivityRecord{13c043a u0 io.github.gabrielxyz404.gabiflix/.MainActivity)/@0xd3ea116 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0}]}
+12-22 22:20:01.889   511   528 I ActivityTaskManager: Displayed io.github.gabrielxyz404.gabiflix/.PlayerActivity for user 0: +1s141ms
+12-22 22:20:01.889   511   528 V WindowManager: Sent Transition #13 createdAt=12-22 22:20:00.742 via request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=10 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=io.github.gabrielxyz404.gabiflix/.MainActivity } baseActivity=ComponentInfo{io.github.gabrielxyz404.gabiflix/io.github.gabrielxyz404.gabiflix.MainActivity} topActivity=ComponentInfo{io.github.gabrielxyz404.gabiflix/io.github.gabrielxyz404.gabiflix.PlayerActivity} origActivity=null realActivity=ComponentInfo{io.github.gabrielxyz404.gabiflix/io.github.gabrielxyz404.gabiflix.MainActivity} numActivities=2 lastActiveTime=268137 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{97dfd24 Task{eb3a8eb #10 type=standard A=10141:io.github.gabrielxyz404.gabiflix}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 128 - 0, 0) topActivityInfo=ActivityInfo{383b5d io.github.gabrielxyz404.gabiflix.PlayerActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=true isVisible=true isVisibleRequested=true isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-22 22:20:01.889   511   528 V WindowManager:     info={id=13 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{null m=OPEN f=NONE leash=Surface(name=Surface(name=ActivityRecord{4cf9ea4 u0 io.github.gabrielxyz404.gabiflix/.PlayerActivity)/@0x40cde21 - rotation-leash)/@0xda50c07 sb=Rect(0, 0 - 0, 0) eb=Rect(0, 0 - 1080, 2400) d=-1->0 r=-1->0:-1},{null m=TO_BACK f=FILLS_TASK leash=Surface(name=ActivityRecord{13c043a u0 io.github.gabrielxyz404.gabiflix/.MainActivity)/@0x3aed246 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0}]}
+12-22 22:20:02.029  3315  3315 I GabiFlixPlayer: tradução no aparelho: desligada (offline e o modelo não está no aparelho)
+12-22 22:20:02.087  3315  3315 I GFCrash : ANALISE: filme transferido, não enviado
+12-22 22:20:02.087  3315  3315 I GFPERF  : player +1301 ms: primeiro quadro (Vout)
+12-22 22:20:02.087  3315  3315 I GabiFlixPlayer: ciclo: evento Vout, saídas=1
+12-22 22:20:02.088  3315  3315 I GFPERF  : player +1302 ms: evento Playing
+12-22 22:20:02.089  3315  3449 E VLC     : [00007f5541480ba0/d79] libvlc window: request 1 not implemented
+12-22 22:20:02.089  3315  3449 E VLC     : [00007f5541480ba0/d79] libvlc window: request 1 not implemented
+12-22 22:20:02.092   511  1533 I MediaFocusControl: requestAudioFocus() from uid/pid 10141/3315 AA=USAGE_MEDIA/CONTENT_TYPE_MOVIE clientId=android.media.AudioManager@811aa47io.github.gabrielxyz404.gabiflix.PlayerActivity$$ExternalSyntheticLambda49@b515274 callingPack=io.github.gabrielxyz404.gabiflix req=1 flags=0x0 sdk=34
+12-22 22:20:02.093  3315  3315 I GabiFlixPlayer: áudio: foco concedido
+12-22 22:20:02.094  3315  3315 I GFPERF  : player +1308 ms: tempo a andar (451 ms)
+12-22 22:20:02.094  3315  3315 I GFPERF  : player +1308 ms: a andar no ponto certo (451 ms)
+12-22 22:20:02.094  3315  3315 I GabiFlixPlayer: créditos: começam em 1764000 ms de 1800000 ms (fim)
+12-22 22:20:02.291  3315  3449 E VLC     : [00007f5541480ba0/d79] libvlc window: request 3 not implemented
+12-22 22:20:03.287  3315  3315 I GabiFlixPlayer: 4K real: imagem 320x180
+12-22 22:20:03.589  3315  3315 I GabiFlixPlayer: vistas do vídeo: SurfaceView(vídeo) SurfaceView
+12-22 22:20:03.590  3315  3315 I GabiFlixPlayer: AUDIOSYNC T0 primeiro_quadro
+12-22 22:20:03.591  3315  3315 I GabiFlixPlayer: AUDIOSYNC pronto (sem limite de dados; automático=true, começa 0 s depois de a legenda ficar ativa; resultado confiante vale 30 dias e não se reverifica; sem confiança: 1 nova tentativa em 45 s; salto grande = 600 s)
+12-22 22:20:03.598  3315  3315 I GabiFlixPlayer: legenda PT embutida: não há
+12-22 22:20:03.599  3315  3315 I GabiFlixPlayer: ranking das legendas:
+12-22 22:20:03.599  3315  3315 I GabiFlixPlayer:   referência de fim=1792500ms (grupo de 1 legendas parecidas), duração=1800000ms
+12-22 22:20:03.599  3315  3315 I GabiFlixPlayer:   #0 fim=1792500ms hash=false corrigida=false nota=-0.0500
+12-22 22:20:03.600  3315  3315 I GabiFlixPlayer: escolhida: candidata #0; melhor baixada: #0 alinhada=false nota=0.00 deslocamento=0ms hash=false corrigida=false; 1 no menu
+12-22 22:20:03.600  3315  3315 I GabiFlixPlayer: atraso da legenda ativa (nenhuma): 0 ms
+12-22 22:20:03.613   390   390 D CompositionEngine: Layer: io.github.gabrielxyz404.gabiflix/io.github.gabrielxyz404.gabiflix.PlayerActivity#181 had an out of bounds transparent region
+12-22 22:20:03.633  3315  3444 E VLC-std : s_glBindAttribLocation: bind attrib 0 name inputPoint
+12-22 22:20:03.674  3315  3315 I GabiFlixPlayer: legenda do app: ligada
+12-22 22:20:03.710  3315  3471 I GabiFlixPlayer: legenda do app: 448 falas da faixa ativa (lidas em segundo plano em 31 ms)
+12-22 22:20:03.713  3315  3444 E VLC-std : s_glBindAttribLocation: bind attrib 0 name resolveLevel_and_idx
+12-22 22:20:03.713  3315  3444 E VLC-std : s_glBindAttribLocation: bind attrib 1 name p01
+12-22 22:20:03.713  3315  3444 E VLC-std : s_glBindAttribLocation: bind attrib 2 name p23
+12-22 22:20:03.830  3315  3444 E VLC-std : s_glBindAttribLocation: bind attrib 0 name fillBounds
+12-22 22:20:03.830  3315  3444 E VLC-std : s_glBindAttribLocation: bind attrib 1 name color
+12-22 22:20:03.830  3315  3444 E VLC-std : s_glBindAttribLocation: bind attrib 2 name locations
+12-22 22:20:03.877  3315  3444 E VLC-std : s_glBindAttribLocation: bind attrib 0 name a_vertex
+12-22 22:20:03.879   390   390 D CompositionEngine: Layer: io.github.gabrielxyz404.gabiflix/io.github.gabrielxyz404.gabiflix.PlayerActivity#181 had an out of bounds transparent region
+12-22 22:20:03.922  3315  3444 E VLC-std : s_glBindAttribLocation: bind attrib 0 name position
+12-22 22:20:03.922  3315  3444 E VLC-std : s_glBindAttribLocation: bind attrib 1 name localCoord
+12-22 22:20:04.012  3315  3444 E VLC-std : s_glBindAttribLocation: bind attrib 0 name position
+12-22 22:20:04.012  3315  3444 E VLC-std : s_glBindAttribLocation: bind attrib 1 name localCoord
+12-22 22:20:04.085  3315  3444 E VLC-std : s_glBindAttribLocation: bind attrib 0 name position
+12-22 22:20:04.085  3315  3444 E VLC-std : s_glBindAttribLocation: bind attrib 1 name localCoord
+12-22 22:20:04.185  3315  3444 E VLC-std : s_glBindAttribLocation: bind attrib 0 name position
+12-22 22:20:04.185  3315  3444 E VLC-std : s_glBindAttribLocation: bind attrib 1 name localCoord
+12-22 22:20:04.256  3315  3444 E VLC-std : s_glBindAttribLocation: bind attrib 0 name inPosition
+12-22 22:20:04.256  3315  3444 E VLC-std : s_glBindAttribLocation: bind attrib 1 name inColor
+12-22 22:20:04.256  3315  3444 E VLC-std : s_glBindAttribLocation: bind attrib 2 name inCircleEdge
+12-22 22:20:04.338  3315  3444 E VLC-std : s_glBindAttribLocation: bind attrib 0 name radii_selector
+12-22 22:20:04.338  3315  3444 E VLC-std : s_glBindAttribLocation: bind attrib 1 name corner_and_radius_outsets
+12-22 22:20:04.338  3315  3444 E VLC-std : s_glBindAttribLocation: bind attrib 2 name aa_bloat_and_coverage
+12-22 22:20:04.338  3315  3444 E VLC-std : s_glBindAttribLocation: bind attrib 3 name radii_x
+12-22 22:20:04.338  3315  3444 E VLC-std : s_glBindAttribLocation: bind attrib 4 name radii_y
+12-22 22:20:04.338  3315  3444 E VLC-std : s_glBindAttribLocation: bind attrib 5 name skew
+12-22 22:20:04.338  3315  3444 E VLC-std : s_glBindAttribLocation: bind attrib 6 name translate_and_localrotate
+12-22 22:20:04.338  3315  3444 E VLC-std : s_glBindAttribLocation: bind attrib 7 name color
+12-22 22:20:04.454  3315  3444 E VLC-std : s_glBindAttribLocation: bind attrib 0 name inPosition
+12-22 22:20:04.454  3315  3444 E VLC-std : s_glBindAttribLocation: bind attrib 1 name inColor
+12-22 22:20:04.454  3315  3444 E VLC-std : s_glBindAttribLocation: bind attrib 2 name inCircleEdge
+12-22 22:20:04.529   390   390 D CompositionEngine: Layer: io.github.gabrielxyz404.gabiflix/io.github.gabrielxyz404.gabiflix.PlayerActivity#181 had an out of bounds transparent region
+12-22 22:20:04.609  3315  3315 I GabiFlixPlayer: AUDIOSYNC estado: st=- executando=false tocando=true carregando=false faixa=2 baixadas=1 addedSubs=1 embeddedKnown=true faixas=[-1:Disable; 2:Track 1 - [gabiflix/cache/legendas/app-1](baixada); ] cand=true | pss=117MB java=11/576MB nativo=63MB livre=1533MB limiar=216MB poucaMemoria=false
+12-22 22:20:04.610  3315  3315 I GabiFlixPlayer: AUDIOSYNC legenda ativa: encias/v/l/e7e29674b2616e95444482bc.sub0.srt#raw (nova nesta sessão)
+12-22 22:20:04.617  3315  3315 I GabiFlixPlayer: AUDIOSYNC GATILHO motivo=troca-de-legenda legenda=encias/v/l/e7e29674b2616e95444482bc.sub0.srt#raw decisão=avaliar (espera 0 s tocando; se há resultado guardado, não analisa) [análises=0 sem_confiança=0 estado=nova]
+12-22 22:20:04.663  3315  3315 I GabiFlixPlayer: inglês no menu: a do addon
+12-22 22:20:04.927  3315  3315 I GabiFlixPlayer: legenda do app: tempo 2918 ms, atraso 0 ms, est 2918 ms -> "Não percebes o que se passa, eu já te disse."
+12-22 22:20:05.102  3315  3315 I GabiFlixPlayer: atraso da legenda ativa (d3:tt0000001|u:ad15e5d9|file:/data/user/0/io.github.gabrielxyz404.gabiflix/no_backup/transferencias/v/l/e7e29674b2616e95444482bc.sub0.srt#raw): 0 ms
+12-22 22:20:06.238  3315  3315 I GabiFlixPlayer: legenda do app: tempo 4403 ms, atraso 0 ms, est 4506 ms -> (nada)
+12-22 22:20:06.546  3315  3315 I GabiFlixPlayer: legenda do app: tempo 4900 ms, atraso 0 ms, est 4900 ms -> "Porque é que estás aqui? Tenho muito medo do que vão fazer."
+12-22 22:20:07.622  3315  3315 I GabiFlixPlayer: AUDIOSYNC GATILHO motivo=início legenda=encias/v/l/e7e29674b2616e95444482bc.sub0.srt#raw decisão=análise [análises=1 sem_confiança=0 estado=nova]
+12-22 22:20:07.622  3315  3315 I GabiFlixPlayer: AUDIOSYNC antes da análise: saúde da reprodução: amostras=3 paradas=0 razão_mínima=0.75 carregando=0 quadros_perdidos=0
+12-22 22:20:07.623  3315  3315 I GabiFlixPlayer: AUDIOSYNC começando: posição 5 s, duração 1800 s, atraso atual 0 ms, faixa de áudio 1
+12-22 22:20:07.728  3477  3494 D VLC/JNI/VLCObject: JNI interface loaded.
+12-22 22:20:07.741  3477  3498 E VLC     : [00007f55413e5c80/daa] libvlc mux: cannot add this stream
+12-22 22:20:07.741  3477  3498 E VLC     : [00007f56013bad20/daa] libvlc decoder: cannot create packetizer output (h264)
+12-22 22:20:07.748  3477  3497 E VLC     : [00007f56013bad20/da9] libvlc decoder: buffer deadlock prevented
+12-22 22:20:08.415  3315  3475 I GabiFlixPlayer: AUDIOSYNC captura 65 s +90 s: 105.18 s de PCM em 0.66 s (fim) excesso_ms=15180 leitura=0 MB
+12-22 22:20:08.416  3315  3475 I GabiFlixPlayer: AUDIOSYNC guarda de comprimento: excesso de 15180 ms cortado do fim da janela
+12-22 22:20:08.427  3477  3502 E VLC     : [00007f55413e59c0/dae] libvlc mux: cannot add this stream
+12-22 22:20:08.428  3477  3502 E VLC     : [00007f56013bd840/dae] libvlc decoder: cannot create packetizer output (h264)
+12-22 22:20:08.428  3477  3501 E VLC     : [00007f56013bd840/dad] libvlc decoder: buffer deadlock prevented
+12-22 22:20:09.121  3315  3475 I GabiFlixPlayer: AUDIOSYNC captura 400 s +90 s: 90.16 s de PCM em 0.55 s (fim) excesso_ms=164 leitura=1 MB
+12-22 22:20:09.124  3315  3475 I GabiFlixPlayer: AUDIOSYNC guarda de comprimento: excesso de 164 ms cortado do fim da janela
+12-22 22:20:09.151  3477  3506 E VLC     : [00007f55413ecd40/db2] libvlc mux: cannot add this stream
+12-22 22:20:09.151  3477  3506 E VLC     : [00007f5601491190/db2] libvlc decoder: cannot create packetizer output (h264)
+12-22 22:20:09.152  3477  3505 E VLC     : [00007f5601491190/db1] libvlc decoder: buffer deadlock prevented
+12-22 22:20:09.801  3315  3475 I GabiFlixPlayer: AUDIOSYNC captura 665 s +90 s: 105.16 s de PCM em 0.56 s (fim) excesso_ms=15157 leitura=0 MB
+12-22 22:20:09.802  3315  3475 I GabiFlixPlayer: AUDIOSYNC guarda de comprimento: excesso de 15157 ms cortado do fim da janela
+12-22 22:20:10.175  3315  3315 I GabiFlixPlayer: legenda do app: tempo 8400 ms, atraso 0 ms, est 8500 ms -> (nada)
+12-22 22:20:10.578  3315  3315 I GabiFlixPlayer: legenda do app: tempo 8651 ms, atraso 0 ms, est 8851 ms -> "Obrigado, mas isto não é tudo, ela também tem uma filha."
+12-22 22:20:10.676  3477  3510 E VLC     : [00007f55413ebb60/db6] libvlc mux: cannot add this stream
+12-22 22:20:10.676  3477  3510 E VLC     : [00007f560148fc00/db6] libvlc decoder: cannot create packetizer output (h264)
+12-22 22:20:10.686  3477  3509 E VLC     : [00007f560148fc00/db5] libvlc decoder: buffer deadlock prevented
+12-22 22:20:11.386  3315  3475 I GabiFlixPlayer: AUDIOSYNC captura 1480 s +90 s: 120.15 s de PCM em 0.60 s (fim) excesso_ms=30150 leitura=0 MB
+12-22 22:20:11.386  3315  3475 I GabiFlixPlayer: AUDIOSYNC guarda de comprimento: excesso de 30150 ms cortado do fim da janela
+12-22 22:20:12.040  3315  3474 I GabiFlixPlayer: AUDIOSYNC análise v2: planeadas=3 falhadas=0 resoluções=3 etapa1_aceite=false prazo=false janelas=4 inútil-às=4
+12-22 22:20:12.057  3315  3315 I GabiFlixPlayer: AUDIOSYNC t_play_ms=8467 origem=audio
+12-22 22:20:12.058  3315  3315 I GabiFlixPlayer: AUDIOSYNC resultado: recusada z=0.0 janelas=0/0 (pouca fala no áudio capturado (0 blocos)) | vad=silero janelas=4 captura=4397 ms vad=2837 ms (cpu 22) solve=0 ms (cpu 0) cpu_thread=55 ms total=4417 ms leitura_estimada=0 MB leitura_real=2 MB pss=108->102 MB java=4->10 MB
+12-22 22:20:12.058  3315  3315 I GabiFlixPlayer: AUDIOSYNC saúde da reprodução: amostras=4 paradas=0 razão_mínima=0.75 carregando=0 quadros_perdidos=0
+12-22 22:20:12.058  3315  3315 I GabiFlixPlayer: AUDIOSYNC o áudio não tem certeza: legenda deixada como estava
+12-22 22:20:12.059  3315  3315 I GFCrash : ANALISE: filme transferido, não enviado
+12-22 22:20:12.059  3315  3315 I GabiFlixPlayer: AUDIOSYNC GATILHO motivo=sem-confiança legenda=encias/v/l/e7e29674b2616e95444482bc.sub0.srt#raw decisão=agendar UMA segunda tentativa em 45 s: o áudio não tem certeza [análises=1 sem_confiança=1 estado=nova]
+12-22 22:20:14.192  3315  3315 I GabiFlixPlayer: legenda do app: tempo 12152 ms, atraso 0 ms, est 12553 ms -> (nada)
+12-22 22:20:14.494  3315  3315 I GabiFlixPlayer: legenda do app: tempo 12650 ms, atraso 0 ms, est 12851 ms -> "Não percebes o que se passa, eu já te disse."
+12-22 22:20:18.203  3315  3315 I GabiFlixPlayer: legenda do app: tempo 16401 ms, atraso 0 ms, est 16501 ms -> (nada)
+12-22 22:20:18.606  3315  3315 I GabiFlixPlayer: legenda do app: tempo 16900 ms, atraso 0 ms, est 16900 ms -> "Porque é que estás aqui? Tenho muito medo do que vão fazer."
+12-22 22:20:22.216  3315  3315 I GabiFlixPlayer: legenda do app: tempo 20400 ms, atraso 0 ms, est 20500 ms -> (nada)
+12-22 22:20:22.516  3315  3315 I GabiFlixPlayer: legenda do app: tempo 20653 ms, atraso 0 ms, est 20853 ms -> "Obrigado, mas isto não é tudo, ela também tem uma filha."
+12-22 22:20:24.639  3315  3315 I GabiFlixPlayer: AUDIOSYNC estado: st=nova executando=false tocando=true carregando=false faixa=2 baixadas=2 addedSubs=2 embeddedKnown=true faixas=[-1:Disable; 2:Track 1 - [gabiflix/cache/legendas/app-1](baixada); 3:Track 2 - [gabiflix/cache/legendas/app-72](baixada); ] cand=true | pss=111MB java=11/576MB nativo=65MB livre=1466MB limiar=216MB poucaMemoria=false
+12-22 22:20:26.225  3315  3315 I GabiFlixPlayer: legenda do app: tempo 24401 ms, atraso 0 ms, est 24501 ms -> (nada)
+12-22 22:20:26.626  3315  3315 I GabiFlixPlayer: legenda do app: tempo 24900 ms, atraso 0 ms, est 24900 ms -> "Não percebes o que se passa, eu já te disse."
+12-22 22:20:30.235  3315  3315 I GabiFlixPlayer: legenda do app: tempo 28150 ms, atraso 0 ms, est 28551 ms -> (nada)
+12-22 22:20:30.537  3315  3315 I GabiFlixPlayer: legenda do app: tempo 28650 ms, atraso 0 ms, est 28850 ms -> "Porque é que estás aqui? Tenho muito medo do que vão fazer."
+12-22 22:20:34.243  3315  3315 I GabiFlixPlayer: legenda do app: tempo 32150 ms, atraso 0 ms, est 32551 ms -> (nada)
+12-22 22:20:34.543  3315  3315 I GabiFlixPlayer: legenda do app: tempo 32651 ms, atraso 0 ms, est 32852 ms -> "Obrigado, mas isto não é tudo, ela também tem uma filha."
