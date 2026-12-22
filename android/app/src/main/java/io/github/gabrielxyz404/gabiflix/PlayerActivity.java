@@ -3802,6 +3802,7 @@ public class PlayerActivity extends Activity {
             @Override public void notice(String m, int ms) { ui.post(() -> PlayerActivity.this.notice(m, ms)); }
             @Override public void deliver(TradutorFlow.Result r) { ui.post(() -> lateAttachTr(r)); }
             @Override public boolean testFake() { return fakeEng; }
+            @Override public boolean offline() { return offline; }
             @Override public long testSlowMs() { try { return fakeEng ? Long.parseLong(gx("gfTrLento")) : 0; } catch (Throwable t) { return 0; } }
             @Override public long positionMs() { long p = posSnap; return p > 0 ? p : startMs; }
             @Override public void manualFailed(String why) { ui.post(() -> { if (destroyed || isFinishing()) return; PlayerActivity.this.notice(why, 5000); rebuildSubPanel(); }); }

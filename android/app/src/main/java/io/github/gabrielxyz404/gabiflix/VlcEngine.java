@@ -76,6 +76,8 @@ final class VlcEngine implements Engine {
         Media media = new Media(libVLC, Uri.parse(url));
         media.setHWDecoderEnabled(true, false);
         media.addOption(":network-caching=" + netCacheMs);
+        // filme transferido: o libVLC carregava sozinho as legendas ao lado do vídeo e, com duas, caía ao retomar (SIGSEGV em demux_vaControl); quem as junta é o leitor
+        if (url.startsWith("file:")) media.addOption(":no-sub-autodetect-file");
         if (startAtMs > 1000) media.addOption(String.format(Locale.ROOT, ":start-time=%.3f", startAtMs / 1000.0));
         player.setMedia(media);
         media.release();

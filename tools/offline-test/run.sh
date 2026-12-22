@@ -75,6 +75,22 @@ adb shell "am start -n $PKG/.PlayerActivity --es type movie --es id tt0000004 --
 ok "depois de fechar, um filme online volta a relatar" $([ "$(has 'ANALISE: versão de teste, não enviado')" = 1 ] && [ "$(not 'filme transferido, não enviado')" = 1 ] && echo 1 || echo 0)
 ok "foi tudo no mesmo processo" $([ -n "$PID" ] && [ "$(adb shell pidof $PKG | tr -d '\r')" = "$PID" ] && echo 1 || echo 0)
 
+echo "== 5c só uma legenda inglesa: traduz-se sozinha (motor de mentira, o emulador não tem o verdadeiro)"
+EN1="[{\"path\":\"$D/leg en.srt\",\"lang\":\"eng\",\"name\":\"Movie\"}]"
+abre inglesa "--es url '$URL' --ei gfOffline 1 --es gfSubsLocais '$EN1' --es gfTrFake 1"
+for i in $(seq 1 18); do sleep 5; [ "$(has 'no aparelho: (fim|faixa .* pronta)')" = 1 ] && break; done; sleep 5; fecha inglesa
+ok "uma só inglesa chega" $(has 'há uma inglesa, sem confirmação.*o filme é transferido')
+ok "a tradução acabou bem" $(has 'no aparelho: faixa .* pronta')
+N=$(pkts); ok "zero pacotes para a rede (contou $N)" $([ "$N" = 0 ] && echo 1 || echo 0)
+
+echo "== 5d duas legendas ao lado do vídeo: o libVLC não as carrega sozinho e a retoma não cai"
+adb shell "cp '$D/leg pt.srt' '$D/O filme é este.srt'; cp '$D/leg en.srt' '$D/O filme é este.en.srt'; chown -R $U:$U $D; restorecon -R $D"
+abre vizinhas "--es url '$URL' --ei gfOffline 1 --es gfSubsLocais '[]' --el start 120000"
+sleep 40; fecha vizinhas
+ok "retomou sem cair" $([ "$(prefs | grep -oP 'name="time" value="\K[0-9]+')" -gt 118000 ] && [ "$(not 'Fatal signal|FATAL EXCEPTION')" = 1 ] && echo 1 || echo 0)
+log | grep -iE 'legenda|spu|sub' | cut -c1-200 | tail -30 > $OUT/vizinhas-faixas.txt
+ok "o libVLC não juntou as legendas vizinhas" $(not 'inglês no menu: a do vídeo')
+
 echo "== 6 controlo: um filme online tem de contar pacotes"
 abre online "--es url 'http://10.0.2.2:8000/film.mkv'"
 sleep 20; fecha online; N=$(pkts); ok "o contador funciona (contou $N)" $([ "$N" -gt 0 ] && echo 1 || echo 0)

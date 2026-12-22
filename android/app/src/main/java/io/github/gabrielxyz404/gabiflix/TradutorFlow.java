@@ -75,6 +75,8 @@ final class TradutorFlow {
         boolean askDownload(int mb);
         /** só nos APK de teste: salta o modelo e usa o motor de mentira */
         boolean testFake();
+        /** filme transferido: não há onde ir buscar uma segunda inglesa que confirme a primeira */
+        boolean offline();
         /** só nos APK de teste: atraso por lote do motor de mentira (ms) */
         long testSlowMs();
         /** o pedido da pessoa (botão "Traduzir do inglês") acabou sem legenda: motivo em palavras simples */
@@ -395,7 +397,8 @@ final class TradutorFlow {
                 if (TradutorRegras.agree(starts.get(i), starts.get(j))) { enText = texts.get(i)[1]; enId = "c:" + texts.get(i)[0]; r.source = SubTranslate.Source.CONSENSUS; r.hashMatch = false; r.enName = texts.get(i)[2]; break outer; }
             }
             // a pessoa pediu e só há uma inglesa sem prova de versão: serve na mesma (o acerto pelo áudio trata dos tempos)
-            if (enText == null && manual && !texts.isEmpty()) { enText = texts.get(0)[1]; enId = "c:" + texts.get(0)[0]; r.source = SubTranslate.Source.CONSENSUS; r.hashMatch = false; r.enName = texts.get(0)[2]; step("só há uma inglesa, sem confirmação da versão: usa-se porque foi pedida"); }
+            // filme transferido: também serve sozinha, porque não há rede para a confirmar com outra
+            if (enText == null && (manual || h.offline()) && !texts.isEmpty()) { enText = texts.get(0)[1]; enId = "c:" + texts.get(0)[0]; r.source = SubTranslate.Source.CONSENSUS; r.hashMatch = false; r.enName = texts.get(0)[2]; step("só há uma inglesa, sem confirmação da versão: usa-se porque " + (manual ? "foi pedida" : "o filme é transferido")); }
         }
         r.extractMs = SystemClock.elapsedRealtime() - x0;
         if (enText == null || gone()) { if (!gone()) end("sem_fonte_en", r, "nenhuma legenda inglesa utilizável (embutida: " + why1 + "; hash/consenso: " + en.size() + " do addon)", t0); return; }
