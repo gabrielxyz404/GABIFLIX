@@ -1,0 +1,135 @@
+--------- beginning of main
+pos 26646 spu=1000 atraso=0
+pos 27031 spu=1000 atraso=0
+pos 27415 spu=1000 atraso=0
+pos 27856 spu=1000 atraso=0
+pos 28235 spu=1000 atraso=0
+pos 28661 spu=1000 atraso=0
+--------- beginning of system
+=== MOTOR dual.mkv exo ===
+perfil=- legendas=- áudio=-
+língua das legendas: pt (omissão)
+motor: exo (extra gfMotor) | TV
+buffer: 40 MB (1080p ou menos) | livre-limiar 1041 MB, total 1981 MB, pilha Java livre 507 MB, poucaMemoria=false, baixaRAM=false, pedido=false
+hash=997de2af4e9888ea tamanho=47134806 arquivo=dual.mkv
+Hash calculado, mas a busca de legendas falhou
+candidatas para baixar: 1 (do site: 1)
+sem referência embutida: o arquivo não tem faixas de legenda
+legendas PT válidas: 1 de 1; referências baixadas: 0
+alinhamento com 0 referência(s):
+  sem referência (nem outro idioma, nem PT do hash) e menos de 2 PT para comparar: ranking antigo
+  alinhadas: 0
+pré-arranque: duração do ficheiro pelo cabeçalho 150 s; espera extra 0 ms (sonda 70 ms desde o início, 131072 bytes)
+arranque: ponto guardado 0 ms, exo abre do início
+ciclo: onStart, tocando=false, tempo=0, escala=0, atraso=0, vista=TextureView 0x0, vout=true
+ciclo: onResume, tocando=false, tempo=0, escala=0, atraso=0, vista=TextureView 0x0, vout=true
+memória do filme: pss=39 MB nativo=16 MB | pico_pss=39 MB pico_nativo=16 MB (amostras=1)
+tradução no aparelho: desligada (TV)
+motor Exo: faixas lidas: vídeo video/avc, áudio 3 (a tocar audio/mp4a-latm), legendas embutidas de texto 0
+cadência: valor guardado da versão antiga (desligado) passa a ligado, uma vez
+ciclo: evento Vout, saídas=1
+vista: faixa 1280x720 -> fica TextureView
+4K real: imagem 1280x720
+vistas do vídeo: TextureView(vídeo)
+AUDIOSYNC T0 primeiro_quadro
+AUDIOSYNC pronto (sem limite de dados; automático=true, começa 0 s depois de a legenda ficar ativa; resultado confiante vale 30 dias e não se reverifica; sem confiança: 1 nova tentativa em 45 s; salto grande = 600 s)
+legenda PT embutida: não há
+ranking das legendas:
+  referência de fim=0ms (sem referência), duração=150021ms
+  #0 fim=299600ms hash=false corrigida=false nota=0.3120
+escolhida: candidata #0; melhor baixada: #0 alinhada=false nota=0.00 deslocamento=0ms hash=false corrigida=false; 1 no menu
+atraso da legenda ativa (d3:u|h:997de2af4e9888ea|http://10.0.2.2:8000/a1.srt#raw): 0 ms
+pos 1408 spu=1000 atraso=0
+legenda do app: ligada
+pos 1832 spu=1000 atraso=0
+legenda do app: 30 falas da faixa ativa (lidas em segundo plano em 186 ms)
+pos 2284 spu=1000 atraso=0
+legenda do app: tempo 2284 ms, atraso 0 ms, est 2284 ms -> "Você não sabe o que ela fez para nós, mas eu também estou aqui [ALFA 01 @0s]/e isso é uma linha de baixo que tem de ficar inteira, com você"
+AUDIOSYNC estado: st=- executando=false tocando=true carregando=false faixa=1000 baixadas=1 addedSubs=1 embeddedKnown=true faixas=[-1:Desativado; 1000:app-1.srt(baixada); ] cand=true | pss=58MB java=16/512MB nativo=17MB livre=1141MB limiar=144MB poucaMemoria=false
+AUDIOSYNC legenda ativa: 997de2af4e9888ea|http://10.0.2.2:8000/a1.srt#raw (nova nesta sessão)
+AUDIOSYNC GATILHO motivo=troca-de-legenda legenda=997de2af4e9888ea|http://10.0.2.2:8000/a1.srt#raw decisão=avaliar (espera 0 s tocando; se há resultado guardado, não analisa) [análises=0 sem_confiança=0 estado=nova]
+pos 2695 spu=1000 atraso=0
+cadência: filme ? quadros/s (quadro, a tocar), ecrã 1920x1080 a 60 Hz, modos [1920x1080@60.000#1]
+cadência: sem troca (cadência desconhecida)
+pos 3104 spu=1000 atraso=0
+pos 3512 spu=1000 atraso=0
+pos 3922 spu=1000 atraso=0
+pos 4332 spu=1000 atraso=0
+pos 4697 spu=1000 atraso=0
+pos 5135 spu=1000 atraso=0
+pos 5559 spu=1000 atraso=0
+AUDIOSYNC GATILHO motivo=início legenda=997de2af4e9888ea|http://10.0.2.2:8000/a1.srt#raw decisão=análise [análises=1 sem_confiança=0 estado=nova]
+AUDIOSYNC antes da análise: saúde da reprodução: amostras=3 paradas=0 razão_mínima=0.98 carregando=0 quadros_perdidos=0
+AUDIOSYNC começando: posição 5 s, duração 150 s, atraso atual 0 ms, faixa de áudio 1
+AUDIOSYNC t_play_ms=4297 origem=audio
+AUDIOSYNC resultado: poucas falas na legenda | vad=? janelas=0 captura=0 ms vad=0 ms (cpu 0) solve=0 ms (cpu 0) cpu_thread=10 ms total=11 ms leitura_estimada=0 MB leitura_real=? pss=60->61 MB java=18->18 MB
+AUDIOSYNC saúde da reprodução: amostras=0 paradas=0 razão_mínima=0.00 carregando=0 quadros_perdidos=0
+AUDIOSYNC o áudio não tem certeza: legenda deixada como estava
+AUDIOSYNC GATILHO motivo=sem-confiança legenda=997de2af4e9888ea|http://10.0.2.2:8000/a1.srt#raw decisão=agendar UMA segunda tentativa em 45 s: o áudio não tem certeza [análises=1 sem_confiança=1 estado=nova]
+pos 5967 spu=1000 atraso=0
+pos 6356 spu=1000 atraso=0
+pos 6801 spu=1000 atraso=0
+pos 7207 spu=1000 atraso=0
+pos 7609 spu=1000 atraso=0
+pos 8011 spu=1000 atraso=0
+pos 8404 spu=1000 atraso=0
+pos 8826 spu=1000 atraso=0
+pos 9273 spu=1000 atraso=0
+pos 9703 spu=1000 atraso=0
+legenda do app: tempo 9703 ms, atraso 0 ms, est 9703 ms -> (nada)
+legenda do app: tempo 9959 ms, atraso 0 ms, est 9959 ms -> "Você não sabe o que ela fez para nós, mas eu também estou aqui [ALFA 02 @10s]/e isso é uma linha de baixo que tem de ficar inteira, com você"
+pos 10141 spu=1000 atraso=0
+pos 10545 spu=1000 atraso=0
+pos 10923 spu=1000 atraso=0
+pos 11343 spu=1000 atraso=0
+pos 11756 spu=1000 atraso=0
+pos 12158 spu=1000 atraso=0
+pos 12577 spu=1000 atraso=0
+pos 12995 spu=1000 atraso=0
+pos 13450 spu=1000 atraso=0
+pos 13878 spu=1000 atraso=0
+pos 14282 spu=1000 atraso=0
+pos 14672 spu=1000 atraso=0
+pos 15082 spu=1000 atraso=0
+pos 15482 spu=1000 atraso=0
+pos 15888 spu=1000 atraso=0
+pos 16287 spu=1000 atraso=0
+pos 16699 spu=1000 atraso=0
+pos 17109 spu=1000 atraso=0
+pos 17557 spu=1000 atraso=0
+pos 18025 spu=1000 atraso=0
+pos 18425 spu=1000 atraso=0
+pos 18835 spu=1000 atraso=0
+pos 19248 spu=1000 atraso=0
+legenda do app: tempo 19641 ms, atraso 0 ms, est 19641 ms -> (nada)
+pos 19662 spu=1000 atraso=0
+legenda do app: tempo 19937 ms, atraso 0 ms, est 19937 ms -> "Você não sabe o que ela fez para nós, mas eu também estou aqui [ALFA 03 @20s]/e isso é uma linha de baixo que tem de ficar inteira, com você"
+pos 20052 spu=1000 atraso=0
+pos 20470 spu=1000 atraso=0
+pos 20870 spu=1000 atraso=0
+pos 21292 spu=1000 atraso=0
+pos 21694 spu=1000 atraso=0
+pos 22102 spu=1000 atraso=0
+pos 22517 spu=1000 atraso=0
+AUDIOSYNC estado: st=nova executando=false tocando=true carregando=false faixa=1000 baixadas=1 addedSubs=1 embeddedKnown=true faixas=[-1:Desativado; 1000:app-1.srt(baixada); ] cand=true | pss=62MB java=20/512MB nativo=18MB livre=1137MB limiar=144MB poucaMemoria=false
+pos 22915 spu=1000 atraso=0
+pos 23320 spu=1000 atraso=0
+pos 23758 spu=1000 atraso=0
+pos 24136 spu=1000 atraso=0
+pos 24562 spu=1000 atraso=0
+pos 24983 spu=1000 atraso=0
+pos 25383 spu=1000 atraso=0
+pos 25812 spu=1000 atraso=0
+pos 26213 spu=1000 atraso=0
+pos 26630 spu=1000 atraso=0
+pos 27027 spu=1000 atraso=0
+pos 27427 spu=1000 atraso=0
+pos 27828 spu=1000 atraso=0
+pos 28238 spu=1000 atraso=0
+pos 28635 spu=1000 atraso=0
+pos 29015 spu=1000 atraso=0
+pos 29434 spu=1000 atraso=0
+legenda do app: tempo 29649 ms, atraso 0 ms, est 29649 ms -> (nada)
+pos 29847 spu=1000 atraso=0
+legenda do app: tempo 29858 ms, atraso 0 ms, est 29858 ms -> "Você não sabe o que ela fez para nós, mas eu também estou aqui [ALFA 04 @30s]/e isso é uma linha de baixo que tem de ficar inteira, com você"
+pos 30246 spu=1000 atraso=0
