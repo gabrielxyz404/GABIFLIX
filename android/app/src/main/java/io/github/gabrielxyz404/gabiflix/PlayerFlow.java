@@ -479,8 +479,11 @@ final class PlayerFlow {
 
     // ---------- «Esta fonte está lenta» ----------
 
+    /** interface própria: java.util.function.Consumer só existe a partir do Android 7 (API 24) */
+    interface LighterDone { void accept(SlowSource.Choice c); }
+
     /** procura (em segundo plano) outra fonte da mesma resolução (senão a mais leve) do mesmo título/episódio; done corre na thread da tela com kind NONE = nenhuma (o botão passa a «Escolher outra fonte») */
-    void findLighter(java.util.function.Consumer<SlowSource.Choice> done) {
+    void findLighter(LighterDone done) {
         if (destroyed || switching || switches >= MAX_SWITCHES || bases.isEmpty()) { done.accept(new SlowSource.Choice(null, SlowSource.Choice.NONE)); return; }
         final String vid = videoId.isEmpty() ? "" : videoId;
         Thread t = new Thread(() -> {

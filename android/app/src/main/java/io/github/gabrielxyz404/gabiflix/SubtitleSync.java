@@ -423,7 +423,11 @@ final class SubtitleSync {
                 else {   // continuam em "others" (podem servir de referência como até aqui)
                     others.add(fo);
                     String l = otherLangOf(lang);
-                    if (!"pt".equals(l)) byLang.computeIfAbsent(l, k -> new ArrayList<>()).add(fo);
+                    if (!"pt".equals(l)) {   // get/put: computeIfAbsent só existe a partir do Android 7 (API 24)
+                        ArrayList<Found> lf = byLang.get(l);
+                        if (lf == null) byLang.put(l, lf = new ArrayList<>());
+                        lf.add(fo);
+                    }
                 }
             }
             // as 5 mais compatíveis com o ficheiro (hash primeiro, depois a mesma release, depois o fps compatível; PT-PT antes de PT-BR em empate; resto na ordem do addon)

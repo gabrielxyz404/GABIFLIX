@@ -3312,7 +3312,10 @@ public class PlayerActivity extends Activity {
     private final java.util.HashMap<String, ArrayList<SubtitleSync.Cand>> otherCands = new java.util.HashMap<>();
     /** as candidatas descarregadas de uma língua ("pt" = cands, como sempre) */
     private ArrayList<SubtitleSync.Cand> candsOf(String lang) {
-        return TrackMemory.LANG_PT.equals(lang) ? cands : otherCands.computeIfAbsent(lang, k -> new ArrayList<>());
+        if (TrackMemory.LANG_PT.equals(lang)) return cands;
+        ArrayList<SubtitleSync.Cand> l = otherCands.get(lang);   // get/put: computeIfAbsent só existe a partir do Android 7 (API 24)
+        if (l == null) otherCands.put(lang, l = new ArrayList<>());
+        return l;
     }
     private final java.util.HashSet<String> loadedLangs = new java.util.HashSet<>();
     private boolean extraLoading = false, focusLangNext = false;
