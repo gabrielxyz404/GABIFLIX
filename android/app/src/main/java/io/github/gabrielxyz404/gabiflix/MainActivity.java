@@ -84,8 +84,10 @@ public class MainActivity extends Activity {
         // procura versão nova do app em segundo plano (no máximo de 6 em 6 horas); só aqui, nunca no player nem na TV
         if (savedInstanceState == null) AppUpdate.checkAuto(this, () -> resumed && focused);
 
-        if (savedInstanceState != null) web.restoreState(savedInstanceState);
-        else startLoading();
+        android.webkit.WebBackForwardList antes = savedInstanceState != null ? web.restoreState(savedInstanceState) : null;
+        String onde = antes == null || antes.getCurrentItem() == null ? null : antes.getCurrentItem().getUrl();
+        // recriada antes de a página chegar (ficava no ecrã de abertura) ou a partir da cópia sem internet: carrega como num arranque
+        if (onde == null || onde.startsWith("about:") || onde.contains("gfoff=1")) startLoading();
     }
 
     /** texto da página = tamanho da letra do sistema (115 %, 130 %...), limitado a 130 %; televisão sempre a 100 %. */

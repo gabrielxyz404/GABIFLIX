@@ -62,6 +62,7 @@ def airplane(on):
 def server():
     return open(SERVER_LOG).read()
 
+time.sleep(45)   # o emulador acabado de ligar ainda recria as apps (lançador a «não responder»)
 adb("install", "-r", APK, check=True)
 adb("shell", "pm", "grant", PKG, "android.permission.POST_NOTIFICATIONS")
 adb("shell", "settings", "put", "secure", "immersive_mode_confirmations", "confirmed")
