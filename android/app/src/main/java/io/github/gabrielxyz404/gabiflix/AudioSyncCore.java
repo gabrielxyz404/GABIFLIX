@@ -30,7 +30,6 @@ import java.net.HttpURLConnection;
 import java.net.URL;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
@@ -45,7 +44,7 @@ import java.util.Locale;
  */
 final class AudioSyncCore {
     /** versão do motor + política: muda o que está guardado (cache) sobre cada legenda */
-    static final String VERSION = "a3";
+    static final String VERSION = "a4";   // a4: captura a 48 kHz (a de 16 kHz encolhia o tempo nas fontes TrueHD): os resultados guardados antes não valem
     static final long WIN_MS = 90_000;
     static final int N_WIN = 3;
     /** janelas espalhadas pelo filme na análise (sem limite de dados: a deriva só aparece com janelas em todo o filme); até maxDriftWindows com as extras */
@@ -327,7 +326,7 @@ final class AudioSyncCore {
             if (cr != null && cr.contains("/")) {
                 try { return Long.parseLong(cr.substring(cr.indexOf('/') + 1).trim()); } catch (NumberFormatException ignored) {}
             }
-            return code == 200 ? c.getContentLengthLong() : -1;
+            return code == 200 ? (android.os.Build.VERSION.SDK_INT >= 24 ? c.getContentLengthLong() : c.getContentLength()) : -1;
         } catch (Throwable t) {
             return -1;
         } finally {
@@ -647,7 +646,7 @@ final class AudioSyncCore {
     private volatile int activeToken;
     private volatile int runTok;
     /** tids das threads de análise (registados quando as threads arrancam: setPriority não lê /proc na thread da interface) */
-    private final java.util.Set<Integer> tids = java.util.concurrent.ConcurrentHashMap.newKeySet();
+    private final java.util.Set<Integer> tids = java.util.Collections.newSetFromMap(new java.util.concurrent.ConcurrentHashMap<>());
     /** teste de legendas: o núcleo não solta a captura partilhada com o player (AudioCap.close() é estático) enquanto o player está aberto */
     volatile boolean sharedCap;
     /** engasgo do filme: a captura em curso é interrompida e nenhuma outra começa até a porta abrir (a análise não se cancela: retoma) */
@@ -769,21 +768,29 @@ final class AudioSyncCore {
         return new Window(st, p);
     }
 
+    /** um valor que chega mais tarde (o CompletableFuture só existe a partir do Android 7) */
+    private static final class Later<T> {
+        private final java.util.concurrent.CountDownLatch done = new java.util.concurrent.CountDownLatch(1);
+        private volatile T v;
+        void complete(T x) { synchronized (this) { if (done.getCount() == 0) return; v = x; done.countDown(); } }
+        T get(long n, TimeUnit u) throws InterruptedException, java.util.concurrent.TimeoutException { if (!done.await(n, u)) throw new java.util.concurrent.TimeoutException(); return v; }
+    }
+
     /** captura numa fila e VAD noutra: o VAD da janela N corre enquanto a janela N+1 é capturada */
     private final class NearPipe {
         final String url; final Outcome o; final long dl;
         final ExecutorService capEx = Executors.newSingleThreadExecutor(r -> { Thread t = new Thread(() -> { int tid = Process.myTid(); tids.add(tid); try { Process.setThreadPriority(prio); r.run(); } finally { tids.remove(tid); } }, "gf-near-cap"); t.setPriority(Thread.MIN_PRIORITY); t.setDaemon(true); return t; });
         final ExecutorService vadEx = Executors.newSingleThreadExecutor(r -> { Thread t = new Thread(() -> { int tid = Process.myTid(); tids.add(tid); try { Process.setThreadPriority(prio); r.run(); } finally { tids.remove(tid); } }, "gf-near-vad"); t.setPriority(Thread.MIN_PRIORITY); t.setDaemon(true); return t; });
-        final java.util.HashMap<String, CompletableFuture<Window>> jobs = new java.util.HashMap<>();
+        final java.util.HashMap<String, Later<Window>> jobs = new java.util.HashMap<>();
         NearPipe(String url, Outcome o, long dl) { this.url = url; this.o = o; this.dl = dl; }
 
-        synchronized CompletableFuture<Window> job(long st, long ln) {
+        synchronized Later<Window> job(long st, long ln) {
             String k = st + "/" + ln;
-            CompletableFuture<Window> f = jobs.get(k);
+            Later<Window> f = jobs.get(k);
             if (f != null) return f;
-            f = new CompletableFuture<>();
+            f = new Later<>();
             jobs.put(k, f);
-            final CompletableFuture<Window> cf = f;
+            final Later<Window> cf = f;
             Window hit = cachedExact(st, ln);
             if (hit != null) { cf.complete(hit); return cf; }
             capEx.execute(() -> {
@@ -799,7 +806,7 @@ final class AudioSyncCore {
         void prefetch(long[][] plan) { for (long[] p : plan) job(p[0], p[1]); }
 
         Window get(long st, long ln) throws Exception {
-            CompletableFuture<Window> f = job(st, ln);
+            Later<Window> f = job(st, ln);
             try { return f.get(Math.max(1000, dl - SystemClock.uptimeMillis() + 15_000), TimeUnit.MILLISECONDS); } catch (java.util.concurrent.TimeoutException e) { return null; }
         }
 

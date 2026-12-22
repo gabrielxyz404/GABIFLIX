@@ -292,6 +292,9 @@ final class PlayerFlow {
     private var noticeSeenAt = Date.distantPast
     /// a verificação do ficheiro de aviso está a decidir: o fim do vídeo não o marca como visto até haver veredito
     private(set) var noticePending = false
+    private var shortCleared = false   // o ficheiro é curto mas o título também: progresso normal
+    /// ficheiro curto (<= 3 min) que é um vídeo de aviso, ou ainda por decidir: o progresso não se grava (com segundos de duração qualquer ponto contava como «visto»)
+    func shortUndecided(_ length: Int64) -> Bool { return !videoId.isEmpty && length > 0 && length <= Int64(AudioSourceNotice.maxNoticeMs) && !shortCleared }
 
     /// O ficheiro que está a tocar é um vídeo de aviso (dura segundos, o título dura dezenas de minutos)? Vale para qualquer serviço: compara a duração real com a da ficha
     /// (AudioSourceNotice.byDuration). Barato: um ficheiro normal é despachado pela duração, sem rede; só um ficheiro curto (<= 3 min) pede a ficha, fora da thread principal, e só
@@ -311,6 +314,7 @@ final class PlayerFlow {
             let yes = AudioSourceNotice.byDuration(len, exp)
             DispatchQueue.main.async {
                 self.noticePending = false
+                if !yes { self.shortCleared = exp > 0 || len >= 30_000 }   // sem duração na ficha, só um vídeo de poucos segundos continua suspeito
                 if yes {
                     self.log?("fonte de aviso: o ficheiro dura \(len / 1000) s e o título \(exp / 60_000) min: passa à fonte seguinte")
                     completion()
@@ -461,12 +465,13 @@ final class PlayerFlow {
         let top = Array(ranked.prefix(4))
         if top.isEmpty { return nil }
         let box = AudioBox<[Int64]>([Int64](repeating: 0, count: top.count))
+        let boxLock = NSLock()   // ler e escrever a lista é uma operação só: sem isto uma sonda apagava o resultado de outra
         let group = DispatchGroup()
         for (i, c) in top.enumerated() {
             group.enter()
             DispatchQueue.global(qos: .utility).async {
                 let d = SourceProbe.duration(key: EpisodeFlow.identity(c), url: c.url, total: 3.5)
-                var v = box.value; v[i] = d; box.value = v
+                boxLock.lock(); var v = box.value; v[i] = d; box.value = v; boxLock.unlock()
                 group.leave()
             }
         }

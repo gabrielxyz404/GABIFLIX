@@ -287,7 +287,7 @@ final class MacTradutor {
         DispatchQueue.main.sync { sessionBox.value = host.makeSession(status == "installed") }
         guard let ses = sessionBox.value else { end("erro", r, "sem sessão do tradutor da Apple", t0); return }
         awaitSteady(forced)
-        if gone() { return }
+        if gone() { ses.close(); return }
         if needless(forced) { ses.close(); end("nao_precisa", r, "há legenda PT no vídeo", t0); return }
         let from = max(0, host.positionMs() - 10_000)
         host.log("tradução no aparelho: a traduzir em segundo plano (fonte \(r.source.rawValue), tradutor da Apple, português do Brasil, a partir de \(from / 1000) s)")

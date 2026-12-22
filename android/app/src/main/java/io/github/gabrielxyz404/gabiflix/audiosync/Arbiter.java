@@ -361,7 +361,7 @@ public final class Arbiter {
         }
         V.regions = regions; V.blocks = blocks;
         if (all.isEmpty()) { V.state = regions < P.maxRegions ? NEED_MORE : REJECT; V.note = "sem blocos válidos"; return V; }
-        all.sort((a, b) -> Double.compare(b.total, a.total));
+        java.util.Collections.sort(all, (a, b) -> Double.compare(b.total, a.total));
         Cand b = all.get(0), s = null;
         for (int i = 1; i < all.size(); i++) {
             Cand c = all.get(i);

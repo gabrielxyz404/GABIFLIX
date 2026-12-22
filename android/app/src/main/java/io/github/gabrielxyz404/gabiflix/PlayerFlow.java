@@ -183,6 +183,9 @@ final class PlayerFlow {
     private boolean noticeChecked;
     private long noticeSeenAt, noticeLen = -1;
     private volatile boolean noticePending;
+    private volatile boolean shortCleared;   // o ficheiro é curto mas o título também: progresso normal
+    /** ficheiro curto (<= 3 min) que é um vídeo de aviso, ou ainda por decidir: o progresso não se grava (com 8 s de duração qualquer ponto contava como «visto») */
+    boolean shortUndecided(long lenMs) { return !videoId.isEmpty() && lenMs > 0 && lenMs <= SourceNotice.MAX_NOTICE_MS && !shortCleared; }
     /** a verificação do ficheiro de aviso está a decidir: o fim do vídeo não o marca como visto até haver veredito */
     boolean noticePending() { return noticePending; }
 
@@ -198,17 +201,23 @@ final class PlayerFlow {
         if (noticeLen != lenMs) { noticeLen = lenMs; noticeSeenAt = now; return; }
         if (now - noticeSeenAt < 1000) return;
         noticeChecked = true;
-        if (bases.isEmpty() || switches >= MAX_SWITCHES || videoId.isEmpty()) return;
+        if (videoId.isEmpty()) return;
+        final boolean canSwitch = !bases.isEmpty() && switches < MAX_SWITCHES;   // sem outra fonte para onde ir, o veredito serve só para não gravar o aviso como visto
         final long len = lenMs;
         noticePending = true;
         Thread t = new Thread(() -> {
             long exp = SourceResolver.runtimeMs(metaBase, series ? "series" : "movie", series ? seriesId : videoId, 8000);
-            if (!SourceNotice.byDuration(len, exp)) { noticePending = false; return; }
+            if (!SourceNotice.byDuration(len, exp)) {
+                shortCleared = exp > 0 || len >= 30_000;   // sem duração na ficha, só um vídeo de poucos segundos continua suspeito
+                noticePending = false;
+                return;
+            }
             ui.post(() -> {
                 noticePending = false;
                 if (destroyed || switching) return;
                 a.glog("fonte de aviso: o ficheiro dura " + len / 1000 + " s e o título " + exp / 60_000 + " min: passa à fonte seguinte");
                 a.noticeFile();
+                if (!canSwitch) { a.flowNoFallback(); return; }
                 if (!onGiveUp(Math.max(0, a.getIntent().getLongExtra(PlayerActivity.EXTRA_START, 0)))) a.flowNoFallback();
             });
         }, "gf-aviso");

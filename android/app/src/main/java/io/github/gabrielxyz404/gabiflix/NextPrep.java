@@ -154,10 +154,10 @@ final class NextPrep {
     private static IntroFinder.Print listen(Context c, String url, Flag busy, Flag gone, Log log) {
         java.io.File f = new java.io.File(c.getCacheDir(), "abertura-" + Integer.toHexString(url.hashCode()) + ".wav");
         AudioCap cap = new AudioCap(c);
-        final boolean[] stop = {false};
+        final boolean[] stop = {false}, cancelledHere = {false};
         Thread guard = new Thread(() -> {
             while (!stop[0]) {
-                if (busy.get() || gone.get()) { cap.cancelCapture(); return; }
+                if (busy.get() || gone.get()) { cancelledHere[0] = true; cap.cancelCapture(); return; }
                 SystemClock.sleep(500);
             }
         }, "gf-abertura-guarda");
@@ -172,6 +172,7 @@ final class NextPrep {
             return null;
         } finally {
             stop[0] = true;
+            if (cancelledHere[0]) cap.reset();   // o processo de captura é um só: sem isto ficava «cancelado» para o acerto das legendas
             f.delete();
         }
     }

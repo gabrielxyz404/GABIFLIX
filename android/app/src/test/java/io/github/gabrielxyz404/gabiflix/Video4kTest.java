@@ -8,6 +8,12 @@ import org.junit.Test;
 
 /** A SurfaceView só em 4K ou HDR, e a guarda que recua para a TextureView quando não aparecem quadros nos primeiros segundos. */
 public class Video4kTest {
+    @Test public void fonte4kOuHdrAbreLogoNaSurfaceView() {
+        assertTrue(Video4k.surfaceFromStart(true, false));
+        assertTrue(Video4k.surfaceFromStart(false, true));
+        assertFalse(Video4k.surfaceFromStart(false, false));
+    }
+
     @Test public void soEm4kOuHdr() {
         assertTrue(Video4k.wantSurface(3840, 2160, false));
         assertTrue(Video4k.wantSurface(3840, 1600, false));      // 4K em ecrã largo: a largura chega

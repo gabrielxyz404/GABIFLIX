@@ -119,23 +119,26 @@ struct ResumeGuard {
     var giveUpAfter: Double = 25
 
     private(set) var active = false
+    /// a retoma falhou e a pessoa ainda não mexeu no tempo: o ponto guardado (target) continua a valer
+    private(set) var failed = false
     private(set) var target: Int64 = 0
     private(set) var tries = 0
     private var startedAt: Double = 0
     private var lastTryAt: Double = -1000
 
     mutating func begin(target: Int64, now: Double) {
-        self.target = target; active = true; tries = 0; startedAt = now; lastTryAt = -1000
+        self.target = target; active = true; failed = false; tries = 0; startedAt = now; lastTryAt = -1000
     }
     /// o utilizador mexeu no tempo (seta, barra, painel): a retoma deixa de mandar
-    mutating func cancel() { active = false }
+    mutating func cancel() { active = false; failed = false }
 
     /// chamado a cada ~0,4 s com o tempo atual do leitor; seekable = o VLC já aceita seeks
     mutating func observe(now: Double, timeMs: Int64, seekable: Bool) -> Step {
+        if failed && timeMs >= target - tolMs { failed = false }   // chegou lá a ver
         guard active else { return .none }
         if timeMs >= target - tolMs { active = false; return .landed }
         if now - startedAt > giveUpAfter || tries >= maxTries && now - lastTryAt >= retryEvery {
-            active = false; return .gaveUp
+            active = false; failed = true; return .gaveUp
         }
         if seekable && now - lastTryAt >= retryEvery { tries += 1; lastTryAt = now; return .seek(target) }
         return .none

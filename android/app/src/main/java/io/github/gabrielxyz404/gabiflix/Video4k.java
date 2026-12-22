@@ -19,6 +19,12 @@ public final class Video4k {
         return (known && !SourceRes.isNot4k(width, height)) || hdrClaimed;
     }
 
+    /** a fonte já diz 4K ou HDR: abre-se logo na SurfaceView, sem esperar pelas faixas (esperar obrigava a reabrir o filme do zero) */
+    public static boolean surfaceFromStart(boolean claims4k, boolean hdrClaimed) { return claims4k || hdrClaimed; }
+
+    /** abaixo disto o que toca não é o filme (vídeo de aviso do debrid): a resolução medida não se regista */
+    public static final long REAL_MIN_MS = 180_000L;
+
     private static final String W = "a-z0-9\\u00e0-\\u00ff";
     private static final Pattern HDR = Pattern.compile("(?<![" + W + "])(?:hdr10\\+?|hdr|dv|dovi|dolby[ ._\\-]?vision|hlg)(?![" + W + "])", Pattern.CASE_INSENSITIVE);
 

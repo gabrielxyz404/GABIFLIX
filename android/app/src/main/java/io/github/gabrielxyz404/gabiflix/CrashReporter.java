@@ -406,6 +406,7 @@ public final class CrashReporter {
 
     static void analise(String origin, String result, String reason, double scale, double offsetMs, double z, String subSource, String url, long durationMs, int attempt, String engineBody) {
         try { AnaliseHook hk = analiseHook; if (hk != null) hk.on(origin, result); } catch (Throwable ignored) {}
+        if ("arrancou".equals(result) || "nao_precisa".equals(result)) { android.util.Log.i("GFCrash", "ANALISE: " + origin + " " + result + " (só no registo)"); return; }   // dois por filme sem nada a dizer: enchiam o servidor
         analise(analiseBody(origin, result, reason, scale, offsetMs, z, subSource, url, durationMs, attempt, engineBody));
     }
 

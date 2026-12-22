@@ -178,6 +178,9 @@ do {
     var n = 0.0
     while n < 30 { out = r.observe(now: n, timeMs: 0, seekable: false); if out != ResumeGuard.Step.none { break }; n += 0.4 }
     check("nunca seekable: desiste aos 25 s", out, ResumeGuard.Step.gaveUp)
+    check("ao desistir, o ponto guardado continua a valer", r.failed && r.target == 600_000, true)
+    r.cancel()
+    check("até a pessoa mexer no tempo", r.failed, false)
 }
 
 print(fails == 0 ? "TUDO OK" : "\(fails) FALHAS")

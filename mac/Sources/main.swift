@@ -553,6 +553,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKScriptMessageHandler
         var x = FlowExtras()
         x.bases = p.flowBases
         x.metaBase = p.flowMetaBase
+        x.subBases = p.flowSubBases; x.traducao = p.flowTraducao   // os addons de legendas da conta e a definição da tradução valem também no vídeo seguinte
         let pf = p.flowProfile   // o episódio seguinte e a troca de fonte continuam no mesmo perfil
         x.profileId = pf.id; x.subLang = pf.sub; x.audioLang = pf.audio
         switch req {

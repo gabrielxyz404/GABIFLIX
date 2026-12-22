@@ -334,7 +334,7 @@ public final class V5Flow {
     static Member chooseMember(ArrayList<Member> mem, SubIn[] subs, Consensus.Groups G, Arbiter.Verdict main, long durMs, Arbiter.Params AB, Out o) {
         ArrayList<Member> acc = new ArrayList<>();
         for (Member m : mem) if ((m.v.state == Arbiter.APPLY || m.v.state == Arbiter.ALREADY_ALIGNED) && m.v.best != null) acc.add(m);
-        acc.sort((x, y) -> Double.compare(y.v.best.total, x.v.best.total));
+        java.util.Collections.sort(acc, (x, y) -> Double.compare(y.v.best.total, x.v.best.total));
         StringBuilder lg = new StringBuilder();
         Member sel = null;
         for (Member m : acc) {

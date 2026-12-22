@@ -137,7 +137,7 @@ public final class EpisodeFlow {
             if (tail >= 45_000 && tail <= 8 * 60_000L) return new CreditsAt(Math.min(lastCueEndMs + 4000, lenMs - 25_000), "legenda");
         }
         long win = Math.max(30_000, Math.min(90_000, lenMs / 50));
-        return new CreditsAt(lenMs - win, "fim");
+        return new CreditsAt(Math.max(0, lenMs - win), "fim");
     }
 
     /**

@@ -2,7 +2,7 @@
 // numa SEGUNDA instância do VLCKit (o player de reprodução não é tocado, nem a vista de vídeo). A mídia vai para uma cadeia de saída
 // "transcode -> WAV em arquivo": sem saída de áudio o VLC não segue o relógio e lê/decodifica o mais rápido que a rede e a CPU deixam,
 // com o corte exato (:start-time / :stop-time). Medido no macOS: 110-260x o tempo real. O VLCKit não chega a "ended" com saída em
-// arquivo, então o fim é detectado pelo tamanho do WAV (32000 bytes por segundo). Uma captura por vez; sempre fora da thread principal.
+// arquivo, então o fim é detectado pelo tamanho do WAV (96000 bytes por segundo). Uma captura por vez; sempre fora da thread principal.
 import Foundation
 import VLCKit
 
@@ -65,7 +65,7 @@ final class AudioCap {
         let startS = Double(startMs) / 1000.0, durS = Double(durMs) / 1000.0
         let opts: [String] = [":no-video", ":no-spu", ":network-caching=600", ":http-reconnect",
                               ":start-time=\(String(format: "%.3f", startS))", ":stop-time=\(String(format: "%.3f", startS + durS))",
-                              ":sout=#transcode{acodec=s16l,channels=1,samplerate=16000}:std{access=file,mux=wav,dst=\(out.path)}"]
+                              ":sout=#transcode{acodec=s16l,channels=1,samplerate=\(AudioWavPcm.fileRate)}:std{access=file,mux=wav,dst=\(out.path)}"]
         var pl: VLCMediaPlayer! = nil
         onMain {
             let p = self.instance()
@@ -77,7 +77,7 @@ final class AudioCap {
         }
         let t0 = Date()
         var why = "tempo esgotado"
-        let need = Int(durS * 32000 * 0.985)
+        let need = Int(durS * Double(AudioWavPcm.fileBytesPerS) * 0.985)
         var deadline = t0.addingTimeInterval(timeoutS)
         var lastGrow = t0, lastSz = 0
         var pausedNow = false
@@ -129,7 +129,7 @@ final class AudioCap {
             if sz == lastSize { stable += 1 } else { stable = 0; lastSize = sz }
         }
         if let at = try? FileManager.default.attributesOfItem(atPath: out.path), let sz = at[.size] as? Int {
-            r.pcmS = Double(max(0, sz - 44)) / 32000.0
+            r.pcmS = Double(max(0, sz - 44)) / Double(AudioWavPcm.fileBytesPerS)
             if minPartialS <= 0 || why == "fim" {
                 r.ok = r.pcmS > 0 && !isCancelled
             } else if r.pcmS >= minPartialS && why != "cancelado" && why != "erro" {
@@ -140,24 +140,6 @@ final class AudioCap {
         return r
     }
 
-    /** lê o WAV (mono s16 16 kHz) para [Int16]; pula o cabeçalho procurando o bloco "data" */
-    static func readWav(_ url: URL) -> [Int16] {
-        guard let d = try? Data(contentsOf: url) else { return [] }
-        let b = [UInt8](d)
-        var p = 12
-        while p + 8 <= b.count {
-            let isData = b[p] == 0x64 && b[p + 1] == 0x61 && b[p + 2] == 0x74 && b[p + 3] == 0x61
-            let sz = Int(b[p + 4]) | Int(b[p + 5]) << 8 | Int(b[p + 6]) << 16 | Int(b[p + 7]) << 24
-            p += 8
-            if isData {
-                let avail = (b.count - p) / 2
-                let n = (sz == 0 || sz > b.count) ? avail : min(avail, sz / 2)
-                var s = [Int16](repeating: 0, count: n)
-                for i in 0..<n { s[i] = Int16(bitPattern: UInt16(b[p + 2 * i]) | UInt16(b[p + 2 * i + 1]) << 8) }
-                return s
-            }
-            p += sz
-        }
-        return []
-    }
+    /** lê o WAV da captura (mono s16, 48 kHz) já passado a 16 kHz (ver AudioWavPcm) */
+    static func readWav(_ url: URL) -> [Int16] { return AudioWavPcm.read(url) }
 }

@@ -422,6 +422,7 @@ final class AudioSyncAuto {
             int n = 0;
             for (Map.Entry<String, ?> en : p.getAll().entrySet()) {
                 if (!(en.getValue() instanceof String)) continue;
+                if (en.getKey().startsWith("filme:") || en.getKey().startsWith(PTS_PREFIX)) continue;   // não são marcas (outro formato): apagavam-se sempre, e com elas os pontos dos ajustes manuais
                 String[] a = ((String) en.getValue()).split("\\|");
                 boolean drop;
                 try { drop = a.length != 6 || !a[0].equals(AudioSyncCore.VERSION) || expired(a); } catch (Throwable t) { drop = true; }
@@ -905,7 +906,7 @@ final class AudioSyncAuto {
         try {
             if (stopped || tok != token.get() || tok != runTok) { log("resultado cedo descartado (outra execução/legenda/tela)"); return; }
             Sub s = subs.get(k);
-            if (s == null || (key != null && !k.equals(key))) return;
+            if (s == null || !k.equals(key)) { log("resultado cedo descartado: a legenda analisada já não está ligada"); return; }
             if (h.delayMs() != d0) { log("resultado cedo: o usuário mexeu no atraso durante a análise: descartado"); return; }
             log("resultado cedo: " + eo.note + " | t_play_ms=" + (SystemClock.uptimeMillis() - firstFrameAt) + " origem=audio");
             earlyTok = tok; earlyD0 = d0; earlyKind = eo.kind;
@@ -924,7 +925,12 @@ final class AudioSyncAuto {
         log("resultado: " + o.note + (o.cuts ? " [aviso: a legenda parece ter cortes]" : "") + " | " + o.st.summary());
         log(healthLine());
         Sub s = subs.get(k);
-        if (s == null || (key != null && !k.equals(key))) { earlyApplied = false; return; }
+        if (s == null || !k.equals(key)) {   // a pessoa desligou a legenda ou passou para outra: o resultado não a volta a ligar nem mexe no atraso
+            earlyApplied = false;
+            if (s != null) s.st = NEW;
+            log("resultado descartado: a legenda analisada já não está ligada");
+            return;
+        }
         if (earlyApplied && earlyTok == tok) {
             earlyApplied = false;
             boolean usable = o.kind == AudioSyncCore.Outcome.FIX || o.kind == AudioSyncCore.Outcome.OK || o.kind == AudioSyncCore.Outcome.REFUSED;

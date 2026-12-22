@@ -20,10 +20,13 @@ enum AnalysisReport {
     /// o perfil em uso no leitor: id curto (nunca o nome nem o email) e a língua do áudio dele; "-" = sem perfil/sem língua
     static var perfil = "-", audioLang = "-"
     /** só nos testes (FP_NO_REPORT=1): o relatório vai só para o registro, não para o ntfy */
-    private static var offline: Bool {
-        let v = ProcessInfo.processInfo.environment["FP_NO_REPORT"] ?? ""
-        return v == "1" || v == "true"
-    }
+    /// compilações de teste (versão 0.x ou aberta com --gf-test…) também não enviam: enchiam o servidor do dono. Com FP_REPORT_URL (servidor local da prova) enviam sempre
+    private static let offline: Bool = {
+        let env = ProcessInfo.processInfo.environment
+        if let u = env["FP_REPORT_URL"], !u.isEmpty { return false }
+        let v = env["FP_NO_REPORT"] ?? ""
+        return v == "1" || v == "true" || displayVersion().hasPrefix("0.") || CommandLine.arguments.contains { $0.hasPrefix("--gf-test") }
+    }()
     /** só nos testes: o resultado do último envio ("HTTP 200"), para a prova ver que chegou */
     private(set) static var lastStatus = ""
 
@@ -96,6 +99,7 @@ enum AnalysisReport {
         onVerdict?(origin, result, reason, engineBody)
         let text = buildText(origin: origin, result: result, reason: reason, scale: scale, offsetMs: offsetMs, z: z, subSource: subSource, fpsHint: fpsHint,
                              url: url, durationMs: durationMs, attempt: attempt, engineBody: engineBody, addonInfo: addonInfo)
+        if result == "arrancou" { log?("ANALISE: \(origin) arrancou (só no registo)"); return }   // só diz que começou; o que interessa é o fim
         if offline {
             log?("ANALISE (teste: não enviada)\n" + text)
             lastStatus = "offline"
@@ -169,6 +173,7 @@ enum AnalysisReport {
     /** resumo de fluidez de um filme (paragens, imagens perdidas, memória): para o relatório diário */
     static func fluidez(_ body: String) {
         let text = "FramePlay \(appVersion()) | FLUIDEZ | processo main\nAparelho: \(osLine())\n" + body
+        if offline { log?("FLUIDEZ (teste: não enviada)\n" + text); return }
         sendQueue.async { _ = post(text, attempt: 1, kind: "FLUIDEZ", tag: "chart_with_downwards_trend") }
     }
 

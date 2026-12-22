@@ -175,7 +175,7 @@ public final class AudioSyncSession {
             out.add(new long[]{st, lenMs});
             taken.add(st);
         }
-        out.sort((x, y) -> Long.compare(x[0], y[0]));
+        java.util.Collections.sort(out, (x, y) -> Long.compare(x[0], y[0]));
         return out.toArray(new long[0][]);
     }
 
@@ -540,7 +540,7 @@ public final class AudioSyncSession {
                 for (Window w : all) if (Math.abs(w.startMs - f[0]) < lenMs) clash = true;
                 if (!clash) queue.add(f);
             }
-            queue.sort((x, y) -> Long.compare(Math.abs(y[0] - cxf), Math.abs(x[0] - cxf)));
+            java.util.Collections.sort(queue, (x, y) -> Long.compare(Math.abs(y[0] - cxf), Math.abs(x[0] - cxf)));
             ArrayList<Long> missed = new ArrayList<>();   // E1: os inícios das janelas longe que falharam (não se pedem outra vez)
             while (!(r.accepted && (r.driftMore == null || r.driftMore.length == 0)) && ses.windows() < P.maxDriftWindows) {
                 if (stop.now()) { stats.stoppedEarly = true; break; }

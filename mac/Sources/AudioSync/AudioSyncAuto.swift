@@ -763,7 +763,7 @@ final class AudioSyncAuto {
         if tok == runTok { running = false; runTok = -1; live.value = nil }
         if stopped || tok != token.value { log("confirmação do hash descartada (outra execução/legenda/tela)"); return }
         guard let s = subs[k] else { return }
-        if let kk = key, k != kk { return }
+        if key != k { log("resultado descartado: a legenda analisada já não está ligada"); return }
         if h.delayMs() != d0 { s.st = .off; log("o usuário mexeu no atraso durante a confirmação: descartada"); return }
         log("confirmação do hash: \(ck.note) confirmada=\(ck.explained)")
         if ck.explained {
@@ -806,7 +806,7 @@ final class AudioSyncAuto {
     private func finishEarly(_ tok: Int, _ k: String, _ d0: Int, _ eo: AudioSyncCore.Outcome) {
         if stopped || tok != token.value || tok != runTok { log("resultado cedo descartado (outra execução/legenda/tela)"); return }
         guard let s = subs[k] else { return }
-        if let kk = key, k != kk { return }
+        if key != k { log("resultado descartado: a legenda analisada já não está ligada"); return }
         if h.delayMs() != d0 { log("resultado cedo: o usuário mexeu no atraso durante a análise: descartado"); return }
         log("resultado cedo: " + eo.note + " | origem=audio")
         earlyTok = tok; earlyD0 = d0; earlyKind = eo.kind
@@ -824,7 +824,11 @@ final class AudioSyncAuto {
         log("resultado: " + o.note + (o.cuts ? " [aviso: a legenda parece ter cortes]" : "") + " | " + o.st.summary())
         log(healthLine())
         guard let s = subs[k] else { earlyApplied = false; return }
-        if let kk = key, k != kk { earlyApplied = false; return }
+        if key != k {   // a pessoa desligou a legenda ou passou para outra: o resultado não a volta a ligar nem mexe no atraso
+            earlyApplied = false; s.st = .new
+            log("resultado descartado: a legenda analisada já não está ligada")
+            return
+        }
         if earlyApplied && earlyTok == tok {
             earlyApplied = false
             let usable = o.kind == .fix || o.kind == .ok || o.kind == .refused

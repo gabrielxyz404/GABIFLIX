@@ -7,6 +7,7 @@ enum SubtitleSync {
     final class Cand {
         var url: String? = nil           // endereço de onde veio (identifica a legenda para guardar o atraso)
         var file: URL? = nil             // arquivo local (UTF-8) que o VLC lê
+        var blank: URL? = nil            // o ficheiro vazio que ocupa o lugar dela na lista do VLC (a app é que a desenha); nil = "branco-<posição>.srt" ao lado de file
         var text: String? = nil          // texto UTF-8 atual (já alinhado), base para os ajustes manuais
         var lastMs: Int64 = 0            // fim da última fala
         var rank = 0                     // posição na lista (menor = melhor): resultados da busca com hash vêm primeiro

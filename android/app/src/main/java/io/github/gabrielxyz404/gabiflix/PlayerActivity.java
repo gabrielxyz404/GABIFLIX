@@ -1042,6 +1042,7 @@ public class PlayerActivity extends Activity {
         perf("motor pronto");
         // na TV (Fire TV) o vídeo começa por TextureView: com SurfaceView a imagem ficava preta (só som) quando os controles sumiam, porque o Fire TV
         // passa o vídeo para outra camada da tela. Só quando a faixa é 4K (ou a fonte diz HDR) passa para SurfaceView, com guarda (ver "4K e HDR na TV")
+        final boolean surfaceNow = surfaceFromStart();
         player.attachViews(videoLayout, wantTexture());
         player.setListener(this::onPlayerEvent);
         // rotação / mudança de tamanho da tela: refaz o zoom do modo Preencher e a proporção do Esticar
@@ -1056,6 +1057,7 @@ public class PlayerActivity extends Activity {
         glog("arranque: ponto guardado " + savedPoint + " ms, " + player.name() + (exoOpenedAt > 0 ? " abre já nele" : " abre do início"));
         player.open(url, exoOpenedAt, netCacheMs);
         player.play();
+        if (surfaceNow) startSurfaceGuard();
         startPeakSampler();
         perf("play() chamado" + (exoOpenedAt > 0 ? " (aberto já em " + exoOpenedAt + " ms)" : ""));
         if (gx("gfPrepararProximo") != null) {   // só nos APK de teste: prepara já um "episódio seguinte" (id~~endereço), como a meio de um episódio
@@ -1202,6 +1204,17 @@ public class PlayerActivity extends Activity {
     private boolean surfaceAllowed() {
         if (!tv || gx("gfTexture") != null) return false;
         try { return getSharedPreferences(SURF_PREFS, MODE_PRIVATE).getInt(SURF_FAILS, 0) < Video4k.MAX_FAILS; } catch (Throwable t) { return true; }
+    }
+
+    /**
+     * A fonte já diz 4K ou HDR: o filme abre logo na SurfaceView. Antes abria sempre na TextureView e, ao ler as faixas, era fechado e aberto outra vez do zero
+     * (o arranque de um 4K custava o dobro: nos relatórios da Fire TV, 7,5 -> 15,6 s, 11 -> 41 s, 24,7 -> 50 s). A guarda é a mesma: sem quadros volta à TextureView.
+     */
+    private boolean surfaceFromStart() {
+        if (surfaceMode || !surfaceAllowed() || !Video4k.surfaceFromStart(claim4k, hdrClaimed)) return false;
+        surfaceMode = true; surfaceTried = true;
+        glog("vista: a fonte diz " + (claim4k ? "4K" : "") + (claim4k && hdrClaimed ? " e " : "") + (hdrClaimed ? "HDR" : "") + ": abre já na SurfaceView (sem reabrir o filme)");
+        return true;
     }
 
     private void watchVideoLayout(FrameLayout l) {
@@ -1366,6 +1379,14 @@ public class PlayerActivity extends Activity {
         int w = 0, h = 0;
         try { Engine.VideoInfo vt = player.getCurrentVideoTrack(); if (vt != null) { w = vt.width; h = vt.height; } } catch (Throwable ignored) {}
         if (w <= 0 || h <= 0) { if (++real4kTries < 6) ui.postDelayed(this::checkReal4k, 1000); return; }
+        long len = 0;
+        try { len = player.getLength(); } catch (Throwable ignored) {}
+        if (len < Video4k.REAL_MIN_MS) {   // vídeo de aviso do debrid (uns segundos) ou duração ainda desconhecida: não diz nada sobre a fonte
+            if (len <= 0 && ++real4kTries < 6) { ui.postDelayed(this::checkReal4k, 1000); return; }
+            real4kDone = true;
+            glog("4K real: não conta (duração " + len + " ms)");
+            return;
+        }
         real4kDone = true;
         glog("4K real: imagem " + w + "x" + h + (claim4k ? ", a fonte dizia 4K" : ""));
         if (claim4k && SourceRes.isNot4k(w, h) && !srcKey.isEmpty()) {
@@ -1501,6 +1522,7 @@ public class PlayerActivity extends Activity {
         surfaceMode = false; surfaceTried = false; surfaceGuard = null; voutSeen = false; voutCount = -1; real4kDone = false; real4kTries = 0;
         vlcFitSet = false; lastScaleW = -1; lastScaleH = -1; swapCaptured = false; refreshFrame = true;
         pendingEnd = null; lastBufPct = 0f;
+        final boolean surfaceNow = surfaceFromStart();
         ne.attachViews(videoLayout, wantTexture());
         ne.setListener(this::onPlayerEvent);
         applySubDelay();
@@ -1514,7 +1536,7 @@ public class PlayerActivity extends Activity {
         final Runnable open = new Runnable() { int tries = 0; @Override public void run() {
             if (player != ne || destroyed || isFinishing()) return;
             if (VlcReaper.pending() > 0 && tries++ < 30) { ui.postDelayed(this, 100); return; }   // o VLC velho ainda larga o descodificador
-            try { ne.open(url, fat, netCacheMs); ne.play(); rebuildArmed = true; glog("motor: filme aberto com o " + ne.name() + " em " + fat + " ms"); }
+            try { ne.open(url, fat, netCacheMs); ne.play(); rebuildArmed = true; if (surfaceNow) startSurfaceGuard(); glog("motor: filme aberto com o " + ne.name() + " em " + fat + " ms"); }
             catch (Throwable t) { glog("motor: não abriu: " + t); }
         } };
         open.run();
@@ -1549,8 +1571,14 @@ public class PlayerActivity extends Activity {
                 applyChrome();
                 if (loading) ui.postDelayed(this::endLoading, 1500); // se o primeiro quadro não avisar (só áudio), libera mesmo assim
                 playButton.setIcon(PlayerUi.Icon.PAUSE);
-                pausedByUser = false; focusPaused = false; holdScreen();
-                requestAudioFocus();
+                if (lifecyclePaused && !rateHold) {   // o filme acabou de (re)abrir com a app já fora do ecrã: não toca em segundo plano; continua ao voltar
+                    resumeOnReturn = !pausedByUser;
+                    glog("ciclo: começou a tocar com o ecrã em segundo plano: pausa até voltar");
+                    try { player.pause(); } catch (Throwable ignored) {}
+                } else {
+                    pausedByUser = false; focusPaused = false; holdScreen();
+                    requestAudioFocus();
+                }
                 if (!resumeDone) resume();
                 if (!playing) { playing = true; ui.postDelayed(this::attachReadySubs, 1500); selectEmbeddedPortugueseLater(); ovTestScript(); ui.postDelayed(this::restoreAudioMemory, 2000); ui.postDelayed(this::restoreAudioMemory, 6000); ui.postDelayed(this::restoreSubKind, 1200); ui.postDelayed(this::audioDeLang, 2800); ui.postDelayed(this::audioDeLang, 6800); }
                 scheduleHide();
@@ -1728,6 +1756,7 @@ public class PlayerActivity extends Activity {
         if (flow != null && flow.onEnded()) return;   // série com próximo episódio: passa para ele em vez de fechar
         ended = true;
         long len = player == null ? 0 : player.getLength();
+        if (noticeShown || flow != null && flow.shortUndecided(len)) { glog("fim de um vídeo de aviso: o título não fica como visto"); finish(); return; }
         if (metaId == null) clearPosition();
         else reportSession(len, len, true);
         finish();
@@ -1791,12 +1820,18 @@ public class PlayerActivity extends Activity {
         th.start();
     }
 
+    /** o ponto a levar para a outra fonte: o último bom; se o filme ainda não chegou ao ponto da retoma, é esse que vale (senão recomeçava do princípio) */
+    private long keepPoint() {
+        if (resumeTarget > 0) return resumeTarget;
+        return lastGoodMs > 0 ? lastGoodMs : Math.max(0, startMs);
+    }
+
     private void giveUp(String why) {
         glog("recuperação: desistiu: " + why);
         giveUpWhy = why;
         gaveUpShown = true; rebuilding = false; pendingEnd = null;
         // antes de desistir: a próxima fonte da mesma qualidade, na mesma posição (limite de trocas; nunca em ciclo)
-        if (flow != null && flow.onGiveUp(lastGoodMs)) {
+        if (flow != null && flow.onGiveUp(keepPoint())) {
             loading = false; buffering = true;
             spinner.setVisibility(View.VISIBLE);
             loadingLabel.setText("A procurar outra fonte…");
@@ -1988,7 +2023,7 @@ public class PlayerActivity extends Activity {
         if (b < 0) return;
         if (dlLast >= 0 && now > dlLastAt) {
             long db = b - dlLast;
-            if (db < 0) db += 1L << 32;   // o contador do libVLC é de 32 bits
+            if (db < 0) db = dlLast > 3L << 30 ? db + (1L << 32) : b;   // o contador do libVLC é de 32 bits (deu a volta); se estava longe do fim, o filme foi reaberto e contou de novo
             double dt = (now - dlLastAt) / 1000.0;
             dlTotalBytes += db; dlTotalS += dt;
             if (stuck >= 3) { dlStallBytes += db; dlStallS += dt; }
@@ -2166,12 +2201,14 @@ public class PlayerActivity extends Activity {
     private Intent copyIntent() {
         Intent in = new Intent(getIntent());
         in.removeExtra("gfSeekSec"); in.removeExtra(PlayerFlow.X_NOTICE); in.removeExtra("gfOvScript");
+        in.removeExtra("gfClickAt"); in.removeExtra("gfSrcHow");   // o clique foi o do filme que abriu primeiro: contá-lo outra vez dava relatórios de arranque lento falsos
         // só esta flag: as do pedido original (NEW_TASK de um "am start") fariam o sistema só trazer a tela atual para a frente em vez de abrir a nova
         in.setFlags(Intent.FLAG_ACTIVITY_NO_ANIMATION);
         return in;
     }
 
     private static void putSrc(Intent in, EpisodeFlow.Src s) {
+        in.removeExtra("gfSrcKey"); in.removeExtra("gfSrcClaim4k");   // eram da fonte anterior (o «não é 4K» medido nesta ficava gravado nela): o leitor calcula-os para a nova
         in.putExtra(PlayerFlow.X_SRC_ADDON, s.addon).putExtra(PlayerFlow.X_SRC_NAME, s.name).putExtra(PlayerFlow.X_SRC_TITLE, s.title)
           .putExtra(PlayerFlow.X_SRC_FILE, s.filename).putExtra(PlayerFlow.X_SRC_SIZE, s.size);
     }
@@ -2394,7 +2431,7 @@ public class PlayerActivity extends Activity {
         PlayerStart.After af = "exo".equals(player.name()) ? PlayerStart.afterFirstPlay(exoOpenedAt, saved, len) : PlayerStart.After.SEEK;   // outro motor (reserva VLC): como sempre
         if (af == PlayerStart.After.NOTHING) glog("retomada: o motor abriu já em " + exoOpenedAt + " ms; sem salto");
         else if (af == PlayerStart.After.BACK_TO_START) { glog("retomada: o ponto " + saved + " ms está no fim; volta ao início"); try { player.setTime(0); } catch (Throwable ignored) {} }
-        else if (saved > 30000 && (len <= 0 || saved < len - 60000)) { resumeTarget = saved; resumeTries = 0; player.setTime(saved); ui.postDelayed(resumeCheck, 1500); }
+        else if (saved > 30000 && (len <= 0 || saved < len - 60000)) { resumeTarget = saved; resumeTries = 0; resumeWaits = 0; player.setTime(saved); ui.postDelayed(resumeCheck, 1500); }
         String sk = gx("gfSeekSec");   // só nos testes: começa depois (onde há fala)
         if (sk != null) try { player.setTime(Long.parseLong(sk) * 1000); } catch (Throwable ignored) {}
         if (bgStartPaused) { bgStartPaused = false; pausedByUser = true; try { player.pause(); } catch (Throwable ignored) {} }   // TV: estava em pausa quando o leitor foi solto
@@ -2407,12 +2444,13 @@ public class PlayerActivity extends Activity {
 
     /** retomada: o player pode ignorar o setTime se ainda não está pronto; repete até confirmar e, enquanto isso, não grava progresso (gravava ~0:05 e o filme reabria do começo) */
     private long resumeTarget = -1;
-    private int resumeTries = 0;
+    private int resumeTries = 0, resumeWaits = 0;
     private final Runnable resumeCheck = new Runnable() {
         @Override public void run() {
             if (player == null || destroyed || resumeTarget < 0) return;
             long t = player.getTime();
             if (Math.abs(t - resumeTarget) < 8000 || t > resumeTarget) { glog("retomada: confirmada em " + t + " ms"); resumeTarget = -1; return; }
+            if (buffering && ++resumeWaits <= 40) { ui.postDelayed(this, 1500); return; }   // ainda a carregar o ponto pedido: repetir o salto deitava fora o que já veio e recomeçava
             if (++resumeTries > 12) { glog("retomada: desistiu em " + t + " ms (alvo " + resumeTarget + ")"); resumeTarget = -1; return; }
             glog("retomada: ainda em " + t + " ms, pede " + resumeTarget + " ms de novo (" + resumeTries + ")");
             player.setTime(resumeTarget);
@@ -2422,6 +2460,7 @@ public class PlayerActivity extends Activity {
 
     private void savePosition(boolean force) {
         if (resumeTarget >= 0) return;
+        if (flow != null && player != null && flow.shortUndecided(player.getLength())) return;   // vídeo de aviso do debrid (ou ainda por decidir): não é progresso do filme
         long now = System.currentTimeMillis();
         if (ended) return;
         if (!force && now - lastSaved < 5000) return;
@@ -2933,8 +2972,9 @@ public class PlayerActivity extends Activity {
     }
 
     private void chooseAudio() {
+        if (player == null) return;
         Engine.Track[] tracks = player.getAudioTracks();
-        pickTrack("Áudio", tracks, player.getAudioTrack(), id -> { player.setAudioTrack(id); rememberAudio(id); ui.postDelayed(this::audioDeLang, 600); });
+        pickTrack("Áudio", tracks, player.getAudioTrack(), id -> { if (player == null) return; player.setAudioTrack(id); rememberAudio(id); ui.postDelayed(this::audioDeLang, 600); });
     }
 
     // ---------- faixa de áudio lembrada por filme ----------
@@ -3352,7 +3392,7 @@ public class PlayerActivity extends Activity {
     /** sem língua lembrada, áudio alemão em uso pede legendas alemãs (o episódio seguinte repete-o pelo áudio lembrado da série) */
     private void audioDeLang() {
         try {
-            if (player == null || destroyed || subLangExplicit || TrackMemory.LANG_DE.equals(subLang)) return;
+            if (player == null || destroyed || subLangExplicit || userPickedSub || TrackMemory.LANG_DE.equals(subLang)) return;   // legenda desligada ou escolhida à mão: não se mexe
             Engine.Track[] at = player.getAudioTracks();
             int cur = player.getAudioTrack();
             String key = null;
@@ -4994,7 +5034,15 @@ public class PlayerActivity extends Activity {
         String tag = k == null ? "" : k;
         if (tag.equals(lastSyncKey)) return;
         lastSyncKey = tag;
-        subDelayMs = Math.max(-MAX_DELAY_MS, Math.min(MAX_DELAY_MS, savedDelay(k)));
+        int sv = savedDelay(k);
+        if (sv == 0 && k != null && srcHash != null) {   // ajustado antes de o hash do ficheiro ser conhecido: estava guardado pelo nome do ficheiro
+            String h = srcHash;
+            String old;
+            try { srcHash = null; old = delayKeyFor(trackId, player.getSpuTracks()); } finally { srcHash = h; }
+            sv = savedDelay(old);
+            if (sv != 0) { getSharedPreferences(DELAY_PREFS, MODE_PRIVATE).edit().putInt(k, sv).apply(); glog("atraso da legenda: passa da chave do nome para a do hash"); }
+        }
+        subDelayMs = Math.max(-MAX_DELAY_MS, Math.min(MAX_DELAY_MS, sv));
         applySubDelay();
         glog("atraso da legenda ativa (" + (k == null ? "nenhuma" : k) + "): " + subDelayMs + " ms");
         if (subDelayMs != 0 && !tag.equals(announcedKey)) {
@@ -5304,12 +5352,13 @@ public class PlayerActivity extends Activity {
             for (int i = 1; i < Math.min(st.length, 14); i++) {
                 String m = st[i].getClassName().replaceFirst(".*\\.", "") + "." + st[i].getMethodName() + ":" + st[i].getLineNumber();
                 sb.append(m).append(" < ");
-                if (m.contains("onBackPressed") || m.contains("performClick") || m.contains("dispatchKeyEvent")) user = true;
+                if (m.contains("onBackPressed") || m.contains("performClick") || m.contains("dispatchKeyEvent")
+                        || m.contains("BackInvoked") || m.contains("RequestFinishCallback")) user = true;   // Android 12+: o Voltar normal volta ao app por um callback do sistema
             }
             long t = player == null ? -1 : player.getTime(), len = player == null ? -1 : player.getLength();
             boolean fim = ended || (len > 0 && t > len - 60_000);
             glog("ciclo: finish() chamado por " + sb + " tempo=" + t + "/" + len + " usuario=" + user + " fim=" + fim);
-            if (!user && !fim && !isFinishing()) CrashReporter.event("PLAYER_FECHOU_SOZINHO", "A tela do player foi fechada sem o usuário pedir.\nfinish() chamado por: " + sb + "\ntempo=" + t + " de " + len);
+            if (!user && !fim && !handedOff && !noticeShown && !isFinishing()) CrashReporter.event("PLAYER_FECHOU_SOZINHO", "A tela do player foi fechada sem o usuário pedir.\nfinish() chamado por: " + sb + "\ntempo=" + t + " de " + len);
         } catch (Throwable ignored) {}
         if (fade) { beginExitFade(); return; }
         super.finish();

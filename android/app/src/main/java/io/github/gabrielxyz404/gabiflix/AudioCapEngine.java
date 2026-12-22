@@ -137,7 +137,7 @@ final class AudioCapEngine {
         if (audioTrackId >= 0) media.addOption(":audio-track-id=" + audioTrackId);
         media.addOption(":start-time=" + (startMs / 1000.0));
         media.addOption(":stop-time=" + ((startMs + durMs) / 1000.0));
-        media.addOption(":sout=#transcode{acodec=s16l,channels=1,samplerate=16000}:std{access=file,mux=wav,dst=" + out.getAbsolutePath() + "}");
+        media.addOption(":sout=#transcode{acodec=s16l,channels=1,samplerate=" + io.github.gabrielxyz404.gabiflix.audiosync.WavPcm.FILE_RATE + "}:std{access=file,mux=wav,dst=" + out.getAbsolutePath() + "}");
         MediaPlayer mp = new MediaPlayer(v);
         final CountDownLatch done = new CountDownLatch(1);
         curLatch = done;
@@ -192,32 +192,14 @@ final class AudioCapEngine {
         // o arquivo só fecha direito depois do stop
         try { Thread.sleep(300); } catch (InterruptedException ignored) { Thread.currentThread().interrupt(); }
         if (out.exists()) {
-            r.pcmS = Math.max(0, out.length() - 44) / 32000.0;
+            r.pcmS = Math.max(0, out.length() - 44) / (double) io.github.gabrielxyz404.gabiflix.audiosync.WavPcm.FILE_BYTES_PER_S;
             r.ok = r.pcmS > 0 && !cancelled;
         }
         return r;
     }
 
-    /** lê o WAV (mono s16 16 kHz) para short[]; pula o cabeçalho procurando o bloco "data" */
+    /** lê o WAV da captura (mono s16, 48 kHz) já passado a 16 kHz (ver WavPcm) */
     static short[] readWav(File f) throws IOException {
-        byte[] b = new byte[(int) f.length()];
-        try (FileInputStream in = new FileInputStream(f)) {
-            int o = 0, n;
-            while (o < b.length && (n = in.read(b, o, b.length - o)) > 0) o += n;
-        }
-        int p = 12;
-        while (p + 8 <= b.length) {
-            boolean data = b[p] == 'd' && b[p + 1] == 'a' && b[p + 2] == 't' && b[p + 3] == 'a';
-            long sz = (b[p + 4] & 0xffL) | (b[p + 5] & 0xffL) << 8 | (b[p + 6] & 0xffL) << 16 | (b[p + 7] & 0xffL) << 24;
-            p += 8;
-            if (data) {
-                int n = (int) Math.min((b.length - p) / 2, sz == 0 || sz > b.length ? Long.MAX_VALUE : sz / 2);
-                short[] s = new short[n];
-                for (int i = 0; i < n; i++) s[i] = (short) ((b[p + 2 * i] & 0xff) | (b[p + 2 * i + 1] << 8));
-                return s;
-            }
-            p += (int) sz;
-        }
-        return new short[0];
+        try (java.io.InputStream in = new java.io.BufferedInputStream(new FileInputStream(f), 65536)) { return io.github.gabrielxyz404.gabiflix.audiosync.WavPcm.read(in); }
     }
 }

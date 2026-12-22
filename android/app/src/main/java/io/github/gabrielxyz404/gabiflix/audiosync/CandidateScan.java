@@ -85,7 +85,7 @@ public final class CandidateScan {
     /** as legendas por ordem de tentativa: PT-PT, PT-BR, desconhecida; dentro de cada variante, a ordem do app */
     public static ArrayList<Cand> order(List<Cand> others) {
         ArrayList<Cand> o = new ArrayList<>(others);
-        o.sort((a, b) -> { int t = Integer.compare(tier(a.variant), tier(b.variant)); return t != 0 ? t : Integer.compare(a.prior, b.prior); });
+        java.util.Collections.sort(o, (a, b) -> { int t = Integer.compare(tier(a.variant), tier(b.variant)); return t != 0 ? t : Integer.compare(a.prior, b.prior); });
         return o;
     }
 

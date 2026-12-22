@@ -1902,7 +1902,7 @@ public final class AudioAligner {
             gaps.add(new long[]{nxt - prev, (prev + nxt) / 2});
             if (i < n) prev = w[i][1];
         }
-        gaps.sort((x, y) -> Long.compare(y[0], x[0]));
+        java.util.Collections.sort(gaps, (x, y) -> Long.compare(y[0], x[0]));
         ArrayList<long[]> more = new ArrayList<>();
         for (int i = 0; i < gaps.size() && more.size() < 2; i++) {
             if (gaps.get(i)[0] < 2 * len) break;

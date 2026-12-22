@@ -6,7 +6,7 @@ import Foundation
 
 final class AudioSyncCore {
     /** versão do motor + política: muda o que está guardado (cache) sobre cada legenda */
-    static let version = "m3"
+    static let version = "m4"   // m4: captura a 48 kHz (a de 16 kHz encolhia o tempo nas fontes TrueHD): os resultados guardados antes não valem
     static let winMs = 90_000
     static let nWin = 3
     /** janelas espalhadas pelo filme na análise (sem limite de dados); até maxDriftWindows com as extras */
@@ -761,6 +761,8 @@ final class AudioSyncCore {
                 let start = p[0], ln = p[1]
                 Thread.detachNewThread {
                     let w = self.captureWindow(url, start, ln, o, deadline: deadline + o.st.pausedMs - reserveMs, using: ac)
+                    ac.close()   // cada um traz um leitor VLC: sem isto acumulavam-se até o filme fechar
+                    self.extraLock.lock(); self.extraCaps.removeAll { $0 === ac }; self.extraLock.unlock()
                     sl.win = w
                     sl.failed = w == nil
                     sl.sem.signal()

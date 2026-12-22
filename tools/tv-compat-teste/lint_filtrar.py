@@ -2,7 +2,7 @@
 """Filtra o relatório do Lint NewApi: separa os erros dos ficheiros que esta tarefa não podia tocar (RESERVADOS: outro agente ou áreas
 proibidas: legendas, motor, áudio) dos restantes. Sai com 1 só se houver erros FORA dos reservados. Uso: lint_filtrar.py relatorio.txt"""
 import re, sys
-RESERVADOS = [r"/audiosync/", r"/SubTest[A-Za-z]*\.java", r"/Tradutor[A-Za-z]*\.java", r"/SubTranslate\.java", r"/AudioSyncCore\.java", r"/AudioCap[A-Za-z]*\.java",
+RESERVADOS = [r"/SubTest[A-Za-z]*\.java", r"/Tradutor[A-Za-z]*\.java", r"/SubTranslate\.java", r"/AudioCap[A-Za-z]*\.java",
               r"/PlayerActivity\.java"]   # PlayerActivity: edição recusada pela verificação automática desta sessão; correções descritas em relatorio.md
 rx = re.compile(r"^(\S+\.java):(\d+): Error: (.*)\[NewApi\]")
 fora, dentro = [], []

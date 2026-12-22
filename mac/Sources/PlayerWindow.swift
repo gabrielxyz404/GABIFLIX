@@ -352,6 +352,8 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
     }
     var flowBases: [(name: String, base: String)] { flow.x.bases }
     var flowMetaBase: String { flow.x.metaBase }
+    var flowSubBases: [(name: String, base: String)] { flow.x.subBases }
+    var flowTraducao: Bool? { flow.x.traducao }
     private let noticeLabel = NSTextField(labelWithString: "")
     /** fonte de outra versão sem outra fonte para onde passar: o botão discreto "Outra fonte" por baixo do aviso (10 s) */
     private let otherSourceBtn = NSButton(title: "Outra fonte", target: nil, action: nil)
@@ -979,11 +981,17 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
         return kr == KERN_SUCCESS ? Int(info.resident_size / 1_048_576) : -1
     }
 
+    /** as estatísticas do VLCMedia: no VLCKit o dicionário chama-se `stats` (`statistics` é uma struct de C, que nunca se lia: dava sempre -1) */
+    private func mediaStats() -> [String: Any]? {
+        guard let m = player.media else { return nil }
+        if m.responds(to: NSSelectorFromString("stats")), let d = m.value(forKey: "stats") as? [String: Any] { return d }
+        return nil
+    }
+
     /** quadros de vídeo perdidos até agora, só para o diagnóstico (-1 se o VLCKit não diz) */
     private func lostVideoFrames() -> Int {
         // Estatísticas do VLC (VLCMedia.statistics): imagens perdidas desde o começo da mídia; -1 se o VLCKit não dá.
-        guard let m = player.media, m.responds(to: NSSelectorFromString("statistics")),
-              let d = m.value(forKey: "statistics") as? [String: Any] else { return -1 }
+        guard let d = mediaStats() else { return -1 }
         for k in ["lostPictures", "lostPicture", "lost_pictures"] {
             if let n = d[k] as? NSNumber { return n.intValue }
         }
@@ -992,8 +1000,7 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
 
     /** bytes lidos da rede até agora (VLCMedia.statistics.readBytes); -1 se o VLCKit não diz */
     private func readBytesSoFar() -> Int64 {
-        guard let m = player.media, m.responds(to: NSSelectorFromString("statistics")),
-              let d = m.value(forKey: "statistics") as? [String: Any] else { return -1 }
+        guard let d = mediaStats() else { return -1 }
         for k in ["readBytes", "read_bytes", "demuxReadBytes"] {
             if let n = d[k] as? NSNumber { return n.int64Value }
         }
@@ -1080,6 +1087,9 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
             if stuck { stallTicks += 1; dlStuckTicks += 1; if !inStall { inStall = true; stallCount += 1 } } else { inStall = false; playTicks += 1 }
             if slowDet.tick(now: Date().timeIntervalSince1970, stalled: stuck, ignore: Date() < slowGraceUntil) { showSlowCard() }
             if tradutor?.isRunning ?? false { trTicks += 1 }
+        } else if startedPlaying {   // em pausa: a paragem que estava aberta fecha aqui (senão a pausa contava toda como fonte lenta)
+            inStall = false
+            _ = slowDet.tick(now: Date().timeIntervalSince1970, stalled: false, ignore: true)
         }
         prevTickTime = t
         let len = Int64(player.media?.length.intValue ?? 0)
@@ -1307,7 +1317,8 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
         let n = startedPlaying ? watchdog.rebuilds : openRetries
         log("recuperação 3/3 (\(n)): refazendo a ligação em \(posMs) ms: \(why)")
         NSLog("FramePlay recuperação 3/3 (%d): refazer ligação em %lld ms: %@", n, posMs, why)
-        let snap = TrackSnapshot(audio: player.currentAudioTrackIndex, sub: player.currentVideoSubTitleIndex)
+        var snap = TrackSnapshot(audio: player.currentAudioTrackIndex, sub: player.currentVideoSubTitleIndex)
+        if snap.audio == -1, let good = restoreSnap { snap = good }   // segunda queda seguida: o filme novo ainda não tem faixas; vale a fotografia de antes da primeira
         if startedPlaying { notice("A ligação falhou — a recuperar…", seconds: 6) }
         player.stop()
         // o link do debrid pode ter expirado: pede o link do mesmo arquivo de novo ao addon em vez de refazer o mesmo link morto (fora da thread principal)
@@ -1346,7 +1357,7 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
         if have > 0 { log("recuperação: o filme já tem \(have) legenda(s) baixada(s) de \(attached.count): só junto as que faltam") }
         for c in attached.dropFirst(have) {
             guard let f = c.file else { continue }
-            let blank = f.deletingLastPathComponent().appendingPathComponent("branco-\(c.rank + 1).srt")
+            let blank = c.blank ?? f.deletingLastPathComponent().appendingPathComponent("branco-\(c.rank + 1).srt")
             if FileManager.default.fileExists(atPath: blank.path) { _ = player.addPlaybackSlave(blank, type: .subtitle, enforce: false) }
         }
         DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { [weak self] in
@@ -1385,13 +1396,13 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
 
     private func reportProgress(force: Bool) {
         if ended || finished { return }
-        if resume.active { return }   // ainda a voltar ao ponto guardado: o tempo atual (0:05...) NÃO pode sobrescrever o progresso
+        if resume.active || resume.failed { return }   // ainda a voltar ao ponto guardado: o tempo atual (0:05...) NÃO pode sobrescrever o progresso
         let now = Date()
         if !force && now.timeIntervalSince(lastReport) < 5 { return }
         lastReport = now
         let t = Int64(player.time.intValue)
         let len = Int64(player.media?.length.intValue ?? 0)
-        if t <= 0 { return }
+        if t <= 0 || flow.shortUndecided(len) { return }
         if metaId.isEmpty { UserDefaults.standard.set(Double(t), forKey: positionKey()) }
         else { onProgress?(t, len) }
     }
@@ -1493,12 +1504,9 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
 
     /** quadros mostrados pelo VLC desde o início da mídia (-1 se o VLCKit não dá): as estatísticas do VLCMedia, que o VLCKit expõe como `stats` (ou `statistics`) */
     private func displayedPictures() -> Int {
-        guard let m = player.media else { return -1 }
-        for key in ["stats", "statistics"] {
-            guard m.responds(to: NSSelectorFromString(key)), let d = m.value(forKey: key) as? [String: Any] else { continue }
-            for k in ["displayedPictures", "displayedPicture", "displayed_pictures"] {
-                if let n = d[k] as? NSNumber { return n.intValue }
-            }
+        guard let d = mediaStats() else { return -1 }
+        for k in ["displayedPictures", "displayedPicture", "displayed_pictures"] {
+            if let n = d[k] as? NSNumber { return n.intValue }
         }
         return -1
     }
@@ -1902,7 +1910,7 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
     private func isDownloaded(_ id: Int) -> Bool { addedSubs > 0 && embeddedKnown && id != -1 && !embeddedSubs.contains(id) }
 
     /// a meio do episódio: o hash, a pesquisa e as legendas do seguinte, em fundo e devagar (é a mesma ligação que traz o filme)
-    static func prepNext(videoId: String, url: String, curId: String, curURL: URL?, account: [(name: String, base: String)], log: @escaping (String) -> Void) {
+    static func prepNext(videoId: String, url: String, curId: String, curURL: URL?, account: [(name: String, base: String)], busy: @escaping () -> Bool, gone: @escaping () -> Bool, log: @escaping (String) -> Void) {
         guard let u = URL(string: url), let e = NextPrep.begin(url: url, videoId: videoId) else { return }
         log("próximo episódio: a preparar \(videoId) em segundo plano (hash, legendas)")
         DispatchQueue.global(qos: .utility).async {
@@ -1933,7 +1941,7 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
             }
             NextPrep.put(e) { $0.vh = vh; $0.sr = s; $0.bytes = got; $0.done = true }
             log("próximo episódio preparado: hash \(vh.hash != nil ? "sim" : "não"), PT=\(pt), referências=\(s.refs.count), \(got.count) legendas em memória, \(Int(Date().timeIntervalSince(t0))) s")
-            IntroStore.learn(nextId: videoId, nextURL: u, curId: curId, curURL: curURL, log: log)   // «Saltar abertura» no seguinte
+            IntroStore.learn(nextId: videoId, nextURL: u, curId: curId, curURL: curURL, busy: busy, gone: gone, log: log)   // «Saltar abertura» no seguinte
         }
     }
 
@@ -2237,7 +2245,7 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
 
     /// sem língua lembrada, áudio alemão em uso pede legendas alemãs (o episódio seguinte repete-o pelo áudio lembrado da série)
     private func audioDeLang() {
-        guard startedPlaying, audioRestoreDone, !audioLangDone, !subLangExplicit, subLang != TrackMemory.langDe, !finished else { return }
+        guard startedPlaying, audioRestoreDone, !audioLangDone, !subLangExplicit, !userPickedSub, subLang != TrackMemory.langDe, !finished else { return }
         audioLangDone = true
         let names = (player.audioTrackNames as? [String]) ?? []
         let ids = (player.audioTrackIndexes as? [NSNumber])?.map { $0.intValue } ?? []
@@ -2450,6 +2458,7 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
         guard let f = c.file else { return }
         let blank = f.deletingLastPathComponent().appendingPathComponent("branco-ia.srt")
         guard (try? Data("1\n00:00:00,000 --> 00:00:00,001\n\u{200B}\n".utf8).write(to: blank)) != nil else { log("legenda de IA: legenda em branco não gravada"); return }
+        c.blank = blank
         overlayCues[c.rank] = OverlayCues.parse(c.text ?? "")
         let before = Set(subTracks().map { $0.0 })
         _ = player.addPlaybackSlave(blank, type: .subtitle, enforce: false)
@@ -2575,6 +2584,7 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
         guard let c = PlayerWindowController.candFromText(fo, dir: dir, rank: 901, text: r.srt), let f = c.file else { log("tradução no aparelho: o resultado não passou como legenda PT"); return }
         let blank = f.deletingLastPathComponent().appendingPathComponent("branco-tr.srt")
         guard (try? Data("1\n00:00:00,000 --> 00:00:00,001\n\u{200B}\n".utf8).write(to: blank)) != nil else { log("tradução no aparelho: legenda em branco não gravada"); return }
+        c.blank = blank
         trCand = c
         trPartial = r.partial
         trLines = r.translated
@@ -3130,7 +3140,7 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
         try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         let blank = dir.appendingPathComponent("branco-emb-\(n + 1).srt")
         try? Data("1\n00:00:00,000 --> 00:00:00,001\n\u{200B}\n".utf8).write(to: blank)
-        c.file = blank
+        c.file = blank; c.blank = blank
         overlayCues[c.rank] = OverlayCues.parse(srt)
         let before = Set(subTracks().map { $0.0 })
         _ = player.addPlaybackSlave(blank, type: .subtitle, enforce: false)
@@ -4472,7 +4482,8 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
             guard let src = n.src, !src.url.isEmpty, let self = self else { return }
             let subs = self.flow.x.subBases
             let log: (String) -> Void = { [weak self] s in DispatchQueue.main.async { self?.log(s) } }
-            PlayerWindowController.prepNext(videoId: n.id, url: src.url, curId: self.metaId, curURL: self.url, account: subs, log: log)
+            PlayerWindowController.prepNext(videoId: n.id, url: src.url, curId: self.metaId, curURL: self.url, account: subs,
+                busy: { [weak self] in self?.inStall ?? true }, gone: { [weak self] in self?.finished ?? true }, log: log)
         }
         let ch = flow.isSeries && flow.resolved ? chapterInfo() : nil
         var cue: Int64 = 0
@@ -4653,13 +4664,15 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
         let t = Int64(player.time.intValue)
         if t > 0 { lastTime = t }
         // fechado antes de a retoma chegar ao ponto guardado: o progresso fica o que era (não vira 0:03)
-        if resume.active { lastTime = resume.target; resume.cancel() }
+        if resume.active || resume.failed { lastTime = resume.target; resume.cancel() }
         if ended { lastTime = lastLength }
+        let warn = noticeShown || flow.shortUndecided(lastLength)   // vídeo de aviso do debrid: não é progresso do filme nem o marca como visto
+        if warn { lastTime = 0 }
         if !ended && lastTime > 0 && metaId.isEmpty { UserDefaults.standard.set(Double(lastTime), forKey: positionKey()) }
         PowerGuard.shared.release()
         player.stop()
         player.drawable = nil
-        onFinish?(lastTime, lastLength, ended || flow.creditsSeen)
+        onFinish?(lastTime, lastLength, !warn && (ended || flow.creditsSeen))
         onFinish = nil
     }
 
