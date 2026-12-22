@@ -1,0 +1,17 @@
+cenario=api22-720p-1gb api=22 abi=x86 modelo=sdk_google_atv_x86
+ecra=Physical size: 1280x720   Physical density: 213  
+ram=MemTotal: 1031536 kB  heapsize=256m lowram=
+OK    instalou
+OK    abre a página inicial da TV
+arranque frio (emulador, só para comparar cenários): ThisTime: 178 TotalTime: 178 WaitTime: 181 
+OK    navega com DPAD sem fechar (    mFocusedApp=Token{35aee7a7 ActivityRecord{22ce5866 u0 io.github.gabrielxyz404.gabiflix/.tv.TvHomeActivity t6}}   mCurrentFocus=Window{8cb0897 u0 io.github.gabrielxyz404.gabiflix/io.github.gabrielxyz404.gabiflix.tv.TvHomeActivity} )
+MEDIDA cenario=api22-720p-1gb api=22 arranque_total_ms=190 arranque_displayed_ms=190 (total:  231 190 178 175 193 | displayed:  231 190 178 175 193) pss_kb_apos_30s=35069 pss_mb=34 apk_bytes=49961979 apk_mb=47
+OK    medições feitas com a app viva
+OK    abertura: montada e já removida 3 s depois
+OK    abertura não volta depois de abrir e fechar a ficha
+Starting: Intent { cmp=io.github.gabrielxyz404.gabiflix/.tv.TvHomeActivity (has extras) }
+OK    abre a ficha de um título
+OK    navega na ficha com DPAD
+OK    BACK na ficha não fecha a app com erro (    mFocusedApp=Token{3e067633 ActivityRecord{386019a2 u0 io.github.gabrielxyz404.gabiflix/.tv.TvHomeActivity t13}}   mCurrentFocus=Window{3c13ee9e u0 io.github.gabrielxyz404.gabiflix/io.github.gabrielxyz404.gabiflix.tv.TvHomeActivity} )
+Starting: Intent { cmp=io.github.gabrielxyz404.gabiflix/.tv.TvHomeActivity (has extras) }
+OK    abre a pesquisa
