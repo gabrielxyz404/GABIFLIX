@@ -1,0 +1,58 @@
+name: Mac captura teste (sem publicar)
+
+# A captura do acerto das legendas pelo áudio: 60 s pedidos têm de dar 60 s de som, no sítio certo, em cada formato (E-AC-3, DTS, TrueHD, e as amostras
+# públicas da FFmpeg de DTS-HD MA 7.1 e TrueHD Atmos). Os formatos sem perdas perdiam tempo na conversão do libVLC (ver AudioWavPcm.swift). NÃO publica nada.
+on:
+  workflow_dispatch:
+  push:
+    branches: [auditoria-leitor, prova-captura-antes, 'captura-run-**']
+
+permissions:
+  contents: read
+
+jobs:
+  captura:
+    runs-on: macos-15
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Montar o FramePlay.app
+        env:
+          FRAMEPLAY_VERSION: 0.0.${{ github.run_number }}
+          FRAMEPLAY_BUILD: ${{ github.run_number }}
+        run: |
+          set -o pipefail
+          ./mac/build.sh > build.log 2>&1 || { tail -40 build.log; exit 1; }
+      - name: Ficheiros de teste
+        run: |
+          brew install ffmpeg > /dev/null 2>&1 || brew install ffmpeg
+          mkdir -p /tmp/srv && cd /tmp/srv
+          CLK="aevalsrc=if(lt(mod(t\\,1)\\,0.01)\\,0.9*sin(2*PI*1000*t)\\,0):s=48000,aformat=channel_layouts=5.1"
+          V="-f lavfi -i testsrc2=size=320x180:rate=24"; VC="-c:v libx264 -preset ultrafast -g 24 -pix_fmt yuv420p"
+          ffmpeg -loglevel error $V -f lavfi -i "$CLK" -t 120 $VC -c:a eac3 eac3.mkv
+          ffmpeg -loglevel error $V -f lavfi -i "$CLK" -t 120 $VC -c:a dca -strict -2 -b:a 1509k dts.mkv
+          ffmpeg -loglevel error $V -f lavfi -i "$CLK" -t 120 $VC -c:a truehd -strict -2 truehd.mkv
+          B=https://fate-suite.ffmpeg.org
+          curl -sfL -o ma.dts $B/dts/master_audio_7.1_24bit.dts || echo "::warning::sem amostra DTS-HD MA"
+          curl -sfL -o atmos.thd $B/truehd/atmos.thd || echo "::warning::sem amostra Atmos"
+          for x in ma.dts atmos.thd; do [ -s $x ] && ffmpeg -loglevel error -y -stream_loop 400 -i $x -c copy -t 120 -f matroska a.mka && ffmpeg -loglevel error $V -i a.mka -map 0:v -map 1:a -t 120 $VC -c:a copy ${x%%.*}.mkv; done
+          for f in *.mkv; do echo "$f $(ffprobe -v error -select_streams a -show_entries stream=codec_name,profile,channels,sample_rate:format=duration -of csv=p=0 $f | tr '\n' ' ')"; done
+          (nohup python3 "$GITHUB_WORKSPACE/tools/android-subs-test/latencia.py" 8010 /tmp/srv 20 0 > /dev/null 2>&1 &)
+          sleep 2; curl -s -o /dev/null -w "servidor com Range: %{http_code}\n" -r 100-200 http://127.0.0.1:8010/eac3.mkv
+      - name: Capturar
+        run: |
+          xattr -cr mac/build/FramePlay.app
+          APP=mac/build/FramePlay.app/Contents/MacOS/FramePlay; FAILS=0
+          for a in eac3 dts truehd ma atmos; do
+            [ -s /tmp/srv/$a.mkv ] || continue
+            rm -f /tmp/frameplay-player.log
+            $APP --gf-test-play http://127.0.0.1:8010/$a.mkv - > /tmp/cap-$a.log 2>&1 &
+            sleep 12; echo "captura 10000 60000" > /tmp/gf-cmd
+            for i in $(seq 1 60); do sleep 2; grep -q CAPTURA_TESTE /tmp/frameplay-player.log 2>/dev/null && break; done
+            R=$(grep -m1 -o 'CAPTURA_TESTE.*' /tmp/frameplay-player.log); echo "$a: $R"
+            S=$(echo "$R" | sed -nE 's/.*pcm_s=([0-9]+).*/\1/p')
+            [ "${S:-0}" -ge 59 ] || { echo "::error::captura em $a: ${S:-0} s de 60"; FAILS=$((FAILS+1)); }
+            grep -m3 -E 'audio=\[' /tmp/frameplay-player.log | grep -o 'audio=\[[^]]*\]' | tail -1
+            pkill -x FramePlay || true; sleep 3
+          done
+          echo "falhas: $FAILS"; [ "$FAILS" = 0 ]
