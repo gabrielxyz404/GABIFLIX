@@ -1,0 +1,51 @@
+Applications Memory Usage (in Kilobytes):
+Uptime: 2283700 Realtime: 2283700
+
+** MEMINFO in pid 15600 [io.github.gabrielxyz404.gabiflix] **
+                   Pss  Private  Private  SwapPss      Rss     Heap     Heap     Heap
+                 Total    Dirty    Clean    Dirty    Total     Size    Alloc     Free
+                ------   ------   ------   ------   ------   ------   ------   ------
+  Native Heap    51429    51384       20       26    52356   124368   110576     2349
+  Dalvik Heap     3167     1412     1704       39     4116     4957     2495     2462
+ Dalvik Other      582      452        4        2     1256                           
+        Stack      620      620        0        0      624                           
+       Ashmem      854        0        0        0     1712                           
+    Other dev       20        0       20        0      236                           
+     .so mmap    19112     1080    14460        4    53064                           
+    .jar mmap     1599        0      116        0    22960                           
+    .apk mmap      933        0        8        0    23800                           
+    .ttf mmap      122        0        0        0      416                           
+    .dex mmap     5849        4     5844        0     5912                           
+    .oat mmap      892        0       28        0    14708                           
+    .art mmap     1649      732      512       55    12880                           
+   Other mmap      143       32       60        0     1096                           
+      Unknown      748      740        0        1      968                           
+        TOTAL    87846    56456    22776      127    87846   129325   113071     4811
+ 
+ App Summary
+                       Pss(KB)                        Rss(KB)
+                        ------                         ------
+           Java Heap:     2656                          16996
+         Native Heap:    51384                          52356
+                Code:    21544                         121160
+               Stack:      620                            624
+            Graphics:        0                              0
+       Private Other:     3028
+              System:     8614
+             Unknown:                                    4968
+ 
+           TOTAL PSS:    87846            TOTAL RSS:   196104       TOTAL SWAP PSS:      127
+ 
+ Objects
+               Views:       51         ViewRootImpl:        1
+         AppContexts:        5           Activities:        1
+              Assets:       14        AssetManagers:        0
+       Local Binders:       14        Proxy Binders:       31
+       Parcel memory:        8         Parcel count:       33
+    Death Recipients:        0      OpenSSL Sockets:        0
+            WebViews:        0
+ 
+ SQL
+         MEMORY_USED:        0
+  PAGECACHE_OVERFLOW:        0          MALLOC_SIZE:        0
+ 
