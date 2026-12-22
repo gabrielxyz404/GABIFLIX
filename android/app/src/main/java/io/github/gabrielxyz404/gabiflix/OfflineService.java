@@ -328,11 +328,17 @@ public final class OfflineService extends Service {
                     if (text == null || text.trim().isEmpty()) continue;
                     File out = new File(s.media, id + ".sub" + subs.length() + ".srt");
                     save(out, text.getBytes(StandardCharsets.UTF_8));
-                    subs.put(new JSONObject().put("file", out.getName()).put("lang", f.lang).put("name", f.origin.isEmpty() ? "OpenSubtitles" : f.origin));
+                    subs.put(new JSONObject().put("file", out.getName()).put("lang", ptLang(f.lang)).put("name", f.origin.isEmpty() ? "OpenSubtitles" : f.origin));
                 } catch (Throwable ignored) {}
             }
             if (r.ok) s.update(id, "subs", subs);
         } catch (Throwable ignored) {}
+    }
+
+    /** a língua como o leitor a conhece: pob (Brasil) ou por */
+    static String ptLang(String lang) {
+        String l = lang == null ? "" : lang.toLowerCase(java.util.Locale.ROOT);
+        return l.contains("br") || l.contains("pob") || l.contains("ptb") ? "pob" : "por";
     }
 
     private static void save(File f, byte[] b) throws java.io.IOException {

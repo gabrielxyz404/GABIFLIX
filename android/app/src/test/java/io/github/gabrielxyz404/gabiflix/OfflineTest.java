@@ -239,6 +239,17 @@ public class OfflineTest {
     }
 
     @Test
+    public void soFicheirosPedidosComoTransferidosELinguasDoLeitor() {
+        assertTrue(OfflineBridge.markedOffline("{\"offline\":1}"));
+        assertFalse(OfflineBridge.markedOffline("{\"offline\":0}"));
+        assertFalse(OfflineBridge.markedOffline(null));
+        assertEquals("pob", OfflineService.ptLang("pt-BR"));
+        assertEquals("pob", OfflineService.ptLang("pob"));
+        assertEquals("por", OfflineService.ptLang("pt-PT"));
+        assertEquals("por", OfflineService.ptLang("Portuguese"));
+    }
+
+    @Test
     public void mesmaFonteNoLinkNovo() {
         EpisodeFlow.Src a = EpisodeFlow.srcOf("A", "[TB+] 1080p", "Filme.1080p.mkv\n2 GB", "http://x/novo");
         EpisodeFlow.Src b = EpisodeFlow.srcOf("B", "[TB+] 1080p", "Filme.1080p.mkv\n2 GB", "http://x/outro");

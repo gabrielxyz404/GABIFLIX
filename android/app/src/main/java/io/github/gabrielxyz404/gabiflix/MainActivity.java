@@ -989,7 +989,7 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void playSessionX(String link, String subsJson, String type, String id, String startMs, String extraJson) {
             // um ficheiro só se toca se for um vídeo transferido (dentro da pasta das transferências)
-            final boolean local = OfflineBridge.isLocalVideo(MainActivity.this, link);
+            final boolean local = OfflineBridge.markedOffline(extraJson) && OfflineBridge.isLocalVideo(MainActivity.this, link);
             if (link == null || !(local || link.startsWith("http://") || link.startsWith("https://"))) return;
             long now = System.currentTimeMillis();
             if (now - lastOpen < 3000) return; // toques repetidos
@@ -1026,7 +1026,10 @@ public class MainActivity extends Activity {
                         if (x.has("srcKey")) i.putExtra("gfSrcKey", x.optString("srcKey", "")).putExtra("gfSrcClaim4k", x.optInt("srcClaim4k", 0) == 1 ? "1" : "0");   // 4K de verdade: a chave e o que a fonte dizia, já calculados pelo site
                         if (x.optString("metaBase", "").startsWith("http")) i.putExtra("gfMetaBase", x.optString("metaBase"));
                         if (x.optString("title", "").length() > 0) i.putExtra(PlayerActivity.EXTRA_TITLE, x.optString("title"));
-                        if (local) i.putExtra("gfOffline", 1).putExtra("gfSubsLocais", OfflineBridge.localSubs(MainActivity.this, x.optJSONArray("subsLocais")));
+                        if (local) {
+                            i.putExtra("gfOffline", 1);
+                            if (x.optJSONArray("subsLocais") != null) i.putExtra("gfSubsLocais", OfflineBridge.localSubs(MainActivity.this, x.optJSONArray("subsLocais")));
+                        }
                         // ver por Real-Debrid: a transferência por ele espera até voltar do leitor
                         else if ("rd".equals(x.optString("provider"))) OfflineService.holdRd = true;
                     }

@@ -45,7 +45,9 @@ class H(SimpleHTTPRequestHandler):
                                             "behaviorHints": {"filename": "Filme.de.Teste.1080p.mp4", "videoSize": os.path.getsize(VIDEO)}}]})
         if p.startswith("/addon/subtitles/"): return self.reply({"subtitles": [{"id": "1", "url": BASE + "/pt.srt", "lang": "por"}]})
         if p == "/pt.srt":
-            b = "".join("%d\n00:00:%02d,000 --> 00:00:%02d,500\nIsto é uma legenda de prova.\n\n" % (n, n, n + 1) for n in range(1, 50)).encode()
+            falas = ["Não percebes o que se passa, eu já te disse.", "Porque é que estás aqui? Tenho muito medo do que vão fazer.", "Obrigado, mas isto não é tudo, ela também tem uma filha."]
+            t = lambda s, ms: "%02d:%02d:%02d,%03d" % (s // 3600, s // 60 % 60, s % 60, ms)
+            b = "".join("%d\n%s --> %s\n%s\n\n" % (n + 1, t(s, 0), t(s + 3, 500), falas[n % 3]) for n, s in enumerate(range(1, 1790, 4))).encode("utf-8")
             self.send_response(200); self.send_header("content-length", str(len(b))); self.end_headers(); self.wfile.write(b); return
         if p == "/video.mp4": return self.video()
         return super().do_GET()

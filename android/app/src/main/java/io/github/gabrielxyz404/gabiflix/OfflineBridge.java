@@ -70,6 +70,11 @@ final class OfflineBridge {
         }
     }
 
+    /** um ficheiro só se toca quando a página o pede como transferido (offline: 1) */
+    static boolean markedOffline(String extraJson) {
+        try { return extraJson != null && new JSONObject(extraJson).optInt("offline", 0) == 1; } catch (Exception e) { return false; }
+    }
+
     /** o link que a página pede para tocar é mesmo um vídeo transferido? */
     static boolean isLocalVideo(Context c, String link) {
         if (!BuildConfig.TRANSFERENCIAS || link == null || !link.startsWith("file://")) return false;

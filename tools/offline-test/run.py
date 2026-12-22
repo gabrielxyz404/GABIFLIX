@@ -122,20 +122,36 @@ adb("shell", "am", "force-stop", PKG)
 launch()
 check("sem rede: transferido à vista", wait("!!document.querySelector('.fp-dl-row[data-state=concluido]') && %s.indexOf('Sem internet')>=0" % TEXT, 40), js("document.body.innerText"))
 time.sleep(2); shot("7-aviao-transferido")
-adb("logcat", "-c")
-js("document.querySelector('.fp-dl-row[data-state=concluido] .fp-dl-main').click()")
-time.sleep(20)
-top = adb("shell", "dumpsys", "activity", "activities")
-check("abre o leitor com o ficheiro", "PlayerActivity" in "".join(l for l in top.splitlines() if "ResumedActivity" in l), top[:300])
-shot("8-leitor-sem-rede")
-log = adb("logcat", "-d")
-open(OUT + "/leitor.log", "w").write("\n".join(l for l in log.splitlines() if re.search(r"GF|PlayerActivity|VLC|vlc", l))[-60000:])
-time.sleep(8)
-for _ in range(6):
-    if "PlayerActivity" not in "".join(l for l in adb("shell", "dumpsys", "activity", "activities").splitlines() if "ResumedActivity" in l): break
-    adb("shell", "input", "keyevent", "4"); time.sleep(3)
-pend = wait("localStorage.getItem('fp.lib.pend.perfil-teste')||''", 20)
-check("o progresso visto sem rede fica guardado", pend and "tt0000001" in pend, pend)
+def resumed(): return "PlayerActivity" in "".join(l for l in adb("shell", "dumpsys", "activity", "activities").splitlines() if "ResumedActivity" in l)
+
+def watch(secs, name):
+    adb("logcat", "-c")
+    js("document.querySelector('.fp-dl-row[data-state=concluido] .fp-dl-main').click()")
+    time.sleep(secs)
+    check(name + ": o leitor abre o ficheiro", resumed())
+    shot(name)
+    log = adb("logcat", "-d")
+    open(OUT + "/" + name + ".log", "w").write("\n".join(l for l in log.splitlines() if re.search(r"GF|GabiFlix|PlayerActivity|VLC|vlc|legenda|transferid", l))[-60000:])
+    for _ in range(6):
+        if not resumed(): break
+        adb("shell", "input", "keyevent", "4"); time.sleep(3)
+    return log
+
+def saved(more_than):
+    """a posição guardada sem rede (ms), quando passar de more_than"""
+    return wait("(function(){var p=JSON.parse(localStorage.getItem('fp.lib.pend.perfil-teste')||'{}').tt0000001;var t=p&&p.state.timeOffset;return t>%d?t:0})()" % more_than, 25) or 0
+
+log = watch(35, "8-leitor-sem-rede")
+check("legenda local carregada", "legendas transferidas: PT=1" in log, [l for l in log.splitlines() if "legenda" in l.lower()][-8:])
+check("legenda portuguesa válida e em uso", re.search(r"legendas PT v.lidas: 1 de 1", log), [l for l in log.splitlines() if "legenda" in l.lower()][-8:])
+first = saved(15000)
+check("ao sair, o progresso fica guardado sem rede", first, first)
+adb("shell", "am", "force-stop", PKG)
+launch()
+check("reabrir sem rede: a transferência está lá", wait("!!document.querySelector('.fp-dl-row[data-state=concluido]')", 40))
+watch(15, "8b-leitor-retomado")
+second = saved(first + 3000)
+check("retomou de onde estava (não do início)", second > first, (first, second))
 airplane(False)
 end = time.time() + 90
 while time.time() < end and "PUT tt0000001" not in server(): time.sleep(3)
