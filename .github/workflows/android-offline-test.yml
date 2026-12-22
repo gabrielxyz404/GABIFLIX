@@ -32,7 +32,7 @@ jobs:
       - name: Filme e legendas
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg espeak-ng >/dev/null
-          DUR=420 BV=2M python3 tools/player-abre-test/mk-media.py /tmp/media
+          DUR=720 BV=2M python3 tools/player-abre-test/mk-media.py /tmp/media
           cp /tmp/media/film.srt /tmp/media/pt.srt
           python3 - <<'PY'
           import re

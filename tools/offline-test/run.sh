@@ -6,6 +6,7 @@ adb install -r "$1" || exit 1
 adb root >/dev/null; sleep 4; adb wait-for-device
 adb shell settings put global hide_error_dialogs 1
 adb logcat -G 16M
+adb shell settings put secure immersive_mode_confirmations confirmed
 U=$(adb shell stat -c %u /data/data/$PKG | tr -d '\r')
 D=/data/data/$PKG/files/transferidos
 adb shell "mkdir -p $D"
@@ -30,9 +31,9 @@ echo "== 1 português, do início, até o acerto pelo áudio acabar"
 abre pt "$BAS --es gfAudioStartSec 5"
 for i in $(seq 1 60); do sleep 5; [ "$(has 'AUDIOSYNC resultado')" = 1 ] && break; done; sleep 5; fecha pt
 ok "tocou (tempo a andar)" $(has 'tempo a andar')
-ok "leu as 3 legendas transferidas" $(has 'legendas transferidas: PT=1 DE=1 EN=1 de 3')
-ok "a portuguesa é válida e entrou" $(has 'legendas PT válidas: 1 de 1')
-ok "o acerto pelo áudio acabou" $(has 'AUDIOSYNC resultado')
+ok "leu as 3 legendas transferidas" $(has 'transferidas: PT=1 DE=1 EN=1 de 3')
+ok "a portuguesa é válida e entrou" $(has 'PT válidas: 1 de 1')
+ok "o acerto pelo áudio ouviu o ficheiro e acabou" $(has 'AUDIOSYNC resultado.*janelas=[1-9]')
 ok "sem aviso de fonte lenta nem de ligação" $(not 'FONTE_LENTA|recuperação: refazendo')
 ok "relatórios não enviados" $(not 'versão de teste, não enviado|POST ')
 adb shell input keyevent 4; sleep 1; adb shell input keyevent 4; sleep 4; prefs | tee $OUT/prefs-pt.txt
@@ -43,20 +44,20 @@ N=$(pkts); ok "zero pacotes para a rede (contou $N)" $([ "$N" = 0 ] && echo 1 ||
 echo "== 2 perfil alemão, a retomar aos 120 s"
 abre de "$BAS --es gfSubLang de --el start 120000"
 sleep 40; fecha de
-ok "legenda alemã em uso" $(has 'legendas DE válidas: 1 de 1')
+ok "legenda alemã em uso" $(has 'DE válidas: 1 de 1')
 ok "retomou no ponto" $([ "$(prefs | grep -oP 'name="time" value="\K[0-9]+')" -gt 118000 ] && echo 1 || echo 0)
 N=$(pkts); ok "zero pacotes para a rede (contou $N)" $([ "$N" = 0 ] && echo 1 || echo 0)
 
 echo "== 3 até ao fim: fica como visto"
 LEN=$(($(ffprobe -v error -show_entries format=duration -of csv=p=0 $M/film.mkv | cut -d. -f1) * 1000))
-abre fim "$BAS --el start $((LEN-25000))"
-sleep 60; log > $OUT/log-fim.txt; prefs | tee $OUT/prefs-fim.txt
+abre fim "$BAS --el start $((LEN-100000))"
+sleep 135; log > $OUT/log-fim.txt; prefs | tee $OUT/prefs-fim.txt
 ok "acabou e ficou como visto" $(prefs | grep -q 'name="ended" value="true"' && echo 1 || echo 0)
 
 echo "== 4 série: sem procurar o episódio seguinte"
 adb shell am force-stop $PKG; sleep 2; adb logcat -c; zero
-adb shell "am start -n $PKG/.PlayerActivity --es type series --es id tt0000002:1:1 --es title Serie $BAS --es gfFlowMinLenMs 1000 --el start $((LEN-30000))" >/dev/null
-sleep 60; log > $OUT/log-serie.txt; N=$(pkts); ok "zero pacotes na série (contou $N)" $([ "$N" = 0 ] && echo 1 || echo 0)
+adb shell "am start -n $PKG/.PlayerActivity --es type series --es id tt0000002:1:1 --es title Serie $BAS --es gfFlowMinLenMs 1000 --el start $((LEN-100000))" >/dev/null
+sleep 135; log > $OUT/log-serie.txt; N=$(pkts); ok "zero pacotes na série (contou $N)" $([ "$N" = 0 ] && echo 1 || echo 0)
 
 echo "== 5 o ficheiro já não existe"
 abre falta "--es url 'file://$D/nao-existe.mkv' --ei gfOffline 1"
