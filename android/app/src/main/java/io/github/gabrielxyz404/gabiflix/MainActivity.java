@@ -402,7 +402,7 @@ public class MainActivity extends Activity {
     private boolean dlPushQueued = false;
     private final Runnable dlPush = () -> {
         dlPushQueued = false;
-        if (!BuildConfig.TRANSFERENCIAS || web == null || !resumed) return;
+        if (!BuildConfig.TRANSFERENCIAS || web == null || !MainActivity.this.resumed) return;   // «this.»: o campo é declarado mais abaixo
         web.evaluateJavascript("window.gfDownloads&&window.gfDownloads(" + OfflineBridge.state(this) + ")", null);
     };
     private void queueDownloadsPush() {
