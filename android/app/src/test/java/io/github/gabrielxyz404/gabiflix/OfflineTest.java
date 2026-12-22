@@ -7,8 +7,6 @@ import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
-import com.sun.net.httpserver.HttpServer;
-
 import org.json.JSONObject;
 import org.junit.After;
 import org.junit.Before;
@@ -16,10 +14,14 @@ import org.junit.Rule;
 import org.junit.Test;
 import org.junit.rules.TemporaryFolder;
 
+import java.io.BufferedReader;
 import java.io.File;
 import java.io.FileOutputStream;
+import java.io.InputStreamReader;
 import java.io.OutputStream;
-import java.net.InetSocketAddress;
+import java.net.InetAddress;
+import java.net.ServerSocket;
+import java.net.Socket;
 import java.nio.file.Files;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -31,44 +33,56 @@ import java.util.Random;
 public class OfflineTest {
     @Rule public TemporaryFolder tmp = new TemporaryFolder();
 
-    private HttpServer server;
+    private ServerSocket server;
     private String base;
     private final byte[] data = new byte[300_000];
     private final List<String> ranges = new ArrayList<>();
     private volatile boolean ignoreRange, cutHalf;
     private volatile String etag = "\"v1\"";
 
+    // servidor mínimo em ServerSocket: os testes compilam contra o android.jar, que não tem com.sun.net.httpserver
     @Before
     public void start() throws Exception {
         new Random(7).nextBytes(data);
-        server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
-        server.createContext("/", x -> {
-            try {
-                String path = x.getRequestURI().getPath(), range = x.getRequestHeaders().getFirst("Range");
-                ranges.add(path + " " + range);
-                if (path.equals("/velho")) { x.sendResponseHeaders(403, -1); return; }
-                if (path.equals("/redir")) { x.getResponseHeaders().set("Location", "/video"); x.sendResponseHeaders(302, -1); return; }
-                if (path.equals("/cheio")) { x.sendResponseHeaders(503, -1); return; }
-                int from = 0;
-                if (range != null && !ignoreRange) from = Integer.parseInt(range.substring(6, range.indexOf('-')));
-                x.getResponseHeaders().set("ETag", etag);
-                if (from > 0) {
-                    x.getResponseHeaders().set("Content-Range", "bytes " + from + "-" + (data.length - 1) + "/" + data.length);
-                    x.sendResponseHeaders(206, data.length - from);
-                } else x.sendResponseHeaders(200, data.length);
-                OutputStream o = x.getResponseBody();
-                o.write(data, from, cutHalf ? (data.length - from) / 2 : data.length - from);
-                o.flush();
-            } finally {
-                x.close();
+        server = new ServerSocket(0, 20, InetAddress.getByName("127.0.0.1"));
+        Thread t = new Thread(() -> {
+            while (!server.isClosed()) {
+                try (Socket s = server.accept()) { serve(s); } catch (Exception ignored) {}
             }
         });
-        server.start();
-        base = "http://127.0.0.1:" + server.getAddress().getPort();
+        t.setDaemon(true);
+        t.start();
+        base = "http://127.0.0.1:" + server.getLocalPort();
+    }
+
+    private void serve(Socket s) throws Exception {
+        BufferedReader in = new BufferedReader(new InputStreamReader(s.getInputStream(), "US-ASCII"));
+        String first = in.readLine();
+        if (first == null) return;
+        String path = first.split(" ")[1], range = null, line;
+        while ((line = in.readLine()) != null && !line.isEmpty())
+            if (line.regionMatches(true, 0, "Range:", 0, 6)) range = line.substring(6).trim();
+        ranges.add(path + " " + range);
+        OutputStream o = s.getOutputStream();
+        if (path.equals("/velho")) { head(o, "403 Forbidden", "", 0); return; }
+        if (path.equals("/redir")) { head(o, "302 Found", "Location: /video\r\n", 0); return; }
+        if (path.equals("/cheio")) { head(o, "503 Service Unavailable", "", 0); return; }
+        int from = 0;
+        if (range != null && !ignoreRange) from = Integer.parseInt(range.substring(6, range.indexOf('-')));
+        String extra = "ETag: " + etag + "\r\n";
+        if (from > 0) extra += "Content-Range: bytes " + from + "-" + (data.length - 1) + "/" + data.length + "\r\n";
+        head(o, from > 0 ? "206 Partial Content" : "200 OK", extra, data.length - from);
+        o.write(data, from, cutHalf ? (data.length - from) / 2 : data.length - from);
+        o.flush();
+    }
+
+    private static void head(OutputStream o, String status, String extra, int length) throws Exception {
+        o.write(("HTTP/1.1 " + status + "\r\n" + extra + "Content-Length: " + length + "\r\nConnection: close\r\n\r\n").getBytes("US-ASCII"));
+        o.flush();
     }
 
     @After
-    public void stop() { server.stop(0); }
+    public void stop() throws Exception { server.close(); }
 
     private static class Env implements OfflineDownload.Env {
         long free = 10L << 30;
