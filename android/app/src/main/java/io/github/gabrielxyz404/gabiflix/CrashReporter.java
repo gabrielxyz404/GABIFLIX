@@ -696,8 +696,8 @@ public final class CrashReporter {
 
     private static boolean send(String kind, String rawText, String tag) {
         if (muted(kind)) return false;
-        // as versões de teste (CI, emuladores: versionCode 1) não enviam: os relatórios são só dos aparelhos de verdade
-        if (BuildConfig.VERSION_CODE <= 1) { android.util.Log.i("GFCrash", kind + ": versão de teste, não enviado"); return true; }
+        // as versões de teste (CI, emuladores: versionCode 1, ou qualquer um com os ganchos de teste) não enviam: os relatórios são só dos aparelhos de verdade
+        if (BuildConfig.VERSION_CODE <= 1 || BuildConfig.GF_BENCH) { android.util.Log.i("GFCrash", kind + ": versão de teste, não enviado"); return true; }
         try {
             // ponto único de saída: TODO relatório (queda, morte suspeita, memória, análise, eventos, logcat, migalhas) passa pela limpeza antes de sair do aparelho
             final String text = ReportSanitizer.clean(rawText);

@@ -190,10 +190,10 @@
     // FP.continuar.matchNext). Um episódio que ainda não tocou usa a fonte igual à do episódio anterior. Só se não há fonte igual corre fallback (a janela de fontes).
     S.SRC_FRESH_MS = 2 * 3600 * 1000;
     S.resumeDirect = function (meta, videoId, fallback) {
-        var saved = S.savedSource(videoId);
+        var saved = S.savedSource(videoId), clickAt = Date.now();
         // uma fonte cujo serviço está em uso noutro aparelho não toca às cegas: abre a janela de fontes (com o aviso)
         function go(st, orElse) {
-            function play() { if (!FP.player.play(meta, videoId, st)) orElse(); }
+            function play() { if (!FP.player.play(meta, videoId, st, clickAt)) orElse(); }
             if (!FP.emUso.providerOf(st)) { play(); return; }
             FP.emUso.check(st).then(function (busy) { if (busy) fallback(); else play(); });
         }

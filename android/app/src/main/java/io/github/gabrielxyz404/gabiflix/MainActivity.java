@@ -855,6 +855,7 @@ public class MainActivity extends Activity {
             long now = System.currentTimeMillis();
             if (now - lastOpen < 3000) return; // toques repetidos
             lastOpen = now;
+            final long openAt = android.os.SystemClock.elapsedRealtime();
             ArrayList<String> list = new ArrayList<>();
             try {
                 org.json.JSONArray arr = new org.json.JSONArray(subsJson == null ? "[]" : subsJson);
@@ -873,9 +874,13 @@ public class MainActivity extends Activity {
                 i.putExtra(PlayerActivity.EXTRA_TYPE, type);
                 i.putExtra(PlayerActivity.EXTRA_ID, id);
                 i.putExtra(PlayerActivity.EXTRA_START, startFinal);
+                i.putExtra("gfClickAt", openAt);   // para o relatório ARRANQUE: do toque ao filme a andar
                 try {
                     org.json.JSONObject x = extraJson == null || extraJson.isEmpty() ? null : new org.json.JSONObject(extraJson);
                     if (x != null) {
+                        long wait = x.optLong("clickMs", 0);   // «Continuar»: o que a página levou a procurar a fonte antes de chamar a ponte
+                        if (wait > 0 && wait < 120000) i.putExtra("gfClickAt", openAt - wait);
+                        i.putExtra("gfSrcHow", x.has("clickMs") ? "continuar" : "lista");
                         if (x.optJSONArray("bases") != null) i.putExtra("gfBases", x.optJSONArray("bases").toString());
                         if (x.optJSONArray("subBases") != null) i.putExtra("gfSubBases", x.optJSONArray("subBases").toString());   // addons de legendas da conta
                         if (x.optString("perfil", "").length() > 0) i.putExtra("gfPerfil", x.optString("perfil"));   // o perfil em uso no site e as línguas dele

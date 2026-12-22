@@ -34,7 +34,8 @@
     }
 
     // devolve true se o player nativo abriu; false se não há ponte (navegador) ou a fonte não tem link direto
-    function play(meta, videoId, stream) {
+    // clickAt (Date.now() do toque em «Continuar»): o relatório de arranque conta também o tempo a procurar a fonte
+    function play(meta, videoId, stream, clickAt) {
         var N = (w.FramePlayNative || w.GabiFlixNative);
         if (!stream || !/^https?:\/\//i.test(stream.url || '')) return false;
         if (!N || typeof N.playSession !== 'function') return false;
@@ -46,6 +47,7 @@
         FP.store.rememberSource(videoId, stream);
         var start = FP.store.resumeFor(meta.id, videoId);
         var x = extras(meta, videoId, stream, FP.store.addons);
+        if (clickAt) x.clickMs = Math.max(0, Date.now() - clickAt);
         if (FP.app === 'android') x.emUso = FP.emUso.identity();   // a app regista o «em uso» ao abrir e fechar o leitor
         try {
             if (typeof N.playSessionX === 'function') N.playSessionX(stream.url, '[]', String(meta.type || ''), String(videoId || ''), String(Math.round(start || 0)), JSON.stringify(x));
