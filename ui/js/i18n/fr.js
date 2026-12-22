@@ -403,6 +403,7 @@
 "Original":"Originale",
 "Vai pelo Real-Debrid: enquanto transfere, não dá para o usar noutro aparelho.":"Passe par Real-Debrid : pendant le téléchargement, impossible de l’utiliser sur un autre appareil.",
 "Não há nenhuma fonte para transferir.":"Aucune source à télécharger.",
+"Não há 1080p para transferir.":"Pas de 1080p à télécharger.",
 "Sem espaço no telemóvel.":"Pas assez de place sur le téléphone.",
 "Apagar {n} transferências de «{t}»?":"Supprimer {n} téléchargements de « {t} » ?",
 "Apagar a transferência de «{t}»?":"Supprimer le téléchargement de « {t} » ?",

@@ -31,35 +31,76 @@
     function audioPref() { return String((FP.profiles && FP.profiles.audioLang()) || (FP.settings && FP.settings.get('audioLang')) || '').toLowerCase(); }
     function hasLang(it, c) { return !!c && it.langs.some(function (l) { l = l.toLowerCase(); return l === c || l === 'multi' || (c === 'pt' && l === 'pt-br'); }); }
     function bytesOf(st, it) { var v = st.behaviorHints && +st.behaviorHints.videoSize; return v > 0 ? v : Math.round(it.sizeGb * GB); }
-    /** as opções que existem: [{q, stream, bytes, it}] com q = normal | alta | maxima. Só fontes prontas; língua do áudio do perfil primeiro; TorBox antes de Real-Debrid */
-    function options(list, series, pref) {
-        var all = [];
+    // língua original: a app não a recebe (Cinemeta e TMDB só dão o país da ficha), por isso vem do país, e só quando todos os países listados falam a mesma língua
+    var LANG_OF = { es: 'spain|mexico|argentina|colombia|chile|peru|uruguay|venezuela|cuba', en: 'united states|united states of america|usa|united kingdom|uk|australia|new zealand|ireland',
+        fr: 'france', de: 'germany|austria', it: 'italy', pt: 'portugal|brazil', ja: 'japan', ko: 'south korea|korea', tr: 'turkey|türkiye', pl: 'poland', ru: 'russia', nl: 'netherlands' };
+    function origLang(meta) {
+        var found = String((meta && meta.country) || '').toLowerCase().split(/\s*,\s*/).filter(Boolean).map(function (c) {
+            return Object.keys(LANG_OF).filter(function (l) { return LANG_OF[l].split('|').indexOf(c) >= 0; })[0] || '';
+        });
+        return found.length && found.every(function (l) { return l === found[0]; }) ? found[0] : '';
+    }
+    function minutesOf(meta, series) {
+        var t = String((meta && meta.runtime) || ''), h = /(\d+)\s*h/i.exec(t), m = /(\d+)\s*m/i.exec(t), n = h || m ? (h ? +h[1] * 60 : 0) + (m ? +m[1] : 0) : parseInt(t, 10);
+        return n >= 10 && n <= 300 ? n : series ? 45 : 120;
+    }
+    // o que não se transfere: filmagens de cinema, REMUX, 3D e HDR/Dolby Vision (só 1080p e 4K simples). Para CAM e 3D só conta o que vem depois do ano ou de SxxEyy
+    // («Cam.2018.1080p» é o filme «Cam», «Step Up 3D 2010» não diz que o ficheiro é 3D)
+    var CAM_3D = /(?:^|[^a-z0-9])(?:cam|camrip|hdcam|ts|hdts|tsrip|telesync|tc|hdtc|telecine|scr|screener|dvdscr|workprint|3d|sbs|hsbs|h-sbs|half-sbs|half-ou)(?![a-z0-9])/i;
+    var MARK = /(?:^|[^a-z0-9])(?:(?:19|20)\d\d|s\d{1,2}e\d{1,3})(?![a-z0-9])/i;
+    function textOf(st) { return [st.name, st.description || st.title, (st.behaviorHints || {}).filename].join('\n'); }
+    function unwanted(st, it) {
+        var t = textOf(st);
+        return !!it.hdrFmt || !!FP.sources.hdr({ name: t }) || it.type === 'REMUX' || /remux/i.test(t)
+            || t.split('\n').some(function (l) { var m = MARK.exec(l); return CAM_3D.test(m ? l.slice(m.index + m[0].length) : l); });
+    }
+    // áudio que come o tamanho sem se ouvir no telemóvel
+    var HEAVY_AUDIO = /true[ ._-]?hd|dts[ ._:-]?(?:hd|x(?![a-z0-9]))|(?:^|[^a-z0-9])flac(?![a-z0-9])/i;
+    // «Normal», por um filme de 2 h: até 2,5 GB, a apontar para 1,7 GB; abaixo de 0,9 GB (HEVC/AV1) ou 1,4 GB (o resto) a imagem 1080p já é fraca
+    var NORMAL = { max: 2.5, aim: 1.7, minNew: 0.9, minOld: 1.4 };
+    /** as opções que existem: [{q, stream, bytes, it}] com q = normal | alta | maxima. Só fontes prontas, 1080p ou 4K simples (nunca 720p, HDR, REMUX ou 3D); a língua manda (preferida e original, só preferida,
+     *  só original, resto), depois TorBox antes de Real-Debrid. info = {orig, minutes}. A lista traz no1080 quando há fontes mas nenhuma 1080p simples */
+    function options(list, series, pref, info) {
+        var all = [], seenAny = false, orig = (info && info.orig) || '', scale = ((info && info.minutes) || (series ? 45 : 120)) / 120;
         (list || []).forEach(function (st) {
             if (!FP.fontes.usable(st)) return;
             var it = FP.fontes.parse(st), b = bytesOf(st, it);
-            if (it.cached && b > 0 && (it.qRank === 4 || it.qRank === 3 || it.qRank === 2)) all.push({ stream: st, it: it, bytes: b });
+            if (!it.cached || !(b > 0) || !(it.qRank >= 2)) return;
+            seenAny = true;
+            if (!unwanted(st, it)) all.push({ stream: st, it: it, bytes: b });
         });
-        var full = all.filter(function (c) { return c.it.qEff >= 3 && c.it.qEff < 4; });
-        if (!full.length) full = all.filter(function (c) { return c.it.qEff === 2; });
-        var cap = series ? 2.2 : 5, top = series ? 6 : 16;
-        function choose(q, cands, target) {
+        var full = all.filter(function (c) { return c.it.qEff === 3; });   // 3.5 = 4K ampliado: não é 1080p simples
+        var top = series ? 6 : 16, max = NORMAL.max * scale * GB;
+        function newCodec(c) { return /x265|AV1/.test(c.it.type) || /(?:^|[^a-z0-9])(?:x265|h[. ]?265|hevc|av1)(?![a-z0-9])/i.test(textOf(c.stream)); }
+        // línguas que não interessam: «Multi» conta como muitas; sem indicação não conta contra o ficheiro
+        function extras(c) { return c.it.langs.reduce(function (n, l) { l = l.toLowerCase(); if (l === 'multi') return n + 9; return n + (l === pref || l === orig || (l === 'pt-br' && (pref === 'pt' || orig === 'pt')) ? 0 : 1); }, 0); }
+        function keep(cands, cost) { var min = Math.min.apply(null, cands.map(cost)); return cands.filter(function (c) { return cost(c) === min; }); }
+        function score(c) { return (hasLang(c.it, pref) ? 2 : 0) + (hasLang(c.it, orig) ? 1 : 0); }
+        function choose(q, cands, target, light) {
             if (!cands.length) return null;
-            var l = cands.filter(function (c) { return hasLang(c.it, pref); }); if (l.length) cands = l;
+            var lang = Math.max.apply(null, cands.map(score)); cands = cands.filter(function (c) { return score(c) === lang; });
             var tb = cands.filter(function (c) { return c.it.service === 'TB'; }); if (tb.length) cands = tb;
+            if (light) {   // «Normal»: HEVC/AV1, depois áudio leve, depois menos línguas a mais
+                cands = keep(cands, function (c) { return newCodec(c) ? 0 : 1; });
+                cands = keep(cands, function (c) { return HEAVY_AUDIO.test(textOf(c.stream)) ? 1 : 0; });
+                cands = keep(cands, extras);
+            }
             var best = cands.slice().sort(function (a, b) { return Math.abs(a.bytes / GB - target) - Math.abs(b.bytes / GB - target); })[0];
             return { q: q, stream: best.stream, it: best.it, bytes: best.bytes };
         }
-        var small = full.filter(function (c) { return c.bytes <= cap * GB; }), big = full.filter(function (c) { return c.bytes > cap * GB && c.bytes <= top * GB; });
-        // sem nenhuma pequena: a mais pequena das que há é a «Normal»
-        if (!small.length && full.length) { var min = full.slice().sort(function (a, b) { return a.bytes - b.bytes; })[0]; small = [min]; big = big.filter(function (c) { return c !== min; }); }
+        var small = full.filter(function (c) { return c.bytes <= max && c.bytes >= (newCodec(c) ? NORMAL.minNew : NORMAL.minOld) * scale * GB; });
+        var big = full.filter(function (c) { return c.bytes > max && c.bytes <= top * GB; });
         var uhd = all.filter(function (c) { return c.it.qEff === 4; }), uhdOk = uhd.filter(function (c) { return c.bytes <= (series ? 15 : 45) * GB; });
         if (!uhdOk.length && uhd.length) uhdOk = [uhd.slice().sort(function (a, b) { return a.bytes - b.bytes; })[0]];
-        return [choose('normal', small, series ? 1.1 : 3), choose('alta', big, series ? 3 : 9), choose('maxima', uhdOk, series ? 8 : 20)].filter(Boolean);
+        var out = [choose('normal', small, NORMAL.aim * scale, true), choose('alta', big, series ? 3 : 9), choose('maxima', uhdOk, series ? 8 : 20)].filter(Boolean);
+        out.no1080 = !full.length && seenAny;
+        return out;
     }
+    function optionsFor(meta, list) { var series = meta.type === 'series'; return options(list, series, audioPref(), { orig: origLang(meta), minutes: minutesOf(meta, series) }); }
 
     // ---------- pedir ----------
     function slimMeta(meta) {
-        var m = { id: meta.id, type: meta.type, name: meta.name, poster: meta.poster || '' };
+        var m = { id: meta.id, type: meta.type, name: meta.name, poster: meta.poster || '', country: meta.country || '', runtime: meta.runtime || '' };
         if (meta.videos && meta.type === 'series') m.videos = meta.videos.map(function (v) { return { id: v.id, season: v.season, episode: v.episode != null ? v.episode : v.number, released: v.released, title: v.title || v.name || '' }; });
         return m;
     }
@@ -79,10 +120,10 @@
     // pergunta aos addons; onUpdate(opções, acabou). Devolve o cancelar
     function collect(meta, videoId, onUpdate) {
         var cancel = null, dead = false, last = [], timer = 0;
-        function end() { if (dead) return; dead = true; clearTimeout(timer); if (cancel) cancel(); onUpdate(options(last, meta.type === 'series', audioPref()), true); }
+        function end() { if (dead) return; dead = true; clearTimeout(timer); if (cancel) cancel(); onUpdate(optionsFor(meta, last), true); }
         FP.store.addonsNow().then(function (addons) {
             if (dead) return;
-            cancel = FP.addons.streams(addons, meta.type, videoId, function (list, done) { last = list; if (done) end(); else if (!dead) onUpdate(options(list, meta.type === 'series', audioPref()), false); });
+            cancel = FP.addons.streams(addons, meta.type, videoId, function (list, done) { last = list; if (done) end(); else if (!dead) onUpdate(optionsFor(meta, list), false); });
             timer = setTimeout(end, 9000);
         }, end);
         return function () { dead = true; clearTimeout(timer); if (cancel) cancel(); };
@@ -124,17 +165,19 @@
             if (!opts.some(function (x) { return x.q === sel; })) sel = opts[0] ? opts[0].q : 'normal';
             opts.forEach(function (o) {
                 var b = button('fp-dl-opt' + (o.q === sel ? ' is-on' : ''), null, 'dl-q-' + o.q, function () { sel = o.q; paint(); }); b.setAttribute('aria-pressed', o.q === sel ? 'true' : 'false');
-                var l = el('span'), res = o.it.qEff === 4 ? '4K' + (o.it.hdrFmt ? ' HDR' : '') : o.it.qEff === 2 ? '720p' : '1080p';
+                var l = el('span'), res = o.it.qEff === 4 ? '4K' : '1080p';
                 l.appendChild(el('span', 'fp-dl-opt-t', FP.t(Q[o.q][0]))); l.appendChild(el('span', 'fp-dl-opt-d', res + (Q[o.q][1] ? ' · ' + FP.t(Q[o.q][1]) : '')));
                 b.appendChild(l); b.appendChild(el('b', null, size(o.bytes))); body.appendChild(b);
             });
             var cur = opts.filter(function (x) { return x.q === sel; })[0];
             if (cur) {
-                [[FP.t('Legendas'), FP.t(SUBS[subLang()])], [FP.t('Áudio'), cur.it.langs.join(' / ') || FP.t('Original')]].forEach(function (r) {
+                [[FP.t('Legendas'), FP.t(SUBS[subLang()])], [FP.t('Áudio'), cur.it.langs.join(' / ')]].forEach(function (r) {
+                    if (!r[1]) return;   // a fonte não diz a língua: não se inventa
                     var d = el('div', 'fp-dl-line'); d.appendChild(el('span', null, r[0])); d.appendChild(el('b', null, r[1])); body.appendChild(d);
                 });
                 if (cur.it.service === 'RD') body.appendChild(el('div', 'fp-dl-note', FP.t('Vai pelo Real-Debrid: enquanto transfere, não dá para o usar noutro aparelho.')));
-            } else body.appendChild(el('div', 'fp-dl-note', done ? FP.t('Não há nenhuma fonte para transferir.') : FP.t('A procurar fontes…')));
+            } else if (!done || !opts.no1080) body.appendChild(el('div', 'fp-dl-note', done ? FP.t('Não há nenhuma fonte para transferir.') : FP.t('A procurar fontes…')));
+            if (done && opts.no1080) body.appendChild(el('div', 'fp-dl-note', FP.t('Não há 1080p para transferir.')));
             go.disabled = !cur || (state && state.free < cur.bytes + 500 * 1048576);
             if (cur && go.disabled) body.appendChild(el('div', 'fp-dl-note is-bad', FP.t('Sem espaço no telemóvel.')));
         }
@@ -323,7 +366,8 @@
         if (!next || find(next.id) || (next.released && String(next.released).slice(0, 10) > FP.today())) return;
         collect(m, next.id, function (opts, end) {
             if (!end || find(next.id)) return;
-            var o = opts.filter(function (x) { return x.q === cur.quality; })[0] || opts[0];
+            // a mesma qualidade ou uma mais leve: nunca gasta mais dados do que o pedido
+            var rank = ['normal', 'alta', 'maxima'], o = opts.filter(function (x) { return rank.indexOf(x.q) <= rank.indexOf(cur.quality); }).pop();
             if (o) send(payload(m, next.id, next, o));
         });
     }
