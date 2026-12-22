@@ -1,0 +1,48 @@
+OK    webkit tel412: sem nada em uso não há aviso nem marcas [[{'svc': 'RD', 'used': False, 'state': 'Imediato'}, {'svc': 'RD', 'used': False, 'state': 'Imediato'}, {'svc': 'TB', 'used': False, 'state': 'Imediato'}, {'svc': 'TB', 'used': False, 'state': 'A preparar'}], [{'svc': 'R
+OK    webkit tel412: pergunta com o deviceId deste aparelho [{'authKey': 'fake-auth-key', 'type': 'PlayingList', 'deviceId': 'upih6m9kc0r419zn8jwz99dr'}]
+OK    webkit tel412: aviso no topo com quem está a ver O Real-Debrid está em uso (Namorada · Mac). Escolhe uma fonte TorBox.
+OK    webkit tel412: todos os RD marcados «Em uso», os TorBox não [[{'svc': 'TB', 'used': False, 'state': 'Imediato'}, {'svc': 'TB', 'used': False, 'state': 'A preparar'}, {'svc': 'RD', 'used': True, 'state': 'Em uso'}, {'svc': 'RD', 'used': True, 'state': 'Em uso'}], [{'svc': 'TB', 'u
+OK    webkit tel412: TorBox no topo de cada secção, RD no fim e ainda à vista [['TB', 'TB', 'RD', 'RD'], ['TB', 'TB', 'RD', 'RD', 'RD']]
+OK    webkit tel412: «Em uso» a amarelo (não no verde do «Imediato») ['rgb(255, 212, 90)']
+OK    webkit tel412: escolher RD pede confirmação e ainda não toca O Real-Debrid já está em uso noutro aparelho e pode não funcionar. Continuar?
+
+Cancelar
+Continuar
+OK    webkit tel412: «Cancelar» fecha e não toca; a janela fica 
+OK    webkit tel412: Esc fecha só a confirmação 
+OK    webkit tel412: «Tocar a melhor» toca TorBox sem perguntar TorrentsDB TB⚡ 4K
+OK    webkit tel412: o telemóvel entrega a identidade à app (que regista o início e o fim) ['authKey', 'device', 'deviceId', 'profileId', 'profileName']
+OK    webkit tel412: «Continuar» na confirmação toca mesmo a fonte RD https://cdn.test/sc-c-4k-dv.mkv
+OK    webkit tel412: 4 reproduções TorBox: sem aviso 
+OK    webkit tel412: 5 reproduções TorBox: aviso, TorBox marcado, RD primeiro [[{'svc': 'RD', 'used': False, 'state': 'Imediato'}, {'svc': 'RD', 'used': False, 'state': 'Imediato'}, {'svc': 'TB', 'used': True, 'state': 'Em uso'}, {'svc': 'TB', 'used': True, 'state': 'Em uso'}], [{'svc': 'RD', 'use
+OK    webkit tel412: servidor em baixo: sem aviso 
+OK    webkit tel412: servidor em baixo: toca na mesma https://cdn.test/sc-c-4k-dv.mkv
+OK    webkit tel412: «Continuar» com RD em uso não toca: abre a janela [True, 0]
+OK    webkit tel412: «Continuar» com RD livre toca logo [False, 1]
+OK    webkit tel412: sem erros de JS []
+OK    webkit mac1280: sem nada em uso não há aviso nem marcas [[{'svc': 'RD', 'used': False, 'state': 'Imediato'}, {'svc': 'RD', 'used': False, 'state': 'Imediato'}, {'svc': 'TB', 'used': False, 'state': 'Imediato'}, {'svc': 'TB', 'used': False, 'state': 'A preparar'}], [{'svc': 'R
+OK    webkit mac1280: pergunta com o deviceId deste aparelho [{'authKey': 'fake-auth-key', 'type': 'PlayingList', 'deviceId': 'rn27o0x0vcy8dq7r4yz1hcaj'}]
+OK    webkit mac1280: aviso no topo com quem está a ver O Real-Debrid está em uso (Namorada · Mac). Escolhe uma fonte TorBox.
+OK    webkit mac1280: todos os RD marcados «Em uso», os TorBox não [[{'svc': 'TB', 'used': False, 'state': 'Imediato'}, {'svc': 'TB', 'used': False, 'state': 'A preparar'}, {'svc': 'RD', 'used': True, 'state': 'Em uso'}, {'svc': 'RD', 'used': True, 'state': 'Em uso'}], [{'svc': 'TB', 'u
+OK    webkit mac1280: TorBox no topo de cada secção, RD no fim e ainda à vista [['TB', 'TB', 'RD', 'RD'], ['TB', 'TB', 'RD', 'RD', 'RD']]
+OK    webkit mac1280: «Em uso» a amarelo (não no verde do «Imediato») ['rgb(255, 212, 90)']
+OK    webkit mac1280: escolher RD pede confirmação e ainda não toca O Real-Debrid já está em uso noutro aparelho e pode não funcionar. Continuar?
+
+Cancelar
+Continuar
+OK    webkit mac1280: «Cancelar» fecha e não toca; a janela fica 
+OK    webkit mac1280: Esc fecha só a confirmação 
+OK    webkit mac1280: «Tocar a melhor» toca TorBox sem perguntar TorrentsDB TB⚡ 4K
+OK    webkit mac1280: o Mac regista o início (tb, mac) [{'authKey': 'fake-auth-key', 'type': 'PlayingStart', 'provider': 'tb', 'profileId': 'p1', 'profileName': 'Teste', 'device': 'mac', 'deviceId': 'orez392l30hqwgmqfwf9g8zx', 'title': 'Interstellar'}]
+OK    webkit mac1280: troca de fonte no leitor volta a registar com o serviço novo {'authKey': 'fake-auth-key', 'type': 'PlayingStart', 'provider': 'rd', 'profileId': 'p1', 'profileName': 'Teste', 'device': 'mac', 'deviceId': 'orez392l30hqwgmqfwf9g8zx', 'title': 'Interstellar'}
+OK    webkit mac1280: batida passados 55 s playingBeat
+OK    webkit mac1280: fechar o leitor regista o fim playingStop
+OK    webkit mac1280: «Continuar» na confirmação toca mesmo a fonte RD https://cdn.test/sc-c-4k-dv.mkv
+OK    webkit mac1280: 4 reproduções TorBox: sem aviso 
+OK    webkit mac1280: 5 reproduções TorBox: aviso, TorBox marcado, RD primeiro [[{'svc': 'RD', 'used': False, 'state': 'Imediato'}, {'svc': 'RD', 'used': False, 'state': 'Imediato'}, {'svc': 'TB', 'used': True, 'state': 'Em uso'}, {'svc': 'TB', 'used': True, 'state': 'Em uso'}], [{'svc': 'RD', 'use
+OK    webkit mac1280: servidor em baixo: sem aviso 
+OK    webkit mac1280: servidor em baixo: toca na mesma https://cdn.test/sc-c-4k-dv.mkv
+OK    webkit mac1280: «Continuar» com RD em uso não toca: abre a janela [True, 0]
+OK    webkit mac1280: «Continuar» com RD livre toca logo [False, 1]
+OK    webkit mac1280: sem erros de JS []
+41/41 OK
