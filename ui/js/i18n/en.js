@@ -433,6 +433,8 @@
 "Ligado":"On",
 "Desligado":"Off",
 "Sem internet. A app volta ao normal quando houver rede.":"No internet. The app returns to normal when you're back online.",
+"sem legendas extra em {l}":"no extra {l} subtitles",
+"sem legendas extra em {l}; dá para traduzir do inglês":"no extra {l} subtitles; you can translate from English",
 "Sem internet. Podes ver o que transferiste.":"No internet. You can watch what you downloaded.",
 "Feito":"Done",
 "{a} usados · {b} livres":"{a} used · {b} free",

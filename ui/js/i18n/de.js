@@ -440,6 +440,8 @@
 "Ligado":"Ein",
 "Desligado":"Aus",
 "Sem internet. A app volta ao normal quando houver rede.":"Kein Internet. Sobald wieder Netz da ist, läuft die App normal weiter.",
+"sem legendas extra em {l}":"keine zusätzlichen Untertitel auf {l}",
+"sem legendas extra em {l}; dá para traduzir do inglês":"keine zusätzlichen Untertitel auf {l}; Übersetzung aus dem Englischen möglich",
 "Sem internet. Podes ver o que transferiste.":"Kein Internet. Du kannst deine Downloads ansehen.",
 "Feito":"Fertig",
 "{a} usados · {b} livres":"{a} belegt · {b} frei",

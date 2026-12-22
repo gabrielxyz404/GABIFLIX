@@ -432,6 +432,8 @@
 "Ligado":"Activé",
 "Desligado":"Désactivé",
 "Sem internet. A app volta ao normal quando houver rede.":"Pas d’internet. L’appli reviendra à la normale dès le retour du réseau.",
+"sem legendas extra em {l}":"pas de sous-titres en plus en {l}",
+"sem legendas extra em {l}; dá para traduzir do inglês":"pas de sous-titres en plus en {l} ; on peut traduire de l’anglais",
 "Sem internet. Podes ver o que transferiste.":"Pas d’internet. Tu peux regarder ce que tu as téléchargé.",
 "Feito":"Terminé",
 "{a} usados · {b} livres":"{a} utilisés · {b} libres",

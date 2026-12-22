@@ -70,7 +70,7 @@
         var provider = o.it.service === 'RD' ? 'rd' : o.it.service === 'TB' ? 'tb' : '';
         return { op: 'add',
             item: { profile: profile(), type: meta.type, metaId: meta.id, videoId: videoId, name: String(meta.name || ''), season: series && video ? video.season : -1,
-                episode: series && video ? (video.episode != null ? video.episode : video.number) : -1, posterUrl: meta.poster || '', quality: o.q, provider: provider,
+                episode: series && video ? (video.episode != null ? video.episode : video.number) : -1, posterUrl: meta.poster || '', quality: o.q, provider: provider, subLang: subLang(), traducao: FP.settings.get('traducaoAparelho') !== false,
                 expected: h.videoSize > 0 ? h.videoSize : 0, total: 0, size: o.bytes, fileName: h.filename || '', audio: o.it.langs.join('/') },
             secret: { url: o.stream.url, bases: JSON.stringify(x.bases), subBases: JSON.stringify(x.subBases), srcAddon: (o.stream.addon && o.stream.addon.name) || '',
                 srcName: String(o.stream.name || '').replace(/\n/g, ' '), srcTitle: String(o.stream.description || ''), srcFile: h.filename || String(o.stream.description || '').split('\n')[0].trim(),
@@ -103,6 +103,10 @@
         return { card: card, close: close, onClose: function (f) { closers.push(f); } };
     }
     function button(cls, text, attr, fn) { var b = el('button', cls, text); b.type = 'button'; if (attr) b.setAttribute('data-fp', attr); b.addEventListener('click', fn); return b; }
+    var SUBS = { pt: 'Português', en: 'Inglês', de: 'Alemão', es: 'Espanhol', fr: 'Francês', it: 'Italiano' };
+    // a língua das legendas a guardar: a do perfil; sem escolha (ou desligadas, e o leitor decide), português
+    function subLang() { var p = FP.profiles && FP.profiles.current && FP.profiles.current(); var l = (p && p.subLang) || ''; return SUBS[l] ? l : 'pt'; }
+    function subName(l) { var n = FP.t(SUBS[l] || SUBS.pt); return /^(pt|es|fr)$/.test(FP.lang()) ? n.toLowerCase() : n; }
     var Q = { normal: ['Normal', 'ocupa pouco'], alta: ['Alta', 'melhor imagem'], maxima: ['Máxima', ''] };
 
     function openSheet(meta, videoId, video) {
@@ -126,7 +130,7 @@
             });
             var cur = opts.filter(function (x) { return x.q === sel; })[0];
             if (cur) {
-                [[FP.t('Legendas'), FP.t('Português')], [FP.t('Áudio'), cur.it.langs.join(' / ') || FP.t('Original')]].forEach(function (r) {
+                [[FP.t('Legendas'), FP.t(SUBS[subLang()])], [FP.t('Áudio'), cur.it.langs.join(' / ') || FP.t('Original')]].forEach(function (r) {
                     var d = el('div', 'fp-dl-line'); d.appendChild(el('span', null, r[0])); d.appendChild(el('b', null, r[1])); body.appendChild(d);
                 });
                 if (cur.it.service === 'RD') body.appendChild(el('div', 'fp-dl-note', FP.t('Vai pelo Real-Debrid: enquanto transfere, não dá para o usar noutro aparelho.')));
@@ -215,6 +219,8 @@
             if (ms > 0) { p.push(FP.t('Continuar aos {n} min', { n: Math.max(1, Math.round(ms / 60000)) })); var st = FP.store.item(i.metaId).state; bar = st.duration > 0 ? Math.min(100, ms * 100 / st.duration) : -1; }
             else { p.push(size(i.total)); if (seen(i)) p.push(FP.t('visto')); }
         }
+        // o vídeo pode trazer legendas dentro, que aqui não se veem: fala só das extra
+        if (i.subsNone && i.state !== 'erro') p.push(FP.t(i.traduz ? 'sem legendas extra em {l}; dá para traduzir do inglês' : 'sem legendas extra em {l}', { l: subName(i.subLang) }));
         if (i.notice === 'recomecou' && i.state !== 'concluido') p.push(FP.t('a fonte mudou, recomeçou'));
         return { sub: p.filter(Boolean).join(' · '), bar: bar };
     }
@@ -268,7 +274,8 @@
             if (groupOpen || g.length === 1) { g.forEach(function (i) { page.appendChild(itemRow(i)); }); return; }
             var seasons = g.map(function (i) { return i.season; }).filter(function (v, k, a) { return a.indexOf(v) === k; });
             var active = g.filter(function (i) { return i.state === 'a_baixar'; })[0];
-            var sub = [seasons.length === 1 ? 'T' + seasons[0] : '', FP.t('{n} episódios', { n: g.length }), size(g.reduce(function (n, i) { return n + (i.total || i.size || 0); }, 0))].filter(Boolean).join(' · ');
+            var sub = [seasons.length === 1 ? 'T' + seasons[0] : '', FP.t('{n} episódios', { n: g.length }), size(g.reduce(function (n, i) { return n + (i.total || i.size || 0); }, 0)),
+                g.some(function (i) { return i.subsNone; }) ? FP.t('sem legendas extra em {l}', { l: subName(g.filter(function (i) { return i.subsNone; })[0].subLang) }) : ''].filter(Boolean).join(' · ');
             var t = editing ? tail('trash', FP.t('Apagar'), 'dl-trash', function () { confirmDelete(g); }) : tail('go', FP.t('Abrir'), 'dl-open-group', function () { FP.router.go('#/transferencias/' + encodeURIComponent(id)); });
             var r = row(g[0].name, sub, active ? pct(active) : -1, g[0].poster, t, function () { FP.router.go('#/transferencias/' + encodeURIComponent(id)); });
             r.setAttribute('data-state', 'grupo'); page.appendChild(r);

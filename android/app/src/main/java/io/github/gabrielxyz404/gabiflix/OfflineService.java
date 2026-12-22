@@ -42,6 +42,8 @@ public final class OfflineService extends Service {
     private static OfflineStore store;
     /** o utilizador está a ver por Real-Debrid neste telemóvel: a transferência por ele espera */
     static volatile boolean holdRd;
+    /** o leitor está aberto: não se descarrega o modelo de tradução ao mesmo tempo que ele */
+    static volatile boolean playerOpen;
     /** quem desenha (MainActivity) */
     static volatile Runnable listener;
     /** o título com que a transferência em curso se registou no «em uso» (a página não o conta como «outro aparelho») */
@@ -67,11 +69,12 @@ public final class OfflineService extends Service {
     /** há coisas por transferir: arranca o serviço (e deixa o arranque do telemóvel ligado só enquanto houver) */
     static void kick(Context c) {
         boolean pending = BuildConfig.TRANSFERENCIAS && store(c).pending();
+        boolean extra = BuildConfig.TRANSFERENCIAS && !pending && nextExtra(c) != null;
         try {
             c.getPackageManager().setComponentEnabledSetting(new ComponentName(c, OfflineBoot.class),
                     pending ? PackageManager.COMPONENT_ENABLED_STATE_ENABLED : PackageManager.COMPONENT_ENABLED_STATE_DISABLED, PackageManager.DONT_KILL_APP);
         } catch (Throwable ignored) {}
-        if (!pending) return;
+        if (!pending && !extra) return;
         try {
             Intent i = new Intent(c, OfflineService.class);
             if (Build.VERSION.SDK_INT >= 26) c.startForegroundService(i);
@@ -176,6 +179,13 @@ public final class OfflineService extends Service {
             while (!dead) {
                 JSONObject it = s.next(blocked);
                 if (it == null) {
+                    String left = nextExtra(this);
+                    if (left != null) {
+                        lastTry.put(left, android.os.SystemClock.elapsedRealtime());
+                        extras(s, left);
+                        changed();
+                        continue;
+                    }
                     if (blocked.isEmpty()) break;
                     Thread.sleep(10_000);
                     blocked.clear();
@@ -315,24 +325,112 @@ public final class OfflineService extends Service {
                 if (b != null) save(s.poster(id), b);
             }
         } catch (Throwable ignored) {}
-        if (it.optJSONArray("subs") != null) return;
-        try {
+        if (it.optJSONArray("subs") == null) try {
             SubtitleSync.SearchResult r = SubtitleAddons.search(SubtitleSync.SUBS_BASE, it.optString("type"), it.optString("videoId"), "", sec.optString("srcFile"),
                     SubtitleAddons.accountAddons(sec.optString("subBases", "[]")));
-            JSONArray subs = new JSONArray();
-            for (SubtitleSync.Found f : r.pt) {
-                if (subs.length() >= 4 || f.ai) continue;
-                try {
-                    byte[] raw = HttpFetch.get(f.url, 6000, 8000, 15_000);
-                    String text = raw == null ? null : SubtitleText.decode(raw);
-                    if (text == null || text.trim().isEmpty()) continue;
-                    File out = new File(s.media, id + ".sub" + subs.length() + ".srt");
-                    save(out, text.getBytes(StandardCharsets.UTF_8));
-                    subs.put(new JSONObject().put("file", out.getName()).put("lang", ptLang(f.lang)).put("name", f.origin.isEmpty() ? "OpenSubtitles" : f.origin));
-                } catch (Throwable ignored) {}
-            }
-            if (r.ok) s.update(id, "subs", subs);
+            saveSubs(s, id, r, url -> {
+                byte[] raw = HttpFetch.get(url, 6000, 8000, 15_000);
+                return raw == null ? null : SubtitleText.decode(raw);
+            });
         } catch (Throwable ignored) {}
+        if (Build.VERSION.SDK_INT >= 24) model(s, id);
+    }
+
+    interface SubText { String get(String url) throws Exception; }
+
+    /** a língua das legendas pedida (a do perfil); sem escolha, português */
+    static String subLang(JSONObject it) {
+        String l = it.optString("subLang");
+        for (String o : SubtitleSync.OTHER_LANGS) if (o.equals(l)) return l;
+        return "pt";
+    }
+
+    /** até 4 na língua do perfil e 2 em inglês de reserva. false = a pesquisa (ou a descarga) falhou: não se grava nada e volta-se a tentar com rede */
+    static boolean saveSubs(OfflineStore s, String id, SubtitleSync.SearchResult r, SubText net) {
+        JSONObject it = s.get(id);
+        if (it == null || !r.ok) return false;
+        String lang = subLang(it);
+        JSONArray subs = new JSONArray();
+        int wanted = 0;
+        for (SubtitleSync.Found f : r.of(lang)) if (!f.ai) wanted++;
+        int got = fetch(s, id, r.of(lang), 4, "pt".equals(lang) ? null : lang, net, subs);
+        if (wanted > 0 && got == 0) return false;
+        if (!"en".equals(lang)) fetch(s, id, r.enMain.isEmpty() ? r.en : r.enMain, 2, "en", net, subs);
+        s.update(id, "subs", subs, "subsNone", got == 0);
+        return true;
+    }
+
+    /** {@code lang} null = português (por ou pob conforme o addon) */
+    private static int fetch(OfflineStore s, String id, List<SubtitleSync.Found> list, int max, String lang, SubText net, JSONArray out) {
+        int got = 0;
+        for (SubtitleSync.Found f : list) {
+            if (got >= max) break;
+            if (f.ai) continue;
+            try {
+                String text = net.get(f.url);
+                if (text == null || text.trim().isEmpty()) continue;
+                File file = new File(s.media, id + ".sub" + out.length() + ".srt");
+                save(file, text.getBytes(StandardCharsets.UTF_8));
+                String code = lang == null ? ptLang(f.lang) : SubtitleSync.otherLangOf(f.lang).equals(lang) ? f.lang : lang;
+                out.put(new JSONObject().put("file", file.getName()).put("lang", code).put("name", f.origin.isEmpty() ? "OpenSubtitles" : f.origin));
+                got++;
+            } catch (Throwable ignored) {}
+        }
+        return got;
+    }
+
+    // ---------- o modelo do tradutor (inglês -> português no aparelho) ----------
+    static boolean hasEnglish(JSONObject it) {
+        JSONArray a = it.optJSONArray("subs");
+        for (int i = 0; a != null && i < a.length(); i++) {
+            JSONObject o = a.optJSONObject(i);
+            if (o != null && "en".equals(SubtitleSync.otherLangOf(o.optString("lang")))) return true;
+        }
+        return false;
+    }
+
+    /** a tradução serve a esta transferência: perfil em português, sem português, com inglês guardado, tradução ligada e o aparelho capaz */
+    static boolean translatable(JSONObject it, String unavailable) {
+        return "pt".equals(subLang(it)) && it.optBoolean("subsNone") && it.optBoolean("traducao", true) && hasEnglish(it) && unavailable == null;
+    }
+
+    static boolean wantsModel(JSONObject it, String unavailable, boolean present) { return !present && translatable(it, unavailable); }
+
+    private boolean needsModel(JSONObject it) {
+        return Build.VERSION.SDK_INT >= 24 && wantsModel(it, TradutorFlow.unavailable(this, false, true), TradutorModelo.present(TradutorFlow.modelDir(this)));
+    }
+
+    /** só com o leitor fechado (ele descarrega o mesmo modelo para a mesma pasta) e respeitando «Só por Wi-Fi»; falhar nunca estraga a transferência */
+    @android.annotation.TargetApi(24)
+    private void model(OfflineStore s, String id) {
+        JSONObject it = s.get(id);
+        if (it == null || playerOpen || !needsModel(it) || !online() || wifiOnly(this) && !onWifi()) return;
+        try {
+            TradutorModelo.download(TradutorFlow.modelDir(this), (done, total) -> {}, () -> dead || playerOpen || wifiOnly(OfflineService.this) && !onWifi());
+        } catch (Throwable t) {
+            CrashReporter.crumb("Transferências: o modelo de tradução não descarregou (" + t.getClass().getSimpleName() + ")");
+        }
+    }
+
+    // ---------- o que ficou por fazer depois do vídeo (legendas que falharam, modelo) ----------
+    private static final long RETRY_MS = 10 * 60_000L;
+    private static final java.util.Map<String, Long> lastTry = new java.util.concurrent.ConcurrentHashMap<>();
+
+    /** um transferido a que faltam as legendas (ou o modelo), que se possa tentar agora */
+    private static String nextExtra(Context c) {
+        ConnectivityManager cm = (ConnectivityManager) c.getSystemService(CONNECTIVITY_SERVICE);
+        NetworkInfo n = cm.getActiveNetworkInfo();
+        if (n == null || !n.isConnected() || playerOpen) return null;
+        boolean wifi = n.getType() == ConnectivityManager.TYPE_WIFI || n.getType() == ConnectivityManager.TYPE_ETHERNET;
+        if (wifiOnly(c) && !wifi) return null;
+        for (JSONObject it : store(c).all()) {
+            if (!OfflineStore.DONE.equals(it.optString("state"))) continue;
+            Long at = lastTry.get(it.optString("id"));
+            if (at != null && android.os.SystemClock.elapsedRealtime() - at < RETRY_MS) continue;
+            boolean model = Build.VERSION.SDK_INT >= 24 && wantsModel(it, TradutorFlow.unavailable(c, false, true), TradutorModelo.present(TradutorFlow.modelDir(c)));
+            if (it.optJSONArray("subs") == null || model) return it.optString("id");
+        }
+        return null;
     }
 
     /** a língua como o leitor a conhece: pob (Brasil) ou por */

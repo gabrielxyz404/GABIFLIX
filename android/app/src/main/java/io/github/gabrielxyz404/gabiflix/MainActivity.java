@@ -868,6 +868,7 @@ public class MainActivity extends Activity {
         }
         if (web != null) web.onResume();
         OfflineService.holdRd = false;
+        OfflineService.playerOpen = false;
         OfflineService.listener = this::queueDownloadsPush;
         if (web != null) {   // só telemóvel (a TV nunca tem página): continua o que ficou por transferir
             OfflineService.kick(this);
@@ -1040,6 +1041,7 @@ public class MainActivity extends Activity {
                 org.json.JSONObject em = null;
                 try { if (extraJson != null && !extraJson.isEmpty()) em = new org.json.JSONObject(extraJson).optJSONObject("emUso"); } catch (Exception ignored) {}
                 io.github.gabrielxyz404.gabiflix.tv.EmUso.web(em);
+                OfflineService.playerOpen = true;
                 startActivity(i);
             });
         }

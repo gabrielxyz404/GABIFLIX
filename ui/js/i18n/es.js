@@ -396,6 +396,8 @@
 "Ligado":"Activado",
 "Desligado":"Desactivado",
 "Sem internet. A app volta ao normal quando houver rede.":"Sin internet. La app vuelve a la normalidad cuando haya red.",
+"sem legendas extra em {l}":"sin subtítulos extra en {l}",
+"sem legendas extra em {l}; dá para traduzir do inglês":"sin subtítulos extra en {l}; se puede traducir del inglés",
 "Sem internet. Podes ver o que transferiste.":"Sin internet. Puedes ver lo que descargaste.",
 "Feito":"Listo",
 "{a} usados · {b} livres":"{a} usados · {b} libres",

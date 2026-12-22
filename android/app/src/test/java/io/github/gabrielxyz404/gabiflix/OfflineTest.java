@@ -249,6 +249,78 @@ public class OfflineTest {
         assertEquals("por", OfflineService.ptLang("Portuguese"));
     }
 
+    private static SubtitleSync.SearchResult found(String... langs) {
+        StringBuilder b = new StringBuilder("{\"subtitles\":[");
+        for (int i = 0; i < langs.length; i++) b.append(i > 0 ? "," : "").append("{\"lang\":\"").append(langs[i]).append("\",\"url\":\"http://x/").append(i).append("\"}");
+        return SubtitleSync.parse(b.append("]}").toString().getBytes(java.nio.charset.StandardCharsets.UTF_8));
+    }
+
+    private OfflineStore one(String subLang) throws Exception {
+        OfflineStore s = new OfflineStore(tmp.newFolder(), tmp.newFolder());
+        JSONObject it = item("p1", "tt1");
+        if (subLang != null) it.put("subLang", subLang);
+        s.add(it, new JSONObject(), 1);
+        return s;
+    }
+
+    private static List<String> saved(OfflineStore s) {
+        org.json.JSONArray a = s.subs(s.get(s.find("p1", "tt1")));
+        List<String> l = new ArrayList<>();
+        for (int i = 0; i < a.length(); i++) l.add(a.optJSONObject(i).optString("lang"));
+        return l;
+    }
+
+    @Test
+    public void legendasNaLinguaDoPerfilComInglesDeReserva() throws Exception {
+        OfflineStore s = one("de");
+        assertTrue(OfflineService.saveSubs(s, s.find("p1", "tt1"), found("por", "ger", "eng", "ger", "eng", "eng", "ger", "ger", "ger"), u -> "1"));
+        List<String> l = saved(s);
+        assertEquals(2, java.util.Collections.frequency(l, "eng"));
+        assertTrue(java.util.Collections.frequency(l, "ger") >= 1 && java.util.Collections.frequency(l, "ger") <= 4);
+        assertFalse(l.contains("por"));
+        assertFalse(s.get(s.find("p1", "tt1")).optBoolean("subsNone"));
+    }
+
+    @Test
+    public void semEscolhaGuardaPortugues() throws Exception {
+        for (String pref : new String[]{null, ""}) {
+            OfflineStore s = one(pref);
+            assertTrue(OfflineService.saveSubs(s, s.find("p1", "tt1"), found("pob", "por", "ger", "eng"), u -> "1"));
+            List<String> l = saved(s);
+            assertTrue(l.contains("por") && l.contains("pob") && l.contains("eng"));
+            assertFalse(l.contains("ger"));
+        }
+    }
+
+    @Test
+    public void nenhumaEPesquisaFalhadaRepetida() throws Exception {
+        OfflineStore s = one("pt");
+        String id = s.find("p1", "tt1");
+        assertFalse("pesquisa falhada", OfflineService.saveSubs(s, id, new SubtitleSync.SearchResult(), u -> "1"));
+        assertNull(s.get(id).optJSONArray("subs"));
+        assertFalse(s.get(id).optBoolean("subsNone"));
+        assertFalse("há, mas não descarregam", OfflineService.saveSubs(s, id, found("por"), u -> null));
+        assertNull(s.get(id).optJSONArray("subs"));
+        assertTrue("à segunda", OfflineService.saveSubs(s, id, found("eng", "ger"), u -> "1"));
+        assertTrue(s.get(id).optBoolean("subsNone"));
+        assertEquals(Arrays.asList("eng"), saved(s));
+    }
+
+    @Test
+    public void modeloSoQuandoServe() throws Exception {
+        OfflineStore s = one("pt");
+        String id = s.find("p1", "tt1");
+        OfflineService.saveSubs(s, id, found("eng"), u -> "1");
+        JSONObject it = s.get(id);
+        assertTrue(OfflineService.wantsModel(it, null, false));
+        assertFalse("já está", OfflineService.wantsModel(it, null, true));
+        assertFalse("aparelho", OfflineService.wantsModel(it, "aparelho sem arm64", false));
+        assertFalse("desligada", OfflineService.wantsModel(new JSONObject(it.toString()).put("traducao", false), null, false));
+        assertFalse("perfil alemão", OfflineService.wantsModel(new JSONObject(it.toString()).put("subLang", "de"), null, false));
+        assertFalse("há português", OfflineService.wantsModel(new JSONObject(it.toString()).put("subsNone", false), null, false));
+        assertFalse("sem inglês", OfflineService.wantsModel(new JSONObject(it.toString()).put("subs", new org.json.JSONArray()), null, false));
+    }
+
     @Test
     public void mesmaFonteNoLinkNovo() {
         EpisodeFlow.Src a = EpisodeFlow.srcOf("A", "[TB+] 1080p", "Filme.1080p.mkv\n2 GB", "http://x/novo");
