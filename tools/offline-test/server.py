@@ -38,7 +38,7 @@ class H(SimpleHTTPRequestHandler):
         p = self.path.split("?")[0]
         if p.startswith("/meta/"):
             i = p.split("/")[-1][:-5]
-            return self.reply({"meta": {"id": i, "type": "movie", "name": "Filme de Teste", "releaseInfo": "2025", "runtime": "2 min", "description": "Um filme inventado para a prova.", "poster": BASE + "/images/symbol.png"}})
+            return self.reply({"meta": {"id": i, "type": "movie", "name": "Filme de Teste", "releaseInfo": "2025", "runtime": "30 min", "description": "Um filme inventado para a prova.", "poster": BASE + "/images/symbol.png"}})
         if p == "/addon/manifest.json": return self.reply(MANIFEST)
         if p.startswith("/addon/stream/"):
             return self.reply({"streams": [{"name": "Fontes\n[TB+] 1080p", "title": "Filme.de.Teste.1080p.mp4", "url": BASE + "/video.mp4",

@@ -8,7 +8,7 @@
 .fp-dl-eprow > .fp-d-ep { flex: 1 1 0; min-width: 0; }
 .fp-dl-epbtn { position: relative; overflow: hidden; flex: none; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; border: 0; border-radius: 999px; background: none; color: var(--fp-t1); }
 
-.fp-dl-page { box-sizing: border-box; max-width: 640px; margin: 0 auto; padding: calc(var(--safe-area-inset-top, var(--gf-inset-top, 0px)) + 96px) 20px calc(var(--vertical-nav-bar-size, 76px) + 24px); }
+.fp-dl-page { box-sizing: border-box; width: 100%; max-width: 640px; margin: 0 auto; padding: calc(var(--safe-area-inset-top, var(--gf-inset-top, 0px)) + 96px) 20px calc(var(--vertical-nav-bar-size, 76px) + 24px); }
 .fp-dl-offline { background: #26220f; border: 1px solid #6b5a20; color: #ffd75e; border-radius: 15px; padding: 14px 16px; font-weight: 600; margin-bottom: 20px; }
 .fp-dl-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .fp-dl-h { margin: 0; font-size: 30px; line-height: 1.2; font-weight: 800; font-family: Outfit, PlusJakartaSans, system-ui, sans-serif; overflow-wrap: anywhere; }

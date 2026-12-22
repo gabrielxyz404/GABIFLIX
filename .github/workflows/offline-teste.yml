@@ -43,7 +43,8 @@ jobs:
       - name: Servidor e vídeo inventado
         run: |
           which ffmpeg || { sudo apt-get update -q && sudo apt-get install -y -q ffmpeg; }
-          ffmpeg -v error -f lavfi -i testsrc2=size=1280x720:rate=24 -f lavfi -i sine=frequency=440 -t 120 -c:v libx264 -preset ultrafast -b:v 900k -pix_fmt yuv420p -c:a aac -movflags +faststart /tmp/video.mp4
+          # 30 minutos e poucos bytes: ver uns segundos não conta como «visto», e a transferência é curta
+          ffmpeg -v error -f lavfi -i testsrc2=size=320x180:rate=5 -f lavfi -i sine=frequency=440 -t 1800 -c:v libx264 -preset ultrafast -b:v 40k -pix_fmt yuv420p -c:a aac -b:a 24k -movflags +faststart /tmp/video.mp4
           ls -l /tmp/video.mp4
           nohup python3 tools/offline-test/server.py "$PWD" /tmp/video.mp4 8099 > /tmp/server.log 2>&1 &
           pip install websocket-client >/dev/null

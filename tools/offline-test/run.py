@@ -65,6 +65,7 @@ def server():
 adb("install", "-r", APK, check=True)
 adb("shell", "pm", "grant", PKG, "android.permission.POST_NOTIFICATIONS")
 adb("shell", "settings", "put", "secure", "immersive_mode_confirmations", "confirmed")
+adb("shell", "settings", "put", "global", "hide_error_dialogs", "1")   # o lançador do emulador às vezes «não responde» e tapa a app
 launch()
 # as capturas saem em português: a app segue a língua do emulador (inglês) até se escolher outra
 if wait("!!(window.FP&&FP.setLang&&document.querySelector('.fp-d-play'))", 120): js("localStorage.setItem('fp.lang','pt');location.reload()")
@@ -75,7 +76,7 @@ if fails:   # sem a ficha não há prova: guarda o que o sistema diz
 time.sleep(3); shot("1-ficha")
 js("document.querySelector('[data-fp=dl-btn]').click()")
 check("folha com a qualidade", wait("!!document.querySelector('[data-fp=dl-q-normal]')", 40))
-shot("2-folha")
+time.sleep(3); shot("2-folha")
 js("document.querySelector('[data-fp=dl-go]').click()")
 check("botão a transferir", wait("/A transferir · [1-9]/.test(document.querySelector('[data-fp=dl-btn]').innerText)", 60), js("document.body.innerText"))
 shot("3-botao")
@@ -140,7 +141,8 @@ end = time.time() + 90
 while time.time() < end and "PUT tt0000001" not in server(): time.sleep(3)
 check("com rede o progresso é enviado", "PUT tt0000001" in server(), server()[-600:])
 check("o vídeo sem extensão tocou mesmo (posição enviada > 5 s)", any(int(float(x)) > 5000 for x in re.findall(r"PUT tt0000001 ([0-9.]+)", server())), server()[-600:])
-shot("9-rede-voltou")
+check("de volta ao site, a mesma página (um só «#»)", wait("location.search.indexOf('gfoff')<0 && location.href.split('#').length===2", 60), js("location.hash"))
+time.sleep(3); shot("9-rede-voltou")
 crash = adb("logcat", "-d", "-b", "crash")
 check("sem crashes", PKG not in crash, crash[-1500:])
 # só agora, com root: ver os nomes e tentar como outra app

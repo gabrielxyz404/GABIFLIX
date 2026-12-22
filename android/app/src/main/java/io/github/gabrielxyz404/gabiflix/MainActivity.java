@@ -392,7 +392,7 @@ public class MainActivity extends Activity {
                 // o mesmo sítio da página (#/...), agora do site
                 String at = web.getUrl();
                 int h = at == null ? -1 : at.indexOf('#');
-                web.loadUrl(h < 0 ? url : url + at.substring(h));
+                web.loadUrl(h < 0 ? url : url.split("#")[0] + at.substring(h));   // nunca dois «#»
                 armPageTimeout();
             });
         }, "gf-volta").start();
