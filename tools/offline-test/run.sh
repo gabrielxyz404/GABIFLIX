@@ -64,6 +64,17 @@ abre falta "--es url 'file://$D/nao-existe.mkv' --ei gfOffline 1"
 sleep 45; fecha falta
 ok "diz que o ficheiro falta" $(has 'o ficheiro transferido já não existe')
 
+echo "== 5b a marca offline: sai com o leitor, mas não apaga a de outro que já abriu (sempre no mesmo processo)"
+abre marca1 "$BAS"; sleep 12; PID=$(adb shell pidof $PKG | tr -d '\r'); adb logcat -c
+adb shell "am start -f 0x10008000 -n $PKG/.PlayerActivity --es type movie --es id tt0000003 --es title B $BAS" >/dev/null; sleep 20; log > $OUT/log-marca2.txt
+ok "transferido -> transferido: o antigo fechou" $(has 'PlayerActivity.onDestroy')
+ok "transferido -> transferido: o novo continua calado" $(has 'ANALISE: filme transferido')
+ok "transferido -> transferido: nada tenta sair" $(not 'versão de teste, não enviado')
+adb shell input keyevent 4; sleep 1; adb shell input keyevent 4; sleep 4; adb logcat -c
+adb shell "am start -n $PKG/.PlayerActivity --es type movie --es id tt0000004 --es title C --es url 'http://10.0.2.2:8000/film.mkv'" >/dev/null; sleep 40; log > $OUT/log-marca3.txt
+ok "depois de fechar, um filme online volta a relatar" $([ "$(has 'ANALISE: versão de teste, não enviado')" = 1 ] && [ "$(not 'filme transferido, não enviado')" = 1 ] && echo 1 || echo 0)
+ok "foi tudo no mesmo processo" $([ -n "$PID" ] && [ "$(adb shell pidof $PKG | tr -d '\r')" = "$PID" ] && echo 1 || echo 0)
+
 echo "== 6 controlo: um filme online tem de contar pacotes"
 abre online "--es url 'http://10.0.2.2:8000/film.mkv'"
 sleep 20; fecha online; N=$(pkts); ok "o contador funciona (contou $N)" $([ "$N" -gt 0 ] && echo 1 || echo 0)

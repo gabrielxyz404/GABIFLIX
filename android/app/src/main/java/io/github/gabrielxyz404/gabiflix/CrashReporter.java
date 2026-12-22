@@ -318,7 +318,7 @@ public final class CrashReporter {
     /** relatório de um fecho inesperado que não deixa rasto do sistema (por exemplo, a tela do player fechada sem o usuário pedir) */
     static void event(String kind, String detail) {
         crumb("EVENTO " + kind + ": " + detail);
-        if (app == null) return;
+        if (app == null || muted(kind)) return;
         final String body = header(kind, proc) + detail + "\n\nMigalhas:\n" + tail(readCrumbsNow(), CRUMBS_MAX);
         Thread th = new Thread(() -> send(kind, body), "gf-crash-event");
         th.setPriority(Thread.MIN_PRIORITY);
@@ -339,7 +339,7 @@ public final class CrashReporter {
 
     /** arranque lento (do clique ao filme a andar): as fases medidas, para se ver onde foi o tempo */
     static void arranque(String body) {
-        if (app == null) return;
+        if (app == null || muted("ARRANQUE")) return;
         final String full = header("ARRANQUE", proc) + body;
         Thread th = new Thread(() -> send("ARRANQUE", full, "hourglass"), "gf-arranque");
         th.setPriority(Thread.MIN_PRIORITY);
@@ -411,7 +411,7 @@ public final class CrashReporter {
     }
 
     static void analise(final String body) {
-        if (app == null) return;
+        if (app == null || muted("ANALISE")) return;
         final String text = header("ANALISE", proc) + ReportSanitizer.clean(body);   // (o send() limpa de novo: a limpeza é idempotente)
         if (analiseOff) { android.util.Log.i("GFCrash", "corpo de ANALISE (teste: não enviado):\n" + text); return; }
         Thread th = new Thread(() -> send("ANALISE", text), "gf-analise-report");
@@ -687,9 +687,15 @@ public final class CrashReporter {
 
     /** o leitor está com um filme transferido: só sai o que a pessoa pedir («Reportar um problema»); false = o que ficou em ficheiro sai mais tarde */
     static volatile boolean offline;
+    /** vê-se também ao pedir o relatório, e não só na thread que o envia: ela pode correr já depois de o leitor fechar */
+    private static boolean muted(String kind) {
+        if (!offline || "REPORTE".equals(kind)) return false;
+        android.util.Log.i("GFCrash", kind + ": filme transferido, não enviado");
+        return true;
+    }
 
     private static boolean send(String kind, String rawText, String tag) {
-        if (offline && !"REPORTE".equals(kind)) { android.util.Log.i("GFCrash", kind + ": filme transferido, não enviado"); return false; }
+        if (muted(kind)) return false;
         // as versões de teste (CI, emuladores: versionCode 1) não enviam: os relatórios são só dos aparelhos de verdade
         if (BuildConfig.VERSION_CODE <= 1) { android.util.Log.i("GFCrash", kind + ": versão de teste, não enviado"); return true; }
         try {
