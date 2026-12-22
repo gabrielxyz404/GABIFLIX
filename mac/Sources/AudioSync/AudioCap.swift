@@ -41,8 +41,10 @@ final class AudioCap {
     private func instance() -> VLCMediaPlayer {
         if let p = player { return p }
         let opts = ["--no-video", "--no-spu", "--no-sub-autodetect-file", "--no-lua", "--no-osd",
-                    "--codec=avcodec", "--avcodec-hw=none", "--no-videotoolbox"]
-        let p = VLCMediaPlayer(options: opts)
+                    "--codec=avcodec", "--avcodec-hw=none", "--no-videotoolbox", "-vv"]
+        let p = VLCMediaPlayer(options: opts)!
+        p.libraryInstance.debugLogging = true
+        p.libraryInstance.debugLoggingLevel = 3
         player = p
         return p
     }

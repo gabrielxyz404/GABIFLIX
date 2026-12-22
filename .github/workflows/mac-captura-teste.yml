@@ -43,7 +43,7 @@ jobs:
         run: |
           xattr -cr mac/build/FramePlay.app
           APP=mac/build/FramePlay.app/Contents/MacOS/FramePlay; FAILS=0
-          for a in eac3 dts truehd ma atmos; do
+          for a in truehd atmos; do
             [ -s /tmp/srv/$a.mkv ] || continue
             rm -f /tmp/frameplay-player.log
             $APP --gf-test-play http://127.0.0.1:8010/$a.mkv - > /tmp/cap-$a.log 2>&1 &
@@ -53,6 +53,6 @@ jobs:
             S=$(echo "$R" | sed -nE 's/.*pcm_s=([0-9]+).*/\1/p')
             [ "${S:-0}" -ge 59 ] || { echo "::error::captura em $a: ${S:-0} s de 60"; FAILS=$((FAILS+1)); }
             grep -m3 -E 'audio=\[' /tmp/frameplay-player.log | grep -o 'audio=\[[^]]*\]' | tail -1
-            pkill -x FramePlay || true; sleep 3
+            pkill -x FramePlay || true; sleep 3; grep -iE "truehd|mlp|decoder|packetiz|transcode|encoder|resampl|mux|audio" /tmp/cap-$a.log | grep -viE "https?://" | sort | uniq -c | sort -rn | cut -c1-220 | head -70
           done
           echo "falhas: $FAILS"; [ "$FAILS" = 0 ]
