@@ -1,0 +1,42 @@
+cenario=api28-720p-1gb api=28 abi=x86 modelo=sdk_google_atv_x86
+ecra=Physical size: 1920x1080 Override size: 1280x720  Physical density: 320 Override density: 213 
+ram=MemTotal: 1016364 kB heapsize=256m lowram=
+OK    instalou
+OK    abre a página inicial da TV
+arranque frio (emulador, só para comparar cenários): ThisTime: 292 TotalTime: 292 WaitTime: 454 
+OK    navega com DPAD sem fechar (    mFocusedApp=Token{21e3891 ActivityRecord{f1a12b8 u0 io.github.gabrielxyz404.gabiflix/.tv.TvHomeActivity t8}}   mCurrentFocus=Window{ffc6c94 u0 io.github.gabrielxyz404.gabiflix/io.github.gabrielxyz404.gabiflix.tv.TvHomeActivity} )
+MEDIDA cenario=api28-720p-1gb api=28 arranque_total_ms=248 arranque_displayed_ms=248 (total:  213 248 227 250 263 | displayed:  213 248 227 250 263) pss_kb_apos_30s=53960 pss_mb=52 apk_bytes=49963580 apk_mb=47
+OK    medições feitas com a app viva
+OK    abertura: montada e já removida 3 s depois
+OK    abertura não volta depois de abrir e fechar a ficha
+Starting: Intent { cmp=io.github.gabrielxyz404.gabiflix/.tv.TvHomeActivity (has extras) }
+OK    abre a ficha de um título
+OK    navega na ficha com DPAD
+OK    BACK na ficha não fecha a app com erro (    mFocusedApp=Token{1873a27 ActivityRecord{16264e6 u0 io.github.gabrielxyz404.gabiflix/.tv.TvHomeActivity t15}}   mCurrentFocus=Window{de9bf6e u0 io.github.gabrielxyz404.gabiflix/io.github.gabrielxyz404.gabiflix.tv.TvHomeActivity} )
+Starting: Intent { cmp=io.github.gabrielxyz404.gabiflix/.tv.TvHomeActivity (has extras) }
+OK    abre a pesquisa
+OK    pesquisa -> abrir resultado: a ficha abre
+OK    pesquisa -> abrir resultado: a ficha fica aberta 10 s depois
+OK    a ficha aberta da pesquisa navega com DPAD
+OK    BACK da ficha volta à pesquisa
+OK    ficha da série Pokémon abre
+OK    ficha da série Pokémon fica aberta
+Starting: Intent { cmp=io.github.gabrielxyz404.gabiflix/.tv.TvHomeActivity (has extras) }
+OK    abre o leitor
+OK    o leitor continua aberto 15 s depois
+OK    pausa/avança com o comando sem fechar
+OK    BACK no leitor sai sem matar a app
+OK    em uso: o início foi registado (rd, tv)
+OK    em uso: batida ao fim de 60 s
+OK    em uso: o fim foi registado ao fechar o leitor
+mem:  Native Heap 92427 92376 0 0 46080 29489 16590
+mem:  Java Heap: 8404
+mem:  Native Heap: 92376
+mem:  Graphics: 0
+mem:  TOTAL: 137014 TOTAL SWAP PSS: 0
+--- capturas de ecrãs (telas.sh) ---
+OK    perfis: o foco no nome não abre o teclado
+OK    perfis: o OK no nome abre o teclado
+OK    perfis: o Voltar fecha o teclado
+OK    perfis: o Voltar só fecha o teclado
+OK    perfis: o OK no nome abre o teclado (editar)
