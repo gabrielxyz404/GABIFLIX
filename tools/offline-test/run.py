@@ -66,7 +66,12 @@ adb("install", "-r", APK, check=True)
 adb("shell", "pm", "grant", PKG, "android.permission.POST_NOTIFICATIONS")
 adb("shell", "settings", "put", "secure", "immersive_mode_confirmations", "confirmed")
 launch()
+# as capturas saem em português: a app segue a língua do emulador (inglês) até se escolher outra
+if wait("!!(window.FP&&FP.setLang&&document.querySelector('.fp-d-play'))", 120): js("localStorage.setItem('fp.lang','pt');location.reload()")
+time.sleep(3)
 check("ficha com «Transferir»", wait("!!document.querySelector('[data-fp=dl-btn]')", 120))
+if fails:   # sem a ficha não há prova: guarda o que o sistema diz
+    open(OUT + "/arranque.log", "w").write("\n".join(l for l in adb("logcat", "-d").splitlines() if re.search(r"GF|chromium|ANR|AndroidRuntime|ActivityManager.*gabiflix|MainActivity", l))[-60000:])
 time.sleep(3); shot("1-ficha")
 js("document.querySelector('[data-fp=dl-btn]').click()")
 check("folha com a qualidade", wait("!!document.querySelector('[data-fp=dl-q-normal]')", 40))
