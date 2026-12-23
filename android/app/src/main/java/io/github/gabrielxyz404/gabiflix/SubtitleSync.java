@@ -237,6 +237,14 @@ final class SubtitleSync {
 
     /** GET com Range seguindo os redirecionamentos na mão (o link do debrid redireciona, e http->https não é seguido sozinho) */
     private static Chunk getRange(String u, String range, boolean mustBePartial) {
+        String fin = LinkCache.resolve(u);
+        Chunk k = getRangeAt(fin, range, mustBePartial);
+        if (k.error == null || fin.equals(u)) return k;
+        LinkCache.drop(u);
+        return getRangeAt(u, range, mustBePartial);
+    }
+
+    private static Chunk getRangeAt(String u, String range, boolean mustBePartial) {
         Chunk k = new Chunk();
         String cur = u;
         try {

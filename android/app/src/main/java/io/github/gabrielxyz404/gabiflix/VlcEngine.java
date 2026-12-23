@@ -73,7 +73,7 @@ final class VlcEngine implements Engine {
 
     @Override public void open(String url, long startAtMs, int netCacheMs) {
         this.netCacheMs = netCacheMs;
-        Media media = new Media(libVLC, Uri.parse(url));
+        Media media = new Media(libVLC, Uri.parse(LinkCache.known(url) != null ? LinkCache.known(url) : url));
         media.setHWDecoderEnabled(true, false);
         media.addOption(":network-caching=" + netCacheMs);
         // filme transferido: o libVLC carregava sozinho as legendas ao lado do vídeo e, com duas, caía ao retomar (SIGSEGV em demux_vaControl); quem as junta é o leitor

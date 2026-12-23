@@ -87,8 +87,17 @@ final class EmbeddedSubs {
     static final class HttpSrc implements Src {
         private volatile String cur;
         private volatile String fail = "";
-        HttpSrc(String url) { cur = url; }
+        private final String orig;
+        HttpSrc(String url) { orig = url; }
         @Override public byte[] read(long pos, int len) {
+            if (cur == null) cur = LinkCache.resolve(orig);
+            byte[] b = readAt(pos, len);
+            if (b != null || cur.equals(orig) || !fail.startsWith("HTTP ")) return b;
+            LinkCache.drop(orig);   // o destino expirou
+            cur = orig;
+            return readAt(pos, len);
+        }
+        private byte[] readAt(long pos, int len) {
             String u = cur;
             for (int hop = 0; hop < 6; hop++) {
                 HttpURLConnection c = null;

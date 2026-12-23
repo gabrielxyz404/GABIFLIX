@@ -1912,6 +1912,7 @@ public class PlayerActivity extends Activity {
 
     private void startRebuild(long posMs, String why) {
         if (offline) { java.io.File f = LocalSubs.file(url); if (f != null && !f.isFile()) { giveUp("o ficheiro transferido já não existe"); return; } }
+        LinkCache.drop(url);   // o destino guardado pode ter expirado
         glog("recuperação: refazendo a ligação na posição " + posMs + " ms: " + why);
         if (playing && !offline) noticeQuiet("Ligação perdida: a reconectar…", 6000);
         final boolean keep = playing;

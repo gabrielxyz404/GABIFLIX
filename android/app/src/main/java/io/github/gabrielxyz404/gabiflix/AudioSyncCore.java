@@ -313,7 +313,7 @@ final class AudioSyncCore {
     private static long probe(String url, boolean head) {
         HttpURLConnection c = null;
         try {
-            c = (HttpURLConnection) new URL(url).openConnection();
+            c = (HttpURLConnection) new URL(LinkCache.resolve(url)).openConnection();
             c.setConnectTimeout(6000);
             c.setReadTimeout(8000);
             c.setInstanceFollowRedirects(true);

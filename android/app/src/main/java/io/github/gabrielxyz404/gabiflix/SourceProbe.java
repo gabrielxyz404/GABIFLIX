@@ -50,7 +50,7 @@ final class SourceProbe {
     private static int range(String u, long from, byte[] buf, long deadline) throws java.io.IOException {
         long left = deadline - System.currentTimeMillis();
         if (left < 300) return -1;
-        HttpURLConnection c = (HttpURLConnection) new URL(u).openConnection();
+        HttpURLConnection c = (HttpURLConnection) new URL(LinkCache.resolve(u)).openConnection();
         c.setConnectTimeout((int) Math.min(3000, left));
         c.setReadTimeout((int) Math.min(3000, left));
         c.setInstanceFollowRedirects(true);

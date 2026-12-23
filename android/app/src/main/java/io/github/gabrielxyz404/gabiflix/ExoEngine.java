@@ -118,7 +118,7 @@ final class ExoEngine implements Engine {
         player = new ExoPlayer.Builder(app, rf)
                 .setTrackSelector(selector)
                 .setLoadControl(load)
-                .setMediaSourceFactory(new DefaultMediaSourceFactory(new DefaultDataSource.Factory(app, http)))
+                .setMediaSourceFactory(new DefaultMediaSourceFactory(new DefaultDataSource.Factory(app, () -> new ResolvedSource(http.createDataSource()))))
                 .setSeekBackIncrementMs(10_000).setSeekForwardIncrementMs(10_000)
                 .build();
         player.setSeekParameters(SeekParameters.CLOSEST_SYNC);   // saltos rápidos (o ponto de sincronismo mais perto), como o libVLC
@@ -143,6 +143,28 @@ final class ExoEngine implements Engine {
             public void onVideoDecoderInitialized(AnalyticsListener.EventTime t, String name, long b) { decoderName = name; }
         });
         main.postDelayed(clock, CLOCK_MS);
+    }
+
+    /** abre sempre o destino final (LinkCache) e não o link do serviço, que o motor pedia de novo a cada salto; se o destino já não servir, volta ao original */
+    private static final class ResolvedSource implements androidx.media3.datasource.DataSource {
+        private final androidx.media3.datasource.DataSource up;
+        ResolvedSource(androidx.media3.datasource.DataSource up) { this.up = up; }
+        @Override public void addTransferListener(androidx.media3.datasource.TransferListener l) { up.addTransferListener(l); }
+        @Override public long open(androidx.media3.datasource.DataSpec spec) throws java.io.IOException {
+            String orig = spec.uri.toString(), fin = LinkCache.resolve(orig);
+            if (fin.equals(orig)) return up.open(spec);
+            try { return up.open(spec.withUri(Uri.parse(fin))); }
+            catch (androidx.media3.datasource.HttpDataSource.InvalidResponseCodeException e) {
+                if (e.responseCode == 416) throw e;
+                try { up.close(); } catch (java.io.IOException ignored) {}
+                LinkCache.drop(orig);
+                return up.open(spec);
+            }
+        }
+        @Override public int read(byte[] b, int off, int len) throws java.io.IOException { return up.read(b, off, len); }
+        @Override public Uri getUri() { return up.getUri(); }
+        @Override public java.util.Map<String, List<String>> getResponseHeaders() { return up.getResponseHeaders(); }
+        @Override public void close() throws java.io.IOException { up.close(); }
     }
 
     @Override public String name() { return "exo"; }
