@@ -10,6 +10,7 @@ import android.os.Bundle;
 import android.view.View;
 import android.widget.Toast;
 
+import org.json.JSONArray;
 import org.json.JSONObject;
 
 import io.github.gabrielxyz404.gabiflix.PlayerActivity;
@@ -265,7 +266,7 @@ public abstract class TvBase extends Activity {
         // sem filme em curso não há nada a fazer: só se abre o ficheiro de preferências do filme (cada getSharedPreferences confere a pasta no disco, na thread da tela)
         if (playPrefs == null) playPrefs = getApplicationContext().getSharedPreferences(PLAY_PREFS, MODE_PRIVATE);
         SharedPreferences mine = playPrefs;
-        if (!mine.contains("meta")) return;
+        if (!mine.contains("meta")) { if (ProgressQueue.waiting(this)) Net.async(() -> ProgressQueue.flush(this), (ok, err) -> { if (Boolean.TRUE.equals(ok) && alive()) onProgressSaved(); }); return; }
         SharedPreferences last = getApplicationContext().getSharedPreferences("gf-last-session", MODE_PRIVATE);
         SharedPreferences chain = getApplicationContext().getSharedPreferences("gf-chain", MODE_PRIVATE);
         SharedPreferences pick = getApplicationContext().getSharedPreferences("gf-next-pick", MODE_PRIVATE);
@@ -282,32 +283,33 @@ public abstract class TvBase extends Activity {
         boolean ended = last.getBoolean("ended", false);
         String url = last.getString("url", ""), lastVideo = last.getString("videoId", ""), nextPick = pick.getString("videoId", null);
         String lAddon = last.getString("srcAddon", ""), lName = last.getString("srcName", ""), lTitle = last.getString("srcTitle", "");
-        last.edit().clear().apply();
-        chain.edit().clear().apply();
-        pick.edit().clear().apply();
-        if (!has && done.isEmpty()) return;
-        mine.edit().clear().apply();
+        final long at = last.getLong("at", 0), credits = last.getLong("credits", 0);
+        if (!has && done.isEmpty()) { pick.edit().clear().apply(); return; }
         final String videoId = !lastVideo.isEmpty() ? lastVideo : myVideo;
         boolean sameSession = !lastVideo.isEmpty() || url.isEmpty() || url.equals(myUrl);
-        if (metaJson == null) return;
-        final boolean saveLast = has && time > 0 && sameSession;
-        final String fPick = nextPick;
-        final String fUrl = url, fAddon = lAddon, fName = lName, fTitle = lTitle;
-        progressPending = true;
-        Net.async(() -> {
-            JSONObject meta = new JSONObject(metaJson);
+        // primeiro fica na fila (ProgressQueue), só depois se apaga: se a rede falhar agora, o ponto não se perde
+        try {
+            JSONArray items = new JSONArray();
             for (JSONObject d : done) {
                 String vid = d.optString("videoId", "");
                 if (vid.isEmpty()) continue;
                 rememberChained(vid, d.optString("url"), d.optString("srcAddon"), d.optString("srcName"), d.optString("srcTitle"));
-                Conta.saveProgress(this, meta, vid, d.optLong("time"), d.optLong("length"), d.optBoolean("ended"));
+                items.put(ProgressQueue.item(vid, d.optLong("time"), d.optLong("length"), d.optBoolean("ended"), d.optLong("at"), 0));
             }
-            if (saveLast) {
-                if (videoId != null && !videoId.equals(myVideo)) rememberChained(videoId, fUrl, fAddon, fName, fTitle);
-                Conta.saveProgress(this, meta, videoId, time, length, ended);
+            if (has && time > 0 && sameSession) {
+                if (videoId != null && !videoId.equals(myVideo)) rememberChained(videoId, url, lAddon, lName, lTitle);
+                items.put(ProgressQueue.item(videoId, time, length, ended, at, credits));
             }
-            return true;
-        }, (ok, err) -> {
+            if (metaJson != null && items.length() > 0) ProgressQueue.add(this, Perfis.id(), new JSONObject(metaJson), items);
+        } catch (Exception ignored) {}
+        last.edit().clear().apply();
+        chain.edit().clear().apply();
+        pick.edit().clear().apply();
+        mine.edit().clear().apply();
+        if (metaJson == null) return;
+        final String fPick = nextPick;
+        progressPending = true;
+        Net.async(() -> ProgressQueue.flush(this), (ok, err) -> {
             progressPending = false;
             if (alive()) onProgressSaved();
             if (fPick != null) onNextPick(fPick, metaJson);

@@ -317,8 +317,12 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
     /// «Saltar abertura» (IntroStore, achada ao preparar este episódio no anterior)
     private let skipIntroBtn = NSButton(title: "Saltar abertura  ⏭", target: nil, action: nil)
     private var introRange: (Int, Int)?
+    private var skipMarks: (recap: (Int64, Int64)?, intro: (Int64, Int64)?) = (nil, nil)
+    private var skipNow: (Int64, Int64)?
+    /// onde começa o genérico deste vídeo (ms; 0 = não se sabe), para o Continuar a ver
+    var knownCredits: Int64 { flow.creditsKnown }
     private var introLookAt = Date.distantPast
-    private var introDone = false
+    private var introDone = false, recapDone = false
     private var countdown: Timer?
     private var countdownLeft: Double = 0
     private var countdownAt = Date()
@@ -4486,32 +4490,40 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
 
     private var creditsChAt = Date.distantPast
     private var creditsCh: ([String], [Int64])?
-    private func introTick(_ t: Int64) {
-        if introRange == nil && !metaId.isEmpty && Date() >= introLookAt {
-            introLookAt = Date().addingTimeInterval(10)
-            introRange = IntroStore.range(metaId)
-            if let r = introRange { log("abertura deste episódio: \(r.0 / 1000)-\(r.1 / 1000) s") }
+    private func introTick(_ t: Int64, len: Int64) {
+        guard metaType == "series" || metaId.contains(":") else { return }   // só episódios: num filme a abertura faz parte do filme
+        if Date() >= introLookAt {
+            introLookAt = Date().addingTimeInterval(5)
+            if introRange == nil { introRange = IntroStore.range(metaId) }
+            let ch = chapterInfo(), old = skipMarks
+            skipMarks = SkipMarks.of(names: ch?.0, starts: ch?.1, length: len, audioIntro: introRange.map { (Int64($0.0), Int64($0.1)) })
+            if let m = skipMarks.recap, old.recap == nil { log("resumo deste episódio: \(m.0 / 1000)-\(m.1 / 1000) s") }
+            if let m = skipMarks.intro, old.intro == nil { log("abertura deste episódio: \(m.0 / 1000)-\(m.1 / 1000) s") }
         }
-        var want = false
-        if let r = introRange, !introDone { want = t >= Int64(r.0) && t < Int64(r.1) - 1500 && nextCard.isHidden }
+        func inside(_ r: (Int64, Int64)?) -> Bool { guard let r = r else { return false }; return t >= r.0 && t < r.1 - 1500 }
+        let recap = !recapDone && inside(skipMarks.recap)
+        skipNow = recap ? skipMarks.recap : !introDone && inside(skipMarks.intro) ? skipMarks.intro : nil
+        let want = skipNow != nil && nextCard.isHidden
+        if want { skipIntroBtn.title = recap ? "Saltar resumo  ⏭" : "Saltar abertura  ⏭" }
         if want == skipIntroBtn.isHidden {
             skipIntroBtn.isHidden = !want
-            if want { log("botão «Saltar abertura» à vista") }
+            if want { log("botão «\(recap ? "Saltar resumo" : "Saltar abertura")» à vista") }
         }
     }
 
     @objc private func skipIntroTapped() {
-        guard let r = introRange else { return }
-        introDone = true
+        guard let r = skipNow else { return }
+        if let q = skipMarks.recap, q == r, !recapDone { recapDone = true } else { introDone = true }
+        skipNow = nil
         skipIntroBtn.isHidden = true
-        log("saltar abertura: \(Int(player.time.intValue) / 1000) s -> \(r.1 / 1000) s")
-        userSetTime(Int64(r.1))
+        log("saltar abertura/resumo: \(Int(player.time.intValue) / 1000) s -> \(r.1 / 1000) s")
+        userSetTime(r.1)
     }
 
     private func flowTick(t: Int64, len: Int64) {
         if !pendingNotice.isEmpty && startedPlaying { let n = pendingNotice; pendingNotice = ""; notice(n, seconds: 2) }
         guard startedPlaying, !advancing, !switchingSource, !rebuilding, t > 0, len > 0 else { return }
-        introTick(t)
+        introTick(t, len: len)
         flow.log = { [weak self] s in DispatchQueue.main.async { self?.log(s) } }
         flow.onNextSource = { [weak self] n in
             guard let src = n.src, !src.url.isEmpty, let self = self else { return }

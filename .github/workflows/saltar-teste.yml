@@ -1,0 +1,68 @@
+name: Saltar resumo e abertura (só teste, nunca publica)
+
+on:
+  push:
+    branches: ['saltar-run-**']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  emulador:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { k: tel, api: 34, target: google_apis, arch: x86_64, profile: pixel_4 }
+          - { k: tv, api: 30, target: android-tv, arch: x86, profile: tv_1080p }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with: { ref: main, path: base }
+      - uses: actions/setup-java@v5
+        with: { distribution: temurin, java-version: 17 }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.9' }
+      - name: APK novo e da main (x86)
+        env:
+          FRAMEPLAY_ABIS: x86,x86_64
+          FRAMEPLAY_BENCH: "1"
+        run: |
+          set -o pipefail
+          gradle -p android testReleaseUnitTest assembleRelease --no-daemon 2>&1 | tee build.log | grep -E "error:|FAILED|What went wrong|BUILD"
+          cp android/app/build/outputs/apk/release/app-release.apk /tmp/novo.apk
+          gradle -p base/android assembleRelease --no-daemon -q > base.log 2>&1 || { tail -40 base.log; exit 1; }
+          cp base/android/app/build/outputs/apk/release/app-release.apk /tmp/base.apk
+      - name: Episódio com capítulos
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
+          mkdir -p /tmp/media
+          { echo ';FFMETADATA1'; while read a b t; do printf '[CHAPTER]\nTIMEBASE=1/1\nSTART=%s\nEND=%s\ntitle=%s\n' "$a" "$b" "$t"; done <<< $'0 40 Recap\n40 100 Intro\n100 690 Part 1\n690 720 End Credits'; } > /tmp/ch.txt
+          ffmpeg -v error -f lavfi -i testsrc2=size=1280x720:rate=24 -f lavfi -i sine=frequency=440 -i /tmp/ch.txt -map 0:v -map 1:a -map_metadata 2 -t 720 -c:v libx264 -preset ultrafast -b:v 900k -g 48 -pix_fmt yuv420p -c:a aac /tmp/media/ep.mkv
+          ffprobe -v error -show_chapters /tmp/media/ep.mkv | grep title
+          nohup python3 tools/audio-integra/server.py /tmp/media 8000 >/tmp/server.out 2>&1 &
+      - name: KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: Emulador
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          target: ${{ matrix.target }}
+          arch: ${{ matrix.arch }}
+          profile: ${{ matrix.profile }}
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          script: timeout 1200 bash tools/saltar-teste/run.sh /tmp/novo.apk /tmp/base.apk ${{ matrix.k }}
+      - name: Resultados
+        if: always()
+        run: |
+          cd shots || exit 0
+          cat r-*.txt || true
+          git init -q -b x && git add -A
+          git -c user.name=ci -c user.email=ci@x commit -qm resultados
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" x:saltar-out-${{ matrix.k }}
