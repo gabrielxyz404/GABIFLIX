@@ -229,6 +229,7 @@
         top.classList.toggle('is-home', home);
         top.classList.toggle('is-detail', route === 'detail');
         var cfg = route === 'settings', lib = route === 'library', srch = route === 'search', adn = route === 'addons', dl = route === 'transferencias', trl = route === 'trailers';
+        if (trl && !mac) top.hidden = true;   // telemóvel: os trailers ocupam o ecrã todo (sai-se pela barra de baixo ou com «Voltar»)
         var wideApp = FP.app === 'mac' || (FP.app === 'android' && mac);   // Mac e tablet Android: o mesmo topo (voltar + nome «FramePlay» que leva ao Início); a barra lateral do tablet não tem ligações
         backBtn.hidden = home || (wideApp ? false : ((cfg && mac) || lib || srch || adn || trl));   // Mac: a seta de voltar em todas as páginas internas, como o topo compacto do telemóvel
         logoBox.hidden = !(home || cfg || lib || srch || adn || dl || trl) || (FP.app === 'mac' && mac && route === 'servico');
