@@ -1,0 +1,231 @@
+--------- beginning of main
+12-23 08:40:40.052 D/HostConnection( 6971): HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-23 08:40:40.074 D/EGL_emulation( 6971): eglCreateContext: 0xe9d098c0: maj 3 min 0 rcv 3
+12-23 08:40:40.076 D/EGL_emulation( 6971): eglMakeCurrent: 0xe9d098c0: ver 3 0 (tinfo 0xb8fd50d0) (first time)
+12-23 08:40:40.079 E/EGL_emulation( 6971): eglQueryContext 32c0  EGL_BAD_ATTRIBUTE
+12-23 08:40:40.079 E/EGL_emulation( 6971): tid 9180: eglQueryContext(2019): error 0x3004 (EGL_BAD_ATTRIBUTE)
+12-23 08:40:40.080 D/SurfaceUtils( 6971): connecting to surface 0xe4694788, reason connectToSurface
+12-23 08:40:40.080 I/MediaCodec( 6971): [OMX.google.h264.decoder] setting surface generation to 7138318
+12-23 08:40:40.080 D/SurfaceUtils( 6971): disconnecting from surface 0xe4694788, reason connectToSurface(reconnect)
+12-23 08:40:40.080 D/SurfaceUtils( 6971): connecting to surface 0xe4694788, reason connectToSurface(reconnect)
+12-23 08:40:40.080 D/SurfaceUtils( 6971): disconnecting from surface 0xe4691528, reason disconnectFromSurface
+12-23 08:40:40.124 D/ArtManagerInternalImpl(  470): /data/misc/iorapd/com.google.android.tvlauncher/1010908465/com.google.android.tvlauncher.MainActivity/compiled_traces/compiled_trace.pb doesn't exist
+12-23 08:40:40.147 E/JavaBinder( 1056): !!! FAILED BINDER TRANSACTION !!!  (parcel size = 536)
+12-23 08:40:40.147 W/GmsClient( 1056): IGmsServiceBroker.getService failed
+12-23 08:40:40.147 W/GmsClient( 1056): android.os.DeadObjectException: Transaction failed on small parcel; remote process probably died
+12-23 08:40:40.147 W/GmsClient( 1056): 	at android.os.BinderProxy.transactNative(Native Method)
+12-23 08:40:40.147 W/GmsClient( 1056): 	at android.os.BinderProxy.transact(BinderProxy.java:540)
+12-23 08:40:40.147 W/GmsClient( 1056): 	at nut.fj(:com.google.android.gms@223616104@22.36.16 (180706-476895098):5)
+12-23 08:40:40.147 W/GmsClient( 1056): 	at nsz.s(:com.google.android.gms@223616104@22.36.16 (180706-476895098):13)
+12-23 08:40:40.147 W/GmsClient( 1056): 	at ncr.run(:com.google.android.gms@223616104@22.36.16 (180706-476895098):5)
+12-23 08:40:40.147 W/GmsClient( 1056): 	at android.os.Handler.handleCallback(Handler.java:938)
+12-23 08:40:40.147 W/GmsClient( 1056): 	at android.os.Handler.dispatchMessage(Handler.java:99)
+12-23 08:40:40.147 W/GmsClient( 1056): 	at zla.hP(:com.google.android.gms@223616104@22.36.16 (180706-476895098):0)
+12-23 08:40:40.147 W/GmsClient( 1056): 	at zla.dispatchMessage(:com.google.android.gms@223616104@22.36.16 (180706-476895098):11)
+12-23 08:40:40.147 W/GmsClient( 1056): 	at android.os.Looper.loop(Looper.java:223)
+12-23 08:40:40.147 W/GmsClient( 1056): 	at android.os.HandlerThread.run(HandlerThread.java:67)
+12-23 08:40:42.688 I/WVCdm   (  281): [cdm_engine.cpp(114):OpenSession] Opening session
+12-23 08:40:42.688 D/WVCdm   (  281): [crypto_session.cpp(714):Open] Opening crypto session: requested_security_level = Default
+12-23 08:40:42.695 I/WVCdm   (  281): [cdm_engine.cpp(148):OpenSession] New session ID: sid6
+12-23 08:40:42.695 I/WVCdm   (  281): [cdm_engine.cpp(871):QueryOemCryptoSessionId] Querying OEMCrypto Session ID: session_id = sid6
+12-23 08:40:42.698 I/WVCdm   (  281): [cdm_engine.cpp(194):CloseSession] Closing session: session_id = sid6
+12-23 08:40:42.708 I/cr_ClientAuthCredsWidevine( 2438): ensureProvisioned: already provisioned, nothing more to do.
+12-23 08:40:42.708 I/WVCdm   (  281): [cdm_engine.cpp(911):GetProvisioningRequest] Getting provisioning request
+12-23 08:40:42.708 D/WVCdm   (  281): [crypto_session.cpp(714):Open] Opening crypto session: requested_security_level = Default
+12-23 08:40:42.750 I/system_server(  470): oneway function results will be dropped but finished with status OK and parcel size 4
+12-23 08:40:42.774 D/cr_ClientAuthCredsWidevine( 2438): [ClientAuthCredsWidevine.java:276] PostRequest:https://www.googleapis.com/certificateprovisioning/v1/devicecertificates/create?key=AIzaSyB-5OLKTx2iU5mko18DfdwK5611JIjbUhE&signedRequest=CugYEgTrlLF0GhMIARIPY2FzdC5nb29nbGUuY29tKqgYCgx3aWRldmluZS5jb20SEFFDT-KkTHY7zCyCai1u-aca8BUjlddZSYRomMhV92BDClQ3vg9GF6FBrELs6sN-_raQ0AZR-CjxHC63uEWsaYe8Jo_9s-NJ4HbyozdP7E1ThU_w6e09mUZPLyMiu9Pv7YLNr3V-OYWEYeWyLf_QP1J22RdqY5Di98eum6tZTNP-qVpbW6y9GsYIJrvi3F4XvoMML9XqYilaZ7b48RN7B0_hFMk_N0jlehek9MQdEPBZbZcT-dcPlouudlAX8bWmY0heRuiVcH4rj_Tbh9VYKWkrDIW7YRzhmyewtna888o7ABXRsq5d4JKqx0PnnU7Qllm3toikoeL1ro3xtcYqA324Xrbf_iBpnxGw0Gf6syDsDja4jYUzRZoF0CUChdwLpUc3bbSA2XDKWRQZczKM9qUXta9ge-WuLpmgyFk1Vd63QusY2Q-cF3-s1f5IDGMyX2sQGqQGrnnDbMtx8OBdGxYvRtqTWtRC5VABCvZqlVqFlx5Pgy1bKahA4ZPBmrrHWJ3ocg7-up-m4weVS6nd5233za05oNjrjku4wxHDUUahJHh9BFPRY-qRFmkTVx_7UBXdsXNFIMixogYHDBTESPcDzPKwzr93_Z2Zer9COEda9CYw_U0OYC8mE4uINJv5_VuZc7f9yK-iTserCbKMkjET4vrdn4rf-8qBqAPMf6ifEiVNESKPdozWcaea0NNRxz2RFKGqdMAUfbSr1S4d_6cKZuzAx5pLZkU4KDwD0xYmj5ayn2bU3y4bZ2h7WIX5BNKgZ9pf3Ok6TOpr__0iTq90ZUmmehSzh44-5bCm0abkR068YkQzl89SiXSH1rQvAtyysEcelQdGNyDDuVB0qZT37HOir9F6y9-cBZEAMizx_fEPiSrKlA6hdWf9eYfd_Np76nWHL2VVoD1ubUWTH7pqQXqo2NmswxbLaKJ3Rp00_tGHxcJAWfebUUtUEYTI8L3VD13WPs4q7hHqofQLIdQ2IlPtZlrY0RCpYoaoA5JBFTHojZWDcB4Kg56o4qt0pFjXb3l8l1Pqgz3IalnC82Ip7K3Yup8vwauIh09UxorR5a9MABJ-aTSZjvoNOIhGjO2lgJv4hixH0Rd5cXbzGr7Pdn-IMlkr77nnqYn56k7t6cbG_d569pkzG5lBuLuKRYF0IP45nY526X7lHocFM7sYQQAY9uFHtTCBsgIUpUYYrJOhgC9vJ37jC0Jc5o4MVi67oqLbv6Zhd3zwbuzPZ2xuuxI01NkkriAzhrGvfC5Yt-kvUzERrdFa0tbx-4edGrlNed62zEGj4Sz6LYEWbKZzbsFSGyUswXcTIF_j-56n16hH1M0lWtKYjZy5tpAPuGEJ_jVL5LaZbwlOin-U096nGwhqEEgxhPRFV8CVbEWZwHcaoYWuZYbnxaO9-mMJfoKr_M9LpTtg9Vy2ePhdsoGSzLbrvHqbQUlcecdND4H75rP-dd6L5Wb7AHk4R55mRJjWW2J-tIdVfWZpCZL0PA3jRhhE4qlaxCYXEtdsa7U-nqOQ_5pcfjoQTTJ9Y-DFVRqpXKh_XQQOwedi_qa6pCD_Qv2C3aDTNID7t9YCK9TSjZb8WquqpG_BGj8WYZ68dX1DDEJDvQMy0BhFoE9Z9KKZnhHFpHAQtKAzmoSfdodPpQdLYBtmuAHbqo9vmqTnuNj_5oOY8MlG2GO-GLQ2PFrHPol11M1FRLo0XZcUYvdr_wm7HhJrUvzN660cK_0Tnv7F0Q-BnfW_F1vSOOw-z3sPvPhBlybXWDscIvaSzJbOugkgyhJ9oNV7VoowIVARMWz6rXJ7amKurj8Q4NUfLH1S1QfbGtWtGBpAfaIrmHReEquKE_OWkezQXKzR5771crV65ywBRKZ-ZaQtbLumxBU9IaJhESID5AspHbCTEikCbha7GlkWgLW1o6CFGUmA-ka7nLxHf3M6_TOMPmoTF7JC7wJEdozhlfXF2i27IekdTBKtJLZpF-H7stc_0uxKA6-Xws8XGZk2_CmHEwIBV1X9M3aKQHa7IT31w7RkO5Y_bg0aR6_iAbEStuPRd__CiP5-iMVylQRcdChts24iv7XsRuCMxZX2Hiu-NdflKklzloLK5QEA-s0koR6GN5hTUcHLCNuRGlgfHvehczGIq7COjClkX_BnTHZtqsjyAzbxR7rZdzuJCa1BAoK1wX-xZksjZ4nShWbbhEcdvmruAQTW9RjEj_uj3cuadBhtj0fruuJTBw0qByOqC0Dg0SPnWCWLUQM0WaneM0ELOOceb6IU_pMSTthhenbR2wYwi3ppVvRU3_oqxyrg8Uz8EoDSLxbYkwQwDLCSGtudzcymJCpOkB4Y0SGkv4AiRwbZ5X6RAsAZqIy32iXrZ3bo1E6BGlaBbyXKP8HFULfu6B7OjVaxxtqczvOIXtePOpZIX8EcTbto4hD4U8rt765337TtP9JFvflhw46Hfx5IiKUnnMfHoLmgcqIYufTkM6aOHJ05iPs0wGRJOSHxD4nY5yBxVPoz9z3Q2UriU-tHR-KlkBFwAxaMoaruaumnT4P1mFP8XDbzC-2k5BX48LPnHAN_0V3FuE5dR-TP4DkdKlwsHgVUCkgrWosNrpyP05JeClZWLvtdWNcnJ1ZmgOxe2OhsNgiPAjBH-3fBBApzOT1zsvS35gr5EpspGLG2XCJMpDtRAezqa3KeTaeV49jIRND5cT-5sG5F3eEO0L8WAwh9__h26I2WoPTaYvhWe-JUR_wNRXTSxXl5qcP-Rv0TvAu-Ps5D7UmcjW7vk58K45zP0wTgY9hAoF0Q8rNzIlAr01r1j4pH984mpxY_5wPLDdHIgSgrtXvYIi4Bdc_HaeO_dOtVvuWWK1XcMWIprt_PeGGBzroRKl0UWfwVQGFCFoMl6euSD0lGJ-13hicy7StI5pXvhGya-_ehZabec1yqRFLzP-5feRlThcjPNiZSQtpBnJU6SfYfTxtyPZr8edbOeApAKeSgSkH1fqNfrQP89dX4RH3NMWlNakYiZUgteDCuqhhcZ0TysC-qtMuZj68atWeaNLi6WNfWIz4MmP8GLaHC0fQHUIluhx1imHPWHWAi14rLb_MRKKZW7mERJ3V74Vqr57zagSRZCfIDRtX5W6inys9rp2c4qbdRFqWm-6bn2kNfX-h4yIyvOTiKQdBSIa0SXYKwYWoPBheLw2S75xUGCc2GwmurbEXTKctPuZQekS3kR6NSmL0_alKWA6veUBKZjpPA-wDu5uJgQ3qbVYCL5NYiZOLmFv_zZPU6zQt-xYMP1Y8jXK4lYSVfhq8aO_o_cFYtBw6zpRbByuI7-Ym3IFq9ue3xPUjjVmiTDoCSRVNwQOig0_ruI8vdOi8x6KYEOyL87UET5DMnqPhcp19rIR9Hobs3DEbKaq7mV6nDl4d82Z5Bd5I20VEOt02oHvdD5DgRZ7n1RRGfbmb3oLltdLaWxmWy1_5rqPYFYNQT0TQnosoTZ4mIeGNk5gGHhX5aWVphQt590oCmJiGpLiXVNzZfGYVHQrfxjUDCcHKO_ncwjh0rH8285CrfN5zqf7LCOI_6IOv8jT9hY6B3_yL6jcdXjUSk6jAi5Oq_0TtPhwM-76riVFH1pUubIKXv2MQzVcXSpnrr-_NlSvXHq9HU3q3YSdtdc3jQxhjmtr4yokEsGJiR7b6zKzwepSouYA0fV4Z9iwrdM1yBi637M6CrGpevIepwGawb5hS7GslpYo3sEJfoTomAsT_C5YYT_1-bPbaN2nXwPG0UToudGAJNQ0stIhALGicGbnpDOa1peb5_nEY9KoACF8
+12-23 08:40:42.853 E/cr_ClientAuthCredsWidevine( 2438): Server returned HTTP error code 401
+12-23 08:40:42.853 E/cr_ClientAuthCredsWidevine( 2438): attemptCredsProvisioning. Received null response.
+12-23 08:40:42.853 I/cr_ClientAuthCredsProvisioning( 2438): ClientAuthCredsProvisioning. Next attempt(secs): 60
+12-23 08:40:43.012 E/Clearcut-EventLogger( 1284): Unexpected log parameter tray_notification_count
+--------- beginning of system
+12-23 08:40:43.259 I/ActivityTaskManager(  470): START u0 {flg=0x10008000 cmp=io.github.gabrielxyz404.gabiflix/.tv.TvHomeActivity (has extras)} from uid 2000
+12-23 08:40:43.277 I/GFLIFE  ( 6971): PlayerActivity.onDestroy finishing=true
+12-23 08:40:43.277 I/GabiFlixPlayer( 6971): memória do filme ao fechar: pico_pss=86 MB pico_nativo=40 MB (amostras=2) | buffer=40 MB
+12-23 08:40:43.277 I/GFPERF  ( 6971): fechar: onDestroy bloqueou a thread da tela 0 ms (novo, fila); onDestroy inteiro 1 ms
+12-23 08:40:43.279 I/GFPERF  ( 6971): fechar: exo solto na fila em 0 ms (fora da thread da tela)
+12-23 08:40:43.331 I/ExoPlayerImpl( 6971): Release 519ae12 [AndroidXMedia3/1.4.1] [generic_x86, AOSP TV on x86, Google, 30] [media3.common, media3.exoplayer, media3.decoder, media3.datasource, media3.extractor]
+12-23 08:40:43.333 W/ActivityTaskManager(  470): Tried to set launchTime (0) < mLastActivityLaunchTime (271817)
+12-23 08:40:43.333 W/InputReader(  470): Device virtio_input_multi_touch_10 is associated with display ADISPLAY_ID_NONE.
+12-23 08:40:43.333 W/InputReader(  470): Device virtio_input_multi_touch_7 is associated with display ADISPLAY_ID_NONE.
+12-23 08:40:43.333 W/InputReader(  470): Device virtio_input_multi_touch_4 is associated with display ADISPLAY_ID_NONE.
+12-23 08:40:43.333 W/InputReader(  470): Device virtio_input_multi_touch_11 is associated with display ADISPLAY_ID_NONE.
+12-23 08:40:43.333 W/InputReader(  470): Device virtio_input_multi_touch_5 is associated with display ADISPLAY_ID_NONE.
+12-23 08:40:43.333 W/InputReader(  470): Device virtio_input_multi_touch_2 is associated with display ADISPLAY_ID_NONE.
+12-23 08:40:43.333 W/InputReader(  470): Device virtio_input_multi_touch_6 is associated with display ADISPLAY_ID_NONE.
+12-23 08:40:43.333 W/InputReader(  470): Device virtio_input_multi_touch_3 is associated with display ADISPLAY_ID_NONE.
+12-23 08:40:43.333 W/InputReader(  470): Device virtio_input_multi_touch_8 is associated with display ADISPLAY_ID_NONE.
+12-23 08:40:43.333 W/InputReader(  470): Device virtio_input_multi_touch_9 is associated with display ADISPLAY_ID_NONE.
+12-23 08:40:43.333 W/InputReader(  470): Device virtio_input_multi_touch_10 is associated with display ADISPLAY_ID_NONE.
+12-23 08:40:43.333 W/InputReader(  470): Device virtio_input_multi_touch_7 is associated with display ADISPLAY_ID_NONE.
+12-23 08:40:43.333 W/InputReader(  470): Device virtio_input_multi_touch_4 is associated with display ADISPLAY_ID_NONE.
+12-23 08:40:43.333 W/InputReader(  470): Device virtio_input_multi_touch_11 is associated with display ADISPLAY_ID_NONE.
+12-23 08:40:43.333 W/InputReader(  470): Device virtio_input_multi_touch_5 is associated with display ADISPLAY_ID_NONE.
+12-23 08:40:43.333 W/InputReader(  470): Device virtio_input_multi_touch_2 is associated with display ADISPLAY_ID_NONE.
+12-23 08:40:43.333 W/InputReader(  470): Device virtio_input_multi_touch_6 is associated with display ADISPLAY_ID_NONE.
+12-23 08:40:43.333 W/InputReader(  470): Device virtio_input_multi_touch_3 is associated with display ADISPLAY_ID_NONE.
+12-23 08:40:43.333 W/InputReader(  470): Device virtio_input_multi_touch_8 is associated with display ADISPLAY_ID_NONE.
+12-23 08:40:43.333 W/InputReader(  470): Device virtio_input_multi_touch_9 is associated with display ADISPLAY_ID_NONE.
+12-23 08:40:43.359 D/goldfish-address-space(  285): claimShared: Ask to claim region [0x3f6f7c000 0x3f7765000]
+12-23 08:40:43.364 I/system_server(  470): oneway function results will be dropped but finished with status OK and parcel size 4
+12-23 08:40:43.364 I/system_server(  470): oneway function results will be dropped but finished with status OK and parcel size 4
+12-23 08:40:43.419 D/SurfaceUtils( 6971): disconnecting from surface 0xe4694788, reason disconnectFromSurface
+12-23 08:40:43.468 I/ActivityTaskManager(  470): START u0 {cmp=io.github.gabrielxyz404.gabiflix/.PlayerActivity (has extras)} from uid 10076
+12-23 08:40:43.496 D/ConnectivityService(  470): requestNetwork for uid/pid:10076/6971 NetworkRequest [ TRACK_DEFAULT id=70, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10076 AdministratorUids: [] RequestorUid: 10076 RequestorPackageName: io.github.gabrielxyz404.gabiflix] ]
+12-23 08:40:43.496 D/ConnectivityService(  470): NetReassign [70 : null → 100]
+12-23 08:40:43.496 D/UntrustedWifiNetworkFactory(  470): got request NetworkRequest [ TRACK_DEFAULT id=70, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10076 AdministratorUids: [] RequestorUid: 10076 RequestorPackageName: io.github.gabrielxyz404.gabiflix] ] with score 60 and providerId 2
+12-23 08:40:43.496 D/WifiNetworkFactory(  470): got request NetworkRequest [ TRACK_DEFAULT id=70, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10076 AdministratorUids: [] RequestorUid: 10076 RequestorPackageName: io.github.gabrielxyz404.gabiflix] ] with score 60 and providerId 2
+12-23 08:40:43.497 D/Ethernet(  470): got request NetworkRequest [ TRACK_DEFAULT id=70, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10076 AdministratorUids: [] RequestorUid: 10076 RequestorPackageName: io.github.gabrielxyz404.gabiflix] ] with score 60 and providerId 2
+12-23 08:40:43.507 W/ActivityTaskManager(  470): Tried to set launchTime (0) < mLastActivityLaunchTime (284822)
+12-23 08:40:43.507 W/InputReader(  470): Device virtio_input_multi_touch_10 is associated with display ADISPLAY_ID_NONE.
+12-23 08:40:43.507 W/InputReader(  470): Device virtio_input_multi_touch_7 is associated with display ADISPLAY_ID_NONE.
+12-23 08:40:43.507 W/InputReader(  470): Device virtio_input_multi_touch_4 is associated with display ADISPLAY_ID_NONE.
+12-23 08:40:43.507 W/InputReader(  470): Device virtio_input_multi_touch_11 is associated with display ADISPLAY_ID_NONE.
+12-23 08:40:43.507 W/InputReader(  470): Device virtio_input_multi_touch_5 is associated with display ADISPLAY_ID_NONE.
+12-23 08:40:43.507 W/InputReader(  470): Device virtio_input_multi_touch_2 is associated with display ADISPLAY_ID_NONE.
+12-23 08:40:43.507 W/InputReader(  470): Device virtio_input_multi_touch_6 is associated with display ADISPLAY_ID_NONE.
+12-23 08:40:43.507 W/InputReader(  470): Device virtio_input_multi_touch_3 is associated with display ADISPLAY_ID_NONE.
+12-23 08:40:43.507 W/InputReader(  470): Device virtio_input_multi_touch_8 is associated with display ADISPLAY_ID_NONE.
+12-23 08:40:43.507 W/InputReader(  470): Device virtio_input_multi_touch_9 is associated with display ADISPLAY_ID_NONE.
+12-23 08:40:43.507 W/InputReader(  470): Device virtio_input_multi_touch_10 is associated with display ADISPLAY_ID_NONE.
+12-23 08:40:43.507 W/InputReader(  470): Device virtio_input_multi_touch_7 is associated with display ADISPLAY_ID_NONE.
+12-23 08:40:43.507 W/InputReader(  470): Device virtio_input_multi_touch_4 is associated with display ADISPLAY_ID_NONE.
+12-23 08:40:43.507 W/InputReader(  470): Device virtio_input_multi_touch_11 is associated with display ADISPLAY_ID_NONE.
+12-23 08:40:43.507 W/InputReader(  470): Device virtio_input_multi_touch_5 is associated with display ADISPLAY_ID_NONE.
+12-23 08:40:43.507 W/InputReader(  470): Device virtio_input_multi_touch_2 is associated with display ADISPLAY_ID_NONE.
+12-23 08:40:43.507 W/InputReader(  470): Device virtio_input_multi_touch_6 is associated with display ADISPLAY_ID_NONE.
+12-23 08:40:43.507 W/InputReader(  470): Device virtio_input_multi_touch_3 is associated with display ADISPLAY_ID_NONE.
+12-23 08:40:43.507 W/InputReader(  470): Device virtio_input_multi_touch_8 is associated with display ADISPLAY_ID_NONE.
+12-23 08:40:43.507 W/InputReader(  470): Device virtio_input_multi_touch_9 is associated with display ADISPLAY_ID_NONE.
+12-23 08:40:43.527 D/goldfish-address-space(  285): claimShared: Ask to claim region [0x3f7765000 0x3f7f4e000]
+12-23 08:40:43.562 D/goldfish-address-space(  285): claimShared: Ask to claim region [0x3f8000000 0x3f87e9000]
+12-23 08:40:43.611 D/goldfish-address-space(  285): claimShared: Ask to claim region [0x3f87e9000 0x3f8fd2000]
+12-23 08:40:43.639 D/goldfish-address-space(  285): claimShared: Ask to claim region [0x3f8fd2000 0x3f97bb000]
+12-23 08:40:43.651 I/GFLIFE  ( 6971): PlayerActivity.onCreate recriada=false
+12-23 08:40:43.651 I/GabiFlixPlayer( 6971): perfil=- legendas=- áudio=-
+12-23 08:40:43.651 I/GabiFlixPlayer( 6971): língua das legendas: pt (omissão)
+12-23 08:40:43.655 I/GabiFlixPlayer( 6971): motor: exo (preferência "auto") | TV
+12-23 08:40:43.659 I/GFPERF  ( 6971): player +9 ms: motor exo vai ser criado
+12-23 08:40:43.659 I/GabiFlixPlayer( 6971): buffer: 40 MB (1080p ou menos) | livre-limiar 937 MB, total 1981 MB, pilha Java livre 471 MB, poucaMemoria=false, baixaRAM=false, pedido=false
+12-23 08:40:43.660 E/libc    ( 6971): Access denied finding property "vendor.display-size"
+12-23 08:40:43.660 I/ExoPlayerImpl( 6971): Init 5c1afec [AndroidXMedia3/1.4.1] [generic_x86, AOSP TV on x86, Google, 30]
+12-23 08:40:43.709 I/GFPERF  ( 6971): player +58 ms: motor pronto
+12-23 08:40:43.709 I/GFPERF  ( 6971): player +59 ms: MediaPlayer pronto
+12-23 08:40:43.714 I/GabiFlixPlayer( 6971): arranque: ponto guardado 300000 ms, exo abre já nele
+12-23 08:40:43.715 I/GFPERF  ( 6971): player +64 ms: play() chamado (aberto já em 300000 ms)
+12-23 08:40:43.752 I/GabiFlixPlayer( 6971): ciclo: onStart, tocando=false, tempo=300000, escala=0, atraso=0, vista=TextureView 0x0, vout=true
+12-23 08:40:43.753 I/GabiFlixPlayer( 6971): ciclo: onResume, tocando=false, tempo=300000, escala=0, atraso=0, vista=TextureView 0x0, vout=true
+12-23 08:40:43.844 D/goldfish-address-space(  285): claimShared: Ask to claim region [0x3f4000000 0x3f47e9000]
+12-23 08:40:43.845 I/GFPRESO ( 6971): ecrã preso 250 ms: HardwareRenderer.nSetStopped:-2 HardwareRenderer.setStopped:474 ViewRootImpl.draw:4092 ViewRootImpl.performDraw:3828 ViewRootImpl.performTraversals:3099 ViewRootImpl.doTraversal:1952 ViewRootImpl$TraversalRunnable.run:8184 Choreographer$CallbackRecord.run:972 Choreographer.doCallbacks:796 Choreographer.doFrame:731 Choreographer$FrameDisplayEventReceiver.run:957 Handler.handleCallback:938 Handler.dispatchMessage:99 Looper.loop:223 ActivityThread.main:7656 Method.invoke:-2 RuntimeInit$MethodAndArgsCaller.run:592 ZygoteInit.main:947
+12-23 08:40:43.851 D/goldfish-address-space(  285): claimShared: Ask to claim region [0x3f97bb000 0x3f9fa4000]
+12-23 08:40:43.852 E/SurfaceFlinger(  331): Attempt to set frame rate on an unrecognized IGraphicBufferProducer
+12-23 08:40:43.880 D/goldfish-address-space(  285): claimShared: Ask to claim region [0x3f9fa4000 0x3fa78d000]
+12-23 08:40:43.890 D/ConnectivityService(  470): releasing NetworkRequest [ TRACK_DEFAULT id=70, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10076 AdministratorUids: [] RequestorUid: 10076 RequestorPackageName: io.github.gabrielxyz404.gabiflix] ] (release request)
+12-23 08:40:43.891 D/ArtManagerInternalImpl(  470): /data/misc/iorapd/io.github.gabrielxyz404.gabiflix/1/io.github.gabrielxyz404.gabiflix.PlayerActivity/compiled_traces/compiled_trace.pb doesn't exist
+12-23 08:40:43.940 I/ActivityTaskManager(  470): Displayed io.github.gabrielxyz404.gabiflix/.PlayerActivity: +631ms
+12-23 08:40:43.970 I/GoogleInputMethodService( 1032): GoogleInputMethodService.onFinishInput():3466 
+12-23 08:40:43.970 I/GoogleInputMethodService( 1032): GoogleInputMethodService.onStartInput():2045 
+12-23 08:40:43.971 I/DeviceUnlockedTag( 1032): DeviceUnlockedTag.notifyDeviceLockStatusChanged():38 Notify device unlocked.
+12-23 08:40:44.040 I/GabiFlixPlayer( 6971): hash=5b8766e95965858e tamanho=456064414 arquivo=f.mkv
+12-23 08:40:44.040 I/GabiFlixPlayer( 6971): Hash calculado, mas a busca de legendas falhou
+12-23 08:40:44.040 I/GabiFlixPlayer( 6971): candidatas para baixar: 1 (do site: 1)
+12-23 08:40:44.076 I/GabiFlixPlayer( 6971): memória do filme: pss=89 MB nativo=42 MB | pico_pss=89 MB pico_nativo=42 MB (amostras=1)
+12-23 08:40:44.254 E/android.hardware.audio.service.ranchu(  269): device/generic/goldfish/audio/primary_device.cpp:getParameters:234 failure: Result::NOT_SUPPORTED
+12-23 08:40:44.254 I/GFPERF  ( 6971): player +603 ms: tempo a andar (300000 ms)
+12-23 08:40:44.254 I/GFPERF  ( 6971): player +603 ms: t=300000 a encher
+12-23 08:40:44.261 I/GabiFlixPlayer( 6971): motor Exo: faixas lidas: vídeo video/avc, áudio 2 (a tocar audio/mp4a-latm), legendas embutidas de texto 0
+12-23 08:40:44.414 I/OMXClient( 6971): IOmx service obtained
+12-23 08:40:44.414 I/OMXMaster(  407): makeComponentInstance(OMX.google.h264.decoder) in android.hardwar process
+12-23 08:40:44.415 D/SurfaceUtils( 6971): connecting to surface 0xe4694788, reason connectToSurface
+12-23 08:40:44.415 I/MediaCodec( 6971): [OMX.google.h264.decoder] setting surface generation to 7138319
+12-23 08:40:44.415 D/SurfaceUtils( 6971): disconnecting from surface 0xe4694788, reason connectToSurface(reconnect)
+12-23 08:40:44.415 D/SurfaceUtils( 6971): connecting to surface 0xe4694788, reason connectToSurface(reconnect)
+12-23 08:40:44.416 E/OMXNodeInstance(  407): getExtensionIndex(0xeda012e0:google.h264.decoder, OMX.google.android.index.enableAndroidNativeBuffers) ERROR: UnsupportedIndex(0x8000101a)
+12-23 08:40:44.416 E/ACodec  ( 6971): [OMX.google.h264.decoder] setPortMode on output to DynamicANWBuffer failed w/ err -1010
+12-23 08:40:44.416 E/OMXNodeInstance(  407): getParameter(0xeda012e0:google.h264.decoder, ??(0x6f600011)) ERROR: UnsupportedIndex(0x8000101a)
+12-23 08:40:44.416 W/OMXNodeInstance(  407): [0xeda012e0:google.h264.decoder] component does not support metadata mode; using fallback
+12-23 08:40:44.417 D/SoftVideoDecoderOMXComponent(  407): Color Aspects preference: 1 
+12-23 08:40:44.417 E/OMXNodeInstance(  407): setConfig(0xeda012e0:google.h264.decoder, ConfigPriority(0x6f800002)) ERROR: UnsupportedIndex(0x8000101a)
+12-23 08:40:44.417 I/ACodec  ( 6971): codec does not support config priority (err -1010)
+12-23 08:40:44.417 E/OMXNodeInstance(  407): getConfig(0xeda012e0:google.h264.decoder, ConfigAndroidVendorExtension(0x6f100004)) ERROR: UnsupportedIndex(0x8000101a)
+12-23 08:40:44.417 E/OMXNodeInstance(  407): getConfig(0xeda012e0:google.h264.decoder, ??(0x7f000003)) ERROR: UnsupportedSetting(0x80001019)
+12-23 08:40:44.421 W/ResourceManagerService(  401): Ignoring request to add new resource entry with value <= 0
+12-23 08:40:44.422 I/OMXClient( 6971): IOmx service obtained
+12-23 08:40:44.422 I/OMXMaster(  407): makeComponentInstance(OMX.google.aac.decoder) in android.hardwar process
+12-23 08:40:44.423 D/SoftVideoDecoderOMXComponent(  407): Color Aspects preference: 1 
+12-23 08:40:44.425 E/OMXNodeInstance(  407): getConfig(0xeda012e0:google.h264.decoder, ??(0x7f000003)) ERROR: UnsupportedSetting(0x80001019)
+12-23 08:40:44.425 E/OMXNodeInstance(  407): setConfig(0xeda00470:google.aac.decoder, ConfigPriority(0x6f800002)) ERROR: Undefined(0x80001001)
+12-23 08:40:44.425 I/ACodec  ( 6971): codec does not support config priority (err -2147483648)
+12-23 08:40:44.425 E/OMXNodeInstance(  407): getConfig(0xeda00470:google.aac.decoder, ConfigAndroidVendorExtension(0x6f100004)) ERROR: Undefined(0x80001001)
+12-23 08:40:44.425 D/SoftAAC2(  407): get OMX_IndexParamAudioAndroidAacDrcPresentation
+12-23 08:40:44.430 I/GabiFlixPlayer( 6971): sem referência embutida: o arquivo não tem faixas de legenda
+12-23 08:40:44.431 I/GabiFlixPlayer( 6971): legendas PT válidas: 0 de 1; referências baixadas: 0
+12-23 08:40:44.431 I/GabiFlixPlayer( 6971): alinhamento com 0 referência(s):
+12-23 08:40:44.431 I/GabiFlixPlayer( 6971):   sem referência (nem outro idioma, nem PT do hash) e menos de 2 PT para comparar: ranking antigo
+12-23 08:40:44.431 I/GabiFlixPlayer( 6971):   alinhadas: 0
+12-23 08:40:44.431 I/GabiFlixPlayer( 6971): pré-arranque: duração do ficheiro pelo cabeçalho 600 s; espera extra 0 ms (sonda 780 ms desde o início, 131072 bytes)
+12-23 08:40:44.431 I/GabiFlixPlayer( 6971): tradução no aparelho: desligada (TV)
+12-23 08:40:44.431 I/GabiFlixPlayer( 6971): pré-arranque: fonte compatível com as legendas (ou sem prova): nada a fazer
+12-23 08:40:44.576 I/SoftAAC2(  407): Reconfiguring decoder: 0->44100 Hz, 0->1 channels
+12-23 08:40:44.577 D/SoftAAC2(  407): get OMX_IndexParamAudioAndroidAacDrcPresentation
+12-23 08:40:44.590 W/AudioFlinger(  326): createTrack_l(): mismatch between requested flags (00000008) and output flags (00000002)
+12-23 08:40:44.590 D/AudioFlinger(  326): Client defaulted notificationFrames to 5512 for frameCount 11025
+12-23 08:40:44.591 D/AF::TrackHandle(  326): OpPlayAudio: track:79 usage:1 not muted
+12-23 08:40:44.593 I/system_server(  470): oneway function results will be dropped but finished with status OK and parcel size 4
+12-23 08:40:44.593 I/system_server(  470): oneway function results will be dropped but finished with status OK and parcel size 4
+12-23 08:40:44.595 D/MediaCodec( 6971): [OMX.google.h264.decoder] setting dataspace on output surface to #104
+12-23 08:40:44.599 D/goldfish-address-space(  285): claimShared: Ask to claim region [0x3f6f7c000 0x3f70ce000]
+12-23 08:40:44.661 D/SoftwareRenderer( 6971): setting dataspace on output surface to #104
+12-23 08:40:44.680 I/GFPERF  ( 6971): player +1030 ms: primeiro quadro (Vout)
+12-23 08:40:44.680 I/GabiFlixPlayer( 6971): ciclo: evento Vout, saídas=1
+12-23 08:40:44.742 W/APM::AudioPolicyEngine(  326): getDevicesForStrategy() unknown strategy: -1
+12-23 08:40:44.742 W/APM::AudioPolicyEngine(  326): getDevicesForStrategy() unknown strategy: -1
+12-23 08:40:44.744 I/system_server(  470): oneway function results will be dropped but finished with status OK and parcel size 4
+12-23 08:40:44.744 I/GFPERF  ( 6971): player +1094 ms: evento Playing
+12-23 08:40:44.745 I/GabiFlixPlayer( 6971): retomada: o motor abriu já em 300000 ms; sem salto
+12-23 08:40:44.753 D/AudioTrack( 6971): getTimestamp_l(39): device stall time corrected using current time 286241932681
+12-23 08:40:44.757 D/goldfish-address-space(  285): claimShared: Ask to claim region [0x3f70ce000 0x3f7220000]
+12-23 08:40:44.889 D/AudioFlinger(  326): mixer(0xf136a030) throttle end: throttle time(110)
+12-23 08:40:44.897 D/goldfish-address-space(  285): claimShared: Ask to claim region [0x3f7220000 0x3f7372000]
+12-23 08:40:44.985 I/GFPERF  ( 6971): player +1335 ms: t=300027
+12-23 08:40:44.985 I/GabiFlixPlayer( 6971): vista: faixa 1280x720 -> fica TextureView
+12-23 08:40:45.015 D/goldfish-address-space(  285): claimShared: Ask to claim region [0x3f7372000 0x3f74c4000]
+12-23 08:40:45.238 I/GFPERF  ( 6971): player +1587 ms: t=300409
+12-23 08:40:45.373 E/SurfaceFlinger(  331): Attempt to set frame rate on an unrecognized IGraphicBufferProducer
+12-23 08:40:45.497 I/GFPERF  ( 6971): player +1847 ms: t=300626
+12-23 08:40:45.575 D/AudioFlinger(  326): mixer(0xf136a030) throttle end: throttle time(9)
+12-23 08:40:45.748 I/GFPERF  ( 6971): player +2098 ms: t=300829
+12-23 08:40:45.880 I/GabiFlixPlayer( 6971): 4K real: imagem 1280x720
+12-23 08:40:46.008 I/GFPERF  ( 6971): player +2358 ms: a andar no ponto certo (301086 ms)
+12-23 08:40:46.008 I/GFPERF  ( 6971): player +2358 ms: t=301086
+12-23 08:40:46.124 D/AudioFlinger(  326): mixer(0xf136a030) throttle end: throttle time(5)
+12-23 08:40:46.164 D/AudioFlinger(  326): mixer(0xf136a030) throttle end: throttle time(17)
+12-23 08:40:46.274 I/GabiFlixPlayer( 6971): vistas do vídeo: TextureView(vídeo)
+12-23 08:40:46.275 I/GabiFlixPlayer( 6971): AUDIOSYNC T0 primeiro_quadro
+12-23 08:40:46.275 I/GabiFlixPlayer( 6971): AUDIOSYNC pronto (sem limite de dados; automático=true, começa 0 s depois de a legenda ficar ativa; resultado confiante vale 30 dias e não se reverifica; sem confiança: 1 nova tentativa em 45 s; salto grande = 600 s)
+12-23 08:40:46.275 I/GabiFlixPlayer( 6971): legenda PT embutida: não há
+12-23 08:40:46.275 I/GFPERF  ( 6971): player +2625 ms: t=301353
+12-23 08:40:46.406 D/AudioFlinger(  326): mixer(0xf136a030) throttle end: throttle time(8)
+12-23 08:40:46.441 D/AudioFlinger(  326): mixer(0xf136a030) throttle end: throttle time(8)
+12-23 08:40:46.474 D/AudioFlinger(  326): mixer(0xf136a030) throttle end: throttle time(1)
+12-23 08:40:46.525 I/GFPERF  ( 6971): player +2875 ms: t=301601
+12-23 08:40:46.651 D/AudioFlinger(  326): mixer(0xf136a030) throttle end: throttle time(7)
+12-23 08:40:46.821 I/GFPERF  ( 6971): player +3171 ms: t=301881
+12-23 08:40:46.874 E/TaskPersister(  470): File error accessing recents directory (directory doesn't exist?).
+12-23 08:40:47.099 I/GFPERF  ( 6971): player +3449 ms: t=302173
+12-23 08:40:47.282 I/GabiFlixPlayer( 6971): AUDIOSYNC estado: st=- executando=false tocando=true carregando=false faixa=-1 baixadas=0 addedSubs=0 embeddedKnown=true faixas=[-1:Desativado; ] cand=false | pss=105MB java=45/512MB nativo=43MB livre=1058MB limiar=144MB poucaMemoria=false
+12-23 08:40:47.363 I/GFPERF  ( 6971): player +3712 ms: t=302445
+12-23 08:40:47.389 D/AudioFlinger(  326): mixer(0xf136a030) throttle end: throttle time(5)
+12-23 08:40:47.453 I/katniss_search_KatnissIpcConnection( 2029): Will disconnect service connection. .LatencyLoggerService
+12-23 08:40:47.502 I/Finsky  ( 7845): [349] Stats for Executor: LightweightExecutor org@33e6edf[Running, pool size = 2, active threads = 0, queued tasks = 0, completed tasks = 592]
+12-23 08:40:47.502 I/Finsky  ( 7845): [349] Stats for Executor: BlockingExecutor org@6d7572c[Running, pool size = 6, active threads = 0, queued tasks = 0, completed tasks = 143]
+12-23 08:40:47.502 I/Finsky  ( 7845): [349] Stats for Executor: bgExecutor org@e47b5f5[Running, pool size = 4, active threads = 0, queued tasks = 0, completed tasks = 1400]
+12-23 08:40:47.593 I/system_server(  470): oneway function results will be dropped but finished with status OK and parcel size 4
+12-23 08:40:47.705 I/GFPERF  ( 6971): player +4054 ms: t=302787
+12-23 08:40:47.705 I/GabiFlixPlayer( 6971): cadência: filme ? quadros/s (quadro, a tocar), ecrã 1920x1080 a 60 Hz, modos [1920x1080@60.000#1]
+12-23 08:40:47.706 I/GabiFlixPlayer( 6971): cadência: sem troca (cadência desconhecida)
+12-23 08:40:47.713 D/AudioFlinger(  326): mixer(0xf136a030) throttle end: throttle time(25)
+12-23 08:40:47.961 I/Finsky:background( 7944): [354] Stats for Executor: bgExecutor org@7de4b31[Running, pool size = 4, active threads = 0, queued tasks = 0, completed tasks = 100]
+12-23 08:40:48.005 I/Finsky:background( 7944): [354] Stats for Executor: LightweightExecutor org@d752216[Running, pool size = 2, active threads = 0, queued tasks = 0, completed tasks = 135]
+12-23 08:40:48.032 I/GFPERF  ( 6971): player +4382 ms: t=303112
+12-23 08:40:48.080 I/Finsky:background( 7944): [354] Stats for Executor: BlockingExecutor org@e466797[Running, pool size = 2, active threads = 0, queued tasks = 0, completed tasks = 16]
