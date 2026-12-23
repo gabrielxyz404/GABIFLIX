@@ -1,0 +1,82 @@
+OK    instalação silenciosa sem pedir administrador  [(0, 9)]
+OK    atalho no menu Iniciar
+OK    o instalador escolheu a arquitetura certa  [['win-arm64']]
+OK    abre o site publicado (primeira abertura)
+OK    abre o site publicado (segunda abertura)
+OK    primeiro arranque: cerca de 80 % do ecrã, centrada  [((82, 72, 860, 576), (1024, 720))]
+OK    a UI reconhece a app de Windows e tem a ponte  [{'app': 'mac', 'win': True, 'ponte': 'object', 'v': 5, 'w': 1028, 'h': 780, 'dpr': 1, 'fs': True}]
+OK    entrar com a conta FramePlay (servidor de imitação)  [#/perfis]
+OK    escolher o perfil leva ao Início  [#/]
+OK    página #/servico/netflix desenha
+OK    #/servico/netflix: nada clicável por baixo dos botões do Windows  [[]]
+OK    página #/detail/movie/tt0816692 desenha
+OK    #/detail/movie/tt0816692: nada clicável por baixo dos botões do Windows  [[]]
+OK    folha das fontes: nada clicável por baixo dos botões do Windows  [[]]
+OK    página #/detail/series/tt0944947 desenha
+OK    #/detail/series/tt0944947: nada clicável por baixo dos botões do Windows  [[]]
+OK    página #/search desenha
+OK    #/search: nada clicável por baixo dos botões do Windows  [[]]
+OK    página #/library desenha
+OK    #/library: nada clicável por baixo dos botões do Windows  [[]]
+OK    página #/surpresa desenha
+OK    #/surpresa: nada clicável por baixo dos botões do Windows  [[]]
+OK    página #/settings desenha
+OK    #/settings: nada clicável por baixo dos botões do Windows  [[]]
+OK    Definições: copiar informações do PC (sem endereços nem contas)  [FramePlay 2.6 (Arm64)
+Windows 10.0.26200.0, Arm64
+Placa gráfica: Microsoft Hyper-V Video
+HDR: o ecrã não tem
+Memória: 16.0 GB (12.0 GB livres); FramePlay.exe usa 27 MB
+Processadores: 4
+WebView2 159.0.4402.55
+Último vídeo: ainda nenhum]
+OK    página #/addons desenha
+OK    #/addons: nada clicável por baixo dos botões do Windows  [[]]
+OK    Trailers: a página mostra trailers (dados e YouTube de imitação)  [(1, 1)]
+OK    Trailers: nada clicável por baixo dos botões do Windows  [[]]
+OK    Trailers: o leitor do YouTube abre dentro do WebView2, sem navegador  [{'iframe': 'https://www.youtube-nocookie.com/embed/aqz', 'erro': None}]
+OK    Esc fecha o trailer
+OK    «Real-Debrid em uso» noutro aparelho chega a este  [O Real-Debrid está em uso. Escolhe uma fonte TorBox.]
+OK    teclado: Ctrl+2, Ctrl+F (cursor no campo), Ctrl+, e Esc para voltar  [('#/library', ['#/search', 'fp-search-input'], '#/settings', '#/search')]
+OK    as dicas mostram Ctrl em vez de ⌘  [['Ctrl+F', 'Ctrl+F']]
+OK    ecrã inteiro: F11 entra e Esc sai  [janela 1024x768 dpi 96 cheio=True]
+OK    a janela não fica abaixo do mínimo  [janela 860x560 dpi 96]
+OK    sem barra de título: a página começa no topo da janela  [((0, 0, 924, 608), (8, 0, 908, 600))]
+OK    arrastar o cabeçalho da página move a janela  [((0, 0, 924, 608), (80, 60, 924, 608))]
+OK    a borda de cima redimensiona  [((80, 60, 924, 608), (80, 20, 924, 648))]
+OK    botão maximizar (e a página não fica cortada em cima)  [(True, 0)]
+OK    botão restaurar volta ao mesmo tamanho  [((80, 20, 924, 648), (80, 20, 924, 648))]
+OK    duplo clique no cabeçalho maximiza e restaura  [(True, (80, 20, 924, 648))]
+OK    botão minimizar, e volta com o mesmo tamanho  [(True, (80, 20, 924, 648), (80, 20, 924, 648))]
+OK    uma ligação externa vai para o navegador e a app fica onde está
+OK    a janela não sai da app para outro site  [http://127.0.0.1:8099/ui/index.html#/]
+OK    um iframe não recebe a ponte nem consegue mandar comandos  [undefined]
+OK    uma só instância: a segunda sai e a primeira fica
+OK    minimizada: a página é suspensa  [minimizada: página suspensa=True]
+OK    volta a responder depois de restaurar, com a mesma página (sem recarregar)  [(False, 'http://127.0.0.1:8099/ui/index.html#/')]
+OK    sem erros de JavaScript nas páginas  [[]]
+OK    a app continua aberta depois de tudo
+OK    conteúdo a 125 % sem barra horizontal  [[1.25, 676, 676]]
+OK    conteúdo a 150 % sem barra horizontal  [[1.5, 563, 563]]
+OK    botão fechar fecha a app
+OK    sem internet: ecrã próprio com «Tentar de novo»
+OK    a ponte aceita a fonte (FP.player.play)
+OK    toca o vídeo público por HTTP  [{'t': '26823', 'len': '1500006', 'tocar': 'True', 'video': 'h264 1280x720', 'audio': 'a52  1c', 'faixaAudio': '1', 'faixasAudio': '2', 'legenda': '-1', 'legendas': '0', 'falas': '0', 'comandos': 'escondidos', 'volume': '100', 'rate': '1', 'descodificados': '708', 'mostrados': '452', 'perdidos': '0', 'som': '860', 'buffersSom': '0'}]
+OK    a camada dos comandos está no leitor  [['http://127.0.0.1:8099/ui/index', 'about:blank']]
+OK    os comandos somem sozinhos  [escondidos]
+OK    com os comandos escondidos a camada não tem temporizadores nem animações
+OK    mexer o rato mostra-os
+OK    teclado: volume e velocidade  [('105', '1.25')]
+OK    teclado: espaço pausa  [False]
+OK    três toques em +10 s somam um só salto (o seek rápido cai na chave anterior)  [(50960, 64644)]
+OK    clicar a meio da barra vai para o meio  [('753248', '1500006')]
+OK    pausa  [('20834', '20834')]
+OK    avançar para os 5 minutos  [298633]
+OK    «em uso»: a conta fica a saber que este PC está a ver (Real-Debrid)  [['playingStart', 'playingBeat']]
+OK    fechar grava o ponto na conta pelas regras da web (datastorePut)  [('progresso entregue: 301 s de 1500', 301977)]
+OK    «em uso»: ao fechar o leitor liberta  [['playingStart', 'playingBeat', 'playingStop']]
+OK    continua do ponto guardado  [('300168', 301977)]
+OK    4K HEVC 10 bits: abre e descodifica  [{'t': '6542', 'len': '20000', 'tocar': 'True', 'video': 'hevc 3840x2160', 'audio': 'a52  6c,eac3 6c,dts  6c,trhd 6c', 'faixaAudio': '1', 'faixasAudio': '5', 'legenda': '5', 'legendas': '3', 'falas': '0', 'comandos': 'escondidos', 'volume': '100', 'rate': '1', 'descodificados': '378', 'mostrados': '157', 'perdidos': '0', 'som': '301', 'buffersSom': '0'}]
+OK    escolher entre as 4 faixas de áudio (AC3, E-AC3, DTS, TrueHD)  [[('AC3', '1', '707', '0'), ('E-AC3', '2', '936', '0'), ('DTS', '3', '1595', '0'), ('TrueHD', '4', '8426', '0')]]
+OK    escolher legendas embutidas (SRT e ASS)  [['5', '6']]
+OK    carregar uma legenda externa por HTTP (desenhada pela app)  [('30', '-1')]
