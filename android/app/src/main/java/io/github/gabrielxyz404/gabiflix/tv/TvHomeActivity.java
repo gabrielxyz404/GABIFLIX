@@ -35,6 +35,7 @@ import java.util.concurrent.ConcurrentHashMap;
 public class TvHomeActivity extends TvBase {
 
     private static final int BG = 0xFF07070A;
+    private int fundo = BG;   // o BG, ou preto com «Fundo preto puro» (lido ao abrir)
     private static final int RED = 0xFFF2434D;   // «Play» do logo e o toque de vermelho do fundo
     private static final int N = Services.ALL.size();
     private static final int RECS = 5;           // destaques: os cinco primeiros serviços
@@ -169,6 +170,8 @@ public class TvHomeActivity extends TvBase {
      */
     private static final class HeroScrim extends com.bumptech.glide.load.resource.bitmap.BitmapTransformation {
         private static final String ID = "io.github.gabrielxyz404.gabiflix.tv.HeroScrim.v5";
+        private final int rgb;   // a cor do fundo (muda com «Fundo preto puro»): entra na chave da cache
+        HeroScrim(int rgb) { this.rgb = rgb; }
         @Override protected android.graphics.Bitmap transform(@NonNull com.bumptech.glide.load.engine.bitmap_recycle.BitmapPool pool, @NonNull android.graphics.Bitmap src, int ow, int oh) {
             android.graphics.Bitmap out = pool.get(src.getWidth(), src.getHeight(), android.graphics.Bitmap.Config.RGB_565);   // metade da memória (e da textura) de um ARGB_8888; o degradê leva dither
             out.setHasAlpha(false);
@@ -176,7 +179,7 @@ public class TvHomeActivity extends TvBase {
             c.drawBitmap(src, 0, 0, null);
             float w = out.getWidth(), h = out.getHeight();
             android.graphics.Paint p = new android.graphics.Paint(android.graphics.Paint.DITHER_FLAG);
-            final int k = 0x07070A;   // a cor do fundo, sem opacidade
+            final int k = rgb;   // a cor do fundo, sem opacidade
             // esquerda: sombra suave só no canto do texto (~65 % no máximo) e a desaparecer até ~58 % da largura; a imagem vê-se inteira, também atrás do título
             p.setShader(new android.graphics.LinearGradient(0, 0, w * 0.58f, 0, new int[]{0xA6 << 24 | k, 0x80 << 24 | k, 0x45 << 24 | k, 0x16 << 24 | k, k},
                     new float[]{0f, 0.28f, 0.58f, 0.85f, 1f}, android.graphics.Shader.TileMode.CLAMP));
@@ -190,9 +193,9 @@ public class TvHomeActivity extends TvBase {
             c.drawRect(0, 0, w, h * 0.34f, p);
             return out;
         }
-        @Override public boolean equals(Object o) { return o instanceof HeroScrim; }
-        @Override public int hashCode() { return ID.hashCode(); }
-        @Override public void updateDiskCacheKey(@NonNull java.security.MessageDigest md) { md.update(ID.getBytes(java.nio.charset.Charset.forName("UTF-8"))); }
+        @Override public boolean equals(Object o) { return o instanceof HeroScrim && ((HeroScrim) o).rgb == rgb; }
+        @Override public int hashCode() { return ID.hashCode() + rgb; }
+        @Override public void updateDiskCacheKey(@NonNull java.security.MessageDigest md) { md.update((ID + (rgb == 0x07070A ? "" : "." + rgb)).getBytes(java.nio.charset.Charset.forName("UTF-8"))); }
     }
 
     @Override
@@ -202,6 +205,7 @@ public class TvHomeActivity extends TvBase {
         if (io.github.gabrielxyz404.gabiflix.MainActivity.duplicateLauncher(this)) { finish(); return; }   // ícone tocado com o app (e o filme) já abertos: não cobre a tarefa
         abertura = Abertura.preparar(this, b);   // arranque a frio: lê as imagens da abertura em paralelo com a construção da Início (montar() no fim do onCreate)
         TvTestHooks.init(this);   // só em builds de teste (GF_BENCH): site, API e biblioteca de mentira
+        fundo = Ui.bg(this, BG);
         new Thread(io.github.gabrielxyz404.gabiflix.Site::resolve).start(); // descobre já qual endereço do site responde
         getWindow().setBackgroundDrawable(null);   // sem fundo da janela: o destaque (imagem opaca) e a parte de baixo (fundo opaco) cobrem tudo, e não se pinta o ecrã inteiro duas vezes
         LinearLayout root = new LinearLayout(this);
@@ -218,7 +222,7 @@ public class TvHomeActivity extends TvBase {
             iv.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
             artBox.addView(iv, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         }
-        artBox.setBackgroundColor(BG);   // só até chegar a primeira imagem (depois sai: a imagem é opaca e cobre tudo)
+        artBox.setBackgroundColor(fundo);   // só até chegar a primeira imagem (depois sai: a imagem é opaca e cobre tudo)
         // a imagem fica FORA do destaque, por trás da página inteira: tem a altura do destaque + FADE, e desce por trás de «Os teus serviços» a desvanecer (o véu de baixo leva-a ao fundo)
         final int fade = Ui.du(this, 170);
         final FrameLayout.LayoutParams artLp = heroArtLp = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, Math.round(getResources().getDisplayMetrics().heightPixels * 0.6f) + fade, Gravity.TOP);
@@ -392,7 +396,7 @@ public class TvHomeActivity extends TvBase {
         // o destaque é a primeira secção da página: com o foco nos serviços ou no Continuar a ver, a página sobe e ele sai do ecrã; com o foco nos botões (ou no topo) volta.
         // Só uma translação da coluna (sem novo desenho nem carregamentos); o fundo liso cobre o que fica a descoberto em baixo.
         FrameLayout stage = new FrameLayout(this);
-        stage.setBackgroundColor(BG);
+        stage.setBackgroundColor(fundo);
         final FrameLayout page = new FrameLayout(this);   // a imagem (atrás) e a coluna (à frente) sobem juntas
         page.setClipChildren(false);
         page.addView(artBox, artLp);
@@ -548,7 +552,7 @@ public class TvHomeActivity extends TvBase {
             int h = Math.max(1, Math.round(w * (float) vh / vw));
             com.bumptech.glide.Glide.with(TvImages.safe(back.getContext())).load(url)
                     .diskCacheStrategy(com.bumptech.glide.load.engine.DiskCacheStrategy.ALL).skipMemoryCache(true)
-                    .format(com.bumptech.glide.load.DecodeFormat.PREFER_RGB_565).override(w, h).transform(new TvScrims.TopCrop(0.1f), new HeroScrim()).dontAnimate()
+                    .format(com.bumptech.glide.load.DecodeFormat.PREFER_RGB_565).override(w, h).transform(new TvScrims.TopCrop(0.1f), new HeroScrim(fundo & 0xFFFFFF)).dontAnimate()
                     .listener(new com.bumptech.glide.request.RequestListener<android.graphics.drawable.Drawable>() {
                         @Override public boolean onLoadFailed(com.bumptech.glide.load.engine.GlideException e, Object model, com.bumptech.glide.request.target.Target<android.graphics.drawable.Drawable> t, boolean first) {
                             if (alive() && seq == heroSeq) { recReal = true; paintPanel(s, f); }   // sem a imagem nova: fica a anterior
@@ -850,7 +854,7 @@ public class TvHomeActivity extends TvBase {
             iv.setImageDrawable(null);
         }
         heroImageUrl = "";
-        ((View) heroA.getParent()).setBackgroundColor(BG);
+        ((View) heroA.getParent()).setBackgroundColor(fundo);
     }
 
     @Override
@@ -985,8 +989,8 @@ public class TvHomeActivity extends TvBase {
         if (pr != null) sheetAvatar = pr.optString("avatar", "a1");
         final String title = pr != null ? pr.optString("name") : Conta.email(this);
         final String sub = pr != null ? Conta.email(this) : "";
-        sheet(title, sub, new String[]{Tr.t("Ajustar a TV ao filme"), Tr.t("Trocar de perfil"), Tr.f("Perfis (%d de %d)", Perfis.list().size(), Perfis.MAX), Tr.t("Língua do áudio") + ": " + AudioPref.label(AudioPref.current(this)), Tr.t("Sair da conta"), Tr.t("Fechar")},
-                new Runnable[]{null, () -> startActivity(new Intent(this, TvProfilesActivity.class).putExtra("switching", true)), () -> startActivity(new Intent(this, TvProfilesActivity.class).putExtra("manage", true)), this::chooseAudioLang, this::confirmLogout, null}, 0, rateOn);
+        sheet(title, sub, new String[]{Tr.t("Ajustar a TV ao filme"), Tr.t("Trocar de perfil"), Tr.f("Perfis (%d de %d)", Perfis.list().size(), Perfis.MAX), Tr.t("Língua do áudio") + ": " + AudioPref.label(AudioPref.current(this)), Tr.t("Fundo preto puro") + ": " + (Ui.amoled(this) ? Tr.t("Ligado") : Tr.t("Desligado")), Tr.t("Sair da conta"), Tr.t("Fechar")},
+                new Runnable[]{null, () -> startActivity(new Intent(this, TvProfilesActivity.class).putExtra("switching", true)), () -> startActivity(new Intent(this, TvProfilesActivity.class).putExtra("manage", true)), this::chooseAudioLang, () -> { Ui.setAmoled(this, !Ui.amoled(this)); recreate(); }, this::confirmLogout, null}, 0, rateOn);
         sheetAvatar = null;
     }
 

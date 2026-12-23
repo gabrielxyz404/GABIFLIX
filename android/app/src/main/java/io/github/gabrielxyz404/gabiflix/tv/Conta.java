@@ -1034,6 +1034,30 @@ final class Conta {
         put(c, it);
     }
 
+    /** «Marcar temporada como vista» (ou desmarcar): relê a conta e grava uma só vez (SeasonMark); devolve o que mudou, para «Anular» */
+    static SeasonMark.Change setSeasonWatched(Context c, JSONObject meta, JSONArray videos, List<String> list, boolean on) throws Exception {
+        JSONObject it = freshItem(c, meta);
+        SeasonMark.Change ch = SeasonMark.apply(it, videos, episodeIds(videos), list, on, today(), now());
+        if (!fakeLib) put(c, it);   // nos testes (biblioteca de mentira) fica só na cópia em memória
+        return ch;
+    }
+
+    static void undoSeason(Context c, JSONObject meta, JSONArray videos, SeasonMark.Change ch) throws Exception {
+        JSONObject it = freshItem(c, meta);
+        SeasonMark.undo(it, episodeIds(videos), ch);
+        if (!fakeLib) put(c, it);
+    }
+
+    /** os episódios já estreados desta temporada */
+    static List<String> airedOfSeason(JSONArray videos, int season) { return SeasonMark.aired(videos, season, today()); }
+
+    /** os episódios vistos deste título, pela cópia da conta que há em memória */
+    static java.util.Set<String> watchedIds(String id, JSONArray videos) {
+        JSONObject it = cachedItem(id), st = it == null ? null : it.optJSONObject("state");
+        if (st == null || st.isNull("watched")) return new java.util.HashSet<>();
+        return EpisodeFlow.watchedSet(st.optString("watched", null), episodeIds(videos));
+    }
+
     /** "Remover" do Continuar assistindo: a linha do tempo volta ao início */
     static void rewind(Context c, String id) throws Exception {
         JSONObject it = library(c, false).get(id);
