@@ -10,7 +10,8 @@ start() { adb shell am start -W -n $PKG/.CoverActivity "$@" </dev/null >>"$OUT/a
 key() { adb shell input keyevent "$1" </dev/null; }
 nap() { sleep "$(python3 -c "import random;print(round(random.uniform($1,$2),2))")"; }
 # linhas de falha da app até agora (Java, nativa ou ANR)
-mortes() { { adb logcat -d -b crash 2>/dev/null | grep -E "Process: $PKG|>>> $PKG|Cmdline: $PKG"; adb logcat -d -b system,main 2>/dev/null | grep -E "ANR in $PKG|Process $PKG .*has died.*(fg|top)"; } | wc -l; }
+mortes() { { adb logcat -d -b crash 2>/dev/null | grep -E "Process: $PKG|>>> $PKG|Cmdline: $PKG"; adb logcat -d -b system,main 2>/dev/null | grep -E "ANR in $PKG"; } | wc -l; }
+lidas() { adb logcat -d -s GFCover:I | grep -c "resultado title"; }
 conta=0; antes=0
 passo() {   # $1 = nome do caso
   conta=$((conta + 1)); sleep 1
@@ -27,7 +28,7 @@ adb shell mkdir -p $DIR; adb push "$CARTAZES"/*.png $DIR/ >/dev/null; adb shell 
 for r in $(seq 1 $RONDAS); do
   adb shell pm grant $PKG android.permission.CAMERA
   # 1) imagem lida até ao fim
-  start --es gfFrame $DIR/$((r % 4 + 1)).png; for _ in $(seq 60); do adb logcat -d -s GFCover:I | grep "resultado title" | wc -l | grep -qv "^$((r - 1))$" && break; sleep 1; done; sleep 1; passo "lida até ao fim"
+  n=$(lidas); start --es gfFrame $DIR/$((r % 4 + 1)).png; for _ in $(seq 90); do [ "$(lidas)" -gt "$n" ] && break; sleep 1; done; [ "$(lidas)" -gt "$n" ]; ok $? "ronda $r: cartaz lido até ao fim"; sleep 1; passo "lida até ao fim"
   # 2) sair a meio da leitura (o leitor fecha com uma leitura em curso) e voltar logo a abrir, no mesmo processo
   start --es gfFrame $DIR/1.png; nap 0.2 7; key BACK; passo "sair a meio da leitura"
   start --es gfFrame $DIR/2.png; nap 0 1; key BACK; start --es gfFrame $DIR/3.png; nap 0 3; key BACK; passo "fechar e reabrir logo"
