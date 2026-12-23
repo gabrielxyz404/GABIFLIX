@@ -407,6 +407,7 @@
 "Abrir":"Abrir",
 "Só por Wi-Fi":"Solo con Wi-Fi",
 "Transferir o próximo episódio":"Descargar el siguiente episodio",
+<<<<<<< HEAD
 "Surpresa":"Sorpresa",
 "Escolhemos por ti":"Elegimos por ti",
 "Outra":"Otra",
@@ -418,4 +419,17 @@
 "Ainda não há histórico neste perfil.":"Este perfil aún no tiene historial.",
 "Não repete o que já viste":"No repite lo que ya viste",
 "Não há nada novo para sugerir.":"No hay nada nuevo que sugerir."
+=======
+"a transferir":"descargando",
+"Vê o que transferiste para ver sem internet.":"Mira lo que has descargado para ver sin internet.",
+"Fundo preto puro":"Fondo negro puro",
+"Fundo totalmente preto: mais contraste e menos bateria nos ecrãs OLED. Só neste aparelho.":"Fondo totalmente negro: más contraste y menos batería en pantallas OLED. Solo en este dispositivo.",
+"Marcar temporada como vista":"Marcar temporada como vista",
+"Desmarcar temporada":"Desmarcar temporada",
+"Temporada marcada como vista":"Temporada marcada como vista",
+"Temporada desmarcada":"Temporada desmarcada",
+"Com {n}":"Con {n}",
+"Realizado por {n}":"Dirigido por {n}",
+"Outros resultados":"Otros resultados"
+>>>>>>> 265db43244a02953338d86ff6eb86025679e2af2
 };

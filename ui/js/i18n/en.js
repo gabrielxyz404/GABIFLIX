@@ -444,6 +444,7 @@
 "Abrir":"Open",
 "Só por Wi-Fi":"Wi-Fi only",
 "Transferir o próximo episódio":"Download the next episode",
+<<<<<<< HEAD
 "Surpresa":"Surprise",
 "Escolhemos por ti":"We pick for you",
 "Trailer":"Trailer",
@@ -456,4 +457,17 @@
 "Ainda não há histórico neste perfil.":"No history in this profile yet.",
 "Não repete o que já viste":"Never repeats what you’ve watched",
 "Não há nada novo para sugerir.":"Nothing new to suggest."
+=======
+"a transferir":"downloading",
+"Vê o que transferiste para ver sem internet.":"See what you downloaded to watch without internet.",
+"Fundo preto puro":"Pure black background",
+"Fundo totalmente preto: mais contraste e menos bateria nos ecrãs OLED. Só neste aparelho.":"Fully black background: more contrast and less battery on OLED screens. This device only.",
+"Marcar temporada como vista":"Mark season as watched",
+"Desmarcar temporada":"Unmark season",
+"Temporada marcada como vista":"Season marked as watched",
+"Temporada desmarcada":"Season unmarked",
+"Com {n}":"With {n}",
+"Realizado por {n}":"Directed by {n}",
+"Outros resultados":"Other results"
+>>>>>>> 265db43244a02953338d86ff6eb86025679e2af2
 };
