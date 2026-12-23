@@ -1,0 +1,80 @@
+12-23 05:02:23.952  1663  1663 D AndroidRuntime: >>>>>> START com.android.internal.os.ZygoteInit uid 0 <<<<<<
+12-23 05:02:23.964  1688  1688 I ServiceManagement: Registered android.hardware.drm@1.0::IDrmFactory/default (start delay of 272ms)
+12-23 05:02:23.964  1688  1688 I ServiceManagement: Removing namespace from process name android.hardware.drm@1.0-service to drm@1.0-service.
+12-23 05:02:23.964  1688  1688 I         : Registration complete for android.hardware.drm@1.0::IDrmFactory/default.
+12-23 05:02:23.964  1688  1688 I ServiceManagement: Registered android.hardware.drm@1.0::ICryptoFactory/default (start delay of 273ms)
+12-23 05:02:23.964  1688  1688 I ServiceManagement: Removing namespace from process name android.hardware.drm@1.0-service to drm@1.0-service.
+12-23 05:02:23.964  1688  1688 I         : Registration complete for android.hardware.drm@1.0::ICryptoFactory/default.
+12-23 05:02:23.975  1663  1663 I AndroidRuntime: Using default boot image
+12-23 05:02:23.975  1663  1663 I AndroidRuntime: Leaving lock profiling enabled
+12-23 05:02:23.976  1663  1663 I zygote64: option[0]=-Xzygote
+12-23 05:02:23.976  1663  1663 I zygote64: option[1]=exit
+12-23 05:02:23.976  1663  1663 I zygote64: option[2]=vfprintf
+12-23 05:02:23.976  1663  1663 I zygote64: option[3]=sensitiveThread
+12-23 05:02:23.976  1663  1663 I zygote64: option[4]=-verbose:gc
+12-23 05:02:23.976  1663  1663 I zygote64: option[5]=-Xms4m
+12-23 05:02:23.976  1663  1663 I zygote64: option[6]=-Xmx512m
+12-23 05:02:23.976  1663  1663 I zygote64: option[7]=-Xusejit:true
+12-23 05:02:23.976  1663  1663 I zygote64: option[8]=-Xjitsaveprofilinginfo
+12-23 05:02:23.976  1663  1663 I zygote64: option[9]=-XjdwpOptions:suspend=n,server=y
+12-23 05:02:23.976  1663  1663 I zygote64: option[10]=-XjdwpProvider:default
+12-23 05:02:23.976  1663  1663 I zygote64: option[11]=-Xlockprofthreshold:500
+12-23 05:02:23.976  1663  1663 I zygote64: option[12]=-Ximage-compiler-option
+12-23 05:02:23.976  1663  1663 I zygote64: option[13]=--runtime-arg
+--
+12-23 05:02:24.369  1664  1664 D AndroidRuntime: >>>>>> START com.android.internal.os.ZygoteInit uid 0 <<<<<<
+12-23 05:02:24.375  1683  1683 I ServiceManagement: Registered android.hardware.soundtrigger@2.0::ISoundTriggerHw/default (start delay of 703ms)
+12-23 05:02:24.375  1683  1683 I audiohalservice: Registration complete for android.hardware.soundtrigger@2.0::ISoundTriggerHw/default.
+12-23 05:02:24.375  1568  1568 I hwservicemanager: getTransport: Cannot find entry android.hardware.bluetooth.audio@2.0::IBluetoothAudioProvidersFactory/default in either framework or device manifest.
+12-23 05:02:24.375  1683  1683 E audiohalservice: Could not get passthrough implementation for android.hardware.bluetooth.audio@2.0::IBluetoothAudioProvidersFactory/default.
+12-23 05:02:24.375  1683  1683 W audiohalservice: Could not register Bluetooth Audio API 2.0
+12-23 05:02:24.375  1568  1568 I hwservicemanager: getTransport: Cannot find entry android.hardware.bluetooth.a2dp@1.0::IBluetoothAudioOffload/default in either framework or device manifest.
+12-23 05:02:24.375  1683  1683 E audiohalservice: Could not get passthrough implementation for android.hardware.bluetooth.a2dp@1.0::IBluetoothAudioOffload/default.
+12-23 05:02:24.375  1683  1683 W audiohalservice: Could not register Bluetooth audio offload 1.0
+12-23 05:02:24.378  1764  1764 W /system/bin/mediaextractor: libminijail[1764]: logging seccomp filter failures
+12-23 05:02:24.379  1568  1568 I hwservicemanager: getTransport: Cannot find entry android.hardware.keymaster@4.0::IKeymasterDevice/default in either framework or device manifest.
+12-23 05:02:24.379  1761  1761 I keystore: found android.hardware.keymaster@3.0::IKeymasterDevice with interface name default and seclevel SOFTWARE
+12-23 05:02:24.379  1761  1761 W keystore: No secure Keymaster implementation found, but device offers insecure Keymaster HAL. Using as default.
+12-23 05:02:24.388  1761  1761 I ServiceManagement: Registered android.system.wifi.keystore@1.0::IKeystore/default (start delay of 317ms)
+12-23 05:02:24.389  1771  1771 I ServiceManagement: Registered android.hardware.radio@1.1::IRadio/slot1 (start delay of 307ms)
+--
+12-23 05:02:24.510  1664  1664 I AndroidRuntime: Using default boot image
+12-23 05:02:24.510  1664  1664 I AndroidRuntime: Leaving lock profiling enabled
+12-23 05:02:24.541  1711  1711 I FastMixerState: sMaxFastTracks = 8
+12-23 05:02:24.542  1711  1711 V MediaUtils: physMem: 2089566208
+12-23 05:02:24.542  1711  1711 V MediaUtils: requested limit: 417913240
+12-23 05:02:24.542  1711  1711 I libc    : malloc_limit: Allocation limit enabled, max size 417913240 bytes
+12-23 05:02:24.544  1664  1664 I zygote  : option[0]=-Xzygote
+12-23 05:02:24.544  1664  1664 I zygote  : option[1]=exit
+12-23 05:02:24.544  1664  1664 I zygote  : option[2]=vfprintf
+12-23 05:02:24.544  1664  1664 I zygote  : option[3]=sensitiveThread
+12-23 05:02:24.544  1664  1664 I zygote  : option[4]=-verbose:gc
+12-23 05:02:24.544  1664  1664 I zygote  : option[5]=-Xms4m
+12-23 05:02:24.544  1664  1664 I zygote  : option[6]=-Xmx512m
+12-23 05:02:24.544  1664  1664 I zygote  : option[7]=-Xusejit:true
+12-23 05:02:24.544  1664  1664 I zygote  : option[8]=-Xjitsaveprofilinginfo
+12-23 05:02:24.544  1664  1664 I zygote  : option[9]=-XjdwpOptions:suspend=n,server=y
+--
+12-23 05:02:27.776  2219  2219 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-23 05:02:27.758  2057  2057 I chatty  : uid=10117 com.google.android.gms.persistent identical 2 lines
+12-23 05:02:27.758  2057  2057 E ActivityThread: Failed to find provider info for com.google.android.gsf.gservices
+12-23 05:02:27.779  2076  2076 D SystemUIBootTiming: StartServicescom.android.systemui.volume.VolumeUI took to complete: 190ms
+12-23 05:02:27.785  1900  1990 I ActivityManager: Process WebViewLoader-x86 (pid 2219) has died: psvc PER 
+12-23 05:02:27.785  1664  1664 I Zygote  : Process 2219 exited cleanly (0)
+12-23 05:02:27.785  1900  1941 I libprocessgroup: Successfully killed process cgroup uid 1037 pid 2219 in 0ms
+12-23 05:02:27.791  1662  1662 W ServiceManager: Permission failure: android.permission.NETWORK_STACK from uid=1073 pid=2267
+12-23 05:02:27.791  2057  2057 E ChimeraCfgMgr: Failed to read module config: java.io.FileNotFoundException: /data/user_de/0/com.google.android.gms/app_chimera/current_config.fb: open failed: ENOENT (No such file or directory)
+12-23 05:02:27.791  2057  2057 E ActivityThread: Failed to find provider info for com.google.android.gsf.gservices
+12-23 05:02:27.792  2057  2057 E GservicesValue: Gservices key not whitelisted for directboot access: gms:chimera:dev_module_blacklist
+12-23 05:02:27.802  2076  2296 I OMXClient: IOmx service obtained
+12-23 05:02:27.802  1770  1841 I OMXMaster: makeComponentInstance(OMX.google.vorbis.decoder) in android.hardwar process
+12-23 05:02:27.803  1770  1841 E OMXNodeInstance: getConfig(0xf4f3c000:google.vorbis.decoder, ConfigAndroidVendorExtension(0x6f100004)) ERROR: Undefined(0x80001001)
+12-23 05:02:27.805  1714  1799 E SurfaceFlinger: ro.sf.lcd_density must be defined as a build property
+--
+12-23 05:02:27.833  2227  2227 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-23 05:02:27.833  1664  1664 D Zygote  : Forked child process 2307
+12-23 05:02:27.835  1663  1663 I Zygote  : Process 2227 exited cleanly (0)
+12-23 05:02:27.835  2307  2307 I WebViewZygoteInit: Starting WebViewZygoteInit
+12-23 05:02:27.835  1900  2207 W ZygoteProcess: Got error connecting to zygote, retrying. msg= Connection refused
+12-23 05:02:27.836  1900  1930 E GnssLocationProvider: android_location_GnssLocationProvider_set_agps_server: AGPS interface not supported
+12-23 05:02:27.837  1900  2018 D WificondControl: Setting up interface for client mode
