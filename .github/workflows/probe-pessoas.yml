@@ -1,0 +1,17 @@
+name: Sonda pesquisa por pessoas
+on:
+  push:
+    branches: ['probe-pessoas-run-**']
+permissions:
+  contents: write
+jobs:
+  sonda:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tools/probe/probe.py | tee out.log; mv out.log out/
+      - name: Publicar saída
+        run: |
+          cd out && git init -q && git checkout -q -b out && git add -A && git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm saida
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" "out:probe-pessoas-out-${{ github.run_number }}"
