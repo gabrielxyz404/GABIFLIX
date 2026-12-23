@@ -1,0 +1,53 @@
+OK    instalação silenciosa sem pedir administrador  [(0, 6)]
+OK    atalho no menu Iniciar
+OK    o instalador escolheu a arquitetura certa  [['win-arm64']]
+OK    abre o site publicado (primeira abertura)
+OK    abre o site publicado (segunda abertura)
+OK    a UI reconhece a app de Windows e tem a ponte  [{'app': 'mac', 'win': True, 'ponte': 'object', 'v': 5, 'w': 1028, 'h': 749, 'dpr': 1, 'fs': True}]
+OK    entrar com a conta FramePlay (servidor de imitação)  [#/perfis]
+OK    escolher o perfil leva ao Início  [#/]
+OK    página #/servico/netflix desenha
+OK    página #/detail/movie/tt0816692 desenha
+OK    página #/detail/series/tt0944947 desenha
+OK    página #/search desenha
+OK    página #/library desenha
+OK    página #/surpresa desenha
+OK    página #/trailers desenha
+OK    página #/settings desenha
+OK    página #/addons desenha
+FALHA Trailers: o leitor do YouTube carrega dentro do WebView2  [[]]
+OK    «Real-Debrid em uso» noutro aparelho chega a este  [O Real-Debrid está em uso. Escolhe uma fonte TorBox.]
+OK    teclado: Ctrl+2, Ctrl+F (cursor no campo), Ctrl+, e Esc para voltar  [('#/library', ['#/search', 'fp-search-input'], '#/settings', '#/search')]
+OK    as dicas mostram Ctrl em vez de ⌘  [['Ctrl+F', 'Ctrl+F']]
+OK    ecrã inteiro: F11 entra e Esc sai  [janela 1024x768 dpi 96 cheio=True]
+OK    a janela não fica abaixo do mínimo  [janela 860x560 dpi 96]
+OK    uma ligação externa vai para o navegador e a app fica onde está
+OK    a janela não sai da app para outro site  [http://127.0.0.1:8099/ui/index.html#/]
+OK    um iframe não recebe a ponte nem consegue mandar comandos  [undefined]
+OK    uma só instância: a segunda sai e a primeira fica
+OK    minimizada: a página é suspensa  [minimizada: página suspensa=True]
+OK    volta a responder depois de restaurar
+FALHA sem erros de JavaScript nas páginas  [["Cannot read properties of undefined (reading 'start')"]]
+OK    a app continua aberta depois de tudo
+OK    conteúdo a 125 % sem barra horizontal  [[1.25, 724, 709]]
+OK    conteúdo a 150 % sem barra horizontal  [[1.5, 604, 589]]
+OK    sem internet: ecrã próprio com «Tentar de novo»
+FALHA vídeo de teste público (o do mac.yml) disponível
+FALHA a ponte aceita a fonte (FP.player.play)
+FALHA toca o vídeo público por HTTP  [{}]
+FALHA pausa  [(None, None)]
+FALHA avançar para os 5 minutos  [None]
+FALHA «em uso»: a conta fica a saber que este PC está a ver (Real-Debrid)  [[]]
+FALHA fechar grava o ponto na conta pelas regras da web (datastorePut)  [(None, 0)]
+FALHA «em uso»: ao fechar o leitor liberta  [[]]
+OK    continua do ponto guardado  [(None, 0)]
+OK    4K HEVC 10 bits: abre e descodifica  [{'t': '5867', 'tocar': 'True', 'video': 'hevc 3840x2160', 'audio': 'a52  6c,eac3 6c,dts  6c,trhd 6c', 'faixaAudio': '1', 'faixasAudio': '5', 'legenda': '5', 'legendas': '3', 'descodificados': '346', 'mostrados': '136', 'perdidos': '5', 'som': '280', 'buffersSom': '0'}]
+OK    escolher entre as 4 faixas de áudio (AC3, E-AC3, DTS, TrueHD)  [[('AC3', '1', '678', '0'), ('E-AC3', '2', '910', '0'), ('DTS', '3', '1581', '0'), ('TrueHD', '4', '8396', '0')]]
+OK    escolher legendas embutidas (SRT e ASS)  [['5', '6']]
+OK    carregar uma legenda externa por HTTP  [(3, '4', '7')]
+OK    AV1 10 bits: descodifica  [{'t': '5482', 'tocar': 'True', 'video': 'av01 1920x1080', 'audio': 'Opus 1c', 'faixaAudio': '1', 'faixasAudio': '2', 'legenda': '-1', 'legendas': '0', 'descodificados': '290', 'mostrados': '131', 'perdidos': '0', 'som': '431', 'buffersSom': '0'}]
+OK    a app continua aberta depois do leitor
+OK    os registos não têm endereços de vídeo
+OK    atualização com o ficheiro alterado é recusada
+OK    atualização dentro da app: descarrega, confere, instala e volta a abrir  [('2.6.1.0', '2.6.2.0', 1)]
+OK    desinstalar tira a app e o atalho
