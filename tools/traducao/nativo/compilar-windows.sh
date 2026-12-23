@@ -34,13 +34,13 @@ git checkout -q app/CMakeLists.txt
 cat >> app/CMakeLists.txt <<CM
 add_library(gfbergamot SHARED gf_bergamot_jni.cpp)
 target_include_directories(gfbergamot PRIVATE "$TRAB/inc")
-target_link_libraries(gfbergamot PRIVATE bergamot-translator psapi)
+target_link_libraries(gfbergamot PRIVATE bergamot-translator psapi shlwapi)
 target_link_options(gfbergamot PRIVATE -static -Wl,--gc-sections -Wl,-s)
 set_target_properties(gfbergamot PROPERTIES PREFIX "")
 CM
-"$AQUI/win/remendos.sh"
+"$AQUI/win/remendos.sh" $A
 export CMAKE_POLICY_VERSION_MINIMUM=3.5
-X=(-DUSE_RUY_SGEMM=on -DUSE_ONNX_SGEMM=off); [ $A = arm64 ] && X+=(-DUSE_RUY=on)
+X=(-DUSE_RUY=on -DUSE_RUY_SGEMM=on -DUSE_ONNX_SGEMM=off)
 cmake -S . -B build -G Ninja -DCMAKE_TOOLCHAIN_FILE="$TRAB/cadeia.cmake" -DCMAKE_BUILD_TYPE=Release -DUSE_WASM_COMPATIBLE_SOURCE=on "${X[@]}" -DBUILD_ARCH=$ARCH -DCOMPILE_UNIT_TESTS=off -DCOMPILE_TESTS=off -DGIT_SUBMODULE=OFF \
   -DCMAKE_PROJECT_INCLUDE="$AQUI/arm-defs.cmake" -DCMAKE_POLICY_VERSION_MINIMUM=3.5 -DSSPLIT_USE_INTERNAL_PCRE2=OFF -DPCRE2_LIBRARIES="$PD/lib/libpcre2-8.a" -DPCRE2_INCLUDE_DIRS="$PD/include" \
   -DCMAKE_C_FLAGS_RELEASE="-O2 -g0 -DPCRE2_STATIC" -DCMAKE_CXX_FLAGS_RELEASE="-O2 -g0 -DPCRE2_STATIC" > cmake.log 2>&1 || { echo "=== CMAKE"; tail -60 cmake.log; exit 1; }

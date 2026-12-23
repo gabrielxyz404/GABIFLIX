@@ -16,4 +16,10 @@ troca $M/sentencepiece/src/trainer_interface.cc 's/constexpr (unicode_script::Sc
 # memória alinhada: no Windows pede-se e devolve-se pelo par próprio
 troca src/translator/aligned.h 's/#ifdef _MSC_VER\n\/\/ Ensure[^\n]*\n#include <vcruntime.h>\n/#ifdef _WIN32\n/; s/#ifdef _MSC_VER/#ifdef _WIN32/g'
 [ -f $M/simd_utils/sse2neon.h ] && troca $M/simd_utils/sse2neon.h 's/(FORCE_INLINE void _mm_free\(void \*addr\)\n\{\n    )free\(addr\)/$1_aligned_free(addr)/; s/(FORCE_INLINE void \*_mm_malloc\(size_t size, size_t align\)\n)\{.*?\n\}\n/$1\{\n    return _aligned_malloc(size, align < 8 ? 8 : align);\n}\n/s'
+# este cpuinfo não conhece o Windows em ARM (não arranca e o ruy ficava sem dotprod): pergunta-se ao próprio Windows (43 = PF_ARM_V82_DP_INSTRUCTIONS_AVAILABLE)
+if [ "${1:-}" = arm64 ]; then
+  troca $M/ruy/ruy/cpuinfo.cc 's/return EnsureInitialized\(\) && cpuinfo_has_arm_neon_dot\(\);/return IsProcessorFeaturePresent(43);/; s/\nnamespace ruy \{/\n#include <windows.h>\n\nnamespace ruy \{/'
+  # x18 é do sistema no Windows em ARM: o assembly do ruy não lhe pode tocar
+  ! grep -rnE '\b[xw]18\b' $M/ruy/ruy --include=*.cc --include=*.h || exit 1
+fi
 exit 0
