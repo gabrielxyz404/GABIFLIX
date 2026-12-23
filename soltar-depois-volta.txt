@@ -1,0 +1,130 @@
+=== SOLTAR depois saiu ===
+pos 114878 spu=1000 atraso=0
+pos 114878 spu=1000 atraso=0
+pos 114878 spu=1000 atraso=0
+AUDIOSYNC estado: st=nova executando=false tocando=false carregando=false faixa=1000 baixadas=1 addedSubs=1 embeddedKnown=true faixas=[-1:Desativado; 1000:app-1.srt(baixada); ] cand=true | pss=67MB java=17/512MB nativo=23MB livre=1147MB limiar=144MB poucaMemoria=false
+pos 114878 spu=1000 atraso=0
+pos 114878 spu=1000 atraso=0
+pos 114878 spu=1000 atraso=0
+pos 114878 spu=1000 atraso=0
+leitor solto ao sair: a soltar na posição 114878 ms. antes: pss=64MB java=15/512MB nativo=23MB livre=1149MB limiar=144MB poucaMemoria=false
+leitor solto ao sair: pss=44MB java=5/512MB nativo=18MB livre=1191MB limiar=144MB poucaMemoria=false (soltar levou 3 ms na tela)
+=== SOLTAR depois depois-de-14s ===
+leitor solto: a tela voltou, reabre no ponto 114878 ms
+ciclo: onResume, tocando=false, tempo=-1, escala=0, atraso=0, vista=nenhuma 0x0, vout=false
+AUDIOSYNC GATILHO motivo=voltou-ao-app(onResume) legenda=de6cd5003f57c5f3|http://10.0.2.2:8000/a1.srt#raw decisão=ignorado: o ciclo decide sozinho (sem gatilho próprio) [análises=1 sem_confiança=1 estado=nova]
+ciclo: onPause, tocando=false, tempo=-1, escala=0, atraso=0, vista=nenhuma 0x0, vout=false
+ciclo: onStop, tocando=false, tempo=-1, escala=0, atraso=0, vista=nenhuma 0x0, vout=false
+memória do filme ao fechar: pico_pss=66 MB pico_nativo=23 MB (amostras=5) | buffer=40 MB
+ciclo: processo recriado pelo sistema, volta do ponto 114878 ms
+perfil=- legendas=- áudio=-
+língua das legendas: pt (omissão)
+motor: exo (extra gfMotor) | TV
+buffer: 40 MB (1080p ou menos) | livre-limiar 1052 MB, total 1981 MB, pilha Java livre 506 MB, poucaMemoria=false, baixaRAM=false, pedido=false
+arranque: ponto guardado 114878 ms, exo abre já nele
+hash=de6cd5003f57c5f3 tamanho=91526045 arquivo=teste.mkv
+Hash calculado, mas a busca de legendas falhou
+candidatas para baixar: 1 (do site: 1)
+ciclo: onStart, tocando=false, tempo=114878, escala=0, atraso=0, vista=TextureView 0x0, vout=true
+ciclo: onResume, tocando=false, tempo=114878, escala=0, atraso=0, vista=TextureView 0x0, vout=true
+sem referência embutida: o arquivo não tem faixas de legenda
+legendas PT válidas: 1 de 1; referências baixadas: 0
+alinhamento com 0 referência(s):
+  sem referência (nem outro idioma, nem PT do hash) e menos de 2 PT para comparar: ranking antigo
+  alinhadas: 0
+pré-arranque: duração do ficheiro pelo cabeçalho 300 s; espera extra 0 ms (sonda 42 ms desde o início, 131072 bytes)
+tradução no aparelho: desligada (TV)
+memória do filme: pss=45 MB nativo=18 MB | pico_pss=45 MB pico_nativo=18 MB (amostras=1)
+motor Exo: faixas lidas: vídeo video/avc, áudio 2 (a tocar audio/mp4a-latm), legendas embutidas de texto 0
+ciclo: evento Vout, saídas=1
+retomada: o motor abriu já em 114878 ms; sem salto
+vista: faixa 1280x720 -> fica TextureView
+4K real: imagem 1280x720
+vistas do vídeo: TextureView(vídeo)
+AUDIOSYNC T0 primeiro_quadro
+AUDIOSYNC pronto (sem limite de dados; automático=true, começa 0 s depois de a legenda ficar ativa; resultado confiante vale 30 dias e não se reverifica; sem confiança: 1 nova tentativa em 45 s; salto grande = 600 s)
+legenda PT embutida: não há
+ranking das legendas:
+  referência de fim=0ms (sem referência), duração=300021ms
+  #0 fim=299600ms hash=false corrigida=false nota=0.0756
+escolhida: candidata #0; melhor baixada: #0 alinhada=false nota=0.00 deslocamento=0ms hash=false corrigida=false; 1 no menu
+atraso da legenda ativa (d3:u|h:de6cd5003f57c5f3|http://10.0.2.2:8000/a1.srt#raw): 0 ms
+pos 116075 spu=1000 atraso=0
+pos 116491 spu=1000 atraso=0
+legenda do app: ligada
+legenda do app: 30 falas da faixa ativa (lidas em segundo plano em 2 ms)
+pos 116929 spu=1000 atraso=0
+AUDIOSYNC estado: st=- executando=false tocando=true carregando=false faixa=1000 baixadas=1 addedSubs=1 embeddedKnown=true faixas=[-1:Desativado; 1000:app-1.srt(baixada); ] cand=true | pss=60MB java=15/512MB nativo=18MB livre=1177MB limiar=144MB poucaMemoria=false
+AUDIOSYNC legenda ativa: de6cd5003f57c5f3|http://10.0.2.2:8000/a1.srt#raw (nova nesta sessão)
+AUDIOSYNC GATILHO motivo=troca-de-legenda legenda=de6cd5003f57c5f3|http://10.0.2.2:8000/a1.srt#raw decisão=avaliar (espera 0 s tocando; se há resultado guardado, não analisa) [análises=0 sem_confiança=0 estado=nova]
+legenda do app: tempo 117151 ms, atraso 0 ms, est 117151 ms -> "Você não sabe o que ela fez para nós, mas eu também estou aqui [ALFA 12 @110s]/e isso é uma linha de baixo que tem de ficar inteira, com você"
+pos 117301 spu=1000 atraso=0
+cadência: filme ? quadros/s (quadro, a tocar), ecrã 1920x1080 a 60 Hz, modos [1920x1080@60.000#1]
+cadência: sem troca (cadência desconhecida)
+pos 117761 spu=1000 atraso=0
+pos 118206 spu=1000 atraso=0
+pos 118641 spu=1000 atraso=0
+pos 119047 spu=1000 atraso=0
+pos 119487 spu=1000 atraso=0
+legenda do app: tempo 119642 ms, atraso 0 ms, est 119642 ms -> (nada)
+legenda do app: tempo 119853 ms, atraso 0 ms, est 119853 ms -> "Você não sabe o que ela fez para nós, mas eu também estou aqui [ALFA 13 @120s]/e isso é uma linha de baixo que tem de ficar inteira, com você"
+pos 119897 spu=1000 atraso=0
+AUDIOSYNC marca antiga de recusa ignorada: a recusa já não bloqueia a legenda (v2)
+AUDIOSYNC GATILHO motivo=início legenda=de6cd5003f57c5f3|http://10.0.2.2:8000/a1.srt#raw decisão=análise [análises=1 sem_confiança=0 estado=nova]
+AUDIOSYNC antes da análise: saúde da reprodução: amostras=3 paradas=0 razão_mínima=0.95 carregando=0 quadros_perdidos=0
+AUDIOSYNC começando: posição 120 s, duração 300 s, atraso atual 0 ms, faixa de áudio -100
+AUDIOSYNC t_play_ms=4060 origem=audio
+AUDIOSYNC resultado: poucas falas na legenda | vad=? janelas=0 captura=0 ms vad=0 ms (cpu 0) solve=0 ms (cpu 0) cpu_thread=4 ms total=5 ms leitura_estimada=0 MB leitura_real=? pss=61->61 MB java=15->15 MB
+AUDIOSYNC saúde da reprodução: amostras=0 paradas=0 razão_mínima=0.00 carregando=0 quadros_perdidos=0
+AUDIOSYNC o áudio não tem certeza: legenda deixada como estava
+AUDIOSYNC GATILHO motivo=sem-confiança legenda=de6cd5003f57c5f3|http://10.0.2.2:8000/a1.srt#raw decisão=agendar UMA segunda tentativa em 45 s: o áudio não tem certeza [análises=1 sem_confiança=1 estado=nova]
+pos 120297 spu=1000 atraso=0
+pos 120697 spu=1000 atraso=0
+pos 121113 spu=1000 atraso=0
+pos 121519 spu=1000 atraso=0
+pos 121929 spu=1000 atraso=0
+pos 122345 spu=1000 atraso=0
+pos 122778 spu=1000 atraso=0
+pos 123163 spu=1000 atraso=0
+pos 123580 spu=1000 atraso=0
+pos 123966 spu=1000 atraso=0
+pos 124383 spu=1000 atraso=0
+pos 124785 spu=1000 atraso=0
+pos 125190 spu=1000 atraso=0
+pos 125618 spu=1000 atraso=0
+pos 126016 spu=1000 atraso=0
+pos 126426 spu=1000 atraso=0
+pos 126823 spu=1000 atraso=0
+pos 127223 spu=1000 atraso=0
+pos 127641 spu=1000 atraso=0
+pos 128014 spu=1000 atraso=0
+pos 128437 spu=1000 atraso=0
+pos 128859 spu=1000 atraso=0
+pos 129251 spu=1000 atraso=0
+pos 129661 spu=1000 atraso=0
+legenda do app: tempo 129661 ms, atraso 0 ms, est 129661 ms -> (nada)
+legenda do app: tempo 129875 ms, atraso 0 ms, est 129875 ms -> "Você não sabe o que ela fez para nós, mas eu também estou aqui [ALFA 14 @130s]/e isso é uma linha de baixo que tem de ficar inteira, com você"
+pos 130066 spu=1000 atraso=0
+pos 130465 spu=1000 atraso=0
+pos 130836 spu=1000 atraso=0
+pos 131271 spu=1000 atraso=0
+pos 131699 spu=1000 atraso=0
+pos 132110 spu=1000 atraso=0
+pos 132526 spu=1000 atraso=0
+pos 132909 spu=1000 atraso=0
+pos 133333 spu=1000 atraso=0
+pos 133741 spu=1000 atraso=0
+pos 134120 spu=1000 atraso=0
+pos 134549 spu=1000 atraso=0
+pos 134939 spu=1000 atraso=0
+pos 135340 spu=1000 atraso=0
+pos 135745 spu=1000 atraso=0
+pos 136173 spu=1000 atraso=0
+pos 136546 spu=1000 atraso=0
+pos 136985 spu=1000 atraso=0
+AUDIOSYNC estado: st=nova executando=false tocando=true carregando=false faixa=1000 baixadas=1 addedSubs=1 embeddedKnown=true faixas=[-1:Desativado; 1000:app-1.srt(baixada); ] cand=true | pss=63MB java=18/512MB nativo=19MB livre=1174MB limiar=144MB poucaMemoria=false
+pos 137378 spu=1000 atraso=0
+pos 137781 spu=1000 atraso=0
+pos 138160 spu=1000 atraso=0
+pos 138586 spu=1000 atraso=0
+pos 138993 spu=1000 atraso=0
