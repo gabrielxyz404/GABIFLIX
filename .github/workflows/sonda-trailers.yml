@@ -1,0 +1,13 @@
+name: Sonda de trailers
+on: { push: { branches: ['sonda-trailers'] } }
+permissions: { contents: write }
+jobs:
+  sonda:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tools/sonda-trailers/sonda.py | tee /tmp/r.txt
+      - run: |
+          git config user.name ci; git config user.email ci@users.noreply.github.com
+          git checkout --orphan out && git rm -rfq . && cp /tmp/r.txt . && git add r.txt && git commit -qm sonda && git push origin HEAD:sonda-trailers-out
