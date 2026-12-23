@@ -1,5 +1,5 @@
 // «Trailers» (#/trailers): as novidades dos serviços com o leitor do YouTube incorporado. Telemóvel: um trailer por ecrã (deslizar encaixa no seguinte), o cartaz desfocado a encher,
-// toque no vídeo = tocar/pausa (o iframe não recebe toques, senão não se deslizava por cima dele), repete ao acabar; nos dados móveis só com toque.
+// toque no vídeo = tocar/pausa (o iframe não recebe toques, senão não se deslizava por cima dele), repete ao acabar; com a poupança de dados ligada só com toque.
 // Mac e janelas largas: um de cada vez (↑ ↓, roda, botões; M som; G guardar). Há UM só iframe: não muda de pai (recarregava), só de sítio, e troca de vídeo com loadVideoById.
 // Começa sem som; o som escolhido fica para o seguinte. Um trailer que o YouTube recusa sai da lista sem aviso.
 (function (w) {
@@ -93,6 +93,7 @@
                     onStateChange: function (e) {
                         playing = !!e && (e.data === 1 || e.data === 3);
                         if (e && e.data === 1) { wrap.classList.add('is-on'); if (want && !want.play) { try { yt.pauseVideo(); } catch (er) {} } }
+                        if (e && e.data === 2 && touch && want && !want.play) wrap.classList.remove('is-on');   // parado: a nossa imagem, sem o aspeto do YouTube em pausa
                         if (e && e.data === 0) { if (touch && want && want.play) { try { yt.seekTo(0, true); yt.playVideo(); } catch (er2) {} } else wrap.classList.remove('is-on'); }
                     },
                     onError: function () {
@@ -164,7 +165,7 @@
         if (retry) { var b = button('is-main', 'trailers-retry', ICO_PLAY, FP.t('Tentar de novo')); b.firstChild.remove(); b.addEventListener('click', retry); m.appendChild(b); }
         page.replaceChildren(m);
     }
-    function metered() { var c = navigator.connection; return !!c && (c.type === 'cellular' || !!c.saveData); }
+    function metered() { var c = navigator.connection; return !!c && !!c.saveData; }   // só com a poupança de dados do telemóvel ligada (nos dados móveis toca sozinho, a pedido)
 
     // ---------- telemóvel: um trailer por ecrã ----------
     // o fundo: o cartaz pequeno desenhado UMA vez, já desfocado, numa tela minúscula (sem filtro CSS a recalcular enquanto se desliza)
@@ -204,11 +205,6 @@
             var name = el('button', 'fp-trl-name'); name.type = 'button'; name.setAttribute('data-fp', 'trailers-nome'); name.appendChild(el('span', 'fp-trl-t', FP.nm(it)));
             var meta = el('p', 'fp-trl-m'), svc = FP.service(it.svc), sn = el('b', null, svc.name); sn.style.color = svc.fg;
             meta.appendChild(sn); if (it.year) meta.appendChild(document.createTextNode(' · ' + it.year));
-            // o logótipo dentro do leitor não se toca (o toque é da página): a ligação ao YouTube fica aqui
-            var url = 'https://www.youtube.com/watch?v=' + encodeURIComponent(it.yt), out = el('a', 'fp-trl-yt', 'YouTube ↗');
-            out.href = url; out.target = '_blank'; out.rel = 'noopener'; out.setAttribute('data-fp', 'trailers-youtube'); out.setAttribute('aria-label', FP.t('Abrir no YouTube'));
-            out.addEventListener('click', function (e) { e.preventDefault(); player.pause(); w.open(url, '_blank'); });
-            meta.appendChild(document.createTextNode(' · ')); meta.appendChild(out);
             var desc = el('p', 'fp-trl-desc');
             info.appendChild(name); info.appendChild(meta); info.appendChild(desc);
             var later = button('is-later', 'trailers-tarde', ICO_PLUS, FP.t('Mais tarde')), snd = button('is-sound', 'trailers-som', soundOn ? ICO_SOUND : ICO_MUTE, FP.t('Som')), ficha = button('is-info', 'trailers-ficha', ICO_INFO, FP.t('Ficha'));
