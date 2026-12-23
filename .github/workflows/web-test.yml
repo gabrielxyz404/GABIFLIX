@@ -40,7 +40,7 @@ jobs:
         run: node --test tools/filtro-genero-test/generos.test.mjs
       - name: Filas da Início dos serviços (sem títulos repetidos)
         run: node --test tools/filas-test/filas.test.mjs
-      - name: «Surpresa»: regra da escolha
+      - name: Regra da «Surpresa» (mesmos casos da TV)
         run: node --test tools/surpresa-test/surpresa.test.js
 
   web:
