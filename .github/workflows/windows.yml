@@ -40,9 +40,10 @@ jobs:
           if (-not (Test-Path "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe")) { choco install innosetup -y --no-progress | Out-Null }
       - name: Regras (os mesmos casos que o Mac corre)
         run: |
-          $r = dotnet run -c Release --project windows/Testes -- tools/relatorios/sanitizar-casos.tsv 2>&1; $codigo = $LASTEXITCODE
-          $r | ForEach-Object { "$_" }
-          if ($codigo) { $r | ForEach-Object { "$_" } | Where-Object { $_ -match 'FALHA|error|Exception' } | Select-Object -First 8 | ForEach-Object { "::error::$($_ -replace '^.*(\w+\.cs\(\d+)', '$1')" }; exit 1 }
+          $ErrorActionPreference = 'Continue'
+          $r = @(dotnet run -c Release --project windows/Testes -- tools/relatorios/sanitizar-casos.tsv 2>&1 | ForEach-Object { "$_" }); $codigo = $LASTEXITCODE
+          $r
+          if ($codigo) { "::error::" + (($r | Where-Object { $_ } | Select-Object -Last 12) -join ' | ') ; exit 1 }
       - name: Compilar e montar os instaladores
         run: |
           $iscc = @("${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe", "$env:ProgramFiles\Inno Setup 7\ISCC.exe", "${env:ProgramFiles(x86)}\Inno Setup 7\ISCC.exe") | Where-Object { Test-Path $_ } | Select-Object -First 1
