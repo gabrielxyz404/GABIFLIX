@@ -76,7 +76,7 @@ final class TvTestHooks {
             Conta.useTestApi(in.getStringExtra("gfTestApi"));
             if (in.getBooleanExtra("gfTestApiLive", false)) Conta.testLogin(a.getApplicationContext());   // conta de mentira, mas a biblioteca vem da API de teste (caminho de verdade)
             else Conta.fakeLibrary(a.getApplicationContext(), testLibrary(in.getStringExtra("gfTestLib")));
-            if (in.getBooleanExtra("gfTestLogin", false)) Conta.testLogin(a.getApplicationContext());   // conta de mentira com a biblioteca de mentira (nada vai para a rede)
+            if (in.getBooleanExtra("gfTestLogin", false)) Conta.testLoginLocal(a.getApplicationContext());   // conta de mentira com a biblioteca de mentira (nada é gravado na conta)
             Conta.testShiftHours(in.getIntExtra("gfTestHourShift", 0));
             // com a API de teste já há um perfil em uso (os ecrãs de teste não passam por «Quem está a ver?»), salvo gfTestPerfis (provas dos perfis)
             if (!in.getBooleanExtra("gfTestPerfis", false) && !Perfis.has()) Perfis.select(a.getApplicationContext(), Perfis.make("perfil-teste", "Teste", "a1", "auto", "", "pt"));
