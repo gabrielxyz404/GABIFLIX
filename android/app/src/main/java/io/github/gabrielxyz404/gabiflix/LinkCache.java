@@ -10,7 +10,7 @@ import java.util.Map;
  * da Fire TV voltava a passar por esse serviço em CADA pedido (começo, índice no fim, salto) e a assinatura, a sonda e as legendas embutidas também. Agora pergunta-se
  * uma vez, quem chega a meio espera pela mesma resposta, e o destino vale MAX_AGE_MS; se falhar, drop() e volta-se ao link original. Só na memória.
  */
-final class LinkCache {
+public final class LinkCache {
     private LinkCache() {}
     static final long MAX_AGE_MS = 45 * 60_000L;
 
@@ -55,7 +55,7 @@ final class LinkCache {
     static void drop(String u) { synchronized (MAP) { E e = MAP.get(u); if (e != null && e.done) MAP.remove(u); } }
 
     /** pergunta já, em segundo plano (a página de um título com «Continuar»: quando a pessoa carrega, o link está pronto) */
-    static void warm(final String u) {
+    public static void warm(final String u) {
         if (u == null || known(u) != null) return;
         Thread t = new Thread(() -> resolve(u), "gf-link");
         t.setDaemon(true);

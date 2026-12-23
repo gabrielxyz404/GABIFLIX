@@ -239,7 +239,7 @@ final class SubtitleSync {
     private static Chunk getRange(String u, String range, boolean mustBePartial) {
         String fin = LinkCache.resolve(u);
         Chunk k = getRangeAt(fin, range, mustBePartial);
-        if (k.error == null || fin.equals(u)) return k;
+        if (k.data != null || fin.equals(u)) return k;
         LinkCache.drop(u);
         return getRangeAt(u, range, mustBePartial);
     }

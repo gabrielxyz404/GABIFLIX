@@ -1061,6 +1061,7 @@ public class PlayerActivity extends Activity {
         long savedPoint = metaId != null ? startMs : prefs().getLong(key(), 0);
         perfWant = PlayerStart.resumeValid(savedPoint, 0) ? savedPoint : 0;
         exoOpenedAt = PlayerStart.exoOpenAt(tv, "exo".equals(player.name()), savedPoint, gx("gfAbrirNoPonto") == null);   // experimental, desligado: no emulador com latência abrir já no ponto ficou MAIS lento (o Exo busca o índice do MKV antes do 1.º dado); só com o extra de teste gfAbrirNoPonto
+        if ("vlc".equals(player.name()) && gx("gfAbrirNoPonto") != null && savedPoint > PlayerStart.MIN_RESUME_MS) exoOpenedAt = savedPoint;
         glog("arranque: ponto guardado " + savedPoint + " ms, " + player.name() + (exoOpenedAt > 0 ? " abre já nele" : " abre do início"));
         player.open(url, exoOpenedAt, netCacheMs);
         player.play();
@@ -2469,7 +2470,8 @@ public class PlayerActivity extends Activity {
         // aberto pelo FramePlay: o ponto certo é o da biblioteca (se foi removido do Continuar assistindo, começa do zero)
         long saved = metaId != null ? startMs : prefs().getLong(key(), 0);
         long len = player.getLength();
-        PlayerStart.After af = "exo".equals(player.name()) ? PlayerStart.afterFirstPlay(exoOpenedAt, saved, len) : PlayerStart.After.SEEK;   // outro motor (reserva VLC): como sempre
+        PlayerStart.After af = PlayerStart.afterFirstPlay(exoOpenedAt, saved, len);
+        if (af == PlayerStart.After.NOTHING && "vlc".equals(player.name())) { resumeTarget = saved; resumeTries = 0; resumeWaits = 0; ui.postDelayed(resumeCheck, 1500); }   // confirma que o VLC respeitou o ponto; senão salta
         if (af == PlayerStart.After.NOTHING) glog("retomada: o motor abriu já em " + exoOpenedAt + " ms; sem salto");
         else if (af == PlayerStart.After.BACK_TO_START) { glog("retomada: o ponto " + saved + " ms está no fim; volta ao início"); try { player.setTime(0); } catch (Throwable ignored) {} }
         else if (saved > 30000 && (len <= 0 || saved < len - 60000)) { resumeTarget = saved; resumeTries = 0; resumeWaits = 0; player.setTime(saved); ui.postDelayed(resumeCheck, 1500); }

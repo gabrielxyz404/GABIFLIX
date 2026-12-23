@@ -1,22 +1,22 @@
 #!/bin/bash
 # $1 = apk novo, $2 = apk da main, $3 = tel|tv, $4 = repetições. Tempo do play() ao primeiro quadro e ao filme a andar, com um serviço que demora 1200 ms a dar o link.
-PKG=io.github.gabrielxyz404.gabiflix; O=$PWD/shots; mkdir -p $O; K=$3; N=${4:-5}; RES=${RES:-1200}
+PKG=io.github.gabrielxyz404.gabiflix; O=$PWD/shots; mkdir -p $O; K=$3; N=${4:-4}; RES=${RES:-1200}
 URL=http://10.0.2.2:8000/r/$RES/f.mkv
 adb root >/dev/null; sleep 5; adb wait-for-device; adb logcat -G 16M; adb shell settings put global hide_error_dialogs 1; adb shell settings put secure immersive_mode_confirmations confirmed
-abre() { adb shell am force-stop $PKG; sleep 3; adb logcat -c; curl -s "http://127.0.0.1:8000/marca/$1"
-  if [ $K = tv ]; then adb shell "am start -n $PKG/.tv.TvHomeActivity --es gfTestUrl $URL --es gfTestSubs http://10.0.2.2:8000/nada.srt --es gfTestType movie --es gfTestId $3 --es gfTestTitle Teste" >/dev/null
-  else adb shell "am start -n $PKG/.PlayerActivity --es url $URL --es type movie --es id $3 --es title Teste --el start $2" >/dev/null; fi
-  for i in $(seq 1 45); do adb logcat -d -v time | grep -q 'a andar no ponto certo' && break; sleep 1; done; sleep 1
-  adb logcat -d -v time > $O/log-$K-$1.txt; }
-ms() { grep -oE "player \+[0-9]+ ms: $2" $O/log-$K-$1.txt | head -1 | grep -oE '[0-9]+' | head -1; }
-for V in base novo; do
-  [ $V = base ] && adb install -r "$2" >/dev/null || adb install -r "$1" >/dev/null || exit 1
-  abre aquece-$V 0 tt0000001
-  for i in $(seq 1 $N); do
-    abre $V-inicio-$i 0 tt0000001; echo "$K $V inicio quadro=$(ms $V-inicio-$i 'primeiro quadro') andar=$(ms $V-inicio-$i 'a andar no ponto certo')" | tee -a $O/r-$K.txt
-    [ $K = tel ] && { abre $V-meio-$i 300000 tt0000001; echo "$K $V meio quadro=$(ms $V-meio-$i 'primeiro quadro') andar=$(ms $V-meio-$i 'a andar no ponto certo')" | tee -a $O/r-$K.txt; }
-  done
-done
+# $1 = nome do registo, $2 = ponto de retoma (ms), resto = extras do leitor
+abre() { local n=$1 p=$2; shift 2; adb shell am force-stop $PKG; sleep 3; adb logcat -c; curl -s "http://127.0.0.1:8000/marca/$n"
+  local X="--es gfStartMs $p $*"
+  if [ $K = tv ]; then adb shell "am start -n $PKG/.tv.TvHomeActivity --es gfTestUrl $URL --es gfTestSubs http://10.0.2.2:8000/nada.srt $X" >/dev/null
+  else adb shell "am start -n $PKG/.PlayerActivity --es url $URL --es title Teste $X" >/dev/null; fi
+  for i in $(seq 1 45); do adb logcat -d -v time | grep -aq 'a andar no ponto certo' && break; sleep 1; done; sleep 1
+  adb logcat -d -v time > $O/log-$n.txt; }
+ms() { grep -aoE "player \+[0-9]+ ms: $2" $O/log-$1.txt | head -1 | grep -oE '[0-9]+' | head -1; }
+mede() { local v=$1 c=$2 p=$3 i; shift 3; for i in $(seq 1 $N); do abre $v-$c-$i $p "$@"; echo "$K $v $c quadro=$(ms $v-$c-$i 'primeiro quadro') andar=$(ms $v-$c-$i 'a andar no ponto certo')" | tee -a $O/r-$K.txt; done; }
+adb install -r "$2" >/dev/null || exit 1
+abre aquece1 0; mede base inicio 0; mede base meio 300000
+adb install -r "$1" >/dev/null || exit 1
+abre aquece2 0; mede novo inicio 0; mede novo meio 300000; mede noponto meio 300000 --es gfAbrirNoPonto 1
+mede cache1000 inicio 0 --es gfNetCache 1000; mede cache1000 meio 300000 --es gfNetCache 1000 --es gfAbrirNoPonto 1
 python3 - $O/r-$K.txt <<'PY' | tee -a $O/r-$K.txt
 import re,sys,statistics as s
 d={}
