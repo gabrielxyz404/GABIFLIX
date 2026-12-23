@@ -1,0 +1,703 @@
+--------- beginning of main
+12-23 08:53:06.122 I/libprocessgroup(  474): Successfully killed process cgroup uid 10076 pid 4680 in 0ms
+12-23 08:53:06.125 W/EmuHWC2 (  283): No layers, exit, buffer 0x0
+12-23 08:53:06.127 D/goldfish-address-space(  282): claimShared: Ask to claim region [0x3f8000000 0x3f87e9000]
+12-23 08:53:06.128 W/HomeController( 1306): onResume: List view global layout completed.
+12-23 08:53:06.129 D/goldfish-address-space(  282): claimShared: Ask to claim region [0x3f87e9000 0x3f8fd2000]
+12-23 08:53:06.135 W/android.hardware.audio.service.ranchu(  268): TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-23 08:53:06.138 W/APM::AudioPolicyEngine(  323): getDevicesForStrategy() unknown strategy: -1
+12-23 08:53:06.138 W/APM::AudioPolicyEngine(  323): getDevicesForStrategy() unknown strategy: -1
+12-23 08:53:06.138 I/system_server(  474): oneway function results will be dropped but finished with status OK and parcel size 4
+12-23 08:53:06.141 W/EmuHWC2 (  283): No layers, exit, buffer 0x0
+12-23 08:53:06.141 D/goldfish-address-space(  282): claimShared: Ask to claim region [0x3f8fd2000 0x3f97bb000]
+12-23 08:53:06.213 I/GoogleInputMethodService( 1016): GoogleInputMethodService.onFinishInput():3466 
+12-23 08:53:06.213 I/GoogleInputMethodService( 1016): GoogleInputMethodService.onStartInput():2045 
+12-23 08:53:06.213 I/DeviceUnlockedTag( 1016): DeviceUnlockedTag.notifyDeviceLockStatusChanged():38 Notify device unlocked.
+12-23 08:53:06.296 D/BoundBrokerSvc( 1069): onUnbind: Intent { act=com.google.android.gms.scheduler.ACTION_PROXY_SCHEDULE dat=chimera-action:com.google.android.gms.scheduler.ACTION_PROXY_SCHEDULE cmp=com.google.android.gms/.chimera.PersistentApiService }
+12-23 08:53:06.306 W/android.hardware.audio.service.ranchu(  268): TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-23 08:53:06.363 I/chatty  (  268): uid=1041(audioserver) HwBinder:268_2 identical 2 lines
+12-23 08:53:06.378 W/android.hardware.audio.service.ranchu(  268): TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-23 08:53:06.384 D/BoundBrokerSvc( 3456): onUnbind: Intent { act=com.google.android.gms.feedback.internal.IFeedbackService dat=chimera-action:com.google.android.gms.feedback.internal.IFeedbackService cmp=com.google.android.gms/.chimera.GmsBoundBrokerService }
+12-23 08:53:06.396 W/profman ( 4829): profman took 1.026s
+12-23 08:53:06.416 I/PackageDexOptimizer(  474): Running dexopt (dexoptNeeded=1) on: /data/app/~~CnxrZX1rwN7JaVHsqxY21g==/com.android.vending-2l6rrAK5DL23anXwpyYy4w==/base.apk pkg=com.android.vending isa=x86 dexoptFlags=boot_complete,profile_guided,public,enable_hidden_api_checks targetFilter=speed-profile oatDir=/data/app/~~CnxrZX1rwN7JaVHsqxY21g==/com.android.vending-2l6rrAK5DL23anXwpyYy4w==/oat classLoaderContext=PCL[]{PCL[/system/framework/org.apache.http.legacy.jar]#PCL[/vendor/framework/androidx.window.sidecar.jar]}
+12-23 08:53:06.416 V/installd(  383): DexInv: --- BEGIN '/data/app/~~CnxrZX1rwN7JaVHsqxY21g==/com.android.vending-2l6rrAK5DL23anXwpyYy4w==/base.apk' ---
+12-23 08:53:06.436 W/dex2oat32( 4861): Unexpected CPU variant for X86 using defaults: x86
+12-23 08:53:06.436 W/dex2oat32( 4861): Mismatch between dex2oat instruction set features to use (ISA: X86 Feature string: -ssse3,-sse4.1,-sse4.2,-avx,-avx2,-popcnt) and those from CPP defines (ISA: X86 Feature string: ssse3,-sse4.1,-sse4.2,-avx,-avx2,-popcnt) for the command line:
+12-23 08:53:06.436 W/dex2oat32( 4861): /apex/com.android.art/bin/dex2oat32 --zip-fd=7 --zip-location=base.apk --input-vdex-fd=-1 --output-vdex-fd=9 --oat-fd=8 --oat-location=/data/app/~~CnxrZX1rwN7JaVHsqxY21g==/com.android.vending-2l6rrAK5DL23anXwpyYy4w==/oat/x86/base.odex --instruction-set=x86 --instruction-set-variant=x86 --instruction-set-features=default --runtime-arg -Xbootclasspath:/apex/com.android.art/javalib/core-oj.jar:/apex/com.android.art/javalib/core-libart.jar:/apex/com.android.art/javalib/core-icu4j.jar:/apex/com.android.art/javalib/okhttp.jar:/apex/com.android.art/javalib/bouncycastle.jar:/apex/com.android.art/javalib/apache-xml.jar:/system/framework/framework.jar:/system/framework/ext.jar:/system/framework/telephony-common.jar:/system/framework/voip-common.jar:/system/framework/ims-common.jar:/system/framework/framework-atb-backward-compatibility.jar --runtime-arg -Xms64m --runtime-arg -Xmx512m --updatable-bcp-packages-file=/system/etc/updatable-bcp-packages.txt --resolve-startup-const-strings=true --max-image-block-size=524288 --compiler-filter=speed-profile --swap-fd=10 --app-image-fd=12 --image-format=lz4 --profile-file-fd=11 --classpath-dir=/data/app/~~CnxrZX1rwN7JaVHsqxY21g==/com.android.vending-2l6rrAK5DL23anXwpyYy4w== --class-loader-context=PCL[]{PCL[/system/framework/org.apache.http.legacy.jar]#PCL[/vendor/framework/androidx.window.sidecar.jar]} --generate-mini-debug-info --compact-dex-level=none --runtime-arg -Xtarget-sdk-version:37 --runtime-arg -Xhidden-api-policy:enabled --dm-fd=13 --compilation-reason=install-dm
+12-23 08:53:06.450 I/dex2oat32( 4861): No primary.vdex file in DexMetadata archive. Not doing fast verification.
+12-23 08:53:06.450 I/dex2oat32( 4861): /apex/com.android.art/bin/dex2oat32 --input-vdex-fd=-1 --output-vdex-fd=9 --updatable-bcp-packages-file=/system/etc/updatable-bcp-packages.txt --resolve-startup-const-strings=true --max-image-block-size=524288 --compiler-filter=speed-profile --profile-file-fd=11 --classpath-dir=/data/app/~~CnxrZX1rwN7JaVHsqxY21g==/com.android.vending-2l6rrAK5DL23anXwpyYy4w== --class-loader-context=PCL[]{PCL[/system/framework/org.apache.http.legacy.jar]#PCL[/vendor/framework/androidx.window.sidecar.jar]} --generate-mini-debug-info --compact-dex-level=none --dm-fd=13 --compilation-reason=install-dm
+12-23 08:53:06.450 I/dex2oat32( 4861): setting boot class path to /apex/com.android.art/javalib/core-oj.jar:/apex/com.android.art/javalib/core-libart.jar:/apex/com.android.art/javalib/core-icu4j.jar:/apex/com.android.art/javalib/okhttp.jar:/apex/com.android.art/javalib/bouncycastle.jar:/apex/com.android.art/javalib/apache-xml.jar:/system/framework/framework.jar:/system/framework/ext.jar:/system/framework/telephony-common.jar:/system/framework/voip-common.jar:/system/framework/ims-common.jar:/system/framework/framework-atb-backward-compatibility.jar
+12-23 08:53:06.475 W/android.hardware.audio.service.ranchu(  268): TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-23 08:53:06.898 I/chatty  (  268): uid=1041(audioserver) HwBinder:268_2 identical 6 lines
+12-23 08:53:06.961 W/android.hardware.audio.service.ranchu(  268): TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-23 08:53:07.004 I/system_server(  474): oneway function results will be dropped but finished with status OK and parcel size 4
+12-23 08:53:07.023 W/android.hardware.audio.service.ranchu(  268): TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-23 08:53:07.688 I/chatty  (  268): uid=1041(audioserver) HwBinder:268_2 identical 13 lines
+12-23 08:53:07.703 W/android.hardware.audio.service.ranchu(  268): TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-23 08:53:07.742 E/katniss_interactor_LoadCastServiceInfoTaskImpl( 1138): error parsing cast info Json {"device_info":{"4k_blocked":0,"capabilities":{"audio_hdr_supported":false,"audio_surround_mode_supported":false,"cast_connect_supported":true,"cloudcast_supported":true,"display_supported":true,"fdr_supported":false,"hdmi_prefer_50hz_supported":false,"hdmi_prefer_high_fps_supported":false,"hotspot_supported":false,"https_setup_supported":true,"keep_hotspot_until_connected_supported":true,"opencast_supported":false,"reboot_supported":false,"renaming_supported":true,"set_group_audio_delay_supported":true,"setup_supported":false,"stats_supported":false,"system_sound_effects_supported":false,"wifi_auto_save_supported":true,"wifi_supported":false},"cloud_device_id":"61810CB5813AA9A666DA3CB41A3B8194","factory_country_code":"","hotspot_bssid":"FA:8F:D0:F2:DE:82","mac_address":"00:00:00:00:00:00","manufacturer":"Google","model_name":"AOSP TV on x86","product_name":"generic_x86","public_key":"MIIBCgKCAQEAt6uVpffzLl5RbDVgTdNYDnhFinKx2DmyjrQVwAr8DKpac0XC3xorVZGtxuRqiNRbwdi3P6XfTMu8YMSrHTPWlaf5I7RVmEDYGeQpLmh7\/KSGo5QIIi6tUpWfjDgsxfuqHo0afJZsEQsQ1dsAS1RgkSBD\/9dhJ2eKrfr8s1v3VDpnW5mCrnK5crUQHMllPH73DG3crbTte0q8N6h7zNW2CkgCz+2PaiEnBcFRYypM4oL0jTVoShhdrGXHG8BGQw8P6geFDBUYNnHqTNWfAYaMD+jTAm\/bU80HBPZSNICGyoQU5Kpb18arv8qX0chDGcn5GQOI5S8phi+XofaOAcyQRQIDAQAB","ssdp_udn":"36b89e3e-0cb6-0687-dbab-557c614202f6","uma_client_id":"7067a3f1-efdd-4fc7-a79f-d170370d09fb","uptime":97.138703,"weave_device_id":""}}
+12-23 08:53:07.742 E/katniss_interactor_LoadCastServiceInfoTaskImpl( 1138): org.json.JSONException: No value for sign
+12-23 08:53:07.742 E/katniss_interactor_LoadCastServiceInfoTaskImpl( 1138): 	at org.json.JSONObject.get(JSONObject.java:400)
+12-23 08:53:07.742 E/katniss_interactor_LoadCastServiceInfoTaskImpl( 1138): 	at org.json.JSONObject.getJSONObject(JSONObject.java:620)
+12-23 08:53:07.742 E/katniss_interactor_LoadCastServiceInfoTaskImpl( 1138): 	at mrg.a(PG:3)
+12-23 08:53:07.742 E/katniss_interactor_LoadCastServiceInfoTaskImpl( 1138): 	at mrh.call(PG:25)
+12-23 08:53:07.742 E/katniss_interactor_LoadCastServiceInfoTaskImpl( 1138): 	at eiw.a(Unknown Source:2)
+12-23 08:53:07.742 E/katniss_interactor_LoadCastServiceInfoTaskImpl( 1138): 	at vhu.call(PG:2)
+12-23 08:53:07.742 E/katniss_interactor_LoadCastServiceInfoTaskImpl( 1138): 	at java.util.concurrent.FutureTask.run(FutureTask.java:266)
+12-23 08:53:07.742 E/katniss_interactor_LoadCastServiceInfoTaskImpl( 1138): 	at tjh.run(PG:1)
+12-23 08:53:07.742 E/katniss_interactor_LoadCastServiceInfoTaskImpl( 1138): 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+12-23 08:53:07.742 E/katniss_interactor_LoadCastServiceInfoTaskImpl( 1138): 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+12-23 08:53:07.742 E/katniss_interactor_LoadCastServiceInfoTaskImpl( 1138): 	at til.run(PG:2)
+12-23 08:53:07.742 E/katniss_interactor_LoadCastServiceInfoTaskImpl( 1138): 	at tit.run(PG:3)
+12-23 08:53:07.742 E/katniss_interactor_LoadCastServiceInfoTaskImpl( 1138): 	at java.lang.Thread.run(Thread.java:923)
+12-23 08:53:07.742 W/katniss_interactor_LoadCastServiceInfoTaskImpl( 1138): Failed to get cast id and certificate from cast service.
+12-23 08:53:07.743 I/katniss_interactor_RetryingFuture( 1138): [LoadCastServiceInfoTask] attempt failed. Potentially retrying...
+12-23 08:53:07.743 I/katniss_interactor_RetryingFuture( 1138): java.lang.Exception: Failed to get cast id and certificate.
+12-23 08:53:07.743 I/katniss_interactor_RetryingFuture( 1138): 	at mrh.call(PG:68)
+12-23 08:53:07.743 I/katniss_interactor_RetryingFuture( 1138): 	at eiw.a(Unknown Source:2)
+12-23 08:53:07.743 I/katniss_interactor_RetryingFuture( 1138): 	at vhu.call(PG:2)
+12-23 08:53:07.743 I/katniss_interactor_RetryingFuture( 1138): 	at java.util.concurrent.FutureTask.run(FutureTask.java:266)
+12-23 08:53:07.743 I/katniss_interactor_RetryingFuture( 1138): 	at tjh.run(PG:1)
+12-23 08:53:07.743 I/katniss_interactor_RetryingFuture( 1138): 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+12-23 08:53:07.743 I/katniss_interactor_RetryingFuture( 1138): 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+12-23 08:53:07.743 I/katniss_interactor_RetryingFuture( 1138): 	at til.run(PG:2)
+12-23 08:53:07.743 I/katniss_interactor_RetryingFuture( 1138): 	at tit.run(PG:3)
+12-23 08:53:07.743 I/katniss_interactor_RetryingFuture( 1138): 	at java.lang.Thread.run(Thread.java:923)
+12-23 08:53:07.748 W/katniss_interactor_CastIdRetrievalTask( 1138): Cast id failed to be loaded.
+12-23 08:53:07.748 W/katniss_interactor_CastIdRetrievalTask( 1138): java.util.concurrent.CancellationException: Task was cancelled.
+12-23 08:53:07.748 W/katniss_interactor_CastIdRetrievalTask( 1138): 	at agnp.c(PG:3)
+12-23 08:53:07.748 W/katniss_interactor_CastIdRetrievalTask( 1138): 	at agnp.get(PG:4)
+12-23 08:53:07.748 W/katniss_interactor_CastIdRetrievalTask( 1138): 	at agrs.a(PG:1)
+12-23 08:53:07.748 W/katniss_interactor_CastIdRetrievalTask( 1138): 	at agqi.p(PG:2)
+12-23 08:53:07.748 W/katniss_interactor_CastIdRetrievalTask( 1138): 	at agqb.run(PG:4)
+12-23 08:53:07.748 W/katniss_interactor_CastIdRetrievalTask( 1138): 	at agpf.execute(PG:1)
+12-23 08:53:07.748 W/katniss_interactor_CastIdRetrievalTask( 1138): 	at agnp.r(PG:1)
+12-23 08:53:07.748 W/katniss_interactor_CastIdRetrievalTask( 1138): 	at agnp.k(PG:13)
+12-23 08:53:07.748 W/katniss_interactor_CastIdRetrievalTask( 1138): 	at agnp.cancel(PG:7)
+12-23 08:53:07.748 W/katniss_interactor_CastIdRetrievalTask( 1138): 	at mre.c(PG:2)
+12-23 08:53:07.748 W/katniss_interactor_CastIdRetrievalTask( 1138): 	at mre.a(PG:3)
+12-23 08:53:07.748 W/katniss_interactor_CastIdRetrievalTask( 1138): 	at acrn.a(PG:4)
+12-23 08:53:07.748 W/katniss_interactor_CastIdRetrievalTask( 1138): 	at agqb.run(PG:6)
+12-23 08:53:07.748 W/katniss_interactor_CastIdRetrievalTask( 1138): 	at agpf.execute(PG:1)
+12-23 08:53:07.748 W/katniss_interactor_CastIdRetrievalTask( 1138): 	at agnp.r(PG:1)
+12-23 08:53:07.748 W/katniss_interactor_CastIdRetrievalTask( 1138): 	at agnp.k(PG:13)
+12-23 08:53:07.748 W/katniss_interactor_CastIdRetrievalTask( 1138): 	at agnp.o(PG:4)
+12-23 08:53:07.748 W/katniss_interactor_CastIdRetrievalTask( 1138): 	at izt.a(PG:5)
+12-23 08:53:07.748 W/katniss_interactor_CastIdRetrievalTask( 1138): 	at iyo.a(PG:11)
+12-23 08:53:07.748 W/katniss_interactor_CastIdRetrievalTask( 1138): 	at vhy.a(PG:2)
+12-23 08:53:07.748 W/katniss_interactor_CastIdRetrievalTask( 1138): 	at agqb.run(PG:8)
+12-23 08:53:07.748 W/katniss_interactor_CastIdRetrievalTask( 1138): 	at jdc.b(PG:1)
+12-23 08:53:07.748 W/katniss_interactor_CastIdRetrievalTask( 1138): 	at jdf.run(PG:1)
+12-23 08:53:07.748 W/katniss_interactor_CastIdRetrievalTask( 1138): 	at tjh.run(PG:1)
+12-23 08:53:07.748 W/katniss_interactor_CastIdRetrievalTask( 1138): 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+12-23 08:53:07.748 W/katniss_interactor_CastIdRetrievalTask( 1138): 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+12-23 08:53:07.748 W/katniss_interactor_CastIdRetrievalTask( 1138): 	at til.run(PG:2)
+12-23 08:53:07.748 W/katniss_interactor_CastIdRetrievalTask( 1138): 	at tit.run(PG:3)
+12-23 08:53:07.748 W/katniss_interactor_CastIdRetrievalTask( 1138): 	at java.lang.Thread.run(Thread.java:923)
+12-23 08:53:07.757 W/android.hardware.audio.service.ranchu(  268): TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-23 08:53:08.065 I/chatty  (  268): uid=1041(audioserver) HwBinder:268_2 identical 8 lines
+12-23 08:53:08.079 W/android.hardware.audio.service.ranchu(  268): TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-23 08:53:08.162 I/ChimeraSrvcProxy( 3456): NullBinder for com.google.android.gms.auth.cryptauth.cryptauthservice.START triggering remote TransactionTooLargeException due to Service without Chimera impl
+12-23 08:53:08.168 W/android.hardware.audio.service.ranchu(  268): TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-23 08:53:08.187 E/JavaBinder( 1069): !!! FAILED BINDER TRANSACTION !!!  (parcel size = 536)
+12-23 08:53:08.188 W/GmsClient( 1069): IGmsServiceBroker.getService failed
+12-23 08:53:08.188 W/GmsClient( 1069): android.os.DeadObjectException: Transaction failed on small parcel; remote process probably died
+12-23 08:53:08.188 W/GmsClient( 1069): 	at android.os.BinderProxy.transactNative(Native Method)
+12-23 08:53:08.188 W/GmsClient( 1069): 	at android.os.BinderProxy.transact(BinderProxy.java:540)
+12-23 08:53:08.188 W/GmsClient( 1069): 	at nut.fj(:com.google.android.gms@223616104@22.36.16 (180706-476895098):5)
+12-23 08:53:08.188 W/GmsClient( 1069): 	at nsz.s(:com.google.android.gms@223616104@22.36.16 (180706-476895098):13)
+12-23 08:53:08.188 W/GmsClient( 1069): 	at ncr.run(:com.google.android.gms@223616104@22.36.16 (180706-476895098):5)
+12-23 08:53:08.188 W/GmsClient( 1069): 	at android.os.Handler.handleCallback(Handler.java:938)
+12-23 08:53:08.188 W/GmsClient( 1069): 	at android.os.Handler.dispatchMessage(Handler.java:99)
+12-23 08:53:08.188 W/GmsClient( 1069): 	at zla.hP(:com.google.android.gms@223616104@22.36.16 (180706-476895098):0)
+12-23 08:53:08.188 W/GmsClient( 1069): 	at zla.dispatchMessage(:com.google.android.gms@223616104@22.36.16 (180706-476895098):11)
+12-23 08:53:08.188 W/GmsClient( 1069): 	at android.os.Looper.loop(Looper.java:223)
+12-23 08:53:08.188 W/GmsClient( 1069): 	at android.os.HandlerThread.run(HandlerThread.java:67)
+12-23 08:53:08.194 W/android.hardware.audio.service.ranchu(  268): TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-23 08:53:09.010 I/chatty  (  268): uid=1041(audioserver) HwBinder:268_2 identical 18 lines
+12-23 08:53:09.041 W/android.hardware.audio.service.ranchu(  268): TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-23 08:53:09.120 I/system_server(  474): oneway function results will be dropped but finished with status OK and parcel size 4
+--------- beginning of system
+12-23 08:53:09.229 I/ActivityTaskManager(  474): START u0 {flg=0x10008000 cmp=io.github.gabrielxyz404.gabiflix/.tv.TvHomeActivity (has extras)} from uid 2000
+12-23 08:53:09.252 I/cmd     ( 4867): oneway function results will be dropped but finished with status OK and parcel size 4
+12-23 08:53:09.253 D/CompatibilityChangeReporter(  474): Compat change id reported: 135634846; UID 10076; state: DISABLED
+12-23 08:53:09.253 D/CompatibilityChangeReporter(  474): Compat change id reported: 143937733; UID 10076; state: ENABLED
+12-23 08:53:09.304 D/goldfish-address-space(  282): claimShared: Ask to claim region [0x3f97bb000 0x3f9fa4000]
+12-23 08:53:09.328 D/Zygote  (  263): Forked child process 4873
+12-23 08:53:09.329 W/ActivityManager(  474): Slow operation: 75ms so far, now at startProcess: returned from zygote!
+12-23 08:53:09.329 W/ActivityManager(  474): Slow operation: 75ms so far, now at startProcess: done updating battery stats
+12-23 08:53:09.329 W/ActivityManager(  474): Slow operation: 75ms so far, now at startProcess: building log message
+12-23 08:53:09.329 I/ActivityManager(  474): Start proc 4873:io.github.gabrielxyz404.gabiflix/u0a76 for pre-top-activity {io.github.gabrielxyz404.gabiflix/io.github.gabrielxyz404.gabiflix.tv.TvHomeActivity}
+12-23 08:53:09.329 W/ActivityManager(  474): Slow operation: 75ms so far, now at startProcess: starting to update pids map
+12-23 08:53:09.329 W/ActivityManager(  474): Slow operation: 76ms so far, now at startProcess: done updating pids map
+12-23 08:53:09.368 W/xyz404.gabifli( 4873): Unexpected CPU variant for X86 using defaults: x86
+12-23 08:53:09.425 E/xyz404.gabifli( 4873): Not starting debugger since process cannot load the jdwp agent.
+12-23 08:53:09.458 W/InputReader(  474): Device virtio_input_multi_touch_10 is associated with display ADISPLAY_ID_NONE.
+12-23 08:53:09.458 W/InputReader(  474): Device virtio_input_multi_touch_7 is associated with display ADISPLAY_ID_NONE.
+12-23 08:53:09.458 W/InputReader(  474): Device virtio_input_multi_touch_4 is associated with display ADISPLAY_ID_NONE.
+12-23 08:53:09.458 W/InputReader(  474): Device virtio_input_multi_touch_11 is associated with display ADISPLAY_ID_NONE.
+12-23 08:53:09.458 W/InputReader(  474): Device virtio_input_multi_touch_5 is associated with display ADISPLAY_ID_NONE.
+12-23 08:53:09.458 W/InputReader(  474): Device virtio_input_multi_touch_2 is associated with display ADISPLAY_ID_NONE.
+12-23 08:53:09.458 W/InputReader(  474): Device virtio_input_multi_touch_8 is associated with display ADISPLAY_ID_NONE.
+12-23 08:53:09.458 W/InputReader(  474): Device virtio_input_multi_touch_6 is associated with display ADISPLAY_ID_NONE.
+12-23 08:53:09.458 W/InputReader(  474): Device virtio_input_multi_touch_3 is associated with display ADISPLAY_ID_NONE.
+12-23 08:53:09.458 W/InputReader(  474): Device virtio_input_multi_touch_9 is associated with display ADISPLAY_ID_NONE.
+12-23 08:53:09.458 W/InputReader(  474): Device virtio_input_multi_touch_10 is associated with display ADISPLAY_ID_NONE.
+12-23 08:53:09.458 W/InputReader(  474): Device virtio_input_multi_touch_7 is associated with display ADISPLAY_ID_NONE.
+12-23 08:53:09.458 W/InputReader(  474): Device virtio_input_multi_touch_4 is associated with display ADISPLAY_ID_NONE.
+12-23 08:53:09.458 W/InputReader(  474): Device virtio_input_multi_touch_11 is associated with display ADISPLAY_ID_NONE.
+12-23 08:53:09.458 W/InputReader(  474): Device virtio_input_multi_touch_5 is associated with display ADISPLAY_ID_NONE.
+12-23 08:53:09.458 W/InputReader(  474): Device virtio_input_multi_touch_2 is associated with display ADISPLAY_ID_NONE.
+12-23 08:53:09.458 W/InputReader(  474): Device virtio_input_multi_touch_8 is associated with display ADISPLAY_ID_NONE.
+12-23 08:53:09.458 W/InputReader(  474): Device virtio_input_multi_touch_6 is associated with display ADISPLAY_ID_NONE.
+12-23 08:53:09.458 W/InputReader(  474): Device virtio_input_multi_touch_3 is associated with display ADISPLAY_ID_NONE.
+12-23 08:53:09.458 W/InputReader(  474): Device virtio_input_multi_touch_9 is associated with display ADISPLAY_ID_NONE.
+12-23 08:53:09.486 D/NetworkSecurityConfig( 4873): No Network Security Config specified, using platform default
+12-23 08:53:09.486 D/NetworkSecurityConfig( 4873): No Network Security Config specified, using platform default
+12-23 08:53:09.488 D/goldfish-address-space(  282): claimShared: Ask to claim region [0x3f9fa4000 0x3fa78d000]
+12-23 08:53:09.526 E/Clearcut-EventLogger( 1306): Unexpected log parameter tray_notification_count
+12-23 08:53:09.531 D/libEGL  ( 4873): loaded /vendor/lib/egl/libEGL_emulation.so
+12-23 08:53:09.532 D/libEGL  ( 4873): loaded /vendor/lib/egl/libGLESv1_CM_emulation.so
+12-23 08:53:09.533 D/libEGL  ( 4873): loaded /vendor/lib/egl/libGLESv2_emulation.so
+12-23 08:53:09.555 W/Glide   ( 4873): Failed to find GeneratedAppGlideModule. You should include an annotationProcessor compile dependency on com.github.bumptech.glide:compiler in your application and a @GlideModule annotated AppGlideModule implementation or LibraryGlideModules will be silently ignored
+12-23 08:53:09.570 I/TetheringManager( 4873): registerTetheringEventCallback:io.github.gabrielxyz404.gabiflix
+12-23 08:53:09.574 D/ConnectivityService(  474): requestNetwork for uid/pid:10076/4873 NetworkRequest [ TRACK_DEFAULT id=38, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10076 AdministratorUids: [] RequestorUid: 10076 RequestorPackageName: io.github.gabrielxyz404.gabiflix] ]
+12-23 08:53:09.574 D/ConnectivityService(  474): NetReassign [38 : null → 100]
+12-23 08:53:09.578 D/Ethernet(  474): got request NetworkRequest [ TRACK_DEFAULT id=38, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10076 AdministratorUids: [] RequestorUid: 10076 RequestorPackageName: io.github.gabrielxyz404.gabiflix] ] with score 60 and providerId 2
+12-23 08:53:09.579 D/WifiNetworkFactory(  474): got request NetworkRequest [ TRACK_DEFAULT id=38, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10076 AdministratorUids: [] RequestorUid: 10076 RequestorPackageName: io.github.gabrielxyz404.gabiflix] ] with score 60 and providerId 2
+12-23 08:53:09.579 D/UntrustedWifiNetworkFactory(  474): got request NetworkRequest [ TRACK_DEFAULT id=38, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10076 AdministratorUids: [] RequestorUid: 10076 RequestorPackageName: io.github.gabrielxyz404.gabiflix] ] with score 60 and providerId 2
+12-23 08:53:09.589 I/ActivityTaskManager(  474): START u0 {cmp=io.github.gabrielxyz404.gabiflix/.PlayerActivity (has extras)} from uid 10076
+12-23 08:53:09.625 D/ConnectivityService(  474): requestNetwork for uid/pid:10076/4873 NetworkRequest [ TRACK_DEFAULT id=39, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10076 AdministratorUids: [] RequestorUid: 10076 RequestorPackageName: io.github.gabrielxyz404.gabiflix] ]
+12-23 08:53:09.625 D/ConnectivityService(  474): NetReassign [39 : null → 100]
+12-23 08:53:09.625 D/WifiNetworkFactory(  474): got request NetworkRequest [ TRACK_DEFAULT id=39, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10076 AdministratorUids: [] RequestorUid: 10076 RequestorPackageName: io.github.gabrielxyz404.gabiflix] ] with score 60 and providerId 2
+12-23 08:53:09.625 D/UntrustedWifiNetworkFactory(  474): got request NetworkRequest [ TRACK_DEFAULT id=39, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10076 AdministratorUids: [] RequestorUid: 10076 RequestorPackageName: io.github.gabrielxyz404.gabiflix] ] with score 60 and providerId 2
+12-23 08:53:09.626 D/Ethernet(  474): got request NetworkRequest [ TRACK_DEFAULT id=39, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10076 AdministratorUids: [] RequestorUid: 10076 RequestorPackageName: io.github.gabrielxyz404.gabiflix] ] with score 60 and providerId 2
+12-23 08:53:09.649 W/ActivityTaskManager(  474): Tried to set launchTime (0) < mLastActivityLaunchTime (98856)
+12-23 08:53:09.649 W/InputReader(  474): Device virtio_input_multi_touch_10 is associated with display ADISPLAY_ID_NONE.
+12-23 08:53:09.649 W/InputReader(  474): Device virtio_input_multi_touch_7 is associated with display ADISPLAY_ID_NONE.
+12-23 08:53:09.649 W/InputReader(  474): Device virtio_input_multi_touch_4 is associated with display ADISPLAY_ID_NONE.
+12-23 08:53:09.649 W/InputReader(  474): Device virtio_input_multi_touch_11 is associated with display ADISPLAY_ID_NONE.
+12-23 08:53:09.649 W/InputReader(  474): Device virtio_input_multi_touch_5 is associated with display ADISPLAY_ID_NONE.
+12-23 08:53:09.649 W/InputReader(  474): Device virtio_input_multi_touch_2 is associated with display ADISPLAY_ID_NONE.
+12-23 08:53:09.649 W/InputReader(  474): Device virtio_input_multi_touch_8 is associated with display ADISPLAY_ID_NONE.
+12-23 08:53:09.649 W/InputReader(  474): Device virtio_input_multi_touch_6 is associated with display ADISPLAY_ID_NONE.
+12-23 08:53:09.649 W/InputReader(  474): Device virtio_input_multi_touch_3 is associated with display ADISPLAY_ID_NONE.
+12-23 08:53:09.649 W/InputReader(  474): Device virtio_input_multi_touch_9 is associated with display ADISPLAY_ID_NONE.
+12-23 08:53:09.649 W/InputReader(  474): Device virtio_input_multi_touch_10 is associated with display ADISPLAY_ID_NONE.
+12-23 08:53:09.649 W/InputReader(  474): Device virtio_input_multi_touch_7 is associated with display ADISPLAY_ID_NONE.
+12-23 08:53:09.649 W/InputReader(  474): Device virtio_input_multi_touch_4 is associated with display ADISPLAY_ID_NONE.
+12-23 08:53:09.649 W/InputReader(  474): Device virtio_input_multi_touch_11 is associated with display ADISPLAY_ID_NONE.
+12-23 08:53:09.649 W/InputReader(  474): Device virtio_input_multi_touch_5 is associated with display ADISPLAY_ID_NONE.
+12-23 08:53:09.649 W/InputReader(  474): Device virtio_input_multi_touch_2 is associated with display ADISPLAY_ID_NONE.
+12-23 08:53:09.649 W/InputReader(  474): Device virtio_input_multi_touch_8 is associated with display ADISPLAY_ID_NONE.
+12-23 08:53:09.649 W/InputReader(  474): Device virtio_input_multi_touch_6 is associated with display ADISPLAY_ID_NONE.
+12-23 08:53:09.649 W/InputReader(  474): Device virtio_input_multi_touch_3 is associated with display ADISPLAY_ID_NONE.
+12-23 08:53:09.649 W/InputReader(  474): Device virtio_input_multi_touch_9 is associated with display ADISPLAY_ID_NONE.
+12-23 08:53:09.694 I/GFLIFE  ( 4873): PlayerActivity.onCreate recriada=false
+12-23 08:53:09.703 I/GabiFlixPlayer( 4873): perfil=- legendas=- áudio=-
+12-23 08:53:09.704 I/GabiFlixPlayer( 4873): língua das legendas: pt (omissão)
+12-23 08:53:09.738 I/GabiFlixPlayer( 4873): motor: exo (preferência "auto") | TV
+12-23 08:53:09.764 I/GFPERF  ( 4873): player +70 ms: motor exo vai ser criado
+12-23 08:53:09.764 I/GabiFlixPlayer( 4873): buffer: 40 MB (1080p ou menos) | livre-limiar 973 MB, total 1981 MB, pilha Java livre 496 MB, poucaMemoria=false, baixaRAM=false, pedido=false
+12-23 08:53:09.767 E/libc    ( 4873): Access denied finding property "vendor.display-size"
+12-23 08:53:09.770 I/ExoPlayerImpl( 4873): Init 30451c8 [AndroidXMedia3/1.4.1] [generic_x86, AOSP TV on x86, Google, 30]
+12-23 08:53:09.790 E/SELinux (  159): avc:  denied  { find } for interface=android.hardware.memtrack::IMemtrack sid=u:r:untrusted_app:s0:c76,c256,c512,c768 pid=4873 scontext=u:r:untrusted_app:s0:c76,c256,c512,c768 tcontext=u:object_r:hal_memtrack_hwservice:s0 tclass=hwservice_manager permissive=0
+12-23 08:53:09.791 E/memtrack( 4873): Couldn't load memtrack module
+12-23 08:53:09.791 I/xyz404.gabifli( 4873): Using smaps_rollup for pss collection
+12-23 08:53:09.802 I/system_server(  474): oneway function results will be dropped but finished with status OK and parcel size 4
+12-23 08:53:09.802 I/chatty  (  474): uid=1000(system) Binder:474_F identical 2 lines
+12-23 08:53:09.802 I/system_server(  474): oneway function results will be dropped but finished with status OK and parcel size 4
+12-23 08:53:09.803 I/GFPERF  ( 4873): player +110 ms: motor pronto
+12-23 08:53:09.803 I/GFPERF  ( 4873): player +110 ms: MediaPlayer pronto
+12-23 08:53:09.807 I/GabiFlixPlayer( 4873): arranque: ponto guardado 0 ms, exo abre do início
+12-23 08:53:09.808 I/GFPERF  ( 4873): player +115 ms: play() chamado
+12-23 08:53:09.809 I/GabiFlixPlayer( 4873): ciclo: onStart, tocando=false, tempo=0, escala=0, atraso=0, vista=TextureView 0x0, vout=true
+12-23 08:53:09.809 I/GabiFlixPlayer( 4873): ciclo: onResume, tocando=false, tempo=0, escala=0, atraso=0, vista=TextureView 0x0, vout=true
+12-23 08:53:09.818 D/HostConnection( 4873): HostConnection::get() New Host Connection established 0xf53825b0, tid 4893
+12-23 08:53:09.820 D/HostConnection( 4873): HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-23 08:53:09.821 I/hwservicemanager(  159): getTransport: Cannot find entry android.hardware.configstore@1.0::ISurfaceFlingerConfigs/default in either framework or device manifest.
+12-23 08:53:09.822 D/EGL_emulation( 4873): eglCreateContext: 0xf53a59a0: maj 3 min 0 rcv 3
+12-23 08:53:09.823 D/EGL_emulation( 4873): eglMakeCurrent: 0xf53a59a0: ver 3 0 (tinfo 0xf56fe490) (first time)
+12-23 08:53:09.840 I/GabiFlixPlayer( 4873): memória do filme: pss=41 MB nativo=16 MB | pico_pss=41 MB pico_nativo=16 MB (amostras=1)
+12-23 08:53:09.851 D/goldfish-address-space(  282): claimShared: Ask to claim region [0x3fa78d000 0x3faf76000]
+12-23 08:53:09.853 I/hwservicemanager(  159): getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device manifest.
+12-23 08:53:09.854 I/Gralloc4( 4873): mapper 4.x is not supported
+12-23 08:53:09.854 D/HostConnection( 4873): createUnique: call
+12-23 08:53:09.854 D/HostConnection( 4873): HostConnection::get() New Host Connection established 0xf5382e70, tid 4893
+12-23 08:53:09.854 D/goldfish-address-space( 4873): allocate: Ask for block of size 0x100
+12-23 08:53:09.855 D/goldfish-address-space( 4873): allocate: ioctl allocate returned offset 0x3f7ffe000 size 0x2000
+12-23 08:53:09.861 D/HostConnection( 4873): HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-23 08:53:09.862 D/goldfish-address-space(  282): claimShared: Ask to claim region [0x3faf76000 0x3fb75f000]
+12-23 08:53:09.863 D/goldfish-address-space(  282): claimShared: Ask to claim region [0x3fb75f000 0x3fbf48000]
+12-23 08:53:09.864 E/SurfaceFlinger(  330): Attempt to set frame rate on an unrecognized IGraphicBufferProducer
+12-23 08:53:10.172 D/ArtManagerInternalImpl(  474): /data/misc/iorapd/io.github.gabrielxyz404.gabiflix/1/io.github.gabrielxyz404.gabiflix.PlayerActivity/compiled_traces/compiled_trace.pb doesn't exist
+12-23 08:53:10.189 I/GoogleInputMethodService( 1016): GoogleInputMethodService.onFinishInput():3466 
+12-23 08:53:10.189 I/GoogleInputMethodService( 1016): GoogleInputMethodService.onStartInput():2045 
+12-23 08:53:10.189 I/DeviceUnlockedTag( 1016): DeviceUnlockedTag.notifyDeviceLockStatusChanged():38 Notify device unlocked.
+12-23 08:53:10.250 I/ActivityTaskManager(  474): Displayed io.github.gabrielxyz404.gabiflix/.PlayerActivity: +936ms
+12-23 08:53:10.279 D/ConnectivityService(  474): releasing NetworkRequest [ TRACK_DEFAULT id=39, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10076 AdministratorUids: [] RequestorUid: 10076 RequestorPackageName: io.github.gabrielxyz404.gabiflix] ] (release request)
+12-23 08:53:10.362 I/ChimeraSrvcProxy( 3456): NullBinder for com.google.android.gms.languageprofile.service.START triggering remote TransactionTooLargeException due to Service without Chimera impl
+12-23 08:53:10.374 E/JavaBinder( 1930): !!! FAILED BINDER TRANSACTION !!!  (parcel size = 556)
+12-23 08:53:10.374 W/GmsClient( 1930): IGmsServiceBroker.getService failed
+12-23 08:53:10.374 W/GmsClient( 1930): android.os.DeadObjectException: Transaction failed on small parcel; remote process probably died
+12-23 08:53:10.374 W/GmsClient( 1930): 	at android.os.BinderProxy.transactNative(Native Method)
+12-23 08:53:10.374 W/GmsClient( 1930): 	at android.os.BinderProxy.transact(BinderProxy.java:540)
+12-23 08:53:10.374 W/GmsClient( 1930): 	at qjo.v(PG:14)
+12-23 08:53:10.374 W/GmsClient( 1930): 	at qhf.run(PG:5)
+12-23 08:53:10.374 W/GmsClient( 1930): 	at android.os.Handler.handleCallback(Handler.java:938)
+12-23 08:53:10.374 W/GmsClient( 1930): 	at android.os.Handler.dispatchMessage(Handler.java:99)
+12-23 08:53:10.374 W/GmsClient( 1930): 	at android.os.Looper.loop(Looper.java:223)
+12-23 08:53:10.374 W/GmsClient( 1930): 	at android.os.HandlerThread.run(HandlerThread.java:67)
+12-23 08:53:10.590 W/katniss_interactor_CastIdRetrievalTask( 1138): Loading Cast Info...
+12-23 08:53:10.591 W/katniss_interactor_CastIdUpdaterImpl( 1138): Retrieved invalid castId
+12-23 08:53:10.592 I/katniss_interactor_AssistantWrapperImpl( 1138): In state[INFO_RETRIEVAL] received signal[CAST_ID_RETRIEVAL_FAILED].
+12-23 08:53:10.594 E/ActivityThread( 1138): Failed to find provider info for atv.hotwordmic
+12-23 08:53:10.594 E/libc    ( 1138): Access denied finding property "ro.vendor.opa.device_model_id"
+12-23 08:53:10.596 I/native  ( 1138): I0000 00:00:1798015990.596261    1851 android_audio_providers.cc:102] Parsing near field config
+12-23 08:53:10.596 I/native  ( 1138): I0000 00:00:1798015990.596373    1851 android_audio_providers.cc:53] [Near field]: Sample rate: 16000, num channels: 1, sample format: 0
+12-23 08:53:10.596 I/native  ( 1138): I0000 00:00:1798015990.596408    1851 android_audio_providers.cc:60] Parsing loopback config
+12-23 08:53:10.596 I/native  ( 1138): I0000 00:00:1798015990.596448    1851 android_audio_providers.cc:53] [Loopback]: Sample rate: 16000, num channels: 2, sample format: 0
+12-23 08:53:10.616 I/assistant( 1138): [INFO:android_volume_control_impl.cc(207)] Volume steps set to: 15
+12-23 08:53:10.616 I/assistant( 1138): [INFO:assistant_manager_native.cc(344)] AddDeviceStateListener
+12-23 08:53:10.616 I/assistant( 1138): [INFO:assistant_manager_native.cc(356)] AddConversationStateListener
+12-23 08:53:10.617 I/cr_AssistantManagerInternal( 1138): Enabling local GRPC execution
+12-23 08:53:10.618 D/BindingManager( 1138): with
+12-23 08:53:10.618 D/BindingManager( 1138): bind to service
+12-23 08:53:10.621 I/assistant( 1138): [INFO:assistant_manager_native.cc(395)] Adding LocaleChangeEventListener
+12-23 08:53:10.621 I/assistant( 1138): [INFO:assistant_manager_native.cc(381)] Adding AudioInputEventListener
+12-23 08:53:10.624 I/BindingManager( 1138): Bound service connected
+12-23 08:53:10.624 D/RetryBindingHandler( 1138): Remove all enqueued WHAT_RETRY_BIND_SERVICE messages
+12-23 08:53:10.625 E/cr_LocalGrpcAuthService( 2524): Calling package not allowed.
+12-23 08:53:10.625 E/LocalGrpcAuthClientImpl( 1138): invalid message
+12-23 08:53:10.625 D/RetryBindingHandler( 1138): retry get auth info
+12-23 08:53:10.625 D/RetryBindingHandler( 1138): send message in 500 ms
+12-23 08:53:10.625 E/cr_AssistantManagerInternal$AssistantLocalGrpcAuthCallback( 1138): the port or token cannot be retrieved from local grpc client
+12-23 08:53:10.628 I/assistant( 1138): [INFO:assistant_manager_native.cc(416)] RegisterDeviceActionHandler
+12-23 08:53:10.628 I/assistant( 1138): [INFO:assistant_manager_native.cc(105)] Starting assistant
+12-23 08:53:10.641 W/chromium( 1138): [FTL:1138:4943:WARNING:publisher.cc(34)] No subscribers for event
+12-23 08:53:10.641 W/chromium( 1138): "assistant.api.events.RecognitionEvent" from publisher "InitializeInternal"
+12-23 08:53:10.650 W/native  ( 1138): W0000 00:00:1798015990.650491    4943 phenotype_fetcher.cc:171] Failed to get the committed configuration for com.google.libassistant due to lack of registration info.
+12-23 08:53:10.651 W/native  ( 1138): W0000 00:00:1798015990.651474    4943 resource_manager_logger.cc:263] ResourceDataType ALARM_TONES should not be handled
+12-23 08:53:10.651 W/native  ( 1138): W0000 00:00:1798015990.651731    4952 fcm_store.cc:42] Unable to read from assistant/fcm_store
+12-23 08:53:10.654 I/tflite  ( 1138): Initialized TensorFlow Lite runtime.
+12-23 08:53:10.661 D/BindingManager( 1138): with
+12-23 08:53:10.661 D/BindingManager( 1138): bind to service
+12-23 08:53:10.663 I/BindingManager( 1138): Bound service connected
+12-23 08:53:10.664 W/katniss_interactor_ZwiebackUpdateEventListener( 1138): Empty zwieback cookie exposed by libAssistant.
+12-23 08:53:10.667 W/cr_GrpcIpcUidPolicy( 2524): Signaure hash T3FWTW4FrfZGfnxVLvvYYYrf02Ws4NZTsvI808lwDxA= not in whitelisted signatures
+12-23 08:53:10.667 E/cr_GrpcIpcUidPolicy( 2524): Unauthorized access attempt from com.google.android.katniss
+12-23 08:53:10.667 E/cr_GrpcIpcSocketService( 2524): Calling package not allowed.
+12-23 08:53:10.667 E/GrpcIpcSocketClientImpl( 1138): invalid message
+12-23 08:53:10.671 E/native  ( 1138): E0000 00:00:1798015990.671895    4963 grpc_ipc_socket_client.cc:77] Error for usonia-ipc-socket
+12-23 08:53:10.671 E/native  ( 1138): E0000 00:00:1798015990.671915    4963 android_grpc_builder.cc:149] Could not get a socket for binder:com.google.android.apps.mediashell:usonia-ipc-socket
+12-23 08:53:10.671 E/native  ( 1138): E0000 00:00:1798015990.671931    4963 grpc_manager_impl.cc:634] GRPC[uri=]: Grpc cannot connect to host {UNDEFINED}
+12-23 08:53:10.671 E/native  ( 1138): E0000 00:00:1798015990.671939    4963 grpc_manager_impl.cc:782] GRPC[uri=]: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+12-23 08:53:10.671 W/native  ( 1138): W0000 00:00:1798015990.671945    4963 grpc_auth_manager_with_grpc_ipc.cc:65] IPC for Auth.AuthReadyStreaming closed: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+12-23 08:53:10.671 E/native  ( 1138): E0000 00:00:1798015990.671951    4963 grpc_manager_impl.cc:782] GRPC[uri=]: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+12-23 08:53:10.671 W/native  ( 1138): W0000 00:00:1798015990.671956    4963 distributed_service_discovery_with_grpc_ipc.cc:150] IPC for DistributedServiceDiscovery.AddService closed: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+12-23 08:53:10.671 E/native  ( 1138): E0000 00:00:1798015990.671961    4963 grpc_manager_impl.cc:782] GRPC[uri=]: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+12-23 08:53:10.671 W/native  ( 1138): W0000 00:00:1798015990.671965    4963 distributed_service_discovery_with_grpc_ipc.cc:64] IPC for DistributedServiceDiscovery.UpdateObservers closed: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+12-23 08:53:10.671 E/native  ( 1138): E0000 00:00:1798015990.671970    4963 grpc_manager_impl.cc:782] GRPC[uri=]: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+12-23 08:53:10.671 W/native  ( 1138): W0000 00:00:1798015990.671974    4963 distributed_service_discovery_with_grpc_ipc.cc:251] IPC for DistributedServiceDiscovery.GetIamMode closed: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+12-23 08:53:10.671 E/native  ( 1138): E0000 00:00:1798015990.671979    4963 grpc_manager_impl.cc:782] GRPC[uri=]: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+12-23 08:53:10.671 W/native  ( 1138): W0000 00:00:1798015990.671983    4963 metrics_recorder_with_grpc_ipc.cc:164] IPC for MetricsRecorder.RecordMetrics closed: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+12-23 08:53:10.671 E/native  ( 1138): E0000 00:00:1798015990.671988    4963 grpc_manager_impl.cc:782] GRPC[uri=]: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+12-23 08:53:10.671 W/native  ( 1138): W0000 00:00:1798015990.671992    4963 synchronous_sound_player_with_grpc_ipc.cc:173] IPC for SynchronousSoundPlayer.UpdateSound closed: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+12-23 08:53:10.671 E/native  ( 1138): E0000 00:00:1798015990.671997    4963 grpc_manager_impl.cc:782] GRPC[uri=]: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+12-23 08:53:10.672 E/native  ( 1138): E0000 00:00:1798015990.672001    4963 ipc_common.h:486] Error in fetching local device info: [error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+12-23 08:53:10.672 E/native  ( 1138): E0000 00:00:1798015990.672006    4963 grpc_manager_impl.cc:782] GRPC[uri=]: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+12-23 08:53:10.672 W/native  ( 1138): W0000 00:00:1798015990.672010    4963 directory_service_with_grpc_ipc.cc:123] IPC for DirectoryService.ObserveCommonTime closed: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+12-23 08:53:10.672 E/native  ( 1138): E0000 00:00:1798015990.672014    4963 grpc_manager_impl.cc:782] GRPC[uri=]: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+12-23 08:53:10.672 E/native  ( 1138): E0000 00:00:1798015990.672018    4963 directory_service_with_grpc_ipc.cc:277] IPC for DirectoryService.UpdateStateObservers closed: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+12-23 08:53:10.672 E/native  ( 1138): E0000 00:00:1798015990.672024    4963 grpc_manager_impl.cc:782] GRPC[uri=]: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+12-23 08:53:10.672 E/native  ( 1138): E0000 00:00:1798015990.672028    4963 directory_service_with_grpc_ipc.cc:378] IPC for DirectoryService.UpdateMessageObservers closed: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+12-23 08:53:10.672 E/native  ( 1138): E0000 00:00:1798015990.672032    4963 grpc_manager_impl.cc:782] GRPC[uri=]: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+12-23 08:53:10.672 W/native  ( 1138): W0000 00:00:1798015990.672039    4963 state_manager_with_grpc_ipc.cc:74] IPC for StateManager.ReceiveStateUpdates closed: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+12-23 08:53:10.673 W/katniss_interactor_DspManager( 1138): dspManagerCallback not initialized yet. Skip creating Dsp hotword detector.
+12-23 08:53:10.675 W/chromium( 1138): [FTL:1138:4943:WARNING:publisher.cc(34)] No subscribers for event
+12-23 08:53:10.675 W/chromium( 1138): "assistant.api.events.DeviceStateEvent" from publisher "InitializeInternal"
+12-23 08:53:10.675 W/native  ( 1138): W0000 00:00:1798015990.675615    4943 assistant_manager_impl.cc:2949] Cannot upload cache
+12-23 08:53:10.675 W/chromium( 1138): [FTL:1138:4948:WARNING:publisher.cc(34)] No subscribers for event
+12-23 08:53:10.675 W/chromium( 1138): "assistant.api.events.MetricEvent" from publisher "RecordCastEventImpl"
+12-23 08:53:10.675 W/chromium( 1138): [FTL:1138:4948:WARNING:publisher.cc(34)] No subscribers for event
+12-23 08:53:10.675 W/chromium( 1138): "assistant.api.events.ConversationEvent" from publisher "ActivityManagerImpl"
+12-23 08:53:10.675 W/native  ( 1138): W0000 00:00:1798015990.675799    4948 phenotype_manager_impl.cc:138] No registration info was found.
+12-23 08:53:10.675 W/native  ( 1138): W0000 00:00:1798015990.675814    4948 phenotype_manager_impl.cc:138] GetServerTriggerTokens: Some packages' data could not be read
+12-23 08:53:10.686 I/katniss_interactor_UiActionExecutor( 1138): GetConversationParams starts
+12-23 08:53:10.717 I/AssistStructure( 4873): Flattened final assist data: 1768 bytes, containing 1 windows, 24 views
+12-23 08:53:10.718 I/katniss_interactor_UiActionExecutor( 1138): Foreground app = io.github.gabrielxyz404.gabiflix
+12-23 08:53:10.738 I/katniss_interactor_UiActionExecutor( 1138): GetConversationParams ends
+12-23 08:53:10.746 W/native  ( 1138): W0000 00:00:1798015990.746166    4948 phenotype_manager_impl.cc:138] GetServerTriggerTokens: Some packages' data could not be read
+12-23 08:53:10.746 W/chromium( 1138): [FTL:1138:4948:WARNING:publisher.cc(34)] No subscribers for event
+12-23 08:53:10.746 W/chromium( 1138): "assistant.api.events.ConversationEvent" from publisher "S3Session"
+12-23 08:53:10.798 E/TaskPersister(  474): File error accessing recents directory (directory doesn't exist?).
+12-23 08:53:11.060 E/chromium( 1138): [FTL:1138:4948:ERROR:action_processor.cc(537)] Module "feedback" tried to
+12-23 08:53:11.060 E/chromium( 1138): shadow action_path "feedback.UPLOAD_CRASH_REPORT", but it is already registered
+12-23 08:53:11.060 E/chromium( 1138): by "android_feedback"
+12-23 08:53:11.060 W/chromium( 1138): [FTL:1138:4948:WARNING:action_processor.cc(197)] Failed to find
+12-23 08:53:11.060 W/chromium( 1138): |conversation_id| for |interaction_id|: 0
+12-23 08:53:11.060 W/chromium( 1138): [FTL:1138:4954:WARNING:publisher.cc(34)] No subscribers for event
+12-23 08:53:11.060 W/chromium( 1138): "assistant.api.events.MetricEvent" from publisher "RecordCastEventImpl"
+12-23 08:53:11.060 W/chromium( 1138): [FTL:1138:4948:WARNING:action_processor.cc(197)] Failed to find
+12-23 08:53:11.060 W/chromium( 1138): |conversation_id| for |interaction_id|: 66
+12-23 08:53:11.060 W/chromium( 1138): [FTL:1138:4954:WARNING:publisher.cc(34)] No subscribers for event
+12-23 08:53:11.060 W/chromium( 1138): "assistant.api.events.MetricEvent" from publisher "RecordCastEventImpl"
+12-23 08:53:11.060 W/chromium( 1138): [FTL:1138:4948:WARNING:publisher.cc(34)] No subscribers for event
+12-23 08:53:11.060 W/chromium( 1138): "assistant.api.events.DeviceStateEvent" from publisher "ProcessSettingsAction"
+12-23 08:53:11.060 W/chromium( 1138): [FTL:1138:4948:WARNING:publisher.cc(34)] No subscribers for event
+12-23 08:53:11.060 W/chromium( 1138): "assistant.api.events.DeviceStateEvent" from publisher "ProcessSettingsAction"
+12-23 08:53:11.061 W/chromium( 1138): [FTL:1138:4948:WARNING:publisher.cc(34)] No subscribers for event
+12-23 08:53:11.061 W/chromium( 1138): "assistant.api.events.ConversationEvent" from publisher "S3Session"
+12-23 08:53:11.067 W/katniss_interactor_DspManager( 1138): dspManagerCallback not initialized yet. Skip creating Dsp hotword detector.
+12-23 08:53:11.071 W/native  ( 1138): W0000 00:00:1798015991.071915    4948 phenotype_manager_impl.cc:138] GetServerTriggerTokens: Some packages' data could not be read
+12-23 08:53:11.073 I/katniss_interactor_UiActionExecutor( 1138): GetConversationParams starts
+12-23 08:53:11.074 W/chromium( 1138): [FTL:1138:4943:WARNING:publisher.cc(34)] No subscribers for event
+12-23 08:53:11.074 W/chromium( 1138): "assistant.api.events.DeviceStateEvent" from publisher "InitializeInternal"
+12-23 08:53:11.076 W/native  ( 1138): W0000 00:00:1798015991.076323    4943 resource_manager.cc:1189] Couldn't successfully read the blacklist file: unexpected end of input
+12-23 08:53:11.076 W/native  ( 1138): W0000 00:00:1798015991.076449    4943 resource_manager.cc:1189] Couldn't successfully read the blacklist file: unexpected end of input
+12-23 08:53:11.076 W/native  ( 1138): W0000 00:00:1798015991.076504    4943 resource_manager.cc:1189] Couldn't successfully read the blacklist file: unexpected end of input
+12-23 08:53:11.076 W/native  ( 1138): W0000 00:00:1798015991.076602    4943 resource_manager.cc:1189] Couldn't successfully read the blacklist file: unexpected end of input
+12-23 08:53:11.076 I/katniss_interactor_AssistantWrapperImpl( 1138): In state[INITIALIZING] received signal[INIT_FINISHED].
+12-23 08:53:11.077 I/katniss_interactor_AssistantWrapperImpl( 1138): Assistant is now running.
+12-23 08:53:11.077 W/chromium( 1138): [FTL:1138:4943:WARNING:publisher.cc(34)] No subscribers for event
+12-23 08:53:11.077 W/chromium( 1138): "assistant.api.events.MetricEvent" from publisher "UmaMetricsForwarder"
+12-23 08:53:11.078 I/katniss_interactor_ThirdPartyCapabilitiesUpdater( 1138): refreshThirdPartyCapabilities
+12-23 08:53:11.082 W/katniss_interactor_AssistantWrapperImpl( 1138): Failed to set LibAssistant location. Read location was null.
+12-23 08:53:11.082 W/katniss_interactor_TokenUpdaterImpl( 1138): TokenUpdater job not running. Ignoring stop().
+12-23 08:53:11.083 W/katniss_interactor_CastIdRetrievalTask( 1138): Kicking off CastIdRetrievalTask
+12-23 08:53:11.087 W/katniss_interactor_CastIdRetrievalTask( 1138): Loading Cast Info...
+12-23 08:53:11.088 W/katniss_interactor_CastIdUpdaterImpl( 1138): Retrieved invalid castId
+12-23 08:53:11.088 I/katniss_interactor_AssistantWrapperImpl( 1138): In state[RUNNING] received signal[CAST_ID_RETRIEVAL_FAILED].
+12-23 08:53:11.091 I/katniss_interactor_AssistantWrapperImpl( 1138): In state[RUNNING] received signal[TOKEN_REFRESHED].
+12-23 08:53:11.092 I/assistant( 1138): [INFO:assistant_manager_native.cc(158)] Setting Assistant access tokens.
+12-23 08:53:11.095 I/AssistStructure( 4873): Flattened final assist data: 1768 bytes, containing 1 windows, 24 views
+12-23 08:53:11.096 I/katniss_interactor_UiActionExecutor( 1138): Foreground app = io.github.gabrielxyz404.gabiflix
+12-23 08:53:11.096 I/katniss_interactor_UiActionExecutor( 1138): GetConversationParams ends
+12-23 08:53:11.100 W/native  ( 1138): W0000 00:00:1798015991.100721    4948 phenotype_manager_impl.cc:138] GetServerTriggerTokens: Some packages' data could not be read
+12-23 08:53:11.100 W/chromium( 1138): [FTL:1138:4948:WARNING:publisher.cc(34)] No subscribers for event
+12-23 08:53:11.100 W/chromium( 1138): "assistant.api.events.ConversationEvent" from publisher "S3Session"
+12-23 08:53:11.104 I/katniss_interactor_AssistantWrapperImpl( 1138): LibAssistant received Auth Token in sign-out mode.
+12-23 08:53:11.104 W/chromium( 1138): [FTL:1138:4943:WARNING:publisher.cc(34)] No subscribers for event
+12-23 08:53:11.104 W/chromium( 1138): "assistant.api.events.DeviceStateEvent" from publisher "InitializeInternal"
+12-23 08:53:11.125 D/RetryBindingHandler( 1138): Handle WHAT_RETRY_GET_LOCAL_CLOUDCAST_SERVICE_INFO message
+12-23 08:53:11.126 E/cr_LocalGrpcAuthService( 2524): Calling package not allowed.
+12-23 08:53:11.126 E/LocalGrpcAuthClientImpl( 1138): invalid message
+12-23 08:53:11.126 D/RetryBindingHandler( 1138): retry get auth info
+12-23 08:53:11.126 D/RetryBindingHandler( 1138): send message in 1000 ms
+12-23 08:53:11.126 E/cr_AssistantManagerInternal$AssistantLocalGrpcAuthCallback( 1138): the port or token cannot be retrieved from local grpc client
+12-23 08:53:11.164 W/chromium( 1138): [FTL:1138:4943:WARNING:publisher.cc(34)] No subscribers for event
+12-23 08:53:11.164 W/chromium( 1138): "assistant.api.events.DeviceStateEvent" from publisher "InitializeInternal"
+12-23 08:53:11.260 I/GabiFlixPlayer( 4873): hash=a41f0d016f7e4e5e tamanho=456065663 arquivo=f.mkv
+12-23 08:53:11.260 I/GabiFlixPlayer( 4873): Hash calculado, mas a busca de legendas falhou
+12-23 08:53:11.260 I/GabiFlixPlayer( 4873): candidatas para baixar: 1 (do site: 1)
+12-23 08:53:11.380 W/System  ( 4873): A resource failed to call close. 
+12-23 08:53:11.482 W/katniss_search_NamedFutures( 1930): Timeout future task has been cancelled: 60000 milliseconds
+12-23 08:53:11.483 E/katniss_search_SearchServiceStarter( 1930): Task 255 failed or timed out. Client 8490027782347894 disconnecting from SearchService!
+12-23 08:53:11.483 E/katniss_search_SearchServiceStarter( 1930): java.util.concurrent.CancellationException: Task was cancelled.
+12-23 08:53:11.483 E/katniss_search_SearchServiceStarter( 1930): 	at agnp.c(PG:3)
+12-23 08:53:11.483 E/katniss_search_SearchServiceStarter( 1930): 	at agnp.get(PG:4)
+12-23 08:53:11.483 E/katniss_search_SearchServiceStarter( 1930): 	at agrs.a(PG:1)
+12-23 08:53:11.483 E/katniss_search_SearchServiceStarter( 1930): 	at agqi.p(PG:2)
+12-23 08:53:11.483 E/katniss_search_SearchServiceStarter( 1930): 	at agqb.run(PG:4)
+12-23 08:53:11.483 E/katniss_search_SearchServiceStarter( 1930): 	at jbz.run(PG:1)
+12-23 08:53:11.483 E/katniss_search_SearchServiceStarter( 1930): 	at android.os.Handler.handleCallback(Handler.java:938)
+12-23 08:53:11.483 E/katniss_search_SearchServiceStarter( 1930): 	at android.os.Handler.dispatchMessage(Handler.java:99)
+12-23 08:53:11.483 E/katniss_search_SearchServiceStarter( 1930): 	at android.os.Looper.loop(Looper.java:223)
+12-23 08:53:11.483 E/katniss_search_SearchServiceStarter( 1930): 	at android.app.ActivityThread.main(ActivityThread.java:7656)
+12-23 08:53:11.483 E/katniss_search_SearchServiceStarter( 1930): 	at java.lang.reflect.Method.invoke(Native Method)
+12-23 08:53:11.483 E/katniss_search_SearchServiceStarter( 1930): 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:592)
+12-23 08:53:11.483 E/katniss_search_SearchServiceStarter( 1930): 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:947)
+12-23 08:53:11.484 W/katniss_search_SearchServiceCore( 1930): Abort, client detached.
+12-23 08:53:11.485 I/katniss_search_BgTaskExecutorImpl( 1930): Starting EXCLUSIVE background task SEND_GSA_HOME_REQUEST.
+12-23 08:53:11.494 E/katniss_search_BgTaskExecutorImpl( 1930): EXCLUSIVE background task SEND_GSA_HOME_REQUEST was cancelled.
+12-23 08:53:11.494 E/katniss_search_BgTaskExecutorImpl( 1930): java.util.concurrent.CancellationException: Task was cancelled.
+12-23 08:53:11.494 E/katniss_search_BgTaskExecutorImpl( 1930): 	at agnp.c(PG:3)
+12-23 08:53:11.494 E/katniss_search_BgTaskExecutorImpl( 1930): 	at agnp.get(PG:4)
+12-23 08:53:11.494 E/katniss_search_BgTaskExecutorImpl( 1930): 	at agrs.a(PG:1)
+12-23 08:53:11.494 E/katniss_search_BgTaskExecutorImpl( 1930): 	at agqi.p(PG:2)
+12-23 08:53:11.494 E/katniss_search_BgTaskExecutorImpl( 1930): 	at agqb.run(PG:4)
+12-23 08:53:11.494 E/katniss_search_BgTaskExecutorImpl( 1930): 	at jdc.b(PG:1)
+12-23 08:53:11.494 E/katniss_search_BgTaskExecutorImpl( 1930): 	at jdf.run(PG:1)
+12-23 08:53:11.494 E/katniss_search_BgTaskExecutorImpl( 1930): 	at tjh.run(PG:1)
+12-23 08:53:11.494 E/katniss_search_BgTaskExecutorImpl( 1930): 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+12-23 08:53:11.494 E/katniss_search_BgTaskExecutorImpl( 1930): 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+12-23 08:53:11.494 E/katniss_search_BgTaskExecutorImpl( 1930): 	at til.run(PG:2)
+12-23 08:53:11.494 E/katniss_search_BgTaskExecutorImpl( 1930): 	at tit.run(PG:3)
+12-23 08:53:11.494 E/katniss_search_BgTaskExecutorImpl( 1930): 	at java.lang.Thread.run(Thread.java:923)
+12-23 08:53:11.625 W/dex2oat32( 4861): Accessing hidden method Landroid/view/ScrollCaptureTarget;-><init>(Landroid/view/View;Landroid/graphics/Rect;Landroid/graphics/Point;Landroid/view/ScrollCaptureCallback;)V (blacklist, linking, denied)
+12-23 08:53:11.642 E/chromium( 1138): [FTL:1138:4948:ERROR:action_processor.cc(537)] Module "feedback" tried to
+12-23 08:53:11.642 E/chromium( 1138): shadow action_path "feedback.UPLOAD_CRASH_REPORT", but it is already registered
+12-23 08:53:11.642 E/chromium( 1138): by "android_feedback"
+12-23 08:53:11.642 W/chromium( 1138): [FTL:1138:4948:WARNING:publisher.cc(34)] No subscribers for event
+12-23 08:53:11.642 W/chromium( 1138): "assistant.api.events.ConversationEvent" from publisher "S3Session"
+12-23 08:53:11.702 D/BindingManager( 1138): with
+12-23 08:53:11.704 W/cr_GrpcIpcUidPolicy( 2524): Signaure hash T3FWTW4FrfZGfnxVLvvYYYrf02Ws4NZTsvI808lwDxA= not in whitelisted signatures
+12-23 08:53:11.704 E/cr_GrpcIpcUidPolicy( 2524): Unauthorized access attempt from com.google.android.katniss
+12-23 08:53:11.704 E/cr_GrpcIpcSocketService( 2524): Calling package not allowed.
+12-23 08:53:11.704 E/GrpcIpcSocketClientImpl( 1138): invalid message
+12-23 08:53:11.704 E/native  ( 1138): E0000 00:00:1798015991.704254    4963 grpc_ipc_socket_client.cc:77] Error for usonia-ipc-socket
+12-23 08:53:11.704 E/native  ( 1138): E0000 00:00:1798015991.704272    4963 android_grpc_builder.cc:149] Could not get a socket for binder:com.google.android.apps.mediashell:usonia-ipc-socket
+12-23 08:53:11.704 E/native  ( 1138): E0000 00:00:1798015991.704283    4963 grpc_manager_impl.cc:634] GRPC[uri=]: Grpc cannot connect to host {UNDEFINED}
+12-23 08:53:11.704 E/native  ( 1138): E0000 00:00:1798015991.704293    4963 grpc_manager_impl.cc:782] GRPC[uri=]: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+12-23 08:53:11.704 W/native  ( 1138): W0000 00:00:1798015991.704301    4963 grpc_auth_manager_with_grpc_ipc.cc:65] IPC for Auth.AuthReadyStreaming closed: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+12-23 08:53:11.704 E/native  ( 1138): E0000 00:00:1798015991.704309    4963 grpc_manager_impl.cc:782] GRPC[uri=]: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+12-23 08:53:11.704 W/native  ( 1138): W0000 00:00:1798015991.704314    4963 distributed_service_discovery_with_grpc_ipc.cc:150] IPC for DistributedServiceDiscovery.AddService closed: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+12-23 08:53:11.704 E/native  ( 1138): E0000 00:00:1798015991.704320    4963 grpc_manager_impl.cc:782] GRPC[uri=]: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+12-23 08:53:11.704 W/native  ( 1138): W0000 00:00:1798015991.704324    4963 distributed_service_discovery_with_grpc_ipc.cc:64] IPC for DistributedServiceDiscovery.UpdateObservers closed: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+12-23 08:53:11.704 E/native  ( 1138): E0000 00:00:1798015991.704330    4963 grpc_manager_impl.cc:782] GRPC[uri=]: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+12-23 08:53:11.704 W/native  ( 1138): W0000 00:00:1798015991.704335    4963 distributed_service_discovery_with_grpc_ipc.cc:251] IPC for DistributedServiceDiscovery.GetIamMode closed: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+12-23 08:53:11.704 E/native  ( 1138): E0000 00:00:1798015991.704341    4963 grpc_manager_impl.cc:782] GRPC[uri=]: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+12-23 08:53:11.704 W/native  ( 1138): W0000 00:00:1798015991.704345    4963 metrics_recorder_with_grpc_ipc.cc:164] IPC for MetricsRecorder.RecordMetrics closed: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+12-23 08:53:11.704 E/native  ( 1138): E0000 00:00:1798015991.704352    4963 grpc_manager_impl.cc:782] GRPC[uri=]: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+12-23 08:53:11.704 W/native  ( 1138): W0000 00:00:1798015991.704357    4963 synchronous_sound_player_with_grpc_ipc.cc:173] IPC for SynchronousSoundPlayer.UpdateSound closed: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+12-23 08:53:11.704 E/native  ( 1138): E0000 00:00:1798015991.704363    4963 grpc_manager_impl.cc:782] GRPC[uri=]: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+12-23 08:53:11.704 E/native  ( 1138): E0000 00:00:1798015991.704368    4963 ipc_common.h:486] Error in fetching local device info: [error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+12-23 08:53:11.704 E/native  ( 1138): E0000 00:00:1798015991.704375    4963 grpc_manager_impl.cc:782] GRPC[uri=]: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+12-23 08:53:11.704 W/native  ( 1138): W0000 00:00:1798015991.704379    4963 directory_service_with_grpc_ipc.cc:123] IPC for DirectoryService.ObserveCommonTime closed: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+12-23 08:53:11.704 E/native  ( 1138): E0000 00:00:1798015991.704385    4963 grpc_manager_impl.cc:782] GRPC[uri=]: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+12-23 08:53:11.704 E/native  ( 1138): E0000 00:00:1798015991.704389    4963 directory_service_with_grpc_ipc.cc:277] IPC for DirectoryService.UpdateStateObservers closed: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+12-23 08:53:11.704 E/native  ( 1138): E0000 00:00:1798015991.704396    4963 grpc_manager_impl.cc:782] GRPC[uri=]: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+12-23 08:53:11.704 E/native  ( 1138): E0000 00:00:1798015991.704401    4963 directory_service_with_grpc_ipc.cc:378] IPC for DirectoryService.UpdateMessageObservers closed: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+12-23 08:53:11.704 E/native  ( 1138): E0000 00:00:1798015991.704406    4963 grpc_manager_impl.cc:782] GRPC[uri=]: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+12-23 08:53:11.704 W/native  ( 1138): W0000 00:00:1798015991.704412    4963 state_manager_with_grpc_ipc.cc:74] IPC for StateManager.ReceiveStateUpdates closed: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+12-23 08:53:12.126 D/RetryBindingHandler( 1138): Handle WHAT_RETRY_GET_LOCAL_CLOUDCAST_SERVICE_INFO message
+12-23 08:53:12.127 E/cr_LocalGrpcAuthService( 2524): Calling package not allowed.
+12-23 08:53:12.127 E/LocalGrpcAuthClientImpl( 1138): invalid message
+12-23 08:53:12.127 D/RetryBindingHandler( 1138): retry get auth info
+12-23 08:53:12.127 D/RetryBindingHandler( 1138): send message in 2000 ms
+12-23 08:53:12.127 E/cr_AssistantManagerInternal$AssistantLocalGrpcAuthCallback( 1138): the port or token cannot be retrieved from local grpc client
+12-23 08:53:12.467 W/dex2oat32( 4861): Accessing hidden method Landroid/app/job/JobParameters;->getStopReason()I (greylist-max-o, linking, denied)
+12-23 08:53:12.468 W/dex2oat32( 4861): Accessing hidden method Landroid/view/ScrollCaptureSession;->getSurface()Landroid/view/Surface; (blacklist, linking, denied)
+12-23 08:53:12.468 W/dex2oat32( 4861): Accessing hidden method Landroid/graphics/Canvas;->drawPatch(Landroid/graphics/NinePatch;Landroid/graphics/Rect;Landroid/graphics/Paint;)V (greylist-max-o, linking, denied)
+12-23 08:53:12.468 W/dex2oat32( 4861): Accessing hidden method Landroid/graphics/Canvas;->drawPatch(Landroid/graphics/NinePatch;Landroid/graphics/RectF;Landroid/graphics/Paint;)V (greylist-max-o, linking, denied)
+12-23 08:53:12.468 W/dex2oat32( 4861): Accessing hidden method Landroid/view/ScrollCaptureTarget;->setScrollBounds(Landroid/graphics/Rect;)V (blacklist, linking, denied)
+12-23 08:53:12.468 W/dex2oat32( 4861): Accessing hidden method Landroid/os/UserManager;->isHeadlessSystemUserMode()Z (blacklist, linking, denied)
+12-23 08:53:12.468 W/dex2oat32( 4861): Accessing hidden method Landroid/content/Context;->isUiContext()Z (blacklist, linking, denied)
+12-23 08:53:12.524 W/dex2oat32( 4861): Accessing hidden method Landroid/view/accessibility/AccessibilityNodeInfo;->setExtraRenderingInfo(Landroid/view/accessibility/AccessibilityNodeInfo$ExtraRenderingInfo;)V (blacklist, linking, denied)
+12-23 08:53:12.680 I/VideoCapabilities( 4873): Unsupported profile 4 for video/mp4v-es
+12-23 08:53:12.680 E/android.hardware.audio.service.ranchu(  268): device/generic/goldfish/audio/primary_device.cpp:getParameters:234 failure: Result::NOT_SUPPORTED
+12-23 08:53:12.684 I/GabiFlixPlayer( 4873): motor Exo: faixas lidas: vídeo video/avc, áudio 2 (a tocar audio/mp4a-latm), legendas embutidas de texto 0
+12-23 08:53:12.686 I/OMXClient( 4873): IOmx service obtained
+12-23 08:53:12.686 I/OMXMaster(  402): makeComponentInstance(OMX.google.h264.decoder) in android.hardwar process
+12-23 08:53:12.687 D/SurfaceUtils( 4873): connecting to surface 0xefcc64d8, reason connectToSurface
+12-23 08:53:12.687 I/MediaCodec( 4873): [OMX.google.h264.decoder] setting surface generation to 4989953
+12-23 08:53:12.687 D/SurfaceUtils( 4873): disconnecting from surface 0xefcc64d8, reason connectToSurface(reconnect)
+12-23 08:53:12.687 D/SurfaceUtils( 4873): connecting to surface 0xefcc64d8, reason connectToSurface(reconnect)
+12-23 08:53:12.687 E/OMXNodeInstance(  402): getExtensionIndex(0xefd81510:google.h264.decoder, OMX.google.android.index.enableAndroidNativeBuffers) ERROR: UnsupportedIndex(0x8000101a)
+12-23 08:53:12.687 E/ACodec  ( 4873): [OMX.google.h264.decoder] setPortMode on output to DynamicANWBuffer failed w/ err -1010
+12-23 08:53:12.688 E/OMXNodeInstance(  402): getParameter(0xefd81510:google.h264.decoder, ??(0x6f600011)) ERROR: UnsupportedIndex(0x8000101a)
+12-23 08:53:12.688 W/OMXNodeInstance(  402): [0xefd81510:google.h264.decoder] component does not support metadata mode; using fallback
+12-23 08:53:12.688 D/SoftVideoDecoderOMXComponent(  402): Color Aspects preference: 1 
+12-23 08:53:12.688 E/OMXNodeInstance(  402): setConfig(0xefd81510:google.h264.decoder, ConfigPriority(0x6f800002)) ERROR: UnsupportedIndex(0x8000101a)
+12-23 08:53:12.688 I/ACodec  ( 4873): codec does not support config priority (err -1010)
+12-23 08:53:12.688 E/OMXNodeInstance(  402): getConfig(0xefd81510:google.h264.decoder, ConfigAndroidVendorExtension(0x6f100004)) ERROR: UnsupportedIndex(0x8000101a)
+12-23 08:53:12.688 E/OMXNodeInstance(  402): getConfig(0xefd81510:google.h264.decoder, ??(0x7f000003)) ERROR: UnsupportedSetting(0x80001019)
+12-23 08:53:12.690 W/ResourceManagerService(  387): Ignoring request to add new resource entry with value <= 0
+12-23 08:53:12.697 D/SoftVideoDecoderOMXComponent(  402): Color Aspects preference: 1 
+12-23 08:53:12.698 I/OMXClient( 4873): IOmx service obtained
+12-23 08:53:12.698 I/OMXMaster(  402): makeComponentInstance(OMX.google.aac.decoder) in android.hardwar process
+12-23 08:53:12.699 E/OMXNodeInstance(  402): setConfig(0xefd817b0:google.aac.decoder, ConfigPriority(0x6f800002)) ERROR: Undefined(0x80001001)
+12-23 08:53:12.699 I/ACodec  ( 4873): codec does not support config priority (err -2147483648)
+12-23 08:53:12.699 E/OMXNodeInstance(  402): getConfig(0xefd817b0:google.aac.decoder, ConfigAndroidVendorExtension(0x6f100004)) ERROR: Undefined(0x80001001)
+12-23 08:53:12.700 D/SoftAAC2(  402): get OMX_IndexParamAudioAndroidAacDrcPresentation
+12-23 08:53:12.700 E/OMXNodeInstance(  402): getConfig(0xefd81510:google.h264.decoder, ??(0x7f000003)) ERROR: UnsupportedSetting(0x80001019)
+12-23 08:53:12.704 D/BindingManager( 1138): with
+12-23 08:53:12.705 W/cr_GrpcIpcUidPolicy( 2524): Signaure hash T3FWTW4FrfZGfnxVLvvYYYrf02Ws4NZTsvI808lwDxA= not in whitelisted signatures
+12-23 08:53:12.705 E/cr_GrpcIpcUidPolicy( 2524): Unauthorized access attempt from com.google.android.katniss
+12-23 08:53:12.705 E/cr_GrpcIpcSocketService( 2524): Calling package not allowed.
+12-23 08:53:12.705 E/GrpcIpcSocketClientImpl( 1138): invalid message
+12-23 08:53:12.706 E/native  ( 1138): E0000 00:00:1798015992.706142    4963 grpc_ipc_socket_client.cc:77] Error for usonia-ipc-socket
+12-23 08:53:12.706 E/native  ( 1138): E0000 00:00:1798015992.706165    4963 android_grpc_builder.cc:149] Could not get a socket for binder:com.google.android.apps.mediashell:usonia-ipc-socket
+12-23 08:53:12.706 E/native  ( 1138): E0000 00:00:1798015992.706175    4963 grpc_manager_impl.cc:634] GRPC[uri=]: Grpc cannot connect to host {UNDEFINED}
+12-23 08:53:12.706 E/native  ( 1138): E0000 00:00:1798015992.706184    4963 grpc_manager_impl.cc:782] GRPC[uri=]: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+12-23 08:53:12.706 W/native  ( 1138): W0000 00:00:1798015992.706190    4963 grpc_auth_manager_with_grpc_ipc.cc:65] IPC for Auth.AuthReadyStreaming closed: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+12-23 08:53:12.706 E/native  ( 1138): E0000 00:00:1798015992.706197    4963 grpc_manager_impl.cc:782] GRPC[uri=]: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+12-23 08:53:12.706 W/native  ( 1138): W0000 00:00:1798015992.706202    4963 distributed_service_discovery_with_grpc_ipc.cc:150] IPC for DistributedServiceDiscovery.AddService closed: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+12-23 08:53:12.706 E/native  ( 1138): E0000 00:00:1798015992.706209    4963 grpc_manager_impl.cc:782] GRPC[uri=]: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+12-23 08:53:12.706 W/native  ( 1138): W0000 00:00:1798015992.706213    4963 distributed_service_discovery_with_grpc_ipc.cc:64] IPC for DistributedServiceDiscovery.UpdateObservers closed: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+12-23 08:53:12.706 E/native  ( 1138): E0000 00:00:1798015992.706219    4963 grpc_manager_impl.cc:782] GRPC[uri=]: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+12-23 08:53:12.706 W/native  ( 1138): W0000 00:00:1798015992.706223    4963 distributed_service_discovery_with_grpc_ipc.cc:251] IPC for DistributedServiceDiscovery.GetIamMode closed: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+12-23 08:53:12.706 E/native  ( 1138): E0000 00:00:1798015992.706230    4963 grpc_manager_impl.cc:782] GRPC[uri=]: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+12-23 08:53:12.706 W/native  ( 1138): W0000 00:00:1798015992.706235    4963 metrics_recorder_with_grpc_ipc.cc:164] IPC for MetricsRecorder.RecordMetrics closed: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+12-23 08:53:12.706 E/native  ( 1138): E0000 00:00:1798015992.706241    4963 grpc_manager_impl.cc:782] GRPC[uri=]: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+12-23 08:53:12.706 W/native  ( 1138): W0000 00:00:1798015992.706246    4963 synchronous_sound_player_with_grpc_ipc.cc:173] IPC for SynchronousSoundPlayer.UpdateSound closed: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+12-23 08:53:12.706 E/native  ( 1138): E0000 00:00:1798015992.706253    4963 grpc_manager_impl.cc:782] GRPC[uri=]: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+12-23 08:53:12.706 E/native  ( 1138): E0000 00:00:1798015992.706258    4963 ipc_common.h:486] Error in fetching local device info: [error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+12-23 08:53:12.706 E/native  ( 1138): E0000 00:00:1798015992.706266    4963 grpc_manager_impl.cc:782] GRPC[uri=]: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+12-23 08:53:12.706 W/native  ( 1138): W0000 00:00:1798015992.706271    4963 directory_service_with_grpc_ipc.cc:123] IPC for DirectoryService.ObserveCommonTime closed: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+12-23 08:53:12.706 E/native  ( 1138): E0000 00:00:1798015992.706278    4963 grpc_manager_impl.cc:782] GRPC[uri=]: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+12-23 08:53:12.706 E/native  ( 1138): E0000 00:00:1798015992.706282    4963 directory_service_with_grpc_ipc.cc:277] IPC for DirectoryService.UpdateStateObservers closed: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+12-23 08:53:12.706 E/native  ( 1138): E0000 00:00:1798015992.706290    4963 grpc_manager_impl.cc:782] GRPC[uri=]: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+12-23 08:53:12.706 E/native  ( 1138): E0000 00:00:1798015992.706295    4963 directory_service_with_grpc_ipc.cc:378] IPC for DirectoryService.UpdateMessageObservers closed: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+12-23 08:53:12.706 E/native  ( 1138): E0000 00:00:1798015992.706301    4963 grpc_manager_impl.cc:782] GRPC[uri=]: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+12-23 08:53:12.706 W/native  ( 1138): W0000 00:00:1798015992.706306    4963 state_manager_with_grpc_ipc.cc:74] IPC for StateManager.ReceiveStateUpdates closed: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+12-23 08:53:12.808 I/system_server(  474): oneway function results will be dropped but finished with status OK and parcel size 4
+12-23 08:53:12.808 I/system_server(  474): oneway function results will be dropped but finished with status OK and parcel size 4
+12-23 08:53:12.849 I/GabiFlixPlayer( 4873): sem referência embutida: o arquivo não tem faixas de legenda
+12-23 08:53:12.849 I/GabiFlixPlayer( 4873): legendas PT válidas: 0 de 1; referências baixadas: 0
+12-23 08:53:12.849 I/GabiFlixPlayer( 4873): alinhamento com 0 referência(s):
+12-23 08:53:12.849 I/GabiFlixPlayer( 4873):   sem referência (nem outro idioma, nem PT do hash) e menos de 2 PT para comparar: ranking antigo
+12-23 08:53:12.849 I/GabiFlixPlayer( 4873):   alinhadas: 0
+12-23 08:53:12.849 I/GabiFlixPlayer( 4873): pré-arranque: duração do ficheiro pelo cabeçalho 600 s; espera extra 0 ms (sonda 3145 ms desde o início, 131072 bytes)
+12-23 08:53:12.850 I/GabiFlixPlayer( 4873): tradução no aparelho: desligada (TV)
+12-23 08:53:12.850 I/GabiFlixPlayer( 4873): pré-arranque: fonte compatível com as legendas (ou sem prova): nada a fazer
+12-23 08:53:13.192 I/ChimeraSrvcProxy( 3456): NullBinder for com.google.android.gms.auth.cryptauth.cryptauthservice.START triggering remote TransactionTooLargeException due to Service without Chimera impl
+12-23 08:53:13.206 E/JavaBinder( 1069): !!! FAILED BINDER TRANSACTION !!!  (parcel size = 536)
+12-23 08:53:13.207 W/GmsClient( 1069): IGmsServiceBroker.getService failed
+12-23 08:53:13.207 W/GmsClient( 1069): android.os.DeadObjectException: Transaction failed on small parcel; remote process probably died
+12-23 08:53:13.207 W/GmsClient( 1069): 	at android.os.BinderProxy.transactNative(Native Method)
+12-23 08:53:13.207 W/GmsClient( 1069): 	at android.os.BinderProxy.transact(BinderProxy.java:540)
+12-23 08:53:13.207 W/GmsClient( 1069): 	at nut.fj(:com.google.android.gms@223616104@22.36.16 (180706-476895098):5)
+12-23 08:53:13.207 W/GmsClient( 1069): 	at nsz.s(:com.google.android.gms@223616104@22.36.16 (180706-476895098):13)
+12-23 08:53:13.207 W/GmsClient( 1069): 	at ncr.run(:com.google.android.gms@223616104@22.36.16 (180706-476895098):5)
+12-23 08:53:13.207 W/GmsClient( 1069): 	at android.os.Handler.handleCallback(Handler.java:938)
+12-23 08:53:13.207 W/GmsClient( 1069): 	at android.os.Handler.dispatchMessage(Handler.java:99)
+12-23 08:53:13.207 W/GmsClient( 1069): 	at zla.hP(:com.google.android.gms@223616104@22.36.16 (180706-476895098):0)
+12-23 08:53:13.207 W/GmsClient( 1069): 	at zla.dispatchMessage(:com.google.android.gms@223616104@22.36.16 (180706-476895098):11)
+12-23 08:53:13.207 W/GmsClient( 1069): 	at android.os.Looper.loop(Looper.java:223)
+12-23 08:53:13.207 W/GmsClient( 1069): 	at android.os.HandlerThread.run(HandlerThread.java:67)
+12-23 08:53:13.706 I/chromium( 2524): [2524:2524:INFO:debug_endpoint_manager_grpc_client.cc(365)] gRPC client channel state changed to GRPC_CHANNEL_TRANSIENT_FAILURE
+12-23 08:53:13.707 D/BindingManager( 1138): with
+12-23 08:53:13.708 W/cr_GrpcIpcUidPolicy( 2524): Signaure hash T3FWTW4FrfZGfnxVLvvYYYrf02Ws4NZTsvI808lwDxA= not in whitelisted signatures
+12-23 08:53:13.708 E/cr_GrpcIpcUidPolicy( 2524): Unauthorized access attempt from com.google.android.katniss
+12-23 08:53:13.708 E/cr_GrpcIpcSocketService( 2524): Calling package not allowed.
+12-23 08:53:13.708 E/GrpcIpcSocketClientImpl( 1138): invalid message
+12-23 08:53:13.708 E/native  ( 1138): E0000 00:00:1798015993.708409    4963 grpc_ipc_socket_client.cc:77] Error for usonia-ipc-socket
+12-23 08:53:13.708 E/native  ( 1138): E0000 00:00:1798015993.708433    4963 android_grpc_builder.cc:149] Could not get a socket for binder:com.google.android.apps.mediashell:usonia-ipc-socket
+12-23 08:53:13.708 E/native  ( 1138): E0000 00:00:1798015993.708443    4963 grpc_manager_impl.cc:634] GRPC[uri=]: Grpc cannot connect to host {UNDEFINED}
+12-23 08:53:13.708 E/native  ( 1138): E0000 00:00:1798015993.708452    4963 grpc_manager_impl.cc:782] GRPC[uri=]: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+12-23 08:53:13.708 W/native  ( 1138): W0000 00:00:1798015993.708458    4963 grpc_auth_manager_with_grpc_ipc.cc:65] IPC for Auth.AuthReadyStreaming closed: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+12-23 08:53:13.708 E/native  ( 1138): E0000 00:00:1798015993.708466    4963 grpc_manager_impl.cc:782] GRPC[uri=]: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+12-23 08:53:13.708 W/native  ( 1138): W0000 00:00:1798015993.708471    4963 distributed_service_discovery_with_grpc_ipc.cc:150] IPC for DistributedServiceDiscovery.AddService closed: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+12-23 08:53:13.708 E/native  ( 1138): E0000 00:00:1798015993.708504    4963 grpc_manager_impl.cc:782] GRPC[uri=]: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+12-23 08:53:13.708 W/native  ( 1138): W0000 00:00:1798015993.708509    4963 distributed_service_discovery_with_grpc_ipc.cc:64] IPC for DistributedServiceDiscovery.UpdateObservers closed: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+12-23 08:53:13.708 E/native  ( 1138): E0000 00:00:1798015993.708515    4963 grpc_manager_impl.cc:782] GRPC[uri=]: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+12-23 08:53:13.708 W/native  ( 1138): W0000 00:00:1798015993.708520    4963 distributed_service_discovery_with_grpc_ipc.cc:251] IPC for DistributedServiceDiscovery.GetIamMode closed: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+12-23 08:53:13.708 E/native  ( 1138): E0000 00:00:1798015993.708527    4963 grpc_manager_impl.cc:782] GRPC[uri=]: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+12-23 08:53:13.708 W/native  ( 1138): W0000 00:00:1798015993.708531    4963 metrics_recorder_with_grpc_ipc.cc:164] IPC for MetricsRecorder.RecordMetrics closed: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+12-23 08:53:13.708 E/native  ( 1138): E0000 00:00:1798015993.708537    4963 grpc_manager_impl.cc:782] GRPC[uri=]: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+12-23 08:53:13.708 W/native  ( 1138): W0000 00:00:1798015993.708542    4963 synchronous_sound_player_with_grpc_ipc.cc:173] IPC for SynchronousSoundPlayer.UpdateSound closed: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+12-23 08:53:13.708 E/native  ( 1138): E0000 00:00:1798015993.708548    4963 grpc_manager_impl.cc:782] GRPC[uri=]: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+12-23 08:53:13.708 E/native  ( 1138): E0000 00:00:1798015993.708553    4963 ipc_common.h:486] Error in fetching local device info: [error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+12-23 08:53:13.708 E/native  ( 1138): E0000 00:00:1798015993.708560    4963 grpc_manager_impl.cc:782] GRPC[uri=]: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+12-23 08:53:13.708 W/native  ( 1138): W0000 00:00:1798015993.708565    4963 directory_service_with_grpc_ipc.cc:123] IPC for DirectoryService.ObserveCommonTime closed: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+12-23 08:53:13.708 E/native  ( 1138): E0000 00:00:1798015993.708571    4963 grpc_manager_impl.cc:782] GRPC[uri=]: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+12-23 08:53:13.708 E/native  ( 1138): E0000 00:00:1798015993.708575    4963 directory_service_with_grpc_ipc.cc:277] IPC for DirectoryService.UpdateStateObservers closed: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+12-23 08:53:13.708 E/native  ( 1138): E0000 00:00:1798015993.708582    4963 grpc_manager_impl.cc:782] GRPC[uri=]: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+12-23 08:53:13.708 E/native  ( 1138): E0000 00:00:1798015993.708587    4963 directory_service_with_grpc_ipc.cc:378] IPC for DirectoryService.UpdateMessageObservers closed: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+12-23 08:53:13.708 E/native  ( 1138): E0000 00:00:1798015993.708593    4963 grpc_manager_impl.cc:782] GRPC[uri=]: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+12-23 08:53:13.708 W/native  ( 1138): W0000 00:00:1798015993.708598    4963 state_manager_with_grpc_ipc.cc:74] IPC for StateManager.ReceiveStateUpdates closed: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+12-23 08:53:14.040 I/SoftAAC2(  402): Reconfiguring decoder: 0->44100 Hz, 0->1 channels
+12-23 08:53:14.041 D/SoftAAC2(  402): get OMX_IndexParamAudioAndroidAacDrcPresentation
+12-23 08:53:14.046 W/AudioFlinger(  323): createTrack_l(): mismatch between requested flags (00000008) and output flags (00000002)
+12-23 08:53:14.046 D/AudioFlinger(  323): Client defaulted notificationFrames to 5512 for frameCount 11025
+12-23 08:53:14.047 D/AF::TrackHandle(  323): OpPlayAudio: track:60 usage:1 not muted
+12-23 08:53:14.049 I/system_server(  474): oneway function results will be dropped but finished with status OK and parcel size 4
+12-23 08:53:14.049 I/chatty  (  474): uid=1000(system) Binder:474_1E identical 2 lines
+12-23 08:53:14.049 I/system_server(  474): oneway function results will be dropped but finished with status OK and parcel size 4
+12-23 08:53:14.117 D/MediaCodec( 4873): [OMX.google.h264.decoder] setting dataspace on output surface to #104
+12-23 08:53:14.124 I/hwservicemanager(  159): getTransport: Cannot find entry android.hardware.graphics.allocator@4.0::IAllocator/default in either framework or device manifest.
+12-23 08:53:14.124 W/Gralloc4( 4873): allocator 3.x is not supported
+12-23 08:53:14.124 D/goldfish-address-space(  282): claimShared: Ask to claim region [0x3f8000000 0x3f8152000]
+12-23 08:53:14.128 D/RetryBindingHandler( 1138): Handle WHAT_RETRY_GET_LOCAL_CLOUDCAST_SERVICE_INFO message
+12-23 08:53:14.134 E/cr_LocalGrpcAuthService( 2524): Calling package not allowed.
+12-23 08:53:14.134 E/LocalGrpcAuthClientImpl( 1138): invalid message
+12-23 08:53:14.134 D/RetryBindingHandler( 1138): retry get auth info
+12-23 08:53:14.134 D/RetryBindingHandler( 1138): send message in 4000 ms
+12-23 08:53:14.134 E/cr_AssistantManagerInternal$AssistantLocalGrpcAuthCallback( 1138): the port or token cannot be retrieved from local grpc client
+12-23 08:53:14.204 D/SoftwareRenderer( 4873): setting dataspace on output surface to #104
+12-23 08:53:14.214 I/GFPERF  ( 4873): player +4521 ms: primeiro quadro (Vout)
+12-23 08:53:14.214 I/GabiFlixPlayer( 4873): ciclo: evento Vout, saídas=1
+12-23 08:53:14.314 W/dex2oat32( 4861): Compilation of void tsa.d(java.lang.String) took 118.852ms
+12-23 08:53:14.338 W/APM::AudioPolicyEngine(  323): getDevicesForStrategy() unknown strategy: -1
+12-23 08:53:14.338 W/APM::AudioPolicyEngine(  323): getDevicesForStrategy() unknown strategy: -1
+12-23 08:53:14.339 I/GFPERF  ( 4873): player +4646 ms: evento Playing
+12-23 08:53:14.340 I/system_server(  474): oneway function results will be dropped but finished with status OK and parcel size 4
+12-23 08:53:14.340 D/AudioFlinger(  323): mixer(0xed555030) throttle end: throttle time(1093)
+12-23 08:53:14.353 D/AudioTrack( 4873): getTimestamp_l(20): device stall time corrected using current time 103750998258
+12-23 08:53:14.354 D/goldfish-address-space(  282): claimShared: Ask to claim region [0x3f8152000 0x3f82a4000]
+12-23 08:53:14.453 W/dex2oat32( 4861): Compilation of void ukh.d() took 115.932ms
+12-23 08:53:14.454 D/goldfish-address-space(  282): claimShared: Ask to claim region [0x3f82a4000 0x3f83f6000]
+12-23 08:53:14.458 I/GFPERF  ( 4873): player +4764 ms: tempo a andar (44 ms)
+12-23 08:53:14.458 I/GFPERF  ( 4873): player +4764 ms: a andar no ponto certo (44 ms)
+12-23 08:53:14.548 D/AudioFlinger(  323): mixer(0xed555030) throttle end: throttle time(103)
+12-23 08:53:14.549 D/goldfish-address-space(  282): claimShared: Ask to claim region [0x3f83f6000 0x3f8548000]
+12-23 08:53:14.551 W/dex2oat32( 4861): Compilation of void uku.d() took 171.766ms
+12-23 08:53:14.554 W/dex2oat32( 4861): Compilation of void ukv.d() took 100.795ms
+12-23 08:53:14.560 I/GabiFlixPlayer( 4873): vista: faixa 1280x720 -> fica TextureView
+12-23 08:53:14.746 W/android.hardware.audio.service.ranchu(  268): TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-23 08:53:14.769 W/android.hardware.audio.service.ranchu(  268): TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-23 08:53:14.789 W/dex2oat32( 4861): Compilation of void w.e(int, av, java.lang.String, int) took 122.386ms
+12-23 08:53:14.809 W/android.hardware.audio.service.ranchu(  268): TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-23 08:53:14.951 I/chatty  (  268): uid=1041(audioserver) HwBinder:268_2 identical 7 lines
+12-23 08:53:14.968 W/android.hardware.audio.service.ranchu(  268): TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-23 08:53:14.968 E/SurfaceFlinger(  330): Attempt to set frame rate on an unrecognized IGraphicBufferProducer
+12-23 08:53:14.988 W/android.hardware.audio.service.ranchu(  268): TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-23 08:53:15.366 I/chatty  (  268): uid=1041(audioserver) HwBinder:268_2 identical 15 lines
+12-23 08:53:15.401 W/android.hardware.audio.service.ranchu(  268): TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-23 08:53:15.403 I/ChimeraSrvcProxy( 3456): NullBinder for com.google.android.gms.languageprofile.service.START triggering remote TransactionTooLargeException due to Service without Chimera impl
+12-23 08:53:15.424 W/android.hardware.audio.service.ranchu(  268): TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-23 08:53:15.435 E/JavaBinder( 1930): !!! FAILED BINDER TRANSACTION !!!  (parcel size = 556)
+12-23 08:53:15.436 W/GmsClient( 1930): IGmsServiceBroker.getService failed
+12-23 08:53:15.436 W/GmsClient( 1930): android.os.DeadObjectException: Transaction failed on small parcel; remote process probably died
+12-23 08:53:15.436 W/GmsClient( 1930): 	at android.os.BinderProxy.transactNative(Native Method)
+12-23 08:53:15.436 W/GmsClient( 1930): 	at android.os.BinderProxy.transact(BinderProxy.java:540)
+12-23 08:53:15.436 W/GmsClient( 1930): 	at qjo.v(PG:14)
+12-23 08:53:15.436 W/GmsClient( 1930): 	at qhf.run(PG:5)
+12-23 08:53:15.436 W/GmsClient( 1930): 	at android.os.Handler.handleCallback(Handler.java:938)
+12-23 08:53:15.436 W/GmsClient( 1930): 	at android.os.Handler.dispatchMessage(Handler.java:99)
+12-23 08:53:15.436 W/GmsClient( 1930): 	at android.os.Looper.loop(Looper.java:223)
+12-23 08:53:15.436 W/GmsClient( 1930): 	at android.os.HandlerThread.run(HandlerThread.java:67)
+12-23 08:53:15.439 I/GabiFlixPlayer( 4873): 4K real: imagem 1280x720
+12-23 08:53:15.451 W/android.hardware.audio.service.ranchu(  268): TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-23 08:53:15.657 I/chatty  (  268): uid=1041(audioserver) HwBinder:268_2 identical 9 lines
+12-23 08:53:15.680 W/android.hardware.audio.service.ranchu(  268): TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-23 08:53:15.698 W/dex2oat32( 4861): Compilation of addx adft.c(android.content.Context, adez) took 124.700ms
+12-23 08:53:15.706 W/android.hardware.audio.service.ranchu(  268): TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-23 08:53:15.711 D/BindingManager( 1138): with
+12-23 08:53:15.713 W/cr_GrpcIpcUidPolicy( 2524): Signaure hash T3FWTW4FrfZGfnxVLvvYYYrf02Ws4NZTsvI808lwDxA= not in whitelisted signatures
+12-23 08:53:15.714 E/cr_GrpcIpcUidPolicy( 2524): Unauthorized access attempt from com.google.android.katniss
+12-23 08:53:15.714 E/cr_GrpcIpcSocketService( 2524): Calling package not allowed.
+12-23 08:53:15.716 E/GrpcIpcSocketClientImpl( 1138): invalid message
+12-23 08:53:15.716 E/native  ( 1138): E0000 00:00:1798015995.716520    4963 grpc_ipc_socket_client.cc:77] Error for usonia-ipc-socket
+12-23 08:53:15.716 E/native  ( 1138): E0000 00:00:1798015995.716548    4963 android_grpc_builder.cc:149] Could not get a socket for binder:com.google.android.apps.mediashell:usonia-ipc-socket
+12-23 08:53:15.716 E/native  ( 1138): E0000 00:00:1798015995.716566    4963 grpc_manager_impl.cc:634] GRPC[uri=]: Grpc cannot connect to host {UNDEFINED}
+12-23 08:53:15.716 E/native  ( 1138): E0000 00:00:1798015995.716578    4963 grpc_manager_impl.cc:782] GRPC[uri=]: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+12-23 08:53:15.716 W/native  ( 1138): W0000 00:00:1798015995.716587    4963 grpc_auth_manager_with_grpc_ipc.cc:65] IPC for Auth.AuthReadyStreaming closed: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+12-23 08:53:15.716 E/native  ( 1138): E0000 00:00:1798015995.716597    4963 grpc_manager_impl.cc:782] GRPC[uri=]: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+12-23 08:53:15.716 W/native  ( 1138): W0000 00:00:1798015995.716602    4963 distributed_service_discovery_with_grpc_ipc.cc:150] IPC for DistributedServiceDiscovery.AddService closed: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+12-23 08:53:15.716 E/native  ( 1138): E0000 00:00:1798015995.716609    4963 grpc_manager_impl.cc:782] GRPC[uri=]: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+12-23 08:53:15.716 W/native  ( 1138): W0000 00:00:1798015995.716613    4963 distributed_service_discovery_with_grpc_ipc.cc:64] IPC for DistributedServiceDiscovery.UpdateObservers closed: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+12-23 08:53:15.716 E/native  ( 1138): E0000 00:00:1798015995.716620    4963 grpc_manager_impl.cc:782] GRPC[uri=]: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+12-23 08:53:15.716 W/native  ( 1138): W0000 00:00:1798015995.716625    4963 distributed_service_discovery_with_grpc_ipc.cc:251] IPC for DistributedServiceDiscovery.GetIamMode closed: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+12-23 08:53:15.716 E/native  ( 1138): E0000 00:00:1798015995.716632    4963 grpc_manager_impl.cc:782] GRPC[uri=]: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+12-23 08:53:15.716 W/native  ( 1138): W0000 00:00:1798015995.716637    4963 metrics_recorder_with_grpc_ipc.cc:164] IPC for MetricsRecorder.RecordMetrics closed: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+12-23 08:53:15.716 E/native  ( 1138): E0000 00:00:1798015995.716644    4963 grpc_manager_impl.cc:782] GRPC[uri=]: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+12-23 08:53:15.716 W/native  ( 1138): W0000 00:00:1798015995.716649    4963 synchronous_sound_player_with_grpc_ipc.cc:173] IPC for SynchronousSoundPlayer.UpdateSound closed: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+12-23 08:53:15.716 E/native  ( 1138): E0000 00:00:1798015995.716656    4963 grpc_manager_impl.cc:782] GRPC[uri=]: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+12-23 08:53:15.716 E/native  ( 1138): E0000 00:00:1798015995.716660    4963 ipc_common.h:486] Error in fetching local device info: [error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+12-23 08:53:15.716 E/native  ( 1138): E0000 00:00:1798015995.716668    4963 grpc_manager_impl.cc:782] GRPC[uri=]: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+12-23 08:53:15.716 W/native  ( 1138): W0000 00:00:1798015995.716672    4963 directory_service_with_grpc_ipc.cc:123] IPC for DirectoryService.ObserveCommonTime closed: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+12-23 08:53:15.716 E/native  ( 1138): E0000 00:00:1798015995.716679    4963 grpc_manager_impl.cc:782] GRPC[uri=]: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+12-23 08:53:15.716 E/native  ( 1138): E0000 00:00:1798015995.716683    4963 directory_service_with_grpc_ipc.cc:277] IPC for DirectoryService.UpdateStateObservers closed: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+12-23 08:53:15.716 E/native  ( 1138): E0000 00:00:1798015995.716690    4963 grpc_manager_impl.cc:782] GRPC[uri=]: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+12-23 08:53:15.716 E/native  ( 1138): E0000 00:00:1798015995.716695    4963 directory_service_with_grpc_ipc.cc:378] IPC for DirectoryService.UpdateMessageObservers closed: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+12-23 08:53:15.716 E/native  ( 1138): E0000 00:00:1798015995.716702    4963 grpc_manager_impl.cc:782] GRPC[uri=]: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+12-23 08:53:15.716 W/native  ( 1138): W0000 00:00:1798015995.716707    4963 state_manager_with_grpc_ipc.cc:74] IPC for StateManager.ReceiveStateUpdates closed: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+12-23 08:53:15.728 W/android.hardware.audio.service.ranchu(  268): TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-23 08:53:15.796 I/chatty  (  268): uid=1041(audioserver) HwBinder:268_2 identical 2 lines
+12-23 08:53:15.819 W/android.hardware.audio.service.ranchu(  268): TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-23 08:53:15.856 I/GabiFlixPlayer( 4873): vistas do vídeo: TextureView(vídeo)
+12-23 08:53:15.857 I/GabiFlixPlayer( 4873): AUDIOSYNC T0 primeiro_quadro
+12-23 08:53:15.857 I/GabiFlixPlayer( 4873): AUDIOSYNC pronto (sem limite de dados; automático=true, começa 0 s depois de a legenda ficar ativa; resultado confiante vale 30 dias e não se reverifica; sem confiança: 1 nova tentativa em 45 s; salto grande = 600 s)
+12-23 08:53:15.858 I/GabiFlixPlayer( 4873): legenda PT embutida: não há
+12-23 08:53:15.881 W/android.hardware.audio.service.ranchu(  268): TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-23 08:53:15.972 I/chatty  (  268): uid=1041(audioserver) HwBinder:268_2 identical 4 lines
+12-23 08:53:16.015 W/android.hardware.audio.service.ranchu(  268): TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-23 08:53:16.015 D/AudioFlinger(  323): mixer(0xed555030) throttle end: throttle time(887)
+12-23 08:53:16.030 W/android.hardware.audio.service.ranchu(  268): TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-23 08:53:16.034 W/dex2oat32( 4861): Compilation of void eln.m() took 300.474ms
+12-23 08:53:16.042 W/android.hardware.audio.service.ranchu(  268): TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-23 08:53:16.094 I/chatty  (  268): uid=1041(audioserver) HwBinder:268_2 identical 2 lines
+12-23 08:53:16.108 W/android.hardware.audio.service.ranchu(  268): TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-23 08:53:16.121 W/dex2oat32( 4861): Compilation of boolean dlp.h(android.view.KeyEvent, auvi) took 176.675ms
+12-23 08:53:16.144 W/android.hardware.audio.service.ranchu(  268): TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
