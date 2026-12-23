@@ -1,0 +1,1155 @@
+--------- beginning of main
+12-23 07:45:38.934 I/GCoreUlr( 1439): WorldUpdater received intent Intent { act=com.google.android.location.reporting.ACTION_UPDATE_WORLD cmp=com.google.android.gms/com.google.android.location.reporting.service.DispatchingService (has extras) } with receiverAction com.google.gservices.intent.action.GSERVICES_CHANGED
+--------- beginning of system
+12-23 07:45:39.074 D/OomAdjuster(  522): Not killing cached processes
+12-23 07:45:39.081 D/CompatibilityChangeReporter(  522): Compat change id reported: 265464455; UID 10192; state: DISABLED
+12-23 07:45:39.081 D/CompatibilityChangeReporter(  522): Compat change id reported: 265452344; UID 10192; state: DISABLED
+12-23 07:45:39.081 D/CompatibilityChangeReporter(  522): Compat change id reported: 266124927; UID 10192; state: DISABLED
+12-23 07:45:39.082 D/CompatibilityChangeReporter(  522): Compat change id reported: 265451093; UID 10192; state: DISABLED
+12-23 07:45:39.083 D/CompatibilityChangeReporter(  522): Compat change id reported: 265456536; UID 10192; state: DISABLED
+12-23 07:45:39.083 D/CompatibilityChangeReporter(  522): Compat change id reported: 255940284; UID 10192; state: DISABLED
+12-23 07:45:39.083 D/CompatibilityChangeReporter(  522): Compat change id reported: 236283604; UID 10192; state: DISABLED
+12-23 07:45:39.083 D/CompatibilityChangeReporter(  522): Compat change id reported: 263959004; UID 10192; state: DISABLED
+12-23 07:45:39.084 D/CompatibilityChangeReporter(  522): Compat change id reported: 264304459; UID 10192; state: DISABLED
+12-23 07:45:39.086 D/CompatibilityChangeReporter(  522): Compat change id reported: 264301586; UID 10192; state: DISABLED
+12-23 07:45:39.086 D/CompatibilityChangeReporter(  522): Compat change id reported: 254631730; UID 10192; state: DISABLED
+12-23 07:45:39.086 D/CompatibilityChangeReporter(  522): Compat change id reported: 273509367; UID 10192; state: DISABLED
+12-23 07:45:39.086 D/CompatibilityChangeReporter(  522): Compat change id reported: 263259275; UID 10192; state: DISABLED
+12-23 07:45:39.089 D/CompatibilityChangeReporter(  522): Compat change id reported: 174042980; UID 10192; state: DISABLED
+12-23 07:45:39.089 D/CompatibilityChangeReporter(  522): Compat change id reported: 174042936; UID 10192; state: DISABLED
+12-23 07:45:39.090 D/CompatibilityChangeReporter(  522): Compat change id reported: 181136395; UID 10192; state: DISABLED
+12-23 07:45:39.094 D/CompatibilityChangeReporter(  522): Compat change id reported: 194480991; UID 10192; state: ENABLED
+12-23 07:45:39.106 I/GCoreUlr( 1439): WorldUpdater:com.google.gservices.intent.action.GSERVICES_CHANGED: Ensuring that reporting is stopped because of reasons: (no Google accounts)
+12-23 07:45:39.198 W/system_server(  522): Long monitor contention with owner ActivityManager (549) at boolean android.os.MessageQueue.enqueueMessage(android.os.Message, long)(MessageQueue.java:600) waiters=0 in android.os.Message android.os.MessageQueue.next() for 124ms
+12-23 07:45:39.198 W/system_server(  522): Long monitor contention with owner ActivityManager (549) at void com.android.server.am.OomAdjuster.performUpdateOomAdjPendingTargetsLocked(int)(OomAdjuster.java:920) waiters=0 in int com.android.server.am.ActivityManagerService.getUidState(int) for 122ms
+12-23 07:45:39.200 W/Looper  (  836): Drained
+12-23 07:45:39.205 W/NamedFutures( 1732): Timeout future task has been cancelled: 60000 milliseconds
+12-23 07:45:39.208 V/SplashScreenExceptionList(  522): SplashScreen checking exception for package io.github.gabrielxyz404.gabiflix (target sdk:34) -> false
+12-23 07:45:39.209 D/CompatibilityChangeReporter(  522): Compat change id reported: 205907456; UID 10192; state: ENABLED
+12-23 07:45:39.211 I/ActivityTaskManager(  522): START u0 {flg=0x10000000 cmp=io.github.gabrielxyz404.gabiflix/.PlayerActivity (has extras)} with LAUNCH_MULTIPLE from uid 0 (BAL_ALLOW_ALLOWLISTED_UID) result code=0
+12-23 07:45:39.211 V/WindowManagerShell(  836): Transition requested: android.os.BinderProxy@e4bac7b TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=11 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=io.github.gabrielxyz404.gabiflix/.PlayerActivity } baseActivity=ComponentInfo{io.github.gabrielxyz404.gabiflix/io.github.gabrielxyz404.gabiflix.PlayerActivity} topActivity=ComponentInfo{io.github.gabrielxyz404.gabiflix/io.github.gabrielxyz404.gabiflix.PlayerActivity} origActivity=null realActivity=ComponentInfo{io.github.gabrielxyz404.gabiflix/io.github.gabrielxyz404.gabiflix.PlayerActivity} numActivities=1 lastActiveTime=107692 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@6e81a98} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=ActivityInfo{27dd2f1 io.github.gabrielxyz404.gabiflix.PlayerActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-23 07:45:39.212 D/CompatibilityChangeReporter(  522): Compat change id reported: 135634846; UID 10192; state: DISABLED
+12-23 07:45:39.212 D/CompatibilityChangeReporter(  522): Compat change id reported: 143937733; UID 10192; state: ENABLED
+12-23 07:45:39.215 E/BgTaskExecutorImpl( 1732): EXCLUSIVE background task SEND_GSA_HOME_REQUEST was cancelled.
+12-23 07:45:39.215 E/BgTaskExecutorImpl( 1732): java.util.concurrent.CancellationException: Task was cancelled.
+12-23 07:45:39.215 E/BgTaskExecutorImpl( 1732): 	at com.google.common.util.concurrent.d.s(PG:3)
+12-23 07:45:39.215 E/BgTaskExecutorImpl( 1732): 	at com.google.common.util.concurrent.d.get(PG:4)
+12-23 07:45:39.215 E/BgTaskExecutorImpl( 1732): 	at com.google.common.util.concurrent.eb.a(PG:1)
+12-23 07:45:39.215 E/BgTaskExecutorImpl( 1732): 	at com.google.common.util.concurrent.ci.r(PG:2)
+12-23 07:45:39.215 E/BgTaskExecutorImpl( 1732): 	at com.google.common.util.concurrent.cb.run(PG:4)
+12-23 07:45:39.215 E/BgTaskExecutorImpl( 1732): 	at com.google.android.apps.gsa.shared.util.c.a.cf.b(PG:1)
+12-23 07:45:39.215 E/BgTaskExecutorImpl( 1732): 	at com.google.android.apps.gsa.shared.util.c.a.ci.run(PG:1)
+12-23 07:45:39.215 E/BgTaskExecutorImpl( 1732): 	at com.google.android.libraries.i.ae.run(PG:1)
+12-23 07:45:39.215 E/BgTaskExecutorImpl( 1732): 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-23 07:45:39.215 E/BgTaskExecutorImpl( 1732): 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-23 07:45:39.215 E/BgTaskExecutorImpl( 1732): 	at com.google.android.libraries.i.i.run(PG:2)
+12-23 07:45:39.215 E/BgTaskExecutorImpl( 1732): 	at com.google.android.libraries.i.p.run(PG:4)
+12-23 07:45:39.215 E/BgTaskExecutorImpl( 1732): 	at java.lang.Thread.run(Thread.java:1012)
+12-23 07:45:39.219 D/Zygote  (  334): Forked child process 5182
+12-23 07:45:39.219 I/ActivityManager(  522): Start proc 5182:io.github.gabrielxyz404.gabiflix/u0a192 for next-top-activity {io.github.gabrielxyz404.gabiflix/io.github.gabrielxyz404.gabiflix.PlayerActivity}
+12-23 07:45:39.257 D/SplashScreenView(  836): Build android.window.SplashScreenView{d6ba4b0 V.E...... ......ID 0,0-0,0}
+12-23 07:45:39.257 D/SplashScreenView(  836): Icon: view: android.widget.ImageView{322ef29 V.ED..... ......I. 0,0-0,0 #10204f0 android:id/splashscreen_icon_view} drawable: com.android.wm.shell.startingsurface.SplashscreenIconDrawableFactory$ImmobileIconDrawable@d7482ae size: 440
+12-23 07:45:39.257 D/SplashScreenView(  836): Branding: view: android.view.View{b00d84f G.ED..... ......I. 0,0-0,0 #10204ef android:id/splashscreen_branding_view} drawable: null size w: 0 h: 0
+12-23 07:45:39.265 D/CompatibilityChangeReporter(  522): Compat change id reported: 168419799; UID 10192; state: DISABLED
+12-23 07:45:39.265 D/CompatibilityChangeReporter(  522): Compat change id reported: 273564678; UID 10192; state: DISABLED
+12-23 07:45:39.269 D/WindowManagerShell(  836): onFixedRotationStarted: null, state=PipTransitionState(mState=undefined, mInSwipePipToHomeTransition=false)
+12-23 07:45:39.270 I/BpBinder(  399): onLastStrongRef automatically unlinking death recipients: 
+12-23 07:45:39.277 D/CoreBackPreview(  522): Window{d4514d9 u0 Splash Screen io.github.gabrielxyz404.gabiflix}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@9e2229b, mPriority=0, mIsAnimationCallback=false}
+12-23 07:45:39.281 E/A       ( 1732): Task 255 failed or timed out. Client 7619214569104567 disconnecting from SearchService!
+12-23 07:45:39.281 E/A       ( 1732): java.util.concurrent.CancellationException: Task was cancelled.
+12-23 07:45:39.281 E/A       ( 1732): 	at com.google.common.util.concurrent.d.s(PG:3)
+12-23 07:45:39.281 E/A       ( 1732): 	at com.google.common.util.concurrent.d.get(PG:4)
+12-23 07:45:39.281 E/A       ( 1732): 	at com.google.common.util.concurrent.eb.a(PG:1)
+12-23 07:45:39.281 E/A       ( 1732): 	at com.google.common.util.concurrent.ci.r(PG:2)
+12-23 07:45:39.281 E/A       ( 1732): 	at com.google.common.util.concurrent.cb.run(PG:4)
+12-23 07:45:39.281 E/A       ( 1732): 	at com.google.android.apps.gsa.shared.util.c.a.ba.run(PG:1)
+12-23 07:45:39.281 E/A       ( 1732): 	at android.os.Handler.handleCallback(Handler.java:958)
+12-23 07:45:39.281 E/A       ( 1732): 	at android.os.Handler.dispatchMessage(Handler.java:99)
+12-23 07:45:39.281 E/A       ( 1732): 	at android.os.Looper.loopOnce(Looper.java:205)
+12-23 07:45:39.281 E/A       ( 1732): 	at android.os.Looper.loop(Looper.java:294)
+12-23 07:45:39.281 E/A       ( 1732): 	at android.app.ActivityThread.main(ActivityThread.java:8177)
+12-23 07:45:39.281 E/A       ( 1732): 	at java.lang.reflect.Method.invoke(Native Method)
+12-23 07:45:39.281 E/A       ( 1732): 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:552)
+12-23 07:45:39.281 E/A       ( 1732): 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-23 07:45:39.286 W/JobScheduler(  522): Job didn't exist in JobStore: b1c0c67 #u0a132/-151 com.google.android.googlequicksearchbox/com.google.android.apps.gsa.tasks.BackgroundTasksJobService
+12-23 07:45:39.306 I/resolv  (  333): GetAddrInfoHandler::run: {100 786532 100 983140 10131 0}
+12-23 07:45:39.307 D/TrafficStats( 2850): tagSocket(116) with statsTag=0x1809, statsUid=-1
+12-23 07:45:39.311 D/TrafficStats( 2850): tagSocket(116) with statsTag=0x1809, statsUid=-1
+12-23 07:45:39.312 D/TrafficStats( 2850): tagSocket(116) with statsTag=0x1809, statsUid=-1
+12-23 07:45:39.343 I/GCoreUlr( 1439): Unbound from all signal providers.
+12-23 07:45:39.345 I/ConfigUpdater( 3929): Update downloaded, starting installation
+12-23 07:45:39.347 I/GCoreUlr( 1439): DispatchingService ignoring Intent { act=android.net.wifi.WIFI_STATE_CHANGED flg=0x44000010 (has extras) } because ULR inactive
+12-23 07:45:39.359 I/GCoreUlr( 1439): Unbound from all signal providers.
+12-23 07:45:39.359 I/GCoreUlr( 1439): Stopping handler for UlrDispSvcFast
+--------- beginning of kernel
+12-23 07:45:39.548 I/logd    (    0): logdr: UID=0 GID=0 PID=5183 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-23 07:45:39.381 W/NetworkScheduler( 1439): The extras of the task (com.google.android.gms.ocr.service.ModelCleanUpTaskService:type_[4]) are not valid to be persisted so that the task is not persisted [CONTEXT service_id=218 ]
+12-23 07:45:39.381 W/NetworkScheduler( 1439): java.lang.IllegalArgumentException: Only the following extra parameter types are supported: Integer, Long, Double, String, Boolean, and nested Bundles with the same restrictions.
+12-23 07:45:39.381 W/NetworkScheduler( 1439): 	at awaz.e(:com.google.android.gms@231818047@23.18.18 (190800-535401451):10)
+12-23 07:45:39.381 W/NetworkScheduler( 1439): 	at byui.f(:com.google.android.gms@231818047@23.18.18 (190800-535401451):44)
+12-23 07:45:39.381 W/NetworkScheduler( 1439): 	at bytb.n(:com.google.android.gms@231818047@23.18.18 (190800-535401451):3)
+12-23 07:45:39.381 W/NetworkScheduler( 1439): 	at bytb.u(:com.google.android.gms@231818047@23.18.18 (190800-535401451):20)
+12-23 07:45:39.381 W/NetworkScheduler( 1439): 	at bytb.h(:com.google.android.gms@231818047@23.18.18 (190800-535401451):3)
+12-23 07:45:39.381 W/NetworkScheduler( 1439): 	at byot.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):9)
+12-23 07:45:39.381 W/NetworkScheduler( 1439): 	at aced.c(:com.google.android.gms@231818047@23.18.18 (190800-535401451):6)
+12-23 07:45:39.381 W/NetworkScheduler( 1439): 	at aced.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):8)
+12-23 07:45:39.381 W/NetworkScheduler( 1439): 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-23 07:45:39.381 W/NetworkScheduler( 1439): 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-23 07:45:39.381 W/NetworkScheduler( 1439): 	at acjn.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-23 07:45:39.381 W/NetworkScheduler( 1439): 	at java.lang.Thread.run(Thread.java:1012)
+12-23 07:45:39.381 I/NetworkScheduler.Stats( 1439): Task com.google.android.gms/com.google.android.gms.pay.gcmtask.PayGcmTaskService started execution. cause:5 exec_start_elapsed_seconds: 105 [CONTEXT service_id=218 ]
+12-23 07:45:39.385 W/libc    ( 2850): Access denied finding property "persist.adb.tls_server.enable"
+12-23 07:45:39.385 W/libc    ( 2850): Access denied finding property "service.adb.tls.port"
+12-23 07:45:39.368 W/binder:2850_1( 2850): type=1400 audit(0.0:28): avc:  denied  { read } for  name="u:object_r:system_adbd_prop:s0" dev="tmpfs" ino=292 scontext=u:r:gmscore_app:s0:c512,c768 tcontext=u:object_r:system_adbd_prop:s0 tclass=file permissive=0 app=com.google.android.gms
+12-23 07:45:39.384 W/binder:2850_1( 2850): type=1400 audit(0.0:29): avc:  denied  { read } for  name="u:object_r:adbd_prop:s0" dev="tmpfs" ino=60 scontext=u:r:gmscore_app:s0:c512,c768 tcontext=u:object_r:adbd_prop:s0 tclass=file permissive=0 app=com.google.android.gms
+12-23 07:45:39.417 I/NetworkScheduler.Stats( 1439): Task com.google.android.gms/com.google.android.gms.pay.gcmtask.PayGcmTaskService finished executing. cause:5 result: 2 elapsed_millis: 1030 uptime_millis: 1030 exec_start_elapsed_seconds: 105 [CONTEXT service_id=218 ]
+12-23 07:45:39.431 I/xyz404.gabiflix( 5182): Using CollectorTypeCC GC.
+12-23 07:45:39.431 W/xyz404.gabiflix( 5182): Unexpected CPU variant for x86: x86_64.
+12-23 07:45:39.431 W/xyz404.gabiflix( 5182): Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, tremont, kabylake, default
+12-23 07:45:39.444 E/xyz404.gabiflix( 5182): Not starting debugger since process cannot load the jdwp agent.
+12-23 07:45:39.445 V/WindowManager(  522): Sent Transition #19 createdAt=12-23 07:45:39.094 via request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=11 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=io.github.gabrielxyz404.gabiflix/.PlayerActivity } baseActivity=ComponentInfo{io.github.gabrielxyz404.gabiflix/io.github.gabrielxyz404.gabiflix.PlayerActivity} topActivity=ComponentInfo{io.github.gabrielxyz404.gabiflix/io.github.gabrielxyz404.gabiflix.PlayerActivity} origActivity=null realActivity=ComponentInfo{io.github.gabrielxyz404.gabiflix/io.github.gabrielxyz404.gabiflix.PlayerActivity} numActivities=1 lastActiveTime=107692 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{86888bd Task{12deb08 #11 type=standard A=10192:io.github.gabrielxyz404.gabiflix}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=ActivityInfo{d59feb2 io.github.gabrielxyz404.gabiflix.PlayerActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-23 07:45:39.445 V/WindowManager(  522):     startWCT=WindowContainerTransaction { changes = {} hops = [] errorCallbackToken=null taskFragmentOrganizer=null }
+12-23 07:45:39.445 V/WindowManager(  522):     info={id=19 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{RemoteToken{86888bd Task{12deb08 #11 type=standard A=10192:io.github.gabrielxyz404.gabiflix}}} m=OPEN f=NONE leash=Surface(name=Task=11)/@0x61b8d68 sb=Rect(0, 0 - 1080, 2280) eb=Rect(0, 0 - 1080, 2280) d=0 endFixedRotation=1},{WCT{RemoteToken{c630484 Task{c080e35 #1 type=home}}} m=TO_BACK f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0xae0f65f sb=Rect(0, 0 - 1080, 2280) eb=Rect(0, 0 - 1080, 2280) d=0}]}
+12-23 07:45:39.452 I/ConfigUpdater( 3929): doneInstall
+12-23 07:45:39.562 W/AiAiAutofill( 1685): Failed to set whitelist for augmented autofill service.
+12-23 07:45:39.562 W/AiAiAutofill( 1685): java.lang.SecurityException: caller is not user's Augmented Autofill Service
+12-23 07:45:39.562 W/AiAiAutofill( 1685): 	at android.view.autofill.AutofillManager.setAugmentedAutofillWhitelist(AutofillManager.java:2676)
+12-23 07:45:39.562 W/AiAiAutofill( 1685): 	at cjj.c(PG:7)
+12-23 07:45:39.562 W/AiAiAutofill( 1685): 	at cju.g(PG:8)
+12-23 07:45:39.562 W/AiAiAutofill( 1685): 	at ckd.c(PG:18)
+12-23 07:45:39.562 W/AiAiAutofill( 1685): 	at eoz.g(PG:3)
+12-23 07:45:39.562 W/AiAiAutofill( 1685): 	at fde.a(PG:3)
+12-23 07:45:39.562 W/AiAiAutofill( 1685): 	at jen.t(PG:18)
+12-23 07:45:39.562 W/AiAiAutofill( 1685): 	at jen.c(PG:35)
+12-23 07:45:39.562 W/AiAiAutofill( 1685): 	at gfo.run(PG:14)
+12-23 07:45:39.562 W/AiAiAutofill( 1685): 	at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:487)
+12-23 07:45:39.562 W/AiAiAutofill( 1685): 	at java.util.concurrent.FutureTask.run(FutureTask.java:264)
+12-23 07:45:39.562 W/AiAiAutofill( 1685): 	at java.util.concurrent.ScheduledThreadPoolExecutor$ScheduledFutureTask.run(ScheduledThreadPoolExecutor.java:307)
+12-23 07:45:39.562 W/AiAiAutofill( 1685): 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-23 07:45:39.562 W/AiAiAutofill( 1685): 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-23 07:45:39.562 W/AiAiAutofill( 1685): 	at dgq.run(PG:67)
+12-23 07:45:39.562 W/AiAiAutofill( 1685): 	at java.lang.Thread.run(Thread.java:1012)
+12-23 07:45:39.577 W/system_server(  522): Long monitor contention with owner android.anim (543) at android.window.TaskSnapshot com.android.server.wm.SnapshotCache.getSnapshot(java.lang.Integer)(SnapshotCache.java:53) waiters=2 in android.app.ActivityTaskManager$RootTaskInfo com.android.server.wm.ActivityTaskManagerService.getFocusedRootTaskInfo() for 132ms
+12-23 07:45:39.581 V/DownloadManager( 2060): Deleting /data/data/com.android.providers.downloads/cache/08202014-metadata.txt via provider delete
+12-23 07:45:39.586 W/system_server(  522): Long monitor contention with owner android.anim (543) at android.window.TaskSnapshot com.android.server.wm.SnapshotCache.getSnapshot(java.lang.Integer)(SnapshotCache.java:53) waiters=4 in void com.android.server.wm.ActivityTaskManagerService$LocalService.dump(java.lang.String, java.io.FileDescriptor, java.io.PrintWriter, java.lang.String[], int, boolean, boolean, java.lang.String, int) for 136ms
+12-23 07:45:39.588 W/Looper  (  836): Slow dispatch took 164ms wmshell.main h=android.os.Handler c=com.android.wm.shell.common.ShellExecutor$$ExternalSyntheticLambda1@3f8f499 m=0
+12-23 07:45:39.588 W/Looper  (  836): Slow delivery took 163ms wmshell.main h=android.os.Handler c=com.android.wm.shell.pip.phone.PipController$$ExternalSyntheticLambda1@a4c8cee m=0
+12-23 07:45:39.588 V/WindowManagerShell(  836): onTransitionReady android.os.BinderProxy@e4bac7b: {id=19 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{android.window.IWindowContainerToken$Stub$Proxy@2dcf35e} m=OPEN f=NONE leash=Surface(name=Task=11)/@0x1d98247 sb=Rect(0, 0 - 1080, 2280) eb=Rect(0, 0 - 1080, 2280) d=0 endFixedRotation=1},{WCT{android.window.IWindowContainerToken$Stub$Proxy@2ee733f} m=TO_BACK f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0x9384a74 sb=Rect(0, 0 - 1080, 2280) eb=Rect(0, 0 - 1080, 2280) d=0}]}
+12-23 07:45:39.588 V/WindowManagerShell(  836): Playing animation for (#19)android.os.BinderProxy@e4bac7b@0
+12-23 07:45:39.589 V/WindowManagerShell(  836):  try handler com.android.wm.shell.transition.DefaultMixedHandler@214db08
+12-23 07:45:39.589 V/WindowManagerShell(  836):  try handler com.android.wm.shell.keyguard.KeyguardTransitionHandler@dcde2a1
+12-23 07:45:39.589 V/WindowManagerShell(  836):  try handler com.android.wm.shell.activityembedding.ActivityEmbeddingController@53cbcc6
+12-23 07:45:39.589 V/WindowManagerShell(  836):  try handler com.android.wm.shell.recents.RecentsTransitionHandler@384e487
+12-23 07:45:39.589 V/ShellRecents(  836): RecentsTransitionHandler.startAnimation: no controller found
+12-23 07:45:39.589 V/WindowManagerShell(  836):  try handler com.android.wm.shell.pip.PipTransition@4a09fb4
+12-23 07:45:39.589 V/WindowManagerShell(  836):  try handler com.android.wm.shell.splitscreen.StageCoordinator@24507dd
+12-23 07:45:39.589 V/WindowManagerShell(  836):  try handler com.android.wm.shell.transition.RemoteTransitionHandler@1b7df52
+12-23 07:45:39.589 V/WindowManagerShell(  836): Transition doesn't have explicit remote, search filters for match for {id=19 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{android.window.IWindowContainerToken$Stub$Proxy@2dcf35e} m=OPEN f=NONE leash=Surface(name=Task=11)/@0x1d98247 sb=Rect(0, 0 - 1080, 2280) eb=Rect(0, 0 - 1080, 2280) d=0 endFixedRotation=1},{WCT{android.window.IWindowContainerToken$Stub$Proxy@2ee733f} m=TO_BACK f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0x9384a74 sb=Rect(0, 0 - 1080, 2280) eb=Rect(0, 0 - 1080, 2280) d=0}]}
+12-23 07:45:39.589 V/WindowManagerShell(  836):  Checking filter Pair{{types=[] flags=0x0] notFlags=0x0 checks=[{atype=dream independent=true modes=[OPEN,TO_FRONT] flags=NONE mustBeTask=false order=ANY topActivity=null},{atype=home independent=true modes=[CLOSE,TO_BACK] flags=NONE mustBeTask=false order=ANY topActivity=null}]} RemoteTransition { remoteTransition = android.window.IRemoteTransition$Stub$Proxy@bef96c, appThread = android.app.IApplicationThread$Stub$Proxy@6d74b35, debugName = LauncherToDream }}
+12-23 07:45:39.589 V/WindowManagerShell(  836):  Checking filter Pair{{types=[] flags=0x0] notFlags=0x100 checks=[{atype=home independent=true modes=[OPEN,TO_FRONT] flags=NONE mustBeTask=false order=TOP topActivity=ComponentInfo{com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}},{atype=standard independent=true modes=[CLOSE,TO_BACK] flags=NONE mustBeTask=false order=ANY topActivity=null}]} RemoteTransition { remoteTransition = android.window.IRemoteTransition$Stub$Proxy@2935bca, appThread = android.app.IApplicationThread$Stub$Proxy@6f1d13b, debugName = QuickstepLaunchHome }}
+12-23 07:45:39.589 V/WindowManagerShell(  836):  Delegate animation for #19 to null
+12-23 07:45:39.589 V/WindowManagerShell(  836):  try handler com.android.wm.shell.transition.DefaultTransitionHandler@cc14223
+12-23 07:45:39.589 V/WindowManagerShell(  836): start default transition animation, info = {id=19 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{android.window.IWindowContainerToken$Stub$Proxy@2dcf35e} m=OPEN f=NONE leash=Surface(name=Task=11)/@0x1d98247 sb=Rect(0, 0 - 1080, 2280) eb=Rect(0, 0 - 1080, 2280) d=0 endFixedRotation=1},{WCT{android.window.IWindowContainerToken$Stub$Proxy@2ee733f} m=TO_BACK f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0x9384a74 sb=Rect(0, 0 - 1080, 2280) eb=Rect(0, 0 - 1080, 2280) d=0}]}
+12-23 07:45:39.589 V/WindowManagerShell(  836): loadAnimation: anim=android.view.animation.AnimationSet@4db4155 animAttr=0x13 type=OPEN isEntrance=false
+12-23 07:45:39.626 I/ConfigUpdateInstallReceiver(  522): Couldn't find current metadata, assuming first update
+12-23 07:45:39.626 I/ConfigUpdateInstallReceiver(  522): Failed to read current content, assuming first update!
+12-23 07:45:39.626 I/ConfigUpdateInstallReceiver(  522): Found new update, installing...
+12-23 07:45:39.638 D/EGL_emulation( 1092): app_time_stats: avg=1287.60ms min=104.30ms max=2928.05ms count=3
+12-23 07:45:39.642 V/WindowManagerShell(  836): loadAnimation: anim=android.view.animation.AnimationSet@c5b9dd1 animAttr=0x12 type=OPEN isEntrance=true
+12-23 07:45:39.647 D/CompatibilityChangeReporter( 5182): Compat change id reported: 171979766; UID 10192; state: ENABLED
+12-23 07:45:39.647 D/CompatibilityChangeReporter( 5182): Compat change id reported: 242716250; UID 10192; state: ENABLED
+12-23 07:45:39.655 V/WindowManagerShell(  836):  animated by com.android.wm.shell.transition.DefaultTransitionHandler@cc14223
+12-23 07:45:39.655 W/Looper  (  836): Slow dispatch took 67ms wmshell.main h=android.os.Handler c=com.android.wm.shell.transition.Transitions$TransitionPlayerImpl$$ExternalSyntheticLambda0@2a18b37 m=0
+12-23 07:45:39.663 D/CompatibilityChangeReporter(  522): Compat change id reported: 170503758; UID 10192; state: ENABLED
+12-23 07:45:39.667 W/ModernMediaScanner( 1668): Failed to visit /data/data/com.android.providers.downloads/cache/08202014-metadata.txt: java.nio.file.NoSuchFileException: /data/data/com.android.providers.downloads/cache/08202014-metadata.txt
+12-23 07:45:39.668 D/StatusBarIconController(  836): ignoring old pipeline callbacks, because the new mobile icons are enabled
+12-23 07:45:39.683 I/ConfigUpdateInstallReceiver(  522): Installation successful
+12-23 07:45:39.685 D/nativeloader( 5182): Configuring clns-6 for other apk /data/app/~~SctV2Hl9SYiHbIJMmsi-DQ==/io.github.gabrielxyz404.gabiflix-CX3YVHDbcox9IOtEN3AF1A==/base.apk. target_sdk_version=34, uses_libraries=, library_path=/data/app/~~SctV2Hl9SYiHbIJMmsi-DQ==/io.github.gabrielxyz404.gabiflix-CX3YVHDbcox9IOtEN3AF1A==/lib/x86_64:/data/app/~~SctV2Hl9SYiHbIJMmsi-DQ==/io.github.gabrielxyz404.gabiflix-CX3YVHDbcox9IOtEN3AF1A==/base.apk!/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/io.github.gabrielxyz404.gabiflix
+12-23 07:45:39.683 W/Looper  (  836): Drained
+12-23 07:45:39.687 V/WindowManagerShell(  836): Transition animation finished (aborted=false), notifying core (#19)android.os.BinderProxy@e4bac7b@0
+12-23 07:45:39.703 I/ActivityTaskManager(  522): Config changes=20000480 {1.0 310mcc260mnc [en_US] ldltr sw393dp w829dp h345dp 440dpi nrml long land finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 2280, 1080) mAppBounds=Rect(0, 0 - 2280, 1014) mMaxBounds=Rect(0, 0 - 2280, 1080) mDisplayRotation=ROTATION_90 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_90} as.3 s.543 fontWeightAdjustment=0}
+12-23 07:45:39.715 W/ActivityTaskManager(  522): Current config: {1.0 310mcc260mnc [en_US] ldltr sw393dp w393dp h781dp 440dpi nrml long port finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 1080, 2280) mAppBounds=Rect(0, 0 - 1080, 2214) mMaxBounds=Rect(0, 0 - 1080, 2280) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} as.3 s.543 fontWeightAdjustment=0} unchanged for IME proc com.google.android.inputmethod.latin
+12-23 07:45:39.721 I/NoBackGesture(  836): NavbarController: newConfig={1.0 310mcc260mnc [en_US] ldltr sw393dp w829dp h345dp 440dpi nrml long land finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 2280, 1080) mAppBounds=Rect(0, 0 - 2280, 1014) mMaxBounds=Rect(0, 0 - 2280, 1080) mDisplayRotation=ROTATION_90 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_90} as.4 s.607 fontWeightAdjustment=0} mTaskbarDelegate initialized=false willApplyConfigToNavbars=false navBarCount=1
+12-23 07:45:39.723 I/NoBackGesture(  836): Config changed: newConfig={1.0 310mcc260mnc [en_US] ldltr sw393dp w829dp h345dp 440dpi nrml long land finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 2280, 1080) mAppBounds=Rect(0, 0 - 2280, 1014) mMaxBounds=Rect(0, 0 - 2280, 1080) mDisplayRotation=ROTATION_90 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_90} as.4 s.607 fontWeightAdjustment=0} lastReportedConfig={1.0 310mcc260mnc [en_US] ldltr sw393dp w393dp h781dp 440dpi nrml long port finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 1080, 2280) mAppBounds=Rect(0, 0 - 1080, 2214) mMaxBounds=Rect(0, 0 - 1080, 2280) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} as.4 s.539 fontWeightAdjustment=0}
+12-23 07:45:39.723 D/CentralSurfaces(  836): Received new disable state: enaihbcrso.qingr (unchanged)
+12-23 07:45:39.725 D/DisplayManagerService(  522): Ignore redundant display event 0/2 to 10157/1720
+12-23 07:45:39.727 V/WindowManager(  522): Finish Transition #19: created at 12-23 07:45:39.094 collect-started=0.205ms request-sent=115.28ms started=123.898ms ready=329.539ms sent=341.989ms finished=602.494ms
+12-23 07:45:39.729 I/BpBinder(  399): onLastStrongRef automatically unlinking death recipients: 
+12-23 07:45:39.730 I/WindowManager(  522): Override config changes=20000480 {1.0 310mcc260mnc [en_US] ldltr sw393dp w829dp h345dp 440dpi nrml long land finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 2280, 1080) mAppBounds=Rect(0, 0 - 2280, 1014) mMaxBounds=Rect(0, 0 - 2280, 1080) mDisplayRotation=ROTATION_90 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_90} as.3 s.543 fontWeightAdjustment=0} for displayId=0
+12-23 07:45:39.731 V/ActivityTaskManager(  522): Sending to IME proc com.google.android.inputmethod.latin new config {1.0 310mcc260mnc [en_US] ldltr sw393dp w829dp h345dp 440dpi nrml long land finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 2280, 1080) mAppBounds=Rect(0, 0 - 2280, 1014) mMaxBounds=Rect(0, 0 - 2280, 1080) mDisplayRotation=ROTATION_90 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_90} as.3 s.609 fontWeightAdjustment=0}
+12-23 07:45:39.763 I/DeviceModeUtil( 1581): DeviceModeUtil.getDeviceMode():122 Get device mode phone by ui mode:1 and smallestScreenWidthDp:393
+12-23 07:45:39.765 W/GoogleInputMethodService( 1581): GoogleInputMethodService.onConfigurationChanged():1557 onConfigurationChanged() : NewConfig = {1.0 310mcc260mnc [en_US] ldltr sw393dp w829dp h345dp 440dpi nrml long land finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 2280, 1080) mAppBounds=Rect(0, 0 - 2280, 1014) mMaxBounds=Rect(0, 0 - 2280, 1080) mDisplayRotation=ROTATION_90 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_90} as.3 s.543 fontWeightAdjustment=0}
+12-23 07:45:39.765 I/GoogleInputMethodService( 1581): GoogleInputMethodService.onConfigurationChanged():1575 changedMask : 20000480
+12-23 07:45:39.765 I/DeviceModeUtil( 1581): DeviceModeUtil.getDeviceMode():122 Get device mode phone by ui mode:1 and smallestScreenWidthDp:393
+12-23 07:45:39.766 I/KeyboardModeManager( 1581): KeyboardModeManager.setInputView():364 setInputView() : supportsOneHandedMode=false
+12-23 07:45:39.766 I/NormalModeController( 1581): NormalModeController.getKeyboardBodyViewHolderPaddingBottom():116 currentPrimeKeyboardType:SOFT systemPaddingBottom:-1
+12-23 07:45:39.766 I/KeyboardModeManager( 1581): KeyboardModeManager.setInputView():356 setInputView() : entry=hwn{languageTag=en-US, variant=qwerty, hasLocalizedResources=true, conditionCacheKey=_device=phone_device_size=default_enable_adaptive_text_editing=false_enable_inline_suggestions_on_client_side=false_enable_large_tablet_batch_1=false_enable_large_tablet_batch_2=false_enable_more_candidates_view_for_multilingual=false_enable_nav_redesign=false_enable_number_row=false_enable_preemptive_decode=true_enable_secondary_symbols=false_expressions=normal_four_or_more_letter_rows=false_keyboard_mode=normal_language=en-US_orientation=portrait_physical_keyboard=qwerty_show_secondary_digits=true_show_suggestions=true_split_with_duplicate_keys=true_variant=qwerty, imeDef.stringId=ime_english_united_states, imeDef.className=com.google.android.apps.inputmethod.libs.latin5.LatinIme, imeDef.languageTag=en-US}
+12-23 07:45:39.775 I/StyledKeyboardTheme( 1581): StyledKeyboardTheme.<init>():87 Pref: [], themeName: [silk:], darkMode: [false], cacheKey: [overlay_builtin_dynamic_color_light_base.binarypb:dynamic-light-fff0f0f3-ff76d1ff-ce191c6173d879ea127e4e40bfd70d3c]
+12-23 07:45:39.776 I/DeviceModeUtil( 1581): DeviceModeUtil.getDeviceMode():122 Get device mode phone by ui mode:1 and smallestScreenWidthDp:393
+12-23 07:45:39.776 I/DeviceModeUtil( 1581): DeviceModeUtil.getDeviceMode():122 Get device mode phone by ui mode:1 and smallestScreenWidthDp:393
+12-23 07:45:39.777 I/DeviceModeUtil( 1581): DeviceModeUtil.getDeviceMode():122 Get device mode phone by ui mode:1 and smallestScreenWidthDp:393
+12-23 07:45:39.783 I/Checkin ( 1491): [CheckinOperation] Starting Checkin: Default Task Reason : 8 Force : false UserId : 0 Start time : 108266
+12-23 07:45:39.783 I/DeviceModeUtil( 1581): DeviceModeUtil.getDeviceMode():122 Get device mode phone by ui mode:1 and smallestScreenWidthDp:393
+12-23 07:45:39.784 I/GoogleInputMethodService( 1581): GoogleInputMethodService.initializeKeyboardTheme():1343 Apply keyboard theme: theme_border_stylesheet_noshadow_gsans_pillkey_silkpopup_materiallight_phone_350_overlay_builtin_dynamic_color_light_base.binarypb:dynamic-light-fff0f0f3-ff76d1ff-ce191c6173d879ea127e4e40bfd70d3c_land
+12-23 07:45:39.789 I/CheckinUtil( 1491): Classify the device as Phone. [CONTEXT service_id=130 ]
+12-23 07:45:39.806 I/DeviceModeUtil( 1581): DeviceModeUtil.getDeviceMode():122 Get device mode phone by ui mode:1 and smallestScreenWidthDp:393
+12-23 07:45:39.807 I/InputMethodEntryManager( 1581): InputMethodEntryManager.startLoadingInputMethodEntrySettings():739 Start loading input method entry settings: [LanguageTagVariantTuple{languageTag=en-US, variant=qwerty}]
+12-23 07:45:39.808 I/InputMethodEntryManager( 1581): InputMethodEntryManager.updateInputMethodEntrySettingsLoadingTask():826 update loading task with resetImplicitlyEnabledEntries is false
+12-23 07:45:39.818 V/WindowManagerShell(  836): Track 0 became idle
+12-23 07:45:39.818 I/InputMethodEntryManager( 1581): InputMethodEntryManager$5.onSuccess():845 Success load entries: [LanguageTagVariantTuple{languageTag=en-US, variant=qwerty}], resetImplicitlyEnabledEntries=false
+12-23 07:45:39.819 I/NormalModeController( 1581): NormalModeController.getKeyboardBodyViewHolderPaddingBottom():116 currentPrimeKeyboardType:SOFT systemPaddingBottom:-1
+12-23 07:45:39.819 V/WindowManagerShell(  836): All active transition animations finished
+12-23 07:45:39.819 W/Looper  (  836): Slow dispatch took 132ms wmshell.main h=android.os.Handler c=com.android.wm.shell.transition.DefaultTransitionHandler$$ExternalSyntheticLambda0@85677d0 m=0
+12-23 07:45:39.819 V/WindowManagerShell(  836): Transition requested: android.os.BinderProxy@3293c9 TransitionRequestInfo { type = CHANGE, triggerTask = null, remoteTransition = null, displayChange = DisplayChange { displayId = 0, startAbsBounds = null, endAbsBounds = null, startRotation = 0, endRotation = 1, physicalDisplayChanged = false } }
+12-23 07:45:39.821 D/WindowManagerShell(  836): PipTaskOrganizer: Skip onMovementBoundsChanged on rotation change InSwipePipToHomeTransition=false mWaitForFixedRotation=true getTransitionState=0
+12-23 07:45:39.822 I/KeyboardViewUtil( 1581): KeyboardViewUtil.getKeyboardHeightRatio():189 systemKeyboardHeightRatio:1.000000; userKeyboardHeightRatio:1.000000.
+12-23 07:45:39.830 V/WindowManager(  522): Sent Transition #20 createdAt=12-23 07:45:39.701 via request=TransitionRequestInfo { type = CHANGE, triggerTask = null, remoteTransition = null, displayChange = DisplayChange { displayId = 0, startAbsBounds = null, endAbsBounds = null, startRotation = 0, endRotation = 1, physicalDisplayChanged = false } }
+12-23 07:45:39.830 V/WindowManager(  522):     startWCT=WindowContainerTransaction { changes = {} hops = [] errorCallbackToken=null taskFragmentOrganizer=null }
+12-23 07:45:39.830 V/WindowManager(  522):     info={id=20 t=CHANGE f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{RemoteToken{86888bd Task{12deb08 #11 type=standard A=10192:io.github.gabrielxyz404.gabiflix}}} m=CHANGE f=NONE p=WCT{RemoteToken{b25949f DefaultTaskDisplayArea@98654066}} leash=Surface(name=Task=11)/@0x61b8d68 sb=Rect(0, 0 - 1080, 2280) eb=Rect(0, 0 - 2280, 1080) d=0 r=0->1:-1},{WCT{RemoteToken{b25949f DefaultTaskDisplayArea@98654066}} m=CHANGE f=NONE p=WCT{RemoteToken{442e9ec Display{#0 state=ON size=2280x1080 ROTATION_90}}} leash=Surface(name=DefaultTaskDisplayArea)/@0x6090efe sb=Rect(0, 0 - 1080, 2280) eb=Rect(0, 0 - 2280, 1080) d=0 r=0->1:-1},{WCT{RemoteToken{442e9ec Display{#0 state=ON size=2280x1080 ROTATION_90}}} m=CHANGE f=IS_DISPLAY leash=Surface(name=WindowedMagnification:0:31)/@0x585a61 sb=Rect(0, 0 - 1080, 2280) eb=Rect(0, 0 - 2280, 1080) d=0 r=0->1:3}]}
+12-23 07:45:39.837 W/Looper  (  836): Slow delivery took 119ms wmshell.main h=android.os.Handler c=com.android.wm.shell.transition.Transitions$TransitionPlayerImpl$$ExternalSyntheticLambda1@7b155da m=0
+12-23 07:45:39.841 I/NoBackGesture(  836): Config changed: newConfig={1.0 310mcc260mnc [en_US] ldltr sw393dp w829dp h345dp 440dpi nrml long land finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 2280, 1080) mAppBounds=Rect(0, 0 - 2280, 1014) mMaxBounds=Rect(0, 0 - 2280, 1080) mDisplayRotation=ROTATION_90 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_90} as.4 s.607 fontWeightAdjustment=0} lastReportedConfig={1.0 310mcc260mnc [en_US] ldltr sw393dp w829dp h345dp 440dpi nrml long land finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 2280, 1080) mAppBounds=Rect(0, 0 - 2280, 1014) mMaxBounds=Rect(0, 0 - 2280, 1080) mDisplayRotation=ROTATION_90 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_90} as.4 s.607 fontWeightAdjustment=0}
+12-23 07:45:39.842 D/WindowManagerShell(  836): onFixedRotationFinished: null, state=PipTransitionState(mState=undefined, mInSwipePipToHomeTransition=false)
+12-23 07:45:39.855 I/BpBinder(  399): onLastStrongRef automatically unlinking death recipients: 
+12-23 07:45:39.870 I/InputManager-JNI(  522): Viewport [0] to add: local:4619827259835644672, isActive: true
+12-23 07:45:39.877 W/Looper  (  836): Slow dispatch took 35ms wmshell.main h=android.os.Handler c=com.android.wm.shell.common.DisplayController$DisplayWindowListenerImpl$$ExternalSyntheticLambda2@2a2658c m=0
+12-23 07:45:39.877 V/WindowManagerShell(  836): Display changed: 0
+12-23 07:45:39.897 W/StyleResolver( 1581): StyleResolver.resolveValue():233 Invalid variable: color_silk_surface_background
+12-23 07:45:39.898 I/InputReader(  522): Reconfiguring input devices, changes=DISPLAY_INFO
+12-23 07:45:39.902 I/InputReader(  522): Touch device 'virtio_input_multi_touch_11' could not query the properties of its associated display.  The device will be inoperable until the display size becomes available.
+12-23 07:45:39.902 I/InputReader(  522): Touch device 'virtio_input_multi_touch_10' could not query the properties of its associated display.  The device will be inoperable until the display size becomes available.
+12-23 07:45:39.902 I/InputReader(  522): Touch device 'virtio_input_multi_touch_9' could not query the properties of its associated display.  The device will be inoperable until the display size becomes available.
+12-23 07:45:39.902 I/InputReader(  522): Touch device 'virtio_input_multi_touch_7' could not query the properties of its associated display.  The device will be inoperable until the display size becomes available.
+12-23 07:45:39.903 I/InputReader(  522): Touch device 'virtio_input_multi_touch_6' could not query the properties of its associated display.  The device will be inoperable until the display size becomes available.
+12-23 07:45:39.903 I/InputReader(  522): Touch device 'virtio_input_multi_touch_5' could not query the properties of its associated display.  The device will be inoperable until the display size becomes available.
+12-23 07:45:39.903 I/InputReader(  522): Touch device 'virtio_input_multi_touch_4' could not query the properties of its associated display.  The device will be inoperable until the display size becomes available.
+12-23 07:45:39.903 I/InputReader(  522): Touch device 'virtio_input_multi_touch_3' could not query the properties of its associated display.  The device will be inoperable until the display size becomes available.
+12-23 07:45:39.903 I/InputReader(  522): Touch device 'virtio_input_multi_touch_2' could not query the properties of its associated display.  The device will be inoperable until the display size becomes available.
+12-23 07:45:39.903 I/InputReader(  522): Touch device 'virtio_input_multi_touch_8' could not query the properties of its associated display.  The device will be inoperable until the display size becomes available.
+12-23 07:45:39.904 W/system_server(  522): Long monitor contention with owner android.display (542) at void com.android.server.am.ActivityManagerService$LocalService.broadcastGlobalConfigurationChanged(int, boolean)(ActivityManagerService.java:18305) waiters=1 in android.app.ContentProviderHolder com.android.server.am.ContentProviderHelper.getContentProviderImpl(android.app.IApplicationThread, java.lang.String, android.os.IBinder, int, java.lang.String, java.lang.String, boolean, int) for 114ms
+12-23 07:45:39.908 E/SystemServiceRegistry(  987): No service published for: ethernet
+12-23 07:45:39.908 E/SystemServiceRegistry(  987): android.os.ServiceManager$ServiceNotFoundException: No service published for: ethernet
+12-23 07:45:39.908 E/SystemServiceRegistry(  987): 	at android.os.ServiceManager.getServiceOrThrow(ServiceManager.java:166)
+12-23 07:45:39.908 E/SystemServiceRegistry(  987): 	at android.app.SystemServiceRegistry$139.createService(SystemServiceRegistry.java:1872)
+12-23 07:45:39.908 E/SystemServiceRegistry(  987): 	at android.app.SystemServiceRegistry$CachedServiceFetcher.getService(SystemServiceRegistry.java:1971)
+12-23 07:45:39.908 E/SystemServiceRegistry(  987): 	at android.app.SystemServiceRegistry.getSystemService(SystemServiceRegistry.java:1645)
+12-23 07:45:39.908 E/SystemServiceRegistry(  987): 	at android.app.ContextImpl.getSystemService(ContextImpl.java:2212)
+12-23 07:45:39.908 E/SystemServiceRegistry(  987): 	at android.content.ContextWrapper.getSystemService(ContextWrapper.java:934)
+12-23 07:45:39.908 E/SystemServiceRegistry(  987): 	at com.android.networkstack.tethering.Tethering.isEthernetSupported(Tethering.java:1582)
+12-23 07:45:39.908 E/SystemServiceRegistry(  987): 	at com.android.networkstack.tethering.Tethering.makeSupportedDownstreams(Tethering.java:2550)
+12-23 07:45:39.908 E/SystemServiceRegistry(  987): 	at com.android.networkstack.tethering.Tethering.updateSupportedDownstreams(Tethering.java:2524)
+12-23 07:45:39.908 E/SystemServiceRegistry(  987): 	at com.android.networkstack.tethering.Tethering.updateConfiguration(Tethering.java:546)
+12-23 07:45:39.908 E/SystemServiceRegistry(  987): 	at com.android.networkstack.tethering.Tethering.-$$Nest$mupdateConfiguration(Tethering.java:0)
+12-23 07:45:39.908 E/SystemServiceRegistry(  987): 	at com.android.networkstack.tethering.Tethering$StateReceiver.onReceive(Tethering.java:1184)
+12-23 07:45:39.908 E/SystemServiceRegistry(  987): 	at android.app.LoadedApk$ReceiverDispatcher$Args.lambda$getRunnable$0(LoadedApk.java:1802)
+12-23 07:45:39.908 E/SystemServiceRegistry(  987): 	at android.app.LoadedApk$ReceiverDispatcher$Args.$r8$lambda$gDuJqgxY6Zb-ifyeubKeivTLAwk(Unknown Source:0)
+12-23 07:45:39.908 E/SystemServiceRegistry(  987): 	at android.app.LoadedApk$ReceiverDispatcher$Args$$ExternalSyntheticLambda0.run(Unknown Source:2)
+12-23 07:45:39.908 E/SystemServiceRegistry(  987): 	at android.os.Handler.handleCallback(Handler.java:958)
+12-23 07:45:39.908 E/SystemServiceRegistry(  987): 	at android.os.Handler.dispatchMessage(Handler.java:99)
+12-23 07:45:39.908 E/SystemServiceRegistry(  987): 	at android.os.Looper.loopOnce(Looper.java:205)
+12-23 07:45:39.908 E/SystemServiceRegistry(  987): 	at android.os.Looper.loop(Looper.java:294)
+12-23 07:45:39.908 E/SystemServiceRegistry(  987): 	at android.os.HandlerThread.run(HandlerThread.java:67)
+12-23 07:45:39.909 I/GoogleInputMethodService( 1581): GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.google.android.apps.nexuslauncher fieldId=0 fieldName=null extras=null}, true)
+12-23 07:45:39.918 I/GoogleInputMethodService( 1581): GoogleInputMethodService.shouldHideHeaderOnInitialState():4008 ShouldHideHeaderOnInitialState = false
+12-23 07:45:39.920 I/GoogleInputMethodService( 1581): GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 2, unlocked = true
+12-23 07:45:39.921 W/SessionManager( 1581): SessionManager.beginSession():53 Try to begin an already begun session [INPUT_SESSION], end it first
+12-23 07:45:39.921 I/DictionarySuperpacksManager( 1581): DictionarySuperpacksManager$1.onEnabledInputMethodEntriesChanged():61 onEnabledInputMethodEntriesChanged
+12-23 07:45:39.926 I/MediaProvider( 1668): Scanned internal due to REASON_DEMAND, found 0 items in 259ms, 0 inserts 0 updates 0 deletes
+12-23 07:45:39.927 W/Looper  (  836): Slow dispatch took 43ms wmshell.main h=android.os.Handler c=com.android.wm.shell.sysui.ShellController$ShellInterfaceImpl$$ExternalSyntheticLambda0@cd64e78 m=0
+12-23 07:45:39.929 V/WindowManagerShell(  836): onTransitionReady android.os.BinderProxy@3293c9: {id=20 t=CHANGE f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{android.window.IWindowContainerToken$Stub$Proxy@bf82951} m=CHANGE f=NONE p=WCT{android.window.IWindowContainerToken$Stub$Proxy@ae675b6} leash=Surface(name=Task=11)/@0x5065ace sb=Rect(0, 0 - 1080, 2280) eb=Rect(0, 0 - 2280, 1080) d=0 r=0->1:-1},{WCT{android.window.IWindowContainerToken$Stub$Proxy@cc1c2b7} m=CHANGE f=NONE p=WCT{android.window.IWindowContainerToken$Stub$Proxy@85dda24} leash=Surface(name=DefaultTaskDisplayArea)/@0xcb39def sb=Rect(0, 0 - 1080, 2280) eb=Rect(0, 0 - 2280, 1080) d=0 r=0->1:-1},{WCT{android.window.IWindowContainerToken$Stub$Proxy@445098d} m=CHANGE f=IS_DISPLAY leash=Surface(name=WindowedMagnification:0:31)/@0x87340fc sb=Rect(0, 0 - 1080, 2280) eb=Rect(0, 0 - 2280, 1080) d=0 r=0->1:3}]}
+12-23 07:45:39.929 V/WindowManagerShell(  836): Playing animation for (#20)android.os.BinderProxy@3293c9@0
+12-23 07:45:39.934 I/WindowManager(  522): finishDrawing of orientation change: Window{d2b819 u0 NavigationBar0} 180ms
+12-23 07:45:39.936 V/DownloadManager( 2060): Deleting /data/data/com.android.providers.downloads/cache/08202014-pins.txt via provider delete
+12-23 07:45:39.936 V/WindowManagerShell(  836):  try handler com.android.wm.shell.transition.DefaultMixedHandler@214db08
+12-23 07:45:39.937 V/WindowManagerShell(  836):  try handler com.android.wm.shell.keyguard.KeyguardTransitionHandler@dcde2a1
+12-23 07:45:39.937 V/WindowManagerShell(  836):  try handler com.android.wm.shell.activityembedding.ActivityEmbeddingController@53cbcc6
+12-23 07:45:39.937 V/WindowManagerShell(  836):  try handler com.android.wm.shell.recents.RecentsTransitionHandler@384e487
+12-23 07:45:39.937 V/ShellRecents(  836): RecentsTransitionHandler.startAnimation: no controller found
+12-23 07:45:39.937 V/WindowManagerShell(  836):  try handler com.android.wm.shell.pip.PipTransition@4a09fb4
+12-23 07:45:39.937 V/WindowManagerShell(  836):  try handler com.android.wm.shell.splitscreen.StageCoordinator@24507dd
+12-23 07:45:39.937 V/WindowManagerShell(  836):  try handler com.android.wm.shell.transition.RemoteTransitionHandler@1b7df52
+12-23 07:45:39.937 V/WindowManagerShell(  836):  try handler com.android.wm.shell.transition.DefaultTransitionHandler@cc14223
+12-23 07:45:39.937 V/WindowManagerShell(  836): start default transition animation, info = {id=20 t=CHANGE f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{android.window.IWindowContainerToken$Stub$Proxy@bf82951} m=CHANGE f=NONE p=WCT{android.window.IWindowContainerToken$Stub$Proxy@ae675b6} leash=Surface(name=Task=11)/@0x5065ace sb=Rect(0, 0 - 1080, 2280) eb=Rect(0, 0 - 2280, 1080) d=0 r=0->1:-1},{WCT{android.window.IWindowContainerToken$Stub$Proxy@cc1c2b7} m=CHANGE f=NONE p=WCT{android.window.IWindowContainerToken$Stub$Proxy@85dda24} leash=Surface(name=DefaultTaskDisplayArea)/@0xcb39def sb=Rect(0, 0 - 1080, 2280) eb=Rect(0, 0 - 2280, 1080) d=0 r=0->1:-1},{WCT{android.window.IWindowContainerToken$Stub$Proxy@445098d} m=CHANGE f=IS_DISPLAY leash=Surface(name=WindowedMagnification:0:31)/@0x87340fc sb=Rect(0, 0 - 1080, 2280) eb=Rect(0, 0 - 2280, 1080) d=0 r=0->1:3}]}
+12-23 07:45:39.937 V/WindowManagerShell(  836): Display is changing, resolve the animation hint.
+12-23 07:45:39.937 V/WindowManagerShell(  836):   display requests explicit seamless
+12-23 07:45:39.940 V/WindowManagerShell(  836): Transition animation finished (aborted=false), notifying core (#20)android.os.BinderProxy@3293c9@0
+12-23 07:45:39.943 I/SP      ( 1581): Registering content_cache.2020101916, url: https://www.gstatic.com/android/keyboard/modelpack/contentcache/202010191648/superpacks_manifest.json, constraints: W:*:*:*, flags: bg, requested: 2020101916, current: 2020101916
+12-23 07:45:39.943 V/WindowManager(  522): Finish Transition #20: created at 12-23 07:45:39.701 collect-started=0.023ms request-sent=0.171ms started=127.056ms ready=127.384ms sent=128.705ms finished=242.752ms
+12-23 07:45:39.956 W/ModernMediaScanner( 1668): Failed to visit /data/data/com.android.providers.downloads/cache/08202014-pins.txt: java.nio.file.NoSuchFileException: /data/data/com.android.providers.downloads/cache/08202014-pins.txt
+12-23 07:45:39.957 I/MediaProvider( 1668): Scanned internal due to REASON_DEMAND, found 0 items in 1ms, 0 inserts 0 updates 0 deletes
+12-23 07:45:39.963 I/BpBinder(  399): onLastStrongRef automatically unlinking death recipients: 
+12-23 07:45:39.986 V/WindowManagerShell(  836): Track 0 became idle
+12-23 07:45:39.986 V/WindowManagerShell(  836): All active transition animations finished
+12-23 07:45:39.986 V/WindowManagerShell(  836):  animated by com.android.wm.shell.transition.DefaultTransitionHandler@cc14223
+12-23 07:45:39.986 V/WindowManagerShell(  836): Track 0 became idle
+12-23 07:45:39.986 V/WindowManagerShell(  836): All active transition animations finished
+12-23 07:45:39.986 W/Looper  (  836): Slow dispatch took 58ms wmshell.main h=android.os.Handler c=com.android.wm.shell.transition.Transitions$TransitionPlayerImpl$$ExternalSyntheticLambda0@d7a858e m=0
+12-23 07:45:39.992 V/GraphicsEnvironment( 5182): Currently set values for:
+12-23 07:45:39.992 V/GraphicsEnvironment( 5182):   angle_gl_driver_selection_pkgs=[]
+12-23 07:45:39.992 V/GraphicsEnvironment( 5182):   angle_gl_driver_selection_values=[]
+12-23 07:45:39.992 I/SP      ( 1581): Registering emoticon_content_description.2022081613, url: https://www.gstatic.com/android/keyboard/emoticon_content_desc/202208161305/superpacks_manifest.json, constraints: W:*:*:*, flags: bg, requested: 2022081613, current: 2022081613
+12-23 07:45:40.034 I/GoogleInputMethodService( 1581): GoogleInputMethodService.lambda$setDecorViewApplyWindowInsetsListener$10():1155 update screenHeightWithoutNaviBar to: 948
+12-23 07:45:40.034 I/GoogleInputMethodService( 1581): GoogleInputMethodService.lambda$setDecorViewApplyWindowInsetsListener$10():1161 update max height when insets changes
+12-23 07:45:40.077 V/GraphicsEnvironment( 5182): ANGLE GameManagerService for io.github.gabrielxyz404.gabiflix: false
+12-23 07:45:40.082 V/GraphicsEnvironment( 5182): io.github.gabrielxyz404.gabiflix is not listed in per-application setting
+12-23 07:45:40.082 V/GraphicsEnvironment( 5182): Neither updatable production driver nor prerelease driver is supported.
+12-23 07:45:40.101 I/netd    (  333): setProcSysNet(4, 2, wlan0, retrans_time_ms, 750) <0.13ms>
+12-23 07:45:40.105 I/SP      ( 1581): Syncing content_cache (2020101916) with slices: [3514c1e9a5c7d614d5646bd12032bfa6], metadata: true
+12-23 07:45:40.110 I/SP      ( 1581): Syncing emoticon_content_description (2022081613) with slices: [7a635888cb828dfa2fc744b7b9b50f04], metadata: false
+12-23 07:45:40.119 I/netd    (  333): setProcSysNet(4, 2, wlan0, ucast_solicit, 10) <0.06ms>
+12-23 07:45:40.139 I/GoogleInputMethodService( 1581): GoogleInputMethodService.lambda$setDecorViewApplyWindowInsetsListener$10():1155 update screenHeightWithoutNaviBar to: 1080
+12-23 07:45:40.139 I/GoogleInputMethodService( 1581): GoogleInputMethodService.lambda$setDecorViewApplyWindowInsetsListener$10():1161 update max height when insets changes
+12-23 07:45:40.140 I/DeviceModeUtil( 1581): DeviceModeUtil.getDeviceMode():122 Get device mode phone by ui mode:1 and smallestScreenWidthDp:393
+12-23 07:45:40.141 I/StyledKeyboardTheme( 1581): StyledKeyboardTheme.<init>():87 Pref: [], themeName: [silk:], darkMode: [false], cacheKey: [overlay_builtin_dynamic_color_light_base.binarypb:dynamic-light-fff0f0f3-ff76d1ff-ce191c6173d879ea127e4e40bfd70d3c]
+12-23 07:45:40.141 I/DeviceModeUtil( 1581): DeviceModeUtil.getDeviceMode():122 Get device mode phone by ui mode:1 and smallestScreenWidthDp:393
+12-23 07:45:40.143 I/netd    (  333): setProcSysNet(6, 2, wlan0, retrans_time_ms, 750) <0.08ms>
+12-23 07:45:40.145 I/DeviceModeUtil( 1581): DeviceModeUtil.getDeviceMode():122 Get device mode phone by ui mode:1 and smallestScreenWidthDp:393
+12-23 07:45:40.145 I/DeviceModeUtil( 1581): DeviceModeUtil.getDeviceMode():122 Get device mode phone by ui mode:1 and smallestScreenWidthDp:393
+12-23 07:45:40.145 I/DeviceModeUtil( 1581): DeviceModeUtil.getDeviceMode():122 Get device mode phone by ui mode:1 and smallestScreenWidthDp:393
+12-23 07:45:40.145 I/GoogleInputMethodService( 1581): GoogleInputMethodService.initializeKeyboardTheme():1343 Apply keyboard theme: theme_border_stylesheet_noshadow_gsans_pillkey_silkpopup_materiallight_phone_350_overlay_builtin_dynamic_color_light_base.binarypb:dynamic-light-fff0f0f3-ff76d1ff-ce191c6173d879ea127e4e40bfd70d3c_land
+12-23 07:45:40.157 I/WindowManager(  522): finishDrawing of orientation change: Window{2bcd8d u0 StatusBar} 417ms
+12-23 07:45:40.168 I/netd    (  333): setProcSysNet(6, 2, wlan0, ucast_solicit, 10) <0.05ms>
+12-23 07:45:40.192 I/Checkin ( 1491): [AndroidCheckinProtoModule] Checkin reason type: 8 attempt count: 1.
+12-23 07:45:40.240 I/rkstack.process(  987): Background young concurrent copying GC freed 48589(2624KB) AllocSpace objects, 0(0B) LOS objects, 46% free, 3125KB/5842KB, paused 27us,12us total 147.520ms
+12-23 07:45:40.254 I/ActivityManager(  522): Flag disabled. Ignoring finishAttachApplication from uid: 10192. pid: 5182
+12-23 07:45:40.266 D/b/254119092( 1092): TaskbarManager#mComponentCallbacks.onConfigurationChanged: {1.0 310mcc260mnc [en_US] ldltr sw393dp w829dp h345dp 440dpi nrml long land finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 2280, 1080) mAppBounds=Rect(0, 0 - 2280, 1014) mMaxBounds=Rect(0, 0 - 2280, 1080) mDisplayRotation=ROTATION_90 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_90} as.3 s.543 fontWeightAdjustment=0}
+12-23 07:45:40.266 D/b/254119092( 1092): mActivity and mContext agree taskbarIsPresent=false
+12-23 07:45:40.267 D/b/254119092( 1092): ComponentCallbacks#onConfigurationChanged() configDiffForRecreate={CONFIG_ORIENTATION, CONFIG_SCREEN_SIZE, CONFIG_WINDOW_CONFIGURATION}
+12-23 07:45:40.267 D/b/254119092( 1092): mActivity and mContext agree taskbarIsPresent=false
+12-23 07:45:40.267 D/b/254119092( 1092): destroyExistingTaskbar: null
+12-23 07:45:40.267 D/b/254119092( 1092): mActivity and mContext agree taskbarIsPresent=false
+12-23 07:45:40.267 D/b/254119092( 1092): recreateTaskbar: isTaskbarEnabled=false [dp != null (i.e. mUserUnlocked)]=true FLAG_HIDE_NAVBAR_WINDOW=false dp.isTaskbarPresent=false
+12-23 07:45:40.267 D/b/254119092( 1092): mActivity and mContext agree taskbarIsPresent=false
+12-23 07:45:40.267 D/b/254119092( 1092): DisplayController#onConfigurationChanged: {1.0 310mcc260mnc [en_US] ldltr sw393dp w829dp h345dp 440dpi nrml long land finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 2280, 1080) mAppBounds=Rect(0, 0 - 2280, 1014) mMaxBounds=Rect(0, 0 - 2280, 1080) mDisplayRotation=ROTATION_90 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_90} as.3 s.543 fontWeightAdjustment=0}
+12-23 07:45:40.268 D/b/254119092( 1092): DisplayInfoChangeListener#CHANGE_ROTATION
+12-23 07:45:40.268 D/b/254119092( 1092): mActivity and mContext agree taskbarIsPresent=false
+12-23 07:45:40.280 D/libEGL  ( 5182): loaded /vendor/lib64/egl/libEGL_emulation.so
+12-23 07:45:40.306 D/libEGL  ( 5182): loaded /vendor/lib64/egl/libGLESv1_CM_emulation.so
+12-23 07:45:40.311 D/libEGL  ( 5182): loaded /vendor/lib64/egl/libGLESv2_emulation.so
+12-23 07:45:40.335 I/GFLIFE  ( 5182): PlayerActivity.onCreate recriada=false
+12-23 07:45:40.336 I/NetworkScheduler.Stats( 1439): Task com.google.android.gms/com.google.android.gms.pay.gcmtask.PayGcmTaskService started execution. cause:5 exec_start_elapsed_seconds: 108 [CONTEXT service_id=218 ]
+12-23 07:45:40.340 I/TapAndPay( 1439): Disabling TapAndPay HCE service [CONTEXT service_id=79 ]
+12-23 07:45:40.343 W/Pay     ( 1491): Active account was null, notification task will be cancelled. [CONTEXT service_id=198 ]
+12-23 07:45:40.343 E/Pay     ( 1491): [Migration operation] Active tapandpay account not found! [CONTEXT service_id=198 ]
+12-23 07:45:40.372 I/Pay     ( 1491): Migration flag not enabled. [CONTEXT service_id=198 ]
+12-23 07:45:40.375 I/resolv  (  333): GetAddrInfoHandler::run: {100 786532 100 983140 10131 0}
+12-23 07:45:40.380 D/BoundBrokerSvc( 1491): onBind: Intent { act=com.google.android.gms.pay.service.BIND dat=chimera-action:/... cmp=com.google.android.gms/.chimera.GmsApiService }
+12-23 07:45:40.380 D/BoundBrokerSvc( 1491): Loading bound service for intent: Intent { act=com.google.android.gms.pay.service.BIND dat=chimera-action:/... cmp=com.google.android.gms/.chimera.GmsApiService }
+12-23 07:45:40.386 I/resolv  (  333): res_nmkquery: (QUERY, IN, AAAA)
+12-23 07:45:40.387 I/resolv  (  333): res_nmkquery: (QUERY, IN, A)
+12-23 07:45:40.402 I/resolv  (  333): resolv_cache_lookup: FOUND IN CACHE entry=0x78979fcb0e50
+12-23 07:45:40.403 I/resolv  (  333): doQuery: rcode=0, ancount=8, return value=168
+12-23 07:45:40.403 I/resolv  (  333): resolv_cache_lookup: FOUND IN CACHE entry=0x78981fcb0350
+12-23 07:45:40.403 I/resolv  (  333): doQuery: rcode=0, ancount=8, return value=264
+12-23 07:45:40.406 D/TrafficStats( 1491): tagSocket(183) with statsTag=0x30000408, statsUid=-1
+12-23 07:45:40.409 I/SP      ( 1581): Sync for content_cache succeeded in 411 ms: no changes
+12-23 07:45:40.409 I/SP      ( 1581): Sync for emoticon_content_description succeeded in 411 ms: no changes
+12-23 07:45:40.409 I/SP      ( 1581): GC for 'content_cache' (10) with ttl of 0 ms took 0 ms (0/0/0)
+12-23 07:45:40.415 I/SP      ( 1581): GC for 'emoticon_content_description' (10) with ttl of 0 ms took 0 ms (0/0/0)
+12-23 07:45:40.613 I/logd    (    0): logdr: UID=0 GID=0 PID=5217 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-23 07:45:40.434 I/GabiFlixPlayer( 5182): perfil=- legendas=- áudio=-
+12-23 07:45:40.438 W/Conscrypt( 1491): Could not set socket write timeout: java.net.SocketException: Socket closed
+12-23 07:45:40.438 W/Conscrypt( 1491): 	at com.google.android.gms.org.conscrypt.Platform.setSocketWriteTimeout(:com.google.android.gms@231818047@23.18.18 (190800-535401451):2)
+12-23 07:45:40.438 W/Conscrypt( 1491): 	at com.google.android.gms.org.conscrypt.ConscryptFileDescriptorSocket.setSoWriteTimeout(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-23 07:45:40.450 I/GabiFlixPlayer( 5182): língua das legendas: pt (omissão)
+12-23 07:45:40.485 D/TrafficStats( 5182): tagSocket(77) with statsTag=0xffffffff, statsUid=-1
+12-23 07:45:40.485 D/TrafficStats( 5182): tagSocket(79) with statsTag=0xffffffff, statsUid=-1
+12-23 07:45:40.508 I/ConfigUpdater( 3929): Update downloaded, starting installation
+12-23 07:45:40.511 W/Conscrypt( 1491): Could not set socket write timeout: java.net.SocketException: Socket closed
+12-23 07:45:40.511 W/Conscrypt( 1491): 	at com.google.android.gms.org.conscrypt.Platform.setSocketWriteTimeout(:com.google.android.gms@231818047@23.18.18 (190800-535401451):2)
+12-23 07:45:40.511 W/Conscrypt( 1491): 	at com.google.android.gms.org.conscrypt.ConscryptFileDescriptorSocket.setSoWriteTimeout(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-23 07:45:40.518 I/ConfigUpdater( 3929): doneInstall
+12-23 07:45:40.524 I/ConfigUpdateInstallReceiver(  522): Couldn't find current metadata, assuming first update
+12-23 07:45:40.524 I/ConfigUpdateInstallReceiver(  522): Failed to read current content, assuming first update!
+12-23 07:45:40.524 I/ConfigUpdateInstallReceiver(  522): Found new update, installing...
+12-23 07:45:40.533 I/ConfigUpdateInstallReceiver(  522): Installation successful
+12-23 07:45:40.534 I/Pay     ( 1491): Attempting migration; GP2 not installed. [CONTEXT service_id=198 ]
+12-23 07:45:40.553 V/DownloadManager( 2060): Deleting /data/data/com.android.providers.downloads/cache/11042026-sms-denylist-metadata.txt via provider delete
+12-23 07:45:40.555 I/GabiFlixPlayer( 5182): motor: vlc (preferência "auto") | telemóvel
+12-23 07:45:40.557 D/CompatibilityChangeReporter( 5182): Compat change id reported: 210923482; UID 10192; state: ENABLED
+12-23 07:45:40.562 W/ModernMediaScanner( 1668): Failed to visit /data/data/com.android.providers.downloads/cache/11042026-sms-denylist-metadata.txt: java.nio.file.NoSuchFileException: /data/data/com.android.providers.downloads/cache/11042026-sms-denylist-metadata.txt
+12-23 07:45:40.575 I/GFPERF  ( 5182): player +241 ms: motor vlc vai ser criado
+12-23 07:45:40.579 W/Looper  (  836): Drained
+12-23 07:45:40.580 I/Pay     ( 1491): Attempting migration; GP2 not installed. [CONTEXT service_id=198 ]
+12-23 07:45:40.585 I/MediaProvider( 1668): Scanned internal due to REASON_DEMAND, found 0 items in 31ms, 0 inserts 0 updates 0 deletes
+12-23 07:45:40.590 V/DownloadManager( 2060): Deleting /data/data/com.android.providers.downloads/cache/11042026-sms-denylist.txt via provider delete
+12-23 07:45:40.591 W/ModernMediaScanner( 1668): Failed to visit /data/data/com.android.providers.downloads/cache/11042026-sms-denylist.txt: java.nio.file.NoSuchFileException: /data/data/com.android.providers.downloads/cache/11042026-sms-denylist.txt
+12-23 07:45:40.595 I/MediaProvider( 1668): Scanned internal due to REASON_DEMAND, found 0 items in 4ms, 0 inserts 0 updates 0 deletes
+12-23 07:45:40.666 D/VLC/JNI/VLCObject( 5182): JNI interface loaded.
+12-23 07:45:40.666 I/Checkin ( 1491): [CheckinRequestProcessor] updateCheckinIdTokenFileFromResponse, Reading existing AID
+12-23 07:45:40.667 I/Checkin ( 1491): [CheckinRequestProcessor] Default Task : Checkin Succeeded: https://android.googleapis.com/checkin (fragment #1).
+12-23 07:45:40.674 I/GFPERF  ( 5182): player +339 ms: motor pronto
+12-23 07:45:40.675 I/GFPERF  ( 5182): player +340 ms: MediaPlayer pronto
+12-23 07:45:40.675 I/GabiFlixPlayer( 5182): arranque: ponto guardado 0 ms, vlc abre do início
+12-23 07:45:40.676 D/CompatibilityChangeReporter( 5182): Compat change id reported: 247079863; UID 10192; state: ENABLED
+12-23 07:45:40.678 I/Pay     ( 1491): Migration flag not enabled. [CONTEXT service_id=198 ]
+12-23 07:45:40.678 I/Pay     ( 1491): Migration flag not enabled. [CONTEXT service_id=198 ]
+12-23 07:45:40.678 I/Pay     ( 1491): Migration flag not enabled. [CONTEXT service_id=198 ]
+12-23 07:45:40.678 I/Pay     ( 1491): Migration flag not enabled. [CONTEXT service_id=198 ]
+12-23 07:45:40.678 I/Pay     ( 1491): [SeTosMigration] walletJpEligibility is not enabled [CONTEXT service_id=198 ]
+12-23 07:45:40.681 I/Pay     ( 1491): Wallet install state NOT_INSTALLED [CONTEXT service_id=198 ]
+12-23 07:45:40.682 I/Pay     ( 1491): Migration flag not enabled. [CONTEXT service_id=198 ]
+12-23 07:45:40.687 I/GFPERF  ( 5182): player +352 ms: play() chamado
+12-23 07:45:40.688 D/CompatibilityChangeReporter(  522): Compat change id reported: 161145287; UID 10192; state: ENABLED
+12-23 07:45:40.689 I/GabiFlixPlayer( 5182): ciclo: onStart, tocando=false, tempo=-1, escala=0, atraso=0, vista=SurfaceView 0x0, vout=true
+12-23 07:45:40.690 I/GabiFlixPlayer( 5182): ciclo: onResume, tocando=false, tempo=-1, escala=0, atraso=0, vista=SurfaceView 0x0, vout=true
+12-23 07:45:40.692 D/CompatibilityChangeReporter( 5182): Compat change id reported: 237531167; UID 10192; state: DISABLED
+12-23 07:45:40.692 W/OpenGLRenderer( 5182): Unknown dataspace 0
+12-23 07:45:40.785 I/Checkin ( 1491): [CheckinOperation] Checkin Operation finished with result: SUCCESS finish time: 109268.
+12-23 07:45:40.791 I/GabiFlixPlayer( 5182): memória do filme: pss=27 MB nativo=6 MB | pico_pss=27 MB pico_nativo=6 MB (amostras=1)
+12-23 07:45:40.811 I/GCM-GMS ( 1491): Scheduling task to register GMS
+12-23 07:45:40.811 I/AccountSeedingPrefetchI( 1491): AccountSeedingPrefetchInit intent operation started. [CONTEXT service_id=42 ]
+12-23 07:45:40.851 D/CoreBackPreview(  522): Window{658b1aa u0 io.github.gabrielxyz404.gabiflix/io.github.gabrielxyz404.gabiflix.PlayerActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@edcb0e4, mPriority=0, mIsAnimationCallback=false}
+12-23 07:45:40.904 I/NetworkScheduler.Stats( 1439): Task com.google.android.gms/com.google.android.gms.pay.gcmtask.PayGcmTaskService finished executing. cause:5 result: 1 elapsed_millis: 484 uptime_millis: 484 exec_start_elapsed_seconds: 108 [CONTEXT service_id=218 ]
+12-23 07:45:40.920 W/OpenGLRenderer( 5182): Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-23 07:45:40.962 I/BpBinder(  399): onLastStrongRef automatically unlinking death recipients: 
+12-23 07:45:41.018 E/TaskPersister(  522): File error accessing recents directory (directory doesn't exist?).
+12-23 07:45:41.227 I/servicemanager(    0): Could not find android.hardware.graphics.allocator.IAllocator/default in the VINTF manifest.
+12-23 07:45:41.046 I/hwservicemanager(  136): getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device VINTF manifest.
+12-23 07:45:41.048 I/Gralloc4( 5182): mapper 4.x is not supported
+12-23 07:45:41.113 E/VLC-std ( 5182): s_glBindAttribLocation: bind attrib 0 name resolveLevel_and_idx
+12-23 07:45:41.113 E/VLC-std ( 5182): s_glBindAttribLocation: bind attrib 1 name p01
+12-23 07:45:41.113 E/VLC-std ( 5182): s_glBindAttribLocation: bind attrib 2 name p23
+12-23 07:45:41.113 E/VLC-std ( 5182): s_glBindAttribLocation: bind attrib 3 name fanPointAttrib
+12-23 07:45:41.185 I/NetworkScheduler.Stats( 1439): Task com.google.android.gms/com.google.android.gms.pay.gcmtask.PayGcmTaskService started execution. cause:5 exec_start_elapsed_seconds: 109 [CONTEXT service_id=218 ]
+12-23 07:45:41.211 I/NetworkScheduler.Stats( 1439): Task com.google.android.gms/com.google.android.gms.pay.gcmtask.PayGcmTaskService finished executing. cause:5 result: 1 elapsed_millis: 60 uptime_millis: 60 exec_start_elapsed_seconds: 109 [CONTEXT service_id=218 ]
+12-23 07:45:41.260 E/VLC-std ( 5182): s_glBindAttribLocation: bind attrib 0 name position
+12-23 07:45:41.260 E/VLC-std ( 5182): s_glBindAttribLocation: bind attrib 1 name color
+12-23 07:45:41.275 D/mediaserver(  471): Time zone APEX ICU file found: /apex/com.android.tzdata/etc/icu/icu_tzdata.dat
+12-23 07:45:41.275 D/mediaserver(  471): I18n APEX ICU file found: /apex/com.android.i18n/etc/icu/icudt72l.dat
+12-23 07:45:41.296 I/TapAndPay( 1439): Disabling TapAndPay HCE service [CONTEXT service_id=79 ]
+12-23 07:45:41.297 W/Pay     ( 1491): Active account was null, notification task will be cancelled. [CONTEXT service_id=198 ]
+12-23 07:45:41.297 W/Pay     ( 1491): No account found on the task or the device. Notification task will not be rescheduled. [CONTEXT service_id=198 ]
+12-23 07:45:41.298 I/NetworkScheduler.Stats( 1439): Task com.google.android.gms/com.google.android.gms.pay.gcmtask.PayGcmTaskService started execution. cause:5 exec_start_elapsed_seconds: 109 [CONTEXT service_id=218 ]
+12-23 07:45:41.302 I/NetworkScheduler.Stats( 1439): Task com.google.android.gms/com.google.android.gms.pay.gcmtask.PayGcmTaskService finished executing. cause:5 result: 2 elapsed_millis: 27 uptime_millis: 27 exec_start_elapsed_seconds: 109 [CONTEXT service_id=218 ]
+12-23 07:45:41.346 E/VLC-std ( 5182): s_glBindAttribLocation: bind attrib 0 name position
+12-23 07:45:41.346 E/VLC-std ( 5182): s_glBindAttribLocation: bind attrib 1 name color
+12-23 07:45:41.347 I/NetworkScheduler.Stats( 1439): Task com.google.android.gms/com.google.android.gms.udc.service.UdcContextInitService started execution. cause:5 exec_start_elapsed_seconds: 109 [CONTEXT service_id=218 ]
+12-23 07:45:41.377 I/NetworkScheduler.Stats( 1439): Task com.google.android.gms/com.google.android.gms.udc.service.UdcContextInitService finished executing. cause:5 result: 1 elapsed_millis: 51 uptime_millis: 51 exec_start_elapsed_seconds: 109 [CONTEXT service_id=218 ]
+12-23 07:45:41.382 I/SP.AiAi ( 1685): Sync for captions_i18n_v0_en-US succeeded in 51421 ms: {added: [asr_en-US_v3003], metadata: false
+12-23 07:45:41.395 E/VLC-std ( 5182): s_glBindAttribLocation: bind attrib 0 name inPosition
+12-23 07:45:41.395 E/VLC-std ( 5182): s_glBindAttribLocation: bind attrib 1 name inColor
+12-23 07:45:41.395 E/VLC-std ( 5182): s_glBindAttribLocation: bind attrib 2 name inCircleEdge
+12-23 07:45:41.395 E/VLC-std ( 5182): s_glBindAttribLocation: bind attrib 3 name inClipPlane
+12-23 07:45:41.395 E/VLC-std ( 5182): s_glBindAttribLocation: bind attrib 4 name inIsectPlane
+12-23 07:45:41.395 E/VLC-std ( 5182): s_glBindAttribLocation: bind attrib 5 name inRoundCapCenters
+12-23 07:45:41.397 I/SP.AiAi ( 1685): Successfully got manifest for text-classifier-annotator-manifest: manifests:text-classifier-annotator-272525175
+12-23 07:45:41.398 W/SQLiteConnectionPool( 1439): The connection pool for database '/data/user/0/com.google.android.gms/databases/phenotype.db' has been unable to grant a connection to thread 90 (lowpool[4]) with flags 0x2 for 30.001001 seconds.
+12-23 07:45:41.398 W/SQLiteConnectionPool( 1439): Connections: 0 active, 1 idle, 1 available.
+12-23 07:45:41.401 I/SP.AiAi ( 1685): GC for 'captions_i18n_v0_en-US' (10) with ttl of 0 ms took 0 ms (0/0/0)
+12-23 07:45:41.401 I/SP.AiAi ( 1685): Sync for text-classifier-langid succeeded in 49310 ms: {added: [tc_model_436dc3fd14049b93d75788a8c0cc8eea], metadata: false
+12-23 07:45:41.403 I/AiAiTextClassifier( 1685): [ResourceDownloaderImpl]: downloadResource(): Successfully loaded embedded superpacks manifest for 'text-classifier-annotator' (download version 272525175), starting to download superpack.
+12-23 07:45:41.411 I/SP.AiAi ( 1685): Sync for text-classifier-actions succeeded in 47665 ms: {added: [tc_model_e202592534082c01f9642f709a627dd9], metadata: false
+12-23 07:45:41.419 I/AiAiNowPlaying( 1685): Superpacks changed. Refreshing FA controller
+12-23 07:45:41.420 I/AiAiCaptions( 1685): downloadSuperpack(): Successfully downloaded superpack 'captions_i18n_v0_en-US' version 20210623.
+12-23 07:45:41.421 I/AiAiCaptions( 1685): ComponentsManagerImpl::update()
+12-23 07:45:41.422 I/AiAiCaptions( 1685): updateBasicComponents::updateBasicComponents()
+12-23 07:45:41.422 I/AiAiCaptions( 1685): Would enable com.google.android.apps.miphone.aiai.captions.settingsui.settingsactivity.CaptionsSettingsActivity but already enabled
+12-23 07:45:41.422 I/AiAiCaptions( 1685): Would enable com.google.android.apps.miphone.aiai.captions.CaptionsSettingsActivity but already enabled
+12-23 07:45:41.423 I/AiAiCaptions( 1685): Would enable com.google.android.apps.miphone.aiai.captions.downloadservice.CaptionsDownloadService but already enabled
+12-23 07:45:41.423 I/AiAiCaptions( 1685): initialize(): bound to superpacks service.
+12-23 07:45:41.425 I/AiAiCaptions( 1685): Enable com.google.android.apps.miphone.aiai.captions.CaptionsForegroundService
+12-23 07:45:41.425 D/PackageManager(  522): Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-23 07:45:41.425 D/PackageManager(  522): Clear ephemeral installer activity
+12-23 07:45:41.427 I/AiAiCaptions( 1685): initialize(): bound to superpacks service.
+12-23 07:45:41.428 I/AiAiCaptions( 1685): shouldEnableCaptionsForCalls: isCallCaptioningEnabled is true
+12-23 07:45:41.429 I/SP.AiAi ( 1685): Syncing text-classifier-annotator (272525175) with slices: [tc_model_a3d2c1298643d7cc3b5703308fd5b2d0], metadata: false
+12-23 07:45:41.429 I/SP.AiAi ( 1685): GC for 'text-classifier-langid' (10) with ttl of 0 ms took 0 ms (0/0/0)
+12-23 07:45:41.430 I/SP.AiAi ( 1685): GC for 'text-classifier-actions' (10) with ttl of 0 ms took 1 ms (0/1/0)
+12-23 07:45:41.430 I/AiAiNowPlaying( 1685): Superpacks changed. Refreshing FA controller
+12-23 07:45:41.431 I/AiAiTextClassifier( 1685): [ResourceDownloaderImpl]: downloadResource(): Successfully downloaded superpack 'text-classifier-langid', download version 1941001461.
+12-23 07:45:41.431 I/AiAiNowPlaying( 1685): Superpacks changed. Refreshing FA controller
+12-23 07:45:41.432 I/AiAiTextClassifier( 1685): [ResourceDownloaderImpl]: downloadResource(): Successfully downloaded superpack 'text-classifier-actions', download version 1140547708.
+12-23 07:45:41.433 I/AiAiCaptions( 1685): Enable com.google.android.apps.miphone.aiai.captions.tulip.audiosource.impl.CIS
+12-23 07:45:41.433 D/PackageManager(  522): Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-23 07:45:41.433 D/PackageManager(  522): Clear ephemeral installer activity
+12-23 07:45:41.434 I/AiAiCaptions( 1685): initialize(): bound to superpacks service.
+12-23 07:45:41.456 I/AiAiCaptions( 1685): Enable com.google.android.apps.miphone.aiai.captions.CaptionsOnboardingService
+12-23 07:45:41.456 D/PackageManager(  522): Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-23 07:45:41.456 D/PackageManager(  522): Clear ephemeral installer activity
+12-23 07:45:41.457 I/AiAiCaptions( 1685): initialize(): bound to superpacks service.
+12-23 07:45:41.458 I/AiAiCaptions( 1685): Enable com.google.android.apps.miphone.aiai.captions.notificationbroadcastreceiver.CaptionsNotificationBroadcastReceiver
+12-23 07:45:41.459 D/PackageManager(  522): Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-23 07:45:41.459 D/PackageManager(  522): Clear ephemeral installer activity
+12-23 07:45:41.459 I/AiAiCaptions( 1685): initialize(): bound to superpacks service.
+12-23 07:45:41.461 I/AiAiCaptions( 1685): Enable com.google.android.apps.miphone.aiai.captions.quicksetting.CaptionsTileService
+12-23 07:45:41.461 D/PackageManager(  522): Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-23 07:45:41.461 D/PackageManager(  522): Clear ephemeral installer activity
+12-23 07:45:41.462 I/AiAiCaptions( 1685): initialize(): bound to superpacks service.
+12-23 07:45:41.465 E/VLC-std ( 5182): s_glBindAttribLocation: bind attrib 0 name position
+12-23 07:45:41.465 E/VLC-std ( 5182): s_glBindAttribLocation: bind attrib 1 name color
+12-23 07:45:41.465 E/VLC-std ( 5182): s_glBindAttribLocation: bind attrib 2 name localCoord
+12-23 07:45:41.470 I/SP.AiAi ( 1685): Scheduling job with delay of 0s for {W:b:I:l, bg}, 1 candidates
+12-23 07:45:41.477 I/BgTaskExecutorImpl( 1732): Starting EXCLUSIVE background task UPLOAD_ASSISTANT_DEVICE_SETTINGS.
+12-23 07:45:41.480 I/NetworkRecognitionRnr( 1732): Using pair HTTP connection
+12-23 07:45:41.480 D/ActivityManager(  522): freezing 3691 com.google.android.gm
+12-23 07:45:41.482 W/LocationOracle( 1732): getBestLocation(): no location is available
+12-23 07:45:41.483 I/AiAiCaptions( 1685): setVolumeControlEnabled() changing volume control state to enabled because: volume control behavior is: ENABLE
+12-23 07:45:41.484 I/AiAiEcho( 1685): Settings changed for uri: content://settings/secure/odi_captions_volume_ui_enabled
+12-23 07:45:41.485 I/AiAiEcho( 1685): Predicting[0]: 
+12-23 07:45:41.485 I/AiAiEcho( 1685): EchoTargets: 
+12-23 07:45:41.485 I/AiAiEcho( 1685): Filtered by AiAi flag check: 
+12-23 07:45:41.485 I/AiAiEcho( 1685): Ranked targets strategy: SORT, count: 0, ranking metadata: 
+12-23 07:45:41.486 I/AiAiEcho( 1685): Predicting[0]: 
+12-23 07:45:41.486 I/AiAiEcho( 1685): EchoTargets: 
+12-23 07:45:41.486 I/AiAiEcho( 1685): Filtered by AiAi flag check: 
+12-23 07:45:41.486 I/AiAiEcho( 1685): Ranked targets strategy: SORT, count: 0, ranking metadata: 
+12-23 07:45:41.487 I/AiAiEcho( 1685): #postPredictionTargets: Sending updates to UISurface home with targets# 0 (types=[])
+12-23 07:45:41.488 I/AiAiEcho( 1685): #postPredictionTargets: Sending updates to UISurface lockscreen with targets# 0 (types=[])
+12-23 07:45:41.489 I/AiAiCaptions( 1685): updateComponents(): Updated components state
+12-23 07:45:41.489 W/PageIndicator(  836): Total number of pages invalid: 0. Assuming 1 page.
+12-23 07:45:41.489 I/AiAiCaptions( 1685): updateTriggerState(): stopping trigger.
+12-23 07:45:41.493 I/A       ( 1732): [Upload] Connected
+12-23 07:45:41.498 W/CronetNetworkRqstWrppr( 1732): Upload request without a content type.
+12-23 07:45:41.498 I/SP.AiAi ( 1685): Scheduling job with delay of 0s for {W:b:u:l, bg}, 1 candidates
+12-23 07:45:41.503 I/SP.AiAi ( 1685): ====> Starting job {W:b:u:l, bg}
+12-23 07:45:41.503 I/AiAiCaptions( 1685): stop(): stop is called but CaptionsTriggerImpl already stopped
+12-23 07:45:41.505 I/SP.AiAi ( 1685): Scheduling: download registered, 0 started, 0 paused, 2 scheduled, 2 pending: manifests:spelling_correction-22110320 * {W:b:I:l, bg}, text-classifier-annotator:tc_model_a3d2c1298643d7cc3b5703308fd5b2d0 * {W:b:u:l, bg}
+12-23 07:45:41.511 W/LocationOracle( 1732): No location returned by GMS core getLastLocation()
+12-23 07:45:41.513 E/A       ( 1732): onError
+12-23 07:45:41.513 E/A       ( 1732): com.google.android.apps.gsa.shared.speech.a.m: errorCode: 65561, engine: 2
+12-23 07:45:41.513 E/A       ( 1732): 	at com.google.android.apps.gsa.staticplugins.dc.a.e.a(PG:3)
+12-23 07:45:41.513 E/A       ( 1732): 	at com.google.android.apps.gsa.s3.n.hh(PG:1)
+12-23 07:45:41.513 E/A       ( 1732): 	at com.google.cd.g.a.f.e(PG:2)
+12-23 07:45:41.513 E/A       ( 1732): 	at com.google.android.apps.gsa.speech.k.a.g.d(PG:22)
+12-23 07:45:41.513 E/A       ( 1732): 	at com.google.android.apps.gsa.speech.k.a.g.ks(PG:6)
+12-23 07:45:41.513 E/A       ( 1732): 	at com.google.android.apps.gsa.s3.o.e(PG:14)
+12-23 07:45:41.513 E/A       ( 1732): 	at com.google.android.apps.gsa.s3.p.run(PG:1)
+12-23 07:45:41.513 E/A       ( 1732): 	at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:487)
+12-23 07:45:41.513 E/A       ( 1732): 	at java.util.concurrent.FutureTask.run(FutureTask.java:264)
+12-23 07:45:41.513 E/A       ( 1732): 	at com.google.android.apps.gsa.shared.util.c.a.e.run(PG:2)
+12-23 07:45:41.513 E/A       ( 1732): 	at com.google.android.apps.gsa.shared.util.c.a.bi.run(PG:1)
+12-23 07:45:41.513 E/A       ( 1732): 	at com.google.android.apps.gsa.shared.util.c.a.bi.run(PG:1)
+12-23 07:45:41.513 E/A       ( 1732): 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-23 07:45:41.513 E/A       ( 1732): 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-23 07:45:41.513 E/A       ( 1732): 	at java.lang.Thread.run(Thread.java:1012)
+12-23 07:45:41.513 E/A       ( 1732): 	at com.google.android.apps.gsa.shared.util.c.a.l.run(PG:5)
+12-23 07:45:41.513 E/A       ( 1732): Caused by: com.google.android.apps.gsa.shared.speech.a.o: errorCode: 65586, engine: 2
+12-23 07:45:41.513 E/A       ( 1732): 	... 15 more
+12-23 07:45:41.513 E/A       ( 1732): Caused by: com.google.android.apps.gsa.shared.speech.a.k: errorCode: 401, engine: 2
+12-23 07:45:41.513 E/A       ( 1732): 	at com.google.android.apps.gsa.assistant.shared.n.h.a(PG:5)
+12-23 07:45:41.513 E/A       ( 1732): 	at com.google.android.apps.gsa.s3.producers.j.hE(PG:2)
+12-23 07:45:41.513 E/A       ( 1732): 	at com.google.android.apps.gsa.speech.k.a.g.d(PG:16)
+12-23 07:45:41.513 E/A       ( 1732): 	... 12 more
+12-23 07:45:41.700 I/logd    (    0): logdr: UID=0 GID=0 PID=5243 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-23 07:45:41.517 I/NetworkRecognitionRnr( 1732): Using pair HTTP connection
+12-23 07:45:41.519 E/SP.Service.AiAi( 1685): captions_i18n_v0_en-US is opened by other clients. It will stay open until all clients close it.
+12-23 07:45:41.520 I/A       ( 1732): [Upload] Connected
+12-23 07:45:41.523 W/A       ( 1732): Failed to sync device settings.
+12-23 07:45:41.523 I/A       ( 1732): Retrying to sync device settings.
+12-23 07:45:41.529 W/JobScheduler(  522): Job didn't exist in JobStore: 22a2f64 #u0a132/-353 com.google.android.googlequicksearchbox/com.google.android.apps.gsa.tasks.BackgroundTasksJobService
+12-23 07:45:41.532 E/cr_CronetUrlRequestContext( 1732): Exception in upload method
+12-23 07:45:41.532 E/cr_CronetUrlRequestContext( 1732): com.google.android.apps.gsa.shared.r.d: Error code: 262182
+12-23 07:45:41.532 E/cr_CronetUrlRequestContext( 1732): 	at com.google.android.apps.gsa.shared.ab.bk.d(PG:5)
+12-23 07:45:41.532 E/cr_CronetUrlRequestContext( 1732): 	at com.google.android.libraries.gsa.c.a.ar.d(PG:1)
+12-23 07:45:41.532 E/cr_CronetUrlRequestContext( 1732): 	at com.google.android.libraries.gsa.c.a.bo.b(PG:5)
+12-23 07:45:41.532 E/cr_CronetUrlRequestContext( 1732): 	at com.google.android.libraries.gsa.c.a.e.a(PG:2)
+12-23 07:45:41.532 E/cr_CronetUrlRequestContext( 1732): 	at com.google.android.libraries.gsa.c.a.a.run(PG:2)
+12-23 07:45:41.532 E/cr_CronetUrlRequestContext( 1732): 	at com.google.common.util.concurrent.bf.execute(PG:1)
+12-23 07:45:41.532 E/cr_CronetUrlRequestContext( 1732): 	at com.google.common.util.concurrent.d.i(PG:1)
+12-23 07:45:41.532 E/cr_CronetUrlRequestContext( 1732): 	at com.google.common.util.concurrent.d.l(PG:12)
+12-23 07:45:41.532 E/cr_CronetUrlRequestContext( 1732): 	at com.google.common.util.concurrent.d.cancel(PG:8)
+12-23 07:45:41.532 E/cr_CronetUrlRequestContext( 1732): 	at com.google.common.util.concurrent.d.m(PG:2)
+12-23 07:45:41.532 E/cr_CronetUrlRequestContext( 1732): 	at com.google.common.util.concurrent.j.a(PG:1)
+12-23 07:45:41.532 E/cr_CronetUrlRequestContext( 1732): 	at com.google.common.util.concurrent.d.l(PG:3)
+12-23 07:45:41.532 E/cr_CronetUrlRequestContext( 1732): 	at com.google.common.util.concurrent.d.cancel(PG:8)
+12-23 07:45:41.532 E/cr_CronetUrlRequestContext( 1732): 	at com.google.common.util.concurrent.d.p(PG:11)
+12-23 07:45:41.532 E/cr_CronetUrlRequestContext( 1732): 	at com.google.common.util.concurrent.h.f(PG:2)
+12-23 07:45:41.532 E/cr_CronetUrlRequestContext( 1732): 	at com.google.common.util.concurrent.j.run(PG:12)
+12-23 07:45:41.532 E/cr_CronetUrlRequestContext( 1732): 	at com.google.common.util.concurrent.bf.execute(PG:1)
+12-23 07:45:41.532 E/cr_CronetUrlRequestContext( 1732): 	at com.google.common.util.concurrent.d.i(PG:1)
+12-23 07:45:41.532 E/cr_CronetUrlRequestContext( 1732): 	at com.google.common.util.concurrent.d.l(PG:12)
+12-23 07:45:41.532 E/cr_CronetUrlRequestContext( 1732): 	at com.google.common.util.concurrent.d.p(PG:4)
+12-23 07:45:41.532 E/cr_CronetUrlRequestContext( 1732): 	at com.google.common.util.concurrent.ch.run(PG:1)
+12-23 07:45:41.532 E/cr_CronetUrlRequestContext( 1732): 	at com.google.common.util.concurrent.bf.execute(PG:1)
+12-23 07:45:41.532 E/cr_CronetUrlRequestContext( 1732): 	at com.google.common.util.concurrent.d.i(PG:1)
+12-23 07:45:41.532 E/cr_CronetUrlRequestContext( 1732): 	at com.google.common.util.concurrent.d.l(PG:12)
+12-23 07:45:41.532 E/cr_CronetUrlRequestContext( 1732): 	at com.google.common.util.concurrent.d.n(PG:2)
+12-23 07:45:41.532 E/cr_CronetUrlRequestContext( 1732): 	at com.google.common.util.concurrent.i.f(PG:1)
+12-23 07:45:41.532 E/cr_CronetUrlRequestContext( 1732): 	at com.google.common.util.concurrent.j.run(PG:12)
+12-23 07:45:41.532 E/cr_CronetUrlRequestContext( 1732): 	at com.google.common.util.concurrent.bf.execute(PG:1)
+12-23 07:45:41.532 E/cr_CronetUrlRequestContext( 1732): 	at com.google.common.util.concurrent.d.i(PG:1)
+12-23 07:45:41.532 E/cr_CronetUrlRequestContext( 1732): 	at com.google.common.util.concurrent.d.l(PG:12)
+12-23 07:45:41.532 E/cr_CronetUrlRequestContext( 1732): 	at com.google.common.util.concurrent.d.p(PG:4)
+12-23 07:45:41.532 E/cr_CronetUrlRequestContext( 1732): 	at com.google.common.util.concurrent.ch.run(PG:1)
+12-23 07:45:41.532 E/cr_CronetUrlRequestContext( 1732): 	at com.google.common.util.concurrent.bf.execute(PG:1)
+12-23 07:45:41.532 E/cr_CronetUrlRequestContext( 1732): 	at com.google.common.util.concurrent.d.i(PG:1)
+12-23 07:45:41.532 E/cr_CronetUrlRequestContext( 1732): 	at com.google.common.util.concurrent.d.l(PG:12)
+12-23 07:45:41.532 E/cr_CronetUrlRequestContext( 1732): 	at com.google.common.util.concurrent.d.n(PG:2)
+12-23 07:45:41.532 E/cr_CronetUrlRequestContext( 1732): 	at com.google.common.util.concurrent.c.run(PG:10)
+12-23 07:45:41.532 E/cr_CronetUrlRequestContext( 1732): 	at com.google.common.util.concurrent.bf.execute(PG:1)
+12-23 07:45:41.532 E/cr_CronetUrlRequestContext( 1732): 	at com.google.common.util.concurrent.d.i(PG:1)
+12-23 07:45:41.532 E/cr_CronetUrlRequestContext( 1732): 	at com.google.common.util.concurrent.d.l(PG:12)
+12-23 07:45:41.532 E/cr_CronetUrlRequestContext( 1732): 	at com.google.common.util.concurrent.d.p(PG:4)
+12-23 07:45:41.532 E/cr_CronetUrlRequestContext( 1732): 	at com.google.android.apps.gsa.shared.util.c.x.run(PG:1)
+12-23 07:45:41.532 E/cr_CronetUrlRequestContext( 1732): 	at com.google.common.util.concurrent.bf.execute(PG:1)
+12-23 07:45:41.532 E/cr_CronetUrlRequestContext( 1732): 	at com.google.common.util.concurrent.bi.c(PG:1)
+12-23 07:45:41.532 E/cr_CronetUrlRequestContext( 1732): 	at com.google.common.util.concurrent.bi.b(PG:3)
+12-23 07:45:41.532 E/cr_CronetUrlRequestContext( 1732): 	at com.google.common.util.concurrent.cx.done(PG:1)
+12-23 07:45:41.532 E/cr_CronetUrlRequestContext( 1732): 	at java.util.concurrent.FutureTask.finishCompletion(FutureTask.java:381)
+12-23 07:45:41.532 E/cr_CronetUrlRequestContext( 1732): 	at java.util.concurrent.FutureTask.set(FutureTask.java:232)
+12-23 07:45:41.532 E/cr_CronetUrlRequestContext( 1732): 	at java.util.concurrent.FutureTask.run(FutureTask.java:272)
+12-23 07:45:41.532 E/cr_CronetUrlRequestContext( 1732): 	at com.google.android.libraries.i.ae.run(PG:1)
+12-23 07:45:41.532 E/cr_CronetUrlRequestContext( 1732): 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-23 07:45:41.532 E/cr_CronetUrlRequestContext( 1732): 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-23 07:45:41.532 E/cr_CronetUrlRequestContext( 1732): 	at com.google.android.libraries.i.k.run(PG:2)
+12-23 07:45:41.532 E/cr_CronetUrlRequestContext( 1732): 	at com.google.android.libraries.i.p.run(PG:4)
+12-23 07:45:41.532 E/cr_CronetUrlRequestContext( 1732): 	at java.lang.Thread.run(Thread.java:1012)
+12-23 07:45:41.552 E/VLC-std ( 5182): s_glBindAttribLocation: bind attrib 0 name position
+12-23 07:45:41.552 E/VLC-std ( 5182): s_glBindAttribLocation: bind attrib 1 name color
+12-23 07:45:41.552 E/VLC-std ( 5182): s_glBindAttribLocation: bind attrib 2 name localCoord
+12-23 07:45:41.559 I/GCM-GMS ( 1491): Registering GMS for direct boot.
+12-23 07:45:41.564 I/NetworkScheduler.Stats( 1439): Task com.google.android.gms/com.google.android.gms.gcm.gmsproc.GcmInGmsTaskService started execution. cause:5 exec_start_elapsed_seconds: 109 [CONTEXT service_id=218 ]
+12-23 07:45:41.598 E/VLC-std ( 5182): s_glBindAttribLocation: bind attrib 0 name fillBounds
+12-23 07:45:41.598 E/VLC-std ( 5182): s_glBindAttribLocation: bind attrib 1 name color
+12-23 07:45:41.598 E/VLC-std ( 5182): s_glBindAttribLocation: bind attrib 2 name locations
+12-23 07:45:41.601 I/SP.AiAi ( 1685): Scheduling job with delay of 0s for {W:b:I:l, bg}, 1 candidates
+12-23 07:45:41.613 I/.gms.persistent( 1439): Background young concurrent copying GC freed 245838(14MB) AllocSpace objects, 2(104KB) LOS objects, 47% free, 15MB/29MB, paused 73us,37us total 172.779ms
+12-23 07:45:41.618 I/AiAiTextClassifier( 1685): [TcLibModelManagerImpl]: downloadNewModelRecursively: packSet downloaded successfully: https://gstatic.com/matchmaker/tclib_models/langid/v1/superpacks_manifest.zip
+12-23 07:45:41.621 I/SP.AiAi ( 1685): Scheduling: job start ({W:b:u:l, bg}), 1 started, 0 paused, 1 scheduled, 2 pending: manifests:spelling_correction-22110320 * {W:b:I:l, bg}, text-classifier-annotator:tc_model_a3d2c1298643d7cc3b5703308fd5b2d0 @ * {W:b:u:l, bg}
+12-23 07:45:41.621 I/SP.AiAi ( 1685): Requesting download of URL https://gstatic.com/matchmaker/tclib_models/annotator/v803/en/tc_model_a3d2c1298643d7cc3b5703308fd5b2d0.zip to tc_model_a3d2c1298643d7cc3b5703308fd5b2d0.zip.fetched (constraints: W:b:u:l)
+12-23 07:45:41.622 I/AiAiTextClassifier( 1685): [TcLibModelManagerImpl]: downloadNewModelRecursively: packSet downloaded successfully: https://gstatic.com/matchmaker/tclib_models/actions/v104/en-us/superpacks_manifest.zip
+12-23 07:45:41.638 I/HttpGrpcBindableService( 2136): Downloading requested for URL 'https://gstatic.com/matchmaker/tclib_models/annotator/v803/en/tc_model_a3d2c1298643d7cc3b5703308fd5b2d0.zip'
+12-23 07:45:41.656 E/VLC-std ( 5182): s_glBindAttribLocation: bind attrib 0 name inPosition
+12-23 07:45:41.656 E/VLC-std ( 5182): s_glBindAttribLocation: bind attrib 1 name inColor
+12-23 07:45:41.656 E/VLC-std ( 5182): s_glBindAttribLocation: bind attrib 2 name inTextureCoords
+12-23 07:45:41.657 I/AiAiTextClassifier( 1685): [TcLibModelManagerImpl]: updateModelsInTextClassifierLib: Done executing updateModels() from path: /data/user/0/com.google.android.as/files/superpacks/text-classifier-langid/tc_model_436dc3fd14049b93d75788a8c0cc8eea/model.smfb.
+12-23 07:45:41.659 I/AiAiTextClassifier( 1685): [TcLibModelManagerImpl]: updateModelsInTextClassifierLib: Done executing updateModels() from path: /data/user/0/com.google.android.as/files/superpacks/text-classifier-actions/tc_model_e202592534082c01f9642f709a627dd9/en.model.
+12-23 07:45:41.705 I/HttpGrpcBindableService( 2136): Responding with header information for URL 'https://gstatic.com/matchmaker/tclib_models/annotator/v803/en/tc_model_a3d2c1298643d7cc3b5703308fd5b2d0.zip'
+12-23 07:45:41.707 I/AstreaHttpConnection( 1685): Started download from url='https://gstatic.com/matchmaker/tclib_models/annotator/v803/en/tc_model_a3d2c1298643d7cc3b5703308fd5b2d0.zip'
+12-23 07:45:41.753 D/BoundBrokerSvc( 1439): onUnbind: Intent { act=com.google.android.gms.presencemanager.service.START dat=chimera-action:/... cmp=com.google.android.gms/.chimera.PersistentApiService }
+12-23 07:45:41.777 I/Choreographer( 5182): Skipped 55 frames!  The application may be doing too much work on its main thread.
+12-23 07:45:41.781 D/BoundBrokerSvc( 1439): onUnbind: Intent { act=com.google.android.gms.presencemanager.service.INTERNAL_IDENTITY dat=chimera-action:/... cmp=com.google.android.gms/.chimera.PersistentApiService }
+12-23 07:45:41.783 E/VLC-std ( 5182): s_glBindAttribLocation: bind attrib 0 name position
+12-23 07:45:41.783 E/VLC-std ( 5182): s_glBindAttribLocation: bind attrib 1 name color
+12-23 07:45:41.786 I/ActivityTaskManager(  522): Displayed io.github.gabrielxyz404.gabiflix/.PlayerActivity for user 0: +2s706ms
+12-23 07:45:41.803 W/WindowOnBackDispatcher(  836): sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@c0a1bba
+12-23 07:45:41.805 W/InputManager-JNI(  522): Input channel object 'd4514d9 Splash Screen io.github.gabrielxyz404.gabiflix (client)' was disposed without first being removed with the input manager!
+12-23 07:45:41.820 W/WindowManager(  522): Failed looking up window session=Session{126f8f0 836:u0a10168} callers=com.android.server.wm.WindowManagerService.windowForClientLocked:6034 com.android.server.wm.Session.setOnBackInvokedCallbackInfo:944 android.view.IWindowSession$Stub.onTransact:1145 
+12-23 07:45:41.820 I/WindowManager(  522): setOnBackInvokedCallback(): No window state for package:com.android.systemui
+12-23 07:45:41.829 I/HttpGrpcBindableService( 2136): [pfd-write] DOWNLOAD COMPLETE: Downloaded 350999 bytes from URL [https://gstatic.com/matchmaker/tclib_models/annotator/v803/en/tc_model_a3d2c1298643d7cc3b5703308fd5b2d0.zip].
+12-23 07:45:41.830 I/AstreaHttpConnection( 1685): Download completed for url [https://gstatic.com/matchmaker/tclib_models/annotator/v803/en/tc_model_a3d2c1298643d7cc3b5703308fd5b2d0.zip].
+12-23 07:45:41.833 I/OpenGLRenderer( 5182): Davey! duration=948ms; Flags=1, FrameTimelineVsyncId=13065, IntendedVsync=109320450241, Vsync=109320450241, InputEventId=0, HandleInputStart=109325895659, AnimationStart=109325896159, PerformTraversalsStart=109325896420, DrawStart=109572123130, FrameDeadline=109337116907, FrameInterval=109325889051, FrameStartTime=16666666, SyncQueued=109573980364, SyncStart=109575484277, IssueDrawCommandsStart=109575934734, SwapBuffers=110142148231, FrameCompleted=110270629398, DequeueBufferDuration=4323330, QueueBufferDuration=466855, GpuCompleted=110270629398, SwapBuffersCompleted=110260566616, DisplayPresentTime=0, CommandSubmissionCompleted=110142148231, 
+12-23 07:45:41.848 I/PBSessionCacheImpl( 1732): Deleted sessionId[7619214569104596] from persistence.
+12-23 07:45:41.849 D/OneSearchSuggestProvider( 1092): Shut down the binder channel
+12-23 07:45:41.850 I/IPCThreadState( 1092): oneway function results for code 2 on binder at 0x753be7ed8530 will be dropped but finished with status UNKNOWN_TRANSACTION
+12-23 07:45:41.858 W/SearchServiceCore( 1732): Abort, client detached.
+12-23 07:45:41.858 W/SearchServiceCore( 1732): Abort, client detached.
+12-23 07:45:41.859 W/SearchServiceCore( 1732): Abort, client detached.
+12-23 07:45:41.862 D/BtGatt.ScanManager( 1027): uid 10131 isForeground true scanMode -1
+12-23 07:45:41.863 D/BtGatt.ScanManager( 1027): uid 10131 isForeground true scanMode -1
+12-23 07:45:41.863 I/ImeTracker( 1092): com.google.android.apps.nexuslauncher:7f6c7285: onRequestHide at ORIGIN_CLIENT_HIDE_SOFT_INPUT reason HIDE_SOFT_INPUT
+12-23 07:45:41.864 I/ImeTracker(  522): com.google.android.apps.nexuslauncher:7f6c7285: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-23 07:45:41.881 I/OpenGLRenderer( 5182): Davey! duration=983ms; Flags=0, FrameTimelineVsyncId=13087, IntendedVsync=109337116907, Vsync=110253783537, InputEventId=0, HandleInputStart=110261319939, AnimationStart=110261320527, PerformTraversalsStart=110261358938, DrawStart=110261453708, FrameDeadline=110303783535, FrameInterval=110260978110, FrameStartTime=16666666, SyncQueued=110261492818, SyncStart=110261577285, IssueDrawCommandsStart=110261652431, SwapBuffers=110268129007, FrameCompleted=110320649043, DequeueBufferDuration=2079280, QueueBufferDuration=204046, GpuCompleted=110320649043, SwapBuffersCompleted=110318574074, DisplayPresentTime=128893705808160, CommandSubmissionCompleted=110268129007, 
+12-23 07:45:41.974 I/SP.AiAi ( 1685): <==== Finishing job {W:b:u:l, bg}, 471 ms. elapsed since start
+12-23 07:45:41.975 I/SP.AiAi ( 1685): Download stopped: text-classifier-annotator:tc_model_a3d2c1298643d7cc3b5703308fd5b2d0, succeeded, size: 350999
+12-23 07:45:41.985 D/CompatibilityChangeReporter(  522): Compat change id reported: 214016041; UID 10192; state: ENABLED
+12-23 07:45:41.985 I/ImeTracker(  522): io.github.gabrielxyz404.gabiflix:76c0595e: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
+12-23 07:45:41.989 I/ImeTracker(  522): io.github.gabrielxyz404.gabiflix:76c0595e: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-23 07:45:41.997 I/GoogleInputMethodService( 1581): GoogleInputMethodService.onFinishInput():3227 
+12-23 07:45:42.000 I/GoogleInputMethodService( 1581): GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 0, unlocked = true
+12-23 07:45:42.000 I/GoogleInputMethodService( 1581): GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=io.github.gabrielxyz404.gabiflix fieldId=0 fieldName=null extras=null}, false)
+12-23 07:45:42.000 I/GoogleInputMethodService( 1581): GoogleInputMethodService.shouldHideHeaderOnInitialState():4008 ShouldHideHeaderOnInitialState = false
+12-23 07:45:42.000 I/GoogleInputMethodService( 1581): GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 2, unlocked = true
+12-23 07:45:42.032 I/GCM-GMS ( 1491): Got GMS direct boot token.
+12-23 07:45:42.037 I/NetworkScheduler.Stats( 1439): Task com.google.android.gms/com.google.android.gms.gcm.gmsproc.GcmInGmsTaskService finished executing. cause:5 result: 1 elapsed_millis: 598 uptime_millis: 598 exec_start_elapsed_seconds: 109 [CONTEXT service_id=218 ]
+12-23 07:45:42.071 I/GabiFlixPlayer( 5182): hash=e3eb094e59b24984 tamanho=456072186 arquivo=f.mkv
+12-23 07:45:42.085 I/SP.AiAi ( 1685): Scheduling job with delay of 0s for {W:b:I:l, bg}, 1 candidates
+12-23 07:45:42.096 I/resolv  (  333): GetAddrInfoHandler::run: {100 100 100 983140 10192 0}
+12-23 07:45:42.102 I/resolv  (  333): res_nmkquery: (QUERY, IN, A)
+12-23 07:45:42.102 I/resolv  (  333): resolv_cache_lookup: FOUND IN CACHE entry=0x78971fcbdc50
+12-23 07:45:42.102 I/resolv  (  333): doQuery: rcode=0, ancount=2, return value=75
+12-23 07:45:42.103 I/resolv  (  333): res_nmkquery: (QUERY, IN, AAAA)
+12-23 07:45:42.103 I/resolv  (  333): resolv_cache_lookup: FOUND IN CACHE entry=0x78986fcc18b0
+12-23 07:45:42.103 I/resolv  (  333): doQuery: rcode=0, ancount=2, return value=99
+12-23 07:45:42.121 D/TrafficStats( 5182): tagSocket(117) with statsTag=0xffffffff, statsUid=-1
+12-23 07:45:42.141 I/NetworkScheduler.Stats( 1439): Task com.google.android.gms/com.google.android.gms.icing.proxy.IcingInternalCorporaUpdateService started execution. cause:5 exec_start_elapsed_seconds: 110 [CONTEXT service_id=218 ]
+12-23 07:45:42.143 I/SP.AiAi ( 1685): Scheduling: download stopped, 0 started, 0 paused, 1 scheduled, 1 pending: manifests:spelling_correction-22110320 * {W:b:I:l, bg}
+12-23 07:45:42.172 I/NetworkScheduler.Stats( 1439): Task com.google.android.gms/com.google.android.gms.icing.proxy.IcingInternalCorporaUpdateService finished executing. cause:5 result: 1 elapsed_millis: 82 uptime_millis: 82 exec_start_elapsed_seconds: 110 [CONTEXT service_id=218 ]
+12-23 07:45:42.193 I/SP.AiAi ( 1685): Sync for text-classifier-annotator succeeded in 790 ms: {added: [tc_model_a3d2c1298643d7cc3b5703308fd5b2d0], metadata: false
+12-23 07:45:42.201 I/SP.AiAi ( 1685): GC for 'text-classifier-annotator' (10) with ttl of 0 ms took 1 ms (0/1/0)
+12-23 07:45:42.201 I/AiAiNowPlaying( 1685): Superpacks changed. Refreshing FA controller
+12-23 07:45:42.202 I/AiAiTextClassifier( 1685): [ResourceDownloaderImpl]: downloadResource(): Successfully downloaded superpack 'text-classifier-annotator', download version 272525175.
+12-23 07:45:42.205 I/AiAiTextClassifier( 1685): [TcLibModelManagerImpl]: downloadNewModelRecursively: packSet downloaded successfully: https://gstatic.com/matchmaker/tclib_models/annotator/v803/en/superpacks_manifest.zip
+12-23 07:45:42.208 I/tflite  ( 1685): Initialized TensorFlow Lite runtime.
+12-23 07:45:42.215 I/AiAiTextClassifier( 1685): [TcLibModelManagerImpl]: updateModelsInTextClassifierLib: Done executing updateModels() from path: /data/user/0/com.google.android.as/files/superpacks/text-classifier-annotator/tc_model_a3d2c1298643d7cc3b5703308fd5b2d0/en.fb.
+12-23 07:45:42.233 I/GCM-GMS ( 1491): Registering GMS 745476177629
+12-23 07:45:42.234 I/NetworkScheduler.Stats( 1439): Task com.google.android.gms/com.google.android.gms.gcm.gmsproc.GcmInGmsTaskService started execution. cause:5 exec_start_elapsed_seconds: 110 [CONTEXT service_id=218 ]
+12-23 07:45:42.249 I/system_server(  522): Background concurrent copying GC freed 1023322(26MB) AllocSpace objects, 12(228KB) LOS objects, 48% free, 25MB/49MB, paused 52us,49us total 119.250ms
+12-23 07:45:42.280 W/ModernMediaScanner( 1668): Failed to apply ContentProviderOperation(type=insert uri=content://media/internal/file values={instance_id=null, compilation=null, disc_number=null, duration=10170, is_ringtone=1, album_artist=null, resolution=null, orientation=null, artist=<unknown>, author=null, height=null, is_drm=0, is_audiobook=0, date_modified=1720722121, writer=null, composer=null, _modifier=3, is_recording=0, datetaken=null, mime_type=audio/ogg, is_notification=0, bitrate=192000, cd_track_number=null, xmp=[], year=null, _data=/product/media/audio/ringtones/Perseus.ogg, _size=236343, album=ringtones, genre=null, is_alarm=0, title=Perseus, track=null, width=null, is_music=0, document_id=null, is_podcast=0, capture_framerate=null, num_tracks=1, original_document_id=null, media_type=2} exceptionAllowed)
+12-23 07:45:42.280 W/ModernMediaScanner( 1668): android.database.sqlite.SQLiteConstraintException: UNIQUE constraint failed: files._data (code 2067 SQLITE_CONSTRAINT_UNIQUE)
+12-23 07:45:42.280 W/ModernMediaScanner( 1668): 	at android.database.sqlite.SQLiteConnection.nativeExecuteForLastInsertedRowId(Native Method)
+12-23 07:45:42.280 W/ModernMediaScanner( 1668): 	at android.database.sqlite.SQLiteConnection.executeForLastInsertedRowId(SQLiteConnection.java:961)
+12-23 07:45:42.280 W/ModernMediaScanner( 1668): 	at android.database.sqlite.SQLiteSession.executeForLastInsertedRowId(SQLiteSession.java:790)
+12-23 07:45:42.280 W/ModernMediaScanner( 1668): 	at android.database.sqlite.SQLiteStatement.executeInsert(SQLiteStatement.java:89)
+12-23 07:45:42.280 W/ModernMediaScanner( 1668): 	at com.android.providers.media.util.DatabaseUtils.executeInsert(DatabaseUtils.java:456)
+12-23 07:45:42.280 W/ModernMediaScanner( 1668): 	at com.android.providers.media.util.SQLiteQueryBuilder.insert(SQLiteQueryBuilder.java:611)
+12-23 07:45:42.280 W/ModernMediaScanner( 1668): 	at com.android.providers.media.util.SQLiteQueryBuilder.lambda$insert$1(SQLiteQueryBuilder.java:575)
+12-23 07:45:42.280 W/ModernMediaScanner( 1668): 	at com.android.providers.media.util.SQLiteQueryBuilder.$r8$lambda$z6PmNgi8nEawad46M5nyYc14aRM(SQLiteQueryBuilder.java:0)
+12-23 07:45:42.280 W/ModernMediaScanner( 1668): 	at com.android.providers.media.util.SQLiteQueryBuilder$$ExternalSyntheticLambda4.apply(R8$$SyntheticClass:0)
+12-23 07:45:42.280 W/ModernMediaScanner( 1668): 	at com.android.providers.media.DatabaseHelper.runWithTransaction(DatabaseHelper.java:850)
+12-23 07:45:42.280 W/ModernMediaScanner( 1668): 	at com.android.providers.media.util.SQLiteQueryBuilder.insert(SQLiteQueryBuilder.java:574)
+12-23 07:45:42.280 W/ModernMediaScanner( 1668): 	at com.android.providers.media.MediaProvider.lambda$insertAllowingUpsert$20(MediaProvider.java:4846)
+12-23 07:45:42.280 W/ModernMediaScanner( 1668): 	at com.android.providers.media.MediaProvider.$r8$lambda$A8_bSAcDGkyGiCcvRo57xoMQkf8(MediaProvider.java:0)
+12-23 07:45:42.280 W/ModernMediaScanner( 1668): 	at com.android.providers.media.MediaProvider$$ExternalSyntheticLambda39.apply(R8$$SyntheticClass:0)
+12-23 07:45:42.280 W/ModernMediaScanner( 1668): 	at com.android.providers.media.DatabaseHelper.runWithTransaction(DatabaseHelper.java:850)
+12-23 07:45:42.280 W/ModernMediaScanner( 1668): 	at com.android.providers.media.MediaProvider.insertAllowingUpsert(MediaProvider.java:4836)
+12-23 07:45:42.280 W/ModernMediaScanner( 1668): 	at com.android.providers.media.MediaProvider.insertFile(MediaProvider.java:4818)
+12-23 07:45:42.280 W/ModernMediaScanner( 1668): 	at com.android.providers.media.MediaProvider.insertInternal(MediaProvider.java:5287)
+12-23 07:45:42.280 W/ModernMediaScanner( 1668): 	at com.android.providers.media.MediaProvider.insert(MediaProvider.java:4980)
+12-23 07:45:42.280 W/ModernMediaScanner( 1668): 	at android.content.ContentProviderOperation.applyInternal(ContentProviderOperation.java:375)
+12-23 07:45:42.280 W/ModernMediaScanner( 1668): 	at android.content.ContentProviderOperation.apply(ContentProviderOperation.java:347)
+12-23 07:45:42.280 W/ModernMediaScanner( 1668): 	at android.content.ContentProvider.applyBatch(ContentProvider.java:2653)
+12-23 07:45:42.280 W/ModernMediaScanner( 1668): 	at com.android.providers.media.MediaProvider.applyBatch(MediaProvider.java:5339)
+12-23 07:45:42.280 W/ModernMediaScanner( 1668): 	at android.content.ContentProvider.applyBatch(ContentProvider.java:2644)
+12-23 07:45:42.280 W/ModernMediaScanner( 1668): 	at android.content.ContentResolver.applyBatch(ContentResolver.java:2246)
+12-23 07:45:42.280 W/ModernMediaScanner( 1668): 	at com.android.providers.media.scan.ModernMediaScanner$Scan.applyPending(ModernMediaScanner.java:938)
+12-23 07:45:42.280 W/ModernMediaScanner( 1668): 	at com.android.providers.media.scan.ModernMediaScanner$Scan.maybeApplyPending(ModernMediaScanner.java:928)
+12-23 07:45:42.280 W/ModernMediaScanner( 1668): 	at com.android.providers.media.scan.ModernMediaScanner$Scan.visitFile(ModernMediaScanner.java:834)
+12-23 07:45:42.280 W/ModernMediaScanner( 1668): 	at com.android.providers.media.scan.ModernMediaScanner$Scan.visitFile(ModernMediaScanner.java:319)
+12-23 07:45:42.280 W/ModernMediaScanner( 1668): 	at java.nio.file.Files.walkFileTree(Files.java:2670)
+12-23 07:45:42.280 W/ModernMediaScanner( 1668): 	at java.nio.file.Files.walkFileTree(Files.java:2742)
+12-23 07:45:42.280 W/ModernMediaScanner( 1668): 	at com.android.providers.media.scan.ModernMediaScanner$Scan.walkFileTree(ModernMediaScanner.java:435)
+12-23 07:45:42.280 W/ModernMediaScanner( 1668): 	at com.android.providers.media.scan.ModernMediaScanner$Scan.runInternal(ModernMediaScanner.java:398)
+12-23 07:45:42.282 W/ModernMediaScanner( 1668): 	at com.android.providers.media.scan.ModernMediaScanner$Scan.run(ModernMediaScanner.java:387)
+12-23 07:45:42.282 W/ModernMediaScanner( 1668): 	at com.android.providers.media.scan.ModernMediaScanner.scanDirectory(ModernMediaScanner.java:246)
+12-23 07:45:42.282 W/ModernMediaScanner( 1668): 	at com.android.providers.media.MediaProvider.scanDirectory(MediaProvider.java:1939)
+12-23 07:45:42.282 W/ModernMediaScanner( 1668): 	at com.android.providers.media.MediaService.onScanVolume(MediaService.java:204)
+12-23 07:45:42.282 W/ModernMediaScanner( 1668): 	at com.android.providers.media.MediaService.onScanVolume(MediaService.java:172)
+12-23 07:45:42.282 W/ModernMediaScanner( 1668): 	at com.android.providers.media.MediaService.onHandleWork(MediaService.java:95)
+12-23 07:45:42.282 W/ModernMediaScanner( 1668): 	at androidx.core.app.JobIntentService$CommandProcessor.doInBackground(JobIntentService.java:396)
+12-23 07:45:42.282 W/ModernMediaScanner( 1668): 	at androidx.core.app.JobIntentService$CommandProcessor.doInBackground(JobIntentService.java:387)
+12-23 07:45:42.282 W/ModernMediaScanner( 1668): 	at android.os.AsyncTask$3.call(AsyncTask.java:394)
+12-23 07:45:42.282 W/ModernMediaScanner( 1668): 	at java.util.concurrent.FutureTask.run(FutureTask.java:264)
+12-23 07:45:42.282 W/ModernMediaScanner( 1668): 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-23 07:45:42.282 W/ModernMediaScanner( 1668): 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-23 07:45:42.282 W/ModernMediaScanner( 1668): 	at java.lang.Thread.run(Thread.java:1012)
+12-23 07:45:42.282 W/ModernMediaScanner( 1668): Failed to apply ContentProviderOperation(type=insert uri=content://media/internal/file values={instance_id=null, compilation=null, disc_number=null, duration=3498, is_ringtone=1, album_artist=null, resolution=null, orientation=null, artist=<unknown>, author=null, height=null, is_drm=0, is_audiobook=0, date_modified=1720722121, writer=null, composer=null, _modifier=3, is_recording=0, datetaken=null, mime_type=audio/ogg, is_notification=0, bitrate=80000, cd_track_number=null, xmp=[], year=null, _data=/product/media/audio/ringtones/CanisMajor.ogg, _size=31133, album=ringtones, genre=null, is_alarm=0, title=Canis Major, track=null, width=null, is_music=0, document_id=null, is_podcast=0, capture_framerate=null, num_tracks=1, original_document_id=null, media_type=2} exceptionAllowed)
+12-23 07:45:42.282 W/ModernMediaScanner( 1668): android.database.sqlite.SQLiteConstraintException: UNIQUE constraint failed: files._data (code 2067 SQLITE_CONSTRAINT_UNIQUE)
+12-23 07:45:42.282 W/ModernMediaScanner( 1668): 	at android.database.sqlite.SQLiteConnection.nativeExecuteForLastInsertedRowId(Native Method)
+12-23 07:45:42.282 W/ModernMediaScanner( 1668): 	at android.database.sqlite.SQLiteConnection.executeForLastInsertedRowId(SQLiteConnection.java:961)
+12-23 07:45:42.282 W/ModernMediaScanner( 1668): 	at android.database.sqlite.SQLiteSession.executeForLastInsertedRowId(SQLiteSession.java:790)
+12-23 07:45:42.282 W/ModernMediaScanner( 1668): 	at android.database.sqlite.SQLiteStatement.executeInsert(SQLiteStatement.java:89)
+12-23 07:45:42.282 W/ModernMediaScanner( 1668): 	at com.android.providers.media.util.DatabaseUtils.executeInsert(DatabaseUtils.java:456)
+12-23 07:45:42.282 W/ModernMediaScanner( 1668): 	at com.android.providers.media.util.SQLiteQueryBuilder.insert(SQLiteQueryBuilder.java:611)
+12-23 07:45:42.282 W/ModernMediaScanner( 1668): 	at com.android.providers.media.util.SQLiteQueryBuilder.lambda$insert$1(SQLiteQueryBuilder.java:575)
+12-23 07:45:42.282 W/ModernMediaScanner( 1668): 	at com.android.providers.media.util.SQLiteQueryBuilder.$r8$lambda$z6PmNgi8nEawad46M5nyYc14aRM(SQLiteQueryBuilder.java:0)
+12-23 07:45:42.282 W/ModernMediaScanner( 1668): 	at com.android.providers.media.util.SQLiteQueryBuilder$$ExternalSyntheticLambda4.apply(R8$$SyntheticClass:0)
+12-23 07:45:42.282 W/ModernMediaScanner( 1668): 	at com.android.providers.media.DatabaseHelper.runWithTransaction(DatabaseHelper.java:850)
+12-23 07:45:42.282 W/ModernMediaScanner( 1668): 	at com.android.providers.media.util.SQLiteQueryBuilder.insert(SQLiteQueryBuilder.java:574)
+12-23 07:45:42.282 W/ModernMediaScanner( 1668): 	at com.android.providers.media.MediaProvider.lambda$insertAllowingUpsert$20(MediaProvider.java:4846)
+12-23 07:45:42.282 W/ModernMediaScanner( 1668): 	at com.android.providers.media.MediaProvider.$r8$lambda$A8_bSAcDGkyGiCcvRo57xoMQkf8(MediaProvider.java:0)
+12-23 07:45:42.282 W/ModernMediaScanner( 1668): 	at com.android.providers.media.MediaProvider$$ExternalSyntheticLambda39.apply(R8$$SyntheticClass:0)
+12-23 07:45:42.282 W/ModernMediaScanner( 1668): 	at com.android.providers.media.DatabaseHelper.runWithTransaction(DatabaseHelper.java:850)
+12-23 07:45:42.282 W/ModernMediaScanner( 1668): 	at com.android.providers.media.MediaProvider.insertAllowingUpsert(MediaProvider.java:4836)
+12-23 07:45:42.282 W/ModernMediaScanner( 1668): 	at com.android.providers.media.MediaProvider.insertFile(MediaProvider.java:4818)
+12-23 07:45:42.282 W/ModernMediaScanner( 1668): 	at com.android.providers.media.MediaProvider.insertInternal(MediaProvider.java:5287)
+12-23 07:45:42.282 W/ModernMediaScanner( 1668): 	at com.android.providers.media.MediaProvider.insert(MediaProvider.java:4980)
+12-23 07:45:42.282 W/ModernMediaScanner( 1668): 	at android.content.ContentProviderOperation.applyInternal(ContentProviderOperation.java:375)
+12-23 07:45:42.282 W/ModernMediaScanner( 1668): 	at android.content.ContentProviderOperation.apply(ContentProviderOperation.java:347)
+12-23 07:45:42.282 W/ModernMediaScanner( 1668): 	at android.content.ContentProvider.applyBatch(ContentProvider.java:2653)
+12-23 07:45:42.282 W/ModernMediaScanner( 1668): 	at com.android.providers.media.MediaProvider.applyBatch(MediaProvider.java:5339)
+12-23 07:45:42.282 W/ModernMediaScanner( 1668): 	at android.content.ContentProvider.applyBatch(ContentProvider.java:2644)
+12-23 07:45:42.282 W/ModernMediaScanner( 1668): 	at android.content.ContentResolver.applyBatch(ContentResolver.java:2246)
+12-23 07:45:42.282 W/ModernMediaScanner( 1668): 	at com.android.providers.media.scan.ModernMediaScanner$Scan.applyPending(ModernMediaScanner.java:938)
+12-23 07:45:42.282 W/ModernMediaScanner( 1668): 	at com.android.providers.media.scan.ModernMediaScanner$Scan.maybeApplyPending(ModernMediaScanner.java:928)
+12-23 07:45:42.282 W/ModernMediaScanner( 1668): 	at com.android.providers.media.scan.ModernMediaScanner$Scan.visitFile(ModernMediaScanner.java:834)
+12-23 07:45:42.282 W/ModernMediaScanner( 1668): 	at com.android.providers.media.scan.ModernMediaScanner$Scan.visitFile(ModernMediaScanner.java:319)
+12-23 07:45:42.282 W/ModernMediaScanner( 1668): 	at java.nio.file.Files.walkFileTree(Files.java:2670)
+12-23 07:45:42.282 W/ModernMediaScanner( 1668): 	at java.nio.file.Files.walkFileTree(Files.java:2742)
+12-23 07:45:42.282 W/ModernMediaScanner( 1668): 	at com.android.providers.media.scan.ModernMediaScanner$Scan.walkFileTree(ModernMediaScanner.java:435)
+12-23 07:45:42.282 W/ModernMediaScanner( 1668): 	at com.android.providers.media.scan.ModernMediaScanner$Scan.runInternal(ModernMediaScanner.java:398)
+12-23 07:45:42.282 W/ModernMediaScanner( 1668): 	at com.android.providers.media.scan.ModernMediaScanner$Scan.run(ModernMediaScanner.java:387)
+12-23 07:45:42.282 W/ModernMediaScanner( 1668): 	at com.android.providers.media.scan.ModernMediaScanner.scanDirectory(ModernMediaScanner.java:246)
+12-23 07:45:42.282 W/ModernMediaScanner( 1668): 	at com.android.providers.media.MediaProvider.scanDirectory(MediaProvider.java:1939)
+12-23 07:45:42.282 W/ModernMediaScanner( 1668): 	at com.android.providers.media.MediaService.onScanVolume(MediaService.java:204)
+12-23 07:45:42.282 W/ModernMediaScanner( 1668): 	at com.android.providers.media.MediaService.onScanVolume(MediaService.java:172)
+12-23 07:45:42.282 W/ModernMediaScanner( 1668): 	at com.android.providers.media.MediaService.onHandleWork(MediaService.java:95)
+12-23 07:45:42.282 W/ModernMediaScanner( 1668): 	at androidx.core.app.JobIntentService$CommandProcessor.doInBackground(JobIntentService.java:396)
+12-23 07:45:42.282 W/ModernMediaScanner( 1668): 	at androidx.core.app.JobIntentService$CommandProcessor.doInBackground(JobIntentService.java:387)
+12-23 07:45:42.282 W/ModernMediaScanner( 1668): 	at android.os.AsyncTask$3.call(AsyncTask.java:394)
+12-23 07:45:42.282 W/ModernMediaScanner( 1668): 	at java.util.concurrent.FutureTask.run(FutureTask.java:264)
+12-23 07:45:42.282 W/ModernMediaScanner( 1668): 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-23 07:45:42.282 W/ModernMediaScanner( 1668): 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-23 07:45:42.282 W/ModernMediaScanner( 1668): 	at java.lang.Thread.run(Thread.java:1012)
+12-23 07:45:42.293 I/GabiFlixPlayer( 5182): Hash calculado, sem correspondência no OpenSubtitles; addon: 11 itens, PT=0, referências=0, hash igual=0
+12-23 07:45:42.293 I/GabiFlixPlayer( 5182): candidatas para baixar: 0 (do site: 0)
+12-23 07:45:42.293 I/GabiFlixPlayer( 5182): legendas PT válidas: 0 de 0; referências baixadas: 0
+12-23 07:45:42.293 I/GabiFlixPlayer( 5182): alinhamento com 0 referência(s):
+12-23 07:45:42.293 I/GabiFlixPlayer( 5182):   sem referência (nem outro idioma, nem PT do hash) e menos de 2 PT para comparar: ranking antigo
+12-23 07:45:42.293 I/GabiFlixPlayer( 5182):   alinhadas: 0
+12-23 07:45:42.294 I/GabiFlixPlayer( 5182): pré-arranque: duração do ficheiro pelo cabeçalho 600 s; espera extra 0 ms (sonda 1844 ms desde o início, 131072 bytes)
+12-23 07:45:42.294 I/GabiFlixPlayer( 5182): tradução no aparelho: desligada (este APK não traz o tradutor)
+12-23 07:45:42.306 I/GabiFlixPlayer( 5182): pré-arranque: fonte compatível com as legendas (ou sem prova): nada a fazer
+12-23 07:45:42.306 I/GFCrash ( 5182): ANALISE: versão de teste, não enviado
+12-23 07:45:42.433 V/NotificationListeners(  522): enabling notification listener for 0: ComponentInfo{com.google.android.apps.nexuslauncher/com.android.launcher3.notification.NotificationListener}
+12-23 07:45:42.433 V/NotificationListeners(  522): Not registering ComponentInfo{com.google.android.apps.nexuslauncher/com.android.launcher3.notification.NotificationListener} is already bound
+12-23 07:45:42.433 V/NotificationListeners(  522): enabling notification listener for 0: ComponentInfo{com.google.android.as/com.google.android.apps.miphone.aiai.common.notification.service.AiAiNotificationListenerService}
+12-23 07:45:42.433 V/NotificationListeners(  522): Not registering ComponentInfo{com.google.android.as/com.google.android.apps.miphone.aiai.common.notification.service.AiAiNotificationListenerService} is already bound
+12-23 07:45:42.433 V/NotificationAssistants(  522): enabling notification assistant for 0: ComponentInfo{com.google.android.as/com.google.android.apps.miphone.aiai.common.notification.service.AiAiNotificationAssistantService}
+12-23 07:45:42.433 V/NotificationAssistants(  522): Not registering ComponentInfo{com.google.android.as/com.google.android.apps.miphone.aiai.common.notification.service.AiAiNotificationAssistantService} is already bound
+12-23 07:45:42.438 D/CarrierSvcBindHelper( 1051): onPackageModified: com.google.android.as
+12-23 07:45:42.438 V/MediaPlayerList( 1027): mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_CHANGED
+12-23 07:45:42.438 V/MediaPlayerList( 1027): mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_CHANGED
+12-23 07:45:42.439 D/CarrierSvcBindHelper( 1051): No carrier app for: 0
+12-23 07:45:42.439 D/ControlsListingControllerImpl(  836): ServiceConfig reloaded, count: 0
+12-23 07:45:42.450 I/RoleService(  522): Granting default roles...
+12-23 07:45:42.452 I/PermissionControllerServiceImpl(  849): Updating user sensitive for uid 10126
+12-23 07:45:42.453 I/InputReader(  522): Reconfiguring input devices, changes=KEYBOARD_LAYOUTS
+12-23 07:45:42.465 D/StylusManager(  836): Stylus InputDevice changed: 14 virtio_input_multi_touch_11
+12-23 07:45:42.479 D/StylusManager(  836): Stylus InputDevice changed: 13 virtio_input_multi_touch_10
+12-23 07:45:42.480 D/ImsResolver( 1051): maybeAddedImsService, packageName: com.google.android.as
+12-23 07:45:42.484 E/RoleControllerServiceImpl(  849): Default/fallback role holder package doesn't qualify for the role, package: com.google.android.gms.supervision, role: android.app.role.SYSTEM_SUPERVISION
+12-23 07:45:42.487 I/Role    (  849): com.google.android.gms not qualified for android.app.role.SYSTEM_CALL_STREAMING due to missing RequiredComponent{mIntentFilterData=IntentFilterData{mAction='android.telecom.CallStreamingService', mCategories='[]', mDataScheme='null', mDataType='null'}, mMinTargetSdkVersion=1, mFlags='0', mPermission='android.permission.BIND_CALL_STREAMING_SERVICE', mQueryFlags=0, mMetaData=[]}
+12-23 07:45:42.487 E/RoleControllerServiceImpl(  849): Default/fallback role holder package doesn't qualify for the role, package: com.google.android.gms, role: android.app.role.SYSTEM_CALL_STREAMING
+12-23 07:45:42.487 W/Role    (  849): Default holder doesn't have required signing certificate: com.google.android.apps.work.clouddpc:23962F4B43B9857638EA66F4D419518EAE282491ACDA4B94707BD59003C45E58
+12-23 07:45:42.497 D/StylusManager(  836): Stylus InputDevice changed: 12 virtio_input_multi_touch_9
+12-23 07:45:42.498 D/StylusManager(  836): Stylus InputDevice changed: 11 virtio_input_multi_touch_8
+12-23 07:45:42.499 D/AmbientContextManagerService(  522): onServiceRemoved
+12-23 07:45:42.499 D/StylusManager(  836): Stylus InputDevice changed: 8 virtio_input_multi_touch_5
+12-23 07:45:42.499 D/AmbientContextManagerPerUserService(  522): Trying to cancel the remote request. Reason: Service destroyed.
+12-23 07:45:42.499 I/AmbientContextManagerService(  522): Incorrect number of services provided for testing.
+12-23 07:45:42.500 D/StylusManager(  836): Stylus InputDevice changed: 7 virtio_input_multi_touch_4
+12-23 07:45:42.500 D/AmbientContextManagerService(  522): newServicesListLocked with service name: com.google.android.as/com.google.android.apps.miphone.aiai.app.AiAiAmbientContextDetectionService
+12-23 07:45:42.500 D/DefaultAmbientContextManagerPerUserService(  522): Created DefaultAmbientContextManagerPerUserServiceand service type: DEFAULT and service name: com.google.android.as/com.google.android.apps.miphone.aiai.app.AiAiAmbientContextDetectionService
+12-23 07:45:42.500 D/StylusManager(  836): Stylus InputDevice changed: 6 virtio_input_multi_touch_3
+12-23 07:45:42.506 D/StylusManager(  836): Stylus InputDevice changed: 10 virtio_input_multi_touch_7
+12-23 07:45:42.508 D/StylusManager(  836): Stylus InputDevice changed: 5 virtio_input_multi_touch_2
+12-23 07:45:42.509 D/StylusManager(  836): Stylus InputDevice changed: 4 virtio_input_multi_touch_1
+12-23 07:45:42.515 D/StylusManager(  836): Stylus InputDevice changed: 9 virtio_input_multi_touch_6
+12-23 07:45:42.520 I/AiAiEcho( 1685): AppFetcherImpl onPackageChanged com.google.android.as.
+12-23 07:45:42.520 I/AiAiEcho( 1685): AppIndexer Package:[com.google.android.as] UserProfile:[0] Enabled:[true].
+12-23 07:45:42.520 I/AiAiEcho( 1685): AppFetcherImplV2 updateApps package:[com.google.android.as], userId:[0], reason:[package is updated.].
+12-23 07:45:42.526 I/.gms.persistent( 1439): Background young concurrent copying GC freed 223032(13MB) AllocSpace objects, 2(40KB) LOS objects, 45% free, 16MB/29MB, paused 23us,17us total 110.830ms
+12-23 07:45:42.732 I/logd    (    0): logdr: UID=0 GID=0 PID=5263 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-23 07:45:42.692 I/GCM-GMS ( 1491): Got GMS registration
+12-23 07:45:42.700 I/GCoreUlr( 1439): GCM registration ID changed: Intent { act=com.google.android.gms.gcm.REGISTERED flg=0x10 pkg=com.google.android.gms cmp=com.google.android.gms/com.google.android.location.reporting.service.GcmRegistrationReceiver (has extras) }
+12-23 07:45:42.705 I/Fitness ( 1439): OnPackageChangedOperation got intent: Intent { act=android.intent.action.PACKAGE_CHANGED dat=package: flg=0x45000010 pkg=com.google.android.gms cmp=com.google.android.gms/.chimera.PersistentIntentOperationService (has extras) } [CONTEXT service_id=17 ]
+12-23 07:45:42.714 I/Authzen ( 1491): [AuthZenEventHandler] Handling event: com.google.android.gms.gcm.REGISTERED
+12-23 07:45:42.714 I/NetworkScheduler.Stats( 1439): Task com.google.android.gms/com.google.android.gms.gcm.gmsproc.GcmInGmsTaskService finished executing. cause:5 result: 1 elapsed_millis: 489 uptime_millis: 489 exec_start_elapsed_seconds: 110 [CONTEXT service_id=218 ]
+12-23 07:45:42.727 E/MDM     ( 1491): [297] aywf.a: No Google accounts; deferring server state update.
+12-23 07:45:42.742 I/Fitness ( 1439): FitCleanupIntentOperation received Intent android.intent.action.PACKAGE_CHANGED [CONTEXT service_id=17 ]
+12-23 07:45:42.787 I/GCoreUlr( 1439): Unbound from all signal providers.
+12-23 07:45:42.787 I/GCoreUlr( 1439): Stopping handler for UlrDispSvcFast
+12-23 07:45:42.813 I/NetworkScheduler.Stats( 1439): Task com.google.android.gms/com.google.android.gms.pay.gcmtask.PayGcmTaskService started execution. cause:5 exec_start_elapsed_seconds: 111 [CONTEXT service_id=218 ]
+12-23 07:45:42.814 I/Pay     ( 1491): Device does not support HCE. [CONTEXT service_id=198 ]
+12-23 07:45:42.824 I/NetworkScheduler.Stats( 1439): Task com.google.android.gms/com.google.android.gms.pay.gcmtask.PayGcmTaskService finished executing. cause:5 result: 2 elapsed_millis: 20 uptime_millis: 20 exec_start_elapsed_seconds: 111 [CONTEXT service_id=218 ]
+12-23 07:45:42.859 I/NetworkScheduler.Stats( 1439): Task com.google.android.gms/com.google.android.gms.gcm.gmsproc.GcmInGmsTaskService started execution. cause:5 exec_start_elapsed_seconds: 111 [CONTEXT service_id=218 ]
+12-23 07:45:42.874 I/NetworkScheduler.Stats( 1439): Task com.google.android.gms/com.google.android.gms.gcm.gmsproc.GcmInGmsTaskService finished executing. cause:5 result: 1 elapsed_millis: 28 uptime_millis: 28 exec_start_elapsed_seconds: 111 [CONTEXT service_id=218 ]
+12-23 07:45:42.904 I/NetworkScheduler.Stats( 1439): Task com.google.android.gms/com.google.android.gms.udc.service.UdcContextInitService started execution. cause:5 exec_start_elapsed_seconds: 111 [CONTEXT service_id=218 ]
+12-23 07:45:42.914 I/NetworkScheduler.Stats( 1439): Task com.google.android.gms/com.google.android.gms.udc.service.UdcContextInitService finished executing. cause:5 result: 1 elapsed_millis: 20 uptime_millis: 20 exec_start_elapsed_seconds: 111 [CONTEXT service_id=218 ]
+12-23 07:45:43.215 E/VLC     ( 5182): [0000753ca7e9baa0/149c] libvlc window: request 1 not implemented
+12-23 07:45:43.217 E/VLC     ( 5182): [0000753ca7e9baa0/149c] libvlc window: request 0 not implemented
+12-23 07:45:43.217 E/VLC     ( 5182): [0000753ca7e9baa0/149c] libvlc window: request 0 not implemented
+12-23 07:45:43.223 E/VLC     ( 5182): [0000753ca7e9baa0/149c] libvlc window: request 1 not implemented
+12-23 07:45:43.224 I/GFPERF  ( 5182): player +2889 ms: primeiro quadro (Vout)
+12-23 07:45:43.224 I/GabiFlixPlayer( 5182): ciclo: evento Vout, saídas=1
+12-23 07:45:43.238 W/ModernMediaScanner( 1668): Failed to apply ContentProviderOperation(type=insert uri=content://media/internal/file values={instance_id=null, compilation=null, disc_number=null, duration=1000, is_ringtone=0, album_artist=null, resolution=null, orientation=null, artist=pdx, author=null, height=null, is_drm=0, is_audiobook=0, date_modified=1720722121, writer=null, composer=null, _modifier=3, is_recording=0, datetaken=null, mime_type=audio/ogg, is_notification=1, bitrate=80000, cd_track_number=2dB214a, xmp=[], year=null, _data=/product/media/audio/notifications/arcturus.ogg, _size=7908, album=notifications, genre=null, is_alarm=0, title=Arcturus, track=null, width=null, is_music=0, document_id=null, is_podcast=0, capture_framerate=null, num_tracks=1, original_document_id=null, media_type=2} exceptionAllowed)
+12-23 07:45:43.238 W/ModernMediaScanner( 1668): android.database.sqlite.SQLiteConstraintException: UNIQUE constraint failed: files._data (code 2067 SQLITE_CONSTRAINT_UNIQUE)
+12-23 07:45:43.238 W/ModernMediaScanner( 1668): 	at android.database.sqlite.SQLiteConnection.nativeExecuteForLastInsertedRowId(Native Method)
+12-23 07:45:43.238 W/ModernMediaScanner( 1668): 	at android.database.sqlite.SQLiteConnection.executeForLastInsertedRowId(SQLiteConnection.java:961)
+12-23 07:45:43.238 W/ModernMediaScanner( 1668): 	at android.database.sqlite.SQLiteSession.executeForLastInsertedRowId(SQLiteSession.java:790)
+12-23 07:45:43.238 W/ModernMediaScanner( 1668): 	at android.database.sqlite.SQLiteStatement.executeInsert(SQLiteStatement.java:89)
+12-23 07:45:43.238 W/ModernMediaScanner( 1668): 	at com.android.providers.media.util.DatabaseUtils.executeInsert(DatabaseUtils.java:456)
+12-23 07:45:43.238 W/ModernMediaScanner( 1668): 	at com.android.providers.media.util.SQLiteQueryBuilder.insert(SQLiteQueryBuilder.java:611)
+12-23 07:45:43.238 W/ModernMediaScanner( 1668): 	at com.android.providers.media.util.SQLiteQueryBuilder.lambda$insert$1(SQLiteQueryBuilder.java:575)
+12-23 07:45:43.238 W/ModernMediaScanner( 1668): 	at com.android.providers.media.util.SQLiteQueryBuilder.$r8$lambda$z6PmNgi8nEawad46M5nyYc14aRM(SQLiteQueryBuilder.java:0)
+12-23 07:45:43.238 W/ModernMediaScanner( 1668): 	at com.android.providers.media.util.SQLiteQueryBuilder$$ExternalSyntheticLambda4.apply(R8$$SyntheticClass:0)
+12-23 07:45:43.238 W/ModernMediaScanner( 1668): 	at com.android.providers.media.DatabaseHelper.runWithTransaction(DatabaseHelper.java:850)
+12-23 07:45:43.238 W/ModernMediaScanner( 1668): 	at com.android.providers.media.util.SQLiteQueryBuilder.insert(SQLiteQueryBuilder.java:574)
+12-23 07:45:43.238 W/ModernMediaScanner( 1668): 	at com.android.providers.media.MediaProvider.lambda$insertAllowingUpsert$20(MediaProvider.java:4846)
+12-23 07:45:43.238 W/ModernMediaScanner( 1668): 	at com.android.providers.media.MediaProvider.$r8$lambda$A8_bSAcDGkyGiCcvRo57xoMQkf8(MediaProvider.java:0)
+12-23 07:45:43.238 W/ModernMediaScanner( 1668): 	at com.android.providers.media.MediaProvider$$ExternalSyntheticLambda39.apply(R8$$SyntheticClass:0)
+12-23 07:45:43.238 W/ModernMediaScanner( 1668): 	at com.android.providers.media.DatabaseHelper.runWithTransaction(DatabaseHelper.java:850)
+12-23 07:45:43.238 W/ModernMediaScanner( 1668): 	at com.android.providers.media.MediaProvider.insertAllowingUpsert(MediaProvider.java:4836)
+12-23 07:45:43.238 W/ModernMediaScanner( 1668): 	at com.android.providers.media.MediaProvider.insertFile(MediaProvider.java:4818)
+12-23 07:45:43.238 W/ModernMediaScanner( 1668): 	at com.android.providers.media.MediaProvider.insertInternal(MediaProvider.java:5287)
+12-23 07:45:43.238 W/ModernMediaScanner( 1668): 	at com.android.providers.media.MediaProvider.insert(MediaProvider.java:4980)
+12-23 07:45:43.238 W/ModernMediaScanner( 1668): 	at android.content.ContentProviderOperation.applyInternal(ContentProviderOperation.java:375)
+12-23 07:45:43.238 W/ModernMediaScanner( 1668): 	at android.content.ContentProviderOperation.apply(ContentProviderOperation.java:347)
+12-23 07:45:43.238 W/ModernMediaScanner( 1668): 	at android.content.ContentProvider.applyBatch(ContentProvider.java:2653)
+12-23 07:45:43.238 W/ModernMediaScanner( 1668): 	at com.android.providers.media.MediaProvider.applyBatch(MediaProvider.java:5339)
+12-23 07:45:43.238 W/ModernMediaScanner( 1668): 	at android.content.ContentProvider.applyBatch(ContentProvider.java:2644)
+12-23 07:45:43.238 W/ModernMediaScanner( 1668): 	at android.content.ContentResolver.applyBatch(ContentResolver.java:2246)
+12-23 07:45:43.238 W/ModernMediaScanner( 1668): 	at com.android.providers.media.scan.ModernMediaScanner$Scan.applyPending(ModernMediaScanner.java:938)
+12-23 07:45:43.238 W/ModernMediaScanner( 1668): 	at com.android.providers.media.scan.ModernMediaScanner$Scan.postVisitDirectory(ModernMediaScanner.java:896)
+12-23 07:45:43.238 W/ModernMediaScanner( 1668): 	at com.android.providers.media.scan.ModernMediaScanner$Scan.postVisitDirectory(ModernMediaScanner.java:319)
+12-23 07:45:43.238 W/ModernMediaScanner( 1668): 	at java.nio.file.Files.walkFileTree(Files.java:2688)
+12-23 07:45:43.238 W/ModernMediaScanner( 1668): 	at java.nio.file.Files.walkFileTree(Files.java:2742)
+12-23 07:45:43.238 W/ModernMediaScanner( 1668): 	at com.android.providers.media.scan.ModernMediaScanner$Scan.walkFileTree(ModernMediaScanner.java:435)
+12-23 07:45:43.238 W/ModernMediaScanner( 1668): 	at com.android.providers.media.scan.ModernMediaScanner$Scan.runInternal(ModernMediaScanner.java:398)
+12-23 07:45:43.238 W/ModernMediaScanner( 1668): 	at com.android.providers.media.scan.ModernMediaScanner$Scan.run(ModernMediaScanner.java:387)
+12-23 07:45:43.240 W/ModernMediaScanner( 1668): 	at com.android.providers.media.scan.ModernMediaScanner.scanDirectory(ModernMediaScanner.java:246)
+12-23 07:45:43.240 W/ModernMediaScanner( 1668): 	at com.android.providers.media.MediaProvider.scanDirectory(MediaProvider.java:1939)
+12-23 07:45:43.240 W/ModernMediaScanner( 1668): 	at com.android.providers.media.MediaService.onScanVolume(MediaService.java:204)
+12-23 07:45:43.240 W/ModernMediaScanner( 1668): 	at com.android.providers.media.MediaService.onScanVolume(MediaService.java:172)
+12-23 07:45:43.240 W/ModernMediaScanner( 1668): 	at com.android.providers.media.MediaService.onHandleWork(MediaService.java:95)
+12-23 07:45:43.240 W/ModernMediaScanner( 1668): 	at androidx.core.app.JobIntentService$CommandProcessor.doInBackground(JobIntentService.java:396)
+12-23 07:45:43.240 W/ModernMediaScanner( 1668): 	at androidx.core.app.JobIntentService$CommandProcessor.doInBackground(JobIntentService.java:387)
+12-23 07:45:43.240 W/ModernMediaScanner( 1668): 	at android.os.AsyncTask$3.call(AsyncTask.java:394)
+12-23 07:45:43.240 W/ModernMediaScanner( 1668): 	at java.util.concurrent.FutureTask.run(FutureTask.java:264)
+12-23 07:45:43.240 W/ModernMediaScanner( 1668): 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-23 07:45:43.240 W/ModernMediaScanner( 1668): 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-23 07:45:43.240 W/ModernMediaScanner( 1668): 	at java.lang.Thread.run(Thread.java:1012)
+12-23 07:45:43.243 I/MediaProvider( 1668): Scanned internal due to REASON_MOUNTED, found 227 items in 64611ms, 224 inserts 3 updates 0 deletes
+12-23 07:45:43.246 D/CCodec  ( 5182): allocate(c2.goldfish.h264.decoder)
+12-23 07:45:43.247 I/Codec2Client( 5182): Available Codec2 services: "default" "software"
+12-23 07:45:43.249 I/CCodec  ( 5182): setting up 'default' as default (vendor) store
+12-23 07:45:43.250 I/GoldfishComponentStore(  348): in init
+12-23 07:45:43.250 I/GoldfishComponentStore(  348): loading dll of path libcodec2_goldfish_avcdec.so
+12-23 07:45:43.250 I/GoldfishComponentStore(  348): Create()
+12-23 07:45:43.250 I/GoldfishComponentStore(  348): created interface
+12-23 07:45:43.251 I/GoldfishComponentStore(  348): created component
+12-23 07:45:43.251 I/CCodec  ( 5182): Created component [c2.goldfish.h264.decoder]
+12-23 07:45:43.251 D/CCodecConfig( 5182): read media type: video/avc
+12-23 07:45:43.252 D/ReflectedParamUpdater( 5182): extent() != 1 for single value type: algo.buffers.max-count.values
+12-23 07:45:43.252 D/ReflectedParamUpdater( 5182): extent() != 1 for single value type: output.subscribed-indices.values
+12-23 07:45:43.252 D/ReflectedParamUpdater( 5182): extent() != 1 for single value type: input.buffers.allocator-ids.values
+12-23 07:45:43.252 D/ReflectedParamUpdater( 5182): extent() != 1 for single value type: output.buffers.allocator-ids.values
+12-23 07:45:43.253 D/ReflectedParamUpdater( 5182): extent() != 1 for single value type: algo.buffers.allocator-ids.values
+12-23 07:45:43.253 D/ReflectedParamUpdater( 5182): extent() != 1 for single value type: output.buffers.pool-ids.values
+12-23 07:45:43.253 D/ReflectedParamUpdater( 5182): extent() != 1 for single value type: algo.buffers.pool-ids.values
+12-23 07:45:43.253 D/ReflectedParamUpdater( 5182): ignored struct field coded.color-format.locations
+12-23 07:45:43.254 D/CCodecConfig( 5182): ignoring local param raw.size (0xd2001800) as it is already supported
+12-23 07:45:43.254 D/CCodecConfig( 5182): ignoring local param default.color (0x5200180b) as it is already supported
+12-23 07:45:43.254 D/ReflectedParamUpdater( 5182): ignored struct field raw.hdr-static-info.mastering
+12-23 07:45:43.255 I/CCodecConfig( 5182): query failed after returning 12 values (BAD_INDEX)
+12-23 07:45:43.255 D/CCodecConfig( 5182): c2 config diff is Dict {
+12-23 07:45:43.255 D/CCodecConfig( 5182):   c2::u32 coded.pl.level = 20496
+12-23 07:45:43.255 D/CCodecConfig( 5182):   c2::u32 coded.pl.profile = 20481
+12-23 07:45:43.255 D/CCodecConfig( 5182):   c2::u32 coded.vui.color.matrix = 0
+12-23 07:45:43.255 D/CCodecConfig( 5182):   c2::u32 coded.vui.color.primaries = 0
+12-23 07:45:43.255 D/CCodecConfig( 5182):   c2::u32 coded.vui.color.range = 2
+12-23 07:45:43.255 D/CCodecConfig( 5182):   c2::u32 coded.vui.color.transfer = 0
+12-23 07:45:43.255 D/CCodecConfig( 5182):   c2::u32 default.color.matrix = 0
+12-23 07:45:43.255 D/CCodecConfig( 5182):   c2::u32 default.color.primaries = 0
+12-23 07:45:43.255 D/CCodecConfig( 5182):   c2::u32 default.color.range = 0
+12-23 07:45:43.255 D/CCodecConfig( 5182):   c2::u32 default.color.transfer = 0
+12-23 07:45:43.255 D/CCodecConfig( 5182):   c2::u32 input.buffers.max-size.value = 6291456
+12-23 07:45:43.255 D/CCodecConfig( 5182):   c2::u32 input.delay.value = 0
+12-23 07:45:43.255 D/CCodecConfig( 5182):   string input.media-type.value = "video/avc"
+12-23 07:45:43.255 D/CCodecConfig( 5182):   c2::u32 output.delay.value = 8
+12-23 07:45:43.255 D/CCodecConfig( 5182):   string output.media-type.value = "video/raw"
+12-23 07:45:43.255 D/CCodecConfig( 5182):   c2::u32 raw.color.matrix = 0
+12-23 07:45:43.255 D/CCodecConfig( 5182):   c2::u32 raw.color.primaries = 0
+12-23 07:45:43.255 D/CCodecConfig( 5182):   c2::u32 raw.color.range = 2
+12-23 07:45:43.255 D/CCodecConfig( 5182):   c2::u32 raw.color.transfer = 0
+12-23 07:45:43.255 D/CCodecConfig( 5182):   c2::u32 raw.max-size.height = 240
+12-23 07:45:43.255 D/CCodecConfig( 5182):   c2::u32 raw.max-size.width = 320
+12-23 07:45:43.255 D/CCodecConfig( 5182):   c2::u32 raw.pixel-format.value = 35
+12-23 07:45:43.255 D/CCodecConfig( 5182):   c2::i32 raw.rotation.flip = 0
+12-23 07:45:43.255 D/CCodecConfig( 5182):   c2::i32 raw.rotation.value = 0
+12-23 07:45:43.255 D/CCodecConfig( 5182):   c2::u32 raw.sar.height = 1
+12-23 07:45:43.255 D/CCodecConfig( 5182):   c2::u32 raw.sar.width = 1
+12-23 07:45:43.255 D/CCodecConfig( 5182):   c2::u32 raw.size.height = 240
+12-23 07:45:43.255 D/CCodecConfig( 5182):   c2::u32 raw.size.width = 320
+12-23 07:45:43.255 D/CCodecConfig( 5182):   c2:
+12-23 07:45:43.255 W/ColorUtils( 5182): expected specified color aspects (2:0:0:0)
+12-23 07:45:43.260 D/MediaCodec( 5182): flushMediametrics
+12-23 07:45:43.260 D/SurfaceUtils( 5182): connecting to surface 0x753b07e95af0, reason connectToSurface
+12-23 07:45:43.260 I/MediaCodec( 5182): [c2.goldfish.h264.decoder] setting surface generation to 5306369
+12-23 07:45:43.261 D/SurfaceUtils( 5182): disconnecting from surface 0x753b07e95af0, reason connectToSurface(reconnect)
+12-23 07:45:43.261 D/SurfaceUtils( 5182): connecting to surface 0x753b07e95af0, reason connectToSurface(reconnect)
+12-23 07:45:43.264 I/CCodecBufferChannel( 5182): Using latch times for frame rendered signals - present fences not supported
+12-23 07:45:43.264 D/CCodec  ( 5182): [c2.goldfish.h264.decoder] buffers are bound to CCodec for this session
+12-23 07:45:43.264 D/CCodecConfig( 5182): no c2 equivalents for encoder
+12-23 07:45:43.264 D/CCodecConfig( 5182): no c2 equivalents for feature-adaptive-playback
+12-23 07:45:43.264 D/CCodecConfig( 5182): no c2 equivalents for native-window
+12-23 07:45:43.264 D/EGL_emulation( 5182): app_time_stats: avg=495.14ms min=55.94ms max=1344.43ms count=3
+12-23 07:45:43.277 D/CompatibilityChangeReporter(  522): Compat change id reported: 182734110; UID 1000; state: ENABLED
+12-23 07:45:43.278 D/CCodecConfig( 5182): no c2 equivalents for flags
+12-23 07:45:43.283 D/CCodecConfig( 5182): config failed => CORRUPTED
+12-23 07:45:43.283 D/CCodecConfig( 5182): c2 config diff is   c2::u32 raw.size.height = 720
+12-23 07:45:43.283 D/CCodecConfig( 5182):   c2::u32 raw.size.width = 1280
+12-23 07:45:43.288 W/Codec2Client( 5182): query -- param skipped: index = 1107298332.
+12-23 07:45:43.289 D/CCodec  ( 5182): encoding statistics level = 0
+12-23 07:45:43.289 D/CCodec  ( 5182): setup formats input: AMessage(what = 0x00000000) = {
+12-23 07:45:43.289 D/CCodec  ( 5182):   int32_t height = 720
+12-23 07:45:43.289 D/CCodec  ( 5182):   int32_t level = 65536
+12-23 07:45:43.289 D/CCodec  ( 5182):   int32_t max-input-size = 6291456
+12-23 07:45:43.289 D/CCodec  ( 5182):   string mime = "video/avc"
+12-23 07:45:43.289 D/CCodec  ( 5182):   int32_t profile = 65536
+12-23 07:45:43.289 D/CCodec  ( 5182):   int32_t width = 1280
+12-23 07:45:43.289 D/CCodec  ( 5182):   Rect crop(0, 0, 1279, 719)
+12-23 07:45:43.289 D/CCodec  ( 5182): }
+12-23 07:45:43.289 D/CCodec  ( 5182): setup formats output: AMessage(what = 0x00000000) = {
+12-23 07:45:43.289 D/CCodec  ( 5182):   int32_t android._color-format = 2135033992
+12-23 07:45:43.289 D/CCodec  ( 5182):   int32_t android._video-scaling = 1
+12-23 07:45:43.289 D/CCodec  ( 5182):   int32_t rotation-degrees = 0
+12-23 07:45:43.289 D/CCodec  ( 5182):   int32_t color-standard = 1
+12-23 07:45:43.289 D/CCodec  ( 5182):   int32_t color-range = 2
+12-23 07:45:43.289 D/CCodec  ( 5182):   int32_t color-transfer = 3
+12-23 07:45:43.289 D/CCodec  ( 5182):   int32_t sar-height = 1
+12-23 07:45:43.289 D/CCodec  ( 5182):   int32_t sar-width = 1
+12-23 07:45:43.289 D/CCodec  ( 5182):   Rect crop(0, 0, 1279, 719)
+12-23 07:45:43.289 D/CCodec  ( 5182):   int32_t width = 1280
+12-23 07:45:43.289 D/CCodec  ( 5182):   int32_t height = 720
+12-23 07:45:43.289 D/CCodec  ( 5182):   int32_t max-height = 240
+12-23 07:45:43.289 D/CCodec  ( 5182):   int32_t max-width = 320
+12-23 07:45:43.289 D/CCodec  ( 5182):   string mime = "video/raw"
+12-23 07:45:43.289 D/CCodec  ( 5182):   int32_t android._dataspace = 260
+12-23 07:45:43.289 D/CCodec  ( 5182):   int32_t color-format = 2130708361
+12-23 07:45:43.289 D/CCodec  ( 5182): }
+12-23 07:45:43.289 I/CCodecConfig( 5182): query failed after returning 12 values (BAD_INDEX)
+12-23 07:45:43.289 D/CCodecConfig( 5182): c2 config diff is   c2::u32 raw.max-size.height = 720
+12-23 07:45:43.289 D/CCodecConfig( 5182):   c2::u32 raw.max-size.width = 1280
+12-23 07:45:43.289 D/C2GoldfishAvcDec(  348): calling onInit
+12-23 07:45:43.289 W/Codec2Client( 5182): query -- param skipped: index = 1342179345.
+12-23 07:45:43.289 W/Codec2Client( 5182): query -- param skipped: index = 2415921170.
+12-23 07:45:43.289 W/Codec2Client( 5182): query -- param skipped: index = 1610614798.
+12-23 07:45:43.289 W/Codec2Client( 5182): query -- param skipped: index = 2684356609.
+12-23 07:45:43.289 D/C2Store ( 5182): Using DMABUF Heaps
+12-23 07:45:43.290 D/CCodecBufferChannel( 5182): [c2.goldfish.h264.decoder#146] Created input block pool with allocatorID 16 => poolID 17 - OK (0)
+12-23 07:45:43.332 W/MediaProvider( 1668): Didn't find any volume for getVolume(/product/media/audio/ringtones/Ring_Synth_04.ogg)
+12-23 07:45:43.332 I/MediaProvider( 1668): Open with lower FS for /product/media/audio/ringtones/Ring_Synth_04.ogg. Uid: 10183
+12-23 07:45:43.350 D/CCodecBufferChannel( 5182): [c2.goldfish.h264.decoder#146] Query output surface allocator returned 0 params => BAD_INDEX (6)
+12-23 07:45:43.350 I/CCodecBufferChannel( 5182): [c2.goldfish.h264.decoder#146] Created output block pool with allocatorID 18 => poolID 20 - OK
+12-23 07:45:43.350 D/CCodecBufferChannel( 5182): [c2.goldfish.h264.decoder#146] Configured output block pool ids 20 => OK
+12-23 07:45:43.350 D/Codec2-OutputBufferQueue( 5182): remote graphic buffer migration 0/0
+12-23 07:45:43.350 D/Codec2Client( 5182): setOutputSurface -- failed to set consumer usage (6/BAD_INDEX)
+12-23 07:45:43.350 D/Codec2Client( 5182): setOutputSurface -- generation=5306369 consumer usage=0x900
+12-23 07:45:43.365 D/C2BqBuffer(  348): local generation change 5306369 , bqId: 22256520527873 migrated buffers # 0
+12-23 07:45:43.365 D/Codec2Client( 5182): Surface configure completed
+12-23 07:45:43.366 I/DMABUFHEAPS( 5182): Using DMA-BUF heap named: system
+12-23 07:45:43.382 W/ResourceManagerService(  471): Ignoring request to add new resource entry with value <= 0
+12-23 07:45:43.404 W/MediaProvider( 1668): Didn't find any volume for getVolume(/product/media/audio/notifications/pixiedust.ogg)
+12-23 07:45:43.405 I/MediaProvider( 1668): Open with lower FS for /product/media/audio/notifications/pixiedust.ogg. Uid: 10183
+12-23 07:45:43.406 I/GFPERF  ( 5182): player +3071 ms: evento Playing
+12-23 07:45:43.411 I/MediaFocusControl(  522): requestAudioFocus() from uid/pid 10192/5182 AA=USAGE_MEDIA/CONTENT_TYPE_MOVIE clientId=android.media.AudioManager@d64dfc5io.github.gabrielxyz404.gabiflix.PlayerActivity$$ExternalSyntheticLambda54@77f7d1a callingPack=io.github.gabrielxyz404.gabiflix req=1 flags=0x0 sdk=34
+12-23 07:45:43.415 I/AudioService.FadeOutManager(  522): unfadeOutUid() uid:10192
+12-23 07:45:43.416 I/GabiFlixPlayer( 5182): áudio: foco concedido
+12-23 07:45:43.421 W/AudioFlinger(  396): createTrack_l(): mismatch between requested flags (00000008) and output flags (00000002)
+12-23 07:45:43.421 D/AudioFlinger(  396): Client defaulted notificationFrames to 4360 for frameCount 8720
+12-23 07:45:43.422 D/AF::TrackHandle(  396): OpPlayAudio: track:58 usage:1 not muted
+12-23 07:45:43.424 W/AudioTrack( 5182): Use of stream types is deprecated for operations other than volume control
+12-23 07:45:43.424 W/AudioTrack( 5182): See the documentation of AudioTrack() for what to use instead with android.media.AudioAttributes to qualify your playback use case
+12-23 07:45:43.424 W/MediaProvider( 1668): Didn't find any volume for getVolume(/product/media/audio/alarms/Alarm_Classic.ogg)
+12-23 07:45:43.430 I/EffectsFactory(  339): EffectCreate() create_effect
+12-23 07:45:43.430 E/EffectDP(  339): DP_reset(0x7d06d9f2dc40): null DynamicsProcessing
+12-23 07:45:43.436 I/MediaProvider( 1668): Open with lower FS for /product/media/audio/alarms/Alarm_Classic.ogg. Uid: 10183
+12-23 07:45:43.440 E/EffectDP(  339): DP_reset(0x7d06d9f2dc40): null DynamicsProcessing
+12-23 07:45:43.451 E/EffectDP(  339): DP_reset(0x7d06d9f2dc40): null DynamicsProcessing
+12-23 07:45:43.452 D/SimpleC2Component(  348): Using output block pool with poolID 20 => got 20 - 0
+12-23 07:45:43.465 E/EffectDP(  339): DP_command EFFECT_CMD_SET_VOLUME invalid channel 0
+12-23 07:45:43.472 E/EffectDP(  339): DP_reset(0x7d06d9f2dc40): null DynamicsProcessing
+12-23 07:45:43.482 E/EffectDP(  339): DP_command EFFECT_CMD_SET_VOLUME invalid channel 0
+12-23 07:45:43.576 D/CCodecBufferChannel( 5182): [c2.goldfish.h264.decoder#146] Ignoring stale input buffer done callback: last flush index = 0, frameIndex = 0
+12-23 07:45:43.592 D/CompatibilityChangeReporter( 5182): Compat change id reported: 263076149; UID 10192; state: ENABLED
+12-23 07:45:43.617 D/CCodecConfig( 5182): c2 config diff is   c2::u32 raw.crop.height = 720
+12-23 07:45:43.617 D/CCodecConfig( 5182):   c2::u32 raw.crop.left = 0
+12-23 07:45:43.617 D/CCodecConfig( 5182):   c2::u32 raw.crop.top = 0
+12-23 07:45:43.617 D/CCodecConfig( 5182):   c2::u32 raw.crop.width = 1280
+12-23 07:45:43.635 E/VLC     ( 5182): [0000753b380035f0/14a4] libvlc decoder: output: 2130708361 unknown, 1280x720 stride 0 0, crop 0 0 0 0
+12-23 07:45:43.639 I/hwservicemanager(  136): getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device VINTF manifest.
+12-23 07:45:43.836 I/logd    (    0): logdr: UID=0 GID=0 PID=5289 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-23 07:45:43.717 D/audioserver(  396): FGS Logger Transaction failed
+12-23 07:45:43.717 D/audioserver(  396): -129
+12-23 07:45:43.777 W/MediaProvider( 1668): isAppCloneUserPair for user 0: false
+12-23 07:45:43.810 W/MediaProvider( 1668): isAppCloneUserPair for user 0: false
+12-23 07:45:43.873 D/AudioFlinger(  396): mixer(0x7652b89e5930) throttle end: throttle time(33)
+12-23 07:45:43.928 W/ContentProviderHelper(  522): Slow operation: 57ms so far, now at getContentProviderImpl: before checkContentProviderPermission
+12-23 07:45:43.929 W/ContentProviderHelper(  522): Slow operation: 58ms so far, now at getContentProviderImpl: after checkContentProviderPermission
+12-23 07:45:43.978 I/GFPERF  ( 5182): player +3643 ms: tempo a andar (248 ms)
+12-23 07:45:43.978 I/GFPERF  ( 5182): player +3643 ms: a andar no ponto certo (248 ms)
+12-23 07:45:44.027 W/ContentProviderHelper(  522): Slow operation: 156ms so far, now at getContentProviderImpl: incProviderCountLocked
+12-23 07:45:44.027 W/ContentProviderHelper(  522): Slow operation: 156ms so far, now at getContentProviderImpl: before updateOomAdj
+12-23 07:45:44.027 W/ContentProviderHelper(  522): Slow operation: 157ms so far, now at getContentProviderImpl: after updateOomAdj
+12-23 07:45:44.028 W/ContentProviderHelper(  522): Slow operation: 157ms so far, now at getContentProviderImpl: done!
+12-23 07:45:44.028 W/system_server(  522): Long monitor contention with owner binder:522_1B (2439) at android.app.ContentProviderHolder com.android.server.am.ContentProviderHelper.getContentProviderImpl(android.app.IApplicationThread, java.lang.String, android.os.IBinder, int, java.lang.String, java.lang.String, boolean, int)(ContentProviderHelper.java:614) waiters=0 in void com.android.server.am.ContentProviderHelper.removeContentProvider(android.os.IBinder, boolean) for 157ms
+12-23 07:45:44.032 I/netd    (  333): tetherGetStats() -> {[]} <0.37ms>
+12-23 07:45:44.261 E/VLC     ( 5182): [0000753ca7e9baa0/149c] libvlc window: request 3 not implemented
+12-23 07:45:44.265 I/netd    (  333): bandwidthSetGlobalAlert(2097152) <0.20ms>
+12-23 07:45:44.288 D/OomAdjuster(  522): Not killing cached processes
+12-23 07:45:44.318 D/AudioFlinger(  396): mixer(0x7652b89e5930) throttle end: throttle time(87)
+12-23 07:45:44.327 I/netd    (  333): bandwidthRemoveInterfaceQuota(eth0) <0.81ms>
+12-23 07:45:44.327 I/NetworkScheduler.Stats( 1439): Task com.google.android.gms/com.google.android.gms.ipa.base.IpaGcmTaskService started execution. cause:9 exec_start_elapsed_seconds: 112 [CONTEXT service_id=218 ]
+12-23 07:45:44.328 I/netd    (  333): bandwidthSetInterfaceQuota(eth0, 9223372036854775807) <0.54ms>
+12-23 07:45:44.366 I/netd    (  333): bandwidthRemoveInterfaceQuota(eth0) <0.64ms>
+12-23 07:45:44.370 I/netd    (  333): bandwidthSetInterfaceQuota(eth0, 9223372036854775807) <0.51ms>
+12-23 07:45:44.471 I/GabiFlixPlayer( 5182): 4K real: imagem 1280x720
+12-23 07:45:44.473 I/MediaProvider( 1668): Scanned external_primary due to REASON_MOUNTED, found 15 items in 1031ms, 2 inserts 0 updates 0 deletes
+12-23 07:45:44.507 D/NetworkStatsObservers(  522): Unregistering RequestInfo from pid/uid:522/1000(android) for DataUsageRequest [ requestId=7, networkTemplate=NetworkTemplate: matchRule=MOBILE, matchSubscriberIds=[310260...], matchWifiNetworkKeys=[], metered=YES, defaultNetwork=NO, thresholdInBytes=3449152 ] accessLevel:3
+12-23 07:45:44.585 E/StorageManager( 1668): Failed to set extended attributes for /storage/emulated/0/Android to set project id.: Operation not permitted
+12-23 07:45:44.587 D/NetworkStatsObservers(  522): Registering observer for RequestInfo from pid/uid:522/1000(android) for DataUsageRequest [ requestId=8, networkTemplate=NetworkTemplate: matchRule=MOBILE, matchSubscriberIds=[310260...], matchWifiNetworkKeys=[], metered=YES, defaultNetwork=NO, thresholdInBytes=3446640 ] accessLevel:3
+12-23 07:45:44.620 W/MediaProvider( 1668): Failed to update quota type for /storage/emulated/0/Android
+12-23 07:45:44.620 W/MediaProvider( 1668): java.io.IOException: Failed to update quota type for /storage/emulated/0/Android
+12-23 07:45:44.620 W/MediaProvider( 1668): 	at android.os.storage.StorageManager.updateExternalStorageFileQuotaType(StorageManager.java:2551)
+12-23 07:45:44.620 W/MediaProvider( 1668): 	at com.android.providers.media.MediaProvider.updateQuotaTypeForFileInternal(MediaProvider.java:882)
+12-23 07:45:44.620 W/MediaProvider( 1668): 	at com.android.providers.media.MediaProvider.updateQuotaTypeForUri(MediaProvider.java:857)
+12-23 07:45:44.620 W/MediaProvider( 1668): 	at com.android.providers.media.MediaProvider.-$$Nest$mupdateQuotaTypeForUri(MediaProvider.java:0)
+12-23 07:45:44.620 W/MediaProvider( 1668): 	at com.android.providers.media.MediaProvider$5.lambda$onInsert$0(MediaProvider.java:916)
+12-23 07:45:44.620 W/MediaProvider( 1668): 	at com.android.providers.media.MediaProvider$5.$r8$lambda$fpXVCCb4tNgN0rBFXazZWCUznbc(MediaProvider.java:0)
+12-23 07:45:44.620 W/MediaProvider( 1668): 	at com.android.providers.media.MediaProvider$5$$ExternalSyntheticLambda1.run(R8$$SyntheticClass:0)
+12-23 07:45:44.620 W/MediaProvider( 1668): 	at android.os.Handler.handleCallback(Handler.java:958)
+12-23 07:45:44.620 W/MediaProvider( 1668): 	at android.os.Handler.dispatchMessage(Handler.java:99)
+12-23 07:45:44.620 W/MediaProvider( 1668): 	at android.os.Looper.loopOnce(Looper.java:205)
+12-23 07:45:44.620 W/MediaProvider( 1668): 	at android.os.Looper.loop(Looper.java:294)
+12-23 07:45:44.620 W/MediaProvider( 1668): 	at android.os.HandlerThread.run(HandlerThread.java:67)
+12-23 07:45:44.638 E/StorageManager( 1668): Failed to set extended attributes for /storage/emulated/0/Android/media to set project id.: Operation not permitted
+12-23 07:45:44.638 W/MediaProvider( 1668): Failed to update quota type for /storage/emulated/0/Android/media
+12-23 07:45:44.638 W/MediaProvider( 1668): java.io.IOException: Failed to update quota type for /storage/emulated/0/Android/media
+12-23 07:45:44.638 W/MediaProvider( 1668): 	at android.os.storage.StorageManager.updateExternalStorageFileQuotaType(StorageManager.java:2551)
+12-23 07:45:44.638 W/MediaProvider( 1668): 	at com.android.providers.media.MediaProvider.updateQuotaTypeForFileInternal(MediaProvider.java:882)
+12-23 07:45:44.638 W/MediaProvider( 1668): 	at com.android.providers.media.MediaProvider.updateQuotaTypeForUri(MediaProvider.java:857)
+12-23 07:45:44.638 W/MediaProvider( 1668): 	at com.android.providers.media.MediaProvider.-$$Nest$mupdateQuotaTypeForUri(MediaProvider.java:0)
+12-23 07:45:44.638 W/MediaProvider( 1668): 	at com.android.providers.media.MediaProvider$5.lambda$onInsert$0(MediaProvider.java:916)
+12-23 07:45:44.638 W/MediaProvider( 1668): 	at com.android.providers.media.MediaProvider$5.$r8$lambda$fpXVCCb4tNgN0rBFXazZWCUznbc(MediaProvider.java:0)
+12-23 07:45:44.638 W/MediaProvider( 1668): 	at com.android.providers.media.MediaProvider$5$$ExternalSyntheticLambda1.run(R8$$SyntheticClass:0)
+12-23 07:45:44.638 W/MediaProvider( 1668): 	at android.os.Handler.handleCallback(Handler.java:958)
+12-23 07:45:44.638 W/MediaProvider( 1668): 	at android.os.Handler.dispatchMessage(Handler.java:99)
+12-23 07:45:44.638 W/MediaProvider( 1668): 	at android.os.Looper.loopOnce(Looper.java:205)
+12-23 07:45:44.638 W/MediaProvider( 1668): 	at android.os.Looper.loop(Looper.java:294)
+12-23 07:45:44.638 W/MediaProvider( 1668): 	at android.os.HandlerThread.run(HandlerThread.java:67)
+12-23 07:45:44.638 I/MediaProvider( 1668): End Intent { act=com.android.providers.media.action.SCAN_VOLUME (has extras) }
+12-23 07:45:44.639 I/MediaProvider( 1668): Begin Intent { act=android.intent.action.MEDIA_MOUNTED dat=file:///... flg=0x5000010 cmp=com.google.android.providers.media.module/com.android.providers.media.MediaService (has extras) }
+12-23 07:45:44.639 I/MediaProvider( 1668): Volume MediaVolume name: [external_primary] id: [emulated;0] user: [UserHandle{0}] path: [/storage/emulated/0] externallyManaged: [false] mPublicVolume: [false] already attached
+12-23 07:45:44.639 I/MediaProvider( 1668): End Intent { act=android.intent.action.MEDIA_MOUNTED dat=file:///... flg=0x5000010 cmp=com.google.android.providers.media.module/com.android.providers.media.MediaService (has extras) }
+12-23 07:45:44.639 I/MediaProvider( 1668): Begin Intent { act=android.intent.action.MEDIA_MOUNTED dat=file:///... flg=0x5000010 cmp=com.google.android.providers.media.module/com.android.providers.media.MediaService (has extras) }
+12-23 07:45:44.639 I/MediaProvider( 1668): Volume MediaVolume name: [external_primary] id: [emulated;0] user: [UserHandle{0}] path: [/storage/emulated/0] externallyManaged: [false] mPublicVolume: [false] already attached
+12-23 07:45:44.639 I/MediaProvider( 1668): End Intent { act=android.intent.action.MEDIA_MOUNTED dat=file:///... flg=0x5000010 cmp=com.google.android.providers.media.module/com.android.providers.media.MediaService (has extras) }
+12-23 07:45:44.669 I/netd    (  333): tetherGetStats() -> {[]} <0.34ms>
+12-23 07:45:44.739 D/AudioFlinger(  396): mixer(0x7652b89e5930) throttle end: throttle time(63)
+12-23 07:45:44.790 W/A       ( 1732): Calling registerSyncInternal api failed.
+12-23 07:45:44.910 I/GabiFlixPlayer( 5182): vistas do vídeo: SurfaceView(vídeo) SurfaceView
+12-23 07:45:44.911 I/GabiFlixPlayer( 5182): AUDIOSYNC T0 primeiro_quadro
+12-23 07:45:44.917 I/GabiFlixPlayer( 5182): AUDIOSYNC pronto (sem limite de dados; automático=true, começa 0 s depois de a legenda ficar ativa; resultado confiante vale 30 dias e não se reverifica; sem confiança: 1 nova tentativa em 45 s; salto grande = 600 s)
+12-23 07:45:45.145 I/logd    (    0): logdr: UID=0 GID=0 PID=5295 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-23 07:45:45.011 D/AudioFlinger(  396): mixer(0x7652b89e5930) throttle end: throttle time(8)
+12-23 07:45:45.044 D/CompositionEngine(  399): Layer: io.github.gabrielxyz404.gabiflix/io.github.gabrielxyz404.gabiflix.PlayerActivity#266 had an out of bounds transparent region
+12-23 07:45:45.044 D/Region  (  399):   Region transparentRegionHint (this=0x71a050df73f0, count=1)
+12-23 07:45:45.044 D/Region  (  399):     [180, -303, 2100,   0]
+12-23 07:45:45.057 I/NetworkScheduler.Stats( 1439): Task com.google.android.gms/com.google.android.gms.ipa.base.IpaGcmTaskService finished executing. cause:9 result: 1 elapsed_millis: 765 uptime_millis: 765 exec_start_elapsed_seconds: 112 [CONTEXT service_id=218 ]
+12-23 07:45:45.062 I/GabiFlixPlayer( 5182): legenda PT embutida: não há
+12-23 07:45:45.090 W/A       ( 1732): [Download] response code: 400
+12-23 07:45:45.133 D/AudioFlinger(  396): mixer(0x7652b89e5930) throttle end: throttle time(55)
+12-23 07:45:45.218 D/AudioFlinger(  396): mixer(0x7652b89e5930) throttle end: throttle time(28)
+12-23 07:45:45.298 W/SQLiteConnectionPool( 1439): The connection pool for database '/data/user/0/com.google.android.gms/databases/phenotype.db' has been unable to grant a connection to thread 51 (highpool[3]) with flags 0x2 for 60.118004 seconds.
+12-23 07:45:45.298 W/SQLiteConnectionPool( 1439): Connections: 0 active, 1 idle, 1 available.
+12-23 07:45:45.301 W/ContentProviderHelper(  522): Slow operation: 73ms so far, now at getContentProviderImpl: after updateOomAdj
+12-23 07:45:45.301 W/ContentProviderHelper(  522): Slow operation: 73ms so far, now at getContentProviderImpl: done!
+12-23 07:45:45.362 E/VLC-std ( 5182): s_glBindAttribLocation: bind attrib 0 name inputPoint
+12-23 07:45:45.473 E/VLC-std ( 5182): s_glBindAttribLocation: bind attrib 0 name resolveLevel_and_idx
+12-23 07:45:45.473 E/VLC-std ( 5182): s_glBindAttribLocation: bind attrib 1 name p01
+12-23 07:45:45.473 E/VLC-std ( 5182): s_glBindAttribLocation: bind attrib 2 name p23
+12-23 07:45:45.503 E/MendelPackageState( 4794): Failed to fetch after encountering old config
+12-23 07:45:45.503 E/MendelPackageState( 4794): ctft: Timed out: ctef@9235596[status=PENDING, info=[delegate=[ctaz@235517[status=PENDING, info=[inputFuture=[byrl@9c26d04[status=PENDING, info=[bphe@a17d2ed]]], exceptionType=[class bnmn], fallback=[chaj@eb73522]]]]]]
+12-23 07:45:45.503 E/MendelPackageState( 4794): 	at tk_trace.PhenotypeApi.getConfigurationSnapshot(Unknown Source:0)
+12-23 07:45:45.503 E/MendelPackageState( 4794): 	at tk_trace.Fetching experiments for device(Unknown Source:0)
+12-23 07:45:45.503 E/MendelPackageState( 4794): 	at tk_trace.Application.onCreate(Unknown Source:0)
+12-23 07:45:45.503 E/MendelPackageState( 4794): 	at tk_trace.Application creation(Unknown Source:0)
+12-23 07:45:45.503 E/MendelPackageState( 4794): 	Suppressed: cnqp: 
+12-23 07:45:45.503 E/MendelPackageState( 4794): 		at tk_trace.PhenotypeApi.getConfigurationSnapshot(unfinished)(Unknown Source:0)
+12-23 07:45:45.572 D/AudioFlinger(  396): mixer(0x7652b89e5930) throttle end: throttle time(22)
+12-23 07:45:45.573 D/ActivityManager(  522): freezing 1590 com.google.android.apps.wellbeing
+12-23 07:45:45.674 D/ActivityManager(  522): freezing 2759 com.google.android.apps.wallpaper
+12-23 07:45:45.730 D/AudioFlinger(  396): mixer(0x7652b89e5930) throttle end: throttle time(11)
+12-23 07:45:45.906 W/JobScheduler(  522): Job didn't exist in JobStore: 8112d3b #u0a129/1 com.google.android.configupdater/.MainJobService
+12-23 07:45:45.933 I/NetworkScheduler.Stats( 1439): Task com.google.android.gms/com.google.android.gms.clearcut.uploader.QosUploaderService started execution. cause:5 exec_start_elapsed_seconds: 113 [CONTEXT service_id=218 ]
+12-23 07:45:45.933 D/AudioFlinger(  396): mixer(0x7652b89e5930) throttle end: throttle time(22)
+12-23 07:45:46.079 E/VLC-std ( 5182): s_glBindAttribLocation: bind attrib 0 name fillBounds
+12-23 07:45:46.079 E/VLC-std ( 5182): s_glBindAttribLocation: bind attrib 1 name color
+12-23 07:45:46.079 E/VLC-std ( 5182): s_glBindAttribLocation: bind attrib 2 name locations
+12-23 07:45:46.154 W/ChimeraConfigurator( 1491): Error syncing flags: zgv: SYNC_TIMEOUT, java.util.concurrent.TimeoutException: Timed out waiting for Task
+12-23 07:45:46.155 I/GmsDebugLogger( 1491): [79] SYNC_TIMEOUT, java.util.concurrent.TimeoutException: Timed out waiting for Task
+12-23 07:45:46.200 I/netd    (  333): tetherGetStats() -> {[]} <0.42ms>
+12-23 07:45:46.216 D/AudioFlinger(  396): mixer(0x7652b89e5930) throttle end: throttle time(59)
+12-23 07:45:46.435 I/logd    (    0): logdr: UID=0 GID=0 PID=5300 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
