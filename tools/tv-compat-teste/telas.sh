@@ -107,7 +107,7 @@ key DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT
 tela_meta '{"id":"tt0000000","type":"movie","name":"Título que não existe"}'; espera TvDetailActivity 30; shot t-ficha-erro-semdados 10
 
 # «Marcar temporada como vista» (conta e biblioteca de mentira): o botão por baixo das temporadas, a janela com «Anular», os vistos nos episódios e «Desmarcar»
-printf "am start -n $PKG/.tv.TvHomeActivity --es gfTestApi http://127.0.0.1:9 --es gfTestMeta '%s'\n" '{"id":"tt0903747","type":"series","name":"Breaking Bad"}' > "$OUT/gm.sh"
+printf "am start -n $PKG/.tv.TvHomeActivity --es gfTestApi http://127.0.0.1:9 --ez gfTestLogin true --es gfTestMeta '%s'\n" '{"id":"tt0903747","type":"series","name":"Breaking Bad"}' > "$OUT/gm.sh"
 adb push "$OUT/gm.sh" /data/local/tmp/gm.sh >/dev/null 2>&1
 adb shell am force-stop $PKG; sleep 2; adb shell input keyevent DPAD_RIGHT; adb shell sh /data/local/tmp/gm.sh >/dev/null 2>&1
 espera TvDetailActivity 30; sleep 14
@@ -116,15 +116,15 @@ key DPAD_CENTER; sleep 3; shot t-temporada-marcada-janela 1
 key DPAD_CENTER; sleep 1; shot t-temporada-marcada 2
 key DPAD_CENTER; sleep 3; key DPAD_DOWN; key DPAD_CENTER; sleep 3; shot t-temporada-anulada 2
 # pesquisa por ator: a secção «Com …» (4.º botão) e, pelo apelido, os títulos primeiro
-tela_abre --es gfTestQuery "'pedro pascal'"; espera TvSearchActivity 30; sleep 28; shot t-pesquisa-ator 1
-tela_abre --es gfTestQuery pascal; espera TvSearchActivity 30; sleep 28; shot t-pesquisa-ator-apelido 1
+tela_abre --es gfTestQuery "'pedro pascal'"; espera TvSearchActivity 30; sleep 28; key BACK; shot t-pesquisa-ator 2
+tela_abre --es gfTestQuery pascal; espera TvSearchActivity 30; sleep 28; key BACK; shot t-pesquisa-ator-apelido 2
 adb shell pm clear $PKG >/dev/null 2>&1; sleep 2
 
 # folha da conta (perfil e definições da TV): nada de Transferências. «Fundo preto puro»: antes, ligar pela folha, depois (Início e página de serviço)
 # selo de progresso nas capas: três títulos de mentira (episódios a sério do Cinemeta): a meio, série toda vista e um filme (sem selo)
 tela_lib() {   # $1 = extras a mais
   cat > "$OUT/lib.sh" <<'LIB'
-am start -n io.github.gabrielxyz404.gabiflix/.tv.TvHomeActivity --es gfTestApi http://127.0.0.1:9 --es gfTestLib '{"tt0903747":{"type":"series","name":"Breaking Bad","poster":"https://images.metahub.space/poster/medium/tt0903747/img","removed":false,"temp":false,"state":{"lastWatched":"2026-12-20T10:00:00.000Z","timeOffset":900000,"duration":2800000,"timesWatched":0,"flaggedWatched":0,"video_id":"tt0903747:1:4","watched":"tt0903747:1:3:3:eJxjBwAACAAI"}},"tt7366338":{"type":"series","name":"Chernobyl","poster":"https://images.metahub.space/poster/medium/tt7366338/img","removed":false,"temp":false,"state":{"lastWatched":"2026-12-19T10:00:00.000Z","timeOffset":0,"duration":0,"timesWatched":1,"flaggedWatched":0,"video_id":"tt7366338:1:5","watched":"tt7366338:1:5:5:eJyTBwAAIAAg"}},"tt0133093":{"type":"movie","name":"The Matrix","poster":"https://images.metahub.space/poster/medium/tt0133093/img","removed":false,"temp":false,"state":{"lastWatched":"2026-12-18T10:00:00.000Z","timeOffset":1200000,"duration":8100000,"timesWatched":0,"flaggedWatched":0,"video_id":"tt0133093"}}}' $EXTRA
+am start -n io.github.gabrielxyz404.gabiflix/.tv.TvHomeActivity --es gfTestApi http://127.0.0.1:9 --ez gfTestLogin true --es gfTestLib '{"tt0903747":{"type":"series","name":"Breaking Bad","poster":"https://images.metahub.space/poster/medium/tt0903747/img","removed":false,"temp":false,"state":{"lastWatched":"2026-12-20T10:00:00.000Z","timeOffset":900000,"duration":2800000,"timesWatched":0,"flaggedWatched":0,"video_id":"tt0903747:1:4","watched":"tt0903747:1:3:3:eJxjBwAACAAI"}},"tt7366338":{"type":"series","name":"Chernobyl","poster":"https://images.metahub.space/poster/medium/tt7366338/img","removed":false,"temp":false,"state":{"lastWatched":"2026-12-19T10:00:00.000Z","timeOffset":0,"duration":0,"timesWatched":1,"flaggedWatched":0,"video_id":"tt7366338:1:5","watched":"tt7366338:1:5:5:eJyTBwAAIAAg"}},"tt0133093":{"type":"movie","name":"The Matrix","poster":"https://images.metahub.space/poster/medium/tt0133093/img","removed":false,"temp":false,"state":{"lastWatched":"2026-12-18T10:00:00.000Z","timeOffset":1200000,"duration":8100000,"timesWatched":0,"flaggedWatched":0,"video_id":"tt0133093"}}}' $EXTRA
 LIB
   sed -i "s/\$EXTRA/$1/" "$OUT/lib.sh"
   adb push "$OUT/lib.sh" /data/local/tmp/lib.sh >/dev/null 2>&1
@@ -133,6 +133,7 @@ LIB
   adb shell sh /data/local/tmp/lib.sh >/dev/null 2>&1
 }
 tela_lib ""; espera TvHomeActivity 45; sleep 10; key DPAD_DOWN; shot t-progresso-continuar 6
+key DPAD_DOWN; shot t-progresso-continuar-b 4
 tela_lib "--ez gfTestLibrary true"; espera TvLibraryActivity 30; shot t-progresso-maistarde 14
 tela_abre --es gfTestScreen account; espera TvHomeActivity 45; sleep 8; shot t-conta-folha 1
 key DPAD_DOWN DPAD_DOWN DPAD_DOWN DPAD_DOWN; shot t-conta-folha-fundo-preto 1
