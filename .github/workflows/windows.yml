@@ -114,6 +114,15 @@ jobs:
           New-Item out -ItemType Directory -Force | Out-Null
           "$((Get-CimInstance Win32_OperatingSystem).Caption) | $env:PROCESSOR_ARCHITECTURE | $((Get-CimInstance Win32_ComputerSystem).TotalPhysicalMemory / 1GB) GB | $((Get-CimInstance Win32_Processor).NumberOfLogicalProcessors) núcleos | gráfica: $((Get-CimInstance Win32_VideoController).Name)" | Out-File out/runner.txt -Encoding utf8
           python tools/windows/teste.py inst out
+      - uses: actions/setup-java@v4
+        if: always()
+        with: { distribution: temurin, java-version: '21', architecture: "${{ matrix.arq == 'arm64' && 'aarch64' || 'x64' }}" }
+      - name: Motor de legendas (classes Java do Android numa JRE reduzida)
+        if: always()
+        env:
+          PYTHONUTF8: '1'
+        timeout-minutes: 8
+        run: python tools/windows/motor.py out
       - name: Guardar as capturas e os registos
         if: always()
         env:
