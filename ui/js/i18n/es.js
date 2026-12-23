@@ -439,5 +439,7 @@
 "Outros resultados":"Otros resultados",
 "Vista":"Vista",
 "Temporada {n} vista":"Temporada {n} vista",
-"Temporada {n}: {a} de {b} episódios vistos":"Temporada {n}: {a} de {b} episodios vistos"
+"Temporada {n}: {a} de {b} episódios vistos":"Temporada {n}: {a} de {b} episodios vistos",
+"Copiar informações do PC":"Copiar información del PC",
+"Copiado":"Copiado"
 };

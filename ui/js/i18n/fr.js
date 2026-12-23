@@ -475,5 +475,7 @@
 "Outros resultados":"Autres résultats",
 "Vista":"Vue",
 "Temporada {n} vista":"Saison {n} vue",
-"Temporada {n}: {a} de {b} episódios vistos":"Saison {n} : {a} épisodes vus sur {b}"
+"Temporada {n}: {a} de {b} episódios vistos":"Saison {n} : {a} épisodes vus sur {b}",
+"Copiar informações do PC":"Copier les informations du PC",
+"Copiado":"Copié"
 };

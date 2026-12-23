@@ -196,6 +196,11 @@ def prova_interface(pw):
         check('página %s desenha' % rota, page.evaluate("!!document.querySelector('#view > *')") and a.vivo())
         check('%s: nada clicável por baixo dos botões do Windows' % rota, not page.evaluate(SOBREPOSTOS), page.evaluate(SOBREPOSTOS))
         if nome in ('05-servico', '06-ficha'): ecra(nome + '-ecra')
+        if nome == '12-definicoes':
+            antes = len(a.log()); page.click('[data-fp=set-diag]'); m = a.wait_log('informações do PC copiadas=True', 8, antes, page); page.wait_for_timeout(500)
+            t = transferencia(); medida('Copiar informações do PC', ' | '.join(t.split('\n')))
+            check('Definições: copiar informações do PC (sem endereços nem contas)', m and 'Placa gráfica:' in t and 'HDR:' in t and 'Memória:' in t and 'http' not in t and '@' not in t
+                  and page.locator('[data-fp=set-diag]').inner_text() == 'Copiado', t[:300])
         if nome == '06-ficha' and page.locator('[data-fp=choose]').count():
             page.click('[data-fp=choose]'); page.wait_for_timeout(2000); foto(page, '06b-fontes'); ecra('06b-ecra-fontes')
             check('folha das fontes: nada clicável por baixo dos botões do Windows', not page.evaluate(SOBREPOSTOS), page.evaluate(SOBREPOSTOS))
@@ -378,6 +383,10 @@ def tocar(page, url, mid, nome, desc, sub_bases=True):
     page.wait_for_timeout(4200)   # a ponte e o player.js ignoram pedidos repetidos
     return page.evaluate("""([u,id,n,d])=>FP.player.play({id:id,type:'movie',name:n}, id, {url:u,name:'Torrentio\\n[RD+] '+d,description:n+' '+d,behaviorHints:{filename:'prova.mkv',videoSize:1000000}})""", [url, mid, nome, desc])
 
+def transferencia():
+    r = subprocess.run(['powershell', '-NoProfile', '-Command', '[Console]::OutputEncoding=[Text.Encoding]::UTF8; Get-Clipboard -Raw'], capture_output=True, text=True, encoding='utf-8')
+    return r.stdout.replace('\r', '').strip()
+
 def prova_leitor(pw):
     subprocess.run([sys.executable, os.path.join(RAIZ, 'tools', 'windows', 'amostras.py'), MEDIA], check=True, timeout=900)
     V = None; codigos = []
@@ -452,6 +461,8 @@ def prova_leitor(pw):
         a.cmd('p-close', page=page); page.wait_for_timeout(2000)
     else: medida('AV1', 'não provado (o ffmpeg do CI não tem codificador AV1)')
     check('a app continua aberta depois do leitor', a.vivo())
+    a.cmd('diag', page=page); page.wait_for_timeout(1500); t = transferencia()
+    check('informações do PC: dizem o último vídeo e a descodificação, sem título', 'Último vídeo: av01 1920x1080; descodificação por hardware: não' in t and 'Sintel' not in t, t[-200:])
     log = a.log()
     check('os registos não têm endereços de vídeo', 'blender.org' not in log and '/media/' not in log and 'http://' not in log and 'https://' not in log)
     shutil.copy(os.path.join(a.dir, 'app.log'), os.path.join(OUT, 'app-leitor.log'))

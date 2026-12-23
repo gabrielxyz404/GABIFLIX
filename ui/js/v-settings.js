@@ -33,6 +33,15 @@
         });
         return v;
     }
+    // Windows: uma linha discreta que copia as informações do PC (versão, gráfica, HDR, memória) para colar num pedido de ajuda
+    function diagnosticsLine() {
+        var N = w.FramePlayNative, b = el('button', 'fp-sa-d', FP.t('Copiar informações do PC'));
+        b.type = 'button'; b.setAttribute('data-fp', 'set-diag'); b.hidden = !(N && typeof N.copyDiagnostics === 'function');
+        b.style.cssText = 'display:block;margin:-10px auto 14px;padding:6px 10px;background:none;border:0;cursor:pointer;text-decoration:underline';
+        w.gfDiagDone = function (ok) { if (ok) b.textContent = FP.t('Copiado'); };
+        b.addEventListener('click', function () { N.copyDiagnostics(); });
+        return b;
+    }
     // abre o "Teste de legendas" da app Android (a ponte nativa só existe lá: telemóvel e TV)
     function hasSubtitleTest() { var N = (w.FramePlayNative || w.GabiFlixNative); return !!(N && typeof N.openSubtitleTest === 'function'); }
     function openSubtitleTest() { if (hasSubtitleTest()) (w.FramePlayNative || w.GabiFlixNative).openSubtitleTest(FP.api.authKey ? FP.api.authKey() : ''); }
@@ -194,7 +203,7 @@
             if (!list.some(function (x) { return x.id === id; })) id = 'conta';
             [].forEach.call(tabs.children, function (t) { var on = t.dataset.id === id; t.classList.toggle('is-on', on); t.setAttribute('aria-selected', on ? 'true' : 'false'); });
             body.replaceChildren();
-            if (id === 'conta') { var g = el('div', 'fp-sa-grid'), c = el('div', 'fp-sa-card fp-sa-wide'); c.appendChild(account()); g.appendChild(c); body.appendChild(g); if (FP.dl && FP.dl.supported()) body.appendChild(downloadsCard()); body.appendChild(versionLine()); }
+            if (id === 'conta') { var g = el('div', 'fp-sa-grid'), c = el('div', 'fp-sa-card fp-sa-wide'); c.appendChild(account()); g.appendChild(c); body.appendChild(g); if (FP.dl && FP.dl.supported()) body.appendChild(downloadsCard()); body.appendChild(versionLine()); if (FP.win) body.appendChild(diagnosticsLine()); }
             else if (id === 'perfis') { profilesCard(body, function (t) { var tb = tabs.querySelector('[data-id=perfis]'); if (tb) tb.textContent = t; }); }
             else if (id === 'interface') { body.appendChild(langCard()); body.appendChild(zoomCard()); body.appendChild(amoledCard()); body.appendChild(audioCard()); }
             else if (id === 'leitor') { if (FP.hasNative()) body.appendChild(translateCard()); if (hasSubtitleTest()) body.appendChild(subtitleTestCard()); }

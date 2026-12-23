@@ -63,6 +63,7 @@ namespace FramePlay
         Point lastMouse;
         long lastTime, length;
         bool resuming, ended, finished, fullscreen, cursorHidden;
+        volatile bool hardware;   // o libVLC disse que está a descodificar pela placa gráfica
         FormWindowState stateBefore;
         Rectangle boundsBefore;
 
@@ -92,6 +93,7 @@ namespace FramePlay
         {
             play = p;
             vlc = Library();
+            vlc.Log += (s, e) => { if (e.Message != null && e.Message.Contains("for hardware decoding")) hardware = true; };
             Text = p.Title.Length > 0 ? p.Title + " — FramePlay" : "FramePlay";
             BackColor = Color.Black;
             Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath);
@@ -326,6 +328,9 @@ namespace FramePlay
             // fechado antes de a retoma chegar ao ponto guardado: o progresso fica o que era
             if (resuming) t = play.StartMs;
             SetThreadExecutionState(0x80000000);
+            // para «Copiar informações do PC»: codec e tamanho, nunca o título
+            foreach (var v in (media.Tracks ?? new MediaTrack[0]).Where(x => x.TrackType == TrackType.Video).Take(1))
+                Data.Write(Diagnostico.LastVideo, new { video = Fourcc(v.Codec) + " " + v.Data.Video.Width + "x" + v.Data.Video.Height, hw = hardware });
             if (cursorHidden) Cursor.Show();
             mp.Stop();
             mp.Hwnd = IntPtr.Zero;

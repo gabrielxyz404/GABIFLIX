@@ -18,6 +18,7 @@
       if (!(window.FP && FP.trailer && FP.trailer.open(String(id || ''), String(title || '')))) window.open('https://www.youtube.com/watch?v=' + encodeURIComponent(id));
     },
     checkUpdate: function () { post('gfmac', { cmd: 'checkUpdate' }); },
+    copyDiagnostics: function () { post('gfmac', { cmd: 'diag' }); },
     version: function () { return 5; }
   };
   // a janela do Windows tem a sua própria barra de título: o cabeçalho não precisa de guardar espaço para os botões do Mac

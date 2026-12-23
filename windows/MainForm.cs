@@ -42,7 +42,7 @@ namespace FramePlay
         [DllImport("user32.dll")] static extern IntPtr GetSystemMenu(IntPtr h, bool revert);
         [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern bool AppendMenu(IntPtr menu, int flags, int id, string text);
         [DllImport("user32.dll")] static extern bool SetForegroundWindow(IntPtr h);
-        const int WM_SYSCOMMAND = 0x112, WM_DPICHANGED = 0x02E0, CmdUpdate = 0x1000, CmdShortcuts = 0x1010, CmdAbout = 0x1020;
+        const int WM_SYSCOMMAND = 0x112, WM_DPICHANGED = 0x02E0, CmdUpdate = 0x1000, CmdShortcuts = 0x1010, CmdAbout = 0x1020, CmdDiag = 0x1030;
 
         public MainForm()
         {
@@ -72,6 +72,7 @@ namespace FramePlay
             AppendMenu(menu, 0x800, 0, null);
             AppendMenu(menu, 0, CmdUpdate, "Procurar atualizações…");
             AppendMenu(menu, 0, CmdShortcuts, "Atalhos do teclado");
+            AppendMenu(menu, 0, CmdDiag, "Copiar informações do PC");
             AppendMenu(menu, 0, CmdAbout, "Sobre o FramePlay");
             SetMinimum();
         }
@@ -91,6 +92,7 @@ namespace FramePlay
                 var cmd = (int)(m.WParam.ToInt64() & 0xFFF0);
                 if (cmd == CmdUpdate) { Updater.Check(this, false); return; }
                 if (cmd == CmdShortcuts) { ShowShortcuts(); return; }
+                if (cmd == CmdDiag) { CopyDiagnostics(); return; }
                 if (cmd == CmdAbout) { MessageBox.Show(this, "FramePlay " + Updater.Shown, "Sobre o FramePlay"); return; }
             }
             if (m.Msg == Win32.WM_NCCALCSIZE && m.WParam != IntPtr.Zero && !fullscreen) { NoCaption(ref m); return; }
@@ -394,6 +396,19 @@ namespace FramePlay
             catch (System.ComponentModel.Win32Exception e) { Data.Log("sem navegador: " + e.Message); }
         }
 
+        void CopyDiagnostics()
+        {
+            var ok = false;
+            try
+            {
+                Clipboard.SetText(Diagnostico.Text(web.CoreWebView2?.Environment.BrowserVersionString ?? "?"));
+                ok = true;
+            }
+            catch (ExternalException e) { Data.Log("área de transferência: " + e.Message); }   // outra app a segurá-la
+            Data.Log("informações do PC copiadas=" + ok);
+            Script("window.gfDiagDone&&window.gfDiagDone(" + (ok ? "true" : "false") + ")");
+        }
+
         void Script(string js) { if (web.CoreWebView2 != null) { var _ = web.CoreWebView2.ExecuteScriptAsync(js); } }
 
         // ---------- ponte ----------
@@ -411,6 +426,7 @@ namespace FramePlay
                     case "fullscreen": SetFullscreen(!fullscreen); break;
                     case "exitFullscreen": SetFullscreen(false); break;
                     case "checkUpdate": Updater.Check(this, false); break;
+                    case "diag": CopyDiagnostics(); break;
                 }
                 return;   // «drag» e «zoom» do Mac: aqui a janela tem a barra de título do Windows
             }
@@ -513,6 +529,7 @@ namespace FramePlay
                     else if (a[0] == "minimize") WindowState = FormWindowState.Minimized;
                     else if (a[0] == "restore") WindowState = FormWindowState.Normal;
                     else if (a[0] == "close") Close();
+                    else if (a[0] == "diag") CopyDiagnostics();
                     else player?.Command(a);
                 }
             };

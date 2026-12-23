@@ -484,5 +484,7 @@
 "Outros resultados":"Weitere Ergebnisse",
 "Vista":"Gesehen",
 "Temporada {n} vista":"Staffel {n} gesehen",
-"Temporada {n}: {a} de {b} episódios vistos":"Staffel {n}: {a} von {b} Folgen gesehen"
+"Temporada {n}: {a} de {b} episódios vistos":"Staffel {n}: {a} von {b} Folgen gesehen",
+"Copiar informações do PC":"PC-Informationen kopieren",
+"Copiado":"Kopiert"
 };
