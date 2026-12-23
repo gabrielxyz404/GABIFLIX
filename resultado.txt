@@ -1,0 +1,45 @@
+APK arm64-v8a: antes 27213418, depois 34918308, diferença 7524 KB
+  arm64-v8a: lib/arm64-v8a/libmlkit_google_ocr_pipeline.so
+  arm64-v8a: assets/mlkit-google-ocr-models/aksara/aksara_page_layout_analysis_rpn_gcn.binarypb
+  arm64-v8a: assets/mlkit-google-ocr-models/aksara/aksara_page_layout_analysis_ti_rpn_gcn.binarypb
+  arm64-v8a: assets/mlkit-google-ocr-models/gocr/gocr_models/line_recognition_legacy_mobile/Latn_ctc/optical/assets.extra/LabelMap.pb
+APK armeabi-v7a: antes 27027277, depois 27041375, diferença 13 KB
+sdkVersion:'21'
+uses-permission: name='android.permission.INTERNET'
+uses-permission: name='android.permission.ACCESS_NETWORK_STATE'
+uses-permission: name='android.permission.WAKE_LOCK'
+uses-permission: name='android.permission.FOREGROUND_SERVICE'
+uses-permission: name='android.permission.FOREGROUND_SERVICE_DATA_SYNC'
+uses-permission: name='android.permission.POST_NOTIFICATIONS'
+uses-permission: name='android.permission.WRITE_EXTERNAL_STORAGE' maxSdkVersion='28'
+uses-permission: name='android.permission.REQUEST_INSTALL_PACKAGES'
+uses-permission: name='android.permission.RECEIVE_BOOT_COMPLETED'
+uses-permission: name='android.permission.CAMERA'
+uses-permission: name='android.permission.READ_EXTERNAL_STORAGE' maxSdkVersion='28'
+  uses-feature-not-required: name='android.hardware.camera'
+  uses-feature-not-required: name='android.hardware.camera.autofocus'
+OK    instalou
+FALHA cartaz 1: esperado «O ÚLTIMO FAROL», lido «»
+12-23 01:40:08.663  5954  5954 I GFCover : imagem de teste: 720x1080
+12-23 01:40:21.073  5954  5954 I GFCover : linhas=4 título=o ÚLTIMO FAROL
+12-23 01:40:28.675  5954  5954 I GFCover : resultado failed=1
+FALHA cartaz 2: esperado «A CASA DO VALE», lido «»
+12-23 01:40:34.112  6412  6412 I GFCover : imagem de teste: 720x1080
+12-23 01:40:43.348  6412  6412 I GFCover : linhas=4 título=A CASA DO VALE
+12-23 01:40:48.675  6412  6412 I GFCover : linhas=4 título=A CASA DO VALE
+12-23 01:40:54.121  6412  6412 I GFCover : resultado failed=1
+OK    cartaz 3: esperado «SAL E CINZA», lido «SAL E CINZA»
+FALHA cartaz 4: esperado «NOITE BRANCA», lido «SAL E CINZA»
+12-23 01:41:15.237  6749  6749 I GFCover : linhas=2 título=SAL E CINZA
+12-23 01:41:15.237  6749  6749 I GFCover : resultado title=SAL E CINZA
+12-23 01:41:18.385  7016  7016 I GFCover : imagem de teste: 720x1080
+OK    a permissão é pedida só ao abrir a câmara
+OK    permissão recusada: mostra a saída para as Definições
+FALHA a câmara abre
+12-23 01:41:25.976  7092  7092 I GFCover : sem permissão da câmara
+12-23 01:41:28.796  7192  7192 W GFCover : câmara: RuntimeException Fail to connect to camera service
+12-23 01:41:28.796  7192  7192 I GFCover : resultado failed=1
+FALHA segundo plano: a câmara fecha
+FALHA ecrã bloqueado: a câmara fecha
+OK    sem título legível desiste sozinho
+OK    sem erro fatal
