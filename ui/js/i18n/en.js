@@ -246,6 +246,7 @@
 "Página não encontrada!":"Page not found!",
 "Quando um título não tem legenda em português, traduz a inglesa neste Mac com o tradutor da Apple (português do Brasil), em segundo plano. Só se usa como último recurso.":"When a title has no Portuguese subtitles, it translates the English ones on this Mac with Apple's translator (Brazilian Portuguese), in the background. Used only as a last resort.",
 "Quando um título não tem legenda em português, traduz a inglesa neste telemóvel, em segundo plano. Na primeira vez descarrega um modelo de 36 MB. Só se usa como último recurso.":"When a title has no Portuguese subtitles, it translates the English ones on this phone, in the background. The first time, it downloads a 36 MB model. Used only as a last resort.",
+"Quando um título não tem legenda em português, traduz a inglesa neste PC, em segundo plano. Na primeira vez descarrega um modelo de 36 MB. Só se usa como último recurso.":"When a title has no Portuguese subtitles, it translates the English ones on this PC, in the background. The first time, it downloads a 36 MB model. Used only as a last resort.",
 "Realizador":"Director",
 "Realização":"Directed by",
 "Recentes":"Recent",

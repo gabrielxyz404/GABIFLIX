@@ -26,7 +26,7 @@ namespace FramePlay
         public long StartMs;
         public string SourceAddon = "", SourceFile = "", MetaBase = "", SourceKey = "", Profile = "", Notice = "";
         public long SourceSize;
-        public bool SourceClaim4k;
+        public bool SourceClaim4k, Translate = true;
         public int Switches;
         public MotorLegendas Motor;   // o processo das legendas, herdado do leitor anterior
         public List<KeyValuePair<string, string>> Bases = new List<KeyValuePair<string, string>>();
@@ -65,6 +65,7 @@ namespace FramePlay
             SourceFile = x.Str("srcFile");
             SourceSize = x.Num("srcSize");
             SourceKey = x.Str("srcKey");
+            Translate = !x.TryGetValue("traducao", out var tr) || !Equals(tr, false);   // ausente = ligada
             SourceClaim4k = x.Num("srcClaim4k") == 1;
             MetaBase = x.Str("metaBase");
             Profile = new string(x.Str("perfil").Where(c => c < 128 && (char.IsLetterOrDigit(c) || c == '-' || c == '_')).ToArray());
@@ -368,6 +369,7 @@ namespace FramePlay
             var cur = CurrentSub();
             var none = cur == "s:-1";
             var items = SubChoices().Select(x => Row(x.Key, x.Value, x.Key == cur)).ToList();
+            if (traduzir > 0) items.Add(Row("t:0", traduzir == 1 ? "Traduzir do inglês" : "A traduzir do inglês…", off: traduzir == 2));
             items.Add(Line);
             items.Add(Row("-t", "Ajuste manual", off: true));
             foreach (var d in new[] { -10000, -5000, -1000, 1000, 5000, 10000 }) items.Add(Row("d:" + d, (d < 0 ? "−" : "+") + Math.Abs(d / 1000) + " s", off: none));
@@ -395,6 +397,7 @@ namespace FramePlay
                 case "x": if (n >= 0 && n < external.Count) { var _ = LoadSub((int)n); } break;
                 case "d": SetDelay(n == 0 ? 0 : delayMs + n); Notice("Atraso da legenda: " + Signed(delayMs)); break;
                 case "z": SetSize((int)n); break;
+                case "t": Traduzir(); break;
             }
         }
         void Cycle(List<string> ids, string current)

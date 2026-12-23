@@ -59,6 +59,6 @@ if (-not $jdk) { throw "falta JDK_X64/JDK_ARM64 (o workflow define-os)" }
 if (-not (Test-Path "$here/dist/motor/motor.jar")) { python "$here/motor/compilar.py" "$here/dist/motor"; if ($LASTEXITCODE) { throw "o motor não compila" } }
 & "$env:JDK_X64/bin/jlink" --module-path "$jdk/jmods" --add-modules java.base,jdk.crypto.ec --strip-debug --no-man-pages --no-header-files --compress=zip-0 --output "$dist/motor/jre"   # quem comprime é o instalador (melhor, e as duas arquiteturas juntas)
 if ($LASTEXITCODE) { throw "jlink falhou" }
-Copy-Item "$here/dist/motor/motor.jar", "$here/../android/app/src/main/assets/silero_v5_16k.bin" "$dist/motor"
+Copy-Item "$here/dist/motor/motor.jar", "$here/../android/app/src/main/assets/silero_v5_16k.bin", "$here/dist/tradutor/gfbergamot-$($Arch.ToLower())/gfbergamot.dll" "$dist/motor"
 "motor de legendas ${Arch}: {0:N0} MB" -f ((Get-ChildItem "$dist/motor" -Recurse -File | Measure-Object Length -Sum).Sum / 1MB) | Tee-Object -Append "$here/dist/medidas.txt"
 "app $Arch instalada: {0:N0} MB" -f ((Get-ChildItem $dist -Recurse -File | Measure-Object Length -Sum).Sum / 1MB) | Tee-Object -Append "$here/dist/medidas.txt"

@@ -637,6 +637,36 @@ def prova_motor(pw):
     log = a.log(); check('motor: nenhum endereço no registo', 'SEGREDO' not in log and 'http://' not in log and '/media/' not in log)
     shutil.copy(os.path.join(a.dir, 'app.log'), os.path.join(OUT, 'app-motor.log')); a.fechar()
 
+def prova_traducao(pw):
+    """a tradução EN→PT com o Bergamot e o modelo verdadeiros; a pasta de dados tem acentos de propósito (o nome do utilizador do Windows também pode ter)"""
+    LEGENDAS.update({'tt0000013': [('en.srt', 'eng'), ('en2.srt', 'eng')], 'tt0000014': [('certa.srt', 'por'), ('en.srt', 'eng')]})
+    st = mocks.State(); a = App('João tradução', extra=['--test-subs', BASE + '/addon']); ctx, page = a.connect(pw); mocks.install(ctx, st)
+    ctx.add_init_script("localStorage.setItem('fp.auth2', JSON.stringify({key:'fake-auth-key',email:'tester@example.com'}))")
+    page.goto(UI + '#/settings'); page.wait_for_timeout(5000); c = page.locator('[data-fp=set-traducaoAparelho]').first
+    try: c.scroll_into_view_if_needed(timeout=5000); page.wait_for_timeout(500); page.screenshot(path=os.path.join(OUT, '55-definicao-traducao.png')); visivel = c.is_visible()
+    except Exception as e: visivel = False; print('definição:', e)
+    check('tradução: a definição aparece no Windows', visivel)
+    V = BASE + '/media/voz.mkv?chave=SEGREDO'; pasta = os.path.join(a.dir, 'motor', 'cache', 'legendas'); srt = os.path.join(pasta, '901.srt')
+    t0 = time.time(); tocar(page, V, 'tt0000013', 'Prova inglesa', '360p')
+    m = a.wait_log(r'primeiras (\d+) falas prontas em ([\d.]+) s|fim: (?!nao_precisa)(.*)', 300, 0, page); check('tradução: as primeiras falas chegam ao leitor', m and m.group(1), m and m.group(0)); medida('tradução: do toque às primeiras falas, com o modelo por descarregar (s)', round(time.time() - t0))
+    page.wait_for_timeout(1500); j = javas(); medida('tradução: memória dos processos Java a traduzir (MB privados)', [round(p.memory_full_info().uss / 2**20) for p in j]); ecra('53-traducao-a-tocar')
+    m = a.wait_log(r'resultado=ok .*?ram_pico_mb=\d+', 400, 0, page); medida('tradução: relatório do motor', m and re.sub(r'.*?modelo=', 'modelo=', m.group(0))); page.wait_for_timeout(2500); e = motor_estado(a, page)
+    t = open(srt, encoding='utf-8').read() if os.path.exists(srt) else ''; en = open(os.path.join(MEDIA, 'en.srt'), encoding='utf-8').read()
+    check('tradução: completa, com os tempos da inglesa, e ligada sozinha', m and re.findall(r'.* --> .*', t)[:50] == re.findall(r'.* --> .*', en)[:50] and t.count('-->') == en.count('-->') and e.get('uso') == 'x:' + str(int(e.get('n', 0)) - 1), e)
+    medida('tradução: exemplos', [(x, y) for x, y in list(dict.fromkeys(zip([b.split('\n', 2)[2] for b in en.strip().split('\n\n')], [b.split('\n', 2)[2] for b in t.strip().split('\n\n')])))[:6]] if t else None)
+    check('tradução: no fim o processo dela acaba e a memória volta', len(javas()) == 1, len(javas()))
+    a.cmd('p-close', page=page); page.wait_for_timeout(2500)
+    antes = len(a.log()); tocar(page, V, 'tt0000013', 'Prova inglesa', '360p'); m = a.wait_log(r'já estava traduzida|este texto já estava', 60, antes, page); check('tradução: ao reabrir não volta a traduzir', m)
+    a.cmd('p-close', page=page); page.wait_for_timeout(2500)
+    antes = len(a.log()); tocar(page, V, 'tt0000014', 'Prova com portuguesa', '360p'); a.wait_log(r'fim: nao_precisa', 60, antes, page); page.wait_for_timeout(2000)
+    a.cmd('p-ui show', 'p-ui subs', page=page); page.wait_for_timeout(1200); ecra('54-menu-traduzir'); ui = camada(ctx, page); antes = len(a.log())
+    try: ui.get_by_text('Traduzir do inglês', exact=True).click(timeout=5000); clicou = True
+    except Exception as e: clicou = False; print('menu:', e)
+    m = a.wait_log(r'pedida pela pessoa', 15, antes, page); m2 = a.wait_log(r'este texto já estava traduzido|falas prontas', 120, antes, page); check('tradução: «Traduzir do inglês» no menu das legendas', clicou and m and m2)
+    j = javas(); a.cmd('p-close', page=page); page.wait_for_timeout(2500); check('tradução: fechar o leitor acaba com tudo', j and not javas(), len(javas()))
+    log = a.log(); check('tradução: nenhum endereço no registo', 'SEGREDO' not in log and '://' not in log, re.findall(r'.*://.*', log)[:2])
+    shutil.copy(os.path.join(a.dir, 'app.log'), os.path.join(OUT, 'app-traducao.log')); a.fechar()
+
 def prova_atualizar():
     novo = instalador('FramePlay-Setup-seguinte.exe')
     if not os.path.isfile(novo): return
@@ -674,7 +704,7 @@ def prova_desinstalar():
     check('desinstalar tira a app e o atalho', not os.path.exists(EXE) and not atalho())
 
 with sync_playwright() as pw:
-    for f in (prova_instalar, prova_arranque_real, lambda: prova_interface(pw), lambda: prova_escalas(pw), prova_sem_internet, lambda: prova_leitor(pw), lambda: prova_motor(pw), prova_atualizar, prova_desinstalar):
+    for f in (prova_instalar, prova_arranque_real, lambda: prova_interface(pw), lambda: prova_escalas(pw), prova_sem_internet, lambda: prova_leitor(pw), lambda: prova_motor(pw), lambda: prova_traducao(pw), prova_atualizar, prova_desinstalar):
         try: f()
         except Exception as e:
             check('a prova não rebentou', False, ''.join(traceback.format_exception_only(type(e), e)) + traceback.format_exc()[-600:])

@@ -1,9 +1,11 @@
-name: Tradutor para Windows (compilar e provar, sem publicar)
+# Compila o tradutor (gfbergamot.dll) para a app do Windows; fica em cache enquanto windows/tradutor e tools/traducao/nativo não mudarem.
+name: Tradutor para Windows
 
 on:
   push:
     branches: ['win-trad-run-**']
   workflow_dispatch:
+  workflow_call:
 
 permissions:
   contents: read
@@ -20,8 +22,8 @@ jobs:
       - uses: actions/cache@v4
         id: cache
         with:
-          path: tools/traducao/nativo/saida/windows-${{ matrix.arq }}
-          key: bergamot-windows-${{ matrix.arq }}-${{ hashFiles('tools/traducao/nativo/**') }}
+          path: windows/tradutor/saida/${{ matrix.arq }}
+          key: bergamot-windows-${{ matrix.arq }}-${{ hashFiles('windows/tradutor/**', 'tools/traducao/nativo/**') }}
       - name: Compilar
         if: steps.cache.outputs.cache-hit != 'true'
         env: { GH_TOKEN: '${{ github.token }}' }
@@ -30,10 +32,10 @@ jobs:
           V=$(gh release list -R mstorsjo/llvm-mingw --exclude-pre-releases -L 1 --json tagName -q '.[0].tagName'); echo "llvm-mingw $V"
           gh release download "$V" -R mstorsjo/llvm-mingw -p "llvm-mingw-$V-ucrt-ubuntu-22.04-x86_64.tar.xz"; tar xf llvm-mingw-*.tar.xz; rm llvm-mingw-*.tar.xz
           export LLVM_MINGW=$(echo $PWD/llvm-mingw-*); export JAVA_HOME=$JAVA_HOME_21_X64
-          tools/traducao/nativo/compilar-windows.sh ${{ matrix.arq }} 2>&1 | tee c.log
+          windows/tradutor/compilar.sh ${{ matrix.arq }} 2>&1 | tee c.log
           exit ${PIPESTATUS[0]}
       - name: Erros à vista
         if: failure()
         run: tail -c 60000 c.log | cut -c1-400 | tail -95 | while IFS= read -r l; do echo "::error::$l"; done
       - uses: actions/upload-artifact@v4
-        with: { name: 'gfbergamot-${{ matrix.arq }}', path: 'tools/traducao/nativo/saida/windows-${{ matrix.arq }}' }
+        with: { name: 'gfbergamot-${{ matrix.arq }}', path: 'windows/tradutor/saida/${{ matrix.arq }}' }

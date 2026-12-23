@@ -223,6 +223,7 @@
 "Página não encontrada!":"¡Página no encontrada!",
 "Quando um título não tem legenda em português, traduz a inglesa neste Mac com o tradutor da Apple (português do Brasil), em segundo plano. Só se usa como último recurso.":"Cuando un título no tiene subtítulos en portugués, traduce los ingleses en este Mac con el traductor de Apple (portugués de Brasil), en segundo plano. Solo se usa como último recurso.",
 "Quando um título não tem legenda em português, traduz a inglesa neste telemóvel, em segundo plano. Na primeira vez descarrega um modelo de 36 MB. Só se usa como último recurso.":"Cuando un título no tiene subtítulos en portugués, traduce los ingleses en este móvil, en segundo plano. La primera vez descarga un modelo de 36 MB. Solo se usa como último recurso.",
+"Quando um título não tem legenda em português, traduz a inglesa neste PC, em segundo plano. Na primeira vez descarrega um modelo de 36 MB. Só se usa como último recurso.":"Cuando un título no tiene subtítulos en portugués, traduce los ingleses en este PC, en segundo plano. La primera vez descarga un modelo de 36 MB. Solo se usa como último recurso.",
 "Realizador":"Director",
 "Realização":"Dirigida por",
 "Recentes":"Recientes",

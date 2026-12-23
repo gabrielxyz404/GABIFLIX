@@ -10,7 +10,7 @@
 
 ## Ainda não há (face ao Mac)
 
-- Tradução EN→PT (falta o Bergamot, em `tools/traducao/nativo/compilar-windows.sh`); até lá a app não mostra a opção. Também não entram as traduções por IA dos addons.
+- As traduções por IA dos addons.
 - Aviso de «ficheiro de aviso» pela duração da ficha.
 - Os relatórios de análise do motor ficam só no registo local.
 - HDR e tons em ecrã normal ficam a cargo do libVLC (d3d11); não há como prová-los no CI (sem ecrã HDR nem placa gráfica).
@@ -42,8 +42,9 @@ Os endereços de `bases`, `subBases`, `subs` e `url` podem levar chaves pessoais
 As classes Java do Android correm **sem alterações** num processo à parte, por filme: `windows/motor/compilar.py` junta-as com substitutos mínimos de `android.*`/`org.json` e com `app/Motor.java` (faz de leitor do Android) e gera `motor.jar`. Uma correção no motor do Android chega ao Windows na compilação seguinte (o `windows.yml` dispara com esses ficheiros).
 
 - **Processo:** JRE `jlink` (`java.base`, `jdk.crypto.ec`) por arquitetura em `motor/`, prioridade baixa, memória limitada, dentro de um «job object»: morre ao fechar o leitor e também se a app cair. No episódio seguinte o mesmo processo continua.
-- **Protocolo:** uma linha JSON por mensagem, em stdin/stdout. Para o motor (`c`): `abrir`, `estado` (a cada 500 ms), `usar`, `atraso`, `sincronizar`, `seguinte`, `url`, `cap`. Do motor (`m`): `pronto`, `log`, `legendas`, `atraso`, `usar`, `texto`, `acertadas`, `aviso`, `estado`, `botao`, `abertura`, `cap`, `capparar`, `capfechar`. Os campos estão em `Motor.java` e `DoMotor`.
+- **Protocolo:** uma linha JSON por mensagem, em stdin/stdout. Para o motor (`c`): `abrir`, `estado` (a cada 500 ms), `usar`, `atraso`, `sincronizar`, `traduzir`, `seguinte`, `url`, `cap`. Do motor (`m`): `pronto`, `log`, `legendas`, `juntar`, `traduzir`, `atraso`, `usar`, `texto`, `acertadas`, `aviso`, `estado`, `botao`, `abertura`, `cap`, `capparar`, `capfechar`. Os campos estão em `Motor.java` e `DoMotor`.
 - **Som:** uma segunda instância do libVLC (`Captura`) escreve um WAV de 48 kHz mono do troço pedido, sem relógio (90 s de som em ~0,5 s), e só quando o filme tem reserva. Precisa dos plugins `transcode`, `standard`, `mux_wav` e `access_output_file` (`build.ps1`).
+- **Tradução EN→PT** (`TradutorFlow`, `TradutorService`, `NativeBergamot`, sem alterações): sem legenda portuguesa traduz a inglesa em segundo plano; «Traduzir do inglês» no menu das legendas pede-a à mão. Corre noutro processo Java (`android/content/Ponte.java`), só enquanto traduz. `gfbergamot.dll` compila-se no Linux com o llvm-mingw (`windows/tradutor/compilar.sh`, workflow `windows-tradutor.yml`, em cache); o modelo (36 MB) vem da Mozilla na primeira vez que é preciso. Com uma ligação marcada no Windows como tendo limite de dados, só se descarrega se a pessoa pedir a tradução.
 - **Se falhar:** sem resposta em 70 s, ou se o processo morrer, `SemMotor` volta ao caminho simples (primeira legenda, sem acerto).
 - **Segredos:** os endereços só passam pelo stdin; os registos passam pelo `Sanitizer`, e a prova procura endereços no registo.
 - **Provar:** `tools/windows/motor_media.py` cria os vídeos; `tools/windows/motor_sim.py` faz de app em Linux (com VLC); `prova_motor` em `tools/windows/teste.py` corre no Windows x64 e ARM64.

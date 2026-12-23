@@ -27,11 +27,11 @@ class H(http.server.SimpleHTTPRequestHandler):
 threading.Thread(target=http.server.ThreadingHTTPServer(('127.0.0.1', 8123), H).serve_forever, daemon=True).start()
 
 class Motor:
-    def __init__(self, dados, limpa=True, *extra):
+    def __init__(self, dados, limpa=True, jvm=()):
         if limpa: shutil.rmtree(dados, ignore_errors=True)
         env = {k: v for k, v in os.environ.items() if k != 'JAVA_TOOL_OPTIONS'}
-        self.p = subprocess.Popen(['java', '-Xmx256m', '-XX:+UseSerialGC', '-cp', JAR + '/motor.jar', 'io.github.gabrielxyz404.gabiflix.Motor', dados, RAIZ + '/android/app/src/main/assets/silero_v5_16k.bin',
-                                   'subsBase', 'http://127.0.0.1:8123/addon', *extra], stdin=subprocess.PIPE, stdout=subprocess.PIPE, env=env, text=True, encoding='utf-8')
+        self.p = subprocess.Popen(['java', '-Xmx256m', '-XX:+UseSerialGC', *jvm, '-cp', JAR + '/motor.jar', 'io.github.gabrielxyz404.gabiflix.Motor', dados, RAIZ + '/android/app/src/main/assets/silero_v5_16k.bin',
+                                   'subsBase', 'http://127.0.0.1:8123/addon'], stdin=subprocess.PIPE, stdout=subprocess.PIPE, env=env, text=True, encoding='utf-8')
         self.msgs = []; self.log = []; self.atraso = 0; self.ativa = None; self.t0 = None; self.caps = 0; threading.Thread(target=self.ler, daemon=True).start()
     def manda(self, **k):
         try: self.p.stdin.write(json.dumps(k) + '\n'); self.p.stdin.flush()
@@ -53,7 +53,7 @@ class Motor:
         self.t0 = time.time(); self.pos = pos; self.manda(c='abrir', url='http://127.0.0.1:8123/' + video + '?chave=SEGREDO', tipo='series' if ':' in id else 'movie', id=id, lingua='pt', subs=[], subBases='', **k)
         def anda():
             while self.p.poll() is None:
-                self.manda(c='estado', tocar=True, carregar=False, pausa=False, t=int(self.pos + (time.time() - self.t0) * 1000), dur=1200000, audio=-1, perdidos=0); time.sleep(0.5)
+                self.manda(c='estado', tocar=True, carregar=False, pausa=False, t=int(self.pos + (time.time() - self.t0) * 1000), dur=1200000, audio=-1, perdidos=0, faixas=True, ptVideo=False, enVideo=False, livre=4 << 30); time.sleep(0.5)
         threading.Thread(target=anda, daemon=True).start()
     def espera(self, f, s):
         z = time.time() + s
@@ -89,5 +89,19 @@ a = m.espera(lambda o: o['m'] == 'abertura', 120); check('abertura do episódio 
 n = len(m.msgs); antes = len(PEDIDOS); m.abrir('tt0000003:1:2', 'ep2.mkv'); time.sleep(6); novas = m.msgs[n:]
 ab = [o for o in novas if o['m'] == 'abertura']; check('abertura do episódio seguinte já pronta', ab and abs(ab[0]['de'] - 110000) < 2500 and abs(ab[0]['ate'] - 155000) < 2500, ab)
 check('legendas do seguinte sem voltar à rede', any(o['m'] == 'legendas' and o['lista'] for o in novas) and not any('addon' in p or '.srt' in p for p in PEDIDOS[antes:]), [p[:60] for p in PEDIDOS[antes:]][:5]); m.fechar()
+# tradução EN→PT com o tradutor de mentira (o Bergamot prova-se no Windows): só há inglesas; noutro título há portuguesa e pede-se à mão
+LISTA['tt0000004'] = [('en.srt', 'eng'), ('en2.srt', 'eng')]; LISTA['tt0000005'] = [('certa.srt', 'por'), ('en.srt', 'eng')]; JVM = ('-Dgf.bench=true', '-Dgf.lento=700')
+def filhos(m): return subprocess.run(['pgrep', '-P', str(m.p.pid)], capture_output=True, text=True).stdout.split()
+m = Motor(T + '/d4', jvm=JVM); m.abrir('tt0000004', traduzir=True); j = m.espera(lambda o: o['m'] == 'juntar', 60); check('sem portuguesa: a tradução entra sozinha', j and not j['pedida'] and 'Você' in open(j['ficheiro']).read(), (j, round(time.time() - m.t0, 1)))
+check('a tradução corre noutro processo', len(filhos(m)) == 1, filhos(m)); m.manda(c='usar', i=len(m.espera(lambda o: o['m'] == 'legendas', 1)['lista']))
+def fim(): return any('completa' in x or 'resultado=ok' in x for x in m.log)
+z = time.time() + 60
+while time.time() < z and not fim(): time.sleep(0.5)
+check('chega ao fim com todas as falas, na mesma faixa', fim() and open(j['ficheiro']).read().count('-->') == open(T + '/en.srt').read().count('-->') and sum(o['m'] == 'juntar' for o in m.msgs) == 1 and any(o['m'] == 'texto' for o in m.msgs)); time.sleep(1)
+check('no fim o processo do tradutor acaba', not filhos(m), filhos(m)); m.fechar()
+m = Motor(T + '/d4', False, jvm=JVM); m.abrir('tt0000004', traduzir=True); j = m.espera(lambda o: o['m'] == 'juntar', 20); check('ao reabrir: já traduzida, sem outro processo', j and not filhos(m), round(time.time() - m.t0, 1)); m.fechar()
+m = Motor(T + '/d5', jvm=JVM); m.abrir('tt0000005', traduzir=True); m.espera(lambda o: o['m'] == 'legendas', 40); time.sleep(6)
+check('com portuguesa não traduz sozinha; oferece no menu', not any(o['m'] == 'juntar' for o in m.msgs) and any(o['m'] == 'traduzir' and o['n'] == 1 for o in m.msgs)); m.manda(c='traduzir'); j = m.espera(lambda o: o['m'] == 'juntar', 60); check('pedida no menu: traduz', j and j['pedida'], j)
+ps = filhos(m); m.fechar(); time.sleep(1); check('fechar o leitor mata o tradutor a meio', ps and not any(os.path.exists('/proc/' + p) and ' Z ' not in open('/proc/' + p + '/stat').read() for p in ps), ps)
 if '-v' in sys.argv: print('\n'.join(m.log))
 sys.exit(falhas)

@@ -18,8 +18,8 @@ def preparar(pasta, ffmpeg, falar):
     for i, f in enumerate(FRASES):
         w = os.path.join(pasta, 'f%d.wav' % i); falar(f, w)
         with wave.open(w) as h: assert h.getframerate() == SR and h.getnchannels() == 1, 'a voz tem de vir em mono 16 kHz'; pcm.append(h.readframes(h.getnframes()))
-    def srt(nome, c, atraso=0.0, escala=1.0):
-        linhas = ('%d\n%s --> %s\n%s\n\n' % (n, ts(t * escala + atraso), ts((t + len(pcm[i]) / 2 / SR) * escala + atraso), PT[i]) for n, (t, i) in enumerate(c, 1))
+    def srt(nome, c, atraso=0.0, escala=1.0, frases=PT):
+        linhas = ('%d\n%s --> %s\n%s\n\n' % (n, ts(t * escala + atraso), ts((t + len(pcm[i]) / 2 / SR) * escala + atraso), frases[i]) for n, (t, i) in enumerate(c, 1))
         open(os.path.join(pasta, nome), 'w', encoding='utf-8').write(''.join(linhas))
     def filme(nome, c, extra=None):
         buf = bytearray(2 * SR * DUR)
@@ -33,6 +33,7 @@ def preparar(pasta, ffmpeg, falar):
     certa = falas(11)
     filme('voz', certa)
     srt('atrasada.srt', certa, 3.0); srt('certa.srt', certa); srt('outro.srt', falas(99)); srt('outro2.srt', falas(77))
+    srt('en.srt', certa, frases=FRASES); srt('en2.srt', certa, 0.2, frases=FRASES)   # duas inglesas que concordam: dá para traduzir
     # dois episódios com a mesma abertura (45 s de «música») em sítios diferentes, falas diferentes
     import numpy as np
     r = np.random.RandomState(5); x = np.zeros(45 * SR); n = SR // 3

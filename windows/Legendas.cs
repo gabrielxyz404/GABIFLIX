@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Runtime.InteropServices;
 using System.Threading.Tasks;
 using FramePlay.Regras;
 using LibVLCSharp.Shared;
@@ -16,6 +17,8 @@ namespace FramePlay
         bool motorRespondeu, escolheuLegenda;
         long motorEstadoEm;
         Trecho? aberturaPeloSom;
+        int traduzir;              // 0 = não dá, 1 = há uma inglesa para traduzir, 2 = a traduzir
+        string traduzirEm;         // a legenda ligada quando a pessoa pediu a tradução
 
         /// a segunda instância do libVLC, só para ouvir: sem vídeo, legendas nem interface
         static LibVLC SoParaOuvir() { IniciarVlc(); return new LibVLC("--no-video", "--no-spu", "--no-osd", "--no-sub-autodetect-file", "--no-snapshot-preview", "--avcodec-hw=none"); }
@@ -29,7 +32,8 @@ namespace FramePlay
             motor.Enviar(new
             {
                 c = "abrir", url = cur.Url, tipo = VideoType, id = play.Id, lingua = TrackMemory.DecideSubLang(Remembered(Key("slang")), play.SubLang, null),
-                subs = play.Subs.Select(u => u.AbsoluteUri).ToArray(), subBases = Json.Text(play.SubBases.Select(b => new { n = b.Key, b = b.Value }).ToArray())
+                subs = play.Subs.Select(u => u.AbsoluteUri).ToArray(), subBases = Json.Text(play.SubBases.Select(b => new { n = b.Key, b = b.Value }).ToArray()),
+                traduzir = play.Translate, limite = Rede.ComLimite()
             });
             // o processo morreu ou ficou calado: as legendas não podem depender dele (hash 25 s + procura + descarga)
             for (var i = 0; i < 140 && !motorRespondeu; i++) { await Task.Delay(500); if (finished) return; if (!motor.Vivo) break; }
@@ -63,6 +67,8 @@ namespace FramePlay
                     if (!escolheuLegenda && CurrentSub() == "s:-1") tracksApplied = false;
                     Data.Log("leitor: legendas do motor: " + l.Count);
                     break;
+                case "traduzir": traduzir = (int)o.Num("n"); break;
+                case "juntar": Juntar(o.Str("nome"), o.Str("ficheiro"), o.TryGetValue("pedida", out var ped) && Equals(ped, true)); break;
                 case "atraso": PorAtraso(o.Num("ms")); break;
                 case "usar": if (i < doMotor) Pick("x:" + i, false); break;
                 case "texto": if (cueIndex == i) { var _ = LoadSub(i); } break;
@@ -77,6 +83,26 @@ namespace FramePlay
                 case "abertura": aberturaPeloSom = new Trecho { From = o.Num("de"), To = o.Num("ate") }; marksAt = 0; Data.Log("abertura achada pelo som"); break;
             }
         }
+
+        /// a legenda traduzida neste PC: mais uma no menu; liga-se se ninguém escolheu outra
+        void Juntar(string nome, string ficheiro, bool pedida)
+        {
+            var i = doMotor++;
+            external.Insert(i, new KeyValuePair<string, string>(nome, ficheiro));
+            if (cueIndex >= i) cueIndex++;
+            if (pedida ? CurrentSub() == traduzirEm : !escolheuLegenda && Remembered(Key("sub")) != TrackMemory.SubOff) { Pick("x:" + i, pedida); Notice("Legenda em português (tradução no aparelho) pronta", 4000); }
+            else Notice("Legenda traduzida no aparelho disponível no menu de legendas", 4000);
+        }
+
+        void Traduzir()
+        {
+            if (motor == null || traduzir != 1) return;
+            traduzirEm = CurrentSub();
+            motor.Enviar(new { c = "traduzir" });
+            Notice("A traduzir do inglês. O filme pode continuar", 4000);
+        }
+
+        bool Embutida(string lingua) => SubChoices().Any(x => x.Key.StartsWith("s:") && x.Value.StartsWith(lingua) && x.Value.IndexOf("forç", StringComparison.OrdinalIgnoreCase) < 0 && x.Value.IndexOf("forced", StringComparison.OrdinalIgnoreCase) < 0);
 
         void Sincronizar()
         {
@@ -100,7 +126,8 @@ namespace FramePlay
         {
             if (motor == null || Now - motorEstadoEm < 500) return;
             motorEstadoEm = Now;
-            motor.Enviar(new { c = "estado", tocar = mp.IsPlaying, carregar, pausa = userPaused, t, dur = length, audio = mp.AudioTrack, perdidos = media.Statistics.LostPictures });
+            motor.Enviar(new { c = "estado", tocar = mp.IsPlaying, carregar, pausa = userPaused, t, dur = length, audio = mp.AudioTrack, perdidos = media.Statistics.LostPictures,
+                faixas = tracksApplied, ptVideo = Embutida("Português"), enVideo = Embutida("Inglês"), livre = Rede.MemoriaLivre() });
         }
 
         /// o episódio seguinte (ou outra fonte) herda o processo, com o que já preparou; senão acaba aqui
@@ -111,5 +138,28 @@ namespace FramePlay
             if (NextPlay != null) NextPlay.Motor = motor; else motor.Dispose();
             motor = null;
         }
+    }
+
+    /// o que o tradutor pergunta ao Windows antes de gastar rede ou memória
+    static class Rede
+    {
+        [ComImport, Guid("DCB00008-570F-4A9B-8D69-199FDBA5723B"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+        interface INetworkCostManager { void GetCost(out uint custo, IntPtr destino); }
+
+        /// a ligação está marcada no Windows como tendo limite de dados (fixo ou pago ao consumo)
+        public static bool ComLimite()
+        {
+            try
+            {
+                var m = (INetworkCostManager)Activator.CreateInstance(Type.GetTypeFromCLSID(new Guid("DCB00C01-570F-4A9B-8D69-199FDBA5723B")));
+                m.GetCost(out var c, IntPtr.Zero);
+                return (c & 6) != 0;
+            }
+            catch (Exception e) when (e is COMException || e is InvalidCastException) { return false; }
+        }
+
+        [StructLayout(LayoutKind.Sequential)] struct Memoria { public uint Tamanho, Uso; public ulong Total, Livre, A, B, C, D, E; }
+        [DllImport("kernel32.dll")] static extern bool GlobalMemoryStatusEx(ref Memoria m);
+        public static long MemoriaLivre() { var m = new Memoria { Tamanho = (uint)Marshal.SizeOf(typeof(Memoria)) }; return GlobalMemoryStatusEx(ref m) ? (long)m.Livre : 0; }
     }
 }

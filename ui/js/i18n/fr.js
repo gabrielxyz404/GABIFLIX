@@ -248,6 +248,7 @@
 "Página não encontrada!":"Page introuvable !",
 "Quando um título não tem legenda em português, traduz a inglesa neste Mac com o tradutor da Apple (português do Brasil), em segundo plano. Só se usa como último recurso.":"Quand un titre n'a pas de sous-titres en portugais, traduit les anglais sur ce Mac avec le traducteur d'Apple (portugais du Brésil), en arrière-plan. Utilisé en dernier recours seulement.",
 "Quando um título não tem legenda em português, traduz a inglesa neste telemóvel, em segundo plano. Na primeira vez descarrega um modelo de 36 MB. Só se usa como último recurso.":"Quand un titre n'a pas de sous-titres en portugais, traduit les anglais sur ce téléphone, en arrière-plan. La première fois, il télécharge un modèle de 36 Mo. Utilisé en dernier recours seulement.",
+"Quando um título não tem legenda em português, traduz a inglesa neste PC, em segundo plano. Na primeira vez descarrega um modelo de 36 MB. Só se usa como último recurso.":"Quand un titre n'a pas de sous-titres en portugais, traduit les anglais sur ce PC, en arrière-plan. La première fois, il télécharge un modèle de 36 Mo. Utilisé en dernier recours seulement.",
 "Reality show":"Téléréalité",
 "Realizador":"Réalisateur",
 "Realização":"Réalisation",

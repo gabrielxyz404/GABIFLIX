@@ -63,6 +63,9 @@ public final class Motor {
         Runtime.getRuntime().halt(0);
     }
 
+    /** a biblioteca do Bergamot veio com a app (o processo dela carrega-a pelo java.library.path) */
+    private static boolean podeTraduzir() { return BuildConfig.GF_BENCH || new File(System.getProperty("java.library.path"), System.mapLibraryName("gfbergamot")).isFile(); }
+
     private static void ordem(String c, JSONObject o) {
         if (c.equals("abrir")) { if (actual != null) actual.fechar(); actual = new Sessao(o); actual.comecar(); return; }
         Sessao s = actual;
@@ -73,6 +76,7 @@ public final class Motor {
             case "atraso": s.atrasoManual(o.optInt("ms")); break;
             case "sincronizar": s.sincronizar(); break;
             case "url": if (o.optString("url").startsWith("http")) s.url = o.optString("url"); break;
+            case "traduzir": s.traduzir(); break;
             case "seguinte": s.seguinte(o.optString("id"), o.optString("url")); break;
             default: break;
         }
@@ -127,6 +131,14 @@ public final class Motor {
         int botaoGen, mexidas;
         boolean botaoACorrer;
         long[] abertura;
+        /** a tradução EN→PT (as regras são as do TradutorFlow): null se este PC não traduz ou as legendas não são em português */
+        TradutorFlow tradutor;
+        final boolean traduz, limite;
+        List<SubtitleSync.Found> inglesas = new ArrayList<>();
+        volatile SubtitleSync.Cand traduzida;
+        volatile boolean traduzidaMeia, pediu, faixas, ptVideo;
+        boolean enVideo;
+        int trFalas, trEstado;
 
         Sessao(JSONObject o) {
             url = o.optString("url"); tipo = o.optString("tipo"); id = o.optString("id");
@@ -134,6 +146,7 @@ public final class Motor {
             JSONArray s = o.optJSONArray("subs");
             for (int i = 0; s != null && i < s.length(); i++) if (s.optString(i).startsWith("http")) doSite.add(s.optString(i));
             conta = SubtitleAddons.accountAddons(o.optString("subBases"));
+            traduz = o.optBoolean("traduzir", false); limite = o.optBoolean("limite", false);
             Object b = ACT.extras.get("subsBase");   // só nos testes: um addon de legendas falso
             base = b == null ? SubtitleSync.SUBS_BASE : b.toString();
             auto = new AudioSyncAuto(ACT, this);
@@ -141,7 +154,7 @@ public final class Motor {
             auto.setProgress((i, n) -> UI.post(() -> { if (botaoACorrer) enviar("m", "estado", "t", "A ouvir o filme… parte " + i + " de " + n, "tom", 0); }));
         }
 
-        void fechar() { fechada = true; auto.stop(); }
+        void fechar() { fechada = true; auto.stop(); if (tradutor != null) tradutor.cancel(); CrashReporter.analiseHook = null; }
 
         void comecar() {
             Thread th = new Thread(() -> {
@@ -176,6 +189,7 @@ public final class Motor {
                 }
             }
             if (fechada) return;
+            if (sr != null) inglesas = new ArrayList<>(sr.en);
             ArrayList<SubtitleSync.Found> quer = new ArrayList<>();
             HashSet<String> vistas = new HashSet<>();
             int max = outra ? SubtitlePre.MAX_DE : SubtitlePre.MAX_PT;
@@ -229,9 +243,12 @@ public final class Motor {
         }
 
         private static SubtitleSync.Cand candidata(SubtitleSync.Found f, int n) {
-            String x;
-            try { x = SubtitleText.decode(PlayerActivity.httpGet(f.url)); } catch (Exception e) { return null; }
-            if (x == null) return null;
+            String x = texto(f.url);
+            return x == null ? null : doTexto(f, n, x);
+        }
+        private static String texto(String u) { try { return SubtitleText.decode(PlayerActivity.httpGet(u)); } catch (Exception e) { return null; } }
+
+        private static SubtitleSync.Cand doTexto(SubtitleSync.Found f, int n, String x) {
             String l = SubtitleSync.otherLangOf(f.lang);
             if ("pt".equals(l) ? !SubtitleText.looksPortuguese(x) : !SubtitleText.looks(l, x)) return null;   // de outra língua com a etiqueta errada
             SubtitleSync.Cand c = new SubtitleSync.Cand();
@@ -244,8 +261,7 @@ public final class Motor {
         }
 
         private static long[] referencia(String u, List<String> textos) {
-            String x;
-            try { x = SubtitleText.decode(PlayerActivity.httpGet(u)); } catch (Exception e) { return null; }
+            String x = texto(u);
             if (x == null) return null;
             long[] st = SubtitleAlign.alignStarts(x);
             if (st != null && st.length >= 20 && x.length() <= 700_000) synchronized (textos) { if (textos.size() < 3) textos.add(x); }
@@ -259,12 +275,104 @@ public final class Motor {
             ArrayList<Object> v = new ArrayList<>();
             for (SubtitleSync.Cand c : l) v.add(new Object[]{"nome", labelOf(c), "ficheiro", c.file.getAbsolutePath()});
             enviar("m", "legendas", "lista", v);
+            if ("pt".equals(lingua) && podeTraduzir()) comecarTradutor();
+        }
+
+        // ---------- tradução EN→PT: o que a PlayerActivity faz em startTradutor, lateAttachTr e growTr ----------
+        private void comecarTradutor() {
+            final Sessao eu = this;
+            final boolean mentira = BuildConfig.GF_BENCH;
+            tradutor = new TradutorFlow(new TradutorFlow.Host() {
+                @Override public android.content.Context ctx() { return ACT; }
+                @Override public boolean dead() { return fechada; }
+                @Override public boolean videoBusy() { return carregando; }
+                @Override public boolean subsAttached() { return faixas; }
+                @Override public boolean aiStarted() { return false; }
+                @Override public boolean aiPending() { return false; }
+                @Override public boolean ptAvailable() { for (SubtitleSync.Cand c : legendas) if (humana(c)) return true; return false; }
+                @Override public boolean embeddedPtFull() { return ptVideo; }
+                @Override public String titleId() { return id; }
+                @Override public String fileId() { return hash != null ? hash : String.valueOf(nome); }
+                @Override public String videoUrl() { return url; }
+                @Override public long positionMs() { return timeMs(); }
+                @Override public String fetchText(String u) { return texto(u); }
+                @Override public void log(String s) { registo(s); }
+                @Override public void notice(String s, int ms) { eu.notice(s); }
+                @Override public void deliver(TradutorFlow.Result r) { UI.post(() -> juntar(r)); }
+                @Override public void report(String body, String result) { CrashReporter.analise("traducao_aparelho", result, "", 1.0, 0, 0, "traducao", null, dur, 1, body); }
+                @Override public boolean metered() { return limite; }
+                /** com limite de dados só se descarrega o modelo quando é a pessoa a pedir a tradução */
+                @Override public boolean askDownload(int mb) { return pediu; }
+                @Override public boolean testFake() { return mentira; }
+                @Override public boolean offline() { return false; }
+                @Override public long testSlowMs() { return Long.getLong("gf.lento", 0); }
+                @Override public void manualFailed(String why) { UI.post(() -> { pediu = false; eu.notice(why.replace("telemóvel", "PC")); dizerTraduzir(); }); }
+            }, inglesas);
+            // o som recusou todas as portuguesas: a tradução da inglesa que prova a versão passa a servir
+            CrashReporter.analiseHook = (origem, resultado) -> {
+                if (!"automatico".equals(origem) || !"sem_confianca".equals(resultado)) return;
+                UI.post(() -> {
+                    int n = 0;
+                    for (SubtitleSync.Cand c : legendas) if (humana(c)) n++;
+                    if (!fechada && traduz && ativa != null && humana(ativa)) tradutor.ptNotConfirmed(ativa, n);
+                });
+            };
+            if (traduz) tradutor.start(); else registo("tradução: desligada nas definições (só a pedido)");
+            dizerTraduzir();
+        }
+        private boolean humana(SubtitleSync.Cand c) { return c != traduzida && "pt".equals(SubtitleSync.otherLangOf(c.lang)); }
+
+        void traduzir() {
+            if (tradutor == null || traduzida != null || tradutor.busy()) return;
+            pediu = true;
+            tradutor.request();
+            dizerTraduzir();
+        }
+
+        /** o que o menu das legendas mostra: 0 = nada, 1 = «Traduzir do inglês», 2 = a traduzir */
+        private void dizerTraduzir() {
+            int e = tradutor == null || traduzida != null || inglesas.isEmpty() && !enVideo ? 0 : pediu ? 2 : 1;
+            if (e != trEstado) { trEstado = e; enviar("m", "traduzir", "n", e); }
+        }
+
+        private void juntar(TradutorFlow.Result r) {
+            if (fechada) return;
+            if (traduzida != null) {
+                if (!traduzidaMeia || r.partial && r.translated < trFalas) return;
+                traduzida.text = traduzida.rawText = r.srt; traduzida.lastMs = SubtitleText.lastCueEnd(r.srt);
+                gravar(traduzida);
+            } else {
+                boolean ha = false;
+                for (SubtitleSync.Cand c : legendas) ha |= humana(c);
+                if (ha && !r.forced && !r.manual) { registo("tradução: ignorada, entretanto há PT"); return; }
+                SubtitleSync.Found f = new SubtitleSync.Found("traducao:" + r.engineId, r.hashMatch, "por");
+                f.origin = "Tradução no aparelho";
+                SubtitleSync.Cand c = doTexto(f, 900, r.srt);
+                if (c == null) { registo("tradução: o resultado não passou como legenda PT"); return; }
+                traduzida = c;
+                ArrayList<SubtitleSync.Cand> l = new ArrayList<>(legendas);
+                l.add(c);
+                legendas = l;
+                enviar("m", "juntar", "nome", labelOf(c), "ficheiro", c.file.getAbsolutePath(), "pedida", r.manual || pediu);
+                dizerTraduzir();
+            }
+            trFalas = r.translated;
+            traduzidaMeia = r.partial;
+            if (!r.partial) CrashReporter.analise("traducao_aparelho", "ok", r.source.label, 1.0, 0, 0, "traducao", null, dur, 1, TradutorFlow.reportBody(r, null, 0).replace("nativo arm64", "nativo Windows"));
+        }
+        private void gravar(SubtitleSync.Cand c) {
+            try { Files.write(c.file.toPath(), c.text.getBytes(StandardCharsets.UTF_8)); } catch (java.io.IOException e) { registo("não gravou a legenda"); return; }
+            enviar("m", "texto", "i", legendas.indexOf(c));
         }
 
         // ---------- ordens do leitor ----------
         void estado(JSONObject o) {
             aTocar = o.optBoolean("tocar", false); carregando = o.optBoolean("carregar", false); pausado = o.optBoolean("pausa", false);
             t = o.optLong("t"); tEm = SystemClock.uptimeMillis(); dur = o.optLong("dur"); faixa = o.optInt("audio"); perdidos = o.optInt("perdidos");
+            long livre = o.optLong("livre");
+            if (livre > 0) android.app.ActivityManager.livre = livre;
+            ptVideo = o.optBoolean("ptVideo", false); enVideo = o.optBoolean("enVideo", false); faixas = prontas && o.optBoolean("faixas", false);
+            dizerTraduzir();
             if (!arrancou && aTocar && t > 0) { arrancou = true; auto.start(); }
             if (abertura == null && !id.isEmpty()) { abertura = IntroStore.range(ACT, id); if (abertura != null) enviar("m", "abertura", "de", abertura[0], "ate", abertura[1]); }
         }
@@ -287,6 +395,7 @@ public final class Motor {
             if (botaoACorrer) return;
             final SubtitleSync.Cand c = ativa;
             if (c == null || c.text == null) { fimBotao("Escolhe uma legenda descarregada (Legendas) e volta a tentar.", 2); return; }
+            if (c == traduzida && traduzidaMeia) { fimBotao("Ainda estou a traduzir o resto da legenda. Tenta de novo daqui a pouco.", 2); return; }
             if (!aTocar || carregando) { fimBotao("O vídeo ainda está a carregar. Tenta daqui a pouco.", 2); return; }
             final int gen = ++botaoGen, d0 = atraso, m0 = mexidas;
             final long agora = timeMs();
@@ -321,7 +430,7 @@ public final class Motor {
         private void fimBotao(String s, int tom) { enviar("m", "botao", "t", s, "tom", tom); }
 
         void seguinte(String idSeguinte, String u) {
-            NextPrep.start(ACT, "series", idSeguinte, u, id, url, base, conta, () -> carregando, () -> fechada, false, m -> registo(m));
+            NextPrep.start(ACT, "series", idSeguinte, u, id, url, base, conta, () -> carregando, () -> fechada, traduz && podeTraduzir(), m -> registo(m));
         }
 
         // ---------- AudioSyncAuto.Host ----------
@@ -333,7 +442,7 @@ public final class Motor {
         @Override public long timeMs() { return playing() ? t + Math.min(700, SystemClock.uptimeMillis() - tEm) : t; }
         @Override public long durationMs() { return dur; }
         @Override public String url() { return url; }
-        @Override public SubtitleSync.Cand activeCand() { return ativa; }
+        @Override public SubtitleSync.Cand activeCand() { return ativa != null && ativa == traduzida && traduzidaMeia ? null : ativa; }   // com a tradução a meio não se analisa
         @Override public String delayKey() { return keyOfCand(ativa); }
         @Override public int delayMs() { return atraso; }
         @Override public int savedDelay(String k) { return k == null ? 0 : ACT.getSharedPreferences(ATRASOS, 0).getInt(k, 0); }
@@ -345,7 +454,7 @@ public final class Motor {
         @Override public void notice(String s) { enviar("m", "aviso", "t", s); }
         @Override public List<SubtitleSync.Cand> candidates() {
             ArrayList<SubtitleSync.Cand> l = new ArrayList<>();
-            for (SubtitleSync.Cand c : legendas) if (SubtitleSync.otherLangOf(c.lang).equals(lingua)) l.add(c);   // só as da língua mostrada: a inglesa nunca é alternativa
+            for (SubtitleSync.Cand c : legendas) if (SubtitleSync.otherLangOf(c.lang).equals(lingua) && !(c == traduzida && traduzidaMeia)) l.add(c);   // só as da língua mostrada: a inglesa nunca é alternativa
             return l;
         }
         /** por filme, ficheiro e legenda (com a reescrita automática que levou): só impressões, nunca o endereço */
@@ -355,6 +464,7 @@ public final class Motor {
             return "d3:" + (id.isEmpty() ? "u" : id) + "|" + f + "|" + Integer.toHexString(c.url.hashCode()) + "#" + c.sig;
         }
         @Override public String labelOf(SubtitleSync.Cand c) {
+            if (c == traduzida) return "Português (tradução no aparelho)";
             String l = SubtitleSync.otherLangOf(c.lang);
             int n = 0;
             for (SubtitleSync.Cand x : legendas) { if (SubtitleSync.otherLangOf(x.lang).equals(l)) n++; if (x == c) break; }
@@ -374,8 +484,7 @@ public final class Motor {
             long[] cortes = new long[sg.length - 1], off = new long[sg.length];
             for (int i = 0; i < sg.length; i++) { off[i] = Math.round(sg[i].offsetMs); if (i > 0) cortes[i - 1] = sg[i].fromSubMs; }
             c.text = SubtitleAlign.transformSegments(c.rawText, sg[0].scale, cortes, off);   // sempre sobre o original: nunca duas vezes
-            try { Files.write(c.file.toPath(), c.text.getBytes(StandardCharsets.UTF_8)); } catch (java.io.IOException e) { registo("por partes: não gravou"); return; }
-            enviar("m", "texto", "i", legendas.indexOf(c));
+            gravar(c);
         }
         @Override public long lostFrames() { return perdidos; }
         @Override public String debug() { return "tocando=" + aTocar + " carregando=" + carregando + " legendas=" + legendas.size() + " ativa=" + legendas.indexOf(ativa); }

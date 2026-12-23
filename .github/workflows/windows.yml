@@ -15,6 +15,8 @@ on:
       - android/app/src/main/java/io/github/gabrielxyz404/gabiflix/AudioSync*.java
       - android/app/src/main/java/io/github/gabrielxyz404/gabiflix/Subtitle*.java
       - android/app/src/main/java/io/github/gabrielxyz404/gabiflix/NextPrep.java
+      - android/app/src/main/java/io/github/gabrielxyz404/gabiflix/Tradutor*.java
+      - tools/traducao/nativo/**
       - tools/windows/**
       - VERSAO
       - .github/workflows/windows.yml
@@ -27,7 +29,11 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  tradutor:
+    uses: ./.github/workflows/windows-tradutor.yml
+
   compilar:
+    needs: tradutor
     runs-on: windows-2025
     timeout-minutes: 30
     steps:
@@ -59,6 +65,8 @@ jobs:
           $r = @(dotnet run -c Release --project windows/Testes -- tools/relatorios/sanitizar-casos.tsv 2>&1 | ForEach-Object { "$_" }); $codigo = $LASTEXITCODE
           $r
           if ($codigo) { "::error::" + (($r | Where-Object { $_ } | Select-Object -Last 12) -join ' | ') ; exit 1 }
+      - uses: actions/download-artifact@v4
+        with: { pattern: gfbergamot-*, path: windows/dist/tradutor }
       - name: Compilar e montar os instaladores
         run: |
           $iscc = @("${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe", "$env:ProgramFiles\Inno Setup 7\ISCC.exe", "${env:ProgramFiles(x86)}\Inno Setup 7\ISCC.exe") | Where-Object { Test-Path $_ } | Select-Object -First 1
@@ -110,7 +118,7 @@ jobs:
           - { arq: x64, so: windows-2025 }
           - { arq: arm64, so: windows-11-arm }
     runs-on: ${{ matrix.so }}
-    timeout-minutes: 40
+    timeout-minutes: 58
     permissions:
       contents: write
     steps:
@@ -130,7 +138,7 @@ jobs:
         env:
           ARQ: ${{ matrix.arq }}
           PYTHONUTF8: '1'
-        timeout-minutes: 25
+        timeout-minutes: 40
         run: |
           New-Item out -ItemType Directory -Force | Out-Null
           "$((Get-CimInstance Win32_OperatingSystem).Caption) | $env:PROCESSOR_ARCHITECTURE | $((Get-CimInstance Win32_ComputerSystem).TotalPhysicalMemory / 1GB) GB | $((Get-CimInstance Win32_Processor).NumberOfLogicalProcessors) núcleos | gráfica: $((Get-CimInstance Win32_VideoController).Name)" | Out-File out/runner.txt -Encoding utf8

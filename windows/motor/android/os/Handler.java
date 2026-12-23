@@ -7,6 +7,7 @@ public class Handler {
     static { FIO.setRemoveOnCancelPolicy(true); }
     private final Map<Runnable, List<Future<?>>> postos = new IdentityHashMap<>();
     public Handler(Looper l) {}
+    public void handleMessage(Message m) {}
     public boolean post(Runnable r) { return postDelayed(r, 0); }
     public synchronized boolean postDelayed(Runnable r, long ms) {
         final Future<?>[] eu = new Future<?>[1];

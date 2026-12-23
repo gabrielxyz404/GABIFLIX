@@ -7,7 +7,7 @@ troca() { local f=$1; shift; cp "$f" /tmp/antes; perl -0pi -e "$1" "$f"; cmp -s 
 git checkout -q -f src
 # os «fstream» do pathie: o caminho do MSVC (abrir com wchar_t) também existe na libc++
 for f in include/pathie_ofstream.hpp include/pathie_ifstream.hpp src/pathie_ofstream.cpp src/pathie_ifstream.cpp; do troca "$M/pathie-cpp/$f" 's/defined\(__GNUC__\)/defined(NUNCA_LIBSTDCXX)/g; s/defined\(_MSC_VER\)/defined(_WIN32)/g'; done
-# (o tradutor corre com a pasta do modelo como pasta de trabalho e nomes relativos: o caminho do utilizador pode ter acentos)
+# (os nomes vão em UTF-8: a ponte põe o CRT nesse modo)
 sed -i 's/path\.native(), mode/path.str(), mode/' $M/pathie-cpp/src/pathie_ofstream.cpp $M/pathie-cpp/src/pathie_ifstream.cpp
 # no Linux os nomes dos cabeçalhos distinguem maiúsculas
 sed -i 's/<Windows\.h>/<windows.h>/; s/<Shlobj\.h>/<shlobj.h>/' $M/pathie-cpp/src/*.cpp $M/pathie-cpp/include/*.hpp
@@ -22,4 +22,7 @@ if [ "${1:-}" = arm64 ]; then
   # x18 é do sistema no Windows em ARM: o assembly do ruy não lhe pode tocar
   ! grep -rnE '\b[xw]18\b' $M/ruy/ruy --include=*.cc --include=*.h || exit 1
 fi
+# a ponte JNI é a do Android: memória de pico, sinais (a JVM do Windows não os usa) e caminhos com acentos (o CRT lê os nomes em UTF-8)
+troca app/gf_bergamot_jni.cpp 's/#include <sys\/resource\.h>/#include <locale.h>\n#include <windows.h>\n#include <psapi.h>/; s/struct SinaisGuardados \{.*?\n\};/struct SinaisGuardados { ~SinaisGuardados() {} };/s; s/g_used = true;/g_used = true;\n  setlocale(LC_CTYPE, ".UTF-8");/; s/struct rusage ru;.*?ru_maxrss\);/PROCESS_MEMORY_COUNTERS m;\n  return GetProcessMemoryInfo(GetCurrentProcess(), &m, sizeof(m)) ? static_cast<jlong>(m.PeakWorkingSetSize \/ 1024) : -1;/s'
+[ "$(grep -cE 'psapi|~SinaisGuardados\(\) \{\}|setlocale|PeakWorkingSetSize' app/gf_bergamot_jni.cpp)" = 4 ] || { echo "a ponte mudou: rever remendos.sh"; exit 1; }
 exit 0
