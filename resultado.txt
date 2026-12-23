@@ -1,0 +1,40 @@
+APK arm64-v8a: antes 27213429, depois 34918521, diferença 7524 KB
+  arm64-v8a: lib/arm64-v8a/libmlkit_google_ocr_pipeline.so
+  arm64-v8a: assets/mlkit-google-ocr-models/aksara/aksara_page_layout_analysis_rpn_gcn.binarypb
+  arm64-v8a: assets/mlkit-google-ocr-models/aksara/aksara_page_layout_analysis_ti_rpn_gcn.binarypb
+  arm64-v8a: assets/mlkit-google-ocr-models/gocr/gocr_models/line_recognition_legacy_mobile/Latn_ctc/optical/assets.extra/LabelMap.pb
+APK armeabi-v7a: antes 27027293, depois 27041329, diferença 13 KB
+sdkVersion:'21'
+uses-permission: name='android.permission.INTERNET'
+uses-permission: name='android.permission.ACCESS_NETWORK_STATE'
+uses-permission: name='android.permission.WAKE_LOCK'
+uses-permission: name='android.permission.FOREGROUND_SERVICE'
+uses-permission: name='android.permission.FOREGROUND_SERVICE_DATA_SYNC'
+uses-permission: name='android.permission.POST_NOTIFICATIONS'
+uses-permission: name='android.permission.WRITE_EXTERNAL_STORAGE' maxSdkVersion='28'
+uses-permission: name='android.permission.REQUEST_INSTALL_PACKAGES'
+uses-permission: name='android.permission.RECEIVE_BOOT_COMPLETED'
+uses-permission: name='android.permission.CAMERA'
+uses-permission: name='android.permission.READ_EXTERNAL_STORAGE' maxSdkVersion='28'
+  uses-feature-not-required: name='android.hardware.camera'
+  uses-feature-not-required: name='android.hardware.camera.autofocus'
+OK    instalou
+OK    volta 1, cartaz 1: esperado «O ÚLTIMO FAROL», lido «o ÚLTIMO FAROL»
+OK    volta 1, cartaz 2: esperado «A CASA DO VALE», lido «A CASA DO VALE»
+OK    volta 1, cartaz 3: esperado «SAL E CINZA», lido «SAL E CINZA»
+OK    volta 1, cartaz 4: esperado «NOITE BRANCA», lido «NOITE BRANCA»
+OK    volta 2, cartaz 1: esperado «O ÚLTIMO FAROL», lido «o ÚLTIMO FAROL»
+OK    volta 2, cartaz 2: esperado «A CASA DO VALE», lido «A CASA DO VALE»
+OK    volta 2, cartaz 3: esperado «SAL E CINZA», lido «SAL E CINZA»
+OK    volta 2, cartaz 4: esperado «NOITE BRANCA», lido «NOITE BRANCA»
+OK    volta 3, cartaz 1: esperado «O ÚLTIMO FAROL», lido «o ÚLTIMO FAROL»
+OK    volta 3, cartaz 2: esperado «A CASA DO VALE», lido «A CASA DO VALE»
+OK    volta 3, cartaz 3: esperado «SAL E CINZA», lido «SAL E CINZA»
+OK    volta 3, cartaz 4: esperado «NOITE BRANCA», lido «NOITE BRANCA»
+OK    a câmara abre
+OK    segundo plano: a câmara fecha
+OK    ecrã bloqueado: a câmara fecha
+OK    a permissão é pedida só ao abrir a câmara
+OK    permissão recusada: mostra a saída para as Definições
+OK    sem título legível desiste sozinho
+OK    sem erro fatal

@@ -1,0 +1,80 @@
+12-23 03:13:19.584  1662  1662 D AndroidRuntime: >>>>>> START com.android.internal.os.ZygoteInit uid 0 <<<<<<
+12-23 03:13:19.586  1715  1715 I ServiceManagement: Registered android.hardware.wifi@1.3::IWifi/default (start delay of 227ms)
+12-23 03:13:19.586  1715  1715 I ServiceManagement: Removing namespace from process name android.hardware.wifi@1.0-service to wifi@1.0-service.
+12-23 03:13:19.616  1750  1755 I adbd    : opening control endpoint /dev/usb-ffs/adb/ep0
+12-23 03:13:19.626  1754  1754 I perfetto: probes.cc:56 Starting /system/bin/traced_probes service
+12-23 03:13:19.629  1751  1751 W perfetto: service.cc:65 Started traced, listening on /dev/socket/traced_producer /dev/socket/traced_consumer
+12-23 03:13:19.630  1754  1754 I perfetto: probes_producer.cc:88 Connected to the service
+12-23 03:13:19.632  1684  1684 D EmulatedCamera_QemuClient: Emulated camera list: 
+12-23 03:13:19.632  1684  1684 I EmulatedCamera_FakeCamera3: Constructing emulated fake camera 3: ID 0, facing back
+12-23 03:13:19.632  1684  1684 I EmulatedCamera_FakeCamera3: Camera 0 capabilities:
+12-23 03:13:19.632  1684  1684 I EmulatedCamera_FakeCamera3:   BACKWARD_COMPATIBLE
+12-23 03:13:19.632  1684  1684 I EmulatedCamera_FakeCamera3:   MANUAL_SENSOR
+12-23 03:13:19.632  1684  1684 I EmulatedCamera_FakeCamera3:   MANUAL_POST_PROCESSING
+12-23 03:13:19.632  1684  1684 I EmulatedCamera_FakeCamera3:   READ_SENSOR_SETTINGS
+12-23 03:13:19.632  1684  1684 I EmulatedCamera_FakeCamera3:   BURST_CAPTURE
+--
+12-23 03:13:19.670  1662  1662 I AndroidRuntime: Using default boot image
+12-23 03:13:19.670  1662  1662 I AndroidRuntime: Leaving lock profiling enabled
+12-23 03:13:19.683  1765  1765 I installd: installd firing up
+12-23 03:13:19.683  1765  1765 E cutils  : Failed to read /data/.layout_version: No such file or directory
+12-23 03:13:19.683  1765  1765 D installd: Assuming that device has multi-user storage layout; upgrade no longer supported
+12-23 03:13:19.683  1765  1765 D installd: Upgrading to /data/misc/user directories
+12-23 03:13:19.691  1565  1565 I hwservicemanager: getTransport: Cannot find entry android.hardware.audio@5.0::IDevicesFactory/default in either framework or device manifest.
+12-23 03:13:19.692  1682  1682 E audiohalservice: Could not get passthrough implementation for android.hardware.audio@5.0::IDevicesFactory/default.
+12-23 03:13:19.699  1662  1662 I zygote64: option[0]=-Xzygote
+12-23 03:13:19.699  1662  1662 I zygote64: option[1]=exit
+12-23 03:13:19.699  1662  1662 I zygote64: option[2]=vfprintf
+12-23 03:13:19.700  1662  1662 I zygote64: option[3]=sensitiveThread
+12-23 03:13:19.700  1662  1662 I zygote64: option[4]=-verbose:gc
+12-23 03:13:19.700  1662  1662 I zygote64: option[5]=-Xms4m
+12-23 03:13:19.700  1662  1662 I zygote64: option[6]=-Xmx512m
+12-23 03:13:19.700  1662  1662 I zygote64: option[7]=-Xusejit:true
+--
+12-23 03:13:19.881  1663  1663 D AndroidRuntime: >>>>>> START com.android.internal.os.ZygoteInit uid 0 <<<<<<
+12-23 03:13:19.904  1750  1755 I adbd    : UsbFfsConnection constructed
+12-23 03:13:19.908  1661  1661 D TetherController: Setting IP forward enable = 0
+12-23 03:13:19.908  1661  1661 D FirewallController: Could not read /proc/self/uid_map, max uid defaulting to 4294967294
+12-23 03:13:19.911  1663  1663 I AndroidRuntime: Using default boot image
+12-23 03:13:19.911  1663  1663 I AndroidRuntime: Leaving lock profiling enabled
+12-23 03:13:19.915  1780  1780 I ServiceManagement: Registered android.hardware.radio@1.1::IRadio/slot1 (start delay of 196ms)
+12-23 03:13:19.915  1780  1780 I ServiceManagement: Registered android.hardware.radio.deprecated@1.0::IOemHook/slot1 (start delay of 197ms)
+12-23 03:13:19.918  1663  1663 I zygote  : option[0]=-Xzygote
+12-23 03:13:19.918  1663  1663 I zygote  : option[1]=exit
+12-23 03:13:19.918  1663  1663 I zygote  : option[2]=vfprintf
+12-23 03:13:19.918  1663  1663 I zygote  : option[3]=sensitiveThread
+12-23 03:13:19.918  1663  1663 I zygote  : option[4]=-verbose:gc
+12-23 03:13:19.918  1663  1663 I zygote  : option[5]=-Xms4m
+12-23 03:13:19.918  1663  1663 I zygote  : option[6]=-Xmx512m
+12-23 03:13:19.918  1663  1663 I zygote  : option[7]=-Xusejit:true
+12-23 03:13:19.918  1663  1663 I zygote  : option[8]=-Xjitsaveprofilinginfo
+12-23 03:13:19.918  1663  1663 I zygote  : option[9]=-XjdwpOptions:suspend=n,server=y
+12-23 03:13:19.918  1663  1663 I zygote  : option[10]=-XjdwpProvider:default
+12-23 03:13:19.919  1663  1663 I zygote  : option[11]=-Xlockprofthreshold:500
+--
+12-23 03:13:24.419  2203  2203 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-23 03:13:24.419  1661  1881 I netd    : trafficSetNetPermForUids(0, [1003,1063,1066,1067,1068,10000,10001,10002,10003,10004,10005,10006,10007,10008,10009,10010,10011,10012,10013,10014,10015,10016,10017,10018,10019,10020,10021,10022,10023,10024,10025,10026,10027,10028,10029,10030,10031,10032,10033,10034,10035,10036,10037,10038,10039,10040,10041,10042,10043,10044,10045,10046,10047,10048,10049,10050,10051,10052,10053,10054,10058,10059,10060,10063,10065,10066,10067,10068,10069,10070,10071,10072,10073,10074,10075,10076,10077,10078,10079,10080,10081,10083,10085,10086,10087,10091,10092,10097,10098,10099,10103,10107,10108,10110,10112,10116,10120,10121,10123,10125,10135]) <0.05ms>
+12-23 03:13:24.419  1902  1902 D SystemServerTiming: MakeConnectivityServiceReady took to complete: 19ms
+12-23 03:13:24.419  1902  1902 I SystemServer: MakeNetworkPolicyServiceReady
+12-23 03:13:24.419  1902  1902 D SystemServerTiming: MakeNetworkPolicyServiceReady took to complete: 0ms
+12-23 03:13:24.419  1902  1902 I SystemServer: PhaseThirdPartyAppsCanStart
+12-23 03:13:24.419  1902  1902 I SystemServiceManager: Starting phase 600
+12-23 03:13:24.420  1574  1579 D vold    : Remounting 1001 as mode default
+12-23 03:13:24.420  1902  1902 I ExplicitHealthCheckController: Explicit health checks enabled.
+12-23 03:13:24.420  1902  1902 I PackageWatchdog: Syncing state, reason: health check state enabled
+12-23 03:13:24.420  1902  1902 I PackageWatchdog: Not pruning observers, elapsed time: 0ms
+12-23 03:13:24.420  1574  1579 D vold    : Found matching PID 1780
+12-23 03:13:24.420  1574  1579 W vold    : Skipping due to root namespace
+12-23 03:13:24.420  1902  1902 I PackageWatchdog: Cancelling state sync, nothing to sync
+12-23 03:13:24.423  1902  1902 V WallpaperManagerService: bindWallpaperComponentLocked: componentName=null
+--
+12-23 03:13:24.446  2209  2209 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-23 03:13:24.447  1662  1662 I Zygote  : Process 2209 exited cleanly (0)
+12-23 03:13:24.459  1902  2143 I ActivityManager: Process WebViewLoader-x86_64 (pid 2209) has died: psvc PER 
+12-23 03:13:24.459  1902  1930 I libprocessgroup: Successfully killed process cgroup uid 1037 pid 2209 in 0ms
+12-23 03:13:24.460  1574  2037 D vold    : Remounting 1000 as mode full
+12-23 03:13:24.460  1574  2037 D vold    : Found matching PID 1564
+12-23 03:13:24.460  1574  2037 W vold    : Skipping due to root namespace
+12-23 03:13:24.460  1574  2037 D vold    : Found matching PID 1565
+12-23 03:13:24.460  1574  2037 W vold    : Skipping due to root namespace
+12-23 03:13:24.460  1574  2037 D vold    : Found matching PID 1566
