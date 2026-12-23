@@ -15,15 +15,17 @@ DIR=/sdcard/Android/data/$PKG/files
 adb shell mkdir -p $DIR
 adb push "$CARTAZES"/*.png $DIR/ >/dev/null
 
+for volta in 1 2 3; do   # três voltas: apanha falhas que só aparecem às vezes
 while IFS='|' read -r -u 3 n title; do
   open --es gfFrame $DIR/$n.png
-  if [ "$n" = 1 ]; then waitlog "linhas=" 90; sleep 1; adb exec-out screencap -p </dev/null > "$OUT/a-ler.png"; fi
+  if [ "$volta$n" = 11 ]; then waitlog "linhas=" 90; sleep 1; adb exec-out screencap -p </dev/null > "$OUT/a-ler.png"; fi
   waitlog "resultado " 100
   got=$(log | sed -n 's/.*resultado title=//p' | tr -d '\r' | head -1)
-  [ "${got^^}" = "${title^^}" ]; r=$?; ok $r "cartaz $n: esperado «$title», lido «$got»"
+  [ "${got^^}" = "${title^^}" ]; r=$?; ok $r "volta $volta, cartaz $n: esperado «$title», lido «$got»"
   [ $r = 0 ] || log | grep GFCover | tail -6 | tee -a "$OUT/resultado.txt"
   sleep 1
 done 3< "$CARTAZES/esperado.txt"
+done
 
 # com permissão: a câmara abre e fecha ao sair para o ecrã principal e ao bloquear
 adb shell pm grant $PKG android.permission.CAMERA
@@ -56,6 +58,7 @@ sleep 1; adb exec-out screencap -p > "$OUT/recusada.png"
 adb shell pm grant $PKG android.permission.CAMERA
 open; waitlog "resultado failed" 40; ok $? "sem título legível desiste sozinho"
 ! adb logcat -d | grep -E "FATAL EXCEPTION" -A8 | grep -q $PKG; ok $? "sem erro fatal"
+adb logcat -d | grep -A30 "FATAL EXCEPTION" | head -60 >> "$OUT/resultado.txt"
 adb logcat -d -b crash | tail -60 > "$OUT/crash.txt"
 adb logcat -d | grep -E "FATAL|AndroidRuntime" -A14 | head -80 >> "$OUT/crash.txt"
 adb logcat -d -s GFCover:* TransportRuntime:* MlKit:* | tail -40 > "$OUT/log.txt"
