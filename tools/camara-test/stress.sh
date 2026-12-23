@@ -2,7 +2,7 @@
 # «Ler capa» aberta e fechada muitas vezes (a meio da leitura, permissão recusada, segundo plano, ecrã bloqueado, sempre no mesmo processo quando dá),
 # e no fim o caminho completo botão -> câmara -> ficha. Guarda registo de falhas, dropbox, tombstones e exit-info. Uso: APK=app.apk CARTAZES=pasta bash stress.sh out
 PKG=io.github.gabrielxyz404.gabiflix
-OUT="$1"; mkdir -p "$OUT"; FAIL=0; RONDAS=${RONDAS:-8}
+OUT="$1"; mkdir -p "$OUT"; FAIL=0; RONDAS=${RONDAS:-10}
 res() { echo "$*" | tee -a "$OUT/resultado.txt"; }
 ok() { if [ "$1" = 0 ]; then res "OK    $2"; else res "FALHA $2"; FAIL=1; fi; }
 pid() { adb shell pidof -s $PKG </dev/null | tr -d '\r'; }
@@ -20,15 +20,17 @@ passo() {   # $1 = nome do caso
 }
 
 adb install -r "$APK" >/dev/null; ok $? instalou
+# os cartazes entram antes do «adb root»: copiados como root a app não os lê
+DIR=/sdcard/Android/data/$PKG/files
+adb shell mkdir -p $DIR; adb push "$CARTAZES"/*.png $DIR/ >/dev/null
 adb root >/dev/null 2>&1; sleep 3; adb wait-for-device
 adb logcat -G 16M; adb logcat -b all -c
-DIR=/sdcard/Android/data/$PKG/files
-adb shell mkdir -p $DIR; adb push "$CARTAZES"/*.png $DIR/ >/dev/null; adb shell chmod -R 777 $DIR
 
 for r in $(seq 1 $RONDAS); do
   adb shell pm grant $PKG android.permission.CAMERA
   # 1) imagem lida até ao fim
   n=$(lidas); start --es gfFrame $DIR/$((r % 4 + 1)).png; for _ in $(seq 90); do [ "$(lidas)" -gt "$n" ] && break; sleep 1; done; [ "$(lidas)" -gt "$n" ]; ok $? "ronda $r: cartaz lido até ao fim"; sleep 1; passo "lida até ao fim"
+  adb logcat -d -s GFCover:I | grep -q "ilegível" && { ok 1 "o cartaz de teste não se lê"; break; }
   # 2) sair a meio da leitura (o leitor fecha com uma leitura em curso) e voltar logo a abrir, no mesmo processo
   start --es gfFrame $DIR/1.png; nap 0.2 7; key BACK; passo "sair a meio da leitura"
   start --es gfFrame $DIR/2.png; nap 0 1; key BACK; start --es gfFrame $DIR/3.png; nap 0 3; key BACK; passo "fechar e reabrir logo"
@@ -44,12 +46,14 @@ for r in $(seq 1 $RONDAS); do
 done
 ok $([ "$(mortes)" = 0 ]; echo $?) "$conta aberturas sem a app morrer"
 
+if [ "$(adb shell getprop ro.build.version.sdk | tr -d '\r')" -ge 30 ]; then   # o WebView do emulador 29 é velho demais para o site
 # caminho completo: botão da Pesquisa -> câmara (com o cartaz) -> ficha do filme, com o site desta branch e a pesquisa de verdade
 adb shell am force-stop $PKG; adb shell pm grant $PKG android.permission.CAMERA
 adb shell am start -W -n $PKG/.MainActivity --es gfTestWeb "'http://10.0.2.2:8099/ui/index.html#/search'" --es gfFrame $DIR/real.png </dev/null >>"$OUT/am.txt" 2>&1
 python3 tools/camara-test/caminho.py "$OUT" | tee -a "$OUT/resultado.txt"; ok ${PIPESTATUS[0]} "caminho completo botão -> câmara -> ficha"
 ok $([ "$(mortes)" = 0 ]; echo $?) "sem a app morrer no fim"
 
+fi
 adb logcat -d -b crash > "$OUT/logcat-crash.txt"
 adb logcat -d -b main,system | grep -E "FATAL|AndroidRuntime|ANR in|has died|GFCover|libc    |DEBUG   " | tail -1500 > "$OUT/logcat.txt"
 for t in data_app_crash data_app_native_crash data_app_anr system_app_crash; do echo "=== $t"; adb shell dumpsys dropbox --print $t; done > "$OUT/dropbox.txt" 2>&1
