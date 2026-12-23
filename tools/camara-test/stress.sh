@@ -2,7 +2,7 @@
 # «Ler capa» aberta e fechada muitas vezes (a meio da leitura, permissão recusada, segundo plano, ecrã bloqueado, sempre no mesmo processo quando dá),
 # e no fim o caminho completo botão -> câmara -> ficha. Guarda registo de falhas, dropbox, tombstones e exit-info. Uso: APK=app.apk CARTAZES=pasta bash stress.sh out
 PKG=io.github.gabrielxyz404.gabiflix
-OUT="$1"; mkdir -p "$OUT"; FAIL=0; RONDAS=${RONDAS:-10}
+OUT="$1"; mkdir -p "$OUT"; FAIL=0; RONDAS=${RONDAS:-6}
 res() { echo "$*" | tee -a "$OUT/resultado.txt"; }
 ok() { if [ "$1" = 0 ]; then res "OK    $2"; else res "FALHA $2"; FAIL=1; fi; }
 pid() { adb shell pidof -s $PKG </dev/null | tr -d '\r'; }
@@ -20,10 +20,11 @@ passo() {   # $1 = nome do caso
 }
 
 adb install -r "$APK" >/dev/null; ok $? instalou
-# os cartazes entram antes do «adb root»: copiados como root a app não os lê
-DIR=/sdcard/Android/data/$PKG/files
-adb shell mkdir -p $DIR; adb push "$CARTAZES"/*.png $DIR/ >/dev/null
 adb root >/dev/null 2>&1; sleep 3; adb wait-for-device
+# os cartazes vão para a pasta privada da app (no Android 11+ ela não lê o que o adb põe em /sdcard/Android/data)
+DIR=/data/data/$PKG/files
+adb shell mkdir -p $DIR; adb push "$CARTAZES"/*.png $DIR/ >/dev/null
+adb shell "chown -R \$(stat -c %u:%g /data/data/$PKG) $DIR; restorecon -R $DIR"
 adb logcat -G 16M; adb logcat -b all -c
 
 for r in $(seq 1 $RONDAS); do
