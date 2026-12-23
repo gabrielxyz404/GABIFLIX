@@ -38,14 +38,17 @@ html[data-fp-amoled] .fp-trl-shade { background: linear-gradient(#000 var(--safe
 .fp-trl-space { flex: 1 1 0; min-height: 8px; }
 .is-tt .fp-trl-video { position: relative; flex: none; align-self: center; width: min(100%, (100vh - 300px) * 16 / 9); min-width: 200px; }
 .is-tt .fp-trl-video img { display: block; }
-.is-tt.is-metered .fp-trl-go { width: 68px; height: 68px; margin: -34px 0 0 -34px; border-radius: 50%; background: #F4F4F6; color: #0B0B0F; box-shadow: 0 2px 18px rgba(0,0,0,.6); }
+.is-tt .fp-trl-go { width: 68px; height: 68px; margin: -34px 0 0 -34px; border-radius: 50%; background: #F4F4F6; color: #0B0B0F; box-shadow: 0 2px 18px rgba(0,0,0,.6); }
+/* a tocar sozinho não se mostra botão ao deslizar; aparece em pausa, com a poupança de dados, ou se o vídeo não arrancar em 4 s */
+.is-tt:not(.is-metered) .fp-trl-row:not(.is-paused) .fp-trl-go { opacity: 0; }
+.is-tt:not(.is-metered) .fp-trl-row.is-cur:not(.is-paused) .fp-trl-go { animation: fp-trl-go 1ms 4s forwards; }
+@keyframes fp-trl-go { to { opacity: 1; } }
 .is-tt .fp-trl-player, .is-tt .fp-trl-player.is-on { pointer-events: none; }
 .fp-trl-below { position: relative; flex: 1.45 1 0; min-height: -webkit-min-content; min-height: min-content; display: flex; align-items: flex-end; gap: 8px; padding: 6px 6px 0 16px; text-shadow: 0 1px 5px rgba(0,0,0,.9); }
 .fp-trl-info { flex: 1; min-width: 0; padding-bottom: 6px; }
 .is-tt .fp-trl-name { display: block; width: 100%; min-height: 34px; text-shadow: inherit; }
 .is-tt .fp-trl-t { font-size: 23px; }
 .is-tt .fp-trl-m { color: #dcdce2; white-space: nowrap; }
-.fp-trl-yt { display: inline-block; padding: 12px 6px; margin: -12px -6px; color: #dcdce2; text-decoration: underline; text-underline-offset: 2px; }
 .fp-trl-desc { margin: 6px 0 0; min-height: 1.4em; font-size: 14px; line-height: 1.4; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .fp-trl-acts { flex: none; display: flex; flex-direction: column; align-items: center; gap: 8px; width: 68px; }
 .fp-trl-acts .fp-trl-btn { flex-direction: column; gap: 4px; width: 68px; padding: 0; background: none; color: #fff; font-size: 11px; white-space: nowrap; border-radius: 14px; }
