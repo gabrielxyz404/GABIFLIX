@@ -133,6 +133,20 @@ class ServiceIcon extends View {
                 p.moveTo(26, 12); p.lineTo(86, 50); p.lineTo(26, 88); p.close();
                 c.drawPath(p, fill);
                 break;
+            case "shuffle": // «Surpresa»: duas setas que se cruzam
+                line.setStrokeWidth(8);
+                p.moveTo(10, 28); p.lineTo(28, 28); p.cubicTo(50, 28, 52, 72, 74, 72); p.lineTo(86, 72);
+                p.moveTo(10, 72); p.lineTo(28, 72); p.cubicTo(50, 72, 52, 28, 74, 28); p.lineTo(86, 28);
+                p.moveTo(76, 17); p.lineTo(88, 28); p.lineTo(76, 39);
+                p.moveTo(76, 61); p.lineTo(88, 72); p.lineTo(76, 83);
+                c.drawPath(p, line);
+                break;
+            case "film": // «Trailer»: ecrã com o triângulo
+                line.setStrokeWidth(8);
+                c.drawRoundRect(new RectF(10, 20, 90, 80), 10, 10, line);
+                p.moveTo(42, 36); p.lineTo(64, 50); p.lineTo(42, 64); p.close();
+                c.drawPath(p, fill);
+                break;
             case "plus":
                 line.setStrokeWidth(12);
                 c.drawLine(50, 14, 50, 86, line);

@@ -228,10 +228,10 @@
         root.setAttribute('data-fp-route', route || 'home');
         top.classList.toggle('is-home', home);
         top.classList.toggle('is-detail', route === 'detail');
-        var cfg = route === 'settings', lib = route === 'library', srch = route === 'search', adn = route === 'addons', dl = route === 'transferencias';
+        var cfg = route === 'settings', lib = route === 'library', srch = route === 'search', adn = route === 'addons', dl = route === 'transferencias', trl = route === 'trailers';
         var wideApp = FP.app === 'mac' || (FP.app === 'android' && mac);   // Mac e tablet Android: o mesmo topo (voltar + nome «FramePlay» que leva ao Início); a barra lateral do tablet não tem ligações
-        backBtn.hidden = home || (wideApp ? false : ((cfg && mac) || lib || srch || adn));   // Mac: a seta de voltar em todas as páginas internas, como o topo compacto do telemóvel
-        logoBox.hidden = !(home || cfg || lib || srch || adn || dl) || (FP.app === 'mac' && mac && route === 'servico');
+        backBtn.hidden = home || (wideApp ? false : ((cfg && mac) || lib || srch || adn || trl));   // Mac: a seta de voltar em todas as páginas internas, como o topo compacto do telemóvel
+        logoBox.hidden = !(home || cfg || lib || srch || adn || dl || trl) || (FP.app === 'mac' && mac && route === 'servico');
         var showHome = wideApp && route !== 'login' && route !== 'perfis';
         homeBtn.hidden = !showHome; svcSlot.hidden = !(svcNode && route === 'servico');
         if (route !== 'servico' && svcNode) { svcNode = null; applySvc(); }
@@ -240,12 +240,12 @@
         logoBox.classList.toggle('is-search', isSearch);
         titleEl.hidden = route === 'servico' || (srch && !isSearch);
         if (isSearch) { logoBox.setAttribute('role', 'button'); logoBox.tabIndex = 0; logoBox.setAttribute('aria-label', FP.t('Pesquisar')); titleEl.textContent = FP.t('Pesquisar'); }
-        else { logoBox.removeAttribute('role'); logoBox.removeAttribute('tabindex'); logoBox.removeAttribute('aria-label'); titleEl.textContent = cfg ? FP.t('Definições') : lib ? FP.t('Mais tarde') : adn ? 'Addons' : dl ? FP.t('Transferências') : FP.t('Início'); }
+        else { logoBox.removeAttribute('role'); logoBox.removeAttribute('tabindex'); logoBox.removeAttribute('aria-label'); titleEl.textContent = cfg ? FP.t('Definições') : lib ? FP.t('Mais tarde') : adn ? 'Addons' : trl ? 'Trailers' : dl ? FP.t('Transferências') : FP.t('Início'); }
         // sem rede só há as transferências e os perfis: separadores que voltariam ao mesmo sítio não se mostram
-        bnav.hidden = route === 'login' || route === 'perfis' || mac || !!FP.offline || !(home || lib || srch || adn || route === 'transferencias');
+        bnav.hidden = route === 'login' || route === 'perfis' || mac || !!FP.offline || !(home || lib || srch || adn || trl || route === 'transferencias');
         // Pesquisar e Mais tarde: o Tab vai do campo/lista aos filtros e aos cartões (os botões do cabeçalho e da barra de baixo não entram na sequência)
         [].forEach.call(document.querySelectorAll('.fp-top-btn, .fp-tab'), function (b) { if (lib || srch || adn) b.tabIndex = -1; else b.removeAttribute('tabindex'); });
-        var cur = route === 'transferencias' || adn ? '' : lib ? 'clock' : srch ? 'search' : 'home';
+        var cur = route === 'transferencias' || adn || trl ? '' : lib ? 'clock' : srch ? 'search' : 'home';
         [].forEach.call(bnav.querySelectorAll('.fp-tab'), function (a) { var n = a.getAttribute('data-fp').slice(4), on = n === cur; a.classList.toggle('selected', on); setIcon(a, n, on, 23.8); });
         FP._side.hidden = route === 'login' || route === 'perfis' || nf || !mac || !!FP.app;
         var scur = adn ? '' : cfg ? 'gear' : lib ? 'clock' : srch ? 'search' : 'home';

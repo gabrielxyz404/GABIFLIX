@@ -60,6 +60,11 @@ key DPAD_DOWN; shot t-inicio-foco-2 2
 key DPAD_DOWN; shot t-inicio-foco-3 2
 key DPAD_RIGHT DPAD_RIGHT; shot t-inicio-foco-3b 1
 tela_abre; espera TvHomeActivity 45; sleep 8; key DPAD_UP; shot t-inicio-barra-topo 1; key DPAD_RIGHT; shot t-inicio-barra-topo2 1
+# «Surpresa»: é o 1.º botão do topo (abre o nome com o foco); o resultado, sem conta, sai dos populares (nunca carrega em «Ver»)
+tela_abre; espera TvHomeActivity 45; sleep 8; key DPAD_UP; shot t-surpresa-botao 1; key DPAD_CENTER
+if espera TvSurpresaActivity 30; then ok "surpresa: o botão do topo abre o ecrã"; else mau "surpresa: o ecrã não abriu ($(foco))"; fi
+shot t-surpresa-resultado 20; key DPAD_RIGHT; shot t-surpresa-resultado-foco 1
+key BACK; sleep 2; if viva && foco | grep -q TvHomeActivity; then ok "surpresa: o Voltar volta à Início"; else mau "surpresa: o Voltar não voltou à Início ($(foco))"; fi
 tela_abre --ez gfTestHomeContinue true; espera TvHomeActivity 45; sleep 8; key DPAD_DOWN DPAD_DOWN; shot t-inicio-continuar-foco 2
 key DPAD_DOWN; shot t-inicio-continuar-foco-b 2
 
