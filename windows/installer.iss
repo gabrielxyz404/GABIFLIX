@@ -37,6 +37,7 @@ Name: "desktopicon"; Description: "Atalho no ambiente de trabalho"
 [InstallDelete]
 ; numa atualização não ficam módulos de versões anteriores do motor de vídeo
 Type: filesandordirs; Name: "{app}\libvlc"
+Type: filesandordirs; Name: "{app}\motor"
 
 [Files]
 #ifdef X64

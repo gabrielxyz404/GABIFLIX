@@ -1,5 +1,5 @@
 // Leitor com libVLC. O vídeo é desenhado numa janela; os comandos (os do Mac, estilo «Limpo») são o leitor.html num WebView2 transparente por cima.
-// O motor de legendas (acerto pelo som, tradução) é trabalho à parte: ver windows/LEITOR.md.
+// As legendas (procura, escolha, acerto pelo som) são do motor: Legendas.cs, MotorLegendas.cs e windows/LEITOR.md.
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -28,6 +28,7 @@ namespace FramePlay
         public long SourceSize;
         public bool SourceClaim4k;
         public int Switches;
+        public MotorLegendas Motor;   // o processo das legendas, herdado do leitor anterior
         public List<KeyValuePair<string, string>> Bases = new List<KeyValuePair<string, string>>();
         public HashSet<string> TriedIds = new HashSet<string>(), TriedUrls = new HashSet<string>();
         public List<Uri> Subs = new List<Uri>();
@@ -115,10 +116,11 @@ namespace FramePlay
 
         [DllImport("kernel32.dll")] static extern uint SetThreadExecutionState(uint flags);
 
+        static void IniciarVlc() => Core.Initialize(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "libvlc", RuntimeInformation.ProcessArchitecture == Architecture.Arm64 ? "win-arm64" : "win-x64"));
+
         static LibVLC Library()
         {
-            var arch = RuntimeInformation.ProcessArchitecture == Architecture.Arm64 ? "win-arm64" : "win-x64";
-            Core.Initialize(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "libvlc", arch));
+            IniciarVlc();
             var lib = new LibVLC("--no-video-title-show", "--no-snapshot-preview", "--no-osd");
             // registo do motor só nos testes (e limpo): nunca endereços
             if (Args.Has("--test-data"))
@@ -163,9 +165,8 @@ namespace FramePlay
             {
                 SetThreadExecutionState(0x80000003);   // o ecrã não se desliga a meio do filme
                 mp.Play(media);
-                foreach (var u in p.Subs) external.Add(new KeyValuePair<string, string>("Legenda " + (external.Count + 1), u.AbsoluteUri));
                 tick.Start();
-                var subsTask = FetchSubs();
+                var subsTask = AbrirMotor();
                 await StartUi();
             };
             Activated += (a, b) => { if (ready) ui.Focus(); };
@@ -252,6 +253,7 @@ namespace FramePlay
                 case "size": SetSize(size + (int)n); break;
                 case "delay": SetDelay(delayMs + n); break;
                 case "delayreset": SetDelay(0); break;
+                case "fala": Sincronizar(); break;
                 case "card": var card = v.Split(':'); if (card.Length == 2) Card(card[0], card[1]); break;
                 case "skipintro": SkipNow(); break;
                 case "scale": fill = !fill; ApplyScale(); SavePrefs(); break;
@@ -317,8 +319,8 @@ namespace FramePlay
         }
         void SetDelay(long ms)
         {
-            delayMs = Math.Max(-MaxDelayMs, Math.Min(MaxDelayMs, ms));
-            mp.SetSpuDelay(delayMs * 1000);
+            PorAtraso(ms);
+            motor?.Enviar(new { c = "atraso", ms = delayMs });
         }
         static string Signed(long ms) => ms == 0 ? "0,0 s" : (ms > 0 ? "+" : "−") + (Math.Abs(ms) / 1000.0).ToString("0.0", System.Globalization.CultureInfo.InvariantCulture).Replace('.', ',') + " s";
         void SavePrefs() => Data.Write(Prefs, new { volume, size, fill });
@@ -389,7 +391,7 @@ namespace FramePlay
             switch (id.Substring(0, at))
             {
                 case "a": mp.SetAudioTrack((int)n); break;
-                case "s": cues = null; cueIndex = -1; mp.SetSpu((int)n); mp.SetSpuDelay(delayMs * 1000); break;
+                case "s": cues = null; cueIndex = -1; mp.SetSpu((int)n); mp.SetSpuDelay(delayMs * 1000); DizerLegenda(); break;
                 case "x": if (n >= 0 && n < external.Count) { var _ = LoadSub((int)n); } break;
                 case "d": SetDelay(n == 0 ? 0 : delayMs + n); Notice("Atraso da legenda: " + Signed(delayMs)); break;
                 case "z": SetSize((int)n); break;
@@ -410,14 +412,17 @@ namespace FramePlay
             try
             {
                 byte[] bytes;
-                using (var http = new HttpClient { Timeout = TimeSpan.FromSeconds(20), MaxResponseContentBufferSize = 8 << 20 }) bytes = await http.GetByteArrayAsync(external[i].Value);
+                if (i < doMotor) bytes = File.ReadAllBytes(external[i].Value);
+                else using (var http = new HttpClient { Timeout = TimeSpan.FromSeconds(20), MaxResponseContentBufferSize = 8 << 20 }) bytes = await http.GetByteArrayAsync(external[i].Value);
                 var list = Legenda.Parse(Legenda.Decode(bytes));
                 if (finished) return;
-                if (list.Count == 0) { cues = null; cueIndex = -1; mp.AddSlave(MediaSlaveType.Subtitle, external[i].Value, true); return; }   // ASS e outros: desenha o libVLC
+                if (list.Count == 0) { cues = null; cueIndex = -1; DizerLegenda(); mp.AddSlave(MediaSlaveType.Subtitle, external[i].Value, true); return; }   // ASS e outros: desenha o libVLC
+                var mudou = cueIndex != i;
                 cues = list; cueIndex = i; mp.SetSpu(-1);
+                if (mudou) DizerLegenda();
                 Data.Log("leitor: legenda descarregada, falas=" + list.Count);
             }
-            catch (Exception e) when (e is HttpRequestException || e is TaskCanceledException || e is UriFormatException || e is InvalidOperationException) { Notice("Não consegui descarregar a legenda"); }
+            catch (Exception e) when (e is HttpRequestException || e is TaskCanceledException || e is UriFormatException || e is InvalidOperationException || e is IOException) { Notice("Não consegui descarregar a legenda"); }
         }
 
         /// legendas dos addons da conta (só português e inglês); os endereços nunca vão para os registos
@@ -470,6 +475,7 @@ namespace FramePlay
             if (!volumeSet && t > 0) { volumeSet = true; mp.Volume = volume; ApplyScale(); }
             var shown = held ? Math.Max(0, seeker.ShownTarget(Now)) : Math.Max(0, t);
             var busy = !fatal && (t <= 0 || seeker.SpinnerWanted(Now) || (buffering && mp.IsPlaying));
+            DizerEstado(Math.Max(0, t), busy);
             var cue = cues == null ? "" : Legenda.At(cues, shown, delayMs);
             // com os comandos escondidos só interessa o que se vê: a legenda e o indicador
             var state = chrome ? Json.Text(new { type = "s", t = shown / 500 * 500, len = length, playing = mp.IsPlaying, busy, title = play.Title, fill, fs = fullscreen, delay = delayMs, size = Sizes[size].Value, cue })
@@ -522,6 +528,7 @@ namespace FramePlay
             // fechado antes de a retoma chegar ao ponto guardado: o progresso fica o que era
             if (resume.Active || resume.Failed) t = play.StartMs;   // nunca chegou ao ponto guardado: fica o antigo
             SetThreadExecutionState(0x80000000);
+            LargarMotor();
             // para «Copiar informações do PC»: codec e tamanho, nunca o título
             foreach (var v in (media.Tracks ?? new MediaTrack[0]).Where(x => x.TrackType == TrackType.Video).Take(1))
                 Data.Write(Diagnostico.LastVideo, new { video = Fourcc(v.Codec) + " " + v.Data.Video.Width + "x" + v.Data.Video.Height, hw = hardware });
@@ -550,6 +557,9 @@ namespace FramePlay
                         " descodificados=" + st.DecodedVideo + " mostrados=" + st.DisplayedPictures + " perdidos=" + st.LostPictures + " som=" + st.DecodedAudio + " buffersSom=" + st.PlayedAudioBuffers);
                     break;
                 case "p-pause": Toggle(); break;
+                case "p-fala": Sincronizar(); break;
+                case "p-delay": SetDelay(long.Parse(a[1])); break;
+                case "p-motor": Data.Log("estado atraso=" + delayMs + " emUso=" + CurrentSub() + " doMotor=" + doMotor + " motor=" + (motor != null && motor.Vivo ? "vivo" : "nao") + " abertura=" + (aberturaPeloSom == null ? "-" : aberturaPeloSom.Value.From + ":" + aberturaPeloSom.Value.To) + " fala=«" + (cues == null ? "" : Legenda.At(cues, mp.Time, delayMs)) + "»"); break;
                 case "p-card": Card(a[1], a[2]); break;
                 case "p-skip": SkipNow(); break;
                 case "p-report": var rep = Report(); break;

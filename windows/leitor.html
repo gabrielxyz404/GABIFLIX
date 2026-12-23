@@ -61,6 +61,7 @@ body:not(.idle) #cue.up { bottom: calc(42px * var(--b) + 90px * var(--k)); }
 #sync { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 432px; max-height: calc(100% - 40px); overflow: auto; padding: 20px 24px; border-radius: 18px; background: rgba(40,40,42,.94); text-align: center; display: none; }
 #sync h2 { font-size: 22px; margin: 0 0 6px; } #sync h3 { font-size: 20px; margin: 8px 0; }
 #sync p { margin: 8px 0 6px; font-size: 14px; } #sync small { display: block; color: #a1a1a1; font-size: 12px; margin: 8px 0; }
+#sync small.tom1 { color: #7bd88f; } #sync small.tom2 { color: #ffc857; } #sync #motor-estado { min-height: 2.6em; }
 #sync .row { display: flex; justify-content: center; gap: 12px; margin: 6px 0; }
 #sync .row button { min-width: 62px; padding: 3px 12px; border-radius: 12px; background: rgba(255,255,255,.16); border: 1px solid rgba(255,255,255,.18); font-weight: 700; font-size: 15px; }
 #sync .row button.focus { border: 2px solid #fff; padding: 2px 11px; }
@@ -187,8 +188,8 @@ body:not(.idle) #cue.up { bottom: calc(42px * var(--b) + 90px * var(--k)); }
     show();
   }
 
-  // ---------- painel «Sincronizar legenda» (atraso manual; o acerto pelo som é do motor, que ainda não há no Windows) ----------
-  var rows = [], focus = [0, 0];
+  // ---------- painel «Sincronizar legenda» (atraso manual e o acerto pelo som, feito pelo motor) ----------
+  var rows = [], focus = [0, 0], motorT = 'Ouve o filme e acerta a legenda sozinho.', motorTom = 0;
   function setFocus(r, c) {
     r = Math.max(0, Math.min(rows.length - 1, r)); c = Math.max(0, Math.min(rows[r].length - 1, c)); focus = [r, c];
     rows.forEach(function (row, i) { row.forEach(function (b, j) { b.classList.toggle('focus', i === r && j === c); }); });
@@ -198,7 +199,7 @@ body:not(.idle) #cue.up { bottom: calc(42px * var(--b) + 90px * var(--k)); }
     var r = document.createElement('div'); r.className = 'row';
     var bs = list.map(function (o) {
       var b = document.createElement('button'), hold = null, since = 0, held = false; b.textContent = o[0];
-      function step(m) { if (o[1] === 'close') closeSync(); else if (o[1] === 0) send('delayreset'); else send('delay', o[1] * m); }
+      function step(m) { if (o[1] === 'close') closeSync(); else if (o[1] === 'fala') send('fala'); else if (o[1] === 0) send('delayreset'); else send('delay', o[1] * m); }
       b.addEventListener('pointerdown', function () {
         held = false; since = Date.now(); if (typeof o[1] !== 'number' || !o[1]) return;
         hold = setTimeout(function again() { held = true; var el = (Date.now() - since) / 1000; step(el < 1.5 ? 1 : el < 3 ? 3 : el < 5 ? 10 : 30); hold = setTimeout(again, 150); }, 400);
@@ -222,8 +223,10 @@ body:not(.idle) #cue.up { bottom: calc(42px * var(--b) + 90px * var(--k)); }
     p.appendChild(row([['\u22120,1 s', -100], ['+0,1 s', 100]]));
     p.appendChild(row([['\u22120,5 s', -500], ['+0,5 s', 500], ['Repor', 0]]));
     p.appendChild(text('small', 'Segure o botão para repetir (acelera). Setas escolhem, Enter aplica, Esc fecha.'));
+    var f = row([['Sincronizar pela fala', 'fala']]); p.insertBefore(f, p.children[2]); rows.unshift(rows.pop());
+    var e = text('small', motorT, 'motor-estado'); e.className = 'tom' + motorTom; p.insertBefore(e, f.nextSibling);
     p.appendChild(row([['Fechar', 'close']]));
-    p.style.display = 'block'; setFocus(1, 0); show();
+    p.style.display = 'block'; setFocus(0, 0); show();
   }
   function closeSync() { $('sync').style.display = 'none'; show(); }
 
@@ -277,6 +280,7 @@ body:not(.idle) #cue.up { bottom: calc(42px * var(--b) + 90px * var(--k)); }
     else if (m.type === 'fatal') { $('fatal').textContent = m.text; $('fatal').hidden = false; $('spinner').style.display = 'none'; show(); }
     else if (m.type === 'show') show(m.ms);
     else if (m.type === 'sync') openSync();
+    else if (m.type === 'motor') { motorT = m.t || 'Ouve o filme e acerta a legenda sozinho.'; motorTom = m.tom; var me = $('motor-estado'); if (me) { me.textContent = motorT; me.className = 'tom' + motorTom; } }
     else if (m.type === 'click') { var el = document.querySelector(m.sel); if (el) el.click(); }
   });
   show(); send('ready');

@@ -10,6 +10,11 @@ on:
     branches: [main, 'win-run-**']
     paths:
       - windows/**
+      # o motor de legendas do Windows é compilado destas classes
+      - android/app/src/main/java/io/github/gabrielxyz404/gabiflix/audiosync/**
+      - android/app/src/main/java/io/github/gabrielxyz404/gabiflix/AudioSync*.java
+      - android/app/src/main/java/io/github/gabrielxyz404/gabiflix/Subtitle*.java
+      - android/app/src/main/java/io/github/gabrielxyz404/gabiflix/NextPrep.java
       - tools/windows/**
       - VERSAO
       - .github/workflows/windows.yml
@@ -29,6 +34,16 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: '3.12' }
+      - uses: actions/setup-java@v4
+        id: jdkarm
+        with: { distribution: temurin, java-version: '21', architecture: aarch64 }
+      - uses: actions/setup-java@v4
+        id: jdkx64
+        with: { distribution: temurin, java-version: '21', architecture: x64 }
+      - name: Os dois JDK (para a JRE reduzida de cada arquitetura)
+        run: |
+          "JDK_ARM64=${{ steps.jdkarm.outputs.path }}" >> $env:GITHUB_ENV
+          "JDK_X64=${{ steps.jdkx64.outputs.path }}" >> $env:GITHUB_ENV
       - name: Ícone, WebView2 e compilador do instalador
         run: |
           pip install -q pillow

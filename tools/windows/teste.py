@@ -1,6 +1,6 @@
 """Prova da app de Windows no CI: instala em silêncio, abre, navega (conta e metadados de imitação, os mesmos de tools/ui-propria-test), abre o leitor
 com vídeos de prova, mede memória/CPU/arranque, atualiza e desinstala. Uso: python teste.py <pasta com os instaladores> <pasta de saída>"""
-import ctypes, ctypes.wintypes, functools, hashlib, http.server, json, os, re, shutil, socketserver, subprocess, sys, threading, time, traceback, urllib.request
+import ctypes, ctypes.wintypes, functools, hashlib, http.server, io, json, os, re, shutil, socketserver, subprocess, sys, threading, time, traceback, urllib.request
 import psutil
 from PIL import ImageGrab
 from playwright.sync_api import sync_playwright
@@ -8,6 +8,9 @@ from playwright.sync_api import sync_playwright
 RAIZ = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 sys.path.insert(0, os.path.join(RAIZ, 'tools', 'ui-propria-test'))
 import mocks
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import motor_media
+LEGENDAS = {}
 
 INST, OUT = os.path.abspath(sys.argv[1]), os.path.abspath(sys.argv[2])
 os.makedirs(OUT, exist_ok=True)
@@ -38,6 +41,10 @@ class H(http.server.SimpleHTTPRequestHandler):
         if p.startswith('/media/'): return os.path.join(MEDIA, os.path.basename(p))
         return super().translate_path(path)
     def send_head(self):
+        m = re.match(r'/addon/subtitles/\w+/(tt[\d]+)', self.path)
+        if m:   # o addon de legendas de imitação (motor_media)
+            b = motor_media.addon(BASE + '/media', LEGENDAS.get(m.group(1), [])); self.send_response(200); self.send_header('Content-Type', 'application/json'); self.send_header('Content-Length', str(len(b))); self.end_headers()
+            return io.BytesIO(b)
         f = self.translate_path(self.path)
         rng = self.headers.get('Range')
         if not rng or not os.path.isfile(f): return super().send_head()
@@ -585,6 +592,51 @@ def prova_leitor(pw):
     shutil.copy(os.path.join(a.dir, 'app.log'), os.path.join(OUT, 'app-leitor.log'))
     a.fechar()
 
+def motor_estado(a, page):
+    antes = len(a.log()); a.cmd('p-motor', page=page); m = a.wait_log(r'estado atraso=(-?\d+) emUso=(\S+) doMotor=(\d+) motor=(\w+) abertura=(\S+)', 8, antes, page)
+    return dict(zip(('atraso', 'uso', 'n', 'motor', 'abertura'), m.groups())) if m else {}
+def javas(): return [p for p in psutil.process_iter(['name', 'exe']) if p.info['name'] == 'java.exe' and 'FramePlay' in (p.info['exe'] or '')]
+
+def prova_motor(pw):
+    """o motor de legendas dentro da app instalada: voz sintética do Windows, addon de imitação"""
+    import imageio_ffmpeg
+    def falar(t, w):
+        subprocess.run(['powershell', '-NoProfile', '-Command', "Add-Type -AssemblyName System.Speech; $s=New-Object System.Speech.Synthesis.SpeechSynthesizer; $f=New-Object System.Speech.AudioFormat.SpeechAudioFormatInfo(16000,"
+                        "[System.Speech.AudioFormat.AudioBitsPerSample]::Sixteen,[System.Speech.AudioFormat.AudioChannel]::Mono); $s.SetOutputToWaveFile('%s',$f); $s.Speak('%s'); $s.Dispose()" % (w, t)], check=True)
+    motor_media.preparar(MEDIA, imageio_ffmpeg.get_ffmpeg_exe(), falar)
+    LEGENDAS.update({'tt0000011': [('atrasada.srt', 'por')], 'tt0000012': [('outro.srt', 'por'), ('certa.srt', 'por'), ('outro2.srt', 'pob')]})
+    st = mocks.State(); a = App('motor', extra=['--test-subs', BASE + '/addon']); ctx, page = a.connect(pw); mocks.install(ctx, st)
+    ctx.add_init_script("localStorage.setItem('fp.auth2', JSON.stringify({key:'fake-auth-key',email:'tester@example.com'}))")
+    page.goto(UI + '#/'); page.wait_for_timeout(5000)
+    V = BASE + '/media/voz.mkv?chave=SEGREDO'
+    t0 = time.time(); tocar(page, V, 'tt0000011', 'Prova voz', '360p')
+    check('motor: entrega as legendas do addon', a.wait_log(r'legendas do motor: 1', 60, 0, page))
+    m = a.wait_log(r'aplicado: atraso (-?\d+) ms', 150, 0, page); page.wait_for_timeout(1500); e = motor_estado(a, page)
+    check('motor: acerta sozinho uma legenda 3 s atrasada', m and abs(int(e.get('atraso', 0)) + 3000) <= 350, (e, round(time.time() - t0)))
+    medida('acerto automático, do toque ao acerto (s)', round(time.time() - t0)); medida('motor: as escutas', re.findall(r'motor: ouviu (.*)', a.log())[:6])
+    a.cmd('p-ui show', 'p-ui sync', page=page); page.wait_for_timeout(1500); ecra('50-painel-fala')
+    page.wait_for_timeout(15000); j = javas(); medida('motor: memória do processo Java depois de acertar (MB privados)', [round(p.memory_full_info().uss / 2**20) for p in j])
+    mem, por = a.memoria(); medida('memória a tocar com o motor (MB privados)', (mem, por)); medida('CPU a tocar com o motor parado (%)', a.cpu(8, page))
+    check('motor: um só processo auxiliar', len(j) == 1, len(j))
+    ui = camada(ctx, page); a.cmd('p-delay 1500', page=page); page.wait_for_timeout(600); antes = len(a.log())
+    if ui: ui.get_by_text('Sincronizar pela fala', exact=True).click()
+    m = a.wait_log(r'sincronizar pela fala: (Legenda sincronizada.*)', 150, antes, page); e = motor_estado(a, page); ecra('51-painel-fala-certo')
+    check('«Sincronizar pela fala»: volta a acertar por cima do ajuste à mão', m and abs(int(e.get('atraso', 0)) + 3000) <= 350, (m and m.group(1), e))
+    a.cmd('p-close', page=page); page.wait_for_timeout(2500)
+    check('motor: morre ao fechar o leitor', not javas())
+    antes = len(a.log()); tocar(page, V, 'tt0000011', 'Prova voz', '360p'); a.wait_log(r'legendas do motor: 1', 60, antes, page); page.wait_for_timeout(9000); e = motor_estado(a, page)
+    check('motor: ao reabrir, o acerto guardado sem voltar a ouvir', abs(int(e.get('atraso', 0)) + 3000) <= 350 and 'motor: ouviu' not in a.log()[antes:], e)
+    a.cmd('p-close', page=page); page.wait_for_timeout(2500)
+    antes = len(a.log()); tocar(page, V, 'tt0000012', 'Prova três', '360p'); m = a.wait_log(r'legenda trocada pelo áudio|já estava certa|aplicado: atraso', 150, antes, page); page.wait_for_timeout(1500); e = motor_estado(a, page)
+    i = int(e.get('uso', 'x:9').split(':')[1]); f = os.path.join(a.dir, 'motor', 'cache', 'legendas')
+    textos = {n: open(os.path.join(f, n), encoding='utf-8').read() for n in os.listdir(f)}; certa = open(os.path.join(MEDIA, 'certa.srt'), encoding='utf-8').read()
+    a.cmd('p-ui show', 'p-ui subs', page=page); page.wait_for_timeout(1200); ecra('52-menu-legendas-motor')
+    check('motor: entre três legendas fica com a certa', m and textos.get('2.srt') == certa and e.get('uso', '').startswith('x:') and abs(int(e['atraso'])) <= 350 and ('trocada' in a.log()[antes:] or i == 1), (e, sorted(textos)))
+    j = javas(); a.p.kill(); time.sleep(3)
+    check('motor: morre se a app cair', j and not javas(), (len(j), len(javas())))
+    log = a.log(); check('motor: nenhum endereço no registo', 'SEGREDO' not in log and 'http://' not in log and '/media/' not in log)
+    shutil.copy(os.path.join(a.dir, 'app.log'), os.path.join(OUT, 'app-motor.log')); a.fechar()
+
 def prova_atualizar():
     novo = instalador('FramePlay-Setup-seguinte.exe')
     if not os.path.isfile(novo): return
@@ -622,7 +674,7 @@ def prova_desinstalar():
     check('desinstalar tira a app e o atalho', not os.path.exists(EXE) and not atalho())
 
 with sync_playwright() as pw:
-    for f in (prova_instalar, prova_arranque_real, lambda: prova_interface(pw), lambda: prova_escalas(pw), prova_sem_internet, lambda: prova_leitor(pw), prova_atualizar, prova_desinstalar):
+    for f in (prova_instalar, prova_arranque_real, lambda: prova_interface(pw), lambda: prova_escalas(pw), prova_sem_internet, lambda: prova_leitor(pw), lambda: prova_motor(pw), prova_atualizar, prova_desinstalar):
         try: f()
         except Exception as e:
             check('a prova não rebentou', False, ''.join(traceback.format_exception_only(type(e), e)) + traceback.format_exc()[-600:])

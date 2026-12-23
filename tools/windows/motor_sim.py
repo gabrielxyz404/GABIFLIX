@@ -1,0 +1,85 @@
+"""Prova do processo auxiliar das legendas sem o leitor: faz de C# (estado, captura com o VLC de linha de comandos). Uso: motor_sim.py <pasta do motor.jar> <pasta de trabalho>; precisa de java, cvlc, ffmpeg e espeak-ng."""
+import functools, http.server, json, os, re, shutil, subprocess, sys, threading, time, wave
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import motor_media
+JAR, T = os.path.abspath(sys.argv[1]), os.path.abspath(sys.argv[2]); RAIZ = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
+def falar(t, w): subprocess.run(['espeak-ng', '-v', 'en-us', '-w', w + '.t.wav', t], check=True); subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', w + '.t.wav', '-ar', '16000', '-ac', '1', w], check=True)
+if not os.path.exists(T + '/voz.mkv'): motor_media.preparar(T, 'ffmpeg', falar)
+LISTA = {}; PEDIDOS = []
+class H(http.server.SimpleHTTPRequestHandler):
+    def log_message(self, *a): pass
+    def do_GET(self):
+        PEDIDOS.append(self.path)
+        m = re.match(r'/addon/subtitles/\w+/(tt\d+)', self.path)
+        if m:
+            b = motor_media.addon('http://127.0.0.1:8123', LISTA.get(m.group(1), [])); self.send_response(200); self.send_header('Content-Length', str(len(b))); self.end_headers(); self.wfile.write(b); return
+        f = os.path.join(T, os.path.basename(self.path.split('?')[0]))
+        if not os.path.isfile(f): self.send_error(404); return
+        n = os.path.getsize(f); r = re.match(r'bytes=(\d+)-(\d*)', self.headers.get('Range', '')); a = int(r.group(1)) if r else 0; z = int(r.group(2)) if r and r.group(2) else n - 1; z = min(z, n - 1)
+        self.send_response(206 if r else 200); self.send_header('Accept-Ranges', 'bytes'); self.send_header('Content-Length', str(z - a + 1))
+        if r: self.send_header('Content-Range', 'bytes %d-%d/%d' % (a, z, n))
+        self.end_headers()
+        with open(f, 'rb') as h:
+            h.seek(a); left = z - a + 1
+            try:
+                while left > 0: d = h.read(min(65536, left)); self.wfile.write(d); left -= len(d)
+            except OSError: pass
+threading.Thread(target=http.server.ThreadingHTTPServer(('127.0.0.1', 8123), H).serve_forever, daemon=True).start()
+
+class Motor:
+    def __init__(self, dados, limpa=True, *extra):
+        if limpa: shutil.rmtree(dados, ignore_errors=True)
+        env = {k: v for k, v in os.environ.items() if k != 'JAVA_TOOL_OPTIONS'}
+        self.p = subprocess.Popen(['java', '-Xmx256m', '-XX:+UseSerialGC', '-cp', JAR + '/motor.jar', 'io.github.gabrielxyz404.gabiflix.Motor', dados, RAIZ + '/android/app/src/main/assets/silero_v5_16k.bin',
+                                   'subsBase', 'http://127.0.0.1:8123/addon', *extra], stdin=subprocess.PIPE, stdout=subprocess.PIPE, env=env, text=True, encoding='utf-8')
+        self.msgs = []; self.log = []; self.atraso = 0; self.ativa = None; self.t0 = None; self.caps = 0; threading.Thread(target=self.ler, daemon=True).start()
+    def manda(self, **k):
+        try: self.p.stdin.write(json.dumps(k) + '\n'); self.p.stdin.flush()
+        except (OSError, ValueError): pass   # já fechou
+    def ler(self):
+        for l in self.p.stdout:
+            o = json.loads(l)
+            if o['m'] == 'log': self.log.append(o['t']); continue
+            if o['m'] == 'cap': self.caps += 1; threading.Thread(target=self.capta, args=(o,), daemon=True).start(); continue
+            if o['m'] == 'atraso': self.atraso = o['ms']
+            if o['m'] == 'usar': self.ativa = o['i']
+            print('%6.1f' % (time.time() - self.t0 if self.t0 else 0), str(o)[:260], flush=True); self.msgs.append(o)
+    def capta(self, o):
+        t = time.time(); so = '#transcode{acodec=s16l,channels=1,samplerate=48000}:std{access=file,mux=wav,dst=%s}' % o['wav']
+        subprocess.run([os.environ.get('VLC', 'vlc'), '-I', 'dummy', '--no-video', '--no-spu', '--no-sout-all', o['url'], ':start-time=%s' % (o['de'] / 1000), ':stop-time=%s' % ((o['de'] + o['dur']) / 1000), '--sout', so, 'vlc://quit'], stderr=subprocess.DEVNULL, stdout=subprocess.DEVNULL, timeout=120)
+        n = os.path.getsize(o['wav']) if os.path.exists(o['wav']) else 0
+        self.manda(c='cap', id=o['id'], ok=n > 44, fim='fim', pcm=max(0, n - 44) / 96000, seg=time.time() - t, faixa='?')
+    def abrir(self, id, video='voz.mkv', pos=60000, **k):
+        self.t0 = time.time(); self.pos = pos; self.manda(c='abrir', url='http://127.0.0.1:8123/' + video + '?chave=SEGREDO', tipo='movie', id=id, lingua='pt', subs=[], subBases='', **k)
+        def anda():
+            while self.p.poll() is None:
+                self.manda(c='estado', tocar=True, carregar=False, pausa=False, t=int(self.pos + (time.time() - self.t0) * 1000), dur=1200000, audio=-1, perdidos=0); time.sleep(0.5)
+        threading.Thread(target=anda, daemon=True).start()
+    def espera(self, f, s):
+        z = time.time() + s
+        while time.time() < z:
+            for m in self.msgs:
+                if f(m): return m
+            time.sleep(0.2)
+    def fechar(self): self.p.stdin.close(); return self.p.wait(5)
+    def rss(self): return int(re.search(r'VmRSS:\s+(\d+)', open('/proc/%d/status' % self.p.pid).read()).group(1)) // 1024
+falhas = 0
+def check(n, ok, i=''):
+    global falhas; falhas += not ok; print(('OK    ' if ok else 'FALHA ') + n, i, flush=True)
+
+LISTA['tt0000001'] = [('atrasada.srt', 'por')]
+m = Motor(T + '/d1'); m.abrir('tt0000001'); l = m.espera(lambda o: o['m'] == 'legendas', 40); check('legendas entregues', l and len(l['lista']) == 1, l and [x['nome'] for x in l['lista']])
+print('memória parada', m.rss(), 'MB'); m.manda(c='usar', i=0)
+a = m.espera(lambda o: o['m'] == 'atraso' and o['ms'] != 0, 150); check('automático: corrige os 3 s', a and abs(a['ms'] + 3000) <= 300, (a, round(time.time() - m.t0, 1))); m.espera(lambda o: o['m'] == 'acertadas', 5)
+time.sleep(3); print('memória depois', m.rss(), 'MB, capturas', m.caps); check('fecha com o leitor', m.fechar() == 0)
+check('o endereço do vídeo nunca vai para o registo', not any('SEGREDO' in x or 'http' in x for x in m.log), [x[:200] for x in m.log if 'http' in x][:2])
+m = Motor(T + '/d1', False); m.abrir('tt0000001'); m.espera(lambda o: o['m'] == 'legendas', 40); m.manda(c='usar', i=0); a = m.espera(lambda o: o['m'] == 'atraso', 10); time.sleep(8)
+check('ao reabrir: atraso guardado, sem voltar a ouvir', a and abs(a['ms'] + 3000) <= 300 and m.caps == 0, (a, m.caps))
+m.manda(c='atraso', ms=1500); time.sleep(1); m.manda(c='sincronizar'); a = m.espera(lambda o: o['m'] == 'botao', 150); check('botão: sincroniza por cima do ajuste manual', a and a['tom'] == 1 and abs(m.atraso + 3000) <= 300, (a, m.atraso)); m.fechar()
+LISTA['tt0000002'] = [('outro.srt', 'por'), ('certa.srt', 'por'), ('outro2.srt', 'pob')]
+m = Motor(T + '/d2'); m.abrir('tt0000002'); l = m.espera(lambda o: o['m'] == 'legendas', 40); print([x['nome'] for x in l['lista']]); m.manda(c='usar', i=0)
+u = m.espera(lambda o: o['m'] == 'usar' or (o['m'] == 'estado' and 'já estava certa' in o['t']), 200)
+certa = open(T + '/certa.srt').read(); i = m.ativa if m.ativa is not None else 0
+check('entre várias, o áudio fica com a certa', u and open(l['lista'][i]['ficheiro']).read() == certa, u); m.fechar()
+if '-v' in sys.argv: print('\n'.join(m.log))
+sys.exit(falhas)

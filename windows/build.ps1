@@ -45,7 +45,20 @@ $antes = (Get-ChildItem $vlc -Recurse -File | Measure-Object Length -Sum).Sum
 # fora o que um leitor não usa: interfaces, gravação/transmissão, codificadores, visualizações, descoberta na rede, controlo remoto
 foreach ($d in 'access_output', 'gui', 'lua', 'mux', 'stream_out', 'visualization', 'control', 'services_discovery', 'video_splitter') { Remove-Item "$vlc/plugins/$d" -Recurse -Force -ErrorAction SilentlyContinue }
 Get-ChildItem "$vlc/plugins" -Recurse -File -Include 'libx264*', 'libx265*', 'libx26410b*', 'libt140_plugin.dll', 'libaccess_screen*', 'libdshow_plugin.dll', 'libdvb*', 'libdtv*', 'libvnc_plugin.dll', 'libdvdnav_plugin.dll', 'libdvdread_plugin.dll', 'libvcd_plugin.dll', 'libcdda_plugin.dll' | Remove-Item -Force
+# da gravação só o que o motor de legendas usa para ouvir um trecho do filme (transcode -> WAV)
+foreach ($p in 'stream_out/libstream_out_transcode_plugin.dll', 'stream_out/libstream_out_standard_plugin.dll', 'mux/libmux_wav_plugin.dll', 'access_output/libaccess_output_file_plugin.dll') {
+  New-Item (Split-Path "$vlc/plugins/$p") -ItemType Directory -Force | Out-Null
+  Copy-Item "$src/plugins/$p" "$vlc/plugins/$p"
+}
 $depois = (Get-ChildItem $vlc -Recurse -File | Measure-Object Length -Sum).Sum
 "libVLC $Arch ($origem): {0:N0} MB, sem os módulos que não se usam {1:N0} MB" -f ($antes / 1MB), ($depois / 1MB) | Tee-Object -Append "$here/dist/medidas.txt"
 Copy-Item "$here/../LICENSE.md" "$dist/LICENCA.txt"
+# motor de legendas: o jar e uma JRE reduzida da arquitetura (o jlink deste PC monta as duas, a partir dos jmods de cada JDK)
+$jdk = if ($Arch -eq 'ARM64') { $env:JDK_ARM64 } else { $env:JDK_X64 }
+if (-not $jdk) { throw "falta JDK_X64/JDK_ARM64 (o workflow define-os)" }
+if (-not (Test-Path "$here/dist/motor/motor.jar")) { python "$here/motor/compilar.py" "$here/dist/motor"; if ($LASTEXITCODE) { throw "o motor não compila" } }
+& "$env:JDK_X64/bin/jlink" --module-path "$jdk/jmods" --add-modules java.base,jdk.crypto.ec --strip-debug --no-man-pages --no-header-files --compress=zip-6 --output "$dist/motor/jre"
+if ($LASTEXITCODE) { throw "jlink falhou" }
+Copy-Item "$here/dist/motor/motor.jar", "$here/../android/app/src/main/assets/silero_v5_16k.bin" "$dist/motor"
+"motor de legendas ${Arch}: {0:N0} MB" -f ((Get-ChildItem "$dist/motor" -Recurse -File | Measure-Object Length -Sum).Sum / 1MB) | Tee-Object -Append "$here/dist/medidas.txt"
 "app $Arch instalada: {0:N0} MB" -f ((Get-ChildItem $dist -Recurse -File | Measure-Object Length -Sum).Sum / 1MB) | Tee-Object -Append "$here/dist/medidas.txt"
