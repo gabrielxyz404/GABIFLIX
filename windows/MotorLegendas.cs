@@ -43,7 +43,8 @@ namespace FramePlay
             captura = new Captura(vlc);
             var dados = Path.Combine(Data.Dir, "motor");
             Directory.CreateDirectory(dados);
-            var a = "-Xmx192m -XX:+UseSerialGC -XX:TieredStopAtLevel=4 -XX:MinHeapFreeRatio=10 -XX:MaxHeapFreeRatio=20 -Xshare:auto -Dfile.encoding=UTF-8 -cp \"" + Path.Combine(Pasta, "motor.jar") +
+            var a = // pouca memória primeiro (medido: 78 MB em vez de 129 depois de uma análise, ao mesmo tempo)
+                "-Xms8m -Xmx192m -XX:+UseSerialGC -XX:TieredStopAtLevel=1 -XX:MinHeapFreeRatio=5 -XX:MaxHeapFreeRatio=10 -Dfile.encoding=UTF-8 -cp \"" + Path.Combine(Pasta, "motor.jar") +
                 "\" io.github.gabrielxyz404.gabiflix.Motor \"" + dados + "\" \"" + Path.Combine(Pasta, "silero_v5_16k.bin") + "\"";
             // só nos testes: o addon de legendas de imitação
             if (Args.Has("--test-data") && Args.Get("--test-subs") != null) a += " subsBase " + Args.Get("--test-subs");

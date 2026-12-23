@@ -57,7 +57,7 @@ Copy-Item "$here/../LICENSE.md" "$dist/LICENCA.txt"
 $jdk = if ($Arch -eq 'ARM64') { $env:JDK_ARM64 } else { $env:JDK_X64 }
 if (-not $jdk) { throw "falta JDK_X64/JDK_ARM64 (o workflow define-os)" }
 if (-not (Test-Path "$here/dist/motor/motor.jar")) { python "$here/motor/compilar.py" "$here/dist/motor"; if ($LASTEXITCODE) { throw "o motor não compila" } }
-& "$env:JDK_X64/bin/jlink" --module-path "$jdk/jmods" --add-modules java.base,jdk.crypto.ec --strip-debug --no-man-pages --no-header-files --compress=zip-6 --output "$dist/motor/jre"
+& "$env:JDK_X64/bin/jlink" --module-path "$jdk/jmods" --add-modules java.base,jdk.crypto.ec --strip-debug --no-man-pages --no-header-files --compress=zip-0 --output "$dist/motor/jre"   # quem comprime é o instalador (melhor, e as duas arquiteturas juntas)
 if ($LASTEXITCODE) { throw "jlink falhou" }
 Copy-Item "$here/dist/motor/motor.jar", "$here/../android/app/src/main/assets/silero_v5_16k.bin" "$dist/motor"
 "motor de legendas ${Arch}: {0:N0} MB" -f ((Get-ChildItem "$dist/motor" -Recurse -File | Measure-Object Length -Sum).Sum / 1MB) | Tee-Object -Append "$here/dist/medidas.txt"

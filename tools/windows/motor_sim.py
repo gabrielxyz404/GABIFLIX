@@ -1,16 +1,16 @@
 """Prova do processo auxiliar das legendas sem o leitor: faz de C# (estado, captura com o VLC de linha de comandos). Uso: motor_sim.py <pasta do motor.jar> <pasta de trabalho>; precisa de java, cvlc, ffmpeg e espeak-ng."""
-import functools, http.server, json, os, re, shutil, subprocess, sys, threading, time, wave
+import functools, http.server, json, os, re, shutil, subprocess, sys, threading, time, urllib.parse, wave
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import motor_media
 JAR, T = os.path.abspath(sys.argv[1]), os.path.abspath(sys.argv[2]); RAIZ = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 def falar(t, w): subprocess.run(['espeak-ng', '-v', 'en-us', '-w', w + '.t.wav', t], check=True); subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', w + '.t.wav', '-ar', '16000', '-ac', '1', w], check=True)
-if not os.path.exists(T + '/voz.mkv'): motor_media.preparar(T, 'ffmpeg', falar)
+if not os.path.exists(T + '/ep2.mkv'): motor_media.preparar(T, 'ffmpeg', falar)
 LISTA = {}; PEDIDOS = []
 class H(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *a): pass
     def do_GET(self):
         PEDIDOS.append(self.path)
-        m = re.match(r'/addon/subtitles/\w+/(tt\d+)', self.path)
+        m = re.match(r'/addon/subtitles/\w+/(tt[\d:]+|tt\d+)', urllib.parse.unquote(self.path))
         if m:
             b = motor_media.addon('http://127.0.0.1:8123', LISTA.get(m.group(1), [])); self.send_response(200); self.send_header('Content-Length', str(len(b))); self.end_headers(); self.wfile.write(b); return
         f = os.path.join(T, os.path.basename(self.path.split('?')[0]))
@@ -50,7 +50,7 @@ class Motor:
         n = os.path.getsize(o['wav']) if os.path.exists(o['wav']) else 0
         self.manda(c='cap', id=o['id'], ok=n > 44, fim='fim', pcm=max(0, n - 44) / 96000, seg=time.time() - t, faixa='?')
     def abrir(self, id, video='voz.mkv', pos=60000, **k):
-        self.t0 = time.time(); self.pos = pos; self.manda(c='abrir', url='http://127.0.0.1:8123/' + video + '?chave=SEGREDO', tipo='movie', id=id, lingua='pt', subs=[], subBases='', **k)
+        self.t0 = time.time(); self.pos = pos; self.manda(c='abrir', url='http://127.0.0.1:8123/' + video + '?chave=SEGREDO', tipo='series' if ':' in id else 'movie', id=id, lingua='pt', subs=[], subBases='', **k)
         def anda():
             while self.p.poll() is None:
                 self.manda(c='estado', tocar=True, carregar=False, pausa=False, t=int(self.pos + (time.time() - self.t0) * 1000), dur=1200000, audio=-1, perdidos=0); time.sleep(0.5)
@@ -81,5 +81,13 @@ m = Motor(T + '/d2'); m.abrir('tt0000002'); l = m.espera(lambda o: o['m'] == 'le
 u = m.espera(lambda o: o['m'] == 'usar' or (o['m'] == 'estado' and 'já estava certa' in o['t']), 200)
 certa = open(T + '/certa.srt').read(); i = m.ativa if m.ativa is not None else 0
 check('entre várias, o áudio fica com a certa', u and open(l['lista'][i]['ficheiro']).read() == certa, u); m.fechar()
+# episódio seguinte: legendas em memória e abertura achada pelo som nos dois
+LISTA['tt0000003:1:1'] = [('ep1.srt', 'por')]; LISTA['tt0000003:1:2'] = [('ep2.srt', 'por')]
+m = Motor(T + '/d3'); m.abrir('tt0000003:1:1', 'ep1.mkv'); m.espera(lambda o: o['m'] == 'legendas', 40); m.manda(c='usar', i=0); m.espera(lambda o: o['m'] == 'estado' and o['tom'] == 1, 60)
+m.manda(c='seguinte', id='tt0000003:1:2', url='http://127.0.0.1:8123/ep2.mkv?chave=SEGREDO')
+a = m.espera(lambda o: o['m'] == 'abertura', 120); check('abertura do episódio em curso achada pelo som', a and abs(a['de'] - 70000) < 2500 and abs(a['ate'] - 115000) < 2500, a)
+n = len(m.msgs); antes = len(PEDIDOS); m.abrir('tt0000003:1:2', 'ep2.mkv'); time.sleep(6); novas = m.msgs[n:]
+ab = [o for o in novas if o['m'] == 'abertura']; check('abertura do episódio seguinte já pronta', ab and abs(ab[0]['de'] - 110000) < 2500 and abs(ab[0]['ate'] - 155000) < 2500, ab)
+check('legendas do seguinte sem voltar à rede', any(o['m'] == 'legendas' and o['lista'] for o in novas) and not any('addon' in p or '.srt' in p for p in PEDIDOS[antes:]), [p[:60] for p in PEDIDOS[antes:]][:5]); m.fechar()
 if '-v' in sys.argv: print('\n'.join(m.log))
 sys.exit(falhas)
