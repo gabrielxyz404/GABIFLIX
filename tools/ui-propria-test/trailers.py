@@ -106,7 +106,11 @@ def main():
         pg.go_back(); pg.wait_for_selector("[data-fp=trailers-row]"); pg.wait_for_timeout(1200)
         check("phone: voltar da ficha regressa ao mesmo sítio", abs(top(pg) - y0) < 4 and cur(pg) == title, (y0, top(pg), title, cur(pg)))
         pg.go_back(); pg.wait_for_timeout(900); check("phone: «Voltar» sai dos trailers e o cabeçalho volta", pg.locator("[data-fp=trailers]").count() == 0 and pg.locator("iframe").count() == 0 and "trailers" not in pg.url, pg.url)
-        check("phone: sem erros", not errs, errs[:3]); ctx.close()
+        check("phone: sem erros", not errs, errs[:3]); 
+        old = pg.evaluate("Object.keys(JSON.parse(localStorage.getItem('fp.trl.shown')))")
+        pg.goto(BASE + "/ui/index.html?r=2#/trailers"); pg.wait_for_selector("[data-fp=trailers-row]", timeout=20000); pg.wait_for_timeout(1500)
+        now = pg.evaluate("[...document.querySelectorAll('[data-fp=trailers-row]')].map(e=>e.dataset.title)")
+        check("phone: ao abrir outra vez, os trailers que já passaram não voltam ao princípio", len(old) >= 5 and not set(old) & set(now), (old, now)); ctx.close()
 
         ctx, st, pg, errs, metas = run(b, "phone", net="cellular", hash_="#/trailers")
         pg.wait_for_selector("[data-fp=trailers-row]", timeout=20000); pg.wait_for_timeout(1500)
