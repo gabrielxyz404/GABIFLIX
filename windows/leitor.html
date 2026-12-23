@@ -17,13 +17,13 @@ body.idle #chrome * { pointer-events: none !important; }
 .round:hover { background: rgba(255,255,255,.18); }
 #back { position: absolute; left: calc(28px * var(--k)); top: calc(18px * var(--k)); width: calc(46px * var(--k)); height: calc(46px * var(--k)); }
 #back svg { width: calc(24px * var(--k)); height: calc(24px * var(--k)); }
-#title { position: absolute; left: calc(90px * var(--k)); right: calc(160px + 28px * var(--k)); top: calc(18px * var(--k)); line-height: calc(46px * var(--k)); font-size: calc(21px * var(--k)); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 1px 4px rgba(0,0,0,.6); }
+#title { position: absolute; left: calc(90px * var(--k)); right: calc(160px + 28px * var(--k)); top: calc(18px * var(--k)); line-height: calc(46px * var(--k)); font-size: calc(21px * var(--k)); font-weight: 600; white-space: pre; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 1px 4px rgba(0,0,0,.6); }
 #center { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: flex; align-items: center; gap: calc(28px * var(--b)); }
 .jump { width: calc(60px * var(--b)); height: calc(60px * var(--b)); }
 .jump svg { width: calc(34px * var(--b)); height: calc(34px * var(--b)); }
 #play { width: calc(84px * var(--b)); height: calc(84px * var(--b)); }
 #play svg { width: calc(40px * var(--b)); height: calc(40px * var(--b)); }
-#seekrow { position: absolute; left: calc(28px * var(--k)); right: calc(28px * var(--k)); bottom: calc(22px * var(--k) + 58px * var(--b) + 6px * var(--k)); height: calc(34px * var(--k)); display: flex; align-items: center; gap: calc(14px * var(--k)); font-size: calc(16px * var(--k)); font-weight: 500; font-variant-numeric: tabular-nums; }
+#seekrow { position: absolute; left: calc(28px * var(--k)); right: calc(28px * var(--k)); bottom: calc(16px * var(--k) + 58px * var(--b)); height: calc(34px * var(--k)); display: flex; align-items: center; gap: calc(14px * var(--k)); font-size: calc(16px * var(--k)); font-weight: 500; font-variant-numeric: tabular-nums; }
 #time, #len { width: calc(64px * var(--k)); flex: none; text-shadow: 0 1px 4px rgba(0,0,0,.6); }
 #len { text-align: right; color: rgba(255,255,255,.85); }
 #seek { flex: 1; height: 100%; position: relative; pointer-events: auto; cursor: pointer; }
@@ -40,7 +40,7 @@ body.idle #chrome * { pointer-events: none !important; }
 body.fs #drag { app-region: no-drag; }
 button, .menu, #sync { app-region: no-drag; }
 #cue { position: fixed; left: 4%; right: 4%; bottom: 4.5%; text-align: center; white-space: pre-line; text-wrap: balance; font-weight: 600; line-height: 1.18; paint-order: stroke fill; -webkit-text-stroke: .115em #000; text-shadow: 0 .045em .16em rgba(0,0,0,.55); pointer-events: none; }
-body:not(.idle) #cue.up { bottom: calc(42px * var(--b) + 80px * var(--k)); }
+body:not(.idle) #cue.up { bottom: calc(42px * var(--b) + 90px * var(--k)); }
 #spinner { position: fixed; left: 50%; top: 50%; width: 44px; height: 44px; margin: -22px; border-radius: 50%; border: 4px solid rgba(255,255,255,.2); border-top-color: #fff; animation: turn .9s linear infinite; display: none; }
 @keyframes turn { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { #spinner { animation-duration: 3s; } #chrome { transition: none; } }

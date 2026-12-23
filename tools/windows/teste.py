@@ -442,7 +442,7 @@ def prova_como_mac(a, ctx, page):
     ui = camada(ctx, page)
     if not ui: check('captura como a do Mac', False, 'sem camada'); return
     a.cmd('p-resize 1040 688', 'p-slave ' + BASE + '/media/falas.srt', page=page); page.wait_for_timeout(1500)
-    for nome, ms, extra in (('mac-11-controles', 73000, []), ('mac-04-painel-sync', 45000, ['p-ui sync']), ('mac-12-janela-pequena', 116000, ['p-resize 818 488']), ('mac-13-tela-cheia', 133000, ['p-fs'])):
+    for nome, ms, extra in (('mac-11-controles', 73000, []), ('mac-04-painel-sync', 45000, ['p-ui sync']), ('mac-12-janela-pequena', 116000, ['p-resize 834 466']), ('mac-13-tela-cheia', 133000, ['p-fs'])):
         a.cmd('p-seek %d' % ms, page=page); page.wait_for_timeout(2500); a.cmd('p-ui show', *extra, page=page); page.wait_for_timeout(1500); ecra(nome)
         if nome == 'mac-04-painel-sync': ui.keyboard.press('Escape')
         if nome == 'mac-12-janela-pequena': a.cmd('p-resize 1040 688', page=page)
@@ -524,9 +524,9 @@ def prova_leitor(pw):
         a.cmd('p-close', page=page); page.wait_for_timeout(2000)
     else: medida('AV1', 'não provado (o ffmpeg do CI não tem codificador AV1)')
     check('a app continua aberta depois do leitor', a.vivo())
-    prova_como_mac(a, ctx, page)
     a.cmd('diag', page=page); page.wait_for_timeout(1500); t = transferencia()
     check('informações do PC: dizem o último vídeo e a descodificação, sem título', 'Último vídeo: av01 1920x1080; descodificação por hardware: não' in t and 'Sintel' not in t, t[-200:])
+    prova_como_mac(a, ctx, page)
     log = a.log()
     check('os registos não têm endereços de vídeo', 'blender.org' not in log and '/media/' not in log and 'http://' not in log and 'https://' not in log)
     shutil.copy(os.path.join(a.dir, 'app.log'), os.path.join(OUT, 'app-leitor.log'))
