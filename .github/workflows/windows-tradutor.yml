@@ -1,0 +1,39 @@
+name: Tradutor para Windows (compilar e provar, sem publicar)
+
+on:
+  push:
+    branches: ['win-trad-run-**']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  compilar:
+    strategy:
+      fail-fast: false
+      matrix: { arq: [x64, arm64] }
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        id: cache
+        with:
+          path: tools/traducao/nativo/saida/windows-${{ matrix.arq }}
+          key: bergamot-windows-${{ matrix.arq }}-${{ hashFiles('tools/traducao/nativo/**') }}
+      - name: Compilar
+        if: steps.cache.outputs.cache-hit != 'true'
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          sudo apt-get install -y -qq ninja-build > /dev/null
+          V=$(gh release list -R mstorsjo/llvm-mingw --exclude-pre-releases -L 1 --json tagName -q '.[0].tagName'); echo "llvm-mingw $V"
+          gh release download "$V" -R mstorsjo/llvm-mingw -p "llvm-mingw-$V-ucrt-ubuntu-22.04-x86_64.tar.xz"; tar xf llvm-mingw-*.tar.xz; rm llvm-mingw-*.tar.xz
+          export LLVM_MINGW=$(echo $PWD/llvm-mingw-*); export JAVA_HOME=$JAVA_HOME_21_X64
+          tools/traducao/nativo/compilar-windows.sh ${{ matrix.arq }} 2>&1 | tee c.log
+          exit ${PIPESTATUS[0]}
+      - name: Erros à vista
+        if: failure()
+        run: tail -c 60000 c.log | cut -c1-400 | tail -95 | while IFS= read -r l; do echo "::error::$l"; done
+      - uses: actions/upload-artifact@v4
+        with: { name: 'gfbergamot-${{ matrix.arq }}', path: 'tools/traducao/nativo/saida/windows-${{ matrix.arq }}' }
