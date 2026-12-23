@@ -10,6 +10,7 @@ ENGINE = os.environ.get("ENGINE", "chromium"); OUT = os.environ.get("OUT", "/tmp
 fails = []
 STUB = """(function(){var Y=window.__yt={created:0,loads:[],muted:null,state:-1,pauses:0,ids:[]};var P=function(el,o){Y.created++;var s=this,id=(/embed\\/([^?]+)/.exec(el.src)||[])[1];s.m=/[?&]mute=1/.test(el.src);
 function st(n){Y.state=n;o.events.onStateChange({data:n,target:s})}
+Y.end=function(){st(0)};s.seekTo=function(t){Y.seeks=(Y.seeks||0)+1};
 function go(i,play){Y.ids.push(i);Y.id=i;Y.muted=s.m;if(/^bad/.test(i))return setTimeout(function(){o.events.onError({data:150,target:s})},60);if(play)setTimeout(function(){st(1)},60)}
 s.loadVideoById=function(i){Y.loads.push(i);go(i,true)};s.cueVideoById=function(i){go(i,false)};s.playVideo=function(){if(!/^bad/.test(Y.id))setTimeout(function(){st(1)},30)};s.pauseVideo=function(){Y.pauses++;if(Y.state==1)st(2)};
 s.mute=function(){s.m=Y.muted=true};s.unMute=function(){s.m=Y.muted=false};s.isMuted=function(){return s.m};s.destroy=function(){Y.destroyed=1};
@@ -50,6 +51,13 @@ def yt(pg): return pg.evaluate("window.__yt || {created:0,loads:[],ids:[]}")
 def frames(pg): return pg.locator("iframe").count()
 def rows(pg): return pg.locator("[data-fp=trailers-row]")
 def cur(pg): return pg.get_attribute(".fp-trl-row.is-cur", "data-title")
+def roll(pg, n=1): pg.evaluate("n=>{var f=document.querySelector('.fp-trl-feed');f.scrollBy(0,n*f.clientHeight)}", n)
+def top(pg): return pg.evaluate("document.querySelector('.fp-trl-feed').scrollTop")
+# o que se vê no trailer atual cabe, não se sobrepõe e não tapa o vídeo
+LAYOUT = """(()=>{var q=s=>document.querySelector('.fp-trl-row.is-cur '+s).getBoundingClientRect(),v=q('.fp-trl-video'),i=q('.fp-trl-info'),a=q('.fp-trl-acts'),n=document.querySelector('.fp-bnav').getBoundingClientRect();
+var b=[...document.querySelectorAll('.fp-trl-row.is-cur :is(button,a)')].map(e=>e.getBoundingClientRect());
+return {v:[v.top,v.bottom],a:[a.top,a.bottom],i:[i.top,i.bottom],n:n.top,h:innerHeight,
+ok:b.every(r=>r.left>=-1&&r.right<=innerWidth+1)&&a.top>=v.bottom-1&&i.top>=v.bottom-1&&i.right<=a.left+1&&a.bottom<=n.top+1&&i.bottom<=n.top+1&&v.top>=0&&document.documentElement.scrollWidth<=document.documentElement.clientWidth+1}})()"""
 
 def main():
     with sync_playwright() as p:
@@ -63,14 +71,25 @@ def main():
         check("phone: fichas pedidas aos poucos (<= 12 à entrada)", len(metas) <= 12, len(metas))
         y = yt(pg); check("phone: um só iframe, a tocar o do centro sem som", frames(pg) == 1 and y["created"] == 1 and y["muted"] is True and y["id"].endswith(cur(pg)), y)
         check("phone: a moldura está sobre a linha atual", pg.evaluate("(()=>{var a=document.querySelector('.fp-trl-player').getBoundingClientRect(),v=document.querySelector('.is-cur .fp-trl-video').getBoundingClientRect();return Math.abs(a.top-v.top)<2&&Math.abs(a.height-v.height)<2})()"))
+        check("phone: um trailer por ecrã, até por trás da barra de estado, sem cabeçalho", pg.evaluate("(()=>{var r=document.querySelector('.is-cur').getBoundingClientRect();return Math.abs(r.top)<1&&Math.abs(r.height-innerHeight)<2&&!document.querySelector('.fp-top').getClientRects().length&&!document.querySelector('.fp-bnav').hidden&&scrollY===0})()"))
+        check("phone: nada nosso por cima do vídeo e o toque atravessa o leitor", pg.evaluate("(()=>{var v=document.querySelector('.is-cur .fp-trl-video').getBoundingClientRect();return [[.5,.5],[.04,.06],[.96,.94],[.96,.06],[.04,.94]].every(p=>{var e=document.elementFromPoint(v.left+v.width*p[0],v.top+v.height*p[1]);return !!e.closest('.is-cur .fp-trl-video')})})()"))
+        check("phone: a ligação ao YouTube está à vista", pg.locator(".is-cur [data-fp=trailers-youtube]").is_visible() and "watch?v=yt_" in pg.get_attribute(".is-cur [data-fp=trailers-youtube]", "href"))
+        check("phone: disposição sem sobreposições", pg.evaluate(LAYOUT)["ok"], pg.evaluate(LAYOUT))
+        n0 = yt(pg)["pauses"]; pg.click(".is-cur .fp-trl-video"); pg.wait_for_timeout(300); y = yt(pg)
+        check("phone: toque no vídeo pausa", y["pauses"] > n0 and y["state"] == 2, y)
+        pg.click(".is-cur .fp-trl-video"); pg.wait_for_timeout(300); check("phone: novo toque toca", yt(pg)["state"] == 1 and yt(pg)["created"] == 1)
+        pg.evaluate("window.__yt.end()"); pg.wait_for_timeout(300)
+        check("phone: quando acaba, repete", yt(pg).get("seeks") == 1 and yt(pg)["state"] == 1, yt(pg))
+        check("phone: imagem do seguinte já carregada", pg.evaluate("(()=>{var r=document.querySelector('.is-cur').nextElementSibling,i=r.querySelector('.fp-trl-video img');return !!i&&i.complete&&i.naturalWidth>0&&r.querySelector('.fp-trl-bg').classList.contains('is-ready')})()"))
         pg.screenshot(path=f"{OUT}/{ENGINE}-phone-trailers.png")
         ids = pg.evaluate("[...document.querySelectorAll('[data-fp=trailers-row]')].map(e=>e.dataset.title)")
         check("phone: sem repetidos nem já vistos", len(ids) == len(set(ids)) and not ({"tt0816692", "tt0944947"} & set(ids)), ids)
         pg.click(".is-cur [data-fp=trailers-som]"); check("phone: liga o som", yt(pg)["muted"] is False)
         first = cur(pg)
-        pg.evaluate("window.scrollBy(0, document.querySelector('.fp-trl-row').offsetHeight)"); pg.wait_for_timeout(1200)
+        roll(pg); pg.wait_for_timeout(1200)
         y = yt(pg); check("phone: rolar muda de trailer no mesmo iframe e mantém o som", cur(pg) != first and frames(pg) == 1 and y["created"] == 1 and y["muted"] is False and y["id"].endswith(cur(pg)), y)
-        for i in range(4): pg.evaluate("window.scrollBy(0, document.querySelector('.fp-trl-row').offsetHeight)"); pg.wait_for_timeout(700)
+        for i in range(4): roll(pg); pg.wait_for_timeout(700)
+        pg.wait_for_timeout(900)
         check("phone: a lista cresce ao rolar", rows(pg).count() > len(ids), (len(ids), rows(pg).count()))
         sel = ".is-cur [data-fp=trailers-tarde]"; n = len(st.puts)
         pg.click(sel); pg.wait_for_timeout(500)
@@ -80,11 +99,12 @@ def main():
         pg.evaluate("Object.defineProperty(document,'hidden',{configurable:true,get:()=>true});document.dispatchEvent(new Event('visibilitychange'))")
         check("phone: pausa em segundo plano", yt(pg)["pauses"] > pauses)
         pg.evaluate("delete document.hidden")
-        y0 = pg.evaluate("scrollY"); title = cur(pg)
+        y0 = top(pg); title = cur(pg)
         pg.click(".is-cur [data-fp=trailers-nome]"); pg.wait_for_timeout(1200)
         check("phone: o nome abre a ficha e o leitor sai", "#/detail/" in pg.url and pg.locator("[data-fp=trailers-frame]").count() == 0, pg.url)
         pg.go_back(); pg.wait_for_selector("[data-fp=trailers-row]"); pg.wait_for_timeout(1200)
-        check("phone: voltar da ficha regressa ao mesmo sítio", abs(pg.evaluate("scrollY") - y0) < 40 and cur(pg) == title, (y0, pg.evaluate("scrollY"), title, cur(pg)))
+        check("phone: voltar da ficha regressa ao mesmo sítio", abs(top(pg) - y0) < 4 and cur(pg) == title, (y0, top(pg), title, cur(pg)))
+        pg.go_back(); pg.wait_for_timeout(900); check("phone: «Voltar» sai dos trailers e o cabeçalho volta", pg.locator("[data-fp=trailers]").count() == 0 and pg.locator("iframe").count() == 0 and "trailers" not in pg.url, pg.url)
         check("phone: sem erros", not errs, errs[:3]); ctx.close()
 
         ctx, st, pg, errs, metas = run(b, "phone", net="cellular", hash_="#/trailers")
@@ -92,7 +112,23 @@ def main():
         check("dados móveis: não toca sozinho", frames(pg) == 0 and yt(pg)["created"] == 0, frames(pg))
         pg.screenshot(path=f"{OUT}/{ENGINE}-phone-dados-moveis.png")
         pg.locator(".fp-trl-video").first.click(); pg.wait_for_timeout(900)
-        check("dados móveis: o toque toca", frames(pg) == 1 and yt(pg)["state"] == 1); ctx.close()
+        check("dados móveis: o toque toca", frames(pg) == 1 and yt(pg)["state"] == 1)
+        roll(pg); pg.wait_for_timeout(1000); check("dados móveis: o seguinte pede outro toque", yt(pg)["state"] != 1 and not pg.locator(".fp-trl-player.is-on").count(), yt(pg))
+        ctx.close()
+
+        ctx, st, pg, errs, metas = run(b, "phone", hash_="#/trailers")
+        if ENGINE == "chromium":   # dedo a sério (toques do Chromium) com o início em cima do vídeo
+            cdp = ctx.new_cdp_session(pg)
+            v = pg.locator(".is-cur .fp-trl-video").bounding_box(); x, y_ = v["x"] + v["width"] / 2, v["y"] + v["height"] - 10
+            for nome, dist, steps, want in (("devagar", -500, 12, 1), ("rápido", -700, 4, 2), ("para trás", 500, 12, 1)):
+                touch = lambda k, yy=None: cdp.send("Input.dispatchTouchEvent", {"type": k, "touchPoints": [] if yy is None else [{"x": x, "y": yy}]})
+                touch("touchStart", y_ if dist < 0 else v["y"] + 10)
+                for i in range(1, steps + 1): touch("touchMove", (y_ if dist < 0 else v["y"] + 10) + dist * i / steps); pg.wait_for_timeout(16)
+                touch("touchEnd"); pg.wait_for_timeout(1500)
+                h = pg.evaluate("document.querySelector('.fp-trl-feed').clientHeight")
+                check("dedo em cima do vídeo, gesto %s: um trailer de cada vez e encaixa" % nome, abs(top(pg) - want * h) < 2, (top(pg), h))
+            check("depois dos gestos: um só iframe a tocar o do ecrã", frames(pg) == 1 and yt(pg)["state"] == 1 and yt(pg)["id"].endswith(cur(pg)), yt(pg))
+        ctx.close()
 
         ctx, st, pg, errs, metas = run(b, "phone", hash_="#/trailers", bad=(0, 1, 2))
         pg.wait_for_timeout(2500)
@@ -100,7 +136,7 @@ def main():
         y = yt(pg)
         check("trailer recusado: sai da lista sem aviso e toca o seguinte", left >= 1 and y.get("state") == 1 and not y["id"].startswith("bad") and pg.locator("[role=alert]").count() == 0, (left, y)); ctx.close()
 
-        for size, scale in (({"width": 320, "height": 568}, None), ({"width": 360, "height": 640}, 125), ({"width": 412, "height": 915}, 125)):
+        for size, scale in (({"width": 320, "height": 568}, None), ({"width": 360, "height": 640}, None), ({"width": 360, "height": 640}, 125), ({"width": 412, "height": 915}, 125)):
             ctx, st, pg, errs, metas = run(b, "phone", size=size, scale=scale, dl=True)
             tag = "%dx%d %s%%" % (size["width"], size["height"], scale or 100)
             pg.click("[data-fp=ini-top] [aria-haspopup=menu]"); pg.wait_for_selector("[data-fp=menu-trailers]"); pg.wait_for_timeout(500)
@@ -109,7 +145,8 @@ def main():
             check("menu: nomes dentro dos cartões em " + tag, pg.evaluate("[...document.querySelectorAll('.fp-ini-top .fp-mv-tile-t')].every(e=>{var a=e.getBoundingClientRect(),b=e.parentNode.getBoundingClientRect();return a.left>=b.left-1&&a.right<=b.right+1})"))
             check("menu com 5 cartões cabe em " + tag, fit["n"] == 6 and (fit["ok"] or fit["scroll"]), fit)
             pg.click("[data-fp=menu-trailers]"); pg.wait_for_selector("[data-fp=trailers-row]", timeout=20000); pg.wait_for_timeout(900)
-            check("trailers sem transbordo em " + tag, pg.evaluate("[...document.querySelectorAll('.fp-trl-row.is-cur button')].every(e=>{var r=e.getBoundingClientRect();return r.left>=-1&&r.right<=innerWidth+1})&&document.documentElement.scrollWidth<=document.documentElement.clientWidth+1")); ctx.close()
+            check("trailers sem transbordo nem sobreposição em " + tag, pg.evaluate(LAYOUT)["ok"], pg.evaluate(LAYOUT))
+            pg.screenshot(path=f"{OUT}/{ENGINE}-trailers-{size['width']}-{scale or 100}.png"); ctx.close()
 
         ctx, st, pg, errs, metas = run(b, "phone", query="?gfoff=1", hash_="#/trailers")
         check("offline: não há página nem entrada", pg.locator("[data-fp=trailers]").count() == 0 and pg.locator("[data-fp=ini-trailers]").count() == 0); ctx.close()
