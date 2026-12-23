@@ -1,0 +1,69 @@
+ok    barra de baixo com 3 separadores
+ok    menu: entrada Transferências e quantas estão a decorrer
+ok    Transferências: nome no topo, sem título repetido
+ok    Transferências: seta de voltar e barra de baixo
+ok    voltar sai das Transferências
+ok    Definições leva às Transferências
+ok    sem rede: cai nas Transferências, com seta e sem separadores mortos
+ok    sem rede: a seta vai a «Quem está a ver?»
+ok    sem rede: e volta às transferências
+ok    phone sem transferências: nem menu nem definições
+ok    mac sem transferências: nem menu nem definições
+ok    tel: secção «Com Pedro Pascal» com filmes e séries
+ok    tel: foto do ator
+ok    tel: termo que é pessoa: a secção vem primeiro
+ok    tel: sem repetidos entre as duas grelhas
+ok    tel: o filtro Séries também filtra a secção
+ok    tel: só o apelido: o que vem pelo ator não se mistura com os títulos
+ok    tel: só o apelido: títulos com o nome primeiro, secção depois
+ok    tel: termo que não é pessoa: sem secção
+ok    tel: addon em erro: pesquisa como antes
+ok    tel: tocar num ator do Elenco abre a pesquisa pelo nome
+ok    mac: secção «Com Pedro Pascal» com filmes e séries
+ok    mac: foto do ator
+ok    mac: termo que é pessoa: a secção vem primeiro
+ok    mac: sem repetidos entre as duas grelhas
+ok    mac: o filtro Séries também filtra a secção
+ok    mac: só o apelido: o que vem pelo ator não se mistura com os títulos
+ok    mac: só o apelido: títulos com o nome primeiro, secção depois
+ok    mac: termo que não é pessoa: sem secção
+ok    mac: addon em erro: pesquisa como antes
+ok    mac: tocar num ator do Elenco abre a pesquisa pelo nome
+ok    tel: desligado de origem
+ok    tel: liga sem recarregar
+FALHA tel inicio: fundo preto puro  ((10, 6, 3), ['rgb(0, 0, 0)', 'rgba(0, 0, 0, 0)'])
+FALHA tel ficha: fundo preto puro  ((6, 5, 7), ['rgb(0, 0, 0)', 'rgb(0, 0, 0)'])
+ok    tel servico: fundo preto puro
+ok    tel maistarde: fundo preto puro
+ok    tel pesquisa: fundo preto puro
+ok    tel definicoes: fundo preto puro
+ok    tel: aplicado antes do primeiro desenho
+ok    tel: desliga e a cor de sempre volta
+ok    mac: desligado de origem
+ok    mac: liga sem recarregar
+ok    mac inicio: fundo preto puro
+ok    mac ficha: fundo preto puro
+ok    mac servico: fundo preto puro
+ok    mac maistarde: fundo preto puro
+ok    mac pesquisa: fundo preto puro
+ok    mac definicoes: fundo preto puro
+ok    mac: aplicado antes do primeiro desenho
+ok    mac: desliga e a cor de sempre volta
+ok    tel: botão «Marcar temporada como vista»
+ok    tel: uma só gravação
+ok    tel: Continuar a ver passa a T2 E1
+ok    tel: os 3 episódios ficam «Visto» e o botão passa a desmarcar
+ok    tel: «Anular» repõe o ponto onde estava
+ok    tel: o episódio por estrear não fica visto
+ok    tel: a meio de outra temporada, o ponto não se mexe
+ok    tel: desmarcar limpa os vistos
+ok    mac: botão «Marcar temporada como vista»
+ok    mac: uma só gravação
+ok    mac: Continuar a ver passa a T2 E1
+ok    mac: os 3 episódios ficam «Visto» e o botão passa a desmarcar
+ok    mac: «Anular» repõe o ponto onde estava
+ok    mac: o episódio por estrear não fica visto
+ok    mac: a meio de outra temporada, o ponto não se mexe
+ok    mac: desmarcar limpa os vistos
+FALHA sem erros de JavaScript  ["Unexpected token '<<'", "Unexpected token '<<'", "Unexpected token '<<'", "Unexpected token '<<'", "Unexpected token '<<'", "Unexpected token '<<'", "Unexpected token '<<'", "Unexpected token '<<'", "Unexpected token '<<'", "Unexpected token '<<'", "Unexpected token '<<'", "Unexpected token '<<'",
+FALHAS: ['tel inicio: fundo preto puro', 'tel ficha: fundo preto puro', 'sem erros de JavaScript']

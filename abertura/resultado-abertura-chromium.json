@@ -1,0 +1,177 @@
+[
+ {
+  "nome": "chromium phone: a abertura aparece no arranque (cubo F/P, nome FramePlay) e a animação está ligada",
+  "ok": true,
+  "info": "{'existe': True, 'attr': True, 'display': 'flex', 'ab': {'saiu': None, 'inicioAntes': None, 'viu': 62.5, 'ini': 98.30000000000291}, 'hash': '', 'fa': ['ab-top', 'ab-l', 'ab-r'], 'txt': 'FPFramePlay'}"
+ },
+ {
+  "nome": "chromium phone: sai sozinha em <= 2 s depois de começar a animar (1797 ms; 1895 ms desde o pedido da página)",
+  "ok": true,
+  "info": "{'saiu': 1895, 'inicioAntes': True, 'viu': 62.5, 'ini': 98.30000000000291}"
+ },
+ {
+  "nome": "chromium phone: a página principal carregou por baixo (já estava desenhada quando a abertura saiu)",
+  "ok": true,
+  "info": "{'saiu': 1895, 'inicioAntes': True, 'viu': 62.5, 'ini': 98.30000000000291}"
+ },
+ {
+  "nome": "chromium phone: não reaparece ao navegar entre páginas",
+  "ok": true,
+  "info": "#/"
+ },
+ {
+  "nome": "chromium phone: não reaparece ao recarregar a UI",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "chromium phone: numa janela nova (arranque a frio) volta a aparecer",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "chromium phone: sem erros na consola",
+  "ok": false,
+  "info": "[\"pageerror: Unexpected token '<<'\", \"pageerror: Unexpected token '<<'\"]"
+ },
+ {
+  "nome": "chromium phone: um clique salta a abertura (saiu em 229 ms)",
+  "ok": true,
+  "info": "{'saiu': 593.0999999999913, 'inicioAntes': True, 'viu': 43, 'ini': 82.59999999999127}"
+ },
+ {
+  "nome": "chromium phone: o clique que saltou não abriu nada na página (continua no Início)",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "chromium phone: sem erros na consola (clique)",
+  "ok": false,
+  "info": "[\"pageerror: Unexpected token '<<'\"]"
+ },
+ {
+  "nome": "chromium phone: a tecla Enter salta a abertura",
+  "ok": true,
+  "info": "[{'saiu': 601.0999999999913, 'inicioAntes': True, 'viu': 45.19999999999709, 'ini': 80}, 0]"
+ },
+ {
+  "nome": "chromium phone: sem erros na consola (Enter)",
+  "ok": false,
+  "info": "[\"pageerror: Unexpected token '<<'\"]"
+ },
+ {
+  "nome": "chromium phone: a tecla Escape salta a abertura",
+  "ok": true,
+  "info": "[{'saiu': 608, 'inicioAntes': True, 'viu': 52.30000000000291, 'ini': 71.10000000000582}, 0]"
+ },
+ {
+  "nome": "chromium phone: sem erros na consola (Escape)",
+  "ok": false,
+  "info": "[\"pageerror: Unexpected token '<<'\"]"
+ },
+ {
+  "nome": "chromium phone: com GfSemAbertura no agente (app já aberta neste processo, ou testes) não há abertura",
+  "ok": true,
+  "info": "{'existe': False, 'attr': False, 'display': None, 'ab': {'saiu': None, 'inicioAntes': None, 'viu': None, 'ini': None}, 'hash': '', 'fa': [], 'txt': ''}"
+ },
+ {
+  "nome": "chromium phone: movimento reduzido: só um fade curto (682 ms), sem animar as faces",
+  "ok": true,
+  "info": "(['none', 'none', 'none'], {'saiu': 764.6999999999971, 'inicioAntes': True, 'viu': 47.89999999999418, 'ini': 82.39999999999418})"
+ },
+ {
+  "nome": "chromium phone: sem erros na consola (movimento reduzido)",
+  "ok": false,
+  "info": "[\"pageerror: Unexpected token '<<'\"]"
+ },
+ {
+  "nome": "chromium mac: a abertura aparece no arranque (cubo F/P, nome FramePlay) e a animação está ligada",
+  "ok": true,
+  "info": "{'existe': True, 'attr': True, 'display': 'flex', 'ab': {'saiu': None, 'inicioAntes': None, 'viu': 45.69999999999709, 'ini': 82}, 'hash': '', 'fa': ['ab-top', 'ab-l', 'ab-r'], 'txt': 'FPFramePlay'}"
+ },
+ {
+  "nome": "chromium mac: sai sozinha em <= 2 s depois de começar a animar (1791 ms; 1873 ms desde o pedido da página)",
+  "ok": true,
+  "info": "{'saiu': 1873.0999999999913, 'inicioAntes': True, 'viu': 45.69999999999709, 'ini': 82}"
+ },
+ {
+  "nome": "chromium mac: a página principal carregou por baixo (já estava desenhada quando a abertura saiu)",
+  "ok": true,
+  "info": "{'saiu': 1873.0999999999913, 'inicioAntes': True, 'viu': 45.69999999999709, 'ini': 82}"
+ },
+ {
+  "nome": "chromium mac: não reaparece ao navegar entre páginas",
+  "ok": true,
+  "info": "#/"
+ },
+ {
+  "nome": "chromium mac: não reaparece ao recarregar a UI",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "chromium mac: numa janela nova (arranque a frio) volta a aparecer",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "chromium mac: sem erros na consola",
+  "ok": false,
+  "info": "[\"pageerror: Unexpected token '<<'\", \"pageerror: Unexpected token '<<'\"]"
+ },
+ {
+  "nome": "chromium mac: um clique salta a abertura (saiu em 229 ms)",
+  "ok": true,
+  "info": "{'saiu': 610.3999999999942, 'inicioAntes': True, 'viu': 46.5, 'ini': 75.79999999998836}"
+ },
+ {
+  "nome": "chromium mac: o clique que saltou não abriu nada na página (continua no Início)",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "chromium mac: sem erros na consola (clique)",
+  "ok": false,
+  "info": "[\"pageerror: Unexpected token '<<'\"]"
+ },
+ {
+  "nome": "chromium mac: a tecla Enter salta a abertura",
+  "ok": true,
+  "info": "[{'saiu': 597.5999999999913, 'inicioAntes': True, 'viu': 52.59999999999127, 'ini': 87}, 0]"
+ },
+ {
+  "nome": "chromium mac: sem erros na consola (Enter)",
+  "ok": false,
+  "info": "[\"pageerror: Unexpected token '<<'\"]"
+ },
+ {
+  "nome": "chromium mac: a tecla Escape salta a abertura",
+  "ok": true,
+  "info": "[{'saiu': 604, 'inicioAntes': True, 'viu': 62.19999999999709, 'ini': 94.30000000000291}, 0]"
+ },
+ {
+  "nome": "chromium mac: sem erros na consola (Escape)",
+  "ok": false,
+  "info": "[\"pageerror: Unexpected token '<<'\"]"
+ },
+ {
+  "nome": "chromium mac: com GfSemAbertura no agente (app já aberta neste processo, ou testes) não há abertura",
+  "ok": true,
+  "info": "{'existe': False, 'attr': False, 'display': None, 'ab': {'saiu': None, 'inicioAntes': None, 'viu': None, 'ini': None}, 'hash': '', 'fa': [], 'txt': ''}"
+ },
+ {
+  "nome": "chromium mac: movimento reduzido: só um fade curto (699 ms), sem animar as faces",
+  "ok": true,
+  "info": "(['none', 'none', 'none'], {'saiu': 770.1999999999971, 'inicioAntes': True, 'viu': 48.60000000000582, 'ini': 71.30000000000291})"
+ },
+ {
+  "nome": "chromium mac: sem erros na consola (movimento reduzido)",
+  "ok": false,
+  "info": "[\"pageerror: Unexpected token '<<'\"]"
+ },
+ {
+  "nome": "chromium: as animações da abertura só mexem em transform e opacity",
+  "ok": true,
+  "info": "['opacity', 'transform']"
+ }
+]
