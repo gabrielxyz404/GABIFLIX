@@ -182,6 +182,17 @@
             var e = who[k];
             if (e.n >= 3 || (k === nq && tokens.length > 1)) if (!best || e.n > best.n) best = e;
         });
+        // nome completo de alguém conhecido (3+ títulos): o addon também traz filmografia sem a pessoa no elenco do resultado (ex.: participações em séries); é o que não tem nenhuma das palavras no título, em nenhuma língua
+        if (best && best.n >= 3 && tokens.length > 1 && norm(best.name).trim() === nq) {
+            var named = {};
+            metas.forEach(function (m) { var w = norm(m.name || '').split(' '); if (tokens.some(function (t) { return w.indexOf(t) >= 0; })) named[m.imdb_id || m.id] = 1; });
+            metas.forEach(function (m) {
+                var id = /^tt\d+$/.test(String(m.imdb_id)) ? m.imdb_id : /^tt\d+$/.test(String(m.id)) ? m.id : '';
+                if (!id || best.ids[id] || named[m.imdb_id || m.id] || isJunk(m, false)) return;
+                best.ids[id] = 1;
+                best.items.push({ id: id, type: m.type, name: m.name, poster: m.poster || '', releaseInfo: m.releaseInfo || m.year || '', self: false });
+            });
+        }
         return best && { name: best.name, photo: best.photo, director: best.dirs * 2 > best.n, items: best.items };
     }
     // «a besta 2022» / «2022 a besta»: o ano desambigua (os catálogos por nome não o entendem); devolve { name, year }

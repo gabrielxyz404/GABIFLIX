@@ -607,7 +607,7 @@
             b.type = 'button'; b.setAttribute('data-fp', 'season-mark');
             b.addEventListener('click', function () {
                 if (!FP.api.signedIn()) { FP.router.go('#/login'); return; }
-                b.disabled = true;
+                b.disabled = true; seasonPick[m.id] = season;   // fica na temporada marcada (sem isto saltava para a do próximo episódio)
                 FP.store.setSeasonWatched(fullMeta(), list, !all, m.videos).then(function (undo) { b.disabled = false; offerUndo(FP.t(all ? 'Temporada desmarcada' : 'Temporada marcada como vista'), undo); }, function () { b.disabled = false; seasonFail(); });
             });
             row.appendChild(b); return row;

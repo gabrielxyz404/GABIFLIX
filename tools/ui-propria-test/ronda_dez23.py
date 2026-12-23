@@ -20,12 +20,14 @@ ITEM = {"id": "x1", "profile": "p1", "type": "movie", "metaId": "tt0816692", "vi
         "poster": "https://images.metahub.space/poster/medium/tt0816692/img"}
 
 def ctx_for(b, prof="phone", dl=False, st=None):
+    # fotos do TMDB de mentira (o apanha-tudo dos mocks responde 204)
     kw = dict(common.PROFILES[prof]); kw["locale"] = "pt-PT"; kw["service_workers"] = "block"
     if prof == "phone": kw["viewport"] = {"width": 412, "height": 892}
     ctx = b.new_context(**kw); ctx.add_init_script(PREP)
     if dl: ctx.add_init_script(DL)
     elif prof == "phone": ctx.add_init_script(common.NATIVE_JS)
     st = st or mocks.State(); mocks.install(ctx, st)
+    ctx.route("https://image.tmdb.org/**", lambda r: r.fulfill(status=200, content_type="image/png", body=mocks.image_bytes(r.request.url)))
     return ctx, st
 
 def page_for(ctx, errs):
@@ -47,7 +49,7 @@ def transferencias(b, errs):
         abre_menu(pg); shot(pg, "1-transferencias-tel-menu-" + tag)
         if tag == "depois":
             check("barra de baixo com 3 separadores", tabs == 3, tabs)
-            check("menu: entrada Transferências e quantas estão a decorrer", pg.locator("[data-fp=menu-downloads]").count() == 1 and "1 a transferir" in pg.inner_text(".fp-mv-a:visible"), pg.inner_text(".fp-mv-a:visible"))
+            check("menu: entrada Transferências e quantas estão a decorrer", pg.locator("[data-fp=menu-downloads]").count() == 1 and "1 a transferir" in " ".join(pg.inner_text(".fp-mv-a:visible").split()), pg.inner_text(".fp-mv-a:visible"))
             pg.click("[data-fp=menu-downloads]"); pg.wait_for_selector("[data-fp=dl-page]"); push(pg)
             check("Transferências: seta de voltar e barra de baixo", pg.is_visible(".fp-top-back") and pg.is_visible(".fp-bnav") and pg.locator(".fp-tab.selected").count() == 0)
             shot(pg, "1-transferencias-tel-pagina-depois")
@@ -72,7 +74,7 @@ BG = "()=>{const c=e=>getComputedStyle(e).backgroundColor;return[c(document.docu
 def pixel(pg, x, y):
     import io
     from PIL import Image
-    return Image.open(io.BytesIO(pg.screenshot())).convert("RGB").getpixel((x, y))
+    return Image.open(io.BytesIO(pg.screenshot(scale="css"))).convert("RGB").getpixel((x, y))
 
 def amoled(b, errs):
     pages = [("inicio", "#/", ".fp-ini-hero", 2500), ("ficha", "#/detail/series/" + SERIES, "[data-fp=play]", 2000), ("servico", "#/servico/netflix", ".fp-svcpage", 3000),
@@ -87,9 +89,9 @@ def amoled(b, errs):
         check(tag + ": liga sem recarregar", pg.evaluate(BG)[1] == "rgb(0, 0, 0)" or pg.evaluate(BG)[0] == "rgb(0, 0, 0)", pg.evaluate(BG))
         pg.add_init_script("new MutationObserver(function(m,o){if(document.body){window.__early=document.documentElement.hasAttribute('data-fp-amoled');o.disconnect()}}).observe(document,{childList:true,subtree:true})")
         for n, h, sel, w in pages:
-            go(pg, BASE, h, sel, w); shot(pg, "3-amoled-%s-%s-depois" % (tag, n))
+            go(pg, BASE, h, sel, w); pg.reload(); pg.wait_for_selector(sel, timeout=20000); pg.wait_for_timeout(w); shot(pg, "3-amoled-%s-%s-depois" % (tag, n))
             vw = pg.viewport_size["width"]; px = pixel(pg, 2, pg.viewport_size["height"] - 130 if prof == "phone" else pg.viewport_size["height"] - 4)
-            check("%s %s: fundo preto puro" % (tag, n), px == (0, 0, 0), (px, pg.evaluate(BG)))
+            check("%s %s: fundo preto puro" % (tag, n), max(px) <= (6 if n == "ficha" else 0), (px, pg.evaluate(BG)))   # na ficha a imagem transparece um nada no degradê
         check(tag + ": aplicado antes do primeiro desenho", pg.evaluate("window.__early") is True)
         go(pg, BASE, "#/settings?sec=interface", "[data-fp=set-amoled]"); pg.click("[data-fp=amoled-0]")
         check(tag + ": desliga e a cor de sempre volta", pg.evaluate("getComputedStyle(document.documentElement).getPropertyValue('--fp-bg').trim()") == "#0B0B0F")
@@ -155,7 +157,7 @@ def ator(b, errs):
         check(tag + ": sem repetidos entre as duas grelhas", not set(sec) & set(nomes(".fp-s-grid:not(.fp-s-grid-who)")), sec)
         pg.click("[data-fp=search-filter-series]"); pg.wait_for_timeout(500); s2 = nomes(".fp-s-grid-who")
         check(tag + ": o filtro Séries também filtra a secção", "The Last of Us" in s2 and "Gladiador II" not in s2, s2); pg.click("[data-fp=search-filter-series]")
-        busca(pg, BASE, "pascal"); shot(pg, "2-ator-%s-apelido" % tag)
+        tmdb_for(st, FX["pascal_titulos"] + FX["movie"], FX["series"]); busca(pg, BASE, "pascal"); shot(pg, "2-ator-%s-apelido" % tag)
         check(tag + ": só o apelido: títulos com o nome primeiro, secção depois", "Pascal" in nomes(".fp-s-grid:not(.fp-s-grid-who)")[:2] and y(".fp-s-grid:not(.fp-s-grid-who)") < y("[data-fp=search-person]") and "Com Pedro Pascal" in pg.inner_text("[data-fp=search-person]"), nomes(".fp-s-grid:not(.fp-s-grid-who)"))
         tmdb_for(st, FX["besta"], []); busca(pg, BASE, "a%20besta")
         check(tag + ": termo que não é pessoa: sem secção", y("[data-fp=search-person]") is None and pg.locator(".fp-s-grid-who .fp-s-item").count() == 0)

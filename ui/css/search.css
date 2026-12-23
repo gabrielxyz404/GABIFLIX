@@ -178,7 +178,7 @@ html[data-fp-leaving] .fp-search-bar { display: none !important; }
 html[data-fp-mt-sel] .fp-bnav { display: none !important; }
 
 /* desfazer */
-.fp-mt-undo { position: fixed; z-index: 41; left: 50%; bottom: calc(92px + var(--safe-area-inset-bottom, 0px)); display: flex; align-items: center; gap: 14px; max-width: calc(100vw - 32px); padding: 8px 8px 8px 18px; border-radius: 99px; background: rgba(28,28,34,.96); box-shadow: inset 0 0 0 1px rgba(255,255,255,.14), 0 14px 34px rgba(0,0,0,.55); font-size: 13.5px; font-weight: 600; color: #fff; transform: translateX(-50%); animation: fp-mt-upc .22s ease-out both; transition: opacity .2s; }
+.fp-mt-undo { position: fixed; z-index: 41; left: 50%; bottom: calc(92px + var(--safe-area-inset-bottom, 0px)); width: max-content; white-space: nowrap; display: flex; align-items: center; gap: 14px; max-width: calc(100vw - 32px); padding: 8px 8px 8px 18px; border-radius: 99px; background: rgba(28,28,34,.96); box-shadow: inset 0 0 0 1px rgba(255,255,255,.14), 0 14px 34px rgba(0,0,0,.55); font-size: 13.5px; font-weight: 600; color: #fff; transform: translateX(-50%); animation: fp-mt-upc .22s ease-out both; transition: opacity .2s; }
 .fp-mt-undo.is-out { opacity: 0; }
 @media (min-width: 701px) { .fp-mt-undo { bottom: 28px; margin-left: 42px; } }
 .fp-mt-undo-b { height: 34px; padding: 0 14px; border-radius: 99px; background: var(--ink, #F4F4F6); color: var(--fp-bg); font-weight: 700; font-size: 13px; cursor: pointer; }
