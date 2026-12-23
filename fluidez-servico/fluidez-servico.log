@@ -1,0 +1,16 @@
+9ffae    cpu4 netflix  vertical   intervalo p50/p95 16.7/17.95 ms | perdidos >25ms 4.8% >50ms 1.2% | desenho do compositor p50/p95 5.04/6.78 ms (média 5.38) | tarefas longas 0.0 ms
+9ffae    cpu4 netflix  horizontal intervalo p50/p95 16.7/16.9 ms | perdidos >25ms 0.0% >50ms 0.0% | desenho do compositor p50/p95 1.44/5.38 ms (média 1.75) | tarefas longas 0.0 ms
+9ffae    cpu4 disney   vertical   intervalo p50/p95 16.7/17.4 ms | perdidos >25ms 4.9% >50ms 1.2% | desenho do compositor p50/p95 5.67/6.88 ms (média 5.68) | tarefas longas 0.0 ms
+9ffae    cpu4 disney   horizontal intervalo p50/p95 16.7/16.9 ms | perdidos >25ms 0.0% >50ms 0.0% | desenho do compositor p50/p95 1.4/5.6 ms (média 1.8) | tarefas longas 0.0 ms
+main     cpu4 netflix  vertical   intervalo p50/p95 16.7/33.65 ms | perdidos >25ms 8.65% >50ms 1.85% | desenho do compositor p50/p95 2.84/3.81 ms (média 2.95) | tarefas longas 0.0 ms
+main     cpu4 netflix  horizontal intervalo p50/p95 16.7/16.85 ms | perdidos >25ms 0.0% >50ms 0.0% | desenho do compositor p50/p95 1.38/2.66 ms (média 1.52) | tarefas longas 0.0 ms
+main     cpu4 disney   vertical   intervalo p50/p95 16.7/33.55 ms | perdidos >25ms 8.6% >50ms 2.5% | desenho do compositor p50/p95 2.81/3.66 ms (média 2.87) | tarefas longas 0.0 ms
+main     cpu4 disney   horizontal intervalo p50/p95 16.7/16.9 ms | perdidos >25ms 0.0% >50ms 0.0% | desenho do compositor p50/p95 1.42/2.66 ms (média 1.56) | tarefas longas 0.0 ms
+novo     cpu4 netflix  vertical   intervalo p50/p95 16.7/33.5 ms | perdidos >25ms 9.25% >50ms 1.2% | desenho do compositor p50/p95 2.84/3.86 ms (média 2.94) | tarefas longas 0.0 ms
+novo     cpu4 netflix  horizontal intervalo p50/p95 16.7/16.8 ms | perdidos >25ms 0.0% >50ms 0.0% | desenho do compositor p50/p95 1.39/2.77 ms (média 1.54) | tarefas longas 0.0 ms
+novo     cpu4 disney   vertical   intervalo p50/p95 16.7/33.35 ms | perdidos >25ms 8.5% >50ms 1.2% | desenho do compositor p50/p95 2.74/3.62 ms (média 2.83) | tarefas longas 0.0 ms
+novo     cpu4 disney   horizontal intervalo p50/p95 16.7/16.85 ms | perdidos >25ms 0.0% >50ms 0.0% | desenho do compositor p50/p95 1.44/2.88 ms (média 1.56) | tarefas longas 0.0 ms
+OK    netflix vertical: desenho por quadro 2.94 ms (novo) vs 5.38 ms (9ffae), margem 40%
+OK    netflix horizontal: desenho por quadro 1.54 ms (novo) vs 1.75 ms (9ffae), margem 40%
+OK    disney vertical: desenho por quadro 2.83 ms (novo) vs 5.68 ms (9ffae), margem 40%
+OK    disney horizontal: desenho por quadro 1.56 ms (novo) vs 1.8 ms (9ffae), margem 40%
