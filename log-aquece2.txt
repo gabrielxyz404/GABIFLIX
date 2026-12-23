@@ -1,0 +1,734 @@
+--------- beginning of main
+12-23 13:46:23.536 E/JavaBinder( 1916): !!! FAILED BINDER TRANSACTION !!!  (parcel size = 556)
+12-23 13:46:23.536 W/GmsClient( 1916): IGmsServiceBroker.getService failed
+12-23 13:46:23.536 W/GmsClient( 1916): android.os.DeadObjectException: Transaction failed on small parcel; remote process probably died
+12-23 13:46:23.536 W/GmsClient( 1916): 	at android.os.BinderProxy.transactNative(Native Method)
+12-23 13:46:23.536 W/GmsClient( 1916): 	at android.os.BinderProxy.transact(BinderProxy.java:540)
+12-23 13:46:23.536 W/GmsClient( 1916): 	at qjo.v(PG:14)
+12-23 13:46:23.536 W/GmsClient( 1916): 	at qhf.run(PG:5)
+12-23 13:46:23.536 W/GmsClient( 1916): 	at android.os.Handler.handleCallback(Handler.java:938)
+12-23 13:46:23.536 W/GmsClient( 1916): 	at android.os.Handler.dispatchMessage(Handler.java:99)
+12-23 13:46:23.536 W/GmsClient( 1916): 	at android.os.Looper.loop(Looper.java:223)
+12-23 13:46:23.536 W/GmsClient( 1916): 	at android.os.HandlerThread.run(HandlerThread.java:67)
+12-23 13:46:23.963 W/dex2oat32( 5744): Verification of androidx.coordinatorlayout.widget.CoordinatorLayout$Behavior androidx.coordinatorlayout.widget.CoordinatorLayout.parseBehavior(android.content.Context, android.util.AttributeSet, java.lang.String) took 111.506ms (1381.08 bytecodes/s) (3016B approximate peak alloc)
+12-23 13:46:25.008 I/dex2oat32( 5744): dex2oat took 2.368s (1.481s cpu) (threads: 2) arena alloc=2000B (2000B) java alloc=5095KB (5218064B) native alloc=12MB (13048304B) free=4418KB (4524464B)
+12-23 13:46:25.016 V/installd(  383): DexInv: --- END '/data/app/~~ecm7AD6OvR3v5GWWA0vFbQ==/io.github.gabrielxyz404.gabiflix-87oh5T30eLc_3ZljAHa-7Q==/base.apk' (success) ---
+12-23 13:46:25.050 E/installd(  383): Couldn't opendir /data/app/vmdl344244144.tmp: No such file or directory
+12-23 13:46:25.050 E/installd(  383): Failed to delete /data/app/vmdl344244144.tmp: No such file or directory
+--------- beginning of system
+12-23 13:46:25.052 I/ActivityManager(  475): Force stopping io.github.gabrielxyz404.gabiflix appid=10076 user=0: pkg removed
+12-23 13:46:25.053 I/abb     ( 2807): oneway function results will be dropped but finished with status OK and parcel size 4
+12-23 13:46:25.048 W/Binder:475_1E(  475): type=1400 audit(0.0:50): avc: denied { getopt } for scontext=u:r:system_server:s0 tcontext=u:r:shell:s0 tclass=unix_stream_socket permissive=0
+12-23 13:46:25.048 I/chatty  (  475): uid=1000(system) Binder:475_3 identical 1 line
+12-23 13:46:25.048 W/Binder:475_1E(  475): type=1400 audit(0.0:52): avc: denied { getopt } for scontext=u:r:system_server:s0 tcontext=u:r:shell:s0 tclass=unix_stream_socket permissive=0
+12-23 13:46:25.104 I/MediaProvider( 1129): Invalidating LocalCallingIdentity cache for package io.github.gabrielxyz404.gabiflix. Reason: package android.intent.action.PACKAGE_REMOVED
+12-23 13:46:25.104 V/AvrcpMediaPlayerList(  683): mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_REMOVED
+12-23 13:46:25.107 I/Finsky  ( 2328): [2] kvx.i(0): PackageMonitorReceiverImpl - Received: android.intent.action.PACKAGE_REMOVED, [lvBv6nzEy9Qo1ZMqmPN-0x1EXZUZp6ouKqnigrVbjJI]
+12-23 13:46:25.107 I/Finsky  ( 2328): [2] kwn.n(8): Invalidating cached PackageState for io.github.gabrielxyz404.gabiflix
+12-23 13:46:25.109 I/MediaProvider( 1129): Invalidating LocalCallingIdentity cache for package io.github.gabrielxyz404.gabiflix. Reason: package android.intent.action.PACKAGE_ADDED
+12-23 13:46:25.113 I/ActivityManager(  475): Force stopping io.github.gabrielxyz404.gabiflix appid=10076 user=0: from pid 5752
+12-23 13:46:25.114 D/CompatibilityChangeReporter(  475): Compat change id reported: 135634846; UID 1000; state: DISABLED
+12-23 13:46:25.119 D/Zygote  (  263): Forked child process 5755
+12-23 13:46:25.119 I/ActivityManager(  475): Start proc 5755:com.android.keychain/1000 for service {com.android.keychain/com.android.keychain.KeyChainService}
+12-23 13:46:25.121 I/cmd     ( 5752): oneway function results will be dropped but finished with status OK and parcel size 4
+12-23 13:46:25.123 I/InputReader(  475): Reconfiguring input devices, changes=KEYBOARD_LAYOUTS | 
+12-23 13:46:25.124 V/AvrcpMediaPlayerList(  683): mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_ADDED
+12-23 13:46:25.124 D/AvrcpMediaPlayerList(  683): Name of package changed: io.github.gabrielxyz404.gabiflix
+12-23 13:46:25.140 I/PermissionControllerServiceImpl(  719): Updating user sensitive for uid 10076
+12-23 13:46:25.178 I/Finsky  ( 2328): [211] enj.a(5): AIM: AppInfoManager-Perf > OnDeviceAppInfo > cacheHitCount=0, cacheMissCount=1. Missed  in cache (limit 10) : [io.github.gabrielxyz404.gabiflix]
+12-23 13:46:25.183 I/Finsky  ( 2328): [2] kvx.i(0): PackageMonitorReceiverImpl - Received: android.intent.action.PACKAGE_ADDED, [lvBv6nzEy9Qo1ZMqmPN-0x1EXZUZp6ouKqnigrVbjJI]
+12-23 13:46:25.183 I/Finsky  ( 2328): [2] kwn.n(8): Invalidating cached PackageState for io.github.gabrielxyz404.gabiflix
+12-23 13:46:25.205 I/Finsky  ( 2328): [2] kvx.i(0): PackageMonitorReceiverImpl - Received: android.intent.action.PACKAGE_ADDED, [lvBv6nzEy9Qo1ZMqmPN-0x1EXZUZp6ouKqnigrVbjJI]
+12-23 13:46:25.205 I/Finsky  ( 2328): [2] kwn.n(8): Invalidating cached PackageState for io.github.gabrielxyz404.gabiflix
+12-23 13:46:25.206 I/Finsky  ( 2328): [2] kvx.i(0): PackageMonitorReceiverImpl - Deduping intent android.intent.action.PACKAGE_ADDED
+12-23 13:46:25.207 I/Finsky  ( 2328): [213] enj.a(5): AIM: AppInfoManager-Perf > OnDeviceAppInfo > cacheHitCount=0, cacheMissCount=1. Missed  in cache (limit 10) : [io.github.gabrielxyz404.gabiflix]
+12-23 13:46:25.213 W/ndroid.keychai( 5755): Unexpected CPU variant for X86 using defaults: x86
+12-23 13:46:25.220 I/InputReader(  475): Reconfiguring input devices, changes=KEYBOARD_LAYOUTS | 
+12-23 13:46:25.229 E/ndroid.keychai( 5755): Not starting debugger since process cannot load the jdwp agent.
+12-23 13:46:25.244 I/Finsky  ( 2328): [391] hvg.run(26): Wrote row to frosting DB: 100
+12-23 13:46:25.247 I/Finsky  ( 2328): [395] ikn.accept(28): IQ: handled package removed
+12-23 13:46:25.253 I/ndroid.keychai( 5755): The ClassLoaderContext is a special shared library.
+12-23 13:46:25.256 I/FontLog ( 1020): Package io.github.gabrielxyz404.gabiflix has no metadata [CONTEXT service_id=132 ]
+12-23 13:46:25.273 D/NetworkSecurityConfig( 5755): No Network Security Config specified, using platform default
+12-23 13:46:25.274 D/NetworkSecurityConfig( 5755): No Network Security Config specified, using platform default
+12-23 13:46:25.295 I/Finsky  ( 2328): [391] hvg.run(26): Wrote row to frosting DB: 101
+12-23 13:46:25.296 I/Finsky  ( 2328): [213] mar.accept(5): SCH: Scheduling phonesky job Id: 12-1, CT: 1798033585246, Constraints: [{ L: 15000, D: 86400000, C: 1, I: 1, N: 1 }]
+12-23 13:46:25.341 I/PackageIntentOperation( 3262): Feature flags not enabled, skipping. [CONTEXT service_id=258 ]
+12-23 13:46:25.344 I/Finsky  ( 2328): [212] eng.a(11): AIM: AppInfoManager-Perf > ItemModel > CacheSize=0, cacheHitCount=0, cacheMissCount=1, total appsWithNoServerDataCount=0. Missed  in cache (limit 10) : [io.github.gabrielxyz404.gabiflix]
+12-23 13:46:25.344 I/Finsky  ( 2328): [212] enh.p(2): AIM: AppInfoManager-Perf > ItemModel > ItemStore Called 1 apps cacheOptions = USE_CACHE
+12-23 13:46:25.344 I/Finsky  ( 2328): [212] jms.c(20): ItemStore: Not cached: io.github.gabrielxyz404.gabiflix
+12-23 13:46:25.345 W/TextServicesManagerService(  475): no available spell checker services found
+12-23 13:46:25.346 W/Searchables(  475): No web search activity found
+12-23 13:46:25.346 I/Finsky  ( 2328): [207] eng.a(11): AIM: AppInfoManager-Perf > ItemModel > CacheSize=0, cacheHitCount=0, cacheMissCount=1, total appsWithNoServerDataCount=0. Missed  in cache (limit 10) : [io.github.gabrielxyz404.gabiflix]
+12-23 13:46:25.347 I/Finsky  ( 2328): [207] enh.p(2): AIM: AppInfoManager-Perf > ItemModel > ItemStore Called 1 apps cacheOptions = USE_CACHE
+12-23 13:46:25.347 I/Finsky  ( 2328): [207] jms.c(20): ItemStore: Not cached: io.github.gabrielxyz404.gabiflix
+12-23 13:46:25.352 I/Finsky  ( 2328): [212] eng.a(80): AIM: ItemModel fetch - unauth(1), auth()
+12-23 13:46:25.377 W/katniss_search_CloudSearchableSources( 1916): Source not found for package: com.netflix.ninja
+12-23 13:46:25.377 W/katniss_search_CloudSearchableSources( 1916): android.content.pm.PackageManager$NameNotFoundException: com.netflix.ninja
+12-23 13:46:25.377 W/katniss_search_CloudSearchableSources( 1916): 	at android.app.ApplicationPackageManager.getPackageInfoAsUser(ApplicationPackageManager.java:206)
+12-23 13:46:25.377 W/katniss_search_CloudSearchableSources( 1916): 	at android.app.ApplicationPackageManager.getPackageInfo(ApplicationPackageManager.java:178)
+12-23 13:46:25.377 W/katniss_search_CloudSearchableSources( 1916): 	at nkm.a(PG:4)
+12-23 13:46:25.377 W/katniss_search_CloudSearchableSources( 1916): 	at aogn.next(PG:1)
+12-23 13:46:25.377 W/katniss_search_CloudSearchableSources( 1916): 	at aofv.a(PG:2)
+12-23 13:46:25.377 W/katniss_search_CloudSearchableSources( 1916): 	at aofv.hasNext(PG:1)
+12-23 13:46:25.377 W/katniss_search_CloudSearchableSources( 1916): 	at aofv.a(PG:1)
+12-23 13:46:25.377 W/katniss_search_CloudSearchableSources( 1916): 	at aofv.hasNext(PG:1)
+12-23 13:46:25.377 W/katniss_search_CloudSearchableSources( 1916): 	at aogk.e(PG:1)
+12-23 13:46:25.377 W/katniss_search_CloudSearchableSources( 1916): 	at aogk.a(PG:1)
+12-23 13:46:25.377 W/katniss_search_CloudSearchableSources( 1916): 	at nko.q(PG:6)
+12-23 13:46:25.377 W/katniss_search_CloudSearchableSources( 1916): 	at nko.p(PG:2)
+12-23 13:46:25.377 W/katniss_search_CloudSearchableSources( 1916): 	at mua.handleMessage(PG:133)
+12-23 13:46:25.377 W/katniss_search_CloudSearchableSources( 1916): 	at android.os.Handler.dispatchMessage(Handler.java:106)
+12-23 13:46:25.377 W/katniss_search_CloudSearchableSources( 1916): 	at android.os.Looper.loop(Looper.java:223)
+12-23 13:46:25.377 W/katniss_search_CloudSearchableSources( 1916): 	at android.app.ActivityThread.main(ActivityThread.java:7656)
+12-23 13:46:25.377 W/katniss_search_CloudSearchableSources( 1916): 	at java.lang.reflect.Method.invoke(Native Method)
+12-23 13:46:25.377 W/katniss_search_CloudSearchableSources( 1916): 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:592)
+12-23 13:46:25.377 W/katniss_search_CloudSearchableSources( 1916): 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:947)
+12-23 13:46:25.377 W/katniss_search_CloudSearchableSources( 1916): Source not found for package: com.netflix.ninja
+12-23 13:46:25.377 W/katniss_search_CloudSearchableSources( 1916): android.content.pm.PackageManager$NameNotFoundException: com.netflix.ninja
+12-23 13:46:25.377 W/katniss_search_CloudSearchableSources( 1916): 	at android.app.ApplicationPackageManager.getPackageInfoAsUser(ApplicationPackageManager.java:206)
+12-23 13:46:25.377 W/katniss_search_CloudSearchableSources( 1916): 	at android.app.ApplicationPackageManager.getPackageInfo(ApplicationPackageManager.java:178)
+12-23 13:46:25.377 W/katniss_search_CloudSearchableSources( 1916): 	at nkm.a(PG:4)
+12-23 13:46:25.377 W/katniss_search_CloudSearchableSources( 1916): 	at aogn.next(PG:1)
+12-23 13:46:25.377 W/katniss_search_CloudSearchableSources( 1916): 	at aofv.a(PG:2)
+12-23 13:46:25.377 W/katniss_search_CloudSearchableSources( 1916): 	at aofv.hasNext(PG:1)
+12-23 13:46:25.377 W/katniss_search_CloudSearchableSources( 1916): 	at aofv.a(PG:1)
+12-23 13:46:25.377 W/katniss_search_CloudSearchableSources( 1916): 	at aofv.hasNext(PG:1)
+12-23 13:46:25.377 W/katniss_search_CloudSearchableSources( 1916): 	at aogk.e(PG:1)
+12-23 13:46:25.377 W/katniss_search_CloudSearchableSources( 1916): 	at aogk.a(PG:1)
+12-23 13:46:25.377 W/katniss_search_CloudSearchableSources( 1916): 	at nko.q(PG:6)
+12-23 13:46:25.377 W/katniss_search_CloudSearchableSources( 1916): 	at nko.p(PG:7)
+12-23 13:46:25.377 W/katniss_search_CloudSearchableSources( 1916): 	at mua.handleMessage(PG:133)
+12-23 13:46:25.377 W/katniss_search_CloudSearchableSources( 1916): 	at android.os.Handler.dispatchMessage(Handler.java:106)
+12-23 13:46:25.377 W/katniss_search_CloudSearchableSources( 1916): 	at android.os.Looper.loop(Looper.java:223)
+12-23 13:46:25.377 W/katniss_search_CloudSearchableSources( 1916): 	at android.app.ActivityThread.main(ActivityThread.java:7656)
+12-23 13:46:25.377 W/katniss_search_CloudSearchableSources( 1916): 	at java.lang.reflect.Method.invoke(Native Method)
+12-23 13:46:25.377 W/katniss_search_CloudSearchableSources( 1916): 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:592)
+12-23 13:46:25.377 W/katniss_search_CloudSearchableSources( 1916): 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:947)
+12-23 13:46:25.380 W/katniss_search_CloudSearchableSources( 1916): Source not found for package: com.netflix.ninja
+12-23 13:46:25.380 W/katniss_search_CloudSearchableSources( 1916): android.content.pm.PackageManager$NameNotFoundException: com.netflix.ninja
+12-23 13:46:25.380 W/katniss_search_CloudSearchableSources( 1916): 	at android.app.ApplicationPackageManager.getPackageInfoAsUser(ApplicationPackageManager.java:206)
+12-23 13:46:25.380 W/katniss_search_CloudSearchableSources( 1916): 	at android.app.ApplicationPackageManager.getPackageInfo(ApplicationPackageManager.java:178)
+12-23 13:46:25.380 W/katniss_search_CloudSearchableSources( 1916): 	at nkm.a(PG:4)
+12-23 13:46:25.380 W/katniss_search_CloudSearchableSources( 1916): 	at aogn.next(PG:1)
+12-23 13:46:25.380 W/katniss_search_CloudSearchableSources( 1916): 	at aofv.a(PG:2)
+12-23 13:46:25.380 W/katniss_search_CloudSearchableSources( 1916): 	at aofv.hasNext(PG:1)
+12-23 13:46:25.380 W/katniss_search_CloudSearchableSources( 1916): 	at aofv.a(PG:1)
+12-23 13:46:25.380 W/katniss_search_CloudSearchableSources( 1916): 	at aofv.hasNext(PG:1)
+12-23 13:46:25.380 W/katniss_search_CloudSearchableSources( 1916): 	at aogk.e(PG:1)
+12-23 13:46:25.380 W/katniss_search_CloudSearchableSources( 1916): 	at aogk.a(PG:1)
+12-23 13:46:25.380 W/katniss_search_CloudSearchableSources( 1916): 	at nko.q(PG:6)
+12-23 13:46:25.380 W/katniss_search_CloudSearchableSources( 1916): 	at nko.f(PG:1)
+12-23 13:46:25.380 W/katniss_search_CloudSearchableSources( 1916): 	at nkk.a(PG:1)
+12-23 13:46:25.380 W/katniss_search_CloudSearchableSources( 1916): 	at nkk.m(PG:1)
+12-23 13:46:25.380 W/katniss_search_CloudSearchableSources( 1916): 	at nko.p(PG:20)
+12-23 13:46:25.380 W/katniss_search_CloudSearchableSources( 1916): 	at mua.handleMessage(PG:133)
+12-23 13:46:25.380 W/katniss_search_CloudSearchableSources( 1916): 	at android.os.Handler.dispatchMessage(Handler.java:106)
+12-23 13:46:25.380 W/katniss_search_CloudSearchableSources( 1916): 	at android.os.Looper.loop(Looper.java:223)
+12-23 13:46:25.380 W/katniss_search_CloudSearchableSources( 1916): 	at android.app.ActivityThread.main(ActivityThread.java:7656)
+12-23 13:46:25.380 W/katniss_search_CloudSearchableSources( 1916): 	at java.lang.reflect.Method.invoke(Native Method)
+12-23 13:46:25.380 W/katniss_search_CloudSearchableSources( 1916): 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:592)
+12-23 13:46:25.380 W/katniss_search_CloudSearchableSources( 1916): 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:947)
+12-23 13:46:25.386 I/Auth    ( 3262): [SupervisedAccountIntentOperation] onHandleIntent(): android.intent.action.PACKAGE_ADDED
+12-23 13:46:25.386 I/PackageIntentOperation( 3262): Feature flags not enabled, skipping. [CONTEXT service_id=258 ]
+12-23 13:46:25.407 W/KeyChain( 5755): Creating new DB.
+12-23 13:46:25.415 I/Finsky  ( 2328): [207] eng.a(80): AIM: ItemModel fetch - unauth(1), auth()
+12-23 13:46:25.417 I/Finsky  ( 2328): [391] hvg.run(26): Wrote row to frosting DB: 102
+12-23 13:46:25.474 W/Searchables(  475): No web search activity found
+12-23 13:46:25.478 I/PTCommittedOperation( 1020): Receive new configuration for com.google.android.gms
+12-23 13:46:25.478 I/PTCommittedOperation( 1020): Running Fixer Framework for com.google.android.gms
+12-23 13:46:25.485 I/GCoreUlr( 1020): ULR code skipped on unsupported form factor.
+12-23 13:46:25.494 I/NearbyConnections( 1020): Runtime state initialization complete. Nearby connections setting is disabled [CONTEXT service_id=54 ]
+12-23 13:46:25.514 I/PTCommittedOperation( 1020): Receive new configuration for com.google.android.gms.auth_account
+12-23 13:46:25.515 I/PTCommittedOperation( 1020): Receive new configuration for com.google.android.location
+12-23 13:46:25.515 I/GCoreUlr( 1020): ULR code skipped on unsupported form factor.
+12-23 13:46:25.517 I/PTCommittedOperation( 1020): Receive new configuration for com.google.android.gms.notifications
+12-23 13:46:25.518 I/GCoreUlr( 1020): ULR code skipped on unsupported form factor.
+12-23 13:46:25.518 I/PTCommittedOperation( 1020): Receive new configuration for com.google.android.gms.ads
+12-23 13:46:25.518 I/GCoreUlr( 1020): ULR code skipped on unsupported form factor.
+12-23 13:46:25.520 I/PTCommittedOperation( 1020): Receive new configuration for com.google.android.gms.gcm
+12-23 13:46:25.521 I/GCoreUlr( 1020): ULR code skipped on unsupported form factor.
+12-23 13:46:25.522 I/PTCommittedOperation( 1020): Receive new configuration for com.google.android.gms.chromesync
+12-23 13:46:25.522 I/GCoreUlr( 1020): ULR code skipped on unsupported form factor.
+12-23 13:46:25.525 I/PTCommittedOperation( 1020): Receive new configuration for com.google.android.gms.smartdevice
+12-23 13:46:25.525 I/GCoreUlr( 1020): ULR code skipped on unsupported form factor.
+12-23 13:46:25.528 W/BroadcastQueue(  475): Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_REMOVED dat=package:io.github.gabrielxyz404.gabiflix flg=0x4000010 (has extras) } to com.android.vending/com.google.android.finsky.packagemanager.impl.PackageMonitorReceiverImpl$RegisteredReceiver
+12-23 13:46:25.528 W/BroadcastQueue(  475): Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_REMOVED dat=package:io.github.gabrielxyz404.gabiflix flg=0x4000010 (has extras) } to com.android.vending/com.google.android.finsky.instantapps.appmanagement.InstantAppRemoveMonitor
+12-23 13:46:25.528 W/BroadcastQueue(  475): Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_REMOVED dat=package:io.github.gabrielxyz404.gabiflix flg=0x4000010 (has extras) } to com.google.android.gms/.games.chimera.GamesSystemBroadcastReceiverProxy
+12-23 13:46:25.528 W/BroadcastQueue(  475): Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_REMOVED dat=package:io.github.gabrielxyz404.gabiflix flg=0x4000010 (has extras) } to com.google.android.gms/.chimera.GmsIntentOperationService$PersistentTrustedReceiver
+12-23 13:46:25.528 W/BroadcastQueue(  475): Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_REMOVED dat=package:io.github.gabrielxyz404.gabiflix flg=0x4000010 (has extras) } to com.google.android.tv/com.android.tv.receiver.PackageIntentsReceiver
+12-23 13:46:25.528 W/BroadcastQueue(  475): Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:io.github.gabrielxyz404.gabiflix flg=0x4000010 (has extras) } to com.google.android.packageinstaller/com.android.packageinstaller.PackageInstalledReceiver
+12-23 13:46:25.528 W/BroadcastQueue(  475): Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:io.github.gabrielxyz404.gabiflix flg=0x4000010 (has extras) } to com.android.vending/com.google.android.finsky.packagemanager.impl.PackageMonitorReceiverImpl$RegisteredReceiver
+12-23 13:46:25.528 W/BroadcastQueue(  475): Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:io.github.gabrielxyz404.gabiflix flg=0x4000010 (has extras) } to com.google.android.gms/.games.chimera.GamesSystemBroadcastReceiverProxy
+12-23 13:46:25.528 W/BroadcastQueue(  475): Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:io.github.gabrielxyz404.gabiflix flg=0x4000010 (has extras) } to com.google.android.gms/.gass.chimera.PackageChangeBroadcastReceiver
+12-23 13:46:25.528 W/BroadcastQueue(  475): Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:io.github.gabrielxyz404.gabiflix flg=0x4000010 (has extras) } to com.google.android.gms/.chimera.GmsIntentOperationService$PersistentTrustedReceiver
+12-23 13:46:25.528 W/BroadcastQueue(  475): Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:io.github.gabrielxyz404.gabiflix flg=0x4000010 (has extras) } to com.google.android.tv/com.android.tv.receiver.PackageIntentsReceiver
+12-23 13:46:25.536 I/Finsky  ( 2328): [2] kvx.i(0): PackageMonitorReceiverImpl - Received: android.intent.action.PACKAGE_ADDED, [lvBv6nzEy9Qo1ZMqmPN-0x1EXZUZp6ouKqnigrVbjJI]
+12-23 13:46:25.536 I/Finsky  ( 2328): [2] kwn.n(8): Invalidating cached PackageState for io.github.gabrielxyz404.gabiflix
+12-23 13:46:25.547 I/Finsky  ( 2328): [2] kvx.i(0): PackageMonitorReceiverImpl - Deduping intent android.intent.action.PACKAGE_ADDED
+12-23 13:46:25.558 I/PTCommittedOperation( 1020): Receive new configuration for com.google.android.gms.games
+12-23 13:46:25.559 I/GCoreUlr( 1020): ULR code skipped on unsupported form factor.
+12-23 13:46:25.563 W/BroadcastQueue(  475): Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_REPLACED dat=package:io.github.gabrielxyz404.gabiflix flg=0x4000010 (has extras) } to com.google.android.gms/.gass.chimera.PackageChangeBroadcastReceiver
+12-23 13:46:25.566 D/BoundBrokerSvc( 3262): onBind: Intent { act=com.google.android.gms.common.BIND_SHARED_PREFS pkg=com.google.android.gms }
+12-23 13:46:25.566 D/BoundBrokerSvc( 3262): Loading bound service for intent: Intent { act=com.google.android.gms.common.BIND_SHARED_PREFS pkg=com.google.android.gms }
+12-23 13:46:25.569 I/system_server(  475): oneway function results will be dropped but finished with status OK and parcel size 4
+12-23 13:46:25.571 W/BroadcastQueue(  475): Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_REPLACED dat=package:io.github.gabrielxyz404.gabiflix flg=0x4000010 (has extras) } to com.google.android.gms/.chimera.GmsIntentOperationService$PersistentTrustedReceiver
+12-23 13:46:25.577 W/ModuleInitIntentOp( 3262): Dropping unexpected action com.google.android.gms.phenotype.COMMITTED
+12-23 13:46:25.587 W/ModuleInitIntentOp( 3262): Dropping unexpected action com.google.android.gms.phenotype.COMMITTED
+12-23 13:46:25.588 I/SyncIntentOperation( 3262): (REDACTED) Handling the intent: %s.
+12-23 13:46:25.588 I/MdiSyncModule( 3262): flag handling is skipping irrelevant intent.
+12-23 13:46:25.589 W/ModuleInitIntentOp( 3262): Dropping unexpected action com.google.android.gms.phenotype.COMMITTED
+12-23 13:46:25.618 W/SQLiteLog( 3262): (28) double-quoted string literal: "io.github.gabrielxyz404.gabiflix"
+12-23 13:46:25.627 I/Finsky  ( 2328): [391] hvg.run(26): Wrote row to frosting DB: 103
+12-23 13:46:25.632 I/NearbyMediums( 1020): BluetoothAdapter's name was not set by Nearby Connections, ignoring call to restore default scan mode. [CONTEXT service_id=54 ]
+12-23 13:46:25.633 I/NearbyMediums( 1020): BluetoothAdapter's name was not set by Nearby Connections, ignoring call to restore device name [CONTEXT service_id=54 ]
+12-23 13:46:25.639 W/android.vendin( 2328): Accessing hidden method Lcom/android/org/conscrypt/ConscryptEngineSocket;->setUseSessionTickets(Z)V (greylist-max-q,core-platform-api, reflection, denied)
+12-23 13:46:25.639 W/android.vendin( 2328): Accessing hidden method Lcom/android/org/conscrypt/OpenSSLSocketImpl;->setUseSessionTickets(Z)V (greylist-max-q,core-platform-api, reflection, denied)
+12-23 13:46:25.639 W/android.vendin( 2328): Accessing hidden method Lcom/android/org/conscrypt/AbstractConscryptSocket;->setUseSessionTickets(Z)V (greylist-max-q, reflection, denied)
+12-23 13:46:25.639 W/android.vendin( 2328): Accessing hidden method Lcom/android/org/conscrypt/ConscryptEngineSocket;->setHostname(Ljava/lang/String;)V (greylist-max-q,core-platform-api, reflection, denied)
+12-23 13:46:25.639 W/android.vendin( 2328): Accessing hidden method Lcom/android/org/conscrypt/OpenSSLSocketImpl;->setHostname(Ljava/lang/String;)V (greylist-max-q,core-platform-api, reflection, denied)
+12-23 13:46:25.639 W/android.vendin( 2328): Accessing hidden method Lcom/android/org/conscrypt/AbstractConscryptSocket;->setHostname(Ljava/lang/String;)V (greylist-max-q, reflection, denied)
+12-23 13:46:25.639 W/android.vendin( 2328): Accessing hidden method Lcom/android/org/conscrypt/OpenSSLSocketImpl;->setAlpnProtocols([B)V (greylist-max-q,core-platform-api, reflection, denied)
+12-23 13:46:25.639 W/android.vendin( 2328): Accessing hidden method Lcom/android/org/conscrypt/AbstractConscryptSocket;->setAlpnProtocols([B)V (greylist-max-q, reflection, denied)
+12-23 13:46:25.641 I/Finsky  ( 2328): [211] mqf.apply(81): SCH: Scheduling 1 system job(s)
+12-23 13:46:25.641 I/Finsky  ( 2328): [211] mqf.apply(87): SCH: Scheduling system job Id: 9066, L: 14605, D: 44135217, C: false, I: false, N: 1
+12-23 13:46:25.649 I/GmsSyncPolicyEngine( 3262): (REDACTED) Periodic sync %d disabled by policy, cancelled.
+12-23 13:46:25.650 I/GmsSyncPolicyEngine( 3262): (REDACTED) Periodic sync %d disabled by policy, cancelled.
+12-23 13:46:25.651 W/katniss_search_CloudSearchableSources( 1916): Source not found for package: com.netflix.ninja
+12-23 13:46:25.651 W/katniss_search_CloudSearchableSources( 1916): android.content.pm.PackageManager$NameNotFoundException: com.netflix.ninja
+12-23 13:46:25.651 W/katniss_search_CloudSearchableSources( 1916): 	at android.app.ApplicationPackageManager.getPackageInfoAsUser(ApplicationPackageManager.java:206)
+12-23 13:46:25.651 W/katniss_search_CloudSearchableSources( 1916): 	at android.app.ApplicationPackageManager.getPackageInfo(ApplicationPackageManager.java:178)
+12-23 13:46:25.651 W/katniss_search_CloudSearchableSources( 1916): 	at nkm.a(PG:4)
+12-23 13:46:25.651 W/katniss_search_CloudSearchableSources( 1916): 	at aogn.next(PG:1)
+12-23 13:46:25.651 W/katniss_search_CloudSearchableSources( 1916): 	at aofv.a(PG:2)
+12-23 13:46:25.651 W/katniss_search_CloudSearchableSources( 1916): 	at aofv.hasNext(PG:1)
+12-23 13:46:25.651 W/katniss_search_CloudSearchableSources( 1916): 	at aofv.a(PG:1)
+12-23 13:46:25.651 W/katniss_search_CloudSearchableSources( 1916): 	at aofv.hasNext(PG:1)
+12-23 13:46:25.651 W/katniss_search_CloudSearchableSources( 1916): 	at aogk.e(PG:1)
+12-23 13:46:25.651 W/katniss_search_CloudSearchableSources( 1916): 	at aogk.a(PG:1)
+12-23 13:46:25.651 W/katniss_search_CloudSearchableSources( 1916): 	at nko.q(PG:6)
+12-23 13:46:25.651 W/katniss_search_CloudSearchableSources( 1916): 	at nko.p(PG:2)
+12-23 13:46:25.651 W/katniss_search_CloudSearchableSources( 1916): 	at mua.handleMessage(PG:133)
+12-23 13:46:25.651 W/katniss_search_CloudSearchableSources( 1916): 	at android.os.Handler.dispatchMessage(Handler.java:106)
+12-23 13:46:25.651 W/katniss_search_CloudSearchableSources( 1916): 	at android.os.Looper.loop(Looper.java:223)
+12-23 13:46:25.651 W/katniss_search_CloudSearchableSources( 1916): 	at android.app.ActivityThread.main(ActivityThread.java:7656)
+12-23 13:46:25.651 W/katniss_search_CloudSearchableSources( 1916): 	at java.lang.reflect.Method.invoke(Native Method)
+12-23 13:46:25.651 W/katniss_search_CloudSearchableSources( 1916): 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:592)
+12-23 13:46:25.651 W/katniss_search_CloudSearchableSources( 1916): 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:947)
+12-23 13:46:25.651 W/katniss_search_CloudSearchableSources( 1916): Source not found for package: com.netflix.ninja
+12-23 13:46:25.651 W/katniss_search_CloudSearchableSources( 1916): android.content.pm.PackageManager$NameNotFoundException: com.netflix.ninja
+12-23 13:46:25.651 W/katniss_search_CloudSearchableSources( 1916): 	at android.app.ApplicationPackageManager.getPackageInfoAsUser(ApplicationPackageManager.java:206)
+12-23 13:46:25.651 W/katniss_search_CloudSearchableSources( 1916): 	at android.app.ApplicationPackageManager.getPackageInfo(ApplicationPackageManager.java:178)
+12-23 13:46:25.651 W/katniss_search_CloudSearchableSources( 1916): 	at nkm.a(PG:4)
+12-23 13:46:25.651 W/katniss_search_CloudSearchableSources( 1916): 	at aogn.next(PG:1)
+12-23 13:46:25.651 W/katniss_search_CloudSearchableSources( 1916): 	at aofv.a(PG:2)
+12-23 13:46:25.651 W/katniss_search_CloudSearchableSources( 1916): 	at aofv.hasNext(PG:1)
+12-23 13:46:25.651 W/katniss_search_CloudSearchableSources( 1916): 	at aofv.a(PG:1)
+12-23 13:46:25.651 W/katniss_search_CloudSearchableSources( 1916): 	at aofv.hasNext(PG:1)
+12-23 13:46:25.651 W/katniss_search_CloudSearchableSources( 1916): 	at aogk.e(PG:1)
+12-23 13:46:25.651 W/katniss_search_CloudSearchableSources( 1916): 	at aogk.a(PG:1)
+12-23 13:46:25.651 W/katniss_search_CloudSearchableSources( 1916): 	at nko.q(PG:6)
+12-23 13:46:25.651 W/katniss_search_CloudSearchableSources( 1916): 	at nko.p(PG:7)
+12-23 13:46:25.651 W/katniss_search_CloudSearchableSources( 1916): 	at mua.handleMessage(PG:133)
+12-23 13:46:25.651 W/katniss_search_CloudSearchableSources( 1916): 	at android.os.Handler.dispatchMessage(Handler.java:106)
+12-23 13:46:25.651 W/katniss_search_CloudSearchableSources( 1916): 	at android.os.Looper.loop(Looper.java:223)
+12-23 13:46:25.651 W/katniss_search_CloudSearchableSources( 1916): 	at android.app.ActivityThread.main(ActivityThread.java:7656)
+12-23 13:46:25.651 W/katniss_search_CloudSearchableSources( 1916): 	at java.lang.reflect.Method.invoke(Native Method)
+12-23 13:46:25.651 W/katniss_search_CloudSearchableSources( 1916): 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:592)
+12-23 13:46:25.651 W/katniss_search_CloudSearchableSources( 1916): 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:947)
+12-23 13:46:25.652 W/katniss_search_CloudSearchableSources( 1916): Source not found for package: com.netflix.ninja
+12-23 13:46:25.652 W/katniss_search_CloudSearchableSources( 1916): android.content.pm.PackageManager$NameNotFoundException: com.netflix.ninja
+12-23 13:46:25.652 W/katniss_search_CloudSearchableSources( 1916): 	at android.app.ApplicationPackageManager.getPackageInfoAsUser(ApplicationPackageManager.java:206)
+12-23 13:46:25.652 W/katniss_search_CloudSearchableSources( 1916): 	at android.app.ApplicationPackageManager.getPackageInfo(ApplicationPackageManager.java:178)
+12-23 13:46:25.652 W/katniss_search_CloudSearchableSources( 1916): 	at nkm.a(PG:4)
+12-23 13:46:25.652 W/katniss_search_CloudSearchableSources( 1916): 	at aogn.next(PG:1)
+12-23 13:46:25.652 W/katniss_search_CloudSearchableSources( 1916): 	at aofv.a(PG:2)
+12-23 13:46:25.652 W/katniss_search_CloudSearchableSources( 1916): 	at aofv.hasNext(PG:1)
+12-23 13:46:25.652 W/katniss_search_CloudSearchableSources( 1916): 	at aofv.a(PG:1)
+12-23 13:46:25.652 W/katniss_search_CloudSearchableSources( 1916): 	at aofv.hasNext(PG:1)
+12-23 13:46:25.652 W/katniss_search_CloudSearchableSources( 1916): 	at aogk.e(PG:1)
+12-23 13:46:25.652 W/katniss_search_CloudSearchableSources( 1916): 	at aogk.a(PG:1)
+12-23 13:46:25.652 W/katniss_search_CloudSearchableSources( 1916): 	at nko.q(PG:6)
+12-23 13:46:25.652 W/katniss_search_CloudSearchableSources( 1916): 	at nko.f(PG:1)
+12-23 13:46:25.652 W/katniss_search_CloudSearchableSources( 1916): 	at nkk.a(PG:1)
+12-23 13:46:25.652 W/katniss_search_CloudSearchableSources( 1916): 	at nkk.m(PG:1)
+12-23 13:46:25.652 W/katniss_search_CloudSearchableSources( 1916): 	at nko.p(PG:20)
+12-23 13:46:25.652 W/katniss_search_CloudSearchableSources( 1916): 	at mua.handleMessage(PG:133)
+12-23 13:46:25.652 W/katniss_search_CloudSearchableSources( 1916): 	at android.os.Handler.dispatchMessage(Handler.java:106)
+12-23 13:46:25.652 W/katniss_search_CloudSearchableSources( 1916): 	at android.os.Looper.loop(Looper.java:223)
+12-23 13:46:25.652 W/katniss_search_CloudSearchableSources( 1916): 	at android.app.ActivityThread.main(ActivityThread.java:7656)
+12-23 13:46:25.652 W/katniss_search_CloudSearchableSources( 1916): 	at java.lang.reflect.Method.invoke(Native Method)
+12-23 13:46:25.652 W/katniss_search_CloudSearchableSources( 1916): 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:592)
+12-23 13:46:25.652 W/katniss_search_CloudSearchableSources( 1916): 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:947)
+12-23 13:46:25.655 W/ModuleInitIntentOp( 3262): Dropping unexpected action com.google.android.gms.phenotype.COMMITTED
+12-23 13:46:25.655 W/ModuleInitIntentOp( 3262): Dropping unexpected action com.google.android.gms.phenotype.COMMITTED
+12-23 13:46:25.656 I/SyncIntentOperation( 3262): (REDACTED) Handling the intent: %s.
+12-23 13:46:25.656 I/MdiSyncModule( 3262): flag handling is skipping irrelevant intent.
+12-23 13:46:25.657 W/ModuleInitIntentOp( 3262): Dropping unexpected action com.google.android.gms.phenotype.COMMITTED
+12-23 13:46:25.660 I/GmsSyncPolicyEngine( 3262): (REDACTED) Periodic sync %d disabled by policy, cancelled.
+12-23 13:46:25.660 I/GmsSyncPolicyEngine( 3262): (REDACTED) Periodic sync %d disabled by policy, cancelled.
+12-23 13:46:25.663 I/MobileDataHub( 3262): Scheduling periodic tasks
+12-23 13:46:25.678 I/NearbySharing( 3262): (REDACTED) Runtime state initialization complete. Sharing is disabled for reason %s.
+12-23 13:46:25.693 I/NearbyFastPair( 3262): (REDACTED) TaskSchedulerUtils cancelTask %s success.
+12-23 13:46:25.711 E/TaskPersister(  475): File error accessing recents directory (directory doesn't exist?).
+12-23 13:46:25.728 W/ModuleInitIntentOp( 3262): Dropping unexpected action com.google.android.gms.phenotype.COMMITTED
+12-23 13:46:25.728 W/ModuleInitIntentOp( 3262): Dropping unexpected action com.google.android.gms.phenotype.COMMITTED
+12-23 13:46:25.728 I/SyncIntentOperation( 3262): (REDACTED) Handling the intent: %s.
+12-23 13:46:25.729 I/MdiSyncModule( 3262): flag handling is skipping irrelevant intent.
+12-23 13:46:25.729 W/ModuleInitIntentOp( 3262): Dropping unexpected action com.google.android.gms.phenotype.COMMITTED
+12-23 13:46:25.730 I/GmsSyncPolicyEngine( 3262): (REDACTED) Periodic sync %d disabled by policy, cancelled.
+12-23 13:46:25.733 I/GmsSyncPolicyEngine( 3262): (REDACTED) Periodic sync %d disabled by policy, cancelled.
+12-23 13:46:25.734 I/SyncIntentOperation( 3262): (REDACTED) Handling the intent: %s.
+12-23 13:46:25.734 I/MdiSyncModule( 3262): flag handling is skipping irrelevant intent.
+12-23 13:46:25.734 W/ModuleInitIntentOp( 3262): Dropping unexpected action com.google.android.gms.phenotype.COMMITTED
+12-23 13:46:25.735 I/GmsSyncPolicyEngine( 3262): (REDACTED) Periodic sync %d disabled by policy, cancelled.
+12-23 13:46:25.743 I/GmsSyncPolicyEngine( 3262): (REDACTED) Periodic sync %d disabled by policy, cancelled.
+12-23 13:46:25.744 W/ModuleInitIntentOp( 3262): Dropping unexpected action com.google.android.gms.phenotype.COMMITTED
+12-23 13:46:25.744 W/ModuleInitIntentOp( 3262): Dropping unexpected action com.google.android.gms.phenotype.COMMITTED
+12-23 13:46:25.744 I/SyncIntentOperation( 3262): (REDACTED) Handling the intent: %s.
+12-23 13:46:25.745 I/MdiSyncModule( 3262): flag handling is skipping irrelevant intent.
+12-23 13:46:25.745 W/ModuleInitIntentOp( 3262): Dropping unexpected action com.google.android.gms.phenotype.COMMITTED
+12-23 13:46:25.746 I/GmsSyncPolicyEngine( 3262): (REDACTED) Periodic sync %d disabled by policy, cancelled.
+12-23 13:46:25.747 I/GmsSyncPolicyEngine( 3262): (REDACTED) Periodic sync %d disabled by policy, cancelled.
+12-23 13:46:25.747 W/ModuleInitIntentOp( 3262): Dropping unexpected action com.google.android.gms.phenotype.COMMITTED
+12-23 13:46:25.747 W/ModuleInitIntentOp( 3262): Dropping unexpected action com.google.android.gms.phenotype.COMMITTED
+12-23 13:46:25.750 I/SyncIntentOperation( 3262): (REDACTED) Handling the intent: %s.
+12-23 13:46:25.751 I/MdiSyncModule( 3262): flag handling is skipping irrelevant intent.
+12-23 13:46:25.751 W/ModuleInitIntentOp( 3262): Dropping unexpected action com.google.android.gms.phenotype.COMMITTED
+12-23 13:46:25.751 I/GmsSyncPolicyEngine( 3262): (REDACTED) Periodic sync %d disabled by policy, cancelled.
+12-23 13:46:25.752 I/GmsSyncPolicyEngine( 3262): (REDACTED) Periodic sync %d disabled by policy, cancelled.
+12-23 13:46:25.752 W/ModuleInitIntentOp( 3262): Dropping unexpected action com.google.android.gms.phenotype.COMMITTED
+12-23 13:46:25.752 W/ModuleInitIntentOp( 3262): Dropping unexpected action com.google.android.gms.phenotype.COMMITTED
+12-23 13:46:25.752 I/SyncIntentOperation( 3262): (REDACTED) Handling the intent: %s.
+12-23 13:46:25.753 I/MdiSyncModule( 3262): flag handling is skipping irrelevant intent.
+12-23 13:46:25.753 W/ModuleInitIntentOp( 3262): Dropping unexpected action com.google.android.gms.phenotype.COMMITTED
+12-23 13:46:25.753 I/GmsSyncPolicyEngine( 3262): (REDACTED) Periodic sync %d disabled by policy, cancelled.
+12-23 13:46:25.754 I/GmsSyncPolicyEngine( 3262): (REDACTED) Periodic sync %d disabled by policy, cancelled.
+12-23 13:46:25.754 W/ModuleInitIntentOp( 3262): Dropping unexpected action com.google.android.gms.phenotype.COMMITTED
+12-23 13:46:25.755 W/ModuleInitIntentOp( 3262): Dropping unexpected action com.google.android.gms.phenotype.COMMITTED
+12-23 13:46:25.755 I/SyncIntentOperation( 3262): (REDACTED) Handling the intent: %s.
+12-23 13:46:25.755 I/MdiSyncModule( 3262): flag handling is skipping irrelevant intent.
+12-23 13:46:25.755 W/ModuleInitIntentOp( 3262): Dropping unexpected action com.google.android.gms.phenotype.COMMITTED
+12-23 13:46:25.756 I/GmsSyncPolicyEngine( 3262): (REDACTED) Periodic sync %d disabled by policy, cancelled.
+12-23 13:46:25.760 I/GmsSyncPolicyEngine( 3262): (REDACTED) Periodic sync %d disabled by policy, cancelled.
+12-23 13:46:25.765 I/Finsky  ( 2328): [207] mar.accept(5): SCH: Scheduling phonesky job Id: 12-1, CT: 1798033585195, Constraints: [{ L: 15000, D: 86400000, C: 1, I: 1, N: 1 }]
+12-23 13:46:25.771 D/BoundBrokerSvc( 3262): onUnbind: Intent { act=com.google.android.gms.common.BIND_SHARED_PREFS pkg=com.google.android.gms }
+12-23 13:46:25.771 I/Finsky  ( 2328): [213] tl.invoke(11): [ContentSync] finished, scheduled=true
+12-23 13:46:25.835 E/Finsky  ( 2328): [212] jmq.a(13): ItemStore: getItems RPC failed.
+12-23 13:46:25.846 I/Finsky  ( 2328): [213] mqf.apply(81): SCH: Scheduling 1 system job(s)
+12-23 13:46:25.847 I/Finsky  ( 2328): [213] mqf.apply(87): SCH: Scheduling system job Id: 9066, L: 14349, D: 44135012, C: false, I: false, N: 1
+12-23 13:46:25.849 I/Finsky  ( 2328): [391] hvg.run(26): Wrote row to frosting DB: 104
+12-23 13:46:25.863 I/Finsky  ( 2328): [391] hvg.run(26): Wrote row to frosting DB: 105
+12-23 13:46:25.882 I/system_server(  475): Background concurrent copying GC freed 233362(9421KB) AllocSpace objects, 38(1676KB) LOS objects, 49% free, 11MB/22MB, paused 34us total 805.503ms
+12-23 13:46:25.887 W/System  (  475): A resource failed to call release. 
+12-23 13:46:25.887 I/chatty  (  475): uid=1000(system) FinalizerDaemon identical 1 line
+12-23 13:46:25.892 W/System  (  475): A resource failed to call release. 
+12-23 13:46:25.893 I/Icing   ( 3262): IndexChimeraService.getServiceInterface callingPackage=com.google.android.gms componentName=AppsCorpus serviceId=36
+12-23 13:46:25.894 I/.gms.persisten( 1020): Background young concurrent copying GC freed 231916(11MB) AllocSpace objects, 2(40KB) LOS objects, 46% free, 11MB/21MB, paused 35.747ms total 368.607ms
+12-23 13:46:25.899 I/Finsky  ( 2328): [211] tl.invoke(11): [ContentSync] finished, scheduled=true
+12-23 13:46:26.043 E/Clearcut-EventLogger( 1337): Unexpected log parameter tray_notification_count
+12-23 13:46:26.106 I/Icing   ( 3262): IndexChimeraService.getServiceInterface callingPackage=com.google.android.gms componentName=null serviceId=30
+12-23 13:46:26.109 I/Icing   ( 3262): Usage reports ok 1, Failed Usage reports 0, indexed 0, rejected 0
+12-23 13:46:26.110 I/Icing   ( 3262): Indexing com.google.android.gms-internal.3p:MobileApplication from com.google.android.gms
+12-23 13:46:26.124 W/android.vendin( 2328): Accessing hidden method Lcom/android/org/conscrypt/OpenSSLSocketImpl;->getAlpnSelectedProtocol()[B (greylist-max-q,core-platform-api, reflection, denied)
+12-23 13:46:26.124 W/android.vendin( 2328): Accessing hidden method Lcom/android/org/conscrypt/AbstractConscryptSocket;->getAlpnSelectedProtocol()[B (greylist-max-q, reflection, denied)
+12-23 13:46:26.210 I/Icing   ( 3262): Indexing done com.google.android.gms-internal.3p:MobileApplication
+12-23 13:46:26.225 E/Finsky  ( 2328): [212] jmq.a(13): ItemStore: getItems RPC failed.
+12-23 13:46:26.305 I/Icing   ( 3262): Usage reports ok 0, Failed Usage reports 0, indexed 0, rejected 0
+12-23 13:46:26.357 I/Icing   ( 3262): Indexing com.google.android.gms-apps from com.google.android.gms
+12-23 13:46:26.457 I/Icing   ( 3262): Indexing done com.google.android.gms-apps
+12-23 13:46:26.493 I/ChimeraSrvcProxy( 3262): NullBinder for com.google.android.gms.auth.cryptauth.cryptauthservice.START triggering remote TransactionTooLargeException due to Service without Chimera impl
+12-23 13:46:26.516 E/JavaBinder( 1020): !!! FAILED BINDER TRANSACTION !!!  (parcel size = 536)
+12-23 13:46:26.521 W/GmsClient( 1020): IGmsServiceBroker.getService failed
+12-23 13:46:26.521 W/GmsClient( 1020): android.os.DeadObjectException: Transaction failed on small parcel; remote process probably died
+12-23 13:46:26.521 W/GmsClient( 1020): 	at android.os.BinderProxy.transactNative(Native Method)
+12-23 13:46:26.521 W/GmsClient( 1020): 	at android.os.BinderProxy.transact(BinderProxy.java:540)
+12-23 13:46:26.521 W/GmsClient( 1020): 	at nut.fj(:com.google.android.gms@223616104@22.36.16 (180706-476895098):5)
+12-23 13:46:26.521 W/GmsClient( 1020): 	at nsz.s(:com.google.android.gms@223616104@22.36.16 (180706-476895098):13)
+12-23 13:46:26.521 W/GmsClient( 1020): 	at ncr.run(:com.google.android.gms@223616104@22.36.16 (180706-476895098):5)
+12-23 13:46:26.521 W/GmsClient( 1020): 	at android.os.Handler.handleCallback(Handler.java:938)
+12-23 13:46:26.521 W/GmsClient( 1020): 	at android.os.Handler.dispatchMessage(Handler.java:99)
+12-23 13:46:26.521 W/GmsClient( 1020): 	at zla.hP(:com.google.android.gms@223616104@22.36.16 (180706-476895098):0)
+12-23 13:46:26.521 W/GmsClient( 1020): 	at zla.dispatchMessage(:com.google.android.gms@223616104@22.36.16 (180706-476895098):11)
+12-23 13:46:26.521 W/GmsClient( 1020): 	at android.os.Looper.loop(Looper.java:223)
+12-23 13:46:26.521 W/GmsClient( 1020): 	at android.os.HandlerThread.run(HandlerThread.java:67)
+12-23 13:46:28.156 I/ActivityTaskManager(  475): START u0 {flg=0x10008000 cmp=io.github.gabrielxyz404.gabiflix/.tv.TvHomeActivity (has extras)} from uid 2000
+12-23 13:46:28.159 D/CompatibilityChangeReporter(  475): Compat change id reported: 135634846; UID 10076; state: DISABLED
+12-23 13:46:28.159 D/CompatibilityChangeReporter(  475): Compat change id reported: 143937733; UID 10076; state: ENABLED
+12-23 13:46:28.178 D/goldfish-address-space(  285): claimShared: Ask to claim region [0x3f97bb000 0x3f9fa4000]
+12-23 13:46:28.220 D/Zygote  (  263): Forked child process 5839
+12-23 13:46:28.220 W/ActivityManager(  475): Slow operation: 62ms so far, now at startProcess: returned from zygote!
+12-23 13:46:28.220 W/ActivityManager(  475): Slow operation: 62ms so far, now at startProcess: done updating battery stats
+12-23 13:46:28.220 W/ActivityManager(  475): Slow operation: 62ms so far, now at startProcess: building log message
+12-23 13:46:28.220 I/ActivityManager(  475): Start proc 5839:io.github.gabrielxyz404.gabiflix/u0a76 for pre-top-activity {io.github.gabrielxyz404.gabiflix/io.github.gabrielxyz404.gabiflix.tv.TvHomeActivity}
+12-23 13:46:28.220 W/ActivityManager(  475): Slow operation: 62ms so far, now at startProcess: starting to update pids map
+12-23 13:46:28.221 W/ActivityManager(  475): Slow operation: 62ms so far, now at startProcess: done updating pids map
+12-23 13:46:28.230 W/xyz404.gabifli( 5839): Unexpected CPU variant for X86 using defaults: x86
+12-23 13:46:28.232 E/xyz404.gabifli( 5839): Not starting debugger since process cannot load the jdwp agent.
+12-23 13:46:28.237 W/InputReader(  475): Device virtio_input_multi_touch_10 is associated with display ADISPLAY_ID_NONE.
+12-23 13:46:28.237 W/InputReader(  475): Device virtio_input_multi_touch_7 is associated with display ADISPLAY_ID_NONE.
+12-23 13:46:28.237 W/InputReader(  475): Device virtio_input_multi_touch_4 is associated with display ADISPLAY_ID_NONE.
+12-23 13:46:28.237 W/InputReader(  475): Device virtio_input_multi_touch_11 is associated with display ADISPLAY_ID_NONE.
+12-23 13:46:28.237 W/InputReader(  475): Device virtio_input_multi_touch_8 is associated with display ADISPLAY_ID_NONE.
+12-23 13:46:28.237 W/InputReader(  475): Device virtio_input_multi_touch_5 is associated with display ADISPLAY_ID_NONE.
+12-23 13:46:28.237 W/InputReader(  475): Device virtio_input_multi_touch_2 is associated with display ADISPLAY_ID_NONE.
+12-23 13:46:28.237 W/InputReader(  475): Device virtio_input_multi_touch_6 is associated with display ADISPLAY_ID_NONE.
+12-23 13:46:28.237 W/InputReader(  475): Device virtio_input_multi_touch_3 is associated with display ADISPLAY_ID_NONE.
+12-23 13:46:28.237 W/InputReader(  475): Device virtio_input_multi_touch_9 is associated with display ADISPLAY_ID_NONE.
+12-23 13:46:28.237 W/InputReader(  475): Device virtio_input_multi_touch_10 is associated with display ADISPLAY_ID_NONE.
+12-23 13:46:28.237 W/InputReader(  475): Device virtio_input_multi_touch_7 is associated with display ADISPLAY_ID_NONE.
+12-23 13:46:28.237 W/InputReader(  475): Device virtio_input_multi_touch_4 is associated with display ADISPLAY_ID_NONE.
+12-23 13:46:28.237 W/InputReader(  475): Device virtio_input_multi_touch_11 is associated with display ADISPLAY_ID_NONE.
+12-23 13:46:28.237 W/InputReader(  475): Device virtio_input_multi_touch_8 is associated with display ADISPLAY_ID_NONE.
+12-23 13:46:28.237 W/InputReader(  475): Device virtio_input_multi_touch_5 is associated with display ADISPLAY_ID_NONE.
+12-23 13:46:28.237 W/InputReader(  475): Device virtio_input_multi_touch_2 is associated with display ADISPLAY_ID_NONE.
+12-23 13:46:28.237 W/InputReader(  475): Device virtio_input_multi_touch_6 is associated with display ADISPLAY_ID_NONE.
+12-23 13:46:28.237 W/InputReader(  475): Device virtio_input_multi_touch_3 is associated with display ADISPLAY_ID_NONE.
+12-23 13:46:28.237 W/InputReader(  475): Device virtio_input_multi_touch_9 is associated with display ADISPLAY_ID_NONE.
+12-23 13:46:28.277 D/NetworkSecurityConfig( 5839): No Network Security Config specified, using platform default
+12-23 13:46:28.277 D/NetworkSecurityConfig( 5839): No Network Security Config specified, using platform default
+12-23 13:46:28.294 D/goldfish-address-space(  285): claimShared: Ask to claim region [0x3f9fa4000 0x3fa78d000]
+12-23 13:46:28.317 W/Glide   ( 5839): Failed to find GeneratedAppGlideModule. You should include an annotationProcessor compile dependency on com.github.bumptech.glide:compiler in your application and a @GlideModule annotated AppGlideModule implementation or LibraryGlideModules will be silently ignored
+12-23 13:46:28.321 D/libEGL  ( 5839): loaded /vendor/lib/egl/libEGL_emulation.so
+12-23 13:46:28.321 D/libEGL  ( 5839): loaded /vendor/lib/egl/libGLESv1_CM_emulation.so
+12-23 13:46:28.348 D/libEGL  ( 5839): loaded /vendor/lib/egl/libGLESv2_emulation.so
+12-23 13:46:28.361 I/TetheringManager( 5839): registerTetheringEventCallback:io.github.gabrielxyz404.gabiflix
+12-23 13:46:28.364 D/ConnectivityService(  475): requestNetwork for uid/pid:10076/5839 NetworkRequest [ TRACK_DEFAULT id=47, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10076 AdministratorUids: [] RequestorUid: 10076 RequestorPackageName: io.github.gabrielxyz404.gabiflix] ]
+12-23 13:46:28.364 D/ConnectivityService(  475): NetReassign [47 : null → 100]
+12-23 13:46:28.364 D/Ethernet(  475): got request NetworkRequest [ TRACK_DEFAULT id=47, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10076 AdministratorUids: [] RequestorUid: 10076 RequestorPackageName: io.github.gabrielxyz404.gabiflix] ] with score 60 and providerId 2
+12-23 13:46:28.364 D/UntrustedWifiNetworkFactory(  475): got request NetworkRequest [ TRACK_DEFAULT id=47, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10076 AdministratorUids: [] RequestorUid: 10076 RequestorPackageName: io.github.gabrielxyz404.gabiflix] ] with score 60 and providerId 2
+12-23 13:46:28.364 D/WifiNetworkFactory(  475): got request NetworkRequest [ TRACK_DEFAULT id=47, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10076 AdministratorUids: [] RequestorUid: 10076 RequestorPackageName: io.github.gabrielxyz404.gabiflix] ] with score 60 and providerId 2
+12-23 13:46:28.366 I/ActivityTaskManager(  475): START u0 {cmp=io.github.gabrielxyz404.gabiflix/.PlayerActivity (has extras)} from uid 10076
+12-23 13:46:28.369 D/ConnectivityService(  475): requestNetwork for uid/pid:10076/5839 NetworkRequest [ TRACK_DEFAULT id=48, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10076 AdministratorUids: [] RequestorUid: 10076 RequestorPackageName: io.github.gabrielxyz404.gabiflix] ]
+12-23 13:46:28.369 D/ConnectivityService(  475): NetReassign [48 : null → 100]
+12-23 13:46:28.375 D/UntrustedWifiNetworkFactory(  475): got request NetworkRequest [ TRACK_DEFAULT id=48, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10076 AdministratorUids: [] RequestorUid: 10076 RequestorPackageName: io.github.gabrielxyz404.gabiflix] ] with score 60 and providerId 2
+12-23 13:46:28.376 D/WifiNetworkFactory(  475): got request NetworkRequest [ TRACK_DEFAULT id=48, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10076 AdministratorUids: [] RequestorUid: 10076 RequestorPackageName: io.github.gabrielxyz404.gabiflix] ] with score 60 and providerId 2
+12-23 13:46:28.376 D/Ethernet(  475): got request NetworkRequest [ TRACK_DEFAULT id=48, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10076 AdministratorUids: [] RequestorUid: 10076 RequestorPackageName: io.github.gabrielxyz404.gabiflix] ] with score 60 and providerId 2
+12-23 13:46:28.398 W/ActivityTaskManager(  475): Tried to set launchTime (0) < mLastActivityLaunchTime (174613)
+12-23 13:46:28.398 W/InputReader(  475): Device virtio_input_multi_touch_10 is associated with display ADISPLAY_ID_NONE.
+12-23 13:46:28.398 W/InputReader(  475): Device virtio_input_multi_touch_7 is associated with display ADISPLAY_ID_NONE.
+12-23 13:46:28.398 W/InputReader(  475): Device virtio_input_multi_touch_4 is associated with display ADISPLAY_ID_NONE.
+12-23 13:46:28.398 W/InputReader(  475): Device virtio_input_multi_touch_11 is associated with display ADISPLAY_ID_NONE.
+12-23 13:46:28.398 W/InputReader(  475): Device virtio_input_multi_touch_8 is associated with display ADISPLAY_ID_NONE.
+12-23 13:46:28.398 W/InputReader(  475): Device virtio_input_multi_touch_5 is associated with display ADISPLAY_ID_NONE.
+12-23 13:46:28.398 W/InputReader(  475): Device virtio_input_multi_touch_2 is associated with display ADISPLAY_ID_NONE.
+12-23 13:46:28.398 W/InputReader(  475): Device virtio_input_multi_touch_6 is associated with display ADISPLAY_ID_NONE.
+12-23 13:46:28.398 W/InputReader(  475): Device virtio_input_multi_touch_3 is associated with display ADISPLAY_ID_NONE.
+12-23 13:46:28.398 W/InputReader(  475): Device virtio_input_multi_touch_9 is associated with display ADISPLAY_ID_NONE.
+12-23 13:46:28.398 W/InputReader(  475): Device virtio_input_multi_touch_10 is associated with display ADISPLAY_ID_NONE.
+12-23 13:46:28.398 W/InputReader(  475): Device virtio_input_multi_touch_7 is associated with display ADISPLAY_ID_NONE.
+12-23 13:46:28.398 W/InputReader(  475): Device virtio_input_multi_touch_4 is associated with display ADISPLAY_ID_NONE.
+12-23 13:46:28.398 W/InputReader(  475): Device virtio_input_multi_touch_11 is associated with display ADISPLAY_ID_NONE.
+12-23 13:46:28.398 W/InputReader(  475): Device virtio_input_multi_touch_8 is associated with display ADISPLAY_ID_NONE.
+12-23 13:46:28.398 W/InputReader(  475): Device virtio_input_multi_touch_5 is associated with display ADISPLAY_ID_NONE.
+12-23 13:46:28.398 W/InputReader(  475): Device virtio_input_multi_touch_2 is associated with display ADISPLAY_ID_NONE.
+12-23 13:46:28.398 W/InputReader(  475): Device virtio_input_multi_touch_6 is associated with display ADISPLAY_ID_NONE.
+12-23 13:46:28.398 W/InputReader(  475): Device virtio_input_multi_touch_3 is associated with display ADISPLAY_ID_NONE.
+12-23 13:46:28.398 W/InputReader(  475): Device virtio_input_multi_touch_9 is associated with display ADISPLAY_ID_NONE.
+12-23 13:46:28.443 I/GFLIFE  ( 5839): PlayerActivity.onCreate recriada=false
+12-23 13:46:28.444 I/GabiFlixPlayer( 5839): perfil=- legendas=- áudio=-
+12-23 13:46:28.444 I/GabiFlixPlayer( 5839): língua das legendas: pt (omissão)
+12-23 13:46:28.453 I/GabiFlixPlayer( 5839): motor: exo (preferência "auto") | TV
+12-23 13:46:28.462 I/GFPERF  ( 5839): player +19 ms: motor exo vai ser criado
+12-23 13:46:28.462 I/GabiFlixPlayer( 5839): buffer: 40 MB (1080p ou menos) | livre-limiar 1020 MB, total 1981 MB, pilha Java livre 504 MB, poucaMemoria=false, baixaRAM=false, pedido=false
+12-23 13:46:28.464 E/SELinux (  155): avc:  denied  { find } for interface=android.hardware.memtrack::IMemtrack sid=u:r:untrusted_app:s0:c76,c256,c512,c768 pid=5839 scontext=u:r:untrusted_app:s0:c76,c256,c512,c768 tcontext=u:object_r:hal_memtrack_hwservice:s0 tclass=hwservice_manager permissive=0
+12-23 13:46:28.464 E/memtrack( 5839): Couldn't load memtrack module
+12-23 13:46:28.464 I/xyz404.gabifli( 5839): Using smaps_rollup for pss collection
+12-23 13:46:28.465 E/libc    ( 5839): Access denied finding property "vendor.display-size"
+12-23 13:46:28.469 I/ExoPlayerImpl( 5839): Init 310cb3c [AndroidXMedia3/1.4.1] [generic_x86, AOSP TV on x86, Google, 30]
+12-23 13:46:28.501 I/system_server(  475): oneway function results will be dropped but finished with status OK and parcel size 4
+12-23 13:46:28.502 I/chatty  (  475): uid=1000(system) Binder:475_1D identical 2 lines
+12-23 13:46:28.502 I/system_server(  475): oneway function results will be dropped but finished with status OK and parcel size 4
+12-23 13:46:28.502 I/GFPERF  ( 5839): player +60 ms: motor pronto
+12-23 13:46:28.503 I/GFPERF  ( 5839): player +60 ms: MediaPlayer pronto
+12-23 13:46:28.504 I/GabiFlixPlayer( 5839): arranque: ponto guardado 0 ms, exo abre do início
+12-23 13:46:28.505 I/GFPERF  ( 5839): player +63 ms: play() chamado
+12-23 13:46:28.506 I/GabiFlixPlayer( 5839): ciclo: onStart, tocando=false, tempo=0, escala=0, atraso=0, vista=TextureView 0x0, vout=true
+12-23 13:46:28.506 I/GabiFlixPlayer( 5839): ciclo: onResume, tocando=false, tempo=0, escala=0, atraso=0, vista=TextureView 0x0, vout=true
+12-23 13:46:28.519 D/HostConnection( 5839): HostConnection::get() New Host Connection established 0xed865380, tid 5862
+12-23 13:46:28.525 D/HostConnection( 5839): HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-23 13:46:28.526 I/hwservicemanager(  155): getTransport: Cannot find entry android.hardware.configstore@1.0::ISurfaceFlingerConfigs/default in either framework or device manifest.
+12-23 13:46:28.528 D/EGL_emulation( 5839): eglCreateContext: 0xed863710: maj 3 min 0 rcv 3
+12-23 13:46:28.537 D/EGL_emulation( 5839): eglMakeCurrent: 0xed863710: ver 3 0 (tinfo 0xedbbac70) (first time)
+12-23 13:46:28.552 D/goldfish-address-space(  285): claimShared: Ask to claim region [0x3fa78d000 0x3faf76000]
+12-23 13:46:28.553 I/hwservicemanager(  155): getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device manifest.
+12-23 13:46:28.553 I/Gralloc4( 5839): mapper 4.x is not supported
+12-23 13:46:28.554 D/HostConnection( 5839): createUnique: call
+12-23 13:46:28.554 D/HostConnection( 5839): HostConnection::get() New Host Connection established 0xed867bc0, tid 5862
+12-23 13:46:28.554 D/goldfish-address-space( 5839): allocate: Ask for block of size 0x100
+12-23 13:46:28.554 D/goldfish-address-space( 5839): allocate: ioctl allocate returned offset 0x3f7ffe000 size 0x2000
+12-23 13:46:28.566 D/HostConnection( 5839): HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-23 13:46:28.567 D/goldfish-address-space(  285): claimShared: Ask to claim region [0x3faf76000 0x3fb75f000]
+12-23 13:46:28.571 I/ChimeraSrvcProxy( 3262): NullBinder for com.google.android.gms.languageprofile.service.START triggering remote TransactionTooLargeException due to Service without Chimera impl
+12-23 13:46:28.573 D/goldfish-address-space(  285): claimShared: Ask to claim region [0x3fb75f000 0x3fbf48000]
+12-23 13:46:28.577 E/SurfaceFlinger(  331): Attempt to set frame rate on an unrecognized IGraphicBufferProducer
+12-23 13:46:28.581 E/JavaBinder( 1916): !!! FAILED BINDER TRANSACTION !!!  (parcel size = 556)
+12-23 13:46:28.581 W/GmsClient( 1916): IGmsServiceBroker.getService failed
+12-23 13:46:28.581 W/GmsClient( 1916): android.os.DeadObjectException: Transaction failed on small parcel; remote process probably died
+12-23 13:46:28.581 W/GmsClient( 1916): 	at android.os.BinderProxy.transactNative(Native Method)
+12-23 13:46:28.581 W/GmsClient( 1916): 	at android.os.BinderProxy.transact(BinderProxy.java:540)
+12-23 13:46:28.581 W/GmsClient( 1916): 	at qjo.v(PG:14)
+12-23 13:46:28.581 W/GmsClient( 1916): 	at qhf.run(PG:5)
+12-23 13:46:28.581 W/GmsClient( 1916): 	at android.os.Handler.handleCallback(Handler.java:938)
+12-23 13:46:28.581 W/GmsClient( 1916): 	at android.os.Handler.dispatchMessage(Handler.java:99)
+12-23 13:46:28.581 W/GmsClient( 1916): 	at android.os.Looper.loop(Looper.java:223)
+12-23 13:46:28.581 W/GmsClient( 1916): 	at android.os.HandlerThread.run(HandlerThread.java:67)
+12-23 13:46:28.649 I/GabiFlixPlayer( 5839): memória do filme: pss=32 MB nativo=32 MB | pico_pss=32 MB pico_nativo=32 MB (amostras=1)
+12-23 13:46:28.890 D/ArtManagerInternalImpl(  475): /data/misc/iorapd/io.github.gabrielxyz404.gabiflix/1/io.github.gabrielxyz404.gabiflix.PlayerActivity/compiled_traces/compiled_trace.pb doesn't exist
+12-23 13:46:28.892 I/ActivityTaskManager(  475): Displayed io.github.gabrielxyz404.gabiflix/.PlayerActivity: +733ms
+12-23 13:46:29.001 D/ConnectivityService(  475): releasing NetworkRequest [ TRACK_DEFAULT id=48, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10076 AdministratorUids: [] RequestorUid: 10076 RequestorPackageName: io.github.gabrielxyz404.gabiflix] ] (release request)
+12-23 13:46:29.002 I/GoogleInputMethodService( 1058): GoogleInputMethodService.onFinishInput():3466 
+12-23 13:46:29.002 I/GoogleInputMethodService( 1058): GoogleInputMethodService.onStartInput():2045 
+12-23 13:46:29.002 I/DeviceUnlockedTag( 1058): DeviceUnlockedTag.notifyDeviceLockStatusChanged():38 Notify device unlocked.
+12-23 13:46:30.081 I/VideoCapabilities( 5839): Unsupported profile 4 for video/mp4v-es
+12-23 13:46:30.081 E/android.hardware.audio.service.ranchu(  265): device/generic/goldfish/audio/primary_device.cpp:getParameters:234 failure: Result::NOT_SUPPORTED
+12-23 13:46:30.085 I/GabiFlixPlayer( 5839): motor Exo: faixas lidas: vídeo video/avc, áudio 2 (a tocar audio/mp4a-latm), legendas embutidas de texto 0
+12-23 13:46:30.086 I/OMXClient( 5839): IOmx service obtained
+12-23 13:46:30.086 I/OMXMaster(  405): makeComponentInstance(OMX.google.h264.decoder) in android.hardwar process
+12-23 13:46:30.087 D/SurfaceUtils( 5839): connecting to surface 0xe8104ba8, reason connectToSurface
+12-23 13:46:30.087 I/MediaCodec( 5839): [OMX.google.h264.decoder] setting surface generation to 5979137
+12-23 13:46:30.087 D/SurfaceUtils( 5839): disconnecting from surface 0xe8104ba8, reason connectToSurface(reconnect)
+12-23 13:46:30.087 D/SurfaceUtils( 5839): connecting to surface 0xe8104ba8, reason connectToSurface(reconnect)
+12-23 13:46:30.088 E/OMXNodeInstance(  405): getExtensionIndex(0xf54817b0:google.h264.decoder, OMX.google.android.index.enableAndroidNativeBuffers) ERROR: UnsupportedIndex(0x8000101a)
+12-23 13:46:30.088 E/ACodec  ( 5839): [OMX.google.h264.decoder] setPortMode on output to DynamicANWBuffer failed w/ err -1010
+12-23 13:46:30.088 E/OMXNodeInstance(  405): getParameter(0xf54817b0:google.h264.decoder, ??(0x6f600011)) ERROR: UnsupportedIndex(0x8000101a)
+12-23 13:46:30.088 W/OMXNodeInstance(  405): [0xf54817b0:google.h264.decoder] component does not support metadata mode; using fallback
+12-23 13:46:30.088 D/SoftVideoDecoderOMXComponent(  405): Color Aspects preference: 1 
+12-23 13:46:30.088 E/OMXNodeInstance(  405): setConfig(0xf54817b0:google.h264.decoder, ConfigPriority(0x6f800002)) ERROR: UnsupportedIndex(0x8000101a)
+12-23 13:46:30.088 I/ACodec  ( 5839): codec does not support config priority (err -1010)
+12-23 13:46:30.088 E/OMXNodeInstance(  405): getConfig(0xf54817b0:google.h264.decoder, ConfigAndroidVendorExtension(0x6f100004)) ERROR: UnsupportedIndex(0x8000101a)
+12-23 13:46:30.089 E/OMXNodeInstance(  405): getConfig(0xf54817b0:google.h264.decoder, ??(0x7f000003)) ERROR: UnsupportedSetting(0x80001019)
+12-23 13:46:30.092 W/ResourceManagerService(  397): Ignoring request to add new resource entry with value <= 0
+12-23 13:46:30.093 D/SoftVideoDecoderOMXComponent(  405): Color Aspects preference: 1 
+12-23 13:46:30.094 I/OMXClient( 5839): IOmx service obtained
+12-23 13:46:30.094 I/OMXMaster(  405): makeComponentInstance(OMX.google.aac.decoder) in android.hardwar process
+12-23 13:46:30.095 E/OMXNodeInstance(  405): getConfig(0xf54817b0:google.h264.decoder, ??(0x7f000003)) ERROR: UnsupportedSetting(0x80001019)
+12-23 13:46:30.096 E/OMXNodeInstance(  405): setConfig(0xf5480be0:google.aac.decoder, ConfigPriority(0x6f800002)) ERROR: Undefined(0x80001001)
+12-23 13:46:30.096 I/ACodec  ( 5839): codec does not support config priority (err -2147483648)
+12-23 13:46:30.096 E/OMXNodeInstance(  405): getConfig(0xf5480be0:google.aac.decoder, ConfigAndroidVendorExtension(0x6f100004)) ERROR: Undefined(0x80001001)
+12-23 13:46:30.096 D/SoftAAC2(  405): get OMX_IndexParamAudioAndroidAacDrcPresentation
+12-23 13:46:30.126 I/GabiFlixPlayer( 5839): hash=d971824f4b806b63 tamanho=456063359 arquivo=f.mkv
+12-23 13:46:30.126 I/GabiFlixPlayer( 5839): Hash calculado, mas a busca de legendas falhou
+12-23 13:46:30.126 I/GabiFlixPlayer( 5839): candidatas para baixar: 1 (do site: 1)
+12-23 13:46:30.240 W/System  ( 5839): A resource failed to call close. 
+12-23 13:46:30.241 I/SoftAAC2(  405): Reconfiguring decoder: 0->44100 Hz, 0->1 channels
+12-23 13:46:30.241 D/SoftAAC2(  405): get OMX_IndexParamAudioAndroidAacDrcPresentation
+12-23 13:46:30.246 W/AudioFlinger(  328): createTrack_l(): mismatch between requested flags (00000008) and output flags (00000002)
+12-23 13:46:30.246 D/AudioFlinger(  328): Client defaulted notificationFrames to 5512 for frameCount 11025
+12-23 13:46:30.248 D/AF::TrackHandle(  328): OpPlayAudio: track:69 usage:1 not muted
+12-23 13:46:30.258 D/MediaCodec( 5839): [OMX.google.h264.decoder] setting dataspace on output surface to #104
+12-23 13:46:30.265 I/hwservicemanager(  155): getTransport: Cannot find entry android.hardware.graphics.allocator@4.0::IAllocator/default in either framework or device manifest.
+12-23 13:46:30.265 W/Gralloc4( 5839): allocator 3.x is not supported
+12-23 13:46:30.265 D/goldfish-address-space(  285): claimShared: Ask to claim region [0x3f8000000 0x3f8152000]
+12-23 13:46:30.330 D/SoftwareRenderer( 5839): setting dataspace on output surface to #104
+12-23 13:46:30.344 I/GFPERF  ( 5839): player +1902 ms: primeiro quadro (Vout)
+12-23 13:46:30.344 I/GabiFlixPlayer( 5839): ciclo: evento Vout, saídas=1
+12-23 13:46:30.460 I/GabiFlixPlayer( 5839): sem referência embutida: o arquivo não tem faixas de legenda
+12-23 13:46:30.460 I/GabiFlixPlayer( 5839): legendas PT válidas: 0 de 1; referências baixadas: 0
+12-23 13:46:30.461 I/GabiFlixPlayer( 5839): alinhamento com 0 referência(s):
+12-23 13:46:30.461 I/GabiFlixPlayer( 5839):   sem referência (nem outro idioma, nem PT do hash) e menos de 2 PT para comparar: ranking antigo
+12-23 13:46:30.461 I/GabiFlixPlayer( 5839):   alinhadas: 0
+12-23 13:46:30.461 I/GabiFlixPlayer( 5839): pré-arranque: duração do ficheiro pelo cabeçalho 600 s; espera extra 0 ms (sonda 2016 ms desde o início, 131072 bytes)
+12-23 13:46:30.461 I/GabiFlixPlayer( 5839): tradução no aparelho: desligada (TV)
+12-23 13:46:30.461 I/GabiFlixPlayer( 5839): pré-arranque: fonte compatível com as legendas (ou sem prova): nada a fazer
+12-23 13:46:30.470 W/APM::AudioPolicyEngine(  328): getDevicesForStrategy() unknown strategy: -1
+12-23 13:46:30.470 W/APM::AudioPolicyEngine(  328): getDevicesForStrategy() unknown strategy: -1
+12-23 13:46:30.471 I/GFPERF  ( 5839): player +2028 ms: evento Playing
+12-23 13:46:30.485 I/system_server(  475): oneway function results will be dropped but finished with status OK and parcel size 4
+12-23 13:46:30.491 D/AudioTrack( 5839): getTimestamp_l(29): device stall time corrected using current time 176866691506
+12-23 13:46:30.492 D/goldfish-address-space(  285): claimShared: Ask to claim region [0x3f8152000 0x3f82a4000]
+12-23 13:46:30.587 D/goldfish-address-space(  285): claimShared: Ask to claim region [0x3f82a4000 0x3f83f6000]
+12-23 13:46:30.624 D/AudioFlinger(  328): mixer(0xf703c030) throttle end: throttle time(110)
+12-23 13:46:30.645 I/GabiFlixPlayer( 5839): vista: faixa 1280x720 -> fica TextureView
+12-23 13:46:30.653 I/GFPERF  ( 5839): player +2210 ms: tempo a andar (22 ms)
+12-23 13:46:30.653 I/GFPERF  ( 5839): player +2210 ms: a andar no ponto certo (22 ms)
+12-23 13:46:30.653 I/GFPERF  ( 5839): player +2210 ms: t=22
+12-23 13:46:30.696 W/android.hardware.audio.service.ranchu(  265): TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-23 13:46:30.714 I/chatty  (  265): uid=1041(audioserver) HwBinder:265_1 identical 2 lines
+12-23 13:46:30.723 W/android.hardware.audio.service.ranchu(  265): TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-23 13:46:30.726 D/goldfish-address-space(  285): claimShared: Ask to claim region [0x3f83f6000 0x3f8548000]
+12-23 13:46:30.738 W/android.hardware.audio.service.ranchu(  265): TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-23 13:46:30.761 I/chatty  (  265): uid=1041(audioserver) HwBinder:265_1 identical 2 lines
+12-23 13:46:30.772 W/android.hardware.audio.service.ranchu(  265): TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-23 13:46:30.903 I/GFPERF  ( 5839): player +2461 ms: t=377
+12-23 13:46:30.925 D/AudioFlinger(  328): mixer(0xf703c030) throttle end: throttle time(39)
+12-23 13:46:30.951 W/android.hardware.audio.service.ranchu(  265): TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-23 13:46:31.038 I/chatty  (  265): uid=1041(audioserver) HwBinder:265_1 identical 3 lines
+12-23 13:46:31.053 W/android.hardware.audio.service.ranchu(  265): TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-23 13:46:31.076 E/SurfaceFlinger(  331): Attempt to set frame rate on an unrecognized IGraphicBufferProducer
+12-23 13:46:31.080 W/android.hardware.audio.service.ranchu(  265): TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-23 13:46:31.112 I/chatty  (  265): uid=1041(audioserver) HwBinder:265_1 identical 2 lines
+12-23 13:46:31.149 W/android.hardware.audio.service.ranchu(  265): TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-23 13:46:31.154 I/GFPERF  ( 5839): player +2711 ms: t=585
+12-23 13:46:31.170 W/android.hardware.audio.service.ranchu(  265): TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-23 13:46:31.256 I/chatty  (  265): uid=1041(audioserver) HwBinder:265_1 identical 3 lines
+12-23 13:46:31.278 W/android.hardware.audio.service.ranchu(  265): TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-23 13:46:31.283 W/katniss_search_NamedFutures( 1916): Timeout future task has been cancelled: 60000 milliseconds
+12-23 13:46:31.283 E/katniss_search_SearchServiceStarter( 1916): Task 156 failed or timed out. Client 8428455148732675 disconnecting from SearchService!
+12-23 13:46:31.283 E/katniss_search_SearchServiceStarter( 1916): java.util.concurrent.CancellationException: Task was cancelled.
+12-23 13:46:31.283 E/katniss_search_SearchServiceStarter( 1916): 	at agnp.c(PG:3)
+12-23 13:46:31.283 E/katniss_search_SearchServiceStarter( 1916): 	at agnp.get(PG:4)
+12-23 13:46:31.283 E/katniss_search_SearchServiceStarter( 1916): 	at agrs.a(PG:1)
+12-23 13:46:31.283 E/katniss_search_SearchServiceStarter( 1916): 	at agqi.p(PG:2)
+12-23 13:46:31.283 E/katniss_search_SearchServiceStarter( 1916): 	at agqb.run(PG:4)
+12-23 13:46:31.283 E/katniss_search_SearchServiceStarter( 1916): 	at jbz.run(PG:1)
+12-23 13:46:31.283 E/katniss_search_SearchServiceStarter( 1916): 	at android.os.Handler.handleCallback(Handler.java:938)
+12-23 13:46:31.283 E/katniss_search_SearchServiceStarter( 1916): 	at android.os.Handler.dispatchMessage(Handler.java:99)
+12-23 13:46:31.283 E/katniss_search_SearchServiceStarter( 1916): 	at android.os.Looper.loop(Looper.java:223)
+12-23 13:46:31.283 E/katniss_search_SearchServiceStarter( 1916): 	at android.app.ActivityThread.main(ActivityThread.java:7656)
+12-23 13:46:31.283 E/katniss_search_SearchServiceStarter( 1916): 	at java.lang.reflect.Method.invoke(Native Method)
+12-23 13:46:31.283 E/katniss_search_SearchServiceStarter( 1916): 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:592)
+12-23 13:46:31.283 E/katniss_search_SearchServiceStarter( 1916): 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:947)
+12-23 13:46:31.283 W/katniss_search_SearchServiceCore( 1916): Abort, client detached.
+12-23 13:46:31.283 W/katniss_search_SearchServiceCore( 1916): Abort, client detached.
+12-23 13:46:31.284 E/katniss_search_SearchServiceStarter( 1916): Task 255 failed or timed out. Client 8428455148732765 disconnecting from SearchService!
+12-23 13:46:31.284 E/katniss_search_SearchServiceStarter( 1916): java.util.concurrent.CancellationException: Task was cancelled.
+12-23 13:46:31.284 E/katniss_search_SearchServiceStarter( 1916): 	at agnp.c(PG:3)
+12-23 13:46:31.284 E/katniss_search_SearchServiceStarter( 1916): 	at agnp.get(PG:4)
+12-23 13:46:31.284 E/katniss_search_SearchServiceStarter( 1916): 	at agrs.a(PG:1)
+12-23 13:46:31.284 E/katniss_search_SearchServiceStarter( 1916): 	at agqi.p(PG:2)
+12-23 13:46:31.284 E/katniss_search_SearchServiceStarter( 1916): 	at agqb.run(PG:4)
+12-23 13:46:31.284 E/katniss_search_SearchServiceStarter( 1916): 	at jbz.run(PG:1)
+12-23 13:46:31.284 E/katniss_search_SearchServiceStarter( 1916): 	at android.os.Handler.handleCallback(Handler.java:938)
+12-23 13:46:31.284 E/katniss_search_SearchServiceStarter( 1916): 	at android.os.Handler.dispatchMessage(Handler.java:99)
+12-23 13:46:31.284 E/katniss_search_SearchServiceStarter( 1916): 	at android.os.Looper.loop(Looper.java:223)
+12-23 13:46:31.284 E/katniss_search_SearchServiceStarter( 1916): 	at android.app.ActivityThread.main(ActivityThread.java:7656)
+12-23 13:46:31.284 E/katniss_search_SearchServiceStarter( 1916): 	at java.lang.reflect.Method.invoke(Native Method)
+12-23 13:46:31.284 E/katniss_search_SearchServiceStarter( 1916): 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:592)
+12-23 13:46:31.284 E/katniss_search_SearchServiceStarter( 1916): 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:947)
+12-23 13:46:31.284 W/katniss_search_SearchServiceCore( 1916): Abort, client detached.
+12-23 13:46:31.288 E/katniss_search_BgTaskExecutorImpl( 1916): EXCLUSIVE background task SEND_GSA_HOME_REQUEST was cancelled.
+12-23 13:46:31.288 E/katniss_search_BgTaskExecutorImpl( 1916): java.util.concurrent.CancellationException: Task was cancelled.
+12-23 13:46:31.288 E/katniss_search_BgTaskExecutorImpl( 1916): 	at agnp.c(PG:3)
+12-23 13:46:31.288 E/katniss_search_BgTaskExecutorImpl( 1916): 	at agnp.get(PG:4)
+12-23 13:46:31.288 E/katniss_search_BgTaskExecutorImpl( 1916): 	at agrs.a(PG:1)
+12-23 13:46:31.288 E/katniss_search_BgTaskExecutorImpl( 1916): 	at agqi.p(PG:2)
+12-23 13:46:31.288 E/katniss_search_BgTaskExecutorImpl( 1916): 	at agqb.run(PG:4)
+12-23 13:46:31.288 E/katniss_search_BgTaskExecutorImpl( 1916): 	at jdc.b(PG:1)
+12-23 13:46:31.288 E/katniss_search_BgTaskExecutorImpl( 1916): 	at jdf.run(PG:1)
+12-23 13:46:31.288 E/katniss_search_BgTaskExecutorImpl( 1916): 	at tjh.run(PG:1)
+12-23 13:46:31.288 E/katniss_search_BgTaskExecutorImpl( 1916): 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+12-23 13:46:31.288 E/katniss_search_BgTaskExecutorImpl( 1916): 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+12-23 13:46:31.288 E/katniss_search_BgTaskExecutorImpl( 1916): 	at til.run(PG:2)
+12-23 13:46:31.288 E/katniss_search_BgTaskExecutorImpl( 1916): 	at tit.run(PG:3)
+12-23 13:46:31.288 E/katniss_search_BgTaskExecutorImpl( 1916): 	at java.lang.Thread.run(Thread.java:923)
+12-23 13:46:31.290 W/android.hardware.audio.service.ranchu(  265): TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-23 13:46:31.297 W/katniss_search_NamedFutures( 1916): Timeout future task has been cancelled: 120000 milliseconds
+12-23 13:46:31.301 W/android.hardware.audio.service.ranchu(  265): TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-23 13:46:31.389 I/chatty  (  265): uid=1041(audioserver) HwBinder:265_1 identical 3 lines
+12-23 13:46:31.399 W/android.hardware.audio.service.ranchu(  265): TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-23 13:46:31.408 I/GFPERF  ( 5839): player +2966 ms: t=802
+12-23 13:46:31.424 W/android.hardware.audio.service.ranchu(  265): TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-23 13:46:31.484 I/chatty  (  265): uid=1041(audioserver) HwBinder:265_1 identical 2 lines
+12-23 13:46:31.500 W/android.hardware.audio.service.ranchu(  265): TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-23 13:46:31.513 I/system_server(  475): oneway function results will be dropped but finished with status OK and parcel size 4
+12-23 13:46:31.535 W/android.hardware.audio.service.ranchu(  265): TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-23 13:46:31.536 I/ChimeraSrvcProxy( 3262): NullBinder for com.google.android.gms.auth.cryptauth.cryptauthservice.START triggering remote TransactionTooLargeException due to Service without Chimera impl
+12-23 13:46:31.545 I/GabiFlixPlayer( 5839): 4K real: imagem 1280x720
+12-23 13:46:31.558 D/AudioFlinger(  328): mixer(0xf703c030) throttle end: throttle time(440)
+12-23 13:46:31.558 E/JavaBinder( 1020): !!! FAILED BINDER TRANSACTION !!!  (parcel size = 536)
+12-23 13:46:31.558 W/GmsClient( 1020): IGmsServiceBroker.getService failed
+12-23 13:46:31.558 W/GmsClient( 1020): android.os.DeadObjectException: Transaction failed on small parcel; remote process probably died
+12-23 13:46:31.558 W/GmsClient( 1020): 	at android.os.BinderProxy.transactNative(Native Method)
+12-23 13:46:31.558 W/GmsClient( 1020): 	at android.os.BinderProxy.transact(BinderProxy.java:540)
+12-23 13:46:31.558 W/GmsClient( 1020): 	at nut.fj(:com.google.android.gms@223616104@22.36.16 (180706-476895098):5)
+12-23 13:46:31.558 W/GmsClient( 1020): 	at nsz.s(:com.google.android.gms@223616104@22.36.16 (180706-476895098):13)
+12-23 13:46:31.558 W/GmsClient( 1020): 	at ncr.run(:com.google.android.gms@223616104@22.36.16 (180706-476895098):5)
+12-23 13:46:31.558 W/GmsClient( 1020): 	at android.os.Handler.handleCallback(Handler.java:938)
+12-23 13:46:31.558 W/GmsClient( 1020): 	at android.os.Handler.dispatchMessage(Handler.java:99)
+12-23 13:46:31.558 W/GmsClient( 1020): 	at zla.hP(:com.google.android.gms@223616104@22.36.16 (180706-476895098):0)
+12-23 13:46:31.558 W/GmsClient( 1020): 	at zla.dispatchMessage(:com.google.android.gms@223616104@22.36.16 (180706-476895098):11)
+12-23 13:46:31.558 W/GmsClient( 1020): 	at android.os.Looper.loop(Looper.java:223)
+12-23 13:46:31.558 W/GmsClient( 1020): 	at android.os.HandlerThread.run(HandlerThread.java:67)
+12-23 13:46:31.573 W/android.hardware.audio.service.ranchu(  265): TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-23 13:46:31.599 W/android.hardware.audio.service.ranchu(  265): TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-23 13:46:31.599 W/GooglePlayServicesUtil( 1916): Google Play services out of date for com.google.android.katniss.  Requires 224312000 but found 223616104
+12-23 13:46:31.600 E/AbstractAndroidBackend( 1916): Internal logging error
+12-23 13:46:31.600 E/AbstractAndroidBackend( 1916): java.lang.NullPointerException: Null eventBuilder
+12-23 13:46:31.600 E/AbstractAndroidBackend( 1916): 	at ahmr.b(PG:17)
+12-23 13:46:31.600 E/AbstractAndroidBackend( 1916): 	at achl.b(PG:1)
+12-23 13:46:31.600 E/AbstractAndroidBackend( 1916): 	at ahmv.b(PG:3)
+12-23 13:46:31.600 E/AbstractAndroidBackend( 1916): 	at afqd.S(PG:15)
+12-23 13:46:31.600 E/AbstractAndroidBackend( 1916): 	at afqd.s(PG:1)
+12-23 13:46:31.600 E/AbstractAndroidBackend( 1916): 	at lga.a(PG:1)
+12-23 13:46:31.600 E/AbstractAndroidBackend( 1916): 	at acrm.a(PG:3)
+12-23 13:46:31.600 E/AbstractAndroidBackend( 1916): 	at agnn.c(PG:2)
+12-23 13:46:31.600 E/AbstractAndroidBackend( 1916): 	at agno.run(PG:11)
+12-23 13:46:31.600 E/AbstractAndroidBackend( 1916): 	at tjh.run(PG:1)
+12-23 13:46:31.600 E/AbstractAndroidBackend( 1916): 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+12-23 13:46:31.600 E/AbstractAndroidBackend( 1916): 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+12-23 13:46:31.600 E/AbstractAndroidBackend( 1916): 	at tin.run(PG:2)
+12-23 13:46:31.600 E/AbstractAndroidBackend( 1916): 	at tit.run(PG:3)
+12-23 13:46:31.600 E/AbstractAndroidBackend( 1916): 	at java.lang.Thread.run(Thread.java:923)
+12-23 13:46:31.600 E/AbstractAndroidBackend( 1916): Internal logging error
+12-23 13:46:31.600 E/AbstractAndroidBackend( 1916): java.lang.NullPointerException: Null eventBuilder
+12-23 13:46:31.600 E/AbstractAndroidBackend( 1916): 	at ahmr.b(PG:17)
+12-23 13:46:31.600 E/AbstractAndroidBackend( 1916): 	at achl.b(PG:1)
+12-23 13:46:31.600 E/AbstractAndroidBackend( 1916): 	at ahmv.b(PG:3)
+12-23 13:46:31.600 E/AbstractAndroidBackend( 1916): 	at afqd.S(PG:15)
+12-23 13:46:31.600 E/AbstractAndroidBackend( 1916): 	at afqd.s(PG:1)
+12-23 13:46:31.600 E/AbstractAndroidBackend( 1916): 	at lga.a(PG:1)
+12-23 13:46:31.600 E/AbstractAndroidBackend( 1916): 	at acrm.a(PG:3)
+12-23 13:46:31.600 E/AbstractAndroidBackend( 1916): 	at agnn.c(PG:2)
+12-23 13:46:31.600 E/AbstractAndroidBackend( 1916): 	at agno.run(PG:11)
+12-23 13:46:31.600 E/AbstractAndroidBackend( 1916): 	at tjh.run(PG:1)
+12-23 13:46:31.600 E/AbstractAndroidBackend( 1916): 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+12-23 13:46:31.600 E/AbstractAndroidBackend( 1916): 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+12-23 13:46:31.600 E/AbstractAndroidBackend( 1916): 	at tin.run(PG:2)
+12-23 13:46:31.600 E/AbstractAndroidBackend( 1916): 	at tit.run(PG:3)
+12-23 13:46:31.600 E/AbstractAndroidBackend( 1916): 	at java.lang.Thread.run(Thread.java:923)
+12-23 13:46:31.641 W/android.hardware.audio.service.ranchu(  265): TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-23 13:46:31.658 I/GFPERF  ( 5839): player +3216 ms: t=1049
+12-23 13:46:31.660 W/android.hardware.audio.service.ranchu(  265): TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-23 13:46:31.734 E/TaskPersister(  475): File error accessing recents directory (directory doesn't exist?).
+12-23 13:46:31.736 I/chatty  (  265): uid=1041(audioserver) HwBinder:265_1 identical 3 lines
+12-23 13:46:31.748 W/android.hardware.audio.service.ranchu(  265): TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-23 13:46:31.750 I/akxk    ( 1020): Removed 0 invalid users [CONTEXT service_id=51 ]
+12-23 13:46:31.795 W/android.hardware.audio.service.ranchu(  265): TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-23 13:46:31.842 I/chatty  (  265): uid=1041(audioserver) HwBinder:265_1 identical 2 lines
+12-23 13:46:31.880 W/android.hardware.audio.service.ranchu(  265): TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-23 13:46:31.909 I/GFPERF  ( 5839): player +3466 ms: t=1301
+12-23 13:46:31.910 W/Brotli  ( 1020): Brotli not supported for Android TVs
+12-23 13:46:31.910 I/CompressionUtils( 1020): Compression error with Brotli, try to fall back to other compression algorithms.
+12-23 13:46:31.910 I/CompressionUtils( 1020): ygf: Brotli not supported for Android TVs
+12-23 13:46:31.910 I/CompressionUtils( 1020): 	at ygg.b(:com.google.android.gms@223616104@22.36.16 (180706-476895098):5)
+12-23 13:46:31.910 I/CompressionUtils( 1020): 	at ygg.a(:com.google.android.gms@223616104@22.36.16 (180706-476895098):5)
+12-23 13:46:31.910 I/CompressionUtils( 1020): 	at zki.a(:com.google.android.gms@223616104@22.36.16 (180706-476895098):17)
+12-23 13:46:31.910 I/CompressionUtils( 1020): 	at zko.i(:com.google.android.gms@223616104@22.36.16 (180706-476895098):0)
+12-23 13:46:31.910 I/CompressionUtils( 1020): 	at akxn.a(:com.google.android.gms@223616104@22.36.16 (180706-476895098):22)
+12-23 13:46:31.910 I/CompressionUtils( 1020): 	at akxk.E(:com.google.android.gms@223616104@22.36.16 (180706-476895098):173)
+12-23 13:46:31.910 I/CompressionUtils( 1020): 	at akxk.o(:com.google.android.gms@223616104@22.36.16 (180706-476895098):61)
+12-23 13:46:31.910 I/CompressionUtils( 1020): 	at akxk.B(:com.google.android.gms@223616104@22.36.16 (180706-476895098):0)
+12-23 13:46:31.910 I/CompressionUtils( 1020): 	at akxk.p(:com.google.android.gms@223616104@22.36.16 (180706-476895098):1)
+12-23 13:46:31.910 I/CompressionUtils( 1020): 	at akwf.g(:com.google.android.gms@223616104@22.36.16 (180706-476895098):10)
+12-23 13:46:31.910 I/CompressionUtils( 1020): 	at akux.e(:com.google.android.gms@223616104@22.36.16 (180706-476895098):4)
+12-23 13:46:31.910 I/CompressionUtils( 1020): 	at akux.f(:com.google.android.gms@223616104@22.36.16 (180706-476895098):2)
+12-23 13:46:31.910 I/CompressionUtils( 1020): 	at zgx.ed(:com.google.android.gms@223616104@22.36.16 (180706-476895098):1)
+12-23 13:46:31.910 I/CompressionUtils( 1020): 	at zhd.run(:com.google.android.gms@223616104@22.36.16 (180706-476895098):12)
+12-23 13:46:31.910 I/CompressionUtils( 1020): 	at bcuy.run(:com.google.android.gms@223616104@22.36.16 (180706-476895098):2)
+12-23 13:46:31.910 I/CompressionUtils( 1020): 	at oiz.c(:com.google.android.gms@223616104@22.36.16 (180706-476895098):6)
+12-23 13:46:31.910 I/CompressionUtils( 1020): 	at oiz.run(:com.google.android.gms@223616104@22.36.16 (180706-476895098):7)
+12-23 13:46:31.910 I/CompressionUtils( 1020): 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+12-23 13:46:31.910 I/CompressionUtils( 1020): 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+12-23 13:46:31.910 I/CompressionUtils( 1020): 	at ooc.run(:com.google.android.gms@223616104@22.36.16 (180706-476895098):0)
+12-23 13:46:31.910 I/CompressionUtils( 1020): 	at java.lang.Thread.run(Thread.java:923)
+12-23 13:46:31.915 W/android.hardware.audio.service.ranchu(  265): TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-23 13:46:31.931 I/chatty  (  265): uid=1041(audioserver) HwBinder:265_1 identical 1 line
+12-23 13:46:31.954 W/android.hardware.audio.service.ranchu(  265): TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-23 13:46:31.971 I/GabiFlixPlayer( 5839): vistas do vídeo: TextureView(vídeo)
+12-23 13:46:31.972 I/GabiFlixPlayer( 5839): AUDIOSYNC T0 primeiro_quadro
+12-23 13:46:31.975 W/android.hardware.audio.service.ranchu(  265): TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-23 13:46:31.976 I/GabiFlixPlayer( 5839): AUDIOSYNC pronto (sem limite de dados; automático=true, começa 0 s depois de a legenda ficar ativa; resultado confiante vale 30 dias e não se reverifica; sem confiança: 1 nova tentativa em 45 s; salto grande = 600 s)
+12-23 13:46:31.994 I/GabiFlixPlayer( 5839): legenda PT embutida: não há
+12-23 13:46:31.998 W/android.hardware.audio.service.ranchu(  265): TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-23 13:46:32.007 D/AudioAnalytics(  394): gc(1700, 2000): log size:1700 item map size:15, item map items:1700
+12-23 13:46:32.034 W/android.hardware.audio.service.ranchu(  265): TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-23 13:46:32.102 I/chatty  (  265): uid=1041(audioserver) HwBinder:265_1 identical 4 lines
+12-23 13:46:32.125 W/android.hardware.audio.service.ranchu(  265): TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-23 13:46:32.159 I/GFPERF  ( 5839): player +3716 ms: t=1547
+12-23 13:46:32.252 D/AudioFlinger(  328): mixer(0xf703c030) throttle end: throttle time(442)
+12-23 13:46:32.282 W/android.hardware.audio.service.ranchu(  265): TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-23 13:46:32.374 I/chatty  (  265): uid=1041(audioserver) HwBinder:265_1 identical 4 lines
+12-23 13:46:32.396 W/android.hardware.audio.service.ranchu(  265): TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-23 13:46:32.410 I/GFPERF  ( 5839): player +3967 ms: t=1775
+12-23 13:46:32.431 W/android.hardware.audio.service.ranchu(  265): TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio

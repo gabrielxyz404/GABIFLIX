@@ -1,0 +1,484 @@
+--------- beginning of main
+12-23 13:45:05.261 W/EmuHWC2 (  286): No layers, exit, buffer 0x0
+12-23 13:45:05.265 I/Zygote  (  263): Process 3981 exited due to signal 9 (Killed)
+--------- beginning of system
+12-23 13:45:05.266 D/ConnectivityService(  475): ConnectivityService NetworkRequestInfo binderDied(NetworkRequest [ TRACK_DEFAULT id=33, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10076 AdministratorUids: [] RequestorUid: 10076 RequestorPackageName: io.github.gabrielxyz404.gabiflix] ], android.os.BinderProxy@59ef976)
+12-23 13:45:05.268 D/ConnectivityService(  475): releasing NetworkRequest [ TRACK_DEFAULT id=33, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10076 AdministratorUids: [] RequestorUid: 10076 RequestorPackageName: io.github.gabrielxyz404.gabiflix] ] (release request)
+12-23 13:45:05.269 D/goldfish-address-space(  285): claimShared: Ask to claim region [0x3fef7f000 0x3ff768000]
+12-23 13:45:05.270 W/HomeController( 1337): onResume: List view global layout completed.
+12-23 13:45:05.270 E/mediaserver(  397): unlinkToDeath: removed reference to death recipient but unlink failed.
+12-23 13:45:05.270 E/IPCThreadState(  397): attemptIncStrongHandle(1): Not supported
+12-23 13:45:05.270 E/mediaserver(  397): unlinkToDeath: removed reference to death recipient but unlink failed.
+12-23 13:45:05.270 E/IPCThreadState(  397): attemptIncStrongHandle(2): Not supported
+12-23 13:45:05.274 W/APM::AudioPolicyEngine(  328): getDevicesForStrategy() unknown strategy: -1
+12-23 13:45:05.274 W/APM::AudioPolicyEngine(  328): getDevicesForStrategy() unknown strategy: -1
+12-23 13:45:05.274 I/system_server(  475): oneway function results will be dropped but finished with status OK and parcel size 4
+12-23 13:45:05.276 I/libprocessgroup(  475): Successfully killed process cgroup uid 10076 pid 3981 in 45ms
+12-23 13:45:05.277 W/EmuHWC2 (  286): No layers, exit, buffer 0x0
+12-23 13:45:05.279 W/ActivityManager(  475): setHasOverlayUi called on unknown pid: 3981
+12-23 13:45:05.287 E/OMXNodeInstance(  405): !!! Observer died. Quickly, do something, ... anything...
+12-23 13:45:05.287 E/OMXNodeInstance(  405): !!! Observer died. Quickly, do something, ... anything...
+12-23 13:45:05.289 D/goldfish-address-space(  285): claimShared: Ask to claim region [0x3fe796000 0x3fef7f000]
+12-23 13:45:05.290 D/goldfish-address-space(  285): claimShared: Ask to claim region [0x3ff768000 0x3fff51000]
+12-23 13:45:05.294 W/EmuHWC2 (  286): No layers, exit, buffer 0x0
+12-23 13:45:05.322 W/android.hardware.audio.service.ranchu(  265): TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-23 13:45:05.339 E/Clearcut-EventLogger( 1337): Unexpected log parameter shown_channel_count
+12-23 13:45:05.359 W/android.hardware.audio.service.ranchu(  265): TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-23 13:45:05.373 E/Clearcut-EventLogger( 1337): Unexpected log parameter tray_notification_count
+12-23 13:45:05.374 E/Clearcut-EventLogger( 1337): Unexpected log parameter notification_indicator_total
+12-23 13:45:05.387 W/android.hardware.audio.service.ranchu(  265): TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-23 13:45:05.395 I/GoogleInputMethodService( 1058): GoogleInputMethodService.onFinishInput():3466 
+12-23 13:45:05.395 I/GoogleInputMethodService( 1058): GoogleInputMethodService.onStartInput():2045 
+12-23 13:45:05.396 I/DeviceUnlockedTag( 1058): DeviceUnlockedTag.notifyDeviceLockStatusChanged():38 Notify device unlocked.
+12-23 13:45:05.427 W/Glide   ( 1337): Load failed for [null] with dimensions [0x0]
+12-23 13:45:05.427 W/Glide   ( 1337): class byq: Received null model
+12-23 13:45:05.433 W/Glide   ( 1337): Load failed for [null] with dimensions [0x0]
+12-23 13:45:05.433 W/Glide   ( 1337): class byq: Received null model
+12-23 13:45:05.434 W/android.hardware.audio.service.ranchu(  265): TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-23 13:45:06.102 I/chatty  (  265): uid=1041(audioserver) HwBinder:265_1 identical 12 lines
+12-23 13:45:06.167 W/android.hardware.audio.service.ranchu(  265): TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-23 13:45:06.202 I/system_server(  475): oneway function results will be dropped but finished with status OK and parcel size 4
+12-23 13:45:06.206 W/android.hardware.audio.service.ranchu(  265): TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-23 13:45:06.992 I/chatty  (  265): uid=1041(audioserver) HwBinder:265_1 identical 19 lines
+12-23 13:45:07.053 W/android.hardware.audio.service.ranchu(  265): TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-23 13:45:07.070 D/BoundBrokerSvc( 1020): onUnbind: Intent { act=com.google.android.gms.phenotype.service.START dat=chimera-action:com.google.android.gms.phenotype.service.START cmp=com.google.android.gms/.chimera.PersistentApiService }
+12-23 13:45:07.105 W/android.hardware.audio.service.ranchu(  265): TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-23 13:45:07.106 I/ChimeraSrvcProxy( 3262): NullBinder for com.google.android.gms.languageprofile.service.START triggering remote TransactionTooLargeException due to Service without Chimera impl
+12-23 13:45:07.128 W/android.hardware.audio.service.ranchu(  265): TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-23 13:45:07.128 E/JavaBinder( 1916): !!! FAILED BINDER TRANSACTION !!!  (parcel size = 556)
+12-23 13:45:07.128 W/GmsClient( 1916): IGmsServiceBroker.getService failed
+12-23 13:45:07.128 W/GmsClient( 1916): android.os.DeadObjectException: Transaction failed on small parcel; remote process probably died
+12-23 13:45:07.128 W/GmsClient( 1916): 	at android.os.BinderProxy.transactNative(Native Method)
+12-23 13:45:07.128 W/GmsClient( 1916): 	at android.os.BinderProxy.transact(BinderProxy.java:540)
+12-23 13:45:07.128 W/GmsClient( 1916): 	at qjo.v(PG:14)
+12-23 13:45:07.128 W/GmsClient( 1916): 	at qhf.run(PG:5)
+12-23 13:45:07.128 W/GmsClient( 1916): 	at android.os.Handler.handleCallback(Handler.java:938)
+12-23 13:45:07.128 W/GmsClient( 1916): 	at android.os.Handler.dispatchMessage(Handler.java:99)
+12-23 13:45:07.128 W/GmsClient( 1916): 	at android.os.Looper.loop(Looper.java:223)
+12-23 13:45:07.128 W/GmsClient( 1916): 	at android.os.HandlerThread.run(HandlerThread.java:67)
+12-23 13:45:07.188 W/android.hardware.audio.service.ranchu(  265): TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-23 13:45:08.187 I/chatty  (  265): uid=1041(audioserver) HwBinder:265_1 identical 24 lines
+12-23 13:45:08.202 W/android.hardware.audio.service.ranchu(  265): TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-23 13:45:08.253 I/system_server(  475): oneway function results will be dropped but finished with status OK and parcel size 4
+12-23 13:45:08.341 I/ActivityTaskManager(  475): START u0 {flg=0x10008000 cmp=io.github.gabrielxyz404.gabiflix/.tv.TvHomeActivity (has extras)} from uid 2000
+12-23 13:45:08.355 D/CompatibilityChangeReporter(  475): Compat change id reported: 135634846; UID 10076; state: DISABLED
+12-23 13:45:08.359 D/CompatibilityChangeReporter(  475): Compat change id reported: 143937733; UID 10076; state: ENABLED
+12-23 13:45:08.361 D/goldfish-address-space(  285): claimShared: Ask to claim region [0x3fc7ea000 0x3fcfd3000]
+12-23 13:45:08.399 D/Zygote  (  263): Forked child process 4148
+12-23 13:45:08.399 I/ActivityManager(  475): Start proc 4148:io.github.gabrielxyz404.gabiflix/u0a76 for pre-top-activity {io.github.gabrielxyz404.gabiflix/io.github.gabrielxyz404.gabiflix.tv.TvHomeActivity}
+12-23 13:45:08.405 W/xyz404.gabifli( 4148): Unexpected CPU variant for X86 using defaults: x86
+12-23 13:45:08.405 E/xyz404.gabifli( 4148): Not starting debugger since process cannot load the jdwp agent.
+12-23 13:45:08.434 W/InputReader(  475): Device virtio_input_multi_touch_10 is associated with display ADISPLAY_ID_NONE.
+12-23 13:45:08.434 W/InputReader(  475): Device virtio_input_multi_touch_7 is associated with display ADISPLAY_ID_NONE.
+12-23 13:45:08.434 W/InputReader(  475): Device virtio_input_multi_touch_4 is associated with display ADISPLAY_ID_NONE.
+12-23 13:45:08.434 W/InputReader(  475): Device virtio_input_multi_touch_11 is associated with display ADISPLAY_ID_NONE.
+12-23 13:45:08.434 W/InputReader(  475): Device virtio_input_multi_touch_8 is associated with display ADISPLAY_ID_NONE.
+12-23 13:45:08.434 W/InputReader(  475): Device virtio_input_multi_touch_5 is associated with display ADISPLAY_ID_NONE.
+12-23 13:45:08.434 W/InputReader(  475): Device virtio_input_multi_touch_2 is associated with display ADISPLAY_ID_NONE.
+12-23 13:45:08.434 W/InputReader(  475): Device virtio_input_multi_touch_6 is associated with display ADISPLAY_ID_NONE.
+12-23 13:45:08.434 W/InputReader(  475): Device virtio_input_multi_touch_3 is associated with display ADISPLAY_ID_NONE.
+12-23 13:45:08.434 W/InputReader(  475): Device virtio_input_multi_touch_9 is associated with display ADISPLAY_ID_NONE.
+12-23 13:45:08.434 W/InputReader(  475): Device virtio_input_multi_touch_10 is associated with display ADISPLAY_ID_NONE.
+12-23 13:45:08.434 W/InputReader(  475): Device virtio_input_multi_touch_7 is associated with display ADISPLAY_ID_NONE.
+12-23 13:45:08.434 W/InputReader(  475): Device virtio_input_multi_touch_4 is associated with display ADISPLAY_ID_NONE.
+12-23 13:45:08.434 W/InputReader(  475): Device virtio_input_multi_touch_11 is associated with display ADISPLAY_ID_NONE.
+12-23 13:45:08.434 W/InputReader(  475): Device virtio_input_multi_touch_8 is associated with display ADISPLAY_ID_NONE.
+12-23 13:45:08.434 W/InputReader(  475): Device virtio_input_multi_touch_5 is associated with display ADISPLAY_ID_NONE.
+12-23 13:45:08.434 W/InputReader(  475): Device virtio_input_multi_touch_2 is associated with display ADISPLAY_ID_NONE.
+12-23 13:45:08.434 W/InputReader(  475): Device virtio_input_multi_touch_6 is associated with display ADISPLAY_ID_NONE.
+12-23 13:45:08.434 W/InputReader(  475): Device virtio_input_multi_touch_3 is associated with display ADISPLAY_ID_NONE.
+12-23 13:45:08.434 W/InputReader(  475): Device virtio_input_multi_touch_9 is associated with display ADISPLAY_ID_NONE.
+12-23 13:45:08.440 D/NetworkSecurityConfig( 4148): No Network Security Config specified, using platform default
+12-23 13:45:08.440 D/NetworkSecurityConfig( 4148): No Network Security Config specified, using platform default
+12-23 13:45:08.450 D/goldfish-address-space(  285): claimShared: Ask to claim region [0x3fcfd3000 0x3fd7bc000]
+12-23 13:45:08.460 E/libprocessgroup(  475): AddTidToCgroup failed to write '4167'; fd=46: Invalid argument
+12-23 13:45:08.460 E/libprocessgroup(  475): Failed to add task into cgroup
+12-23 13:45:08.460 W/libprocessgroup(  475): ExecuteForTask failed for aggregate profile: Invalid argument
+12-23 13:45:08.565 D/libEGL  ( 4148): loaded /vendor/lib/egl/libEGL_emulation.so
+12-23 13:45:08.566 D/libEGL  ( 4148): loaded /vendor/lib/egl/libGLESv1_CM_emulation.so
+12-23 13:45:08.567 I/system_server(  475): The ClassLoaderContext is a special shared library.
+12-23 13:45:08.571 I/system_server(  475): The ClassLoaderContext is a special shared library.
+12-23 13:45:08.571 D/libEGL  ( 4148): loaded /vendor/lib/egl/libGLESv2_emulation.so
+12-23 13:45:08.571 I/system_server(  475): The ClassLoaderContext is a special shared library.
+12-23 13:45:08.575 I/chatty  (  475): uid=1000(system) Binder:475_3 identical 4 lines
+12-23 13:45:08.577 I/system_server(  475): The ClassLoaderContext is a special shared library.
+12-23 13:45:08.593 W/Glide   ( 4148): Failed to find GeneratedAppGlideModule. You should include an annotationProcessor compile dependency on com.github.bumptech.glide:compiler in your application and a @GlideModule annotated AppGlideModule implementation or LibraryGlideModules will be silently ignored
+12-23 13:45:08.597 I/system_server(  475): The ClassLoaderContext is a special shared library.
+12-23 13:45:08.603 I/chatty  (  475): uid=1000(system) Binder:475_3 identical 3 lines
+12-23 13:45:08.604 I/system_server(  475): The ClassLoaderContext is a special shared library.
+12-23 13:45:08.604 I/TetheringManager( 4148): registerTetheringEventCallback:io.github.gabrielxyz404.gabiflix
+12-23 13:45:08.605 I/system_server(  475): The ClassLoaderContext is a special shared library.
+12-23 13:45:08.607 D/ConnectivityService(  475): requestNetwork for uid/pid:10076/4148 NetworkRequest [ TRACK_DEFAULT id=35, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10076 AdministratorUids: [] RequestorUid: 10076 RequestorPackageName: io.github.gabrielxyz404.gabiflix] ]
+12-23 13:45:08.607 D/ConnectivityService(  475): NetReassign [35 : null → 100]
+12-23 13:45:08.605 I/system_server(  475): The ClassLoaderContext is a special shared library.
+12-23 13:45:08.607 D/Ethernet(  475): got request NetworkRequest [ TRACK_DEFAULT id=35, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10076 AdministratorUids: [] RequestorUid: 10076 RequestorPackageName: io.github.gabrielxyz404.gabiflix] ] with score 60 and providerId 2
+12-23 13:45:08.607 D/UntrustedWifiNetworkFactory(  475): got request NetworkRequest [ TRACK_DEFAULT id=35, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10076 AdministratorUids: [] RequestorUid: 10076 RequestorPackageName: io.github.gabrielxyz404.gabiflix] ] with score 60 and providerId 2
+12-23 13:45:08.607 D/WifiNetworkFactory(  475): got request NetworkRequest [ TRACK_DEFAULT id=35, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10076 AdministratorUids: [] RequestorUid: 10076 RequestorPackageName: io.github.gabrielxyz404.gabiflix] ] with score 60 and providerId 2
+12-23 13:45:08.608 I/system_server(  475): The ClassLoaderContext is a special shared library.
+12-23 13:45:08.614 I/ActivityTaskManager(  475): START u0 {cmp=io.github.gabrielxyz404.gabiflix/.PlayerActivity (has extras)} from uid 10076
+12-23 13:45:08.625 D/ConnectivityService(  475): requestNetwork for uid/pid:10076/4148 NetworkRequest [ TRACK_DEFAULT id=36, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10076 AdministratorUids: [] RequestorUid: 10076 RequestorPackageName: io.github.gabrielxyz404.gabiflix] ]
+12-23 13:45:08.626 D/ConnectivityService(  475): NetReassign [36 : null → 100]
+12-23 13:45:08.609 I/chatty  (  475): uid=1000(system) Binder:475_3 identical 1 line
+12-23 13:45:08.617 I/system_server(  475): The ClassLoaderContext is a special shared library.
+12-23 13:45:08.626 D/Ethernet(  475): got request NetworkRequest [ TRACK_DEFAULT id=36, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10076 AdministratorUids: [] RequestorUid: 10076 RequestorPackageName: io.github.gabrielxyz404.gabiflix] ] with score 60 and providerId 2
+12-23 13:45:08.626 D/UntrustedWifiNetworkFactory(  475): got request NetworkRequest [ TRACK_DEFAULT id=36, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10076 AdministratorUids: [] RequestorUid: 10076 RequestorPackageName: io.github.gabrielxyz404.gabiflix] ] with score 60 and providerId 2
+12-23 13:45:08.626 D/WifiNetworkFactory(  475): got request NetworkRequest [ TRACK_DEFAULT id=36, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10076 AdministratorUids: [] RequestorUid: 10076 RequestorPackageName: io.github.gabrielxyz404.gabiflix] ] with score 60 and providerId 2
+12-23 13:45:08.644 V/installd(  383): DexInv: --- BEGIN '/apex/com.android.os.statsd/javalib/service-statsd.jar' ---
+12-23 13:45:08.661 W/dex2oat32( 4195): Unexpected CPU variant for X86 using defaults: x86
+12-23 13:45:08.661 W/dex2oat32( 4195): Mismatch between dex2oat instruction set features to use (ISA: X86 Feature string: -ssse3,-sse4.1,-sse4.2,-avx,-avx2,-popcnt) and those from CPP defines (ISA: X86 Feature string: ssse3,-sse4.1,-sse4.2,-avx,-avx2,-popcnt) for the command line:
+12-23 13:45:08.661 W/dex2oat32( 4195): /apex/com.android.art/bin/dex2oat32 --zip-fd=7 --zip-location=service-statsd.jar --input-vdex-fd=-1 --output-vdex-fd=9 --oat-fd=8 --oat-location=/data/dalvik-cache/x86/apex@com.android.os.statsd@javalib@service-statsd.jar@classes.dex --instruction-set=x86 --instruction-set-variant=x86 --instruction-set-features=default --runtime-arg -Xbootclasspath:/apex/com.android.art/javalib/core-oj.jar:/apex/com.android.art/javalib/core-libart.jar:/apex/com.android.art/javalib/core-icu4j.jar:/apex/com.android.art/javalib/okhttp.jar:/apex/com.android.art/javalib/bouncycastle.jar:/apex/com.android.art/javalib/apache-xml.jar:/system/framework/framework.jar:/system/framework/ext.jar:/system/framework/telephony-common.jar:/system/framework/voip-common.jar:/system/framework/ims-common.jar:/system/framework/framework-atb-backward-compatibility.jar --runtime-arg -Xms64m --runtime-arg -Xmx512m --updatable-bcp-packages-file=/system/etc/updatable-bcp-packages.txt --resolve-startup-const-strings=true --max-image-block-size=524288 --compiler-filter=verify --swap-fd=10 --classpath-dir=/apex/com.android.os.statsd/javalib --class-loader-context=PCL[];PCL[/system/framework/com.android.location.provider.jar:/system/framework/services.jar:/system/framework/ethernet-service.jar:/apex/com.android.permission/javalib/service-permission.jar:/apex/com.android.wifi/javalib/service-wifi.jar:/apex/com.android.ipsec/javalib/android.net.ipsec.ike.jar] --generate-mini-debug-info --compact-dex-level=none --compilation-reason=boot
+12-23 13:45:08.661 I/dex2oat32( 4195): /apex/com.android.art/bin/dex2oat32 --input-vdex-fd=-1 --output-vdex-fd=9 --updatable-bcp-packages-file=/system/etc/updatable-bcp-packages.txt --resolve-startup-const-strings=true --max-image-block-size=524288 --compiler-filter=verify --classpath-dir=/apex/com.android.os.statsd/javalib --class-loader-context=PCL[];PCL[/system/framework/com.android.location.provider.jar:/system/framework/services.jar:/system/framework/ethernet-service.jar:/apex/com.android.permission/javalib/service-permission.jar:/apex/com.android.wifi/javalib/service-wifi.jar:/apex/com.android.ipsec/javalib/android.net.ipsec.ike.jar] --generate-mini-debug-info --compact-dex-level=none --compilation-reason=boot
+12-23 13:45:08.666 I/dex2oat32( 4195): setting boot class path to /apex/com.android.art/javalib/core-oj.jar:/apex/com.android.art/javalib/core-libart.jar:/apex/com.android.art/javalib/core-icu4j.jar:/apex/com.android.art/javalib/okhttp.jar:/apex/com.android.art/javalib/bouncycastle.jar:/apex/com.android.art/javalib/apache-xml.jar:/system/framework/framework.jar:/system/framework/ext.jar:/system/framework/telephony-common.jar:/system/framework/voip-common.jar:/system/framework/ims-common.jar:/system/framework/framework-atb-backward-compatibility.jar
+12-23 13:45:08.667 W/dex2oat32( 4195): Could not reserve sentinel fault page
+12-23 13:45:08.668 W/ActivityTaskManager(  475): Tried to set launchTime (0) < mLastActivityLaunchTime (94809)
+12-23 13:45:08.668 W/InputReader(  475): Device virtio_input_multi_touch_10 is associated with display ADISPLAY_ID_NONE.
+12-23 13:45:08.668 W/InputReader(  475): Device virtio_input_multi_touch_7 is associated with display ADISPLAY_ID_NONE.
+12-23 13:45:08.668 W/InputReader(  475): Device virtio_input_multi_touch_4 is associated with display ADISPLAY_ID_NONE.
+12-23 13:45:08.668 W/InputReader(  475): Device virtio_input_multi_touch_11 is associated with display ADISPLAY_ID_NONE.
+12-23 13:45:08.668 W/InputReader(  475): Device virtio_input_multi_touch_8 is associated with display ADISPLAY_ID_NONE.
+12-23 13:45:08.668 W/InputReader(  475): Device virtio_input_multi_touch_5 is associated with display ADISPLAY_ID_NONE.
+12-23 13:45:08.668 W/InputReader(  475): Device virtio_input_multi_touch_2 is associated with display ADISPLAY_ID_NONE.
+12-23 13:45:08.668 W/InputReader(  475): Device virtio_input_multi_touch_6 is associated with display ADISPLAY_ID_NONE.
+12-23 13:45:08.668 W/InputReader(  475): Device virtio_input_multi_touch_3 is associated with display ADISPLAY_ID_NONE.
+12-23 13:45:08.668 W/InputReader(  475): Device virtio_input_multi_touch_9 is associated with display ADISPLAY_ID_NONE.
+12-23 13:45:08.668 W/InputReader(  475): Device virtio_input_multi_touch_10 is associated with display ADISPLAY_ID_NONE.
+12-23 13:45:08.668 W/InputReader(  475): Device virtio_input_multi_touch_7 is associated with display ADISPLAY_ID_NONE.
+12-23 13:45:08.668 W/InputReader(  475): Device virtio_input_multi_touch_4 is associated with display ADISPLAY_ID_NONE.
+12-23 13:45:08.668 W/InputReader(  475): Device virtio_input_multi_touch_11 is associated with display ADISPLAY_ID_NONE.
+12-23 13:45:08.668 W/InputReader(  475): Device virtio_input_multi_touch_8 is associated with display ADISPLAY_ID_NONE.
+12-23 13:45:08.668 W/InputReader(  475): Device virtio_input_multi_touch_5 is associated with display ADISPLAY_ID_NONE.
+12-23 13:45:08.668 W/InputReader(  475): Device virtio_input_multi_touch_2 is associated with display ADISPLAY_ID_NONE.
+12-23 13:45:08.668 W/InputReader(  475): Device virtio_input_multi_touch_6 is associated with display ADISPLAY_ID_NONE.
+12-23 13:45:08.668 W/InputReader(  475): Device virtio_input_multi_touch_3 is associated with display ADISPLAY_ID_NONE.
+12-23 13:45:08.668 W/InputReader(  475): Device virtio_input_multi_touch_9 is associated with display ADISPLAY_ID_NONE.
+12-23 13:45:08.711 I/GFLIFE  ( 4148): PlayerActivity.onCreate recriada=false
+12-23 13:45:08.718 I/GabiFlixPlayer( 4148): perfil=- legendas=- áudio=-
+12-23 13:45:08.718 I/GabiFlixPlayer( 4148): língua das legendas: pt (omissão)
+12-23 13:45:08.723 I/GabiFlixPlayer( 4148): motor: exo (preferência "auto") | TV
+12-23 13:45:08.731 I/GFPERF  ( 4148): player +20 ms: motor exo vai ser criado
+12-23 13:45:08.734 I/GabiFlixPlayer( 4148): buffer: 40 MB (1080p ou menos) | livre-limiar 1010 MB, total 1981 MB, pilha Java livre 505 MB, poucaMemoria=false, baixaRAM=false, pedido=false
+12-23 13:45:08.736 E/libc    ( 4148): Access denied finding property "vendor.display-size"
+12-23 13:45:08.740 I/ExoPlayerImpl( 4148): Init a368b36 [AndroidXMedia3/1.4.1] [generic_x86, AOSP TV on x86, Google, 30]
+12-23 13:45:08.741 E/SELinux (  155): avc:  denied  { find } for interface=android.hardware.memtrack::IMemtrack sid=u:r:untrusted_app:s0:c76,c256,c512,c768 pid=4148 scontext=u:r:untrusted_app:s0:c76,c256,c512,c768 tcontext=u:object_r:hal_memtrack_hwservice:s0 tclass=hwservice_manager permissive=0
+12-23 13:45:08.742 E/memtrack( 4148): Couldn't load memtrack module
+12-23 13:45:08.742 I/xyz404.gabifli( 4148): Using smaps_rollup for pss collection
+12-23 13:45:08.747 I/dex2oat32( 4195): dex2oat took 87.140ms (25.057ms cpu) (threads: 2) arena alloc=0B (0B) java alloc=32KB (33728B) native alloc=1004KB (1029008B) free=1502KB (1538400B)
+12-23 13:45:08.749 V/installd(  383): DexInv: --- END '/apex/com.android.os.statsd/javalib/service-statsd.jar' (success) ---
+12-23 13:45:08.750 I/system_server(  475): The ClassLoaderContext is a special shared library.
+12-23 13:45:08.759 I/chatty  (  475): uid=1000(system) Binder:475_3 identical 9 lines
+12-23 13:45:08.764 I/system_server(  475): The ClassLoaderContext is a special shared library.
+12-23 13:45:08.767 I/system_server(  475): oneway function results will be dropped but finished with status OK and parcel size 4
+12-23 13:45:08.767 I/system_server(  475): oneway function results will be dropped but finished with status OK and parcel size 4
+12-23 13:45:08.767 I/system_server(  475): The ClassLoaderContext is a special shared library.
+12-23 13:45:08.767 I/system_server(  475): oneway function results will be dropped but finished with status OK and parcel size 4
+12-23 13:45:08.767 I/system_server(  475): oneway function results will be dropped but finished with status OK and parcel size 4
+12-23 13:45:08.768 I/GFPERF  ( 4148): player +56 ms: motor pronto
+12-23 13:45:08.768 I/GFPERF  ( 4148): player +56 ms: MediaPlayer pronto
+12-23 13:45:08.768 I/system_server(  475): The ClassLoaderContext is a special shared library.
+12-23 13:45:08.769 I/system_server(  475): The ClassLoaderContext is a special shared library.
+12-23 13:45:08.769 I/GabiFlixPlayer( 4148): arranque: ponto guardado 0 ms, exo abre do início
+12-23 13:45:08.771 I/GFPERF  ( 4148): player +59 ms: play() chamado
+12-23 13:45:08.771 I/GabiFlixPlayer( 4148): ciclo: onStart, tocando=false, tempo=0, escala=0, atraso=0, vista=TextureView 0x0, vout=true
+12-23 13:45:08.772 I/GabiFlixPlayer( 4148): ciclo: onResume, tocando=false, tempo=0, escala=0, atraso=0, vista=TextureView 0x0, vout=true
+12-23 13:45:08.772 I/system_server(  475): The ClassLoaderContext is a special shared library.
+12-23 13:45:08.774 I/chatty  (  475): uid=1000(system) Binder:475_3 identical 3 lines
+12-23 13:45:08.776 I/system_server(  475): The ClassLoaderContext is a special shared library.
+12-23 13:45:08.790 D/HostConnection( 4148): HostConnection::get() New Host Connection established 0xed8666c0, tid 4172
+12-23 13:45:08.793 D/HostConnection( 4148): HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-23 13:45:08.803 I/hwservicemanager(  155): getTransport: Cannot find entry android.hardware.configstore@1.0::ISurfaceFlingerConfigs/default in either framework or device manifest.
+12-23 13:45:08.804 D/EGL_emulation( 4148): eglCreateContext: 0xed8678b0: maj 3 min 0 rcv 3
+12-23 13:45:08.805 I/GabiFlixPlayer( 4148): memória do filme: pss=30 MB nativo=15 MB | pico_pss=30 MB pico_nativo=15 MB (amostras=1)
+12-23 13:45:08.808 D/EGL_emulation( 4148): eglMakeCurrent: 0xed8678b0: ver 3 0 (tinfo 0xedbbb4d0) (first time)
+12-23 13:45:08.814 D/goldfish-address-space(  285): claimShared: Ask to claim region [0x3fe796000 0x3fef7f000]
+12-23 13:45:08.815 I/hwservicemanager(  155): getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device manifest.
+12-23 13:45:08.815 I/Gralloc4( 4148): mapper 4.x is not supported
+12-23 13:45:08.815 I/system_server(  475): The ClassLoaderContext is a special shared library.
+12-23 13:45:08.815 D/HostConnection( 4148): createUnique: call
+12-23 13:45:08.815 D/HostConnection( 4148): HostConnection::get() New Host Connection established 0xed867220, tid 4172
+12-23 13:45:08.816 D/goldfish-address-space( 4148): allocate: Ask for block of size 0x100
+12-23 13:45:08.816 D/goldfish-address-space( 4148): allocate: ioctl allocate returned offset 0x3fbffe000 size 0x2000
+12-23 13:45:08.816 I/system_server(  475): The ClassLoaderContext is a special shared library.
+12-23 13:45:08.822 I/chatty  (  475): uid=1000(system) Binder:475_3 identical 2 lines
+12-23 13:45:08.822 I/system_server(  475): The ClassLoaderContext is a special shared library.
+12-23 13:45:08.823 D/HostConnection( 4148): HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-23 13:45:08.823 I/system_server(  475): The ClassLoaderContext is a special shared library.
+12-23 13:45:08.824 D/goldfish-address-space(  285): claimShared: Ask to claim region [0x3fef7f000 0x3ff768000]
+12-23 13:45:08.825 I/system_server(  475): The ClassLoaderContext is a special shared library.
+12-23 13:45:08.825 E/SurfaceFlinger(  331): Attempt to set frame rate on an unrecognized IGraphicBufferProducer
+12-23 13:45:08.826 I/system_server(  475): The ClassLoaderContext is a special shared library.
+12-23 13:45:08.826 D/goldfish-address-space(  285): claimShared: Ask to claim region [0x3ff768000 0x3fff51000]
+12-23 13:45:08.828 I/system_server(  475): The ClassLoaderContext is a special shared library.
+12-23 13:45:08.835 I/chatty  (  475): uid=1000(system) Binder:475_3 identical 9 lines
+12-23 13:45:08.836 I/system_server(  475): The ClassLoaderContext is a special shared library.
+12-23 13:45:08.837 I/BackgroundDexOptService(  475): Pinning optimized code {android}
+12-23 13:45:09.110 D/ArtManagerInternalImpl(  475): /data/misc/iorapd/io.github.gabrielxyz404.gabiflix/1/io.github.gabrielxyz404.gabiflix.PlayerActivity/compiled_traces/compiled_trace.pb doesn't exist
+12-23 13:45:09.119 I/ActivityTaskManager(  475): Displayed io.github.gabrielxyz404.gabiflix/.PlayerActivity: +764ms
+12-23 13:45:09.216 I/GoogleInputMethodService( 1058): GoogleInputMethodService.onFinishInput():3466 
+12-23 13:45:09.216 I/GoogleInputMethodService( 1058): GoogleInputMethodService.onStartInput():2045 
+12-23 13:45:09.217 I/DeviceUnlockedTag( 1058): DeviceUnlockedTag.notifyDeviceLockStatusChanged():38 Notify device unlocked.
+12-23 13:45:09.246 D/ConnectivityService(  475): releasing NetworkRequest [ TRACK_DEFAULT id=36, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10076 AdministratorUids: [] RequestorUid: 10076 RequestorPackageName: io.github.gabrielxyz404.gabiflix] ] (release request)
+12-23 13:45:09.911 E/TaskPersister(  475): File error accessing recents directory (directory doesn't exist?).
+12-23 13:45:10.241 I/GabiFlixPlayer( 4148): hash=d971824f4b806b63 tamanho=456063359 arquivo=f.mkv
+12-23 13:45:10.241 I/GabiFlixPlayer( 4148): Hash calculado, mas a busca de legendas falhou
+12-23 13:45:10.241 I/GabiFlixPlayer( 4148): candidatas para baixar: 1 (do site: 1)
+12-23 13:45:10.262 I/ChimeraSrvcProxy( 3262): NullBinder for com.google.android.gms.auth.cryptauth.cryptauthservice.START triggering remote TransactionTooLargeException due to Service without Chimera impl
+12-23 13:45:10.271 E/JavaBinder( 1020): !!! FAILED BINDER TRANSACTION !!!  (parcel size = 536)
+12-23 13:45:10.271 W/GmsClient( 1020): IGmsServiceBroker.getService failed
+12-23 13:45:10.271 W/GmsClient( 1020): android.os.DeadObjectException: Transaction failed on small parcel; remote process probably died
+12-23 13:45:10.271 W/GmsClient( 1020): 	at android.os.BinderProxy.transactNative(Native Method)
+12-23 13:45:10.271 W/GmsClient( 1020): 	at android.os.BinderProxy.transact(BinderProxy.java:540)
+12-23 13:45:10.271 W/GmsClient( 1020): 	at nut.fj(:com.google.android.gms@223616104@22.36.16 (180706-476895098):5)
+12-23 13:45:10.271 W/GmsClient( 1020): 	at nsz.s(:com.google.android.gms@223616104@22.36.16 (180706-476895098):13)
+12-23 13:45:10.271 W/GmsClient( 1020): 	at ncr.run(:com.google.android.gms@223616104@22.36.16 (180706-476895098):5)
+12-23 13:45:10.271 W/GmsClient( 1020): 	at android.os.Handler.handleCallback(Handler.java:938)
+12-23 13:45:10.271 W/GmsClient( 1020): 	at android.os.Handler.dispatchMessage(Handler.java:99)
+12-23 13:45:10.271 W/GmsClient( 1020): 	at zla.hP(:com.google.android.gms@223616104@22.36.16 (180706-476895098):0)
+12-23 13:45:10.271 W/GmsClient( 1020): 	at zla.dispatchMessage(:com.google.android.gms@223616104@22.36.16 (180706-476895098):11)
+12-23 13:45:10.271 W/GmsClient( 1020): 	at android.os.Looper.loop(Looper.java:223)
+12-23 13:45:10.271 W/GmsClient( 1020): 	at android.os.HandlerThread.run(HandlerThread.java:67)
+12-23 13:45:10.453 W/System  ( 4148): A resource failed to call close. 
+12-23 13:45:11.660 I/VideoCapabilities( 4148): Unsupported profile 4 for video/mp4v-es
+12-23 13:45:11.661 E/android.hardware.audio.service.ranchu(  265): device/generic/goldfish/audio/primary_device.cpp:getParameters:234 failure: Result::NOT_SUPPORTED
+12-23 13:45:11.664 I/GabiFlixPlayer( 4148): motor Exo: faixas lidas: vídeo video/avc, áudio 2 (a tocar audio/mp4a-latm), legendas embutidas de texto 0
+12-23 13:45:11.665 I/OMXClient( 4148): IOmx service obtained
+12-23 13:45:11.665 I/OMXMaster(  405): makeComponentInstance(OMX.google.h264.decoder) in android.hardwar process
+12-23 13:45:11.666 D/SurfaceUtils( 4148): connecting to surface 0xe8109738, reason connectToSurface
+12-23 13:45:11.666 I/MediaCodec( 4148): [OMX.google.h264.decoder] setting surface generation to 4247553
+12-23 13:45:11.666 D/SurfaceUtils( 4148): disconnecting from surface 0xe8109738, reason connectToSurface(reconnect)
+12-23 13:45:11.666 D/SurfaceUtils( 4148): connecting to surface 0xe8109738, reason connectToSurface(reconnect)
+12-23 13:45:11.666 E/OMXNodeInstance(  405): getExtensionIndex(0xf5481740:google.h264.decoder, OMX.google.android.index.enableAndroidNativeBuffers) ERROR: UnsupportedIndex(0x8000101a)
+12-23 13:45:11.666 E/ACodec  ( 4148): [OMX.google.h264.decoder] setPortMode on output to DynamicANWBuffer failed w/ err -1010
+12-23 13:45:11.667 E/OMXNodeInstance(  405): getParameter(0xf5481740:google.h264.decoder, ??(0x6f600011)) ERROR: UnsupportedIndex(0x8000101a)
+12-23 13:45:11.667 W/OMXNodeInstance(  405): [0xf5481740:google.h264.decoder] component does not support metadata mode; using fallback
+12-23 13:45:11.667 D/SoftVideoDecoderOMXComponent(  405): Color Aspects preference: 1 
+12-23 13:45:11.667 E/OMXNodeInstance(  405): setConfig(0xf5481740:google.h264.decoder, ConfigPriority(0x6f800002)) ERROR: UnsupportedIndex(0x8000101a)
+12-23 13:45:11.667 I/ACodec  ( 4148): codec does not support config priority (err -1010)
+12-23 13:45:11.667 E/OMXNodeInstance(  405): getConfig(0xf5481740:google.h264.decoder, ConfigAndroidVendorExtension(0x6f100004)) ERROR: UnsupportedIndex(0x8000101a)
+12-23 13:45:11.667 E/OMXNodeInstance(  405): getConfig(0xf5481740:google.h264.decoder, ??(0x7f000003)) ERROR: UnsupportedSetting(0x80001019)
+12-23 13:45:11.670 W/ResourceManagerService(  397): Ignoring request to add new resource entry with value <= 0
+12-23 13:45:11.671 I/OMXClient( 4148): IOmx service obtained
+12-23 13:45:11.671 D/SoftVideoDecoderOMXComponent(  405): Color Aspects preference: 1 
+12-23 13:45:11.671 I/OMXMaster(  405): makeComponentInstance(OMX.google.aac.decoder) in android.hardwar process
+12-23 13:45:11.672 E/OMXNodeInstance(  405): getConfig(0xf5481740:google.h264.decoder, ??(0x7f000003)) ERROR: UnsupportedSetting(0x80001019)
+12-23 13:45:11.672 E/OMXNodeInstance(  405): setConfig(0xf5481200:google.aac.decoder, ConfigPriority(0x6f800002)) ERROR: Undefined(0x80001001)
+12-23 13:45:11.672 I/ACodec  ( 4148): codec does not support config priority (err -2147483648)
+12-23 13:45:11.672 E/OMXNodeInstance(  405): getConfig(0xf5481200:google.aac.decoder, ConfigAndroidVendorExtension(0x6f100004)) ERROR: Undefined(0x80001001)
+12-23 13:45:11.672 D/SoftAAC2(  405): get OMX_IndexParamAudioAndroidAacDrcPresentation
+12-23 13:45:11.773 I/system_server(  475): oneway function results will be dropped but finished with status OK and parcel size 4
+12-23 13:45:11.774 I/system_server(  475): oneway function results will be dropped but finished with status OK and parcel size 4
+12-23 13:45:11.822 I/GabiFlixPlayer( 4148): sem referência embutida: o arquivo não tem faixas de legenda
+12-23 13:45:11.822 I/GabiFlixPlayer( 4148): legendas PT válidas: 0 de 1; referências baixadas: 0
+12-23 13:45:11.822 I/GabiFlixPlayer( 4148): alinhamento com 0 referência(s):
+12-23 13:45:11.822 I/GabiFlixPlayer( 4148):   sem referência (nem outro idioma, nem PT do hash) e menos de 2 PT para comparar: ranking antigo
+12-23 13:45:11.822 I/GabiFlixPlayer( 4148):   alinhadas: 0
+12-23 13:45:11.822 I/GabiFlixPlayer( 4148): pré-arranque: duração do ficheiro pelo cabeçalho 600 s; espera extra 0 ms (sonda 3104 ms desde o início, 131072 bytes)
+12-23 13:45:11.823 I/GabiFlixPlayer( 4148): tradução no aparelho: desligada (TV)
+12-23 13:45:11.823 I/GabiFlixPlayer( 4148): pré-arranque: fonte compatível com as legendas (ou sem prova): nada a fazer
+12-23 13:45:12.156 I/ChimeraSrvcProxy( 3262): NullBinder for com.google.android.gms.languageprofile.service.START triggering remote TransactionTooLargeException due to Service without Chimera impl
+12-23 13:45:12.166 E/JavaBinder( 1916): !!! FAILED BINDER TRANSACTION !!!  (parcel size = 556)
+12-23 13:45:12.166 W/GmsClient( 1916): IGmsServiceBroker.getService failed
+12-23 13:45:12.166 W/GmsClient( 1916): android.os.DeadObjectException: Transaction failed on small parcel; remote process probably died
+12-23 13:45:12.166 W/GmsClient( 1916): 	at android.os.BinderProxy.transactNative(Native Method)
+12-23 13:45:12.166 W/GmsClient( 1916): 	at android.os.BinderProxy.transact(BinderProxy.java:540)
+12-23 13:45:12.166 W/GmsClient( 1916): 	at qjo.v(PG:14)
+12-23 13:45:12.166 W/GmsClient( 1916): 	at qhf.run(PG:5)
+12-23 13:45:12.166 W/GmsClient( 1916): 	at android.os.Handler.handleCallback(Handler.java:938)
+12-23 13:45:12.166 W/GmsClient( 1916): 	at android.os.Handler.dispatchMessage(Handler.java:99)
+12-23 13:45:12.166 W/GmsClient( 1916): 	at android.os.Looper.loop(Looper.java:223)
+12-23 13:45:12.166 W/GmsClient( 1916): 	at android.os.HandlerThread.run(HandlerThread.java:67)
+12-23 13:45:13.020 I/SoftAAC2(  405): Reconfiguring decoder: 0->44100 Hz, 0->1 channels
+12-23 13:45:13.021 D/SoftAAC2(  405): get OMX_IndexParamAudioAndroidAacDrcPresentation
+12-23 13:45:13.027 W/AudioFlinger(  328): createTrack_l(): mismatch between requested flags (00000008) and output flags (00000002)
+12-23 13:45:13.027 D/AudioFlinger(  328): Client defaulted notificationFrames to 5512 for frameCount 11025
+12-23 13:45:13.027 D/AF::TrackHandle(  328): OpPlayAudio: track:59 usage:1 not muted
+12-23 13:45:13.029 I/system_server(  475): oneway function results will be dropped but finished with status OK and parcel size 4
+12-23 13:45:13.029 I/chatty  (  475): uid=1000(system) Binder:475_7 identical 2 lines
+12-23 13:45:13.029 I/system_server(  475): oneway function results will be dropped but finished with status OK and parcel size 4
+12-23 13:45:13.040 D/MediaCodec( 4148): [OMX.google.h264.decoder] setting dataspace on output surface to #104
+12-23 13:45:13.048 I/hwservicemanager(  155): getTransport: Cannot find entry android.hardware.graphics.allocator@4.0::IAllocator/default in either framework or device manifest.
+12-23 13:45:13.048 W/Gralloc4( 4148): allocator 3.x is not supported
+12-23 13:45:13.048 D/goldfish-address-space(  285): claimShared: Ask to claim region [0x3fc7ea000 0x3fc93c000]
+12-23 13:45:13.093 D/SoftwareRenderer( 4148): setting dataspace on output surface to #104
+12-23 13:45:13.116 I/GFPERF  ( 4148): player +4404 ms: primeiro quadro (Vout)
+12-23 13:45:13.116 I/GabiFlixPlayer( 4148): ciclo: evento Vout, saídas=1
+12-23 13:45:13.124 I/katniss_search_BgTaskExecutorImpl( 1916): Starting EXCLUSIVE background task INTERNAL_PERIODIC_TASK_SYNC.
+12-23 13:45:13.170 I/katniss_search_BgTaskExecutorImpl( 1916): Starting PERIODIC background task GELLER_ASSISTANT_ACTION_HISTORY_SYNC_TASK.
+12-23 13:45:13.172 W/katniss_search_SearchServiceCore( 1916): Abort, client detached.
+12-23 13:45:13.172 I/chatty  ( 1916): uid=10055(com.google.android.katniss) EventBus0 identical 1 line
+12-23 13:45:13.172 W/katniss_search_SearchServiceCore( 1916): Abort, client detached.
+12-23 13:45:13.175 W/katniss_search_BgTaskExecutorImpl( 1916): PERIODIC background task GELLER_ASSISTANT_ACTION_HISTORY_SYNC_TASK was not found.
+12-23 13:45:13.175 W/katniss_search_BgTaskExecutorImpl( 1916): lhl: Could not find background task: 178
+12-23 13:45:13.175 W/katniss_search_BgTaskExecutorImpl( 1916): 	at lkc.f(PG:14)
+12-23 13:45:13.175 W/katniss_search_BgTaskExecutorImpl( 1916): 	at fzp.k(PG:3)
+12-23 13:45:13.175 W/katniss_search_BgTaskExecutorImpl( 1916): 	at fza.run(PG:46)
+12-23 13:45:13.175 W/katniss_search_BgTaskExecutorImpl( 1916): 	at vhs.run(PG:2)
+12-23 13:45:13.175 W/katniss_search_BgTaskExecutorImpl( 1916): 	at jdc.b(PG:1)
+12-23 13:45:13.175 W/katniss_search_BgTaskExecutorImpl( 1916): 	at jdf.run(PG:1)
+12-23 13:45:13.175 W/katniss_search_BgTaskExecutorImpl( 1916): 	at jbi.run(PG:2)
+12-23 13:45:13.175 W/katniss_search_BgTaskExecutorImpl( 1916): 	at jbr.c(PG:1)
+12-23 13:45:13.175 W/katniss_search_BgTaskExecutorImpl( 1916): 	at jbo.run(Unknown Source:2)
+12-23 13:45:13.175 W/katniss_search_BgTaskExecutorImpl( 1916): 	at jaj.run(PG:2)
+12-23 13:45:13.175 W/katniss_search_BgTaskExecutorImpl( 1916): 	at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:462)
+12-23 13:45:13.175 W/katniss_search_BgTaskExecutorImpl( 1916): 	at java.util.concurrent.FutureTask.run(FutureTask.java:266)
+12-23 13:45:13.175 W/katniss_search_BgTaskExecutorImpl( 1916): 	at java.util.concurrent.ScheduledThreadPoolExecutor$ScheduledFutureTask.run(ScheduledThreadPoolExecutor.java:301)
+12-23 13:45:13.175 W/katniss_search_BgTaskExecutorImpl( 1916): 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+12-23 13:45:13.175 W/katniss_search_BgTaskExecutorImpl( 1916): 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+12-23 13:45:13.175 W/katniss_search_BgTaskExecutorImpl( 1916): 	at java.lang.Thread.run(Thread.java:923)
+12-23 13:45:13.175 W/katniss_search_BgTaskExecutorImpl( 1916): 	at jam.run(PG:5)
+12-23 13:45:13.187 I/katniss_search_BgTaskExecutorImpl( 1916): Starting PERIODIC background task GELLER_CORE_REFRESH_TASK.
+12-23 13:45:13.192 W/katniss_search_SearchServiceCore( 1916): Abort, client detached.
+12-23 13:45:13.192 I/chatty  ( 1916): uid=10055(com.google.android.katniss) EventBus0 identical 1 line
+12-23 13:45:13.192 W/katniss_search_SearchServiceCore( 1916): Abort, client detached.
+12-23 13:45:13.203 I/katniss_search_BgTaskExecutorImpl( 1916): Starting PERIODIC background task GELLER_CORE_RELAXED_REFRESH_TASK.
+12-23 13:45:13.207 I/katniss_search_BgTaskExecutorImpl( 1916): Starting PERIODIC background task GELLER_OPA_REFRESH_TASK.
+12-23 13:45:13.208 I/katniss_search_BgTaskExecutorImpl( 1916): Starting PERIODIC background task GELLER_PKG_REFRESH_TASK.
+12-23 13:45:13.210 W/katniss_search_SearchServiceCore( 1916): Abort, client detached.
+12-23 13:45:13.215 I/chatty  ( 1916): uid=10055(com.google.android.katniss) EventBus0 identical 10 lines
+12-23 13:45:13.215 W/katniss_search_SearchServiceCore( 1916): Abort, client detached.
+12-23 13:45:13.246 I/katniss_search_BgTaskExecutorImpl( 1916): Starting PERIODIC background task MDD_CELLULAR_CHARGING_TASK.
+12-23 13:45:13.270 I/katniss_search_BgTaskExecutorImpl( 1916): Starting PERIODIC background task MDD_CHARGING_TASK.
+12-23 13:45:13.276 I/katniss_search_BgTaskExecutorImpl( 1916): Starting PERIODIC background task MDD_MAINTENANCE_TASK.
+12-23 13:45:13.284 W/APM::AudioPolicyEngine(  328): getDevicesForStrategy() unknown strategy: -1
+12-23 13:45:13.284 W/APM::AudioPolicyEngine(  328): getDevicesForStrategy() unknown strategy: -1
+12-23 13:45:13.285 I/GFPERF  ( 4148): player +4573 ms: evento Playing
+12-23 13:45:13.286 D/AudioFlinger(  328): mixer(0xf703c030) throttle end: throttle time(377)
+12-23 13:45:13.287 I/system_server(  475): oneway function results will be dropped but finished with status OK and parcel size 4
+12-23 13:45:13.294 D/AudioTrack( 4148): getTimestamp_l(19): device stall time corrected using current time 99669662446
+12-23 13:45:13.294 D/goldfish-address-space(  285): claimShared: Ask to claim region [0x3fc93c000 0x3fca8e000]
+12-23 13:45:13.323 W/katniss_search_BgTaskExecutorImpl( 1916): PERIODIC background task GELLER_CORE_REFRESH_TASK was not found.
+12-23 13:45:13.323 W/katniss_search_BgTaskExecutorImpl( 1916): lhl: Could not find background task: 241
+12-23 13:45:13.323 W/katniss_search_BgTaskExecutorImpl( 1916): 	at lkc.f(PG:14)
+12-23 13:45:13.323 W/katniss_search_BgTaskExecutorImpl( 1916): 	at fzp.k(PG:3)
+12-23 13:45:13.323 W/katniss_search_BgTaskExecutorImpl( 1916): 	at fza.run(PG:46)
+12-23 13:45:13.323 W/katniss_search_BgTaskExecutorImpl( 1916): 	at vhs.run(PG:2)
+12-23 13:45:13.323 W/katniss_search_BgTaskExecutorImpl( 1916): 	at jdc.b(PG:1)
+12-23 13:45:13.323 W/katniss_search_BgTaskExecutorImpl( 1916): 	at jdf.run(PG:1)
+12-23 13:45:13.323 W/katniss_search_BgTaskExecutorImpl( 1916): 	at jbi.run(PG:2)
+12-23 13:45:13.323 W/katniss_search_BgTaskExecutorImpl( 1916): 	at jbr.c(PG:1)
+12-23 13:45:13.323 W/katniss_search_BgTaskExecutorImpl( 1916): 	at jbo.run(Unknown Source:2)
+12-23 13:45:13.323 W/katniss_search_BgTaskExecutorImpl( 1916): 	at jaj.run(PG:2)
+12-23 13:45:13.323 W/katniss_search_BgTaskExecutorImpl( 1916): 	at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:462)
+12-23 13:45:13.323 W/katniss_search_BgTaskExecutorImpl( 1916): 	at java.util.concurrent.FutureTask.run(FutureTask.java:266)
+12-23 13:45:13.323 W/katniss_search_BgTaskExecutorImpl( 1916): 	at java.util.concurrent.ScheduledThreadPoolExecutor$ScheduledFutureTask.run(ScheduledThreadPoolExecutor.java:301)
+12-23 13:45:13.323 W/katniss_search_BgTaskExecutorImpl( 1916): 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+12-23 13:45:13.323 W/katniss_search_BgTaskExecutorImpl( 1916): 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+12-23 13:45:13.323 W/katniss_search_BgTaskExecutorImpl( 1916): 	at java.lang.Thread.run(Thread.java:923)
+12-23 13:45:13.323 W/katniss_search_BgTaskExecutorImpl( 1916): 	at jam.run(PG:5)
+12-23 13:45:13.330 W/katniss_search_BgTaskExecutorImpl( 1916): PERIODIC background task GELLER_OPA_REFRESH_TASK was not found.
+12-23 13:45:13.330 W/katniss_search_BgTaskExecutorImpl( 1916): lhl: Could not find background task: 184
+12-23 13:45:13.330 W/katniss_search_BgTaskExecutorImpl( 1916): 	at lkc.f(PG:14)
+12-23 13:45:13.330 W/katniss_search_BgTaskExecutorImpl( 1916): 	at fzp.k(PG:3)
+12-23 13:45:13.330 W/katniss_search_BgTaskExecutorImpl( 1916): 	at fza.run(PG:46)
+12-23 13:45:13.330 W/katniss_search_BgTaskExecutorImpl( 1916): 	at vhs.run(PG:2)
+12-23 13:45:13.330 W/katniss_search_BgTaskExecutorImpl( 1916): 	at jdc.b(PG:1)
+12-23 13:45:13.330 W/katniss_search_BgTaskExecutorImpl( 1916): 	at jdf.run(PG:1)
+12-23 13:45:13.330 W/katniss_search_BgTaskExecutorImpl( 1916): 	at jbi.run(PG:2)
+12-23 13:45:13.330 W/katniss_search_BgTaskExecutorImpl( 1916): 	at jbr.c(PG:1)
+12-23 13:45:13.330 W/katniss_search_BgTaskExecutorImpl( 1916): 	at jbo.run(Unknown Source:2)
+12-23 13:45:13.330 W/katniss_search_BgTaskExecutorImpl( 1916): 	at jaj.run(PG:2)
+12-23 13:45:13.330 W/katniss_search_BgTaskExecutorImpl( 1916): 	at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:462)
+12-23 13:45:13.330 W/katniss_search_BgTaskExecutorImpl( 1916): 	at java.util.concurrent.FutureTask.run(FutureTask.java:266)
+12-23 13:45:13.330 W/katniss_search_BgTaskExecutorImpl( 1916): 	at java.util.concurrent.ScheduledThreadPoolExecutor$ScheduledFutureTask.run(ScheduledThreadPoolExecutor.java:301)
+12-23 13:45:13.330 W/katniss_search_BgTaskExecutorImpl( 1916): 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+12-23 13:45:13.330 W/katniss_search_BgTaskExecutorImpl( 1916): 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+12-23 13:45:13.330 W/katniss_search_BgTaskExecutorImpl( 1916): 	at java.lang.Thread.run(Thread.java:923)
+12-23 13:45:13.330 W/katniss_search_BgTaskExecutorImpl( 1916): 	at jam.run(PG:5)
+12-23 13:45:13.332 W/katniss_search_BgTaskExecutorImpl( 1916): PERIODIC background task GELLER_PKG_REFRESH_TASK was not found.
+12-23 13:45:13.332 W/katniss_search_BgTaskExecutorImpl( 1916): lhl: Could not find background task: 222
+12-23 13:45:13.332 W/katniss_search_BgTaskExecutorImpl( 1916): 	at lkc.f(PG:14)
+12-23 13:45:13.332 W/katniss_search_BgTaskExecutorImpl( 1916): 	at fzp.k(PG:3)
+12-23 13:45:13.332 W/katniss_search_BgTaskExecutorImpl( 1916): 	at fza.run(PG:46)
+12-23 13:45:13.332 W/katniss_search_BgTaskExecutorImpl( 1916): 	at vhs.run(PG:2)
+12-23 13:45:13.332 W/katniss_search_BgTaskExecutorImpl( 1916): 	at jdc.b(PG:1)
+12-23 13:45:13.332 W/katniss_search_BgTaskExecutorImpl( 1916): 	at jdf.run(PG:1)
+12-23 13:45:13.332 W/katniss_search_BgTaskExecutorImpl( 1916): 	at jbi.run(PG:2)
+12-23 13:45:13.332 W/katniss_search_BgTaskExecutorImpl( 1916): 	at jbr.c(PG:1)
+12-23 13:45:13.332 W/katniss_search_BgTaskExecutorImpl( 1916): 	at jbo.run(Unknown Source:2)
+12-23 13:45:13.332 W/katniss_search_BgTaskExecutorImpl( 1916): 	at jaj.run(PG:2)
+12-23 13:45:13.332 W/katniss_search_BgTaskExecutorImpl( 1916): 	at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:462)
+12-23 13:45:13.332 W/katniss_search_BgTaskExecutorImpl( 1916): 	at java.util.concurrent.FutureTask.run(FutureTask.java:266)
+12-23 13:45:13.332 W/katniss_search_BgTaskExecutorImpl( 1916): 	at java.util.concurrent.ScheduledThreadPoolExecutor$ScheduledFutureTask.run(ScheduledThreadPoolExecutor.java:301)
+12-23 13:45:13.332 W/katniss_search_BgTaskExecutorImpl( 1916): 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+12-23 13:45:13.332 W/katniss_search_BgTaskExecutorImpl( 1916): 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+12-23 13:45:13.332 W/katniss_search_BgTaskExecutorImpl( 1916): 	at java.lang.Thread.run(Thread.java:923)
+12-23 13:45:13.332 W/katniss_search_BgTaskExecutorImpl( 1916): 	at jam.run(PG:5)
+12-23 13:45:13.332 W/katniss_search_BgTaskExecutorImpl( 1916): PERIODIC background task GELLER_CORE_RELAXED_REFRESH_TASK was not found.
+12-23 13:45:13.332 W/katniss_search_BgTaskExecutorImpl( 1916): lhl: Could not find background task: 242
+12-23 13:45:13.332 W/katniss_search_BgTaskExecutorImpl( 1916): 	at lkc.f(PG:14)
+12-23 13:45:13.332 W/katniss_search_BgTaskExecutorImpl( 1916): 	at fzp.k(PG:3)
+12-23 13:45:13.332 W/katniss_search_BgTaskExecutorImpl( 1916): 	at fza.run(PG:46)
+12-23 13:45:13.332 W/katniss_search_BgTaskExecutorImpl( 1916): 	at vhs.run(PG:2)
+12-23 13:45:13.332 W/katniss_search_BgTaskExecutorImpl( 1916): 	at jdc.b(PG:1)
+12-23 13:45:13.332 W/katniss_search_BgTaskExecutorImpl( 1916): 	at jdf.run(PG:1)
+12-23 13:45:13.332 W/katniss_search_BgTaskExecutorImpl( 1916): 	at jbi.run(PG:2)
+12-23 13:45:13.332 W/katniss_search_BgTaskExecutorImpl( 1916): 	at jbr.c(PG:1)
+12-23 13:45:13.332 W/katniss_search_BgTaskExecutorImpl( 1916): 	at jbo.run(Unknown Source:2)
+12-23 13:45:13.332 W/katniss_search_BgTaskExecutorImpl( 1916): 	at jaj.run(PG:2)
+12-23 13:45:13.332 W/katniss_search_BgTaskExecutorImpl( 1916): 	at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:462)
+12-23 13:45:13.332 W/katniss_search_BgTaskExecutorImpl( 1916): 	at java.util.concurrent.FutureTask.run(FutureTask.java:266)
+12-23 13:45:13.332 W/katniss_search_BgTaskExecutorImpl( 1916): 	at java.util.concurrent.ScheduledThreadPoolExecutor$ScheduledFutureTask.run(ScheduledThreadPoolExecutor.java:301)
+12-23 13:45:13.332 W/katniss_search_BgTaskExecutorImpl( 1916): 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+12-23 13:45:13.332 W/katniss_search_BgTaskExecutorImpl( 1916): 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+12-23 13:45:13.332 W/katniss_search_BgTaskExecutorImpl( 1916): 	at java.lang.Thread.run(Thread.java:923)
+12-23 13:45:13.332 W/katniss_search_BgTaskExecutorImpl( 1916): 	at jam.run(PG:5)
+12-23 13:45:13.368 I/katniss_search_BgTaskExecutorImpl( 1916): Starting PERIODIC background task MDD_WIFI_CHARGING_TASK.
+12-23 13:45:13.369 W/katniss_search_SearchServiceCore( 1916): Abort, client detached.
+12-23 13:45:13.369 I/chatty  ( 1916): uid=10055(com.google.android.katniss) EventBus0 identical 3 lines
+12-23 13:45:13.369 W/katniss_search_SearchServiceCore( 1916): Abort, client detached.
+12-23 13:45:13.383 D/goldfish-address-space(  285): claimShared: Ask to claim region [0x3fca8e000 0x3fcbe0000]
+12-23 13:45:13.385 I/GFPERF  ( 4148): player +4674 ms: tempo a andar (22 ms)
+12-23 13:45:13.385 I/GFPERF  ( 4148): player +4674 ms: a andar no ponto certo (22 ms)
+12-23 13:45:13.416 I/GabiFlixPlayer( 4148): vista: faixa 1280x720 -> fica TextureView
+12-23 13:45:13.426 D/BoundBrokerSvc( 1020): onUnbind: Intent { act=com.google.android.gms.scheduler.ACTION_PROXY_SCHEDULE dat=chimera-action:com.google.android.gms.scheduler.ACTION_PROXY_SCHEDULE cmp=com.google.android.gms/.chimera.PersistentApiService }
+12-23 13:45:13.428 D/AudioFlinger(  328): mixer(0xf703c030) throttle end: throttle time(110)
+12-23 13:45:13.478 I/katniss_search_BgTaskExecutorImpl( 1916): Starting PERIODIC background task UPDATE_GSERVICES_CONFIG.
+12-23 13:45:13.485 W/android.hardware.audio.service.ranchu(  265): TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-23 13:45:13.562 I/chatty  (  265): uid=1041(audioserver) HwBinder:265_1 identical 3 lines
+12-23 13:45:13.573 W/android.hardware.audio.service.ranchu(  265): TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-23 13:45:13.605 I/katniss_search_GservicesUpdateTask( 1916): Updating Gservices keys
+12-23 13:45:13.616 D/BoundBrokerSvc( 1020): onUnbind: Intent { act=com.google.android.gms.gmscompliance.service.START dat=chimera-action:com.google.android.gms.gmscompliance.service.START cmp=com.google.android.gms/.chimera.PersistentBoundBrokerService }
+12-23 13:45:13.618 W/android.hardware.audio.service.ranchu(  265): TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-23 13:45:13.650 W/android.hardware.audio.service.ranchu(  265): TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-23 13:45:13.678 W/katniss_search_SearchServiceCore( 1916): Abort, client detached.
+12-23 13:45:13.678 I/chatty  ( 1916): uid=10055(com.google.android.katniss) EventBus0 identical 4 lines
+12-23 13:45:13.678 W/katniss_search_SearchServiceCore( 1916): Abort, client detached.
+12-23 13:45:13.689 W/android.hardware.audio.service.ranchu(  265): TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-23 13:45:13.724 I/chatty  (  265): uid=1041(audioserver) HwBinder:265_1 identical 2 lines
+12-23 13:45:13.747 W/android.hardware.audio.service.ranchu(  265): TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-23 13:45:13.809 D/AudioFlinger(  328): mixer(0xf703c030) throttle end: throttle time(139)
+12-23 13:45:13.837 W/android.hardware.audio.service.ranchu(  265): TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-23 13:45:13.841 E/SurfaceFlinger(  331): Attempt to set frame rate on an unrecognized IGraphicBufferProducer
+12-23 13:45:13.858 W/MDD     ( 1916): MDDManager Clearing MDD since FilesMetadata failed or needs migration.
+12-23 13:45:13.861 W/android.hardware.audio.service.ranchu(  265): TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-23 13:45:13.887 W/android.hardware.audio.service.ranchu(  265): TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-23 13:45:13.897 W/katniss_search_SearchServiceCore( 1916): Abort, client detached.
+12-23 13:45:13.899 I/chatty  ( 1916): uid=10055(com.google.android.katniss) EventBus0 identical 10 lines
+12-23 13:45:13.899 W/katniss_search_SearchServiceCore( 1916): Abort, client detached.
+12-23 13:45:13.921 W/android.hardware.audio.service.ranchu(  265): TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-23 13:45:13.960 I/chatty  (  265): uid=1041(audioserver) HwBinder:265_1 identical 2 lines
+12-23 13:45:13.975 W/android.hardware.audio.service.ranchu(  265): TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-23 13:45:13.994 W/katniss_search_SearchServiceCore( 1916): Abort, client detached.
+12-23 13:45:13.994 W/katniss_search_SearchServiceCore( 1916): Abort, client detached.
+12-23 13:45:14.000 W/android.hardware.audio.service.ranchu(  265): TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-23 13:45:14.285 I/chatty  (  265): uid=1041(audioserver) HwBinder:265_1 identical 11 lines
+12-23 13:45:14.307 W/android.hardware.audio.service.ranchu(  265): TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-23 13:45:14.316 I/GabiFlixPlayer( 4148): 4K real: imagem 1280x720
+12-23 13:45:14.370 W/android.hardware.audio.service.ranchu(  265): TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-23 13:45:14.394 W/android.hardware.audio.service.ranchu(  265): TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-23 13:45:14.401 D/AudioFlinger(  328): mixer(0xf703c030) throttle end: throttle time(370)
+12-23 13:45:14.405 W/android.hardware.audio.service.ranchu(  265): TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-23 13:45:14.503 I/chatty  (  265): uid=1041(audioserver) HwBinder:265_1 identical 4 lines
+12-23 13:45:14.529 W/android.hardware.audio.service.ranchu(  265): TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-23 13:45:14.536 D/AudioFlinger(  328): mixer(0xf703c030) throttle end: throttle time(81)
+12-23 13:45:14.568 W/android.hardware.audio.service.ranchu(  265): TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-23 13:45:14.681 I/chatty  (  265): uid=1041(audioserver) HwBinder:265_1 identical 7 lines
+12-23 13:45:14.707 W/android.hardware.audio.service.ranchu(  265): TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-23 13:45:14.738 D/AudioFlinger(  328): mixer(0xf703c030) throttle end: throttle time(121)
+12-23 13:45:14.742 W/android.hardware.audio.service.ranchu(  265): TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-23 13:45:14.765 I/chatty  (  265): uid=1041(audioserver) HwBinder:265_1 identical 1 line
+12-23 13:45:14.787 W/android.hardware.audio.service.ranchu(  265): TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-23 13:45:14.789 I/GabiFlixPlayer( 4148): vistas do vídeo: TextureView(vídeo)
+12-23 13:45:14.790 I/GabiFlixPlayer( 4148): AUDIOSYNC T0 primeiro_quadro
+12-23 13:45:14.797 I/GabiFlixPlayer( 4148): AUDIOSYNC pronto (sem limite de dados; automático=true, começa 0 s depois de a legenda ficar ativa; resultado confiante vale 30 dias e não se reverifica; sem confiança: 1 nova tentativa em 45 s; salto grande = 600 s)
+12-23 13:45:14.797 I/GabiFlixPlayer( 4148): legenda PT embutida: não há
+12-23 13:45:14.816 W/android.hardware.audio.service.ranchu(  265): TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio

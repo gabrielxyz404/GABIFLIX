@@ -1,0 +1,306 @@
+--------- beginning of main
+12-23 13:48:23.782 I/libprocessgroup(  475): Successfully killed process cgroup uid 10076 pid 8525 in 44ms
+12-23 13:48:23.785 W/APM::AudioPolicyEngine(  328): getDevicesForStrategy() unknown strategy: -1
+12-23 13:48:23.785 W/APM::AudioPolicyEngine(  328): getDevicesForStrategy() unknown strategy: -1
+12-23 13:48:23.785 I/system_server(  475): oneway function results will be dropped but finished with status OK and parcel size 4
+12-23 13:48:23.824 I/GoogleInputMethodService( 1058): GoogleInputMethodService.onFinishInput():3466 
+12-23 13:48:23.824 I/GoogleInputMethodService( 1058): GoogleInputMethodService.onStartInput():2045 
+12-23 13:48:23.824 I/DeviceUnlockedTag( 1058): DeviceUnlockedTag.notifyDeviceLockStatusChanged():38 Notify device unlocked.
+12-23 13:48:23.908 W/android.hardware.audio.service.ranchu(  265): TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-23 13:48:24.686 I/chatty  (  265): uid=1041(audioserver) HwBinder:265_1 identical 11 lines
+12-23 13:48:25.726 W/android.hardware.audio.service.ranchu(  265): TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-23 13:48:26.780 I/system_server(  475): oneway function results will be dropped but finished with status OK and parcel size 4
+--------- beginning of system
+12-23 13:48:26.851 I/ActivityTaskManager(  475): START u0 {flg=0x10008000 cmp=io.github.gabrielxyz404.gabiflix/.tv.TvHomeActivity (has extras)} from uid 2000
+12-23 13:48:26.860 D/CompatibilityChangeReporter(  475): Compat change id reported: 135634846; UID 10076; state: DISABLED
+12-23 13:48:26.860 D/CompatibilityChangeReporter(  475): Compat change id reported: 143937733; UID 10076; state: ENABLED
+12-23 13:48:26.945 D/Zygote  (  263): Forked child process 8866
+12-23 13:48:26.949 W/ActivityManager(  475): Slow operation: 89ms so far, now at startProcess: returned from zygote!
+12-23 13:48:26.949 W/ActivityManager(  475): Slow operation: 89ms so far, now at startProcess: done updating battery stats
+12-23 13:48:26.949 W/ActivityManager(  475): Slow operation: 90ms so far, now at startProcess: building log message
+12-23 13:48:26.949 I/ActivityManager(  475): Start proc 8866:io.github.gabrielxyz404.gabiflix/u0a76 for pre-top-activity {io.github.gabrielxyz404.gabiflix/io.github.gabrielxyz404.gabiflix.tv.TvHomeActivity}
+12-23 13:48:26.949 W/ActivityManager(  475): Slow operation: 90ms so far, now at startProcess: starting to update pids map
+12-23 13:48:26.950 D/goldfish-address-space(  285): claimShared: Ask to claim region [0x3facd5000 0x3fb4be000]
+12-23 13:48:26.954 W/xyz404.gabifli( 8866): Unexpected CPU variant for X86 using defaults: x86
+12-23 13:48:26.954 E/xyz404.gabifli( 8866): Not starting debugger since process cannot load the jdwp agent.
+12-23 13:48:26.959 W/ActivityManager(  475): Slow operation: 100ms so far, now at startProcess: done updating pids map
+12-23 13:48:26.966 W/InputReader(  475): Device virtio_input_multi_touch_10 is associated with display ADISPLAY_ID_NONE.
+12-23 13:48:26.966 W/InputReader(  475): Device virtio_input_multi_touch_7 is associated with display ADISPLAY_ID_NONE.
+12-23 13:48:26.966 W/InputReader(  475): Device virtio_input_multi_touch_4 is associated with display ADISPLAY_ID_NONE.
+12-23 13:48:26.966 W/InputReader(  475): Device virtio_input_multi_touch_11 is associated with display ADISPLAY_ID_NONE.
+12-23 13:48:26.966 W/InputReader(  475): Device virtio_input_multi_touch_8 is associated with display ADISPLAY_ID_NONE.
+12-23 13:48:26.966 W/InputReader(  475): Device virtio_input_multi_touch_5 is associated with display ADISPLAY_ID_NONE.
+12-23 13:48:26.966 W/InputReader(  475): Device virtio_input_multi_touch_2 is associated with display ADISPLAY_ID_NONE.
+12-23 13:48:26.966 W/InputReader(  475): Device virtio_input_multi_touch_6 is associated with display ADISPLAY_ID_NONE.
+12-23 13:48:26.966 W/InputReader(  475): Device virtio_input_multi_touch_3 is associated with display ADISPLAY_ID_NONE.
+12-23 13:48:26.966 W/InputReader(  475): Device virtio_input_multi_touch_9 is associated with display ADISPLAY_ID_NONE.
+12-23 13:48:26.966 W/InputReader(  475): Device virtio_input_multi_touch_10 is associated with display ADISPLAY_ID_NONE.
+12-23 13:48:26.966 W/InputReader(  475): Device virtio_input_multi_touch_7 is associated with display ADISPLAY_ID_NONE.
+12-23 13:48:26.966 W/InputReader(  475): Device virtio_input_multi_touch_4 is associated with display ADISPLAY_ID_NONE.
+12-23 13:48:26.966 W/InputReader(  475): Device virtio_input_multi_touch_11 is associated with display ADISPLAY_ID_NONE.
+12-23 13:48:26.966 W/InputReader(  475): Device virtio_input_multi_touch_8 is associated with display ADISPLAY_ID_NONE.
+12-23 13:48:26.966 W/InputReader(  475): Device virtio_input_multi_touch_5 is associated with display ADISPLAY_ID_NONE.
+12-23 13:48:26.966 W/InputReader(  475): Device virtio_input_multi_touch_2 is associated with display ADISPLAY_ID_NONE.
+12-23 13:48:26.966 W/InputReader(  475): Device virtio_input_multi_touch_6 is associated with display ADISPLAY_ID_NONE.
+12-23 13:48:26.966 W/InputReader(  475): Device virtio_input_multi_touch_3 is associated with display ADISPLAY_ID_NONE.
+12-23 13:48:26.966 W/InputReader(  475): Device virtio_input_multi_touch_9 is associated with display ADISPLAY_ID_NONE.
+12-23 13:48:26.973 D/NetworkSecurityConfig( 8866): No Network Security Config specified, using platform default
+12-23 13:48:26.974 D/NetworkSecurityConfig( 8866): No Network Security Config specified, using platform default
+12-23 13:48:27.005 W/Glide   ( 8866): Failed to find GeneratedAppGlideModule. You should include an annotationProcessor compile dependency on com.github.bumptech.glide:compiler in your application and a @GlideModule annotated AppGlideModule implementation or LibraryGlideModules will be silently ignored
+12-23 13:48:27.049 I/TetheringManager( 8866): registerTetheringEventCallback:io.github.gabrielxyz404.gabiflix
+12-23 13:48:27.058 D/libEGL  ( 8866): loaded /vendor/lib/egl/libEGL_emulation.so
+12-23 13:48:27.058 D/libEGL  ( 8866): loaded /vendor/lib/egl/libGLESv1_CM_emulation.so
+12-23 13:48:27.060 D/ConnectivityService(  475): requestNetwork for uid/pid:10076/8866 NetworkRequest [ TRACK_DEFAULT id=69, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10076 AdministratorUids: [] RequestorUid: 10076 RequestorPackageName: io.github.gabrielxyz404.gabiflix] ]
+12-23 13:48:27.061 D/ConnectivityService(  475): NetReassign [69 : null → 100]
+12-23 13:48:27.061 D/Ethernet(  475): got request NetworkRequest [ TRACK_DEFAULT id=69, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10076 AdministratorUids: [] RequestorUid: 10076 RequestorPackageName: io.github.gabrielxyz404.gabiflix] ] with score 60 and providerId 2
+12-23 13:48:27.069 D/UntrustedWifiNetworkFactory(  475): got request NetworkRequest [ TRACK_DEFAULT id=69, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10076 AdministratorUids: [] RequestorUid: 10076 RequestorPackageName: io.github.gabrielxyz404.gabiflix] ] with score 60 and providerId 2
+12-23 13:48:27.069 D/WifiNetworkFactory(  475): got request NetworkRequest [ TRACK_DEFAULT id=69, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10076 AdministratorUids: [] RequestorUid: 10076 RequestorPackageName: io.github.gabrielxyz404.gabiflix] ] with score 60 and providerId 2
+12-23 13:48:27.070 D/libEGL  ( 8866): loaded /vendor/lib/egl/libGLESv2_emulation.so
+12-23 13:48:27.089 I/ActivityTaskManager(  475): START u0 {cmp=io.github.gabrielxyz404.gabiflix/.PlayerActivity (has extras)} from uid 10076
+12-23 13:48:27.091 D/ConnectivityService(  475): requestNetwork for uid/pid:10076/8866 NetworkRequest [ TRACK_DEFAULT id=70, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10076 AdministratorUids: [] RequestorUid: 10076 RequestorPackageName: io.github.gabrielxyz404.gabiflix] ]
+12-23 13:48:27.093 D/ConnectivityService(  475): NetReassign [70 : null → 100]
+12-23 13:48:27.093 D/Ethernet(  475): got request NetworkRequest [ TRACK_DEFAULT id=70, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10076 AdministratorUids: [] RequestorUid: 10076 RequestorPackageName: io.github.gabrielxyz404.gabiflix] ] with score 60 and providerId 2
+12-23 13:48:27.094 D/UntrustedWifiNetworkFactory(  475): got request NetworkRequest [ TRACK_DEFAULT id=70, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10076 AdministratorUids: [] RequestorUid: 10076 RequestorPackageName: io.github.gabrielxyz404.gabiflix] ] with score 60 and providerId 2
+12-23 13:48:27.094 D/WifiNetworkFactory(  475): got request NetworkRequest [ TRACK_DEFAULT id=70, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10076 AdministratorUids: [] RequestorUid: 10076 RequestorPackageName: io.github.gabrielxyz404.gabiflix] ] with score 60 and providerId 2
+12-23 13:48:27.113 D/goldfish-address-space(  285): claimShared: Ask to claim region [0x3fb4be000 0x3fbca7000]
+12-23 13:48:27.140 W/ActivityTaskManager(  475): Tried to set launchTime (0) < mLastActivityLaunchTime (293341)
+12-23 13:48:27.140 W/InputReader(  475): Device virtio_input_multi_touch_10 is associated with display ADISPLAY_ID_NONE.
+12-23 13:48:27.140 W/InputReader(  475): Device virtio_input_multi_touch_7 is associated with display ADISPLAY_ID_NONE.
+12-23 13:48:27.140 W/InputReader(  475): Device virtio_input_multi_touch_4 is associated with display ADISPLAY_ID_NONE.
+12-23 13:48:27.140 W/InputReader(  475): Device virtio_input_multi_touch_11 is associated with display ADISPLAY_ID_NONE.
+12-23 13:48:27.140 W/InputReader(  475): Device virtio_input_multi_touch_8 is associated with display ADISPLAY_ID_NONE.
+12-23 13:48:27.140 W/InputReader(  475): Device virtio_input_multi_touch_5 is associated with display ADISPLAY_ID_NONE.
+12-23 13:48:27.140 W/InputReader(  475): Device virtio_input_multi_touch_2 is associated with display ADISPLAY_ID_NONE.
+12-23 13:48:27.140 W/InputReader(  475): Device virtio_input_multi_touch_6 is associated with display ADISPLAY_ID_NONE.
+12-23 13:48:27.140 W/InputReader(  475): Device virtio_input_multi_touch_3 is associated with display ADISPLAY_ID_NONE.
+12-23 13:48:27.140 W/InputReader(  475): Device virtio_input_multi_touch_9 is associated with display ADISPLAY_ID_NONE.
+12-23 13:48:27.140 W/InputReader(  475): Device virtio_input_multi_touch_10 is associated with display ADISPLAY_ID_NONE.
+12-23 13:48:27.140 W/InputReader(  475): Device virtio_input_multi_touch_7 is associated with display ADISPLAY_ID_NONE.
+12-23 13:48:27.140 W/InputReader(  475): Device virtio_input_multi_touch_4 is associated with display ADISPLAY_ID_NONE.
+12-23 13:48:27.140 W/InputReader(  475): Device virtio_input_multi_touch_11 is associated with display ADISPLAY_ID_NONE.
+12-23 13:48:27.140 W/InputReader(  475): Device virtio_input_multi_touch_8 is associated with display ADISPLAY_ID_NONE.
+12-23 13:48:27.140 W/InputReader(  475): Device virtio_input_multi_touch_5 is associated with display ADISPLAY_ID_NONE.
+12-23 13:48:27.140 W/InputReader(  475): Device virtio_input_multi_touch_2 is associated with display ADISPLAY_ID_NONE.
+12-23 13:48:27.140 W/InputReader(  475): Device virtio_input_multi_touch_6 is associated with display ADISPLAY_ID_NONE.
+12-23 13:48:27.140 W/InputReader(  475): Device virtio_input_multi_touch_3 is associated with display ADISPLAY_ID_NONE.
+12-23 13:48:27.140 W/InputReader(  475): Device virtio_input_multi_touch_9 is associated with display ADISPLAY_ID_NONE.
+12-23 13:48:27.176 D/HostConnection( 8866): HostConnection::get() New Host Connection established 0xed860060, tid 8888
+12-23 13:48:27.190 D/HostConnection( 8866): HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-23 13:48:27.191 I/hwservicemanager(  155): getTransport: Cannot find entry android.hardware.configstore@1.0::ISurfaceFlingerConfigs/default in either framework or device manifest.
+12-23 13:48:27.192 D/EGL_emulation( 8866): eglCreateContext: 0xed85ff80: maj 3 min 0 rcv 3
+12-23 13:48:27.192 D/EGL_emulation( 8866): eglMakeCurrent: 0xed85ff80: ver 3 0 (tinfo 0xedbb6350) (first time)
+12-23 13:48:27.199 D/goldfish-address-space(  285): claimShared: Ask to claim region [0x3f87e9000 0x3f8fd2000]
+12-23 13:48:27.200 I/hwservicemanager(  155): getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device manifest.
+12-23 13:48:27.200 I/Gralloc4( 8866): mapper 4.x is not supported
+12-23 13:48:27.201 D/HostConnection( 8866): createUnique: call
+12-23 13:48:27.206 D/HostConnection( 8866): HostConnection::get() New Host Connection established 0xed8619c0, tid 8888
+12-23 13:48:27.207 D/goldfish-address-space( 8866): allocate: Ask for block of size 0x100
+12-23 13:48:27.207 D/goldfish-address-space( 8866): allocate: ioctl allocate returned offset 0x3f7ffe000 size 0x2000
+12-23 13:48:27.250 D/HostConnection( 8866): HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-23 13:48:27.251 D/goldfish-address-space(  285): claimShared: Ask to claim region [0x3f8000000 0x3f87e9000]
+12-23 13:48:27.252 D/goldfish-address-space(  285): claimShared: Ask to claim region [0x3f8fd2000 0x3f97bb000]
+12-23 13:48:27.279 I/system_server(  475): Background young concurrent copying GC freed 174936(8371KB) AllocSpace objects, 78(3032KB) LOS objects, 48% free, 11MB/22MB, paused 25us total 137.856ms
+12-23 13:48:27.287 W/System  (  475): A resource failed to call release. 
+12-23 13:48:27.288 I/chatty  (  475): uid=1000(system) FinalizerDaemon identical 20 lines
+12-23 13:48:27.288 W/System  (  475): A resource failed to call release. 
+12-23 13:48:27.767 I/GFLIFE  ( 8866): PlayerActivity.onCreate recriada=false
+12-23 13:48:27.768 I/GabiFlixPlayer( 8866): perfil=- legendas=- áudio=-
+12-23 13:48:27.768 I/GabiFlixPlayer( 8866): língua das legendas: pt (omissão)
+12-23 13:48:27.770 I/GabiFlixPlayer( 8866): motor: exo (preferência "auto") | TV
+12-23 13:48:27.775 I/GFPERF  ( 8866): player +7 ms: motor exo vai ser criado
+12-23 13:48:27.775 I/GabiFlixPlayer( 8866): buffer: 40 MB (1080p ou menos) | livre-limiar 1030 MB, total 1981 MB, pilha Java livre 504 MB, poucaMemoria=false, baixaRAM=false, pedido=false
+12-23 13:48:27.787 E/SELinux (  155): avc:  denied  { find } for interface=android.hardware.memtrack::IMemtrack sid=u:r:untrusted_app:s0:c76,c256,c512,c768 pid=8866 scontext=u:r:untrusted_app:s0:c76,c256,c512,c768 tcontext=u:object_r:hal_memtrack_hwservice:s0 tclass=hwservice_manager permissive=0
+12-23 13:48:27.788 E/memtrack( 8866): Couldn't load memtrack module
+12-23 13:48:27.788 I/xyz404.gabifli( 8866): Using smaps_rollup for pss collection
+12-23 13:48:27.788 E/libc    ( 8866): Access denied finding property "vendor.display-size"
+12-23 13:48:27.792 I/ExoPlayerImpl( 8866): Init 3f98a1a [AndroidXMedia3/1.4.1] [generic_x86, AOSP TV on x86, Google, 30]
+12-23 13:48:27.813 I/system_server(  475): oneway function results will be dropped but finished with status OK and parcel size 4
+12-23 13:48:27.813 I/chatty  (  475): uid=1000(system) Binder:475_1B identical 2 lines
+12-23 13:48:27.813 I/system_server(  475): oneway function results will be dropped but finished with status OK and parcel size 4
+12-23 13:48:27.814 I/GFPERF  ( 8866): player +46 ms: motor pronto
+12-23 13:48:27.814 I/GFPERF  ( 8866): player +47 ms: MediaPlayer pronto
+12-23 13:48:27.816 I/GabiFlixPlayer( 8866): arranque: ponto guardado 296000 ms, exo abre já nele
+12-23 13:48:27.817 I/GFPERF  ( 8866): player +50 ms: play() chamado (aberto já em 296000 ms)
+12-23 13:48:27.818 I/GabiFlixPlayer( 8866): ciclo: onStart, tocando=false, tempo=296000, escala=0, atraso=0, vista=TextureView 0x0, vout=true
+12-23 13:48:27.818 I/GabiFlixPlayer( 8866): ciclo: onResume, tocando=false, tempo=296000, escala=0, atraso=0, vista=TextureView 0x0, vout=true
+12-23 13:48:27.819 I/Choreographer( 8866): Skipped 39 frames!  The application may be doing too much work on its main thread.
+12-23 13:48:27.840 D/goldfish-address-space(  285): claimShared: Ask to claim region [0x3f97bb000 0x3f9fa4000]
+12-23 13:48:27.849 I/GabiFlixPlayer( 8866): memória do filme: pss=45 MB nativo=28 MB | pico_pss=45 MB pico_nativo=28 MB (amostras=1)
+12-23 13:48:27.873 D/goldfish-address-space(  285): claimShared: Ask to claim region [0x3f9fa4000 0x3fa78d000]
+12-23 13:48:27.875 E/SurfaceFlinger(  331): Attempt to set frame rate on an unrecognized IGraphicBufferProducer
+12-23 13:48:27.876 D/goldfish-address-space(  285): claimShared: Ask to claim region [0x3fe796000 0x3fef7f000]
+12-23 13:48:28.031 I/OpenGLRenderer( 8866): Davey! duration=869ms; Flags=1, IntendedVsync=293535609410, Vsync=294185609384, OldestInputEvent=9223372036854775807, NewestInputEvent=0, HandleInputStart=294195216770, AnimationStart=294195217512, PerformTraversalsStart=294195224071, DrawStart=294248097327, SyncQueued=294250949626, SyncStart=294252818901, IssueDrawCommandsStart=294252846712, SwapBuffers=294378437062, FrameCompleted=294406660036, DequeueBufferDuration=25537, QueueBufferDuration=3210835, GpuCompleted=0, 
+12-23 13:48:28.033 D/ArtManagerInternalImpl(  475): /data/misc/iorapd/io.github.gabrielxyz404.gabiflix/1/io.github.gabrielxyz404.gabiflix.PlayerActivity/compiled_traces/compiled_trace.pb doesn't exist
+12-23 13:48:28.035 I/ActivityTaskManager(  475): Displayed io.github.gabrielxyz404.gabiflix/.PlayerActivity: +1s181ms
+12-23 13:48:28.127 D/ConnectivityService(  475): releasing NetworkRequest [ TRACK_DEFAULT id=70, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10076 AdministratorUids: [] RequestorUid: 10076 RequestorPackageName: io.github.gabrielxyz404.gabiflix] ] (release request)
+12-23 13:48:28.135 I/GoogleInputMethodService( 1058): GoogleInputMethodService.onFinishInput():3466 
+12-23 13:48:28.135 I/GoogleInputMethodService( 1058): GoogleInputMethodService.onStartInput():2045 
+12-23 13:48:28.135 I/DeviceUnlockedTag( 1058): DeviceUnlockedTag.notifyDeviceLockStatusChanged():38 Notify device unlocked.
+12-23 13:48:28.435 E/TaskPersister(  475): File error accessing recents directory (directory doesn't exist?).
+12-23 13:48:29.391 I/VideoCapabilities( 8866): Unsupported profile 4 for video/mp4v-es
+12-23 13:48:29.392 E/android.hardware.audio.service.ranchu(  265): device/generic/goldfish/audio/primary_device.cpp:getParameters:234 failure: Result::NOT_SUPPORTED
+12-23 13:48:29.399 I/GabiFlixPlayer( 8866): motor Exo: faixas lidas: vídeo video/avc, áudio 2 (a tocar audio/mp4a-latm), legendas embutidas de texto 0
+12-23 13:48:29.439 I/GabiFlixPlayer( 8866): hash=d971824f4b806b63 tamanho=456063359 arquivo=f.mkv
+12-23 13:48:29.439 I/GabiFlixPlayer( 8866): Hash calculado, mas a busca de legendas falhou
+12-23 13:48:29.439 I/GabiFlixPlayer( 8866): candidatas para baixar: 1 (do site: 1)
+12-23 13:48:29.552 I/OMXClient( 8866): IOmx service obtained
+12-23 13:48:29.552 I/OMXMaster(  405): makeComponentInstance(OMX.google.h264.decoder) in android.hardwar process
+12-23 13:48:29.553 D/SurfaceUtils( 8866): connecting to surface 0xe8104ba8, reason connectToSurface
+12-23 13:48:29.553 I/MediaCodec( 8866): [OMX.google.h264.decoder] setting surface generation to 9078785
+12-23 13:48:29.553 D/SurfaceUtils( 8866): disconnecting from surface 0xe8104ba8, reason connectToSurface(reconnect)
+12-23 13:48:29.553 D/SurfaceUtils( 8866): connecting to surface 0xe8104ba8, reason connectToSurface(reconnect)
+12-23 13:48:29.553 E/OMXNodeInstance(  405): getExtensionIndex(0xf5480710:google.h264.decoder, OMX.google.android.index.enableAndroidNativeBuffers) ERROR: UnsupportedIndex(0x8000101a)
+12-23 13:48:29.553 E/ACodec  ( 8866): [OMX.google.h264.decoder] setPortMode on output to DynamicANWBuffer failed w/ err -1010
+12-23 13:48:29.553 E/OMXNodeInstance(  405): getParameter(0xf5480710:google.h264.decoder, ??(0x6f600011)) ERROR: UnsupportedIndex(0x8000101a)
+12-23 13:48:29.553 W/OMXNodeInstance(  405): [0xf5480710:google.h264.decoder] component does not support metadata mode; using fallback
+12-23 13:48:29.553 D/SoftVideoDecoderOMXComponent(  405): Color Aspects preference: 1 
+12-23 13:48:29.553 E/OMXNodeInstance(  405): setConfig(0xf5480710:google.h264.decoder, ConfigPriority(0x6f800002)) ERROR: UnsupportedIndex(0x8000101a)
+12-23 13:48:29.553 I/ACodec  ( 8866): codec does not support config priority (err -1010)
+12-23 13:48:29.553 E/OMXNodeInstance(  405): getConfig(0xf5480710:google.h264.decoder, ConfigAndroidVendorExtension(0x6f100004)) ERROR: UnsupportedIndex(0x8000101a)
+12-23 13:48:29.554 E/OMXNodeInstance(  405): getConfig(0xf5480710:google.h264.decoder, ??(0x7f000003)) ERROR: UnsupportedSetting(0x80001019)
+12-23 13:48:29.558 W/ResourceManagerService(  397): Ignoring request to add new resource entry with value <= 0
+12-23 13:48:29.559 D/SoftVideoDecoderOMXComponent(  405): Color Aspects preference: 1 
+12-23 13:48:29.560 I/OMXClient( 8866): IOmx service obtained
+12-23 13:48:29.560 E/OMXNodeInstance(  405): getConfig(0xf5480710:google.h264.decoder, ??(0x7f000003)) ERROR: UnsupportedSetting(0x80001019)
+12-23 13:48:29.560 I/OMXMaster(  405): makeComponentInstance(OMX.google.aac.decoder) in android.hardwar process
+12-23 13:48:29.562 E/OMXNodeInstance(  405): setConfig(0xf5480a90:google.aac.decoder, ConfigPriority(0x6f800002)) ERROR: Undefined(0x80001001)
+12-23 13:48:29.562 I/ACodec  ( 8866): codec does not support config priority (err -2147483648)
+12-23 13:48:29.562 E/OMXNodeInstance(  405): getConfig(0xf5480a90:google.aac.decoder, ConfigAndroidVendorExtension(0x6f100004)) ERROR: Undefined(0x80001001)
+12-23 13:48:29.562 D/SoftAAC2(  405): get OMX_IndexParamAudioAndroidAacDrcPresentation
+12-23 13:48:29.714 D/MediaCodec( 8866): [OMX.google.h264.decoder] setting dataspace on output surface to #104
+12-23 13:48:29.817 I/GabiFlixPlayer( 8866): sem referência embutida: o arquivo não tem faixas de legenda
+12-23 13:48:29.818 I/GabiFlixPlayer( 8866): legendas PT válidas: 0 de 1; referências baixadas: 0
+12-23 13:48:29.818 I/GabiFlixPlayer( 8866): alinhamento com 0 referência(s):
+12-23 13:48:29.818 I/GabiFlixPlayer( 8866):   sem referência (nem outro idioma, nem PT do hash) e menos de 2 PT para comparar: ranking antigo
+12-23 13:48:29.818 I/GabiFlixPlayer( 8866):   alinhadas: 0
+12-23 13:48:29.818 I/GabiFlixPlayer( 8866): pré-arranque: duração do ficheiro pelo cabeçalho 600 s; espera extra 0 ms (sonda 2049 ms desde o início, 131072 bytes)
+12-23 13:48:29.818 I/GabiFlixPlayer( 8866): tradução no aparelho: desligada (TV)
+12-23 13:48:29.818 I/GabiFlixPlayer( 8866): pré-arranque: fonte compatível com as legendas (ou sem prova): nada a fazer
+12-23 13:48:30.307 I/SoftAAC2(  405): Reconfiguring decoder: 0->44100 Hz, 0->1 channels
+12-23 13:48:30.307 D/SoftAAC2(  405): get OMX_IndexParamAudioAndroidAacDrcPresentation
+12-23 13:48:30.317 W/AudioFlinger(  328): createTrack_l(): mismatch between requested flags (00000008) and output flags (00000002)
+12-23 13:48:30.317 D/AudioFlinger(  328): Client defaulted notificationFrames to 5512 for frameCount 11025
+12-23 13:48:30.317 D/AF::TrackHandle(  328): OpPlayAudio: track:80 usage:1 not muted
+12-23 13:48:30.325 I/hwservicemanager(  155): getTransport: Cannot find entry android.hardware.graphics.allocator@4.0::IAllocator/default in either framework or device manifest.
+12-23 13:48:30.326 W/Gralloc4( 8866): allocator 3.x is not supported
+12-23 13:48:30.326 D/goldfish-address-space(  285): claimShared: Ask to claim region [0x3fa78d000 0x3fa8df000]
+12-23 13:48:30.376 D/SoftwareRenderer( 8866): setting dataspace on output surface to #104
+12-23 13:48:30.382 I/GFPERF  ( 8866): player +2614 ms: primeiro quadro (Vout)
+12-23 13:48:30.382 I/GabiFlixPlayer( 8866): ciclo: evento Vout, saídas=1
+12-23 13:48:30.489 E/SurfaceFlinger(  331): Attempt to set frame rate on an unrecognized IGraphicBufferProducer
+12-23 13:48:30.489 W/APM::AudioPolicyEngine(  328): getDevicesForStrategy() unknown strategy: -1
+12-23 13:48:30.489 W/APM::AudioPolicyEngine(  328): getDevicesForStrategy() unknown strategy: -1
+12-23 13:48:30.490 I/system_server(  475): oneway function results will be dropped but finished with status OK and parcel size 4
+12-23 13:48:30.490 I/GFPERF  ( 8866): player +2723 ms: evento Playing
+12-23 13:48:30.490 I/GabiFlixPlayer( 8866): retomada: o motor abriu já em 296000 ms; sem salto
+12-23 13:48:30.491 D/AudioFlinger(  328): mixer(0xf703c030) throttle end: throttle time(60)
+12-23 13:48:30.502 D/AudioTrack( 8866): getTimestamp_l(40): device stall time corrected using current time 296878191745
+12-23 13:48:30.503 D/goldfish-address-space(  285): claimShared: Ask to claim region [0x3fa8df000 0x3faa31000]
+12-23 13:48:30.626 D/AudioFlinger(  328): mixer(0xf703c030) throttle end: throttle time(110)
+12-23 13:48:30.642 D/goldfish-address-space(  285): claimShared: Ask to claim region [0x3faa31000 0x3fab83000]
+12-23 13:48:30.646 I/GFPERF  ( 8866): player +2879 ms: tempo a andar (296030 ms)
+12-23 13:48:30.646 I/GFPERF  ( 8866): player +2879 ms: t=296030
+12-23 13:48:30.686 W/android.hardware.audio.service.ranchu(  265): TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-23 13:48:30.724 I/chatty  (  265): uid=1041(audioserver) HwBinder:265_1 identical 3 lines
+12-23 13:48:30.733 W/android.hardware.audio.service.ranchu(  265): TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-23 13:48:30.737 I/GabiFlixPlayer( 8866): vista: faixa 1280x720 -> fica TextureView
+12-23 13:48:30.754 W/android.hardware.audio.service.ranchu(  265): TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-23 13:48:30.797 I/chatty  (  265): uid=1041(audioserver) HwBinder:265_1 identical 3 lines
+12-23 13:48:30.800 W/android.hardware.audio.service.ranchu(  265): TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-23 13:48:30.816 I/system_server(  475): oneway function results will be dropped but finished with status OK and parcel size 4
+12-23 13:48:30.825 W/android.hardware.audio.service.ranchu(  265): TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-23 13:48:30.848 I/chatty  (  265): uid=1041(audioserver) HwBinder:265_1 identical 1 line
+12-23 13:48:30.884 W/android.hardware.audio.service.ranchu(  265): TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-23 13:48:30.897 I/GFPERF  ( 8866): player +3130 ms: t=296394
+12-23 13:48:30.907 W/android.hardware.audio.service.ranchu(  265): TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-23 13:48:30.992 I/chatty  (  265): uid=1041(audioserver) HwBinder:265_1 identical 5 lines
+12-23 13:48:31.003 W/android.hardware.audio.service.ranchu(  265): TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-23 13:48:31.023 D/AudioFlinger(  328): mixer(0xf703c030) throttle end: throttle time(157)
+12-23 13:48:31.049 W/android.hardware.audio.service.ranchu(  265): TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-23 13:48:31.109 I/chatty  (  265): uid=1041(audioserver) HwBinder:265_1 identical 2 lines
+12-23 13:48:31.144 W/android.hardware.audio.service.ranchu(  265): TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-23 13:48:31.150 I/GFPERF  ( 8866): player +3383 ms: t=296636
+12-23 13:48:31.184 W/android.hardware.audio.service.ranchu(  265): TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-23 13:48:31.238 I/chatty  (  265): uid=1041(audioserver) HwBinder:265_1 identical 2 lines
+12-23 13:48:31.269 W/android.hardware.audio.service.ranchu(  265): TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-23 13:48:31.273 D/AudioFlinger(  328): mixer(0xf703c030) throttle end: throttle time(160)
+12-23 13:48:31.311 W/android.hardware.audio.service.ranchu(  265): TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-23 13:48:31.357 I/chatty  (  265): uid=1041(audioserver) HwBinder:265_1 identical 3 lines
+12-23 13:48:31.382 W/android.hardware.audio.service.ranchu(  265): TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-23 13:48:31.407 I/GFPERF  ( 8866): player +3640 ms: t=296869
+12-23 13:48:31.422 W/android.hardware.audio.service.ranchu(  265): TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-23 13:48:31.553 I/chatty  (  265): uid=1041(audioserver) HwBinder:265_1 identical 5 lines
+12-23 13:48:31.579 W/android.hardware.audio.service.ranchu(  265): TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-23 13:48:31.583 I/GabiFlixPlayer( 8866): 4K real: imagem 1280x720
+12-23 13:48:31.602 W/android.hardware.audio.service.ranchu(  265): TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-23 13:48:31.637 W/android.hardware.audio.service.ranchu(  265): TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-23 13:48:31.658 I/GFPERF  ( 8866): player +3890 ms: a andar no ponto certo (297117 ms)
+12-23 13:48:31.658 I/GFPERF  ( 8866): player +3891 ms: t=297117
+12-23 13:48:31.660 W/android.hardware.audio.service.ranchu(  265): TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-23 13:48:31.688 I/chatty  (  265): uid=1041(audioserver) HwBinder:265_1 identical 1 line
+12-23 13:48:31.722 W/android.hardware.audio.service.ranchu(  265): TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-23 13:48:31.747 D/AudioFlinger(  328): mixer(0xf703c030) throttle end: throttle time(313)
+12-23 13:48:31.751 W/android.hardware.audio.service.ranchu(  265): TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-23 13:48:31.774 I/chatty  (  265): uid=1041(audioserver) HwBinder:265_1 identical 1 line
+12-23 13:48:31.811 W/android.hardware.audio.service.ranchu(  265): TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-23 13:48:31.831 D/AudioFlinger(  328): mixer(0xf703c030) throttle end: throttle time(54)
+12-23 13:48:31.834 W/android.hardware.audio.service.ranchu(  265): TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-23 13:48:31.882 I/chatty  (  265): uid=1041(audioserver) HwBinder:265_1 identical 2 lines
+12-23 13:48:31.906 W/android.hardware.audio.service.ranchu(  265): TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-23 13:48:31.909 I/GFPERF  ( 8866): player +4142 ms: t=297367
+12-23 13:48:31.929 W/android.hardware.audio.service.ranchu(  265): TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-23 13:48:31.965 I/chatty  (  265): uid=1041(audioserver) HwBinder:265_1 identical 1 line
+12-23 13:48:31.975 W/android.hardware.audio.service.ranchu(  265): TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-23 13:48:31.980 I/xyz404.gabifli( 8866): Waiting for a blocking GC ProfileSaver
+12-23 13:48:31.994 I/GabiFlixPlayer( 8866): vistas do vídeo: TextureView(vídeo)
+12-23 13:48:31.994 I/GabiFlixPlayer( 8866): AUDIOSYNC T0 primeiro_quadro
+12-23 13:48:31.995 I/GabiFlixPlayer( 8866): AUDIOSYNC pronto (sem limite de dados; automático=true, começa 0 s depois de a legenda ficar ativa; resultado confiante vale 30 dias e não se reverifica; sem confiança: 1 nova tentativa em 45 s; salto grande = 600 s)
+12-23 13:48:31.995 I/GabiFlixPlayer( 8866): legenda PT embutida: não há
+12-23 13:48:32.003 W/android.hardware.audio.service.ranchu(  265): TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-23 13:48:32.125 I/chatty  (  265): uid=1041(audioserver) HwBinder:265_1 identical 5 lines
+12-23 13:48:32.148 W/android.hardware.audio.service.ranchu(  265): TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-23 13:48:32.160 I/GFPERF  ( 8866): player +4393 ms: t=297617
+12-23 13:48:32.188 W/android.hardware.audio.service.ranchu(  265): TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-23 13:48:32.256 I/chatty  (  265): uid=1041(audioserver) HwBinder:265_1 identical 1 line
+12-23 13:48:32.267 W/android.hardware.audio.service.ranchu(  265): TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-23 13:48:32.344 D/AudioFlinger(  328): mixer(0xf703c030) throttle end: throttle time(345)
+12-23 13:48:32.371 W/android.hardware.audio.service.ranchu(  265): TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-23 13:48:32.396 W/android.hardware.audio.service.ranchu(  265): TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-23 13:48:32.411 I/GFPERF  ( 8866): player +4643 ms: t=297865
+12-23 13:48:32.502 W/android.hardware.audio.service.ranchu(  265): TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-23 13:48:32.523 D/AudioFlinger(  328): mixer(0xf703c030) throttle end: throttle time(101)
+12-23 13:48:32.539 W/android.hardware.audio.service.ranchu(  265): TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-23 13:48:32.600 I/chatty  (  265): uid=1041(audioserver) HwBinder:265_1 identical 3 lines
+12-23 13:48:32.641 W/android.hardware.audio.service.ranchu(  265): TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-23 13:48:32.662 I/GFPERF  ( 8866): player +4895 ms: t=298117
+12-23 13:48:32.666 W/android.hardware.audio.service.ranchu(  265): TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-23 13:48:32.887 I/chatty  (  265): uid=1041(audioserver) HwBinder:265_1 identical 8 lines
+12-23 13:48:32.909 W/android.hardware.audio.service.ranchu(  265): TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-23 13:48:32.941 I/GFPERF  ( 8866): player +5173 ms: t=298405
+12-23 13:48:32.943 W/android.hardware.audio.service.ranchu(  265): TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-23 13:48:33.019 I/GabiFlixPlayer( 8866): AUDIOSYNC estado: st=- executando=false tocando=true carregando=false faixa=-1 baixadas=0 addedSubs=0 embeddedKnown=true faixas=[-1:Desativado; ] cand=false | pss=70MB java=23/512MB nativo=28MB livre=1138MB limiar=144MB poucaMemoria=false
+12-23 13:48:33.080 D/AudioFlinger(  328): mixer(0xf703c030) throttle end: throttle time(337)
+12-23 13:48:33.106 W/android.hardware.audio.service.ranchu(  265): TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-23 13:48:33.177 I/chatty  (  265): uid=1041(audioserver) HwBinder:265_1 identical 3 lines
+12-23 13:48:33.189 W/android.hardware.audio.service.ranchu(  265): TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-23 13:48:33.205 I/GFPERF  ( 8866): player +5437 ms: t=298665
+12-23 13:48:33.216 W/android.hardware.audio.service.ranchu(  265): TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-23 13:48:33.243 W/android.hardware.audio.service.ranchu(  265): TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-23 13:48:33.271 D/AudioFlinger(  328): mixer(0xf703c030) throttle end: throttle time(123)
+12-23 13:48:33.289 D/AudioAnalytics(  394): gc(1700, 2000): log size:1700 item map size:9, item map items:1700
+12-23 13:48:33.302 W/android.hardware.audio.service.ranchu(  265): TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-23 13:48:33.325 W/android.hardware.audio.service.ranchu(  265): TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-23 13:48:33.422 I/GabiFlixPlayer( 8866): cadência: filme ? quadros/s (quadro, a tocar), ecrã 1920x1080 a 60 Hz, modos [1920x1080@60.000#1]
+12-23 13:48:33.422 I/GabiFlixPlayer( 8866): cadência: sem troca (cadência desconhecida)
+12-23 13:48:33.429 W/android.hardware.audio.service.ranchu(  265): TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-23 13:48:33.441 I/chatty  (  265): uid=1041(audioserver) HwBinder:265_1 identical 1 line
+12-23 13:48:33.463 W/android.hardware.audio.service.ranchu(  265): TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-23 13:48:33.477 I/GFPERF  ( 8866): player +5710 ms: t=298933
+12-23 13:48:33.491 W/android.hardware.audio.service.ranchu(  265): TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-23 13:48:33.525 I/chatty  (  265): uid=1041(audioserver) HwBinder:265_1 identical 2 lines
+12-23 13:48:33.573 W/android.hardware.audio.service.ranchu(  265): TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-23 13:48:33.728 I/GFPERF  ( 8866): player +5961 ms: t=299188
+12-23 13:48:33.739 W/android.hardware.audio.service.ranchu(  265): TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-23 13:48:33.790 W/android.hardware.audio.service.ranchu(  265): TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-23 13:48:33.790 D/AudioFlinger(  328): mixer(0xf703c030) throttle end: throttle time(318)
+12-23 13:48:33.805 W/android.hardware.audio.service.ranchu(  265): TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
