@@ -1,0 +1,269 @@
+--------- beginning of system
+12-23 07:47:11.717 D/ConnectivityService(  475): ConnectivityService NetworkRequestInfo binderDied(NetworkRequest [ TRACK_DEFAULT id=44, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10076 AdministratorUids: [] RequestorUid: 10076 RequestorPackageName: io.github.gabrielxyz404.gabiflix] ], android.os.BinderProxy@bba9efa)
+--------- beginning of main
+12-23 07:47:11.717 E/mediaserver(  389): unlinkToDeath: removed reference to death recipient but unlink failed.
+12-23 07:47:11.717 E/IPCThreadState(  389): attemptIncStrongHandle(2): Not supported
+12-23 07:47:11.718 D/ConnectivityService(  475): releasing NetworkRequest [ TRACK_DEFAULT id=44, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10076 AdministratorUids: [] RequestorUid: 10076 RequestorPackageName: io.github.gabrielxyz404.gabiflix] ] (release request)
+12-23 07:47:11.718 E/mediaserver(  389): unlinkToDeath: removed reference to death recipient but unlink failed.
+12-23 07:47:11.718 E/IPCThreadState(  389): attemptIncStrongHandle(1): Not supported
+12-23 07:47:11.719 W/ActivityManager(  475): setHasOverlayUi called on unknown pid: 8058
+12-23 07:47:11.721 I/Zygote  (  264): Process 8058 exited due to signal 9 (Killed)
+12-23 07:47:11.723 W/EmuHWC2 (  284): No layers, exit, buffer 0x0
+12-23 07:47:11.728 W/HomeController( 1254): onResume: List view global layout completed.
+12-23 07:47:11.729 D/goldfish-address-space(  283): claimShared: Ask to claim region [0x3f8000000 0x3f87e9000]
+12-23 07:47:11.731 D/goldfish-address-space(  283): claimShared: Ask to claim region [0x3f87e9000 0x3f8fd2000]
+12-23 07:47:11.736 W/APM::AudioPolicyEngine(  325): getDevicesForStrategy() unknown strategy: -1
+12-23 07:47:11.736 W/APM::AudioPolicyEngine(  325): getDevicesForStrategy() unknown strategy: -1
+12-23 07:47:11.740 W/EmuHWC2 (  284): No layers, exit, buffer 0x0
+12-23 07:47:11.743 I/system_server(  475): oneway function results will be dropped but finished with status OK and parcel size 4
+12-23 07:47:11.744 I/libprocessgroup(  475): Successfully killed process cgroup uid 10076 pid 8058 in 48ms
+12-23 07:47:11.745 D/goldfish-address-space(  283): claimShared: Ask to claim region [0x3f8fd2000 0x3f97bb000]
+12-23 07:47:11.830 W/android.hardware.audio.service.ranchu(  269): TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-23 07:47:11.850 I/GoogleInputMethodService( 1013): GoogleInputMethodService.onFinishInput():3466 
+12-23 07:47:11.850 I/GoogleInputMethodService( 1013): GoogleInputMethodService.onStartInput():2045 
+12-23 07:47:11.863 I/DeviceUnlockedTag( 1013): DeviceUnlockedTag.notifyDeviceLockStatusChanged():38 Notify device unlocked.
+12-23 07:47:11.896 I/system_server(  475): oneway function results will be dropped but finished with status OK and parcel size 4
+12-23 07:47:11.940 W/android.hardware.audio.service.ranchu(  269): TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-23 07:47:12.472 I/chatty  (  269): uid=1041(audioserver) HwBinder:269_2 identical 9 lines
+12-23 07:47:12.510 W/android.hardware.audio.service.ranchu(  269): TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-23 07:47:12.519 D/BindingManager( 1147): with
+12-23 07:47:12.520 W/cr_GrpcIpcUidPolicy( 2420): Signaure hash T3FWTW4FrfZGfnxVLvvYYYrf02Ws4NZTsvI808lwDxA= not in whitelisted signatures
+12-23 07:47:12.520 E/cr_GrpcIpcUidPolicy( 2420): Unauthorized access attempt from com.google.android.katniss
+12-23 07:47:12.520 E/cr_GrpcIpcSocketService( 2420): Calling package not allowed.
+12-23 07:47:12.521 E/GrpcIpcSocketClientImpl( 1147): invalid message
+12-23 07:47:12.521 E/native  ( 1147): E0000 00:00:1798012032.521295    4981 grpc_ipc_socket_client.cc:77] Error for usonia-ipc-socket
+12-23 07:47:12.521 E/native  ( 1147): E0000 00:00:1798012032.521350    4981 android_grpc_builder.cc:149] Could not get a socket for binder:com.google.android.apps.mediashell:usonia-ipc-socket
+12-23 07:47:12.521 E/native  ( 1147): E0000 00:00:1798012032.521411    4981 grpc_manager_impl.cc:634] GRPC[uri=]: Grpc cannot connect to host {UNDEFINED}
+12-23 07:47:12.521 E/native  ( 1147): E0000 00:00:1798012032.521431    4981 grpc_manager_impl.cc:782] GRPC[uri=]: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+12-23 07:47:12.521 W/native  ( 1147): W0000 00:00:1798012032.521446    4981 grpc_auth_manager_with_grpc_ipc.cc:65] IPC for Auth.AuthReadyStreaming closed: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+12-23 07:47:12.521 E/native  ( 1147): E0000 00:00:1798012032.521462    4981 grpc_manager_impl.cc:782] GRPC[uri=]: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+12-23 07:47:12.521 W/native  ( 1147): W0000 00:00:1798012032.521473    4981 distributed_service_discovery_with_grpc_ipc.cc:150] IPC for DistributedServiceDiscovery.AddService closed: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+12-23 07:47:12.521 E/native  ( 1147): E0000 00:00:1798012032.521486    4981 grpc_manager_impl.cc:782] GRPC[uri=]: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+12-23 07:47:12.521 W/native  ( 1147): W0000 00:00:1798012032.521498    4981 distributed_service_discovery_with_grpc_ipc.cc:64] IPC for DistributedServiceDiscovery.UpdateObservers closed: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+12-23 07:47:12.521 E/native  ( 1147): E0000 00:00:1798012032.521510    4981 grpc_manager_impl.cc:782] GRPC[uri=]: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+12-23 07:47:12.521 W/native  ( 1147): W0000 00:00:1798012032.521521    4981 distributed_service_discovery_with_grpc_ipc.cc:251] IPC for DistributedServiceDiscovery.GetIamMode closed: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+12-23 07:47:12.521 E/native  ( 1147): E0000 00:00:1798012032.521534    4981 grpc_manager_impl.cc:782] GRPC[uri=]: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+12-23 07:47:12.521 W/native  ( 1147): W0000 00:00:1798012032.521545    4981 metrics_recorder_with_grpc_ipc.cc:164] IPC for MetricsRecorder.RecordMetrics closed: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+12-23 07:47:12.521 E/native  ( 1147): E0000 00:00:1798012032.521558    4981 grpc_manager_impl.cc:782] GRPC[uri=]: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+12-23 07:47:12.521 W/native  ( 1147): W0000 00:00:1798012032.521569    4981 synchronous_sound_player_with_grpc_ipc.cc:173] IPC for SynchronousSoundPlayer.UpdateSound closed: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+12-23 07:47:12.521 E/native  ( 1147): E0000 00:00:1798012032.521582    4981 grpc_manager_impl.cc:782] GRPC[uri=]: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+12-23 07:47:12.521 E/native  ( 1147): E0000 00:00:1798012032.521593    4981 ipc_common.h:486] Error in fetching local device info: [error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+12-23 07:47:12.521 E/native  ( 1147): E0000 00:00:1798012032.521607    4981 grpc_manager_impl.cc:782] GRPC[uri=]: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+12-23 07:47:12.521 W/native  ( 1147): W0000 00:00:1798012032.521617    4981 directory_service_with_grpc_ipc.cc:123] IPC for DirectoryService.ObserveCommonTime closed: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+12-23 07:47:12.521 E/native  ( 1147): E0000 00:00:1798012032.521632    4981 grpc_manager_impl.cc:782] GRPC[uri=]: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+12-23 07:47:12.521 E/native  ( 1147): E0000 00:00:1798012032.521644    4981 directory_service_with_grpc_ipc.cc:277] IPC for DirectoryService.UpdateStateObservers closed: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+12-23 07:47:12.521 E/native  ( 1147): E0000 00:00:1798012032.521657    4981 grpc_manager_impl.cc:782] GRPC[uri=]: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+12-23 07:47:12.521 E/native  ( 1147): E0000 00:00:1798012032.521666    4981 directory_service_with_grpc_ipc.cc:378] IPC for DirectoryService.UpdateMessageObservers closed: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+12-23 07:47:12.521 E/native  ( 1147): E0000 00:00:1798012032.521679    4981 grpc_manager_impl.cc:782] GRPC[uri=]: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+12-23 07:47:12.521 W/native  ( 1147): W0000 00:00:1798012032.521689    4981 state_manager_with_grpc_ipc.cc:74] IPC for StateManager.ReceiveStateUpdates closed: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+12-23 07:47:12.537 W/android.hardware.audio.service.ranchu(  269): TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-23 07:47:14.589 I/chatty  (  269): uid=1041(audioserver) HwBinder:269_2 identical 28 lines
+12-23 07:47:14.633 W/android.hardware.audio.service.ranchu(  269): TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-23 07:47:14.717 I/system_server(  475): oneway function results will be dropped but finished with status OK and parcel size 4
+12-23 07:47:14.879 I/ActivityTaskManager(  475): START u0 {flg=0x10000000 cmp=io.github.gabrielxyz404.gabiflix/.tv.TvHomeActivity (has extras)} from uid 2000
+12-23 07:47:14.888 D/CompatibilityChangeReporter(  475): Compat change id reported: 135634846; UID 10076; state: DISABLED
+12-23 07:47:14.888 D/CompatibilityChangeReporter(  475): Compat change id reported: 143937733; UID 10076; state: ENABLED
+12-23 07:47:14.904 D/Zygote  (  264): Forked child process 8242
+12-23 07:47:14.905 I/ActivityManager(  475): Start proc 8242:io.github.gabrielxyz404.gabiflix/u0a76 for pre-top-activity {io.github.gabrielxyz404.gabiflix/io.github.gabrielxyz404.gabiflix.tv.TvHomeActivity}
+12-23 07:47:14.939 W/ActivityManager(  475): Slow operation: 53ms so far, now at startProcess: done updating pids map
+12-23 07:47:14.943 W/xyz404.gabifli( 8242): Unexpected CPU variant for X86 using defaults: x86
+12-23 07:47:14.950 D/goldfish-address-space(  283): claimShared: Ask to claim region [0x3f97bb000 0x3f9fa4000]
+12-23 07:47:14.986 E/xyz404.gabifli( 8242): Not starting debugger since process cannot load the jdwp agent.
+12-23 07:47:15.038 W/InputReader(  475): Device virtio_input_multi_touch_10 is associated with display ADISPLAY_ID_NONE.
+12-23 07:47:15.038 W/InputReader(  475): Device virtio_input_multi_touch_7 is associated with display ADISPLAY_ID_NONE.
+12-23 07:47:15.038 W/InputReader(  475): Device virtio_input_multi_touch_4 is associated with display ADISPLAY_ID_NONE.
+12-23 07:47:15.038 W/InputReader(  475): Device virtio_input_multi_touch_11 is associated with display ADISPLAY_ID_NONE.
+12-23 07:47:15.038 W/InputReader(  475): Device virtio_input_multi_touch_5 is associated with display ADISPLAY_ID_NONE.
+12-23 07:47:15.038 W/InputReader(  475): Device virtio_input_multi_touch_2 is associated with display ADISPLAY_ID_NONE.
+12-23 07:47:15.038 W/InputReader(  475): Device virtio_input_multi_touch_6 is associated with display ADISPLAY_ID_NONE.
+12-23 07:47:15.038 W/InputReader(  475): Device virtio_input_multi_touch_3 is associated with display ADISPLAY_ID_NONE.
+12-23 07:47:15.038 W/InputReader(  475): Device virtio_input_multi_touch_8 is associated with display ADISPLAY_ID_NONE.
+12-23 07:47:15.038 W/InputReader(  475): Device virtio_input_multi_touch_9 is associated with display ADISPLAY_ID_NONE.
+12-23 07:47:15.038 W/InputReader(  475): Device virtio_input_multi_touch_10 is associated with display ADISPLAY_ID_NONE.
+12-23 07:47:15.038 W/InputReader(  475): Device virtio_input_multi_touch_7 is associated with display ADISPLAY_ID_NONE.
+12-23 07:47:15.038 W/InputReader(  475): Device virtio_input_multi_touch_4 is associated with display ADISPLAY_ID_NONE.
+12-23 07:47:15.038 W/InputReader(  475): Device virtio_input_multi_touch_11 is associated with display ADISPLAY_ID_NONE.
+12-23 07:47:15.038 W/InputReader(  475): Device virtio_input_multi_touch_5 is associated with display ADISPLAY_ID_NONE.
+12-23 07:47:15.038 W/InputReader(  475): Device virtio_input_multi_touch_2 is associated with display ADISPLAY_ID_NONE.
+12-23 07:47:15.038 W/InputReader(  475): Device virtio_input_multi_touch_6 is associated with display ADISPLAY_ID_NONE.
+12-23 07:47:15.038 W/InputReader(  475): Device virtio_input_multi_touch_3 is associated with display ADISPLAY_ID_NONE.
+12-23 07:47:15.038 W/InputReader(  475): Device virtio_input_multi_touch_8 is associated with display ADISPLAY_ID_NONE.
+12-23 07:47:15.038 W/InputReader(  475): Device virtio_input_multi_touch_9 is associated with display ADISPLAY_ID_NONE.
+12-23 07:47:15.066 D/NetworkSecurityConfig( 8242): No Network Security Config specified, using platform default
+12-23 07:47:15.066 D/NetworkSecurityConfig( 8242): No Network Security Config specified, using platform default
+12-23 07:47:15.099 D/goldfish-address-space(  283): claimShared: Ask to claim region [0x3f9fa4000 0x3fa78d000]
+12-23 07:47:15.137 D/libEGL  ( 8242): loaded /vendor/lib/egl/libEGL_emulation.so
+12-23 07:47:15.152 E/Clearcut-EventLogger( 1254): Unexpected log parameter tray_notification_count
+12-23 07:47:15.161 D/libEGL  ( 8242): loaded /vendor/lib/egl/libGLESv1_CM_emulation.so
+12-23 07:47:15.162 D/libEGL  ( 8242): loaded /vendor/lib/egl/libGLESv2_emulation.so
+12-23 07:47:15.183 W/Glide   ( 8242): Failed to find GeneratedAppGlideModule. You should include an annotationProcessor compile dependency on com.github.bumptech.glide:compiler in your application and a @GlideModule annotated AppGlideModule implementation or LibraryGlideModules will be silently ignored
+12-23 07:47:15.186 I/TetheringManager( 8242): registerTetheringEventCallback:io.github.gabrielxyz404.gabiflix
+12-23 07:47:15.189 D/ConnectivityService(  475): requestNetwork for uid/pid:10076/8242 NetworkRequest [ TRACK_DEFAULT id=46, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10076 AdministratorUids: [] RequestorUid: 10076 RequestorPackageName: io.github.gabrielxyz404.gabiflix] ]
+12-23 07:47:15.189 D/ConnectivityService(  475): NetReassign [46 : null → 100]
+12-23 07:47:15.190 D/Ethernet(  475): got request NetworkRequest [ TRACK_DEFAULT id=46, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10076 AdministratorUids: [] RequestorUid: 10076 RequestorPackageName: io.github.gabrielxyz404.gabiflix] ] with score 60 and providerId 2
+12-23 07:47:15.190 D/WifiNetworkFactory(  475): got request NetworkRequest [ TRACK_DEFAULT id=46, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10076 AdministratorUids: [] RequestorUid: 10076 RequestorPackageName: io.github.gabrielxyz404.gabiflix] ] with score 60 and providerId 2
+12-23 07:47:15.190 D/UntrustedWifiNetworkFactory(  475): got request NetworkRequest [ TRACK_DEFAULT id=46, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10076 AdministratorUids: [] RequestorUid: 10076 RequestorPackageName: io.github.gabrielxyz404.gabiflix] ] with score 60 and providerId 2
+12-23 07:47:15.198 I/ActivityTaskManager(  475): START u0 {cmp=io.github.gabrielxyz404.gabiflix/.PlayerActivity (has extras)} from uid 10076
+12-23 07:47:15.202 D/ConnectivityService(  475): requestNetwork for uid/pid:10076/8242 NetworkRequest [ TRACK_DEFAULT id=47, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10076 AdministratorUids: [] RequestorUid: 10076 RequestorPackageName: io.github.gabrielxyz404.gabiflix] ]
+12-23 07:47:15.202 D/ConnectivityService(  475): NetReassign [47 : null → 100]
+12-23 07:47:15.202 D/Ethernet(  475): got request NetworkRequest [ TRACK_DEFAULT id=47, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10076 AdministratorUids: [] RequestorUid: 10076 RequestorPackageName: io.github.gabrielxyz404.gabiflix] ] with score 60 and providerId 2
+12-23 07:47:15.202 D/WifiNetworkFactory(  475): got request NetworkRequest [ TRACK_DEFAULT id=47, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10076 AdministratorUids: [] RequestorUid: 10076 RequestorPackageName: io.github.gabrielxyz404.gabiflix] ] with score 60 and providerId 2
+12-23 07:47:15.202 D/UntrustedWifiNetworkFactory(  475): got request NetworkRequest [ TRACK_DEFAULT id=47, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10076 AdministratorUids: [] RequestorUid: 10076 RequestorPackageName: io.github.gabrielxyz404.gabiflix] ] with score 60 and providerId 2
+12-23 07:47:15.233 W/ActivityTaskManager(  475): Tried to set launchTime (0) < mLastActivityLaunchTime (240518)
+12-23 07:47:15.233 W/InputReader(  475): Device virtio_input_multi_touch_10 is associated with display ADISPLAY_ID_NONE.
+12-23 07:47:15.233 W/InputReader(  475): Device virtio_input_multi_touch_7 is associated with display ADISPLAY_ID_NONE.
+12-23 07:47:15.233 W/InputReader(  475): Device virtio_input_multi_touch_4 is associated with display ADISPLAY_ID_NONE.
+12-23 07:47:15.233 W/InputReader(  475): Device virtio_input_multi_touch_11 is associated with display ADISPLAY_ID_NONE.
+12-23 07:47:15.233 W/InputReader(  475): Device virtio_input_multi_touch_5 is associated with display ADISPLAY_ID_NONE.
+12-23 07:47:15.233 W/InputReader(  475): Device virtio_input_multi_touch_2 is associated with display ADISPLAY_ID_NONE.
+12-23 07:47:15.233 W/InputReader(  475): Device virtio_input_multi_touch_6 is associated with display ADISPLAY_ID_NONE.
+12-23 07:47:15.233 W/InputReader(  475): Device virtio_input_multi_touch_3 is associated with display ADISPLAY_ID_NONE.
+12-23 07:47:15.233 W/InputReader(  475): Device virtio_input_multi_touch_8 is associated with display ADISPLAY_ID_NONE.
+12-23 07:47:15.233 W/InputReader(  475): Device virtio_input_multi_touch_9 is associated with display ADISPLAY_ID_NONE.
+12-23 07:47:15.233 W/InputReader(  475): Device virtio_input_multi_touch_10 is associated with display ADISPLAY_ID_NONE.
+12-23 07:47:15.233 W/InputReader(  475): Device virtio_input_multi_touch_7 is associated with display ADISPLAY_ID_NONE.
+12-23 07:47:15.233 W/InputReader(  475): Device virtio_input_multi_touch_4 is associated with display ADISPLAY_ID_NONE.
+12-23 07:47:15.233 W/InputReader(  475): Device virtio_input_multi_touch_11 is associated with display ADISPLAY_ID_NONE.
+12-23 07:47:15.233 W/InputReader(  475): Device virtio_input_multi_touch_5 is associated with display ADISPLAY_ID_NONE.
+12-23 07:47:15.233 W/InputReader(  475): Device virtio_input_multi_touch_2 is associated with display ADISPLAY_ID_NONE.
+12-23 07:47:15.233 W/InputReader(  475): Device virtio_input_multi_touch_6 is associated with display ADISPLAY_ID_NONE.
+12-23 07:47:15.233 W/InputReader(  475): Device virtio_input_multi_touch_3 is associated with display ADISPLAY_ID_NONE.
+12-23 07:47:15.233 W/InputReader(  475): Device virtio_input_multi_touch_8 is associated with display ADISPLAY_ID_NONE.
+12-23 07:47:15.233 W/InputReader(  475): Device virtio_input_multi_touch_9 is associated with display ADISPLAY_ID_NONE.
+12-23 07:47:15.331 I/GFLIFE  ( 8242): PlayerActivity.onCreate recriada=false
+12-23 07:47:15.338 I/GabiFlixPlayer( 8242): perfil=- legendas=- áudio=-
+12-23 07:47:15.361 I/GabiFlixPlayer( 8242): língua das legendas: pt (omissão)
+12-23 07:47:15.371 I/GabiFlixPlayer( 8242): motor: exo (preferência "auto") | TV
+12-23 07:47:15.380 I/GFPERF  ( 8242): player +49 ms: motor exo vai ser criado
+12-23 07:47:15.380 I/GabiFlixPlayer( 8242): buffer: 40 MB (1080p ou menos) | livre-limiar 1002 MB, total 1981 MB, pilha Java livre 495 MB, poucaMemoria=false, baixaRAM=false, pedido=false
+12-23 07:47:15.383 E/libc    ( 8242): Access denied finding property "vendor.display-size"
+12-23 07:47:15.387 I/ExoPlayerImpl( 8242): Init d575181 [AndroidXMedia3/1.4.1] [generic_x86, AOSP TV on x86, Google, 30]
+12-23 07:47:15.389 E/SELinux (  157): avc:  denied  { find } for interface=android.hardware.memtrack::IMemtrack sid=u:r:untrusted_app:s0:c76,c256,c512,c768 pid=8242 scontext=u:r:untrusted_app:s0:c76,c256,c512,c768 tcontext=u:object_r:hal_memtrack_hwservice:s0 tclass=hwservice_manager permissive=0
+12-23 07:47:15.389 E/memtrack( 8242): Couldn't load memtrack module
+12-23 07:47:15.390 I/xyz404.gabifli( 8242): Using smaps_rollup for pss collection
+12-23 07:47:15.401 I/system_server(  475): oneway function results will be dropped but finished with status OK and parcel size 4
+12-23 07:47:15.401 I/chatty  (  475): uid=1000(system) Binder:475_12 identical 2 lines
+12-23 07:47:15.401 I/system_server(  475): oneway function results will be dropped but finished with status OK and parcel size 4
+12-23 07:47:15.402 I/GFPERF  ( 8242): player +71 ms: motor pronto
+12-23 07:47:15.403 I/GFPERF  ( 8242): player +72 ms: MediaPlayer pronto
+12-23 07:47:15.403 I/GabiFlixPlayer( 8242): arranque: ponto guardado 0 ms, exo abre do início
+12-23 07:47:15.404 I/GFPERF  ( 8242): player +74 ms: play() chamado
+12-23 07:47:15.405 I/GabiFlixPlayer( 8242): ciclo: onStart, tocando=false, tempo=0, escala=0, atraso=0, vista=TextureView 0x0, vout=true
+12-23 07:47:15.405 I/GabiFlixPlayer( 8242): ciclo: onResume, tocando=false, tempo=0, escala=0, atraso=0, vista=TextureView 0x0, vout=true
+12-23 07:47:15.413 D/HostConnection( 8242): HostConnection::get() New Host Connection established 0xf4727a70, tid 8265
+12-23 07:47:15.418 D/HostConnection( 8242): HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-23 07:47:15.419 I/hwservicemanager(  157): getTransport: Cannot find entry android.hardware.configstore@1.0::ISurfaceFlingerConfigs/default in either framework or device manifest.
+12-23 07:47:15.420 D/EGL_emulation( 8242): eglCreateContext: 0xf4727bc0: maj 3 min 0 rcv 3
+12-23 07:47:15.421 D/EGL_emulation( 8242): eglMakeCurrent: 0xf4727bc0: ver 3 0 (tinfo 0xf4a7f230) (first time)
+12-23 07:47:15.452 I/GabiFlixPlayer( 8242): memória do filme: pss=41 MB nativo=16 MB | pico_pss=41 MB pico_nativo=16 MB (amostras=1)
+12-23 07:47:15.461 D/goldfish-address-space(  283): claimShared: Ask to claim region [0x3fa78d000 0x3faf76000]
+12-23 07:47:15.462 I/hwservicemanager(  157): getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device manifest.
+12-23 07:47:15.462 I/Gralloc4( 8242): mapper 4.x is not supported
+12-23 07:47:15.462 D/HostConnection( 8242): createUnique: call
+12-23 07:47:15.463 D/HostConnection( 8242): HostConnection::get() New Host Connection established 0xf4726c00, tid 8265
+12-23 07:47:15.463 D/goldfish-address-space( 8242): allocate: Ask for block of size 0x100
+12-23 07:47:15.463 D/goldfish-address-space( 8242): allocate: ioctl allocate returned offset 0x3f7ffe000 size 0x2000
+12-23 07:47:15.473 D/HostConnection( 8242): HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-23 07:47:15.475 D/goldfish-address-space(  283): claimShared: Ask to claim region [0x3faf76000 0x3fb75f000]
+12-23 07:47:15.476 E/SurfaceFlinger(  334): Attempt to set frame rate on an unrecognized IGraphicBufferProducer
+12-23 07:47:15.476 D/goldfish-address-space(  283): claimShared: Ask to claim region [0x3fb75f000 0x3fbf48000]
+12-23 07:47:15.819 D/ConnectivityService(  475): releasing NetworkRequest [ TRACK_DEFAULT id=47, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10076 AdministratorUids: [] RequestorUid: 10076 RequestorPackageName: io.github.gabrielxyz404.gabiflix] ] (release request)
+12-23 07:47:15.820 D/ArtManagerInternalImpl(  475): /data/misc/iorapd/io.github.gabrielxyz404.gabiflix/1/io.github.gabrielxyz404.gabiflix.PlayerActivity/compiled_traces/compiled_trace.pb doesn't exist
+12-23 07:47:15.821 I/ActivityTaskManager(  475): Displayed io.github.gabrielxyz404.gabiflix/.PlayerActivity: +939ms
+12-23 07:47:15.873 I/GoogleInputMethodService( 1013): GoogleInputMethodService.onFinishInput():3466 
+12-23 07:47:15.873 I/GoogleInputMethodService( 1013): GoogleInputMethodService.onStartInput():2045 
+12-23 07:47:15.893 I/DeviceUnlockedTag( 1013): DeviceUnlockedTag.notifyDeviceLockStatusChanged():38 Notify device unlocked.
+12-23 07:47:16.410 E/TaskPersister(  475): File error accessing recents directory (directory doesn't exist?).
+12-23 07:47:16.897 I/GabiFlixPlayer( 8242): hash=de770f48261e2016 tamanho=456077464 arquivo=f.mkv
+12-23 07:47:16.902 I/GabiFlixPlayer( 8242): Hash calculado, sem correspondência no OpenSubtitles; addon: 11 itens, PT=0, referências=0, hash igual=0
+12-23 07:47:16.902 I/GabiFlixPlayer( 8242): candidatas para baixar: 1 (do site: 1)
+12-23 07:47:16.958 W/System  ( 8242): A resource failed to call close. 
+12-23 07:47:18.238 I/VideoCapabilities( 8242): Unsupported profile 4 for video/mp4v-es
+12-23 07:47:18.239 E/android.hardware.audio.service.ranchu(  269): device/generic/goldfish/audio/primary_device.cpp:getParameters:234 failure: Result::NOT_SUPPORTED
+12-23 07:47:18.243 I/GabiFlixPlayer( 8242): motor Exo: faixas lidas: vídeo video/avc, áudio 2 (a tocar audio/mp4a-latm), legendas embutidas de texto 0
+12-23 07:47:18.245 I/OMXClient( 8242): IOmx service obtained
+12-23 07:47:18.245 I/OMXMaster(  414): makeComponentInstance(OMX.google.h264.decoder) in android.hardwar process
+12-23 07:47:18.246 D/SurfaceUtils( 8242): connecting to surface 0xeefc9738, reason connectToSurface
+12-23 07:47:18.246 I/MediaCodec( 8242): [OMX.google.h264.decoder] setting surface generation to 8439809
+12-23 07:47:18.246 D/SurfaceUtils( 8242): disconnecting from surface 0xeefc9738, reason connectToSurface(reconnect)
+12-23 07:47:18.246 D/SurfaceUtils( 8242): connecting to surface 0xeefc9738, reason connectToSurface(reconnect)
+12-23 07:47:18.247 E/OMXNodeInstance(  414): getExtensionIndex(0xf0d410b0:google.h264.decoder, OMX.google.android.index.enableAndroidNativeBuffers) ERROR: UnsupportedIndex(0x8000101a)
+12-23 07:47:18.247 E/ACodec  ( 8242): [OMX.google.h264.decoder] setPortMode on output to DynamicANWBuffer failed w/ err -1010
+12-23 07:47:18.247 E/OMXNodeInstance(  414): getParameter(0xf0d410b0:google.h264.decoder, ??(0x6f600011)) ERROR: UnsupportedIndex(0x8000101a)
+12-23 07:47:18.247 W/OMXNodeInstance(  414): [0xf0d410b0:google.h264.decoder] component does not support metadata mode; using fallback
+12-23 07:47:18.247 D/SoftVideoDecoderOMXComponent(  414): Color Aspects preference: 1 
+12-23 07:47:18.247 E/OMXNodeInstance(  414): setConfig(0xf0d410b0:google.h264.decoder, ConfigPriority(0x6f800002)) ERROR: UnsupportedIndex(0x8000101a)
+12-23 07:47:18.247 I/ACodec  ( 8242): codec does not support config priority (err -1010)
+12-23 07:47:18.247 E/OMXNodeInstance(  414): getConfig(0xf0d410b0:google.h264.decoder, ConfigAndroidVendorExtension(0x6f100004)) ERROR: UnsupportedIndex(0x8000101a)
+12-23 07:47:18.247 E/OMXNodeInstance(  414): getConfig(0xf0d410b0:google.h264.decoder, ??(0x7f000003)) ERROR: UnsupportedSetting(0x80001019)
+12-23 07:47:18.252 W/ResourceManagerService(  389): Ignoring request to add new resource entry with value <= 0
+12-23 07:47:18.253 D/SoftVideoDecoderOMXComponent(  414): Color Aspects preference: 1 
+12-23 07:47:18.254 I/OMXClient( 8242): IOmx service obtained
+12-23 07:47:18.254 I/OMXMaster(  414): makeComponentInstance(OMX.google.aac.decoder) in android.hardwar process
+12-23 07:47:18.254 E/OMXNodeInstance(  414): getConfig(0xf0d410b0:google.h264.decoder, ??(0x7f000003)) ERROR: UnsupportedSetting(0x80001019)
+12-23 07:47:18.256 E/OMXNodeInstance(  414): setConfig(0xf0d41190:google.aac.decoder, ConfigPriority(0x6f800002)) ERROR: Undefined(0x80001001)
+12-23 07:47:18.256 I/ACodec  ( 8242): codec does not support config priority (err -2147483648)
+12-23 07:47:18.256 E/OMXNodeInstance(  414): getConfig(0xf0d41190:google.aac.decoder, ConfigAndroidVendorExtension(0x6f100004)) ERROR: Undefined(0x80001001)
+12-23 07:47:18.256 D/SoftAAC2(  414): get OMX_IndexParamAudioAndroidAacDrcPresentation
+12-23 07:47:18.402 I/system_server(  475): oneway function results will be dropped but finished with status OK and parcel size 4
+12-23 07:47:18.411 I/system_server(  475): oneway function results will be dropped but finished with status OK and parcel size 4
+12-23 07:47:18.484 I/GabiFlixPlayer( 8242): sem referência embutida: o arquivo não tem faixas de legenda
+12-23 07:47:18.484 I/GabiFlixPlayer( 8242): legendas PT válidas: 0 de 1; referências baixadas: 0
+12-23 07:47:18.484 I/GabiFlixPlayer( 8242): alinhamento com 0 referência(s):
+12-23 07:47:18.484 I/GabiFlixPlayer( 8242):   sem referência (nem outro idioma, nem PT do hash) e menos de 2 PT para comparar: ranking antigo
+12-23 07:47:18.484 I/GabiFlixPlayer( 8242):   alinhadas: 0
+12-23 07:47:18.484 I/GabiFlixPlayer( 8242): pré-arranque: duração do ficheiro pelo cabeçalho 600 s; espera extra 0 ms (sonda 3123 ms desde o início, 131072 bytes)
+12-23 07:47:18.487 I/GabiFlixPlayer( 8242): tradução no aparelho: desligada (TV)
+12-23 07:47:18.487 I/GabiFlixPlayer( 8242): pré-arranque: fonte compatível com as legendas (ou sem prova): nada a fazer
+12-23 07:47:19.597 I/SoftAAC2(  414): Reconfiguring decoder: 0->44100 Hz, 0->1 channels
+12-23 07:47:19.597 D/SoftAAC2(  414): get OMX_IndexParamAudioAndroidAacDrcPresentation
+12-23 07:47:19.606 W/AudioFlinger(  325): createTrack_l(): mismatch between requested flags (00000008) and output flags (00000002)
+12-23 07:47:19.607 D/AudioFlinger(  325): Client defaulted notificationFrames to 5512 for frameCount 11025
+12-23 07:47:19.607 D/AF::TrackHandle(  325): OpPlayAudio: track:63 usage:1 not muted
+12-23 07:47:19.612 I/system_server(  475): oneway function results will be dropped but finished with status OK and parcel size 4
+12-23 07:47:19.612 I/chatty  (  475): uid=1000(system) Binder:475_F identical 2 lines
+12-23 07:47:19.612 I/system_server(  475): oneway function results will be dropped but finished with status OK and parcel size 4
+12-23 07:47:19.668 D/MediaCodec( 8242): [OMX.google.h264.decoder] setting dataspace on output surface to #104
+12-23 07:47:19.672 I/hwservicemanager(  157): getTransport: Cannot find entry android.hardware.graphics.allocator@4.0::IAllocator/default in either framework or device manifest.
+12-23 07:47:19.672 W/Gralloc4( 8242): allocator 3.x is not supported
+12-23 07:47:19.672 D/goldfish-address-space(  283): claimShared: Ask to claim region [0x3f8000000 0x3f8152000]
+12-23 07:47:19.747 D/SoftwareRenderer( 8242): setting dataspace on output surface to #104
+12-23 07:47:19.761 I/GFPERF  ( 8242): player +4431 ms: primeiro quadro (Vout)
+12-23 07:47:19.762 I/GabiFlixPlayer( 8242): ciclo: evento Vout, saídas=1
+12-23 07:47:19.790 W/APM::AudioPolicyEngine(  325): getDevicesForStrategy() unknown strategy: -1
+12-23 07:47:19.790 W/APM::AudioPolicyEngine(  325): getDevicesForStrategy() unknown strategy: -1
+12-23 07:47:19.792 D/AudioFlinger(  325): mixer(0xf4db7030) throttle end: throttle time(161)
+12-23 07:47:19.793 I/GFPERF  ( 8242): player +4462 ms: evento Playing
+12-23 07:47:19.794 I/system_server(  475): oneway function results will be dropped but finished with status OK and parcel size 4
+12-23 07:47:19.800 D/AudioTrack( 8242): getTimestamp_l(23): device stall time corrected using current time 245279625354
+12-23 07:47:19.801 D/goldfish-address-space(  283): claimShared: Ask to claim region [0x3f8152000 0x3f82a4000]
+12-23 07:47:19.870 I/GFPERF  ( 8242): player +4539 ms: tempo a andar (22 ms)
+12-23 07:47:19.870 I/GFPERF  ( 8242): player +4539 ms: a andar no ponto certo (22 ms)
+12-23 07:47:19.870 I/GabiFlixPlayer( 8242): créditos: começam em 570023 ms de 600023 ms (fim)
+12-23 07:47:19.982 D/AudioFlinger(  325): mixer(0xf4db7030) throttle end: throttle time(99)
+12-23 07:47:19.987 D/goldfish-address-space(  283): claimShared: Ask to claim region [0x3f82a4000 0x3f83f6000]
+12-23 07:47:20.062 I/GabiFlixPlayer( 8242): vista: faixa 1280x720 -> fica TextureView
+12-23 07:47:20.103 W/android.hardware.audio.service.ranchu(  269): TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-23 07:47:20.284 I/chatty  (  269): uid=1041(audioserver) HwBinder:269_2 identical 9 lines
+12-23 07:47:20.304 W/android.hardware.audio.service.ranchu(  269): TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-23 07:47:20.347 E/SurfaceFlinger(  334): Attempt to set frame rate on an unrecognized IGraphicBufferProducer
+12-23 07:47:20.361 W/android.hardware.audio.service.ranchu(  269): TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-23 07:47:20.458 I/chatty  (  269): uid=1041(audioserver) HwBinder:269_2 identical 4 lines
+12-23 07:47:20.485 W/android.hardware.audio.service.ranchu(  269): TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-23 07:47:20.518 D/AudioFlinger(  325): mixer(0xf4db7030) throttle end: throttle time(248)
+12-23 07:47:20.522 W/android.hardware.audio.service.ranchu(  269): TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-23 07:47:20.611 I/chatty  (  269): uid=1041(audioserver) HwBinder:269_2 identical 3 lines
+12-23 07:47:20.640 W/android.hardware.audio.service.ranchu(  269): TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-23 07:47:20.641 D/AudioFlinger(  325): mixer(0xf4db7030) throttle end: throttle time(61)
+12-23 07:47:20.655 W/android.hardware.audio.service.ranchu(  269): TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-23 07:47:20.944 I/chatty  (  269): uid=1041(audioserver) HwBinder:269_2 identical 11 lines
+12-23 07:47:20.983 W/android.hardware.audio.service.ranchu(  269): TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-23 07:47:20.986 I/GabiFlixPlayer( 8242): 4K real: imagem 1280x720
+12-23 07:47:20.996 W/android.hardware.audio.service.ranchu(  269): TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-23 07:47:21.310 I/chatty  (  269): uid=1041(audioserver) HwBinder:269_2 identical 11 lines
+12-23 07:47:21.348 W/android.hardware.audio.service.ranchu(  269): TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-23 07:47:21.353 I/GabiFlixPlayer( 8242): vistas do vídeo: TextureView(vídeo)
+12-23 07:47:21.354 I/GabiFlixPlayer( 8242): AUDIOSYNC T0 primeiro_quadro
+12-23 07:47:21.369 W/android.hardware.audio.service.ranchu(  269): TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-23 07:47:21.385 I/GabiFlixPlayer( 8242): AUDIOSYNC pronto (sem limite de dados; automático=true, começa 0 s depois de a legenda ficar ativa; resultado confiante vale 30 dias e não se reverifica; sem confiança: 1 nova tentativa em 45 s; salto grande = 600 s)
+12-23 07:47:21.386 I/GabiFlixPlayer( 8242): legenda PT embutida: não há

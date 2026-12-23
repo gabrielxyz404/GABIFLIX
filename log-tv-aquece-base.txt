@@ -1,0 +1,852 @@
+--------- beginning of main
+12-23 07:44:07.407 I/PermissionControllerServiceImpl(  703): Updating user sensitive for uid 10076
+12-23 07:44:07.411 I/Finsky  ( 2162): [2] nks.a(8): Clearing split related stale data.
+12-23 07:44:07.260 W/Binder:475_E(  475): type=1400 audit(0.0:40): avc: denied { getopt } for scontext=u:r:system_server:s0 tcontext=u:r:shell:s0 tclass=unix_stream_socket permissive=0
+12-23 07:44:07.465 I/Finsky  ( 2162): [297] hvg.run(26): Wrote row to frosting DB: 4
+--------- beginning of system
+12-23 07:44:07.469 I/ActivityManager(  475): Force stopping io.github.gabrielxyz404.gabiflix appid=10076 user=0: from pid 3193
+12-23 07:44:07.473 W/GCM     ( 1061): Unexpected forwarded intent: Intent { act=android.intent.action.PACKAGE_ADDED dat=package:io.github.gabrielxyz404.gabiflix flg=0x4000010 pkg=com.google.android.gms cmp=com.google.android.gms/.chimera.PersistentIntentOperationService (has extras) }
+12-23 07:44:07.474 I/FontLog ( 1061): Package io.github.gabrielxyz404.gabiflix has no metadata [CONTEXT service_id=132 ]
+12-23 07:44:07.474 I/cmd     ( 3193): oneway function results will be dropped but finished with status OK and parcel size 4
+12-23 07:44:07.474 W/GCM     ( 1061): Unexpected forwarded intent: Intent { act=android.intent.action.PACKAGE_ADDED dat=package:io.github.gabrielxyz404.gabiflix flg=0x4000010 pkg=com.google.android.gms cmp=com.google.android.gms/.chimera.PersistentIntentOperationService (has extras) }
+12-23 07:44:07.485 I/Finsky  ( 2162): [331] euw.accept(35): Asset module storage cleared for package io.github.gabrielxyz404.gabiflix.
+12-23 07:44:07.494 I/Finsky  ( 2162): [297] hvg.run(26): Wrote row to frosting DB: 5
+12-23 07:44:07.495 I/Finsky  ( 2162): [2] mps.run(40): Detected restoreservicev2://recovery not needed, will not run
+12-23 07:44:07.496 W/TextServicesManagerService(  475): no available spell checker services found
+12-23 07:44:07.497 W/Searchables(  475): No web search activity found
+12-23 07:44:07.497 I/Finsky  ( 2162): [208] mar.accept(5): SCH: Scheduling phonesky job Id: 12-1, CT: 1798011847462, Constraints: [{ L: 15000, D: 86400000, C: 1, I: 1, N: 1 }]
+12-23 07:44:07.500 I/Finsky  ( 2162): [208] mqf.apply(81): SCH: Scheduling 1 system job(s)
+12-23 07:44:07.500 I/Finsky  ( 2162): [208] mqf.apply(87): SCH: Scheduling system job Id: 9056, L: 14962, D: 53454381, C: false, I: false, N: 1
+12-23 07:44:07.518 I/Finsky  ( 2162): [204] tl.invoke(11): [ContentSync] finished, scheduled=true
+12-23 07:44:07.530 D/BoundBrokerSvc( 2772): onUnbind: Intent { act=com.google.android.gms.measurement.START pkg=com.google.android.gms }
+12-23 07:44:07.535 I/Auth    ( 2772): [SupervisedAccountIntentOperation] onHandleIntent(): android.intent.action.PACKAGE_ADDED
+12-23 07:44:07.538 D/BoundBrokerSvc( 2772): onBind: Intent { act=com.google.android.gms.common.BIND_SHARED_PREFS pkg=com.google.android.gms }
+12-23 07:44:07.538 D/BoundBrokerSvc( 2772): Loading bound service for intent: Intent { act=com.google.android.gms.common.BIND_SHARED_PREFS pkg=com.google.android.gms }
+12-23 07:44:07.538 I/PackageIntentOperation( 2772): Feature flags not enabled, skipping. [CONTEXT service_id=258 ]
+12-23 07:44:07.539 I/Auth    ( 2772): [SupervisedAccountIntentOperation] This operation is disabled
+12-23 07:44:07.549 D/BoundBrokerSvc( 2772): onUnbind: Intent { act=com.google.android.gms.common.BIND_SHARED_PREFS pkg=com.google.android.gms }
+12-23 07:44:07.549 I/Finsky  ( 2162): [331] vbw.c(2): registerListener
+12-23 07:44:07.549 I/Finsky  ( 2162): [331] heg.g(1): getDownloads()
+12-23 07:44:07.550 I/Finsky  ( 2162): [331] ph.run(14): Initialized AssetModuleDownloader.
+12-23 07:44:07.550 I/Finsky:background( 2555): [225] hbv.f(1): getDownloads()
+12-23 07:44:07.604 I/system_server(  475): Background concurrent copying GC freed 310630(9449KB) AllocSpace objects, 18(964KB) LOS objects, 49% free, 10MB/20MB, paused 3.789ms total 347.529ms
+12-23 07:44:07.683 I/akwz    ( 1061): Scheduling Phenotype for a PhenotypeSyncImmediately(6, org.chromium.net.cronet) one off with window [1, 2] in seconds [CONTEXT service_id=51 ]
+12-23 07:44:07.794 W/PhenotypeRegOp( 2772): Phenotype bulk registration failed [CONTEXT service_id=231 ]
+12-23 07:44:07.794 W/PhenotypeRegOp( 2772): java.util.concurrent.TimeoutException: Timed out waiting for Task
+12-23 07:44:07.794 W/PhenotypeRegOp( 2772): 	at apym.l(:com.google.android.gms@223616104@22.36.16 (180706-476895098):7)
+12-23 07:44:07.794 W/PhenotypeRegOp( 2772): 	at com.google.android.gms.common.config.PhenotypeRegistrationOperation.a(:com.google.android.gms@223616104@22.36.16 (180706-476895098):4)
+12-23 07:44:07.794 W/PhenotypeRegOp( 2772): 	at com.google.android.gms.common.config.PhenotypeRegistrationOperation.onHandleIntent(:com.google.android.gms@223616104@22.36.16 (180706-476895098):17)
+12-23 07:44:07.794 W/PhenotypeRegOp( 2772): 	at com.google.android.chimera.IntentOperation.onHandleIntent(:com.google.android.gms@223616104@22.36.16 (180706-476895098):2)
+12-23 07:44:07.794 W/PhenotypeRegOp( 2772): 	at lvp.onHandleIntent(:com.google.android.gms@223616104@22.36.16 (180706-476895098):4)
+12-23 07:44:07.794 W/PhenotypeRegOp( 2772): 	at duq.run(:com.google.android.gms@223616104@22.36.16 (180706-476895098):3)
+12-23 07:44:07.794 W/PhenotypeRegOp( 2772): 	at dup.run(:com.google.android.gms@223616104@22.36.16 (180706-476895098):11)
+12-23 07:44:07.794 W/PhenotypeRegOp( 2772): 	at bcuy.run(:com.google.android.gms@223616104@22.36.16 (180706-476895098):2)
+12-23 07:44:07.794 W/PhenotypeRegOp( 2772): 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+12-23 07:44:07.794 W/PhenotypeRegOp( 2772): 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+12-23 07:44:07.794 W/PhenotypeRegOp( 2772): 	at java.lang.Thread.run(Thread.java:923)
+12-23 07:44:07.805 E/PhenotypeRegOp( 2772): Attempting to overwrite config package for com.google.android.gms.games [CONTEXT service_id=231 ]
+12-23 07:44:07.806 E/PhenotypeRegOp( 2772): Attempting to overwrite config package for com.google.android.gms.maps#com.google.android.gms [CONTEXT service_id=231 ]
+12-23 07:44:07.807 E/PhenotypeRegOp( 2772): Attempting to overwrite config package for com.google.android.gms.udc [CONTEXT service_id=231 ]
+12-23 07:44:07.900 D/BoundBrokerSvc( 1061): onUnbind: Intent { act=com.google.android.gms.clearcut.bootcount.service.START dat=chimera-action:com.google.android.gms.clearcut.bootcount.service.START cmp=com.google.android.gms/.chimera.PersistentBoundBrokerService }
+12-23 07:44:07.913 I/LockboxService( 1061): Completed task: true [CONTEXT service_id=26 ]
+12-23 07:44:07.928 W/PeopleGmsPhenoRgstrIntentOp( 2772): Google Api connection failed
+12-23 07:44:08.004 I/akwz    ( 1061): Scheduling Phenotype for a PhenotypeSyncImmediately(6, com.google.android.gms.clearcut_client#com.google.android.katniss) one off with window [1, 2] in seconds [CONTEXT service_id=51 ]
+12-23 07:44:08.010 I/akxk    ( 1061): Removed 0 invalid users [CONTEXT service_id=51 ]
+12-23 07:44:08.025 I/akxk    ( 1061): Removed 0 invalid users [CONTEXT service_id=51 ]
+12-23 07:44:08.051 I/akwz    ( 1061): Scheduling Phenotype for a PhenotypeSyncImmediately(6, com.google.android.gms.lockbox) one off with window [1, 2] in seconds [CONTEXT service_id=51 ]
+12-23 07:44:08.125 I/akwz    ( 1061): Scheduling Phenotype for a PhenotypeSyncImmediately(16, com.google.android.gms.icing.mdd) one off with window [1, 2] in seconds [CONTEXT service_id=51 ]
+12-23 07:44:08.148 I/DynamiteModule( 1061): Considering local module com.google.android.gms.cronet_dynamite:0 and remote module com.google.android.gms.cronet_dynamite:1611
+12-23 07:44:08.148 I/DynamiteModule( 1061): Selected remote version of com.google.android.gms.cronet_dynamite, version >= 1611
+12-23 07:44:08.175 I/cr_CronetLibraryLoader( 1061): Cronet version: 105.0.5195.35, arch: i686
+12-23 07:44:08.177 D/ConnectivityService(  475): requestNetwork for uid/pid:10050/1061 NetworkRequest [ TRACK_DEFAULT id=26, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10050 AdministratorUids: [] RequestorUid: 10050 RequestorPackageName: com.google.android.gms] ]
+12-23 07:44:08.177 D/ConnectivityService(  475): NetReassign [26 : null → 100]
+12-23 07:44:08.178 D/Ethernet(  475): got request NetworkRequest [ TRACK_DEFAULT id=26, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10050 AdministratorUids: [] RequestorUid: 10050 RequestorPackageName: com.google.android.gms] ] with score 60 and providerId 2
+12-23 07:44:08.178 D/WifiNetworkFactory(  475): got request NetworkRequest [ TRACK_DEFAULT id=26, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10050 AdministratorUids: [] RequestorUid: 10050 RequestorPackageName: com.google.android.gms] ] with score 60 and providerId 2
+12-23 07:44:08.178 D/UntrustedWifiNetworkFactory(  475): got request NetworkRequest [ TRACK_DEFAULT id=26, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10050 AdministratorUids: [] RequestorUid: 10050 RequestorPackageName: com.google.android.gms] ] with score 60 and providerId 2
+12-23 07:44:08.178 D/ConnectivityService(  475): NetReassign [no changes]
+12-23 07:44:08.188 D/CompatibilityChangeReporter(  475): Compat change id reported: 135634846; UID 10051; state: DISABLED
+12-23 07:44:08.189 D/CompatibilityChangeReporter(  475): Compat change id reported: 143937733; UID 10051; state: DISABLED
+12-23 07:44:08.196 D/Zygote  (  264): Forked child process 3219
+12-23 07:44:08.197 I/ActivityManager(  475): Start proc 3219:com.google.android.tv/u0a51 for service {com.google.android.tv/com.android.tv.dvr.recorder.DvrRecordingService}
+12-23 07:44:08.205 W/ogle.android.t( 3219): Unexpected CPU variant for X86 using defaults: x86
+12-23 07:44:08.207 E/ogle.android.t( 3219): Not starting debugger since process cannot load the jdwp agent.
+12-23 07:44:08.211 W/ActivityManager(  475): Stopping service due to app idle: u0a51 -4s911ms com.google.android.tv/com.android.tv.dvr.recorder.DvrRecordingService
+12-23 07:44:08.215 D/ApplicationLoaders( 3219): Returning zygote-cached class loader: /system/framework/android.test.base.jar
+12-23 07:44:08.215 D/ApplicationLoaders( 3219): Returning zygote-cached class loader: /system/framework/android.hidl.base-V1.0-java.jar
+12-23 07:44:08.215 D/ApplicationLoaders( 3219): Returning zygote-cached class loader: /system/framework/android.hidl.manager-V1.0-java.jar
+12-23 07:44:08.215 D/ApplicationLoaders( 3219): Returning zygote-cached class loader: /system/framework/android.hidl.base-V1.0-java.jar
+12-23 07:44:08.216 I/ogle.android.t( 3219): The ClassLoaderContext is a special shared library.
+12-23 07:44:08.218 D/nativeloader( 3219): classloader namespace configured for unbundled product apk. library_path=/product/priv-app/TV/lib/x86:/product/priv-app/TV/TV.apk!/lib/x86:/product/lib:/system/product/lib
+12-23 07:44:08.223 D/NetworkSecurityConfig( 3219): No Network Security Config specified, using platform default
+12-23 07:44:08.223 D/NetworkSecurityConfig( 3219): No Network Security Config specified, using platform default
+12-23 07:44:08.639 I/Icing   ( 2772): Indexing com.google.android.gms-apps from com.google.android.gms
+12-23 07:44:08.666 I/Icing   ( 2772): Indexing done com.google.android.gms-apps
+12-23 07:44:08.687 I/Icing   ( 2772): Indexing com.google.android.gms-internal.3p:MobileApplication from com.google.android.gms
+12-23 07:44:08.691 I/Icing   ( 2772): Indexing done com.google.android.gms-internal.3p:MobileApplication
+12-23 07:44:08.718 D/DownloadManager( 1342): [1] Finished with status SUCCESS
+12-23 07:44:08.726 I/Finsky  ( 2162): [2] DownloadBroadcastReceiver.c(2): Intent received at DownloadBroadcastReceiver
+12-23 07:44:08.730 I/Finsky  ( 2162): [2] gzx.h(3): com.android.vending from 2 to 3.
+12-23 07:44:08.730 I/Finsky  ( 2162): [2] hal.s(8): com.android.vending: onSuccess
+12-23 07:44:08.730 I/Finsky  ( 2162): [2] hal.u(1): Download com.android.vending removed from DownloadQueue
+12-23 07:44:08.731 I/Finsky  ( 2162): [2] moe.f(6): RM: receive resource status onSuccess com.android.vending reason:  isis: , 3, 200
+12-23 07:44:08.734 I/ActivityManager(  475): Waited long enough for: ServiceRecord{8b7f75 u0 com.google.android.apps.mediashell/.MediaShellCastReceiverService}
+12-23 07:44:08.736 I/Finsky  ( 2162): [2] mxf.o(169): SU: Self-update ready to be installed, waiting for market to close.
+12-23 07:44:08.739 I/Finsky  ( 2162): [330] fof.run(5): DU: Stored data usage stats for package com.android.vending; completed bytes: 53284597.
+12-23 07:44:09.256 W/PrimesInit( 3219): Primes instant initialization
+12-23 07:44:09.260 I/TvApplication( 3219): Starting TV app 1.22(live_channels_20190721.00_RC04)
+12-23 07:44:09.260 I/TvApplication( 3219): Started TV app 1.22(live_channels_20190721.00_RC04)
+12-23 07:44:09.261 I/ActivityThread( 3219): handleStopService: token=android.os.BinderProxy@4449896 not found.
+12-23 07:44:09.267 W/Primes  ( 3219): background initialization
+12-23 07:44:09.272 I/PrimesTesting( 3219): GserviceFlagsSupplier.get()
+12-23 07:44:09.277 W/ActivityManager(  475): Service done with onDestroy, but executeNesting=2: ServiceRecord{f246ec8 u0 com.google.android.tv/com.android.tv.dvr.recorder.DvrRecordingService}
+12-23 07:44:09.280 D/CompatibilityChangeReporter(  475): Compat change id reported: 135634846; UID 10051; state: DISABLED
+12-23 07:44:09.281 D/CompatibilityChangeReporter(  475): Compat change id reported: 143937733; UID 10051; state: DISABLED
+12-23 07:44:09.285 D/Zygote  (  264): Forked child process 3253
+12-23 07:44:09.286 I/ActivityManager(  475): Start proc 3253:com.android.tv.common/u0a51 for content provider {com.google.android.tv/com.android.tv.common.CommonPreferenceProvider}
+12-23 07:44:09.289 W/droid.tv.commo( 3253): Unexpected CPU variant for X86 using defaults: x86
+12-23 07:44:09.290 E/droid.tv.commo( 3253): Not starting debugger since process cannot load the jdwp agent.
+12-23 07:44:09.297 D/ApplicationLoaders( 3253): Returning zygote-cached class loader: /system/framework/android.test.base.jar
+12-23 07:44:09.297 D/ApplicationLoaders( 3253): Returning zygote-cached class loader: /system/framework/android.hidl.base-V1.0-java.jar
+12-23 07:44:09.297 D/ApplicationLoaders( 3253): Returning zygote-cached class loader: /system/framework/android.hidl.manager-V1.0-java.jar
+12-23 07:44:09.297 D/ApplicationLoaders( 3253): Returning zygote-cached class loader: /system/framework/android.hidl.base-V1.0-java.jar
+12-23 07:44:09.298 I/droid.tv.commo( 3253): The ClassLoaderContext is a special shared library.
+12-23 07:44:09.299 D/nativeloader( 3253): classloader namespace configured for unbundled product apk. library_path=/product/priv-app/TV/lib/x86:/product/priv-app/TV/TV.apk!/lib/x86:/product/lib:/system/product/lib
+12-23 07:44:09.307 D/NetworkSecurityConfig( 3253): No Network Security Config specified, using platform default
+12-23 07:44:09.307 D/NetworkSecurityConfig( 3253): No Network Security Config specified, using platform default
+12-23 07:44:09.482 I/chromium( 2420): [2420:2420:INFO:debug_endpoint_manager_grpc_client.cc(365)] gRPC client channel state changed to GRPC_CHANNEL_TRANSIENT_FAILURE
+12-23 07:44:09.550 I/ActivityManager(  475): Killing 1380:com.android.keychain/1000 (adj 975): empty #17
+12-23 07:44:09.552 I/akxk    ( 1061): Removed 0 invalid users [CONTEXT service_id=51 ]
+12-23 07:44:09.555 W/PrimesInit( 3253): Primes instant initialization
+12-23 07:44:09.569 W/Primes  ( 3253): background initialization
+12-23 07:44:09.569 I/Zygote  (  264): Process 1380 exited due to signal 9 (Killed)
+12-23 07:44:09.572 I/TvApplication( 3253): Starting TV app 1.22(live_channels_20190721.00_RC04)
+12-23 07:44:09.572 I/TvApplication( 3253): Started TV app 1.22(live_channels_20190721.00_RC04)
+12-23 07:44:09.581 I/PrimesTesting( 3253): GserviceFlagsSupplier.get()
+12-23 07:44:09.593 I/libprocessgroup(  475): Successfully killed process cgroup uid 1000 pid 1380 in 42ms
+12-23 07:44:09.652 W/PhenotypeBackgroundRecv( 1809): #setContext not called in #onCreate, creating new ExecutorService.
+12-23 07:44:09.676 I/PhenotypeModule( 1013): PhenotypeModule.receiveBroadcast():388 onReceive() urgent = false
+12-23 07:44:09.676 I/PhenotypeModule( 1013): PhenotypeModule.maybeFetchAndUpdate():169 maybeFetchAndUpdate: forceRefresh=true
+12-23 07:44:09.677 I/PhenotypeModule( 1013): PhenotypeModule.receiveBroadcast():388 onReceive() urgent = false
+12-23 07:44:09.679 I/chatty  ( 1013): uid=10063(com.google.android.inputmethod.latin) identical 2 lines
+12-23 07:44:09.679 I/PhenotypeModule( 1013): PhenotypeModule.receiveBroadcast():388 onReceive() urgent = false
+12-23 07:44:09.710 I/PackageUpdateTaskChimer( 1061): Scheduling Phenotype config package catchup updates to be 86400 seconds from now (1798011849710) [CONTEXT service_id=51 ]
+12-23 07:44:09.714 I/akwz    ( 1061): Scheduling a periodic sync task every 14400 seconds, with flex of 1800 seconds [CONTEXT service_id=51 ]
+12-23 07:44:09.715 I/akwz    ( 1061): Scheduling adaptive one off task with window [14400, 604800] in seconds [CONTEXT service_id=51 ]
+12-23 07:44:10.060 W/ConfiguratorPhenotypeUt( 2772): Phenotype platform registration failed for com.google.android.platform.app_hibernation [CONTEXT service_id=204 ]
+12-23 07:44:10.060 W/ConfiguratorPhenotypeUt( 2772): java.util.concurrent.TimeoutException: Timed out waiting for Task
+12-23 07:44:10.060 W/ConfiguratorPhenotypeUt( 2772): 	at apym.l(:com.google.android.gms@223616104@22.36.16 (180706-476895098):7)
+12-23 07:44:10.060 W/ConfiguratorPhenotypeUt( 2772): 	at akya.g(:com.google.android.gms@223616104@22.36.16 (180706-476895098):4)
+12-23 07:44:10.060 W/ConfiguratorPhenotypeUt( 2772): 	at com.google.android.gms.platformconfigurator.PackageUpdateIntentOperation.b(:com.google.android.gms@223616104@22.36.16 (180706-476895098):0)
+12-23 07:44:10.060 W/ConfiguratorPhenotypeUt( 2772): 	at lrh.onHandleIntent(:com.google.android.gms@223616104@22.36.16 (180706-476895098):7)
+12-23 07:44:10.060 W/ConfiguratorPhenotypeUt( 2772): 	at com.google.android.gms.platformconfigurator.PackageUpdateIntentOperation.onHandleIntent(:com.google.android.gms@223616104@22.36.16 (180706-476895098):8)
+12-23 07:44:10.060 W/ConfiguratorPhenotypeUt( 2772): 	at com.google.android.chimera.IntentOperation.onHandleIntent(:com.google.android.gms@223616104@22.36.16 (180706-476895098):2)
+12-23 07:44:10.060 W/ConfiguratorPhenotypeUt( 2772): 	at lvp.onHandleIntent(:com.google.android.gms@223616104@22.36.16 (180706-476895098):4)
+12-23 07:44:10.060 W/ConfiguratorPhenotypeUt( 2772): 	at duq.run(:com.google.android.gms@223616104@22.36.16 (180706-476895098):3)
+12-23 07:44:10.060 W/ConfiguratorPhenotypeUt( 2772): 	at dup.run(:com.google.android.gms@223616104@22.36.16 (180706-476895098):11)
+12-23 07:44:10.060 W/ConfiguratorPhenotypeUt( 2772): 	at bcuy.run(:com.google.android.gms@223616104@22.36.16 (180706-476895098):2)
+12-23 07:44:10.060 W/ConfiguratorPhenotypeUt( 2772): 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+12-23 07:44:10.060 W/ConfiguratorPhenotypeUt( 2772): 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+12-23 07:44:10.060 W/ConfiguratorPhenotypeUt( 2772): 	at java.lang.Thread.run(Thread.java:923)
+12-23 07:44:10.095 I/Icing   ( 2772): updateResources: need to parse wls{com.google.android.gms}
+12-23 07:44:10.142 I/Icing   ( 2772): updateResources: need to parse wls{com.google.android.gms}
+12-23 07:44:10.273 I/PhenotypeModule( 1013): PhenotypeModule.receiveBroadcast():388 onReceive() urgent = false
+12-23 07:44:10.315 I/akwz    ( 1061): Scheduling Phenotype for a PhenotypeSyncImmediately(12, com.google.android.gms) one off with window [1, 2] in seconds [CONTEXT service_id=51 ]
+12-23 07:44:10.336 I/akwz    ( 1061): Scheduling Phenotype for a PhenotypeSyncImmediately(6, com.google.android.gms.people) one off with window [1, 2] in seconds [CONTEXT service_id=51 ]
+12-23 07:44:10.355 I/akwz    ( 1061): Scheduling Phenotype for a PhenotypeSyncImmediately(6, com.google.android.westworld) one off with window [1, 2] in seconds [CONTEXT service_id=51 ]
+12-23 07:44:10.365 I/akwz    ( 1061): Scheduling Phenotype for a PhenotypeSyncImmediately(6, com.google.android.libraries.internal.growth.growthkit#com.google.android.play.games) one off with window [1, 2] in seconds [CONTEXT service_id=51 ]
+12-23 07:44:10.383 I/akwz    ( 1061): Scheduling Phenotype for a PhenotypeSyncImmediately(6, com.google.android.libraries.notifications#com.google.android.play.games) one off with window [1, 2] in seconds [CONTEXT service_id=51 ]
+12-23 07:44:10.521 I/ActivityTaskManager(  475): START u0 {flg=0x10000000 cmp=io.github.gabrielxyz404.gabiflix/.tv.TvHomeActivity (has extras)} from uid 2000
+12-23 07:44:10.531 D/CompatibilityChangeReporter(  475): Compat change id reported: 135634846; UID 10076; state: DISABLED
+12-23 07:44:10.531 D/CompatibilityChangeReporter(  475): Compat change id reported: 143937733; UID 10076; state: ENABLED
+12-23 07:44:10.531 I/cmd     ( 3309): oneway function results will be dropped but finished with status OK and parcel size 4
+12-23 07:44:10.558 D/Zygote  (  264): Forked child process 3312
+12-23 07:44:10.569 I/ActivityManager(  475): Start proc 3312:io.github.gabrielxyz404.gabiflix/u0a76 for pre-top-activity {io.github.gabrielxyz404.gabiflix/io.github.gabrielxyz404.gabiflix.tv.TvHomeActivity}
+12-23 07:44:10.575 W/xyz404.gabifli( 3312): Unexpected CPU variant for X86 using defaults: x86
+12-23 07:44:10.577 E/xyz404.gabifli( 3312): Not starting debugger since process cannot load the jdwp agent.
+12-23 07:44:10.584 W/InputReader(  475): Device virtio_input_multi_touch_10 is associated with display ADISPLAY_ID_NONE.
+12-23 07:44:10.584 W/InputReader(  475): Device virtio_input_multi_touch_7 is associated with display ADISPLAY_ID_NONE.
+12-23 07:44:10.584 W/InputReader(  475): Device virtio_input_multi_touch_4 is associated with display ADISPLAY_ID_NONE.
+12-23 07:44:10.584 W/InputReader(  475): Device virtio_input_multi_touch_11 is associated with display ADISPLAY_ID_NONE.
+12-23 07:44:10.584 W/InputReader(  475): Device virtio_input_multi_touch_5 is associated with display ADISPLAY_ID_NONE.
+12-23 07:44:10.584 W/InputReader(  475): Device virtio_input_multi_touch_2 is associated with display ADISPLAY_ID_NONE.
+12-23 07:44:10.584 W/InputReader(  475): Device virtio_input_multi_touch_6 is associated with display ADISPLAY_ID_NONE.
+12-23 07:44:10.584 W/InputReader(  475): Device virtio_input_multi_touch_3 is associated with display ADISPLAY_ID_NONE.
+12-23 07:44:10.584 W/InputReader(  475): Device virtio_input_multi_touch_8 is associated with display ADISPLAY_ID_NONE.
+12-23 07:44:10.584 W/InputReader(  475): Device virtio_input_multi_touch_9 is associated with display ADISPLAY_ID_NONE.
+12-23 07:44:10.584 W/InputReader(  475): Device virtio_input_multi_touch_10 is associated with display ADISPLAY_ID_NONE.
+12-23 07:44:10.584 W/InputReader(  475): Device virtio_input_multi_touch_7 is associated with display ADISPLAY_ID_NONE.
+12-23 07:44:10.584 W/InputReader(  475): Device virtio_input_multi_touch_4 is associated with display ADISPLAY_ID_NONE.
+12-23 07:44:10.584 W/InputReader(  475): Device virtio_input_multi_touch_11 is associated with display ADISPLAY_ID_NONE.
+12-23 07:44:10.584 W/InputReader(  475): Device virtio_input_multi_touch_5 is associated with display ADISPLAY_ID_NONE.
+12-23 07:44:10.584 W/InputReader(  475): Device virtio_input_multi_touch_2 is associated with display ADISPLAY_ID_NONE.
+12-23 07:44:10.584 W/InputReader(  475): Device virtio_input_multi_touch_6 is associated with display ADISPLAY_ID_NONE.
+12-23 07:44:10.584 W/InputReader(  475): Device virtio_input_multi_touch_3 is associated with display ADISPLAY_ID_NONE.
+12-23 07:44:10.584 W/InputReader(  475): Device virtio_input_multi_touch_8 is associated with display ADISPLAY_ID_NONE.
+12-23 07:44:10.584 W/InputReader(  475): Device virtio_input_multi_touch_9 is associated with display ADISPLAY_ID_NONE.
+12-23 07:44:10.588 D/goldfish-address-space(  283): claimShared: Ask to claim region [0x3fc7ea000 0x3fcfd3000]
+12-23 07:44:10.704 D/NetworkSecurityConfig( 3312): No Network Security Config specified, using platform default
+12-23 07:44:10.704 D/NetworkSecurityConfig( 3312): No Network Security Config specified, using platform default
+12-23 07:44:10.734 I/android.vendin( 2162): oneway function results will be dropped but finished with status UNKNOWN_TRANSACTION and parcel size 0
+12-23 07:44:10.814 W/Looper  (  475): Slow dispatch took 112ms main h=com.android.server.job.JobSchedulerService$JobHandler c=null m=1
+12-23 07:44:10.845 D/libEGL  ( 3312): loaded /vendor/lib/egl/libEGL_emulation.so
+12-23 07:44:10.847 D/libEGL  ( 3312): loaded /vendor/lib/egl/libGLESv1_CM_emulation.so
+12-23 07:44:10.848 D/libEGL  ( 3312): loaded /vendor/lib/egl/libGLESv2_emulation.so
+12-23 07:44:10.857 D/goldfish-address-space(  283): claimShared: Ask to claim region [0x3fe78e000 0x3fef77000]
+12-23 07:44:10.919 W/Glide   ( 3312): Failed to find GeneratedAppGlideModule. You should include an annotationProcessor compile dependency on com.github.bumptech.glide:compiler in your application and a @GlideModule annotated AppGlideModule implementation or LibraryGlideModules will be silently ignored
+12-23 07:44:10.922 D/BoundBrokerSvc( 1061): onUnbind: Intent { act=com.google.android.gms.instantapps.START pkg=com.google.android.gms }
+12-23 07:44:10.923 I/TetheringManager( 3312): registerTetheringEventCallback:io.github.gabrielxyz404.gabiflix
+12-23 07:44:10.925 D/ConnectivityService(  475): requestNetwork for uid/pid:10076/3312 NetworkRequest [ TRACK_DEFAULT id=28, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10076 AdministratorUids: [] RequestorUid: 10076 RequestorPackageName: io.github.gabrielxyz404.gabiflix] ]
+12-23 07:44:10.925 D/ConnectivityService(  475): NetReassign [28 : null → 100]
+12-23 07:44:10.925 D/Ethernet(  475): got request NetworkRequest [ TRACK_DEFAULT id=28, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10076 AdministratorUids: [] RequestorUid: 10076 RequestorPackageName: io.github.gabrielxyz404.gabiflix] ] with score 60 and providerId 2
+12-23 07:44:10.925 D/WifiNetworkFactory(  475): got request NetworkRequest [ TRACK_DEFAULT id=28, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10076 AdministratorUids: [] RequestorUid: 10076 RequestorPackageName: io.github.gabrielxyz404.gabiflix] ] with score 60 and providerId 2
+12-23 07:44:10.925 D/UntrustedWifiNetworkFactory(  475): got request NetworkRequest [ TRACK_DEFAULT id=28, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10076 AdministratorUids: [] RequestorUid: 10076 RequestorPackageName: io.github.gabrielxyz404.gabiflix] ] with score 60 and providerId 2
+12-23 07:44:10.928 I/ActivityTaskManager(  475): START u0 {cmp=io.github.gabrielxyz404.gabiflix/.PlayerActivity (has extras)} from uid 10076
+12-23 07:44:10.931 D/ConnectivityService(  475): requestNetwork for uid/pid:10076/3312 NetworkRequest [ TRACK_DEFAULT id=29, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10076 AdministratorUids: [] RequestorUid: 10076 RequestorPackageName: io.github.gabrielxyz404.gabiflix] ]
+12-23 07:44:10.932 D/ConnectivityService(  475): NetReassign [29 : null → 100]
+12-23 07:44:10.932 D/Ethernet(  475): got request NetworkRequest [ TRACK_DEFAULT id=29, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10076 AdministratorUids: [] RequestorUid: 10076 RequestorPackageName: io.github.gabrielxyz404.gabiflix] ] with score 60 and providerId 2
+12-23 07:44:10.932 D/WifiNetworkFactory(  475): got request NetworkRequest [ TRACK_DEFAULT id=29, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10076 AdministratorUids: [] RequestorUid: 10076 RequestorPackageName: io.github.gabrielxyz404.gabiflix] ] with score 60 and providerId 2
+12-23 07:44:10.932 D/UntrustedWifiNetworkFactory(  475): got request NetworkRequest [ TRACK_DEFAULT id=29, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10076 AdministratorUids: [] RequestorUid: 10076 RequestorPackageName: io.github.gabrielxyz404.gabiflix] ] with score 60 and providerId 2
+12-23 07:44:10.937 W/ActivityTaskManager(  475): Tried to set launchTime (0) < mLastActivityLaunchTime (56064)
+12-23 07:44:10.937 W/InputReader(  475): Device virtio_input_multi_touch_10 is associated with display ADISPLAY_ID_NONE.
+12-23 07:44:10.937 W/InputReader(  475): Device virtio_input_multi_touch_7 is associated with display ADISPLAY_ID_NONE.
+12-23 07:44:10.937 W/InputReader(  475): Device virtio_input_multi_touch_4 is associated with display ADISPLAY_ID_NONE.
+12-23 07:44:10.937 W/InputReader(  475): Device virtio_input_multi_touch_11 is associated with display ADISPLAY_ID_NONE.
+12-23 07:44:10.937 W/InputReader(  475): Device virtio_input_multi_touch_5 is associated with display ADISPLAY_ID_NONE.
+12-23 07:44:10.937 W/InputReader(  475): Device virtio_input_multi_touch_2 is associated with display ADISPLAY_ID_NONE.
+12-23 07:44:10.937 W/InputReader(  475): Device virtio_input_multi_touch_6 is associated with display ADISPLAY_ID_NONE.
+12-23 07:44:10.937 W/InputReader(  475): Device virtio_input_multi_touch_3 is associated with display ADISPLAY_ID_NONE.
+12-23 07:44:10.937 W/InputReader(  475): Device virtio_input_multi_touch_8 is associated with display ADISPLAY_ID_NONE.
+12-23 07:44:10.937 W/InputReader(  475): Device virtio_input_multi_touch_9 is associated with display ADISPLAY_ID_NONE.
+12-23 07:44:10.938 W/InputReader(  475): Device virtio_input_multi_touch_10 is associated with display ADISPLAY_ID_NONE.
+12-23 07:44:10.938 W/InputReader(  475): Device virtio_input_multi_touch_7 is associated with display ADISPLAY_ID_NONE.
+12-23 07:44:10.938 W/InputReader(  475): Device virtio_input_multi_touch_4 is associated with display ADISPLAY_ID_NONE.
+12-23 07:44:10.938 W/InputReader(  475): Device virtio_input_multi_touch_11 is associated with display ADISPLAY_ID_NONE.
+12-23 07:44:10.938 W/InputReader(  475): Device virtio_input_multi_touch_5 is associated with display ADISPLAY_ID_NONE.
+12-23 07:44:10.938 W/InputReader(  475): Device virtio_input_multi_touch_2 is associated with display ADISPLAY_ID_NONE.
+12-23 07:44:10.938 W/InputReader(  475): Device virtio_input_multi_touch_6 is associated with display ADISPLAY_ID_NONE.
+12-23 07:44:10.938 W/InputReader(  475): Device virtio_input_multi_touch_3 is associated with display ADISPLAY_ID_NONE.
+12-23 07:44:10.938 W/InputReader(  475): Device virtio_input_multi_touch_8 is associated with display ADISPLAY_ID_NONE.
+12-23 07:44:10.938 W/InputReader(  475): Device virtio_input_multi_touch_9 is associated with display ADISPLAY_ID_NONE.
+12-23 07:44:11.034 I/GFLIFE  ( 3312): PlayerActivity.onCreate recriada=false
+12-23 07:44:11.037 I/GabiFlixPlayer( 3312): perfil=- legendas=- áudio=-
+12-23 07:44:11.038 I/GabiFlixPlayer( 3312): língua das legendas: pt (omissão)
+12-23 07:44:11.041 I/GabiFlixPlayer( 3312): motor: exo (preferência "auto") | TV
+12-23 07:44:11.052 I/GFPERF  ( 3312): player +18 ms: motor exo vai ser criado
+12-23 07:44:11.052 I/GabiFlixPlayer( 3312): buffer: 40 MB (1080p ou menos) | livre-limiar 1000 MB, total 1981 MB, pilha Java livre 506 MB, poucaMemoria=false, baixaRAM=false, pedido=false
+12-23 07:44:11.057 E/libc    ( 3312): Access denied finding property "vendor.display-size"
+12-23 07:44:11.061 I/ExoPlayerImpl( 3312): Init 29a5bf2 [AndroidXMedia3/1.4.1] [generic_x86, AOSP TV on x86, Google, 30]
+12-23 07:44:11.063 E/SELinux (  157): avc:  denied  { find } for interface=android.hardware.memtrack::IMemtrack sid=u:r:untrusted_app:s0:c76,c256,c512,c768 pid=3312 scontext=u:r:untrusted_app:s0:c76,c256,c512,c768 tcontext=u:object_r:hal_memtrack_hwservice:s0 tclass=hwservice_manager permissive=0
+12-23 07:44:11.063 E/memtrack( 3312): Couldn't load memtrack module
+12-23 07:44:11.063 I/xyz404.gabifli( 3312): Using smaps_rollup for pss collection
+12-23 07:44:11.091 I/system_server(  475): oneway function results will be dropped but finished with status OK and parcel size 4
+12-23 07:44:11.091 I/system_server(  475): oneway function results will be dropped but finished with status OK and parcel size 4
+12-23 07:44:11.092 I/GFPERF  ( 3312): player +58 ms: motor pronto
+12-23 07:44:11.092 I/GFPERF  ( 3312): player +58 ms: MediaPlayer pronto
+12-23 07:44:11.092 I/GabiFlixPlayer( 3312): arranque: ponto guardado 0 ms, exo abre do início
+12-23 07:44:11.094 I/system_server(  475): oneway function results will be dropped but finished with status OK and parcel size 4
+12-23 07:44:11.094 I/system_server(  475): oneway function results will be dropped but finished with status OK and parcel size 4
+12-23 07:44:11.096 I/GFPERF  ( 3312): player +62 ms: play() chamado
+12-23 07:44:11.097 I/GabiFlixPlayer( 3312): ciclo: onStart, tocando=false, tempo=0, escala=0, atraso=0, vista=TextureView 0x0, vout=true
+12-23 07:44:11.098 I/GabiFlixPlayer( 3312): ciclo: onResume, tocando=false, tempo=0, escala=0, atraso=0, vista=TextureView 0x0, vout=true
+12-23 07:44:11.120 D/HostConnection( 3312): HostConnection::get() New Host Connection established 0xf4726e30, tid 3334
+12-23 07:44:11.135 W/ConfiguratorPhenotypeUt( 1061): Phenotype bulk platform registration failed. [CONTEXT service_id=204 ]
+12-23 07:44:11.135 W/ConfiguratorPhenotypeUt( 1061): java.util.concurrent.TimeoutException: Timed out waiting for Task
+12-23 07:44:11.135 W/ConfiguratorPhenotypeUt( 1061): 	at apym.l(:com.google.android.gms@223616104@22.36.16 (180706-476895098):7)
+12-23 07:44:11.135 W/ConfiguratorPhenotypeUt( 1061): 	at akya.f(:com.google.android.gms@223616104@22.36.16 (180706-476895098):9)
+12-23 07:44:11.135 W/ConfiguratorPhenotypeUt( 1061): 	at com.google.android.gms.platformconfigurator.PhenotypeConfigurationUpdateListener.b(:com.google.android.gms@223616104@22.36.16 (180706-476895098):3)
+12-23 07:44:11.135 W/ConfiguratorPhenotypeUt( 1061): 	at com.google.android.gms.platformconfigurator.PhenotypeConfigurationUpdateListener.c(:com.google.android.gms@223616104@22.36.16 (180706-476895098):0)
+12-23 07:44:11.135 W/ConfiguratorPhenotypeUt( 1061): 	at com.google.android.gms.platformconfigurator.PhenotypeConfigurationUpdateListener.onHandleIntent(:com.google.android.gms@223616104@22.36.16 (180706-476895098):3)
+12-23 07:44:11.135 W/ConfiguratorPhenotypeUt( 1061): 	at com.google.android.chimera.IntentOperation.onHandleIntent(:com.google.android.gms@223616104@22.36.16 (180706-476895098):2)
+12-23 07:44:11.135 W/ConfiguratorPhenotypeUt( 1061): 	at lvp.onHandleIntent(:com.google.android.gms@223616104@22.36.16 (180706-476895098):4)
+12-23 07:44:11.135 W/ConfiguratorPhenotypeUt( 1061): 	at duq.run(:com.google.android.gms@223616104@22.36.16 (180706-476895098):3)
+12-23 07:44:11.135 W/ConfiguratorPhenotypeUt( 1061): 	at dup.run(:com.google.android.gms@223616104@22.36.16 (180706-476895098):11)
+12-23 07:44:11.135 W/ConfiguratorPhenotypeUt( 1061): 	at bcuy.run(:com.google.android.gms@223616104@22.36.16 (180706-476895098):2)
+12-23 07:44:11.135 W/ConfiguratorPhenotypeUt( 1061): 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+12-23 07:44:11.135 W/ConfiguratorPhenotypeUt( 1061): 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+12-23 07:44:11.135 W/ConfiguratorPhenotypeUt( 1061): 	at java.lang.Thread.run(Thread.java:923)
+12-23 07:44:11.138 D/HostConnection( 3312): HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-23 07:44:11.139 I/hwservicemanager(  157): getTransport: Cannot find entry android.hardware.configstore@1.0::ISurfaceFlingerConfigs/default in either framework or device manifest.
+12-23 07:44:11.143 D/EGL_emulation( 3312): eglCreateContext: 0xf4727c30: maj 3 min 0 rcv 3
+12-23 07:44:11.144 D/EGL_emulation( 3312): eglMakeCurrent: 0xf4727c30: ver 3 0 (tinfo 0xf4a7cff0) (first time)
+12-23 07:44:11.154 D/goldfish-address-space(  283): claimShared: Ask to claim region [0x3fef77000 0x3ff760000]
+12-23 07:44:11.157 I/hwservicemanager(  157): getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device manifest.
+12-23 07:44:11.157 I/Gralloc4( 3312): mapper 4.x is not supported
+12-23 07:44:11.159 D/HostConnection( 3312): createUnique: call
+12-23 07:44:11.159 D/HostConnection( 3312): HostConnection::get() New Host Connection established 0xf4726650, tid 3334
+12-23 07:44:11.159 D/goldfish-address-space( 3312): allocate: Ask for block of size 0x100
+12-23 07:44:11.159 D/goldfish-address-space( 3312): allocate: ioctl allocate returned offset 0x3fbffe000 size 0x2000
+12-23 07:44:11.164 I/Icing   ( 2772): Indexing com.google.android.gms-apps from com.google.android.gms
+12-23 07:44:11.177 D/HostConnection( 3312): HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-23 07:44:11.178 D/goldfish-address-space(  283): claimShared: Ask to claim region [0x3ff760000 0x3fff49000]
+12-23 07:44:11.179 D/goldfish-address-space(  283): claimShared: Ask to claim region [0x3fcfd3000 0x3fd7bc000]
+12-23 07:44:11.181 E/SurfaceFlinger(  334): Attempt to set frame rate on an unrecognized IGraphicBufferProducer
+12-23 07:44:11.191 I/Icing   ( 2772): Indexing done com.google.android.gms-apps
+12-23 07:44:11.191 I/Icing   ( 2772): Indexing com.google.android.gms-internal.3p:MobileApplication from com.google.android.gms
+12-23 07:44:11.196 I/Icing   ( 2772): Indexing com.google.android.gms-apps from com.google.android.gms
+12-23 07:44:11.197 I/Icing   ( 2772): Indexing done com.google.android.gms-apps
+12-23 07:44:11.198 I/Icing   ( 2772): Indexing done com.google.android.gms-internal.3p:MobileApplication
+12-23 07:44:11.663 I/OpenGLRenderer( 3312): Davey! duration=705ms; Flags=1, IntendedVsync=56434792818, Vsync=56568126146, OldestInputEvent=9223372036854775807, NewestInputEvent=0, HandleInputStart=56579763463, AnimationStart=56579764056, PerformTraversalsStart=56579778208, DrawStart=56657319285, SyncQueued=56660825786, SyncStart=56662294200, IssueDrawCommandsStart=56662317718, SwapBuffers=57060777309, FrameCompleted=57142223424, DequeueBufferDuration=34485, QueueBufferDuration=200078, GpuCompleted=0, 
+12-23 07:44:11.666 I/Choreographer( 3312): Skipped 33 frames!  The application may be doing too much work on its main thread.
+12-23 07:44:11.678 D/ArtManagerInternalImpl(  475): /data/misc/iorapd/io.github.gabrielxyz404.gabiflix/1/io.github.gabrielxyz404.gabiflix.PlayerActivity/compiled_traces/compiled_trace.pb doesn't exist
+12-23 07:44:11.678 I/ActivityTaskManager(  475): Displayed io.github.gabrielxyz404.gabiflix/.PlayerActivity: +1s142ms
+12-23 07:44:11.755 E/PhenotypeFlagCommitter( 1061): Retrieving snapshot for com.google.android.gms.phenotype failed
+12-23 07:44:11.755 E/PhenotypeFlagCommitter( 1061): java.util.concurrent.TimeoutException: Timed out waiting for Task
+12-23 07:44:11.755 E/PhenotypeFlagCommitter( 1061): 	at apym.l(:com.google.android.gms@223616104@22.36.16 (180706-476895098):7)
+12-23 07:44:11.755 E/PhenotypeFlagCommitter( 1061): 	at aksg.g(:com.google.android.gms@223616104@22.36.16 (180706-476895098):2)
+12-23 07:44:11.755 E/PhenotypeFlagCommitter( 1061): 	at aksg.i(:com.google.android.gms@223616104@22.36.16 (180706-476895098):2)
+12-23 07:44:11.755 E/PhenotypeFlagCommitter( 1061): 	at aksg.f(:com.google.android.gms@223616104@22.36.16 (180706-476895098):0)
+12-23 07:44:11.755 E/PhenotypeFlagCommitter( 1061): 	at akuh.c(:com.google.android.gms@223616104@22.36.16 (180706-476895098):4)
+12-23 07:44:11.755 E/PhenotypeFlagCommitter( 1061): 	at com.google.android.gms.phenotype.sync.HeterodyneSyncTaskChimeraService.f(:com.google.android.gms@223616104@22.36.16 (180706-476895098):61)
+12-23 07:44:11.755 E/PhenotypeFlagCommitter( 1061): 	at com.google.android.gms.phenotype.sync.HeterodyneSyncTaskChimeraService.a(:com.google.android.gms@223616104@22.36.16 (180706-476895098):4)
+12-23 07:44:11.755 E/PhenotypeFlagCommitter( 1061): 	at zmm.call(:com.google.android.gms@223616104@22.36.16 (180706-476895098):4)
+12-23 07:44:11.755 E/PhenotypeFlagCommitter( 1061): 	at java.util.concurrent.FutureTask.run(FutureTask.java:266)
+12-23 07:44:11.755 E/PhenotypeFlagCommitter( 1061): 	at oiz.c(:com.google.android.gms@223616104@22.36.16 (180706-476895098):6)
+12-23 07:44:11.755 E/PhenotypeFlagCommitter( 1061): 	at oiz.run(:com.google.android.gms@223616104@22.36.16 (180706-476895098):7)
+12-23 07:44:11.755 E/PhenotypeFlagCommitter( 1061): 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+12-23 07:44:11.755 E/PhenotypeFlagCommitter( 1061): 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+12-23 07:44:11.755 E/PhenotypeFlagCommitter( 1061): 	at ooc.run(:com.google.android.gms@223616104@22.36.16 (180706-476895098):0)
+12-23 07:44:11.755 E/PhenotypeFlagCommitter( 1061): 	at java.lang.Thread.run(Thread.java:923)
+12-23 07:44:11.810 I/GoogleInputMethodService( 1013): GoogleInputMethodService.onFinishInput():3466 
+12-23 07:44:11.810 I/GoogleInputMethodService( 1013): GoogleInputMethodService.onStartInput():2045 
+12-23 07:44:11.811 I/DeviceUnlockedTag( 1013): DeviceUnlockedTag.notifyDeviceLockStatusChanged():38 Notify device unlocked.
+12-23 07:44:11.826 D/ConnectivityService(  475): releasing NetworkRequest [ TRACK_DEFAULT id=29, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10076 AdministratorUids: [] RequestorUid: 10076 RequestorPackageName: io.github.gabrielxyz404.gabiflix] ] (release request)
+12-23 07:44:11.856 W/ServiceManager(  334): Permission failure: android.permission.ACCESS_SURFACE_FLINGER from uid=10076 pid=3312
+12-23 07:44:11.856 D/PermissionCache(  334): checking android.permission.ACCESS_SURFACE_FLINGER for uid=10076 => denied (113 us)
+12-23 07:44:11.890 W/System  (  475): A resource failed to call release. 
+12-23 07:44:11.890 W/System  (  475): A resource failed to call release. 
+12-23 07:44:12.023 I/Finsky:quick_launch( 2974): [2] jjo.onDestroy(8): IPC-SERVER: Stopping gRPC host service...
+12-23 07:44:12.023 I/android.vendin( 2162): oneway function results will be dropped but finished with status UNKNOWN_TRANSACTION and parcel size 0
+12-23 07:44:12.024 I/ActivityManager(  475): Killing 1552:com.android.localtransport/1000 (adj 975): empty #17
+12-23 07:44:12.027 I/Zygote  (  264): Process 1552 exited due to signal 9 (Killed)
+12-23 07:44:12.036 I/akwz    ( 1061): Scheduling Phenotype for a PhenotypeSyncImmediately(7, com.google.android.gms.games) one off with window [1, 2] in seconds [CONTEXT service_id=51 ]
+12-23 07:44:12.071 I/libprocessgroup(  475): Successfully killed process cgroup uid 1000 pid 1552 in 44ms
+12-23 07:44:12.220 I/PhenotypeModule( 1013): PhenotypeModule.receiveBroadcast():388 onReceive() urgent = false
+12-23 07:44:12.221 I/PhenotypeModule( 1013): PhenotypeModule.receiveBroadcast():388 onReceive() urgent = false
+12-23 07:44:12.241 I/akwz    ( 1061): Scheduling Phenotype for a PhenotypeSyncImmediately(13, com.google.android.finsky.instantapps) one off with window [1, 2] in seconds [CONTEXT service_id=51 ]
+12-23 07:44:12.248 D/CompatibilityChangeReporter( 2310): Compat change id reported: 119147584; UID 10056; state: ENABLED
+12-23 07:44:12.511 E/WifiService(  475): Permission violation - getConfiguredNetworks not allowed for uid=10049, packageName=com.google.android.tvrecommendations, reason=java.lang.SecurityException: UID 10049 has no location permission
+12-23 07:44:12.513 E/WifiService(  475): Permission violation - getConfiguredNetworks not allowed for uid=10049, packageName=com.google.android.tvrecommendations, reason=java.lang.SecurityException: UID 10049 has no location permission
+12-23 07:44:12.514 E/WifiService(  475): Permission violation - getConfiguredNetworks not allowed for uid=10049, packageName=com.google.android.tvrecommendations, reason=java.lang.SecurityException: UID 10049 has no location permission
+12-23 07:44:12.572 I/GabiFlixPlayer( 3312): hash=de770f48261e2016 tamanho=456077464 arquivo=f.mkv
+12-23 07:44:13.169 I/akwz    ( 1061): Scheduling Phenotype for a PhenotypeSyncImmediately(6, com.google.android.libraries.notifications.platform#com.google.android.play.games) one off with window [1, 2] in seconds [CONTEXT service_id=51 ]
+12-23 07:44:13.206 I/GabiFlixPlayer( 3312): Hash calculado, sem correspondência no OpenSubtitles; addon: 11 itens, PT=0, referências=0, hash igual=0
+12-23 07:44:13.210 I/GabiFlixPlayer( 3312): candidatas para baixar: 1 (do site: 1)
+12-23 07:44:13.224 I/akwz    ( 1061): Scheduling Phenotype for a PhenotypeSyncImmediately(6, com.google.android.gms.phenotype) one off with window [1, 2] in seconds [CONTEXT service_id=51 ]
+12-23 07:44:13.232 I/akwz    ( 1061): Scheduling Phenotype for a PhenotypeSyncImmediately(6, com.google.android.gms.checkin.binary) one off with window [1, 2] in seconds [CONTEXT service_id=51 ]
+12-23 07:44:13.804 I/katniss_search_KatnissReaper( 1881): Reap scheduled in non-Interactor process. Ignoring.
+12-23 07:44:13.806 I/katniss_interactor_KatnissReaper( 1147): Reap is already scheduled. Ignoring.
+12-23 07:44:13.806 I/katniss_interactor_KatnissReaper( 1147): #scheduleReap coroutine completed successfully.
+12-23 07:44:13.855 I/katniss_interactor_KatnissReaper( 1147): Reap is already scheduled. Ignoring.
+12-23 07:44:13.855 I/katniss_interactor_KatnissReaper( 1147): #scheduleReap coroutine completed successfully.
+12-23 07:44:13.855 I/katniss_search_KatnissReaper( 1881): Reap scheduled in non-Interactor process. Ignoring.
+12-23 07:44:13.856 I/katniss_interactor_KatnissReaper( 1147): Reap is already scheduled. Ignoring.
+12-23 07:44:13.856 I/katniss_interactor_KatnissReaper( 1147): #scheduleReap coroutine completed successfully.
+12-23 07:44:13.869 I/katniss_search_KatnissReaper( 1881): Reap scheduled in non-Interactor process. Ignoring.
+12-23 07:44:13.888 I/PhenotypeModule( 1013): PhenotypeModule.handlePhenotypeConfigurationUpdatesInternal():365 Latency of updating configurations from phenotype (experiment v4): 7
+12-23 07:44:13.889 I/PhenotypeModule( 1013): PhenotypeModule.handlePhenotypeConfigurationUpdates():264 Latency of updating configurations from phenotype (ExperimentV4): 7
+12-23 07:44:13.889 I/UrgentSignalsProcessor( 1013): UrgentSignalsProcessor.flagUpdated():97 Received flagsUpdated for urgent signal
+12-23 07:44:13.892 I/UrgentSignalsProcessor( 1013): UrgentSignalsProcessor.processSignals():117 Received signal: id: 576379183
+12-23 07:44:13.892 I/UrgentSignalsProcessor( 1013): UrgentSignalsProcessor.processSignals():126 Signal target module: 1
+12-23 07:44:13.892 I/UrgentSignalsProcessor( 1013): UrgentSignalsProcessor.processSignals():126 Signal target module: 1
+12-23 07:44:13.892 W/DynamiteModule( 1013): Local module descriptor class for com.google.android.gms.googlecertificates not found.
+12-23 07:44:13.894 I/PhenotypeModule( 1013): PhenotypeModule.lambda$fetchAndUpdate$1():221 fetchAndUpdate() : Success, hasFlags=true, flagCount=6, lastFetchStatus=December 23, 7:44 AM {reason=2, isFullFetch=true, success=true, isEmpty=false, isDelta=false, fetchedFlagsCount=6, deletedFlagsCount=368, updatedFlagsCount=3, totalTime=4213}
+12-23 07:44:13.902 I/DynamiteModule( 1013): Considering local module com.google.android.gms.googlecertificates:0 and remote module com.google.android.gms.googlecertificates:7
+12-23 07:44:13.902 I/DynamiteModule( 1013): Selected remote version of com.google.android.gms.googlecertificates, version >= 7
+12-23 07:44:13.929 W/DynamiteModule(  962): Local module descriptor class for com.google.android.gms.googlecertificates not found.
+12-23 07:44:13.971 I/VideoCapabilities( 3312): Unsupported profile 4 for video/mp4v-es
+12-23 07:44:13.976 E/android.hardware.audio.service.ranchu(  269): device/generic/goldfish/audio/primary_device.cpp:getParameters:234 failure: Result::NOT_SUPPORTED
+12-23 07:44:13.982 I/DynamiteModule(  962): Considering local module com.google.android.gms.googlecertificates:0 and remote module com.google.android.gms.googlecertificates:7
+12-23 07:44:13.982 I/DynamiteModule(  962): Selected remote version of com.google.android.gms.googlecertificates, version >= 7
+12-23 07:44:13.983 V/DynamiteModule(  962): Dynamite loader version >= 2, using loadModule2NoCrashUtils
+12-23 07:44:13.985 I/GabiFlixPlayer( 3312): motor Exo: faixas lidas: vídeo video/avc, áudio 2 (a tocar audio/mp4a-latm), legendas embutidas de texto 0
+12-23 07:44:13.985 I/GabiFlixPlayer( 3312): cadência: valor guardado da versão antiga (desligado) passa a ligado, uma vez
+12-23 07:44:13.991 I/OMXClient( 3312): IOmx service obtained
+12-23 07:44:13.992 I/OMXMaster(  414): makeComponentInstance(OMX.google.h264.decoder) in android.hardwar process
+12-23 07:44:13.998 D/SurfaceUtils( 3312): connecting to surface 0xeefc9738, reason connectToSurface
+12-23 07:44:13.998 I/MediaCodec( 3312): [OMX.google.h264.decoder] setting surface generation to 3391489
+12-23 07:44:13.998 D/SurfaceUtils( 3312): disconnecting from surface 0xeefc9738, reason connectToSurface(reconnect)
+12-23 07:44:13.998 D/SurfaceUtils( 3312): connecting to surface 0xeefc9738, reason connectToSurface(reconnect)
+12-23 07:44:13.998 E/OMXNodeInstance(  414): getExtensionIndex(0xf0d41740:google.h264.decoder, OMX.google.android.index.enableAndroidNativeBuffers) ERROR: UnsupportedIndex(0x8000101a)
+12-23 07:44:13.998 E/ACodec  ( 3312): [OMX.google.h264.decoder] setPortMode on output to DynamicANWBuffer failed w/ err -1010
+12-23 07:44:13.999 E/OMXNodeInstance(  414): getParameter(0xf0d41740:google.h264.decoder, ??(0x6f600011)) ERROR: UnsupportedIndex(0x8000101a)
+12-23 07:44:13.999 W/OMXNodeInstance(  414): [0xf0d41740:google.h264.decoder] component does not support metadata mode; using fallback
+12-23 07:44:13.999 D/SoftVideoDecoderOMXComponent(  414): Color Aspects preference: 1 
+12-23 07:44:13.999 E/OMXNodeInstance(  414): setConfig(0xf0d41740:google.h264.decoder, ConfigPriority(0x6f800002)) ERROR: UnsupportedIndex(0x8000101a)
+12-23 07:44:13.999 I/ACodec  ( 3312): codec does not support config priority (err -1010)
+12-23 07:44:13.999 E/OMXNodeInstance(  414): getConfig(0xf0d41740:google.h264.decoder, ConfigAndroidVendorExtension(0x6f100004)) ERROR: UnsupportedIndex(0x8000101a)
+12-23 07:44:13.999 E/OMXNodeInstance(  414): getConfig(0xf0d41740:google.h264.decoder, ??(0x7f000003)) ERROR: UnsupportedSetting(0x80001019)
+12-23 07:44:14.005 W/ResourceManagerService(  389): Ignoring request to add new resource entry with value <= 0
+12-23 07:44:14.007 I/OMXClient( 3312): IOmx service obtained
+12-23 07:44:14.007 I/OMXMaster(  414): makeComponentInstance(OMX.google.aac.decoder) in android.hardwar process
+12-23 07:44:14.009 D/SoftVideoDecoderOMXComponent(  414): Color Aspects preference: 1 
+12-23 07:44:14.009 E/OMXNodeInstance(  414): getConfig(0xf0d41740:google.h264.decoder, ??(0x7f000003)) ERROR: UnsupportedSetting(0x80001019)
+12-23 07:44:14.011 E/OMXNodeInstance(  414): setConfig(0xf0d40780:google.aac.decoder, ConfigPriority(0x6f800002)) ERROR: Undefined(0x80001001)
+12-23 07:44:14.011 I/ACodec  ( 3312): codec does not support config priority (err -2147483648)
+12-23 07:44:14.011 E/OMXNodeInstance(  414): getConfig(0xf0d40780:google.aac.decoder, ConfigAndroidVendorExtension(0x6f100004)) ERROR: Undefined(0x80001001)
+12-23 07:44:14.011 D/SoftAAC2(  414): get OMX_IndexParamAudioAndroidAacDrcPresentation
+12-23 07:44:14.026 I/.gms.persisten( 1061): Background young concurrent copying GC freed 55992(3457KB) AllocSpace objects, 0(0B) LOS objects, 16% free, 14MB/16MB, paused 3.085ms total 129.826ms
+12-23 07:44:14.056 I/katniss_search_KatnissReaper( 1881): Reap scheduled in non-Interactor process. Ignoring.
+12-23 07:44:14.060 I/katniss_interactor_KatnissReaper( 1147): Reap is already scheduled. Ignoring.
+12-23 07:44:14.060 I/katniss_interactor_KatnissReaper( 1147): #scheduleReap coroutine completed successfully.
+12-23 07:44:14.060 I/katniss_search_KatnissReaper( 1881): Reap scheduled in non-Interactor process. Ignoring.
+12-23 07:44:14.063 I/katniss_interactor_KatnissReaper( 1147): Reap is already scheduled. Ignoring.
+12-23 07:44:14.063 I/katniss_interactor_KatnissReaper( 1147): #scheduleReap coroutine completed successfully.
+12-23 07:44:14.102 I/system_server(  475): oneway function results will be dropped but finished with status OK and parcel size 4
+12-23 07:44:14.119 E/TaskPersister(  475): File error accessing recents directory (directory doesn't exist?).
+12-23 07:44:14.103 I/system_server(  475): oneway function results will be dropped but finished with status OK and parcel size 4
+12-23 07:44:14.128 I/ExperimentPackageManage( 1061): Package com.google.android.as name not found! Using module version.
+12-23 07:44:14.128 I/ExperimentPackageManage( 1061): Package com.android.refreshratecontrol name not found! Using module version.
+12-23 07:44:14.129 I/ExperimentPackageManage( 1061): Package com.google.android.as name not found! Using module version.
+12-23 07:44:14.129 I/ExperimentPackageManage( 1061): Package com.google.android.apps.nexuslauncher name not found! Using module version.
+12-23 07:44:14.137 I/ExperimentPackageManage( 1061): Package com.google.oslo name not found! Using module version.
+12-23 07:44:14.138 I/ExperimentPackageManage( 1061): Package com.google.android.art name not found! Using module version.
+12-23 07:44:14.138 I/ExperimentPackageManage( 1061): Package com.google.android.art name not found! Using module version.
+12-23 07:44:14.141 I/ExperimentPackageManage( 1061): Package com.android.media name not found! Using module version.
+12-23 07:44:14.141 I/ExperimentPackageManage( 1061): Package com.android.media.swcodec name not found! Using module version.
+12-23 07:44:14.142 I/ExperimentPackageManage( 1061): Package com.android.appsearch name not found! Using module version.
+12-23 07:44:14.142 I/ExperimentPackageManage( 1061): Package com.android.neuralnetworks name not found! Using module version.
+12-23 07:44:14.142 I/ExperimentPackageManage( 1061): Package com.google.android.odad name not found! Using module version.
+12-23 07:44:14.142 I/ExperimentPackageManage( 1061): Package com.android.media name not found! Using module version.
+12-23 07:44:14.143 I/ExperimentPackageManage( 1061): Package com.google.android.adservices.api name not found! Using module version.
+12-23 07:44:14.143 I/ExperimentPackageManage( 1061): Package com.google.android.as.oss name not found! Using module version.
+12-23 07:44:14.143 I/ExperimentPackageManage( 1061): Package 1 name not found! Using module version.
+12-23 07:44:14.146 I/katniss_interactor_KatnissReaper( 1147): Reap is already scheduled. Ignoring.
+12-23 07:44:14.146 I/katniss_interactor_KatnissReaper( 1147): #scheduleReap coroutine completed successfully.
+12-23 07:44:14.169 D/CompatibilityChangeReporter( 2772): Compat change id reported: 119147584; UID 10050; state: ENABLED
+12-23 07:44:14.176 I/katniss_search_KatnissReaper( 1881): Reap scheduled in non-Interactor process. Ignoring.
+12-23 07:44:14.272 D/BoundBrokerSvc( 2772): onUnbind: Intent { act=com.google.android.gms.feedback.internal.IFeedbackService dat=chimera-action:com.google.android.gms.feedback.internal.IFeedbackService cmp=com.google.android.gms/.chimera.GmsBoundBrokerService }
+12-23 07:44:14.345 I/droid.tv.commo( 3253): Waiting for a blocking GC ProfileSaver
+12-23 07:44:14.555 W/System  ( 2245): A resource failed to call end. 
+12-23 07:44:14.798 I/GabiFlixPlayer( 3312): sem referência embutida: o arquivo não tem faixas de legenda
+12-23 07:44:14.798 I/GabiFlixPlayer( 3312): legendas PT válidas: 0 de 1; referências baixadas: 0
+12-23 07:44:14.798 I/GabiFlixPlayer( 3312): alinhamento com 0 referência(s):
+12-23 07:44:14.798 I/GabiFlixPlayer( 3312):   sem referência (nem outro idioma, nem PT do hash) e menos de 2 PT para comparar: ranking antigo
+12-23 07:44:14.798 I/GabiFlixPlayer( 3312):   alinhadas: 0
+12-23 07:44:14.799 I/GabiFlixPlayer( 3312): pré-arranque: duração do ficheiro pelo cabeçalho 600 s; espera extra 0 ms (sonda 3761 ms desde o início, 131072 bytes)
+12-23 07:44:14.801 I/GabiFlixPlayer( 3312): tradução no aparelho: desligada (TV)
+12-23 07:44:14.801 I/GabiFlixPlayer( 3312): pré-arranque: fonte compatível com as legendas (ou sem prova): nada a fazer
+12-23 07:44:14.862 I/SystemUpdate( 2772): [Installation,ReceiverIntentOperation] Received intent: Intent { act=com.google.android.gms.update.BASE_MODULE_INIT cat=[targeted_intent_op_prefix:.update.control.ReceiverIntentOperation] cmp=com.google.android.gms/.chimera.GmsIntentOperationService }.
+12-23 07:44:14.865 I/Auth    ( 2772): [WorkAccount] update authenticator enabled for boot or update
+12-23 07:44:14.869 W/SystemServiceRegistry( 2772): No service published for: persistent_data_block
+12-23 07:44:14.870 I/Auth    ( 2772): [FRP,FrpUpdateIntentOperation] Frp is not supported for this device / user
+12-23 07:44:14.876 E/PhenotypeRegOp( 2772): Attempting to overwrite config package for com.google.android.gms.games [CONTEXT service_id=231 ]
+12-23 07:44:14.876 E/PhenotypeRegOp( 2772): Attempting to overwrite config package for com.google.android.gms.maps#com.google.android.gms [CONTEXT service_id=231 ]
+12-23 07:44:14.879 E/PhenotypeRegOp( 2772): Attempting to overwrite config package for com.google.android.gms.udc [CONTEXT service_id=231 ]
+12-23 07:44:14.880 I/SystemUpdate( 2772): [Execution,InstallationEventIntentOperation] Handling event of type 1.
+12-23 07:44:14.882 I/SystemUpdate( 2772): [Execution,InstallationIntentOperation] Received intent: Intent { act=com.google.android.gms.update.INSTALL_UPDATE cat=[targeted_intent_op_prefix:.update.execution.InstallationIntentOperation] cmp=com.google.android.gms/.chimera.GmsIntentOperationService }.
+12-23 07:44:14.882 I/SystemUpdate( 2772): [Execution,ExecutionManager] Action finished-execution executed for 0.00 seconds.
+12-23 07:44:14.897 I/Auth    ( 1061): [WorkAccountServiceImpl] init work authenticator
+12-23 07:44:14.902 E/WorkSourceUtil( 2772): Could not find package: com.google.android.gms.westworld
+12-23 07:44:14.904 E/WorkSourceUtil( 2772): Could not find package: com.google.android.gms.westworld
+12-23 07:44:14.919 I/Auth    ( 2772): [SupervisedAccountIntentOperation] onHandleIntent(): android.intent.action.BOOT_COMPLETED
+12-23 07:44:14.919 I/Auth    ( 2772): [SupervisedAccountIntentOperation] This operation is disabled
+12-23 07:44:14.919 W/Auth    ( 2772): [PubsubPeriodicSyncherRuntimeInit] Initializing periodic tasks, IntentAction=android.intent.action.BOOT_COMPLETED, InitRuntimeState=2
+12-23 07:44:14.936 I/NewModuleComplete( 2772): Received com.google.android.chimera.IntentOperation.NEW_MODULE(com.google.android.gms.chimera.GmsIntentOperationService,1,true)
+12-23 07:44:14.938 I/NewModuleHelper( 2772): Received com.google.android.chimera.container.NEW_MODULE_FINALIZE(1/0): com.google.android.gms.chimera.GmsIntentOperationService,1,true
+12-23 07:44:14.938 I/NewModuleHelper( 2772): Completed all new module init intents for all processes.
+12-23 07:44:14.939 E/akux    ( 1061): Phenotype API error. Event # bpfc@6bd9cf83, EventCode: 5 [CONTEXT service_id=51 ]
+12-23 07:44:14.939 E/akux    ( 1061): aktz: 29501: Stale snapshot (committed configuration changed) for com.google.android.tv#com.google.android.tv
+12-23 07:44:14.939 E/akux    ( 1061): 	at akvc.b(:com.google.android.gms@223616104@22.36.16 (180706-476895098):58)
+12-23 07:44:14.939 E/akux    ( 1061): 	at akva.g(:com.google.android.gms@223616104@22.36.16 (180706-476895098):0)
+12-23 07:44:14.939 E/akux    ( 1061): 	at akux.e(:com.google.android.gms@223616104@22.36.16 (180706-476895098):4)
+12-23 07:44:14.939 E/akux    ( 1061): 	at akux.f(:com.google.android.gms@223616104@22.36.16 (180706-476895098):2)
+12-23 07:44:14.939 E/akux    ( 1061): 	at zgx.ed(:com.google.android.gms@223616104@22.36.16 (180706-476895098):1)
+12-23 07:44:14.939 E/akux    ( 1061): 	at zhd.run(:com.google.android.gms@223616104@22.36.16 (180706-476895098):12)
+12-23 07:44:14.939 E/akux    ( 1061): 	at bcuy.run(:com.google.android.gms@223616104@22.36.16 (180706-476895098):2)
+12-23 07:44:14.939 E/akux    ( 1061): 	at oiz.c(:com.google.android.gms@223616104@22.36.16 (180706-476895098):6)
+12-23 07:44:14.939 E/akux    ( 1061): 	at oiz.run(:com.google.android.gms@223616104@22.36.16 (180706-476895098):8)
+12-23 07:44:14.939 E/akux    ( 1061): 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+12-23 07:44:14.939 E/akux    ( 1061): 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+12-23 07:44:14.939 E/akux    ( 1061): 	at ooc.run(:com.google.android.gms@223616104@22.36.16 (180706-476895098):0)
+12-23 07:44:14.939 E/akux    ( 1061): 	at java.lang.Thread.run(Thread.java:923)
+12-23 07:44:14.940 W/AsyncOperation( 1061): operation=CommitToConfigurationOperationCall, opStatusCode=29501 [CONTEXT service_id=51 ]
+12-23 07:44:14.940 W/AsyncOperation( 1061): OperationException[Status{statusCode=Stale snapshot (committed configuration changed) for com.google.android.tv#com.google.android.tv, resolution=null}]
+12-23 07:44:14.940 W/AsyncOperation( 1061): 	at akux.e(:com.google.android.gms@223616104@22.36.16 (180706-476895098):6)
+12-23 07:44:14.940 W/AsyncOperation( 1061): 	at akux.f(:com.google.android.gms@223616104@22.36.16 (180706-476895098):2)
+12-23 07:44:14.940 W/AsyncOperation( 1061): 	at zgx.ed(:com.google.android.gms@223616104@22.36.16 (180706-476895098):1)
+12-23 07:44:14.940 W/AsyncOperation( 1061): 	at zhd.run(:com.google.android.gms@223616104@22.36.16 (180706-476895098):12)
+12-23 07:44:14.940 W/AsyncOperation( 1061): 	at bcuy.run(:com.google.android.gms@223616104@22.36.16 (180706-476895098):2)
+12-23 07:44:14.940 W/AsyncOperation( 1061): 	at oiz.c(:com.google.android.gms@223616104@22.36.16 (180706-476895098):6)
+12-23 07:44:14.940 W/AsyncOperation( 1061): 	at oiz.run(:com.google.android.gms@223616104@22.36.16 (180706-476895098):8)
+12-23 07:44:14.940 W/AsyncOperation( 1061): 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+12-23 07:44:14.940 W/AsyncOperation( 1061): 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+12-23 07:44:14.940 W/AsyncOperation( 1061): 	at ooc.run(:com.google.android.gms@223616104@22.36.16 (180706-476895098):0)
+12-23 07:44:14.940 W/AsyncOperation( 1061): 	at java.lang.Thread.run(Thread.java:923)
+12-23 07:44:14.947 E/ContentProviderFlagSource( 3253): Could not commit to latest Phenotype flags, logging skew may occur
+12-23 07:44:14.950 I/RecoverableKeyStoreGms( 2772): [RecoverableKeyStoreGmsInitOperation] Initializing auth_folsom
+12-23 07:44:14.954 I/RescueParty(  475): Starting to observe: [android], updated namespace: storage_native_boot
+12-23 07:44:14.955 I/PackageWatchdog(  475): Updated health check state for package android: INACTIVE -> INACTIVE
+12-23 07:44:14.955 I/PackageWatchdog(  475): Syncing state, reason: observing new packages
+12-23 07:44:14.955 I/PackageWatchdog(  475): Not pruning observers, elapsed time: 0ms
+12-23 07:44:14.955 I/PackageWatchdog(  475): Cancelling state sync, nothing to sync
+12-23 07:44:14.955 D/PackageWatchdog(  475): rescue-party-observer added the following packages to monitor [android]
+12-23 07:44:14.955 I/PackageWatchdog(  475): Syncing state, reason: updated observers
+12-23 07:44:14.955 I/PackageWatchdog(  475): Not pruning observers, elapsed time: 0ms
+12-23 07:44:14.955 I/PackageWatchdog(  475): Scheduling next state sync in 172800000ms
+12-23 07:44:14.955 I/PackageWatchdog(  475): Saving observer state to file
+12-23 07:44:14.961 I/RecoverableKeyStoreGms( 2772): [RecoverableKeyStoreGmsInitOperation] Enabling com.google.android.gms.auth.folsom.service.FolsomPublicKeyUpdateService.
+12-23 07:44:14.969 I/RecoverableKeyStoreGms( 2772): [RecoverableKeyStoreGmsInitOperation] Enabling com.google.android.gms.auth.folsom.service.GcmReceiverService.
+12-23 07:44:14.973 I/Auth    ( 2772): [AuthManaged, PasswordComplexityHelperImpl] Updating password complexity components state.
+12-23 07:44:14.973 I/Auth    ( 2772): [AuthManaged, PasswordComplexityHelperImpl] Disabling com.google.android.gms.auth.managed.admin.DeviceAdminReceiver
+12-23 07:44:14.973 I/Auth    ( 2772): [AuthManaged, PasswordComplexityHelperImpl] Disabling com.google.android.gms.auth.managed.ui.SetNewPasswordActivity
+12-23 07:44:14.973 I/Auth    ( 2772): [AuthManaged, AuthManagedModuleInitIntentOperation] enabling com.google.android.gms.auth.managed.ui.EmmActivity
+12-23 07:44:14.974 I/Auth    ( 2772): [AuthManaged, AuthManagedModuleInitIntentOperation] enabling com.google.android.gms.auth.managed.ui.PhoneskyDpcInstallActivity
+12-23 07:44:14.976 W/Auth    ( 2772): [AuthManaged, SettingsSecurityDeviceOwnerChimeraActivity] device owner: n/a
+12-23 07:44:14.977 I/Auth    ( 2772): [AuthManaged, AuthManagedModuleInitIntentOperation] disabling com.google.android.gms.auth.managed.ui.SettingsSecurityDeviceOwnerActivity
+12-23 07:44:14.977 D/PackageWatchdog(  475): Getting all observed packages pending health checks
+12-23 07:44:14.977 I/PackageWatchdog(  475): Syncing health check requests for packages: {android}
+12-23 07:44:14.977 I/ExplicitHealthCheckController(  475): Service not ready to get health check supported packages. Binding...
+12-23 07:44:14.978 I/ExplicitHealthCheckController(  475): Explicit health check service is bound
+12-23 07:44:14.978 D/StorageManagerService(  475): Isolated storage local flag 0 and remote flag 0 resolved to true
+12-23 07:44:14.979 I/Auth    ( 2772): [AuthManaged, PasswordComplexityHelperImpl] Updating password complexity components state.
+12-23 07:44:14.979 I/Auth    ( 2772): [AuthManaged, PasswordComplexityHelperImpl] Disabling com.google.android.gms.auth.managed.admin.DeviceAdminReceiver
+12-23 07:44:14.980 I/Auth    ( 2772): [AuthManaged, PasswordComplexityHelperImpl] Disabling com.google.android.gms.auth.managed.ui.SetNewPasswordActivity
+12-23 07:44:14.981 I/Finsky:instant_app_inst( 2310): [213] InstantAppHygieneService.a(10): Scheduling job with period 86400000ms
+12-23 07:44:14.981 D/StorageManagerService(  475): Device Config flag for FUSE is enabled, turn Settings fuse flag on
+12-23 07:44:14.982 D/BoundBrokerSvc( 1061): onBind: Intent { act=com.google.android.gms.chimera.container.BIND_FIND_BUFFER_SIZE dat=chimera-action:com.google.android.gms.chimera.container.BIND_FIND_BUFFER_SIZE cmp=com.google.android.gms/.chimera.PersistentInternalBoundBrokerService }
+12-23 07:44:14.982 D/BoundBrokerSvc( 1061): Loading bound service for intent: Intent { act=com.google.android.gms.chimera.container.BIND_FIND_BUFFER_SIZE dat=chimera-action:com.google.android.gms.chimera.container.BIND_FIND_BUFFER_SIZE cmp=com.google.android.gms/.chimera.PersistentInternalBoundBrokerService }
+12-23 07:44:14.987 I/ExplicitHealthCheckController(  475): Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-23 07:44:14.987 I/ExplicitHealthCheckController(  475): Service initialized, syncing requests
+12-23 07:44:14.988 D/PackageWatchdog(  475): Getting all observed packages pending health checks
+12-23 07:44:14.988 I/PackageWatchdog(  475): Syncing health check requests for packages: {android}
+12-23 07:44:14.988 D/ExplicitHealthCheckController(  475): Getting health check supported packages
+12-23 07:44:14.994 I/ExplicitHealthCheckController(  475): Explicit health check supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-23 07:44:14.994 D/PackageWatchdog(  475): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-23 07:44:14.994 I/PackageWatchdog(  475): Updated health check state for package android: INACTIVE -> PASSED
+12-23 07:44:14.995 I/PackageWatchdog(  475): Syncing state, reason: updated health check supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-23 07:44:14.995 I/PackageWatchdog(  475): Removing 40ms from all packages on all observers
+12-23 07:44:14.995 I/PackageWatchdog(  475): Updated health check state for package android: PASSED -> PASSED
+12-23 07:44:14.995 I/PackageWatchdog(  475): Discarding observer rollback-observer. All packages expired
+12-23 07:44:14.995 I/PackageWatchdog(  475): Scheduling next state sync in 172799960ms
+12-23 07:44:14.995 D/ExplicitHealthCheckController(  475): Getting health check requested packages
+12-23 07:44:14.995 I/PackageWatchdog(  475): Saving observer state to file
+12-23 07:44:14.995 I/ExplicitHealthCheckController(  475): Explicit health check requested packages []
+12-23 07:44:14.995 I/ExplicitHealthCheckController(  475): No more health check requests, unbinding...
+12-23 07:44:14.995 I/ExplicitHealthCheckController(  475): Explicit health check service is unbound
+12-23 07:44:14.997 I/ActivityManager(  475): Killing 1179:com.android.tv.provision/u0a53 (adj 975): empty #17
+12-23 07:44:15.002 W/SystemServiceRegistry( 1061): No service published for: contexthub
+12-23 07:44:15.006 D/PackageWatchdog(  475): Getting all observed packages pending health checks
+12-23 07:44:15.006 I/PackageWatchdog(  475): Syncing health check requests for packages: {}
+12-23 07:44:15.006 I/ExplicitHealthCheckController(  475): Service not ready to get health check supported packages. Binding...
+12-23 07:44:15.006 I/ExplicitHealthCheckController(  475): Explicit health check service is bound
+12-23 07:44:15.008 I/ExplicitHealthCheckController(  475): Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-23 07:44:15.008 I/ExplicitHealthCheckController(  475): Service initialized, syncing requests
+12-23 07:44:15.008 D/PackageWatchdog(  475): Getting all observed packages pending health checks
+12-23 07:44:15.008 I/PackageWatchdog(  475): Syncing health check requests for packages: {}
+12-23 07:44:15.008 D/ExplicitHealthCheckController(  475): Getting health check supported packages
+12-23 07:44:15.008 I/ExplicitHealthCheckController(  475): Explicit health check supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-23 07:44:15.008 D/PackageWatchdog(  475): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-23 07:44:15.008 I/PackageWatchdog(  475): Updated health check state for package android: PASSED -> PASSED
+12-23 07:44:15.008 D/ExplicitHealthCheckController(  475): Getting health check requested packages
+12-23 07:44:15.008 I/ExplicitHealthCheckController(  475): Explicit health check requested packages []
+12-23 07:44:15.008 I/ExplicitHealthCheckController(  475): No more health check requests, unbinding...
+12-23 07:44:15.009 I/ExplicitHealthCheckController(  475): Explicit health check service is unbound
+12-23 07:44:15.014 I/SyncIntentOperation( 2772): Handling the intent: Intent { act=android.intent.action.BOOT_COMPLETED flg=0x89000010 pkg=com.google.android.gms cmp=com.google.android.gms/.chimera.GmsIntentOperationService (has extras) }. [CONTEXT service_id=80 ]
+12-23 07:44:15.022 I/GCoreUlr( 1061): WorldUpdater received intent Intent { act=com.google.android.location.reporting.ACTION_UPDATE_WORLD cmp=com.google.android.gms/com.google.android.location.reporting.service.DispatchingService (has extras) } with receiverAction init
+12-23 07:44:15.025 I/Checkin ( 2772): [EventLogChimeraService] Opted in for usage reporting: false
+12-23 07:44:15.033 I/AppDoctorManager( 2772): Updating appdoctor Uri Permissions.
+12-23 07:44:15.036 E/JavaBinder( 2772): !!! FAILED BINDER TRANSACTION !!!  (parcel size = 1056768)
+12-23 07:44:15.039 I/GCoreUlr( 1061): WorldUpdater:init: Ensuring that reporting is stopped because of reasons: (no Google accounts)
+12-23 07:44:15.040 W/GmsTaskScheduler( 2772): ScheduledCheckinGmsTaskService is not available. This may cause the task to be lost.
+12-23 07:44:15.042 D/BoundBrokerSvc( 1061): onUnbind: Intent { act=com.google.android.gms.chimera.container.BIND_FIND_BUFFER_SIZE dat=chimera-action:com.google.android.gms.chimera.container.BIND_FIND_BUFFER_SIZE cmp=com.google.android.gms/.chimera.PersistentInternalBoundBrokerService }
+12-23 07:44:15.043 I/Checkin ( 2772): [EventLogChimeraService] Accumulating logs since 1798011838246
+12-23 07:44:15.048 I/SnapshotHandler( 2772): Unable to retrieve flag snapshot for com.google.android.gms.dtdi#com.google.android.gms, using defaults.
+12-23 07:44:15.048 I/Fido    ( 2772): [FidoInitIntentOperation] Initializing Fido module, InitRuntimeState=2
+12-23 07:44:15.048 I/GCoreUlr( 1061): Unbound from all signal providers.
+12-23 07:44:15.048 I/Fido    ( 2772): [FidoInitIntentOperation] Unable to enable the component com.google.android.gms.fido.authenticator.ui.AuthenticatorActivity
+12-23 07:44:15.048 I/Fido    ( 2772): [FidoInitIntentOperation] Unable to enable the component com.google.android.gms.fido.client.ui.FidoClientActivity
+12-23 07:44:15.049 I/Fido    ( 2772): [FidoInitIntentOperation] Unable to enable the component com.google.android.gms.fido.fido2.ui.Fido2FullScreenActivity
+12-23 07:44:15.049 I/Fido    ( 2772): [FidoInitIntentOperation] Unable to enable the component com.google.android.gms.fido.u2f.U2fService
+12-23 07:44:15.049 I/Fido    ( 2772): [FidoInitIntentOperation] Unable to enable the component com.google.android.gms.fido.u2f.ui.AuthenticateActivity
+12-23 07:44:15.050 W/gle.android.gm( 2772): Accessing hidden method Landroid/net/ConnectivityManager;->isNetworkSupported(I)Z (greylist-max-p, reflection, denied)
+12-23 07:44:15.057 I/Zygote  (  264): Process 1179 exited due to signal 9 (Killed)
+12-23 07:44:15.059 I/Fido    ( 2772): [FidoInitIntentOperation] Unable to enable the component com.google.android.gms.fido.authenticator.service.cablev2.GcmReceiverService
+12-23 07:44:15.060 I/Fido    ( 2772): [FidoInitIntentOperation] Unable to enable the component com.google.android.gms.fido.authenticator.service.AuthenticatorService
+12-23 07:44:15.060 W/ActivityManager(  475): Unable to start service Intent { cmp=com.google.android.gms/.fido.authenticator.service.AuthenticatorService } U=0: not found
+12-23 07:44:15.062 D/BoundBrokerSvc( 2772): onBind: Intent { act=com.google.android.gms.auth.cryptauth.cryptauthservice.START pkg=com.google.android.gms }
+12-23 07:44:15.062 D/BoundBrokerSvc( 2772): Loading bound service for intent: Intent { act=com.google.android.gms.auth.cryptauth.cryptauthservice.START pkg=com.google.android.gms }
+12-23 07:44:15.062 I/BndSvcConfigHelper( 2772): No bound-service is registered for action: com.google.android.gms.auth.cryptauth.cryptauthservice.START
+12-23 07:44:15.062 I/BoundBrokerSvc( 2772): Bound service not available for: Intent { act=com.google.android.gms.auth.cryptauth.cryptauthservice.START pkg=com.google.android.gms }
+12-23 07:44:15.062 I/ChimeraSrvcProxy( 2772): com.google.android.gms.chimera.GmsBoundBrokerService returning NullBinder for action com.google.android.gms.auth.cryptauth.cryptauthservice.START
+12-23 07:44:15.078 I/ChimeraSrvcProxy( 2772): NullBinder for com.google.android.gms.auth.cryptauth.cryptauthservice.START throwing RemoteException due to Service without Chimera impl
+12-23 07:44:15.079 W/GmsClient( 2772): IGmsServiceBroker.getService failed
+12-23 07:44:15.079 W/GmsClient( 2772): android.os.RemoteException: Service without Chimera impl
+12-23 07:44:15.079 W/GmsClient( 2772): 	at dth.onTransact(:com.google.android.gms@223616104@22.36.16 (180706-476895098):2)
+12-23 07:44:15.079 W/GmsClient( 2772): 	at android.os.Binder.transact(Binder.java:1043)
+12-23 07:44:15.079 W/GmsClient( 2772): 	at nut.fj(:com.google.android.gms@223616104@22.36.16 (180706-476895098):5)
+12-23 07:44:15.079 W/GmsClient( 2772): 	at nsz.s(:com.google.android.gms@223616104@22.36.16 (180706-476895098):13)
+12-23 07:44:15.079 W/GmsClient( 2772): 	at ncr.run(:com.google.android.gms@223616104@22.36.16 (180706-476895098):5)
+12-23 07:44:15.079 W/GmsClient( 2772): 	at android.os.Handler.handleCallback(Handler.java:938)
+12-23 07:44:15.079 W/GmsClient( 2772): 	at android.os.Handler.dispatchMessage(Handler.java:99)
+12-23 07:44:15.079 W/GmsClient( 2772): 	at zla.hP(:com.google.android.gms@223616104@22.36.16 (180706-476895098):0)
+12-23 07:44:15.079 W/GmsClient( 2772): 	at zla.dispatchMessage(:com.google.android.gms@223616104@22.36.16 (180706-476895098):11)
+12-23 07:44:15.079 W/GmsClient( 2772): 	at android.os.Looper.loop(Looper.java:223)
+12-23 07:44:15.079 W/GmsClient( 2772): 	at android.os.HandlerThread.run(HandlerThread.java:67)
+12-23 07:44:15.084 I/MobileDataHub( 2772): Scheduling periodic tasks
+12-23 07:44:15.087 I/GCoreUlr( 1061): DispatchingService ignoring Intent { act=android.net.wifi.WIFI_STATE_CHANGED flg=0x4000010 (has extras) } because ULR inactive
+12-23 07:44:15.087 I/GCoreUlr( 1061): Unbound from all signal providers.
+12-23 07:44:15.087 I/GCoreUlr( 1061): Stopping handler for UlrDispSvcFast
+12-23 07:44:15.088 I/SnapshotHandler( 2772): Unable to retrieve flag snapshot for com.google.android.gms.maps#com.google.android.gms, using defaults.
+12-23 07:44:15.088 I/Google Maps Android API( 2772): Validating conditions for requesting maps_core feature. [CONTEXT service_id=71 ]
+12-23 07:44:15.089 I/Google Maps Android API( 2772): Is maps_core feature installed? 1 [CONTEXT service_id=71 ]
+12-23 07:44:15.089 I/libprocessgroup(  475): Successfully killed process cgroup uid 10053 pid 1179 in 88ms
+12-23 07:44:15.097 I/Google Maps Android API( 2772): cutoffSize=2147483648, internalFreeBytes=5744824320
+12-23 07:44:15.097 I/Google Maps Android API( 2772): Eligible to request maps_core feature. [CONTEXT service_id=71 ]
+12-23 07:44:15.098 I/Google Maps Android API( 2772): maps_core feature request succeeded. [CONTEXT service_id=71 ]
+12-23 07:44:15.099 I/MdiSyncModule( 2772): initializing module...
+12-23 07:44:15.106 I/MdiSyncModule( 2772): module initialization completed
+12-23 07:44:15.112 I/LockboxService( 1061): Completed task: true [CONTEXT service_id=26 ]
+12-23 07:44:15.119 W/MDM     ( 2772): [266] abpy.p: Q+ devices does not need device admin.
+12-23 07:44:15.122 I/NearbyFastPair( 2772): onInitRuntimeState isEnableWearableListener: false [CONTEXT service_id=265 ]
+12-23 07:44:15.128 I/NearbyDiscovery( 2772): Trigger rescan contextual cards [CONTEXT service_id=265 ]
+12-23 07:44:15.129 W/ActivityManager(  475): Unable to start service Intent { act=com.google.android.gms.nearby.discovery:ACTION_INIT_MESSAGES_PATH cmp=com.google.android.gms/.nearby.discovery.service.DiscoveryService } U=0: not found
+12-23 07:44:15.129 I/NearbyDiscovery( 2772): FastPair: HeadsetPieceImage, grant permission files:0 [CONTEXT service_id=265 ]
+12-23 07:44:15.131 I/NearbySharing( 2772): Runtime state initialization complete. Sharing is disabled for reason UNSUPPORTED_DEVICE_TYPE_TV. [CONTEXT service_id=194 ]
+12-23 07:44:15.133 W/ChimeraUtils( 2772): Module com.google.android.gms.phonesky_recovery has empty metadata display_name_string_id
+12-23 07:44:15.139 I/SnapshotHandler( 2772): Unable to retrieve flag snapshot for com.google.android.gms.phonesky_recovery, using defaults.
+12-23 07:44:15.141 W/PeoplePU( 2772): getComponentEnabledSetting failed.
+12-23 07:44:15.141 W/PeoplePU( 2772): java.lang.IllegalArgumentException: Unknown component: ComponentInfo{com.google.android.syncadapters.contacts/com.google.android.syncadapters.contacts.ProxyGalProvider}
+12-23 07:44:15.141 W/PeoplePU( 2772): 	at android.os.Parcel.createExceptionOrNull(Parcel.java:2378)
+12-23 07:44:15.141 W/PeoplePU( 2772): 	at android.os.Parcel.createException(Parcel.java:2358)
+12-23 07:44:15.141 W/PeoplePU( 2772): 	at android.os.Parcel.readException(Parcel.java:2341)
+12-23 07:44:15.141 W/PeoplePU( 2772): 	at android.os.Parcel.readException(Parcel.java:2283)
+12-23 07:44:15.141 W/PeoplePU( 2772): 	at android.content.pm.IPackageManager$Stub$Proxy.getComponentEnabledSetting(IPackageManager.java:6804)
+12-23 07:44:15.141 W/PeoplePU( 2772): 	at android.app.ApplicationPackageManager.getComponentEnabledSetting(ApplicationPackageManager.java:2723)
+12-23 07:44:15.141 W/PeoplePU( 2772): 	at akjg.b(:com.google.android.gms@223616104@22.36.16 (180706-476895098):1)
+12-23 07:44:15.141 W/PeoplePU( 2772): 	at ajpf.a(:com.google.android.gms@223616104@22.36.16 (180706-476895098):2)
+12-23 07:44:15.141 W/PeoplePU( 2772): 	at com.google.android.gms.people.api.init.PeopleModuleInitIntentOperation.b(:com.google.android.gms@223616104@22.36.16 (180706-476895098):5)
+12-23 07:44:15.141 W/PeoplePU( 2772): 	at lrf.onHandleIntent(:com.google.android.gms@223616104@22.36.16 (180706-476895098):2)
+12-23 07:44:15.141 W/PeoplePU( 2772): 	at com.google.android.chimera.IntentOperation.onHandleIntent(:com.google.android.gms@223616104@22.36.16 (180706-476895098):2)
+12-23 07:44:15.141 W/PeoplePU( 2772): 	at lvp.onHandleIntent(:com.google.android.gms@223616104@22.36.16 (180706-476895098):4)
+12-23 07:44:15.141 W/PeoplePU( 2772): 	at duq.run(:com.google.android.gms@223616104@22.36.16 (180706-476895098):3)
+12-23 07:44:15.141 W/PeoplePU( 2772): 	at dup.run(:com.google.android.gms@223616104@22.36.16 (180706-476895098):11)
+12-23 07:44:15.141 W/PeoplePU( 2772): 	at bcuy.run(:com.google.android.gms@223616104@22.36.16 (180706-476895098):2)
+12-23 07:44:15.141 W/PeoplePU( 2772): 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+12-23 07:44:15.141 W/PeoplePU( 2772): 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+12-23 07:44:15.141 W/PeoplePU( 2772): 	at java.lang.Thread.run(Thread.java:923)
+12-23 07:44:15.141 D/BoundBrokerSvc( 2772): onBind: Intent { act=com.google.android.gms.common.BIND_SHARED_PREFS pkg=com.google.android.gms }
+12-23 07:44:15.141 D/BoundBrokerSvc( 2772): Loading bound service for intent: Intent { act=com.google.android.gms.common.BIND_SHARED_PREFS pkg=com.google.android.gms }
+12-23 07:44:15.142 W/PeoplePU( 2772): getComponentEnabledSetting failed.
+12-23 07:44:15.142 W/PeoplePU( 2772): java.lang.IllegalArgumentException: Unknown component: ComponentInfo{com.google.android.syncadapters.contacts/com.google.android.syncadapters.contacts.ProxyGalProvider}
+12-23 07:44:15.142 W/PeoplePU( 2772): 	at android.os.Parcel.createExceptionOrNull(Parcel.java:2378)
+12-23 07:44:15.142 W/PeoplePU( 2772): 	at android.os.Parcel.createException(Parcel.java:2358)
+12-23 07:44:15.142 W/PeoplePU( 2772): 	at android.os.Parcel.readException(Parcel.java:2341)
+12-23 07:44:15.142 W/PeoplePU( 2772): 	at android.os.Parcel.readException(Parcel.java:2283)
+12-23 07:44:15.142 W/PeoplePU( 2772): 	at android.content.pm.IPackageManager$Stub$Proxy.getComponentEnabledSetting(IPackageManager.java:6804)
+12-23 07:44:15.142 W/PeoplePU( 2772): 	at android.app.ApplicationPackageManager.getComponentEnabledSetting(ApplicationPackageManager.java:2723)
+12-23 07:44:15.142 W/PeoplePU( 2772): 	at akjg.b(:com.google.android.gms@223616104@22.36.16 (180706-476895098):1)
+12-23 07:44:15.142 W/PeoplePU( 2772): 	at ajpf.g(:com.google.android.gms@223616104@22.36.16 (180706-476895098):1)
+12-23 07:44:15.142 W/PeoplePU( 2772): 	at ajpf.a(:com.google.android.gms@223616104@22.36.16 (180706-476895098):4)
+12-23 07:44:15.142 W/PeoplePU( 2772): 	at com.google.android.gms.people.api.init.PeopleModuleInitIntentOperation.b(:com.google.android.gms@223616104@22.36.16 (180706-476895098):5)
+12-23 07:44:15.142 W/PeoplePU( 2772): 	at lrf.onHandleIntent(:com.google.android.gms@223616104@22.36.16 (180706-476895098):2)
+12-23 07:44:15.142 W/PeoplePU( 2772): 	at com.google.android.chimera.IntentOperation.onHandleIntent(:com.google.android.gms@223616104@22.36.16 (180706-476895098):2)
+12-23 07:44:15.142 W/PeoplePU( 2772): 	at lvp.onHandleIntent(:com.google.android.gms@223616104@22.36.16 (180706-476895098):4)
+12-23 07:44:15.142 W/PeoplePU( 2772): 	at duq.run(:com.google.android.gms@223616104@22.36.16 (180706-476895098):3)
+12-23 07:44:15.142 W/PeoplePU( 2772): 	at dup.run(:com.google.android.gms@223616104@22.36.16 (180706-476895098):11)
+12-23 07:44:15.142 W/PeoplePU( 2772): 	at bcuy.run(:com.google.android.gms@223616104@22.36.16 (180706-476895098):2)
+12-23 07:44:15.142 W/PeoplePU( 2772): 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+12-23 07:44:15.142 W/PeoplePU( 2772): 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+12-23 07:44:15.142 W/PeoplePU( 2772): 	at java.lang.Thread.run(Thread.java:923)
+12-23 07:44:15.143 W/PeoplePU( 2772): Exceptions when checking package
+12-23 07:44:15.143 W/PeoplePU( 2772): android.content.pm.PackageManager$NameNotFoundException: com.google.android.syncadapters.contacts
+12-23 07:44:15.143 W/PeoplePU( 2772): 	at android.app.ApplicationPackageManager.getApplicationInfoAsUser(ApplicationPackageManager.java:423)
+12-23 07:44:15.143 W/PeoplePU( 2772): 	at android.app.ApplicationPackageManager.getApplicationInfo(ApplicationPackageManager.java:412)
+12-23 07:44:15.143 W/PeoplePU( 2772): 	at akjg.a(:com.google.android.gms@223616104@22.36.16 (180706-476895098):1)
+12-23 07:44:15.143 W/PeoplePU( 2772): 	at ajpf.g(:com.google.android.gms@223616104@22.36.16 (180706-476895098):2)
+12-23 07:44:15.143 W/PeoplePU( 2772): 	at ajpf.a(:com.google.android.gms@223616104@22.36.16 (180706-476895098):4)
+12-23 07:44:15.143 W/PeoplePU( 2772): 	at com.google.android.gms.people.api.init.PeopleModuleInitIntentOperation.b(:com.google.android.gms@223616104@22.36.16 (180706-476895098):5)
+12-23 07:44:15.143 W/PeoplePU( 2772): 	at lrf.onHandleIntent(:com.google.android.gms@223616104@22.36.16 (180706-476895098):2)
+12-23 07:44:15.143 W/PeoplePU( 2772): 	at com.google.android.chimera.IntentOperation.onHandleIntent(:com.google.android.gms@223616104@22.36.16 (180706-476895098):2)
+12-23 07:44:15.143 W/PeoplePU( 2772): 	at lvp.onHandleIntent(:com.google.android.gms@223616104@22.36.16 (180706-476895098):4)
+12-23 07:44:15.143 W/PeoplePU( 2772): 	at duq.run(:com.google.android.gms@223616104@22.36.16 (180706-476895098):3)
+12-23 07:44:15.143 W/PeoplePU( 2772): 	at dup.run(:com.google.android.gms@223616104@22.36.16 (180706-476895098):11)
+12-23 07:44:15.143 W/PeoplePU( 2772): 	at bcuy.run(:com.google.android.gms@223616104@22.36.16 (180706-476895098):2)
+12-23 07:44:15.143 W/PeoplePU( 2772): 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+12-23 07:44:15.143 W/PeoplePU( 2772): 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+12-23 07:44:15.143 W/PeoplePU( 2772): 	at java.lang.Thread.run(Thread.java:923)
+12-23 07:44:15.143 W/GalProviderController( 2772): GAL1 package doesn't exist or disabled.
+12-23 07:44:15.145 D/BoundBrokerSvc( 2772): onUnbind: Intent { act=com.google.android.gms.common.BIND_SHARED_PREFS pkg=com.google.android.gms }
+12-23 07:44:15.147 D/BoundBrokerSvc( 2772): onBind: Intent { act=com.google.android.gms.common.BIND_SHARED_PREFS pkg=com.google.android.gms }
+12-23 07:44:15.147 D/BoundBrokerSvc( 2772): Loading bound service for intent: Intent { act=com.google.android.gms.common.BIND_SHARED_PREFS pkg=com.google.android.gms }
+12-23 07:44:15.148 D/BoundBrokerSvc( 2772): onUnbind: Intent { act=com.google.android.gms.common.BIND_SHARED_PREFS pkg=com.google.android.gms }
+12-23 07:44:15.156 I/DeletedNullContactsCleanup( 2772): Scheduling the service.
+12-23 07:44:15.184 I/BackupAndSyncValidation( 2772): Scheduling the service.
+12-23 07:44:15.209 I/PeopleInitIntentOp( 2772): Not initializing debuggability [CONTEXT service_id=5 ]
+12-23 07:44:15.222 W/ChimeraUtils( 2772): Module com.google.android.gms.smartdevice has empty metadata display_name_string_id
+12-23 07:44:15.229 I/keystore(  385): del USRPKEY_unstable.c7202ece89390c490b1b94d5b71225e1.A2491639474729293360 10050
+12-23 07:44:15.229 I/keystore(  385): del USRSKEY_unstable.c7202ece89390c490b1b94d5b71225e1.A2491639474729293360 10050
+12-23 07:44:15.232 I/SnapshotHandler( 2772): Unable to retrieve flag snapshot for com.google.android.gms.subscribedfeeds, using defaults.
+12-23 07:44:15.233 I/keystore(  385): del USRCERT_unstable.c7202ece89390c490b1b94d5b71225e1.A2491639474729293360 10050
+12-23 07:44:15.233 I/keystore(  385): del CACERT_unstable.c7202ece89390c490b1b94d5b71225e1.A2491639474729293360 10050
+12-23 07:44:15.234 I/SubscribedFeeds( 2772): Collected 10 certs in 1ms [CONTEXT service_id=250 ]
+12-23 07:44:15.245 D/BiometricService(  475): Authenticator ID(0) OEMStrength: 15 updatedStrength: 15 modality 2 authenticator: com.android.server.biometrics.fingerprint.FingerprintAuthenticator@7c10ebf, authenticatorID 0 cannot participate in Keystore operations
+12-23 07:44:15.247 I/keystore(  385): del USRPKEY_unstable.c7202ece89390c490b1b94d5b71225e1.A2491639474729293360 10050
+12-23 07:44:15.247 I/keystore(  385): del USRCERT_unstable.c7202ece89390c490b1b94d5b71225e1.A2491639474729293360 10050
+12-23 07:44:15.247 I/keystore(  385): del CACERT_unstable.c7202ece89390c490b1b94d5b71225e1.A2491639474729293360 10050
+12-23 07:44:15.247 I/keystore(  385): del USRPKEY_unstable.c7202ece89390c490b1b94d5b71225e1.B2491639474729293360 10050
+12-23 07:44:15.248 I/keystore(  385): del USRSKEY_unstable.c7202ece89390c490b1b94d5b71225e1.B2491639474729293360 10050
+12-23 07:44:15.248 I/keystore(  385): del USRCERT_unstable.c7202ece89390c490b1b94d5b71225e1.B2491639474729293360 10050
+12-23 07:44:15.248 I/keystore(  385): del CACERT_unstable.c7202ece89390c490b1b94d5b71225e1.B2491639474729293360 10050
+12-23 07:44:15.259 W/SystemServiceRegistry( 2245): No service published for: persistent_data_block
+12-23 07:44:15.268 I/keystore(  385): del USRPKEY_unstable.c7202ece89390c490b1b94d5b71225e1.A4521269263015934312 10050
+12-23 07:44:15.268 I/keystore(  385): del USRSKEY_unstable.c7202ece89390c490b1b94d5b71225e1.A4521269263015934312 10050
+12-23 07:44:15.268 I/keystore(  385): del USRCERT_unstable.c7202ece89390c490b1b94d5b71225e1.A4521269263015934312 10050
+12-23 07:44:15.268 I/keystore(  385): del CACERT_unstable.c7202ece89390c490b1b94d5b71225e1.A4521269263015934312 10050
+12-23 07:44:15.275 I/keystore(  385): del USRPKEY_unstable.c7202ece89390c490b1b94d5b71225e1.A4521269263015934312 10050
+12-23 07:44:15.275 I/keystore(  385): del USRCERT_unstable.c7202ece89390c490b1b94d5b71225e1.A4521269263015934312 10050
+12-23 07:44:15.275 I/keystore(  385): del CACERT_unstable.c7202ece89390c490b1b94d5b71225e1.A4521269263015934312 10050
+12-23 07:44:15.275 I/keystore(  385): del USRPKEY_unstable.c7202ece89390c490b1b94d5b71225e1.B4521269263015934312 10050
+12-23 07:44:15.275 I/keystore(  385): del USRSKEY_unstable.c7202ece89390c490b1b94d5b71225e1.B4521269263015934312 10050
+12-23 07:44:15.275 I/keystore(  385): del USRCERT_unstable.c7202ece89390c490b1b94d5b71225e1.B4521269263015934312 10050
+12-23 07:44:15.275 I/keystore(  385): del CACERT_unstable.c7202ece89390c490b1b94d5b71225e1.B4521269263015934312 10050
+12-23 07:44:15.342 I/SoftAAC2(  414): Reconfiguring decoder: 0->44100 Hz, 0->1 channels
+12-23 07:44:15.342 D/SoftAAC2(  414): get OMX_IndexParamAudioAndroidAacDrcPresentation
+12-23 07:44:15.357 I/GCoreUlr( 1061): DispatchingService ignoring Intent { act=android.net.wifi.WIFI_STATE_CHANGED flg=0x4000010 (has extras) } because ULR inactive
+12-23 07:44:15.365 D/MediaCodec( 3312): [OMX.google.h264.decoder] setting dataspace on output surface to #104
+12-23 07:44:15.371 I/GCoreUlr( 1061): WorldUpdater received intent Intent { act=com.google.android.location.reporting.ACTION_UPDATE_WORLD cmp=com.google.android.gms/com.google.android.location.reporting.service.DispatchingService (has extras) } with receiverAction init
+12-23 07:44:15.373 I/hwservicemanager(  157): getTransport: Cannot find entry android.hardware.graphics.allocator@4.0::IAllocator/default in either framework or device manifest.
+12-23 07:44:15.373 W/Gralloc4( 3312): allocator 3.x is not supported
+12-23 07:44:15.374 D/goldfish-address-space(  283): claimShared: Ask to claim region [0x3fd7bc000 0x3fd90e000]
+12-23 07:44:15.471 D/SoftwareRenderer( 3312): setting dataspace on output surface to #104
+12-23 07:44:15.480 W/AudioFlinger(  325): createTrack_l(): mismatch between requested flags (00000008) and output flags (00000002)
+12-23 07:44:15.480 D/AudioFlinger(  325): Client defaulted notificationFrames to 5512 for frameCount 11025
+12-23 07:44:15.481 D/AF::TrackHandle(  325): OpPlayAudio: track:56 usage:1 not muted
+12-23 07:44:15.484 I/system_server(  475): oneway function results will be dropped but finished with status OK and parcel size 4
+12-23 07:44:15.485 I/chatty  (  475): uid=1000(system) Binder:475_D identical 2 lines
+12-23 07:44:15.485 I/system_server(  475): oneway function results will be dropped but finished with status OK and parcel size 4
+12-23 07:44:15.493 I/GFPERF  ( 3312): player +4460 ms: primeiro quadro (Vout)
+12-23 07:44:15.493 I/GabiFlixPlayer( 3312): ciclo: evento Vout, saídas=1
+12-23 07:44:15.541 W/APM::AudioPolicyEngine(  325): getDevicesForStrategy() unknown strategy: -1
+12-23 07:44:15.541 W/APM::AudioPolicyEngine(  325): getDevicesForStrategy() unknown strategy: -1
+12-23 07:44:15.542 I/GFPERF  ( 3312): player +4508 ms: evento Playing
+12-23 07:44:15.544 I/system_server(  475): oneway function results will be dropped but finished with status OK and parcel size 4
+12-23 07:44:15.548 D/AudioTrack( 3312): getTimestamp_l(16): device stall time corrected using current time 61027724337
+12-23 07:44:15.549 D/goldfish-address-space(  283): claimShared: Ask to claim region [0x3fd90e000 0x3fda60000]
+12-23 07:44:15.630 E/libc    ( 2245): Access denied finding property "persist.adb.tls_server.enable"
+12-23 07:44:15.630 E/libc    ( 2245): Access denied finding property "service.adb.tls.port"
+12-23 07:44:15.316 W/Binder:334_5(  334): type=1400 audit(0.0:41): avc: denied { search } for name="284" dev="proc" ino=70231 scontext=u:r:surfaceflinger:s0 tcontext=u:r:hal_graphics_composer_default:s0 tclass=dir permissive=0
+12-23 07:44:15.691 D/AudioFlinger(  325): mixer(0xf4db7030) throttle end: throttle time(110)
+12-23 07:44:15.697 I/GFPERF  ( 3312): player +4663 ms: tempo a andar (22 ms)
+12-23 07:44:15.697 I/GFPERF  ( 3312): player +4663 ms: a andar no ponto certo (22 ms)
+12-23 07:44:15.697 I/GabiFlixPlayer( 3312): créditos: começam em 570023 ms de 600023 ms (fim)
+12-23 07:44:15.750 D/goldfish-address-space(  283): claimShared: Ask to claim region [0x3fda60000 0x3fdbb2000]
+12-23 07:44:15.793 D/EGL_emulation( 2245): eglCreateContext: 0xf470e010: maj 3 min 0 rcv 3
+12-23 07:44:15.859 W/android.hardware.audio.service.ranchu(  269): TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-23 07:44:15.871 I/GabiFlixPlayer( 3312): vista: faixa 1280x720 -> fica TextureView
+12-23 07:44:15.876 W/android.hardware.audio.service.ranchu(  269): TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-23 07:44:15.893 I/chatty  (  269): uid=1041(audioserver) HwBinder:269_2 identical 1 line
+12-23 07:44:15.905 W/android.hardware.audio.service.ranchu(  269): TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-23 07:44:15.924 I/chromium( 2420): [2420:2513:INFO:structure_info_from_trusted_devices.cc(311)] Getting trusted devices from HDS, num_in_flight_requests = 1
+12-23 07:44:15.925 W/chromium( 2420): [2420:2420:WARNING:client_auth_signer.cc(168)] No private key, hence empty signature.
+12-23 07:44:15.925 I/chromium( 2420): [2420:2420:INFO:application_identification_settings.cc(1437)] CreateJwt completed; running all done signing callbacks.
+12-23 07:44:15.925 I/chromium( 2420): [2420:2420:INFO:application_identification_settings.cc(1442)] Missing signature, return empty JWT
+12-23 07:44:15.925 E/chromium( 2420): [2420:2420:ERROR:ccs_transport_https.cc(1198)] CreateAndSignJwtAsync() returned invalid JWT. Not attaching to headers.
+12-23 07:44:15.925 E/chromium( 2420): [2420:2420:ERROR:cast_auth_headers.cc(169)] Unable to update signature header
+12-23 07:44:15.925 I/chromium( 2420): [2420:2420:INFO:metrics_recorder.cc(188)] cast event: Cloud.Transport.Https.GetTrustedDevices.Out
+12-23 07:44:15.932 W/android.hardware.audio.service.ranchu(  269): TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-23 07:44:15.944 W/android.hardware.audio.service.ranchu(  269): TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-23 07:44:15.955 E/chromium( 2420): [2420:2420:ERROR:ccs_transport_https.cc(1846)] Received response code 401 for message_id = f9a65fa7-296f-42af-b0c4-222689a1d31a - 
+12-23 07:44:15.955 I/chromium( 2420): [2420:2420:INFO:metrics_recorder.cc(188)] cast event: Cloud.Transport.Https.GetTrustedDevices.Out.Error
+12-23 07:44:15.955 E/chromium( 2420): [2420:2513:ERROR:structure_info_from_trusted_devices.cc(379)] Failed to get trusted devices from HDS.
+12-23 07:44:15.987 W/android.hardware.audio.service.ranchu(  269): TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-23 07:44:16.079 I/ActivityManager(  475): Killing 1702:com.android.externalstorage/u0a29 (adj 985): empty #17
+12-23 07:44:16.055 I/chatty  (  269): uid=1041(audioserver) HwBinder:269_2 identical 3 lines
+12-23 07:44:16.093 W/android.hardware.audio.service.ranchu(  269): TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-23 07:44:16.100 I/Zygote  (  264): Process 1702 exited due to signal 9 (Killed)
+12-23 07:44:16.127 W/android.hardware.audio.service.ranchu(  269): TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-23 07:44:16.127 I/libprocessgroup(  475): Successfully killed process cgroup uid 10029 pid 1702 in 46ms
+12-23 07:44:16.146 W/android.hardware.audio.service.ranchu(  269): TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-23 07:44:16.158 E/SurfaceFlinger(  334): Attempt to set frame rate on an unrecognized IGraphicBufferProducer
+12-23 07:44:16.161 W/android.hardware.audio.service.ranchu(  269): TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-23 07:44:16.171 W/android.hardware.audio.service.ranchu(  269): TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-23 07:44:16.201 E/WakeLock( 2772): DG:service ** IS FORCE-RELEASED ON TIMEOUT **
+12-23 07:44:16.231 W/android.hardware.audio.service.ranchu(  269): TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-23 07:44:16.262 I/gle.android.gm( 2772): Background concurrent copying GC freed 760253(22MB) AllocSpace objects, 138(10MB) LOS objects, 49% free, 8387KB/16MB, paused 21us total 1.093s
+12-23 07:44:16.268 W/android.hardware.audio.service.ranchu(  269): TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-23 07:44:16.306 D/AudioFlinger(  325): mixer(0xf4db7030) throttle end: throttle time(228)
+12-23 07:44:16.310 W/android.hardware.audio.service.ranchu(  269): TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-23 07:44:15.624 W/Binder:2245_1( 2245): type=1400 audit(0.0:42): avc: denied { read } for name="u:object_r:system_adbd_prop:s0" dev="tmpfs" ino=302 scontext=u:r:gmscore_app:s0:c512,c768 tcontext=u:object_r:system_adbd_prop:s0 tclass=file permissive=0 app=com.google.android.gms
+12-23 07:44:16.325 W/android.hardware.audio.service.ranchu(  269): TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-23 07:44:16.501 W/Looper  (  475): Slow dispatch took 121ms android.ui h=com.android.server.am.ActivityManagerService$UiHandler c=null m=31
+12-23 07:44:16.456 I/chatty  (  269): uid=1041(audioserver) HwBinder:269_2 identical 5 lines
+12-23 07:44:16.480 W/android.hardware.audio.service.ranchu(  269): TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-23 07:44:16.652 I/GCoreUlr( 1061): WorldUpdater:init: Ensuring that reporting is stopped because of reasons: (no Google accounts)
+12-23 07:44:16.672 W/android.hardware.audio.service.ranchu(  269): TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-23 07:44:16.685 W/android.hardware.audio.service.ranchu(  269): TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-23 07:44:16.694 I/GabiFlixPlayer( 3312): 4K real: imagem 1280x720
+12-23 07:44:16.703 W/android.hardware.audio.service.ranchu(  269): TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-23 07:44:16.753 I/chatty  (  269): uid=1041(audioserver) HwBinder:269_2 identical 3 lines
+12-23 07:44:16.765 W/android.hardware.audio.service.ranchu(  269): TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-23 07:44:15.628 W/Binder:2245_1( 2245): type=1400 audit(0.0:43): avc: denied { read } for name="u:object_r:adbd_prop:s0" dev="tmpfs" ino=160 scontext=u:r:gmscore_app:s0:c512,c768 tcontext=u:object_r:adbd_prop:s0 tclass=file permissive=0 app=com.google.android.gms
+12-23 07:44:16.804 W/android.hardware.audio.service.ranchu(  269): TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-23 07:44:16.854 I/chatty  (  269): uid=1041(audioserver) HwBinder:269_2 identical 1 line
+12-23 07:44:16.876 W/android.hardware.audio.service.ranchu(  269): TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-23 07:44:16.899 I/GCoreUlr( 1061): Unbound from all signal providers.
+12-23 07:44:16.900 W/android.hardware.audio.service.ranchu(  269): TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-23 07:44:16.939 W/android.hardware.audio.service.ranchu(  269): TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-23 07:44:16.967 I/GCoreUlr( 1061): Unbound from all signal providers.
+12-23 07:44:16.967 I/GCoreUlr( 1061): Stopping handler for UlrDispSvcFast
+12-23 07:44:16.974 W/android.hardware.audio.service.ranchu(  269): TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-23 07:44:16.994 I/chatty  (  269): uid=1041(audioserver) HwBinder:269_2 identical 1 line
+12-23 07:44:17.003 W/android.hardware.audio.service.ranchu(  269): TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-23 07:44:17.030 E/PhenotypeFlagCommitter( 2772): Retrieving snapshot for com.google.android.gms.playlog.uploader failed
+12-23 07:44:17.030 E/PhenotypeFlagCommitter( 2772): java.util.concurrent.TimeoutException: Timed out waiting for Task
+12-23 07:44:17.030 E/PhenotypeFlagCommitter( 2772): 	at apym.l(:com.google.android.gms@223616104@22.36.16 (180706-476895098):7)
+12-23 07:44:17.030 E/PhenotypeFlagCommitter( 2772): 	at aksg.g(:com.google.android.gms@223616104@22.36.16 (180706-476895098):2)
+12-23 07:44:17.030 E/PhenotypeFlagCommitter( 2772): 	at aksg.i(:com.google.android.gms@223616104@22.36.16 (180706-476895098):2)
+12-23 07:44:17.030 E/PhenotypeFlagCommitter( 2772): 	at aksg.f(:com.google.android.gms@223616104@22.36.16 (180706-476895098):0)
+12-23 07:44:17.030 E/PhenotypeFlagCommitter( 2772): 	at com.google.android.gms.clearcut.init.ClearcutInitChimeraIntentService.b(:com.google.android.gms@223616104@22.36.16 (180706-476895098):5)
+12-23 07:44:17.030 E/PhenotypeFlagCommitter( 2772): 	at lrf.onHandleIntent(:com.google.android.gms@223616104@22.36.16 (180706-476895098):2)
+12-23 07:44:17.030 E/PhenotypeFlagCommitter( 2772): 	at com.google.android.gms.clearcut.init.DefaultPriorityClearcutInitChimeraIntentService.onHandleIntent(:com.google.android.gms@223616104@22.36.16 (180706-476895098):2)
+12-23 07:44:17.030 E/PhenotypeFlagCommitter( 2772): 	at com.google.android.chimera.IntentOperation.onHandleIntent(:com.google.android.gms@223616104@22.36.16 (180706-476895098):2)
+12-23 07:44:17.030 E/PhenotypeFlagCommitter( 2772): 	at lvp.onHandleIntent(:com.google.android.gms@223616104@22.36.16 (180706-476895098):4)
+12-23 07:44:17.030 E/PhenotypeFlagCommitter( 2772): 	at duq.run(:com.google.android.gms@223616104@22.36.16 (180706-476895098):3)
+12-23 07:44:17.030 E/PhenotypeFlagCommitter( 2772): 	at dup.run(:com.google.android.gms@223616104@22.36.16 (180706-476895098):11)
+12-23 07:44:17.030 E/PhenotypeFlagCommitter( 2772): 	at bcuy.run(:com.google.android.gms@223616104@22.36.16 (180706-476895098):2)
+12-23 07:44:17.030 E/PhenotypeFlagCommitter( 2772): 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+12-23 07:44:17.030 E/PhenotypeFlagCommitter( 2772): 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+12-23 07:44:17.030 E/PhenotypeFlagCommitter( 2772): 	at java.lang.Thread.run(Thread.java:923)
+12-23 07:44:17.033 W/android.hardware.audio.service.ranchu(  269): TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-23 07:44:17.045 W/android.hardware.audio.service.ranchu(  269): TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-23 07:44:17.047 I/GabiFlixPlayer( 3312): vistas do vídeo: TextureView(vídeo)
+12-23 07:44:17.048 I/GabiFlixPlayer( 3312): AUDIOSYNC T0 primeiro_quadro
+12-23 07:44:17.051 D/HostConnection( 2245): HostConnection::get() New Host Connection established 0xf470e010, tid 3440
+12-23 07:44:17.062 I/GabiFlixPlayer( 3312): AUDIOSYNC pronto (sem limite de dados; automático=true, começa 0 s depois de a legenda ficar ativa; resultado confiante vale 30 dias e não se reverifica; sem confiança: 1 nova tentativa em 45 s; salto grande = 600 s)
+12-23 07:44:17.063 I/GabiFlixPlayer( 3312): legenda PT embutida: não há
+12-23 07:44:17.066 W/android.hardware.audio.service.ranchu(  269): TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-23 07:44:17.136 I/chatty  (  269): uid=1041(audioserver) HwBinder:269_2 identical 3 lines
+12-23 07:44:17.147 W/android.hardware.audio.service.ranchu(  269): TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-23 07:44:17.156 D/HostConnection( 2245): HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-23 07:44:17.160 W/android.hardware.audio.service.ranchu(  269): TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-23 07:44:17.182 W/android.hardware.audio.service.ranchu(  269): TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-23 07:44:17.198 D/BoundBrokerSvc( 2772): onUnbind: Intent { act=com.google.android.gms.checkin.START pkg=com.google.android.gms }
+12-23 07:44:17.199 D/EGL_emulation( 2245): eglCreateContext: 0xf470aab0: maj 3 min 0 rcv 3
+12-23 07:44:17.205 W/android.hardware.audio.service.ranchu(  269): TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-23 07:44:17.227 D/EGL_emulation( 2245): eglMakeCurrent: 0xf470aab0: ver 3 0 (tinfo 0xf4a779b0) (first time)
+12-23 07:44:17.228 W/android.hardware.audio.service.ranchu(  269): TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-23 07:44:17.246 W/SystemServiceRegistry( 2245): No service published for: persistent_data_block
+12-23 07:44:17.250 W/android.hardware.audio.service.ranchu(  269): TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-23 07:44:17.475 I/chatty  (  269): uid=1041(audioserver) HwBinder:269_2 identical 9 lines
+12-23 07:44:17.514 W/android.hardware.audio.service.ranchu(  269): TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-23 07:44:17.248 W/Binder:334_2(  334): type=1400 audit(0.0:44): avc: denied { search } for name="284" dev="proc" ino=70922 scontext=u:r:surfaceflinger:s0 tcontext=u:r:hal_graphics_composer_default:s0 tclass=dir permissive=0
+12-23 07:44:17.537 W/android.hardware.audio.service.ranchu(  269): TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-23 07:44:17.609 I/chatty  (  269): uid=1041(audioserver) HwBinder:269_2 identical 4 lines
+12-23 07:44:17.620 W/android.hardware.audio.service.ranchu(  269): TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-23 07:44:17.639 I/android.vendin( 2162): oneway function results will be dropped but finished with status UNKNOWN_TRANSACTION and parcel size 0
+12-23 07:44:17.641 I/Finsky:background( 2555): [2] jjo.onDestroy(8): IPC-SERVER: Stopping gRPC host service...
+12-23 07:44:17.663 D/AudioFlinger(  325): mixer(0xf4db7030) throttle end: throttle time(900)
+12-23 07:44:17.714 W/android.hardware.audio.service.ranchu(  269): TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-23 07:44:17.918 I/chatty  (  269): uid=1041(audioserver) HwBinder:269_2 identical 9 lines
+12-23 07:44:17.941 W/android.hardware.audio.service.ranchu(  269): TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-23 07:44:17.947 D/goldfish-address-space(  283): claimShared: Ask to claim region [0x3fdbb2000 0x3fdd04000]
+12-23 07:44:17.967 W/android.hardware.audio.service.ranchu(  269): TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-23 07:44:17.997 D/AudioFlinger(  325): mixer(0xf4db7030) throttle end: throttle time(228)
+12-23 07:44:18.022 W/android.hardware.audio.service.ranchu(  269): TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-23 07:44:18.047 I/chatty  (  269): uid=1041(audioserver) HwBinder:269_2 identical 2 lines
+12-23 07:44:18.064 W/android.hardware.audio.service.ranchu(  269): TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-23 07:44:18.079 I/GabiFlixPlayer( 3312): AUDIOSYNC estado: st=- executando=false tocando=true carregando=false faixa=-1 baixadas=0 addedSubs=0 embeddedKnown=true faixas=[-1:Desativado; ] cand=false | pss=66MB java=26/512MB nativo=16MB livre=1134MB limiar=144MB poucaMemoria=false
+12-23 07:44:18.087 W/android.hardware.audio.service.ranchu(  269): TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-23 07:44:18.098 I/chatty  (  269): uid=1041(audioserver) HwBinder:269_2 identical 1 line
+12-23 07:44:18.121 W/android.hardware.audio.service.ranchu(  269): TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-23 07:44:18.156 D/AudioFlinger(  325): mixer(0xf4db7030) throttle end: throttle time(70)
+12-23 07:44:18.161 W/android.hardware.audio.service.ranchu(  269): TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
