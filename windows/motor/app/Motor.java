@@ -299,7 +299,7 @@ public final class Motor {
                 @Override public void log(String s) { registo(s); }
                 @Override public void notice(String s, int ms) { eu.notice(s); }
                 @Override public void deliver(TradutorFlow.Result r) { UI.post(() -> juntar(r)); }
-                @Override public void report(String body, String result) { CrashReporter.analise("traducao_aparelho", result, "", 1.0, 0, 0, "traducao", null, dur, 1, body); }
+                @Override public void report(String body, String result) { CrashReporter.analise("traducao_aparelho", result, "", 1.0, 0, 0, "traducao", null, dur, 1, body.replace("nativo arm64", "nativo Windows")); }
                 @Override public boolean metered() { return limite; }
                 /** com limite de dados só se descarrega o modelo quando é a pessoa a pedir a tradução */
                 @Override public boolean askDownload(int mb) { return pediu; }

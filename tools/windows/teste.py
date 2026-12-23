@@ -642,7 +642,7 @@ def prova_traducao(pw):
     LEGENDAS.update({'tt0000013': [('en.srt', 'eng'), ('en2.srt', 'eng')], 'tt0000014': [('certa.srt', 'por'), ('en.srt', 'eng')]})
     st = mocks.State(); a = App('João tradução', extra=['--test-subs', BASE + '/addon']); ctx, page = a.connect(pw); mocks.install(ctx, st)
     ctx.add_init_script("localStorage.setItem('fp.auth2', JSON.stringify({key:'fake-auth-key',email:'tester@example.com'}))")
-    page.goto(UI + '#/settings'); page.wait_for_timeout(5000); c = page.locator('[data-fp=set-traducaoAparelho]').first
+    page.goto(UI + '#/settings?sec=leitor'); page.wait_for_timeout(5000); c = page.locator('[data-fp=set-traducaoAparelho]').first
     try: c.scroll_into_view_if_needed(timeout=5000); page.wait_for_timeout(500); page.screenshot(path=os.path.join(OUT, '55-definicao-traducao.png')); visivel = c.is_visible()
     except Exception as e: visivel = False; print('definição:', e)
     check('tradução: a definição aparece no Windows', visivel)
@@ -685,8 +685,10 @@ def prova_atualizar():
     m = a.wait_log('a instalar o build', 120)
     fim = time.time() + 240
     while time.time() < fim and versao() == v0: time.sleep(3)
-    time.sleep(8)
-    abertos = [p for p in psutil.process_iter(['name']) if p.info['name'] == 'FramePlay.exe']
+    # a versão muda quando o exe é escrito; os outros ficheiros e a reabertura vêm depois
+    t0 = time.time(); abertos = []
+    while time.time() - t0 < 150 and not abertos: time.sleep(2); abertos = [p for p in psutil.process_iter(['name']) if p.info['name'] == 'FramePlay.exe']
+    medida('atualização: do exe novo à app reaberta (s)', round(time.time() - t0)); time.sleep(4)
     check('atualização dentro da app: descarrega, confere, instala e volta a abrir', m and versao() != v0 and abertos, (v0, versao(), len(abertos)))
     for p in abertos:
         try:
