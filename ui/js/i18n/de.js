@@ -451,7 +451,6 @@
 "Abrir":"Öffnen",
 "Só por Wi-Fi":"Nur über WLAN",
 "Transferir o próximo episódio":"Nächste Folge herunterladen",
-<<<<<<< HEAD
 "Surpresa":"Überraschung",
 "Escolhemos por ti":"Wir wählen für dich",
 "Trailer":"Trailer",
@@ -463,8 +462,7 @@
 "Popular agora":"Gerade beliebt",
 "Ainda não há histórico neste perfil.":"Dieses Profil hat noch keinen Verlauf.",
 "Não repete o que já viste":"Nichts, was du schon gesehen hast",
-"Não há nada novo para sugerir.":"Nichts Neues vorzuschlagen."
-=======
+"Não há nada novo para sugerir.":"Nichts Neues vorzuschlagen.",
 "a transferir":"wird geladen",
 "Vê o que transferiste para ver sem internet.":"Sieh dir deine Downloads an, auch ohne Internet.",
 "Fundo preto puro":"Reines Schwarz",
@@ -476,5 +474,4 @@
 "Com {n}":"Mit {n}",
 "Realizado por {n}":"Regie: {n}",
 "Outros resultados":"Weitere Ergebnisse"
->>>>>>> 265db43244a02953338d86ff6eb86025679e2af2
 };

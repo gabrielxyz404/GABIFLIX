@@ -443,7 +443,6 @@
 "Abrir":"Ouvrir",
 "Só por Wi-Fi":"Wi-Fi uniquement",
 "Transferir o próximo episódio":"Télécharger l’épisode suivant",
-<<<<<<< HEAD
 "Surpresa":"Surprise",
 "Escolhemos por ti":"On choisit pour vous",
 "Outra":"Une autre",
@@ -454,8 +453,7 @@
 "Popular agora":"Populaire en ce moment",
 "Ainda não há histórico neste perfil.":"Pas encore d’historique sur ce profil.",
 "Não repete o que já viste":"Ne propose jamais ce que vous avez déjà vu",
-"Não há nada novo para sugerir.":"Rien de nouveau à proposer."
-=======
+"Não há nada novo para sugerir.":"Rien de nouveau à proposer.",
 "a transferir":"en téléchargement",
 "Vê o que transferiste para ver sem internet.":"Retrouvez vos téléchargements pour les regarder sans internet.",
 "Fundo preto puro":"Fond noir pur",
@@ -467,5 +465,4 @@
 "Com {n}":"Avec {n}",
 "Realizado por {n}":"Réalisé par {n}",
 "Outros resultados":"Autres résultats"
->>>>>>> 265db43244a02953338d86ff6eb86025679e2af2
 };
