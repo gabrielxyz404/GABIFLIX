@@ -309,7 +309,7 @@ else xy=$(dump | python3 tools/android-subs-test/ui.py xy "Saltar abertura"); [ 
 sleep 4; snap 13w-depois-de-saltar
 glog | sed -n '/=== ABERTURA-EP2/,$p' | grep -E "abertura|Saltar|saltar" | tee -a $LOG > $OUT/abertura-ep2.txt
 grep -q 'Saltar abertura» à vista' $OUT/abertura-ep2.txt || { note "FALHA ABERTURA: o botão não apareceu"; ABFAIL=1; }
-grep -q 'saltar abertura: .* -> 5[89] s\|saltar abertura: .* -> 6[01] s' $OUT/abertura-ep2.txt || { note "FALHA ABERTURA: não saltou para o fim da abertura"; ABFAIL=1; }
+grep -q 'saltar abertura/resumo: .* -> 5[89] s\|saltar abertura/resumo: .* -> 6[01] s' $OUT/abertura-ep2.txt || { note "FALHA ABERTURA: não saltou para o fim da abertura"; ABFAIL=1; }
 kill $ABA 2>/dev/null; adb shell am force-stop $PKG
 note "ABERTURA falhas=$ABFAIL"
 

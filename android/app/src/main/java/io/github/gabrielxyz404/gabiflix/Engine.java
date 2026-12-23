@@ -72,6 +72,8 @@ interface Engine {
     long getTime();
     long getLength();
     void setTime(long ms);
+    /** retomar um filme: chega ao quadro-chave mais próximo (uns segundos antes) em vez de descodificar até ao ponto exato antes de mostrar imagem */
+    default void resumeAt(long ms) { setTime(ms); }
 
     // ---- faixas ----
     Track[] getAudioTracks();

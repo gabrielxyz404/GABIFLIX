@@ -259,7 +259,7 @@ final class AudioSyncCore {
     }
 
     private static func probe(_ url: URL, head: Bool) -> Int {
-        var req = URLRequest(url: url)
+        var req = URLRequest(url: LinkCache.resolve(url))
         req.httpMethod = head ? "HEAD" : "GET"
         req.timeoutInterval = 8
         req.setValue("Mozilla/5.0 (Macintosh) FramePlay", forHTTPHeaderField: "User-Agent")
@@ -305,7 +305,7 @@ final class AudioSyncCore {
         l.size = size
         if size <= 0 { return l }
         let at = max(0, min(size - 800_000, Int(Double(size) * Double(max(0, posMs)) / Double(max(1, durMs)))))
-        var req = URLRequest(url: url)
+        var req = URLRequest(url: LinkCache.resolve(url))
         req.timeoutInterval = Double(budgetMs) / 1000.0
         req.setValue("bytes=\(at)-\(at + 700_000 - 1)", forHTTPHeaderField: "Range")
         req.setValue("Mozilla/5.0 (Macintosh) FramePlay", forHTTPHeaderField: "User-Agent")

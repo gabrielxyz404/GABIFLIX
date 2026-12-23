@@ -212,6 +212,24 @@
     // debrids expiram: uma fonte guardada há mais de 2 h volta a pedir-se aos addons, em silêncio, e toca a que é a mesma (addon, qualidade, grupo, tamanho:
     // FP.continuar.matchNext). Um episódio que ainda não tocou usa a fonte igual à do episódio anterior. Só se não há fonte igual corre fallback (a janela de fontes).
     S.SRC_FRESH_MS = 2 * 3600 * 1000;
+    // a fonte da lista que é «a mesma» que ref (a que se usou da última vez); null se não há
+    function sameSource(ref, list) {
+        var C = FP.continuar;
+        function src(s) { var h = s.behaviorHints; return C.srcOf(s.addon && s.addon.name, s.name, s.description, s.url, h && h.filename, h && h.videoSize); }
+        return C.matchNext(src(ref), list.filter(function (s) { return s.url && /^https?:/.test(s.url); }).map(function (s) { var c = src(s); c.stream = s; return c; }));
+    }
+    // a página mostra «Continuar»: a app resolve já o link da fonte que esse botão vai abrir, para o filme começar sem essa espera. list = as fontes já recebidas (ou nada)
+    S.warmContinue = function (meta, videoId, list) {
+        var n = window.GabiFlixNative;
+        if (!n || typeof n.warm !== 'function') return false;
+        var saved = S.savedSource(videoId), ref = saved || (meta.type !== 'movie' ? S.latestSourceOfSeries(meta.id, videoId) : null);
+        if (!ref) return false;
+        var st = saved && Date.now() - (saved.t || 0) < S.SRC_FRESH_MS ? saved : null;
+        if (!st && list) { var m = sameSource(ref, list); st = m && m.stream; }
+        if (!st || !/^https?:/.test(st.url || '')) return false;
+        try { n.warm(st.url); } catch (e) { return false; }
+        return true;
+    };
     S.resumeDirect = function (meta, videoId, fallback) {
         var saved = S.savedSource(videoId), clickAt = Date.now();
         // uma fonte cujo serviço está em uso noutro aparelho não toca às cegas: abre a janela de fontes (com o aviso)
@@ -224,15 +242,9 @@
         function search() {
         var ref = saved || (meta.type !== 'movie' ? S.latestSourceOfSeries(meta.id, videoId) : null);
         if (!ref) { fallback(); return; }
-        var C = FP.continuar, type = meta.type || 'movie';
-        var cur = C.srcOf(ref.addon && ref.addon.name, ref.name, ref.description, ref.url, ref.behaviorHints && ref.behaviorHints.filename, ref.behaviorHints && ref.behaviorHints.videoSize);
+        var type = meta.type || 'movie';
         var done = false, last = [], cancel = null, timer = 0;
-        function pickSame(list) {
-            var cands = list.filter(function (s) { return s.url && /^https?:/.test(s.url); }).map(function (s) {
-                var c = C.srcOf(s.addon && s.addon.name, s.name, s.description, s.url, s.behaviorHints && s.behaviorHints.filename, s.behaviorHints && s.behaviorHints.videoSize); c.stream = s; return c;
-            });
-            return C.matchNext(cur, cands);
-        }
+        function pickSame(list) { return sameSource(ref, list); }
         function finish() {
             if (done) return; done = true; clearTimeout(timer); if (cancel) cancel();
             var m = pickSame(last);

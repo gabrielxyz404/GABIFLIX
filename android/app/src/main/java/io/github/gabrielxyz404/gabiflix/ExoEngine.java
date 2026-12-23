@@ -118,7 +118,7 @@ final class ExoEngine implements Engine {
         player = new ExoPlayer.Builder(app, rf)
                 .setTrackSelector(selector)
                 .setLoadControl(load)
-                .setMediaSourceFactory(new DefaultMediaSourceFactory(new DefaultDataSource.Factory(app, http)))
+                .setMediaSourceFactory(new DefaultMediaSourceFactory(new DefaultDataSource.Factory(app, () -> new ResolvedSource(http.createDataSource()))))
                 .setSeekBackIncrementMs(10_000).setSeekForwardIncrementMs(10_000)
                 .build();
         player.setSeekParameters(SeekParameters.CLOSEST_SYNC);   // saltos rápidos (o ponto de sincronismo mais perto), como o libVLC
@@ -134,7 +134,7 @@ final class ExoEngine implements Engine {
             @Override public void onRenderedFirstFrame() { firstFrameSeen(); }
             @Override public void onVideoSizeChanged(VideoSize vs) { sizeSeen(vs); }
             @Override public void onPositionDiscontinuity(Player.PositionInfo o, Player.PositionInfo n, int reason) { snap(); emit(new Event(Event.TimeChanged)); }
-            @Override public void onTimelineChanged(androidx.media3.common.Timeline tl, int reason) { lengthMaybe(); }
+            @Override public void onTimelineChanged(androidx.media3.common.Timeline tl, int reason) { lengthMaybe(); snapToKeyframe(tl); }
         });
         // sem @Override de propósito: se uma versão do Media3 mudar a assinatura, o método fica sem uso em vez de impedir a compilação
         player.addAnalyticsListener(new AnalyticsListener() {
@@ -143,6 +143,28 @@ final class ExoEngine implements Engine {
             public void onVideoDecoderInitialized(AnalyticsListener.EventTime t, String name, long b) { decoderName = name; }
         });
         main.postDelayed(clock, CLOCK_MS);
+    }
+
+    /** abre sempre o destino final (LinkCache) e não o link do serviço, que o motor pedia de novo a cada salto; se o destino já não servir, volta ao original */
+    private static final class ResolvedSource implements androidx.media3.datasource.DataSource {
+        private final androidx.media3.datasource.DataSource up;
+        ResolvedSource(androidx.media3.datasource.DataSource up) { this.up = up; }
+        @Override public void addTransferListener(androidx.media3.datasource.TransferListener l) { up.addTransferListener(l); }
+        @Override public long open(androidx.media3.datasource.DataSpec spec) throws java.io.IOException {
+            String orig = spec.uri.toString(), fin = LinkCache.resolve(orig);
+            if (fin.equals(orig)) return up.open(spec);
+            try { return up.open(spec.withUri(Uri.parse(fin))); }
+            catch (androidx.media3.datasource.HttpDataSource.InvalidResponseCodeException e) {
+                if (e.responseCode == 416) throw e;
+                try { up.close(); } catch (java.io.IOException ignored) {}
+                LinkCache.drop(orig);
+                return up.open(spec);
+            }
+        }
+        @Override public int read(byte[] b, int off, int len) throws java.io.IOException { return up.read(b, off, len); }
+        @Override public Uri getUri() { return up.getUri(); }
+        @Override public java.util.Map<String, List<String>> getResponseHeaders() { return up.getResponseHeaders(); }
+        @Override public void close() throws java.io.IOException { up.close(); }
     }
 
     @Override public String name() { return "exo"; }
@@ -381,9 +403,24 @@ final class ExoEngine implements Engine {
             DefaultTrackSelector.Parameters.Builder tp = selector.buildUponParameters().clearOverrides()
                     .setTrackTypeDisabled(C.TRACK_TYPE_TEXT, true).setTrackTypeDisabled(C.TRACK_TYPE_AUDIO, false);
             selector.setParameters(tp);
-            player.setMediaItem(MediaItem.fromUri(Uri.parse(url)), startAtMs > 1000 ? startAtMs : 0);
+            keyframeAt = startAtMs > 1000 ? startAtMs : 0;
+            player.setMediaItem(MediaItem.fromUri(Uri.parse(url)), keyframeAt);
             player.prepare();
         });
+    }
+
+    /** aberto a meio: o motor carrega desde o quadro-chave anterior e descodificava tudo até ao ponto exato antes de mostrar imagem (segundos, em 4K). Assim que se sabe
+        o índice, começa logo nesse quadro-chave, que já está carregado: não há pedido novo à fonte */
+    private long keyframeAt = 0;
+    static boolean testExact;   // só nos testes (gfExato): retomar no ponto exato, para comparar
+    private void snapToKeyframe(androidx.media3.common.Timeline tl) {
+        if (testExact || keyframeAt <= 0 || tl.isEmpty() || firstFrame) return;
+        androidx.media3.common.Timeline.Window w = tl.getWindow(0, new androidx.media3.common.Timeline.Window());
+        if (w.isPlaceholder || !w.isSeekable) return;
+        long at = keyframeAt; keyframeAt = 0;
+        player.setSeekParameters(SeekParameters.PREVIOUS_SYNC);
+        player.seekTo(at);
+        player.setSeekParameters(SeekParameters.CLOSEST_SYNC);
     }
 
     @Override public void play() { onMain(() -> { player.setPlayWhenReady(true); if (player.getPlaybackState() == Player.STATE_ENDED) player.seekToDefaultPosition(); }); }
