@@ -5,9 +5,10 @@ PKG=io.github.gabrielxyz404.gabiflix
 OUT="$1"; mkdir -p "$OUT"; FAIL=0
 res() { echo "$*" | tee -a "$OUT/resultado.txt"; }
 ok() { if [ "$1" = 0 ]; then res "OK    $2"; else res "FALHA $2"; FAIL=1; fi; }
-log() { adb logcat -d -s GFCover:* AndroidRuntime:E; }
+# só as linhas do processo aberto agora (o «logcat -c» do emulador nem sempre limpa a tempo)
+log() { adb logcat -d --pid=$PID 2>/dev/null | grep -E "GFCover|AndroidRuntime"; }
 waitlog() { for _ in $(seq 1 "$2"); do log | grep -q "$1" && return 0; sleep 1; done; return 1; }
-open() { adb shell am force-stop $PKG; sleep 2; adb logcat -c; sleep 1; adb shell am start -n $PKG/.CoverActivity "$@" >/dev/null 2>&1; }
+open() { adb shell am force-stop $PKG; sleep 2; adb shell am start -n $PKG/.CoverActivity "$@" </dev/null >/dev/null 2>&1; sleep 1; PID=$(adb shell pidof -s $PKG </dev/null | tr -d '\r'); }
 
 adb install -r "$APK" >/dev/null; ok $? instalou
 DIR=/sdcard/Android/data/$PKG/files
@@ -23,6 +24,16 @@ while IFS='|' read -r -u 3 n title; do
   sleep 1
 done 3< "$CARTAZES/esperado.txt"
 
+# com permissão: a câmara abre e fecha ao sair para o ecrã principal e ao bloquear
+adb shell pm grant $PKG android.permission.CAMERA
+adb shell dumpsys media.camera | head -25 > "$OUT/camaras.txt"
+open; waitlog "câmara aberta" 30; r=$?; ok $r "a câmara abre"
+[ $r = 0 ] || log | grep GFCover | tail -6 | tee -a "$OUT/resultado.txt"
+sleep 2; adb exec-out screencap -p > "$OUT/camara.png"
+adb shell input keyevent KEYCODE_HOME; waitlog "câmara fechada" 10; ok $? "segundo plano: a câmara fecha"
+open; waitlog "câmara aberta" 30; adb shell input keyevent KEYCODE_SLEEP; waitlog "câmara fechada" 10; ok $? "ecrã bloqueado: a câmara fecha"
+adb shell input keyevent KEYCODE_WAKEUP; adb shell wm dismiss-keyguard
+adb logcat -d | grep -iE "camera ?service|cameraprovider|Camera[0-9]?-|connect.*camera|reject" | tail -30 > "$OUT/camera-log.txt"
 # recusar a permissão: mensagem com saída para as Definições
 adb shell pm revoke $PKG android.permission.CAMERA 2>/dev/null
 open
@@ -40,16 +51,8 @@ adb shell input tap $xy
 waitlog "sem permissão" 10; ok $? "permissão recusada: mostra a saída para as Definições"
 sleep 1; adb exec-out screencap -p > "$OUT/recusada.png"
 
-# com permissão: a câmara abre e fecha ao sair para o ecrã principal e ao bloquear
-adb shell pm grant $PKG android.permission.CAMERA
-adb shell dumpsys media.camera | head -25 > "$OUT/camaras.txt"
-open; waitlog "câmara aberta" 30; r=$?; ok $r "a câmara abre"
-[ $r = 0 ] || log | grep GFCover | tail -6 | tee -a "$OUT/resultado.txt"
-sleep 2; adb exec-out screencap -p > "$OUT/camara.png"
-adb shell input keyevent KEYCODE_HOME; waitlog "câmara fechada" 10; ok $? "segundo plano: a câmara fecha"
-open; waitlog "câmara aberta" 30; adb shell input keyevent KEYCODE_SLEEP; waitlog "câmara fechada" 10; ok $? "ecrã bloqueado: a câmara fecha"
-adb shell input keyevent KEYCODE_WAKEUP; adb shell wm dismiss-keyguard
 # sem texto nenhum: desiste sozinho (ecrã «Não reconheci a capa» na página)
+adb shell pm grant $PKG android.permission.CAMERA
 open; waitlog "resultado failed" 40; ok $? "sem título legível desiste sozinho"
 ! adb logcat -d | grep -E "FATAL EXCEPTION" -A8 | grep -q $PKG; ok $? "sem erro fatal"
 adb logcat -d -s GFCover:* TransportRuntime:* MlKit:* | tail -40 > "$OUT/log.txt"
