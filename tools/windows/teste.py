@@ -61,6 +61,7 @@ class H(http.server.SimpleHTTPRequestHandler):
 
 class S(socketserver.ThreadingMixIn, http.server.HTTPServer):
     daemon_threads = True
+    request_queue_size = 128   # com 5 (o normal) o Windows recusava scripts em rajada: «FP.t is not a function»
     def handle_error(self, *a): pass
 
 threading.Thread(target=S(('127.0.0.1', PORT), functools.partial(H, directory=RAIZ)).serve_forever, daemon=True).start()
