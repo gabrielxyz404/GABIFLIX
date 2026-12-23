@@ -261,11 +261,17 @@ def prova_interface(pw):
     check('uma só instância: a segunda sai e a primeira fica', saiu and a.vivo())
 
     # minimizada
+    page.evaluate('window.__marca=7')
     antes = len(a.log()); a.cmd('minimize', page=page); m = a.wait_log(r'minimizada: página suspensa=(\w+)', 10, antes); time.sleep(20)
     mem, por = a.memoria(); medida('memória minimizada, 20 s depois (MB privados)', mem); medida('  por processo (minimizada)', por)
     check('minimizada: a página é suspensa', m and m.group(1) == 'True', m and m.group(0))
-    a.cmd('restore'); page.wait_for_timeout(2000)
-    check('volta a responder depois de restaurar', page.evaluate('1+1') == 2)
+    a.cmd('restore'); time.sleep(3)
+    try: page.evaluate('1'); ligado = True
+    except Exception as e:
+        ligado = False; medida('ligação da prova à página caiu ao restaurar', str(e)[:120])
+        antigos = [p.name() for p in a.procs()]; medida('  processos da app nesse momento', {n: antigos.count(n) for n in antigos})
+        ctx, page = a.connect(pw)
+    check('volta a responder depois de restaurar, com a mesma página (sem recarregar)', a.vivo() and page.evaluate('window.__marca===7 && 1+1') == 2, (ligado, page.url[:60]))
     cache = os.path.join(a.dir, 'WebView2')
     medida('pasta do WebView2 depois de navegar tudo (MB)', round(sum(os.path.getsize(os.path.join(d, f)) for d, _, fs in os.walk(cache) for f in fs if os.path.exists(os.path.join(d, f))) / 2**20))
     medida('  dos quais cache de rede (MB; teto 200)', round(sum(os.path.getsize(os.path.join(d, f)) for d, _, fs in os.walk(cache) if os.sep + 'Cache' in d and 'Code Cache' not in d for f in fs) / 2**20))
