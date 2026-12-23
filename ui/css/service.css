@@ -888,12 +888,12 @@ html[data-fp-app="mac"] .fp-svcpage .fp-top10-item { overflow: visible; }
    fundo neutro com a cor do serviço só no topo (e a desvanecer), Top 10 com só o n.º 1 a vermelho, frases em minúsculas normais.
    ===================================================================================================================== */
 @media (max-width: 700px) {
-    html:not([data-fp-app="mac"])[data-fp-route="servico"] { background-color: #0B0B0F !important; }
+    html:not([data-fp-app="mac"])[data-fp-route="servico"] { background-color: var(--fp-bg) !important; }
     html:not([data-fp-app="mac"])[data-fp-route="servico"] body::after {
         position: absolute; left: 0; top: 0; width: 100%; height: 340px;
-        background: linear-gradient(180deg, color-mix(in srgb, var(--vd-svc) 20%, #0B0B0F) 0%, #0B0B0F 100%);
+        background: linear-gradient(180deg, color-mix(in srgb, var(--vd-svc) 20%, var(--fp-bg)) 0%, var(--fp-bg) 100%);
     }
-    html:not([data-fp-app="mac"]) .fp-vd-top { background: color-mix(in srgb, var(--vd-svc) 18%, #0B0B0F); border-bottom: 0; }
+    html:not([data-fp-app="mac"]) .fp-vd-top { background: color-mix(in srgb, var(--vd-svc) 18%, var(--fp-bg)); border-bottom: 0; }
     html:not([data-fp-app="mac"]) .fp-vd-title { font: 600 16px Outfit, Inter, system-ui, sans-serif; letter-spacing: 0; text-transform: none; padding-left: 0; }
     html:not([data-fp-app="mac"]) .fp-svcpage .fp-ctab.is-active::after { background: #E50914; }
 
@@ -902,7 +902,7 @@ html[data-fp-app="mac"] .fp-svcpage .fp-top10-item { overflow: visible; }
     html:not([data-fp-app="mac"]) .fp-svcpage .fp-hero::after { display: none; }
     html:not([data-fp-app="mac"]) .fp-svcpage .fp-hero-inner.is-flat {
         left: 0; right: 0; bottom: 0; padding: 150px 18px 18px; border: 0; border-radius: 0; overflow: visible; isolation: auto;
-        background: linear-gradient(0deg, rgba(11, 11, 15, 0.97) 0%, rgba(11, 11, 15, 0.93) 50%, rgba(11, 11, 15, 0.82) 72%, rgba(11, 11, 15, 0.35) 90%, rgba(11, 11, 15, 0) 100%);
+        background: linear-gradient(0deg, rgba(var(--fp-bg-rgb), 0.97) 0%, rgba(var(--fp-bg-rgb), 0.93) 50%, rgba(var(--fp-bg-rgb), 0.82) 72%, rgba(var(--fp-bg-rgb), 0.35) 90%, rgba(var(--fp-bg-rgb), 0) 100%);
         -webkit-backdrop-filter: none; backdrop-filter: none; animation: fp-fade 0.3s ease-out both;
     }
     html:not([data-fp-app="mac"]) .fp-svcpage .fp-hero-inner.is-flat .fp-hero-tag { padding: 0; border-radius: 0; background: none; color: rgba(255, 255, 255, 0.8); font-size: 13px; font-weight: 500; letter-spacing: 0; text-transform: none; }
@@ -912,7 +912,7 @@ html[data-fp-app="mac"] .fp-svcpage .fp-top10-item { overflow: visible; }
     html:not([data-fp-app="mac"]) .fp-svcpage .fp-hero-inner.is-flat .fp-hero-meta { margin-top: 6px; font-size: 14px; color: rgba(255, 255, 255, 0.72); }
     html:not([data-fp-app="mac"]) .fp-svcpage .fp-hero-inner.is-flat .fp-hero-actions { gap: 10px; margin-top: 16px; }
     html:not([data-fp-app="mac"]) .fp-svcpage .fp-hero-inner.is-flat .fp-hero-btn { height: 48px; border-radius: 12px; }
-    html:not([data-fp-app="mac"]) .fp-svcpage .fp-hero-inner.is-flat .fp-hero-btn.is-primary { background: #F4F4F6; color: #0B0B0F; }
+    html:not([data-fp-app="mac"]) .fp-svcpage .fp-hero-inner.is-flat .fp-hero-btn.is-primary { background: #F4F4F6; color: var(--fp-bg); }
     html:not([data-fp-app="mac"]) .fp-svcpage .fp-hero-inner.is-flat .fp-hero-btn.is-later { width: auto; padding: 0 18px; background: rgba(255, 255, 255, 0.14); }
     html:not([data-fp-app="mac"]) .fp-svcpage .fp-hero-inner.is-flat .fp-hero-btn.is-later .fp-hero-btn-t { display: inline; }
     html:not([data-fp-app="mac"]) .fp-svcpage .fp-hero-inner.is-flat .fp-hero-btn.is-later.is-on { background: rgba(255, 255, 255, 0.14); }
@@ -961,7 +961,7 @@ html[data-fp-app="mac"] .fp-svcpage .fp-top10-item { overflow: visible; }
 .fp-vd-chips, .fp-vd-chips-row { display: contents; }
 .fp-vd-chips .fp-vd-back { display: none; }
 @media (max-width: 700px) {
-    html:not([data-fp-app="mac"]) .fp-vd-top { --vd-topbg: color-mix(in srgb, var(--vd-svc) 18%, #0B0B0F); display: block; margin-bottom: 60px; padding-bottom: 0; }   /* 60 px = altura da fila de pílulas (.fp-vd-chips): com menos, o topo do primeiro bloco ficava por baixo dela */
+    html:not([data-fp-app="mac"]) .fp-vd-top { --vd-topbg: color-mix(in srgb, var(--vd-svc) 18%, var(--fp-bg)); display: block; margin-bottom: 60px; padding-bottom: 0; }   /* 60 px = altura da fila de pílulas (.fp-vd-chips): com menos, o topo do primeiro bloco ficava por baixo dela */
     html:not([data-fp-app="mac"]) .fp-vd-chips { display: block; position: absolute; left: 0; right: 0; top: 100%; height: 60px; overflow: hidden; pointer-events: none; }
     html:not([data-fp-app="mac"]) .fp-vd-chips-row {
         display: flex; align-items: center; gap: 4px; height: 60px; box-sizing: border-box; padding: 0 0 0 var(--vd-gut); background: var(--vd-topbg); pointer-events: auto;
@@ -1035,7 +1035,7 @@ html[data-fp-marca="marvel"][data-fp-app="mac"] .fp-vd-bar-name, html[data-fp-ma
 /* T10 (telemóvel): a cor do cabeçalho desvanece em 48 px sobre o destaque (sem aresta) e os raios seguem a escala (controlos 12, cartões 16, destaque 20) */
 @media (max-width: 700px) {
     html:not([data-fp-app="mac"]) .fp-svcpage .fp-hero { position: relative; }
-    html:not([data-fp-app="mac"]) .fp-svcpage .fp-hero::before { content: ""; position: absolute; z-index: 3; left: 0; right: 0; top: 0; height: 48px; border-radius: var(--fp-r-hero) var(--fp-r-hero) 0 0; pointer-events: none; background: linear-gradient(180deg, color-mix(in srgb, var(--vd-svc) 18%, #0B0B0F), transparent); }
+    html:not([data-fp-app="mac"]) .fp-svcpage .fp-hero::before { content: ""; position: absolute; z-index: 3; left: 0; right: 0; top: 0; height: 48px; border-radius: var(--fp-r-hero) var(--fp-r-hero) 0 0; pointer-events: none; background: linear-gradient(180deg, color-mix(in srgb, var(--vd-svc) 18%, var(--fp-bg)), transparent); }
     html[data-fp-marca="marvel"]:not([data-fp-app="mac"]) .fp-svcpage .fp-hero::before { background: linear-gradient(180deg, #7f0c13, transparent); }
     html:not([data-fp-app="mac"]) .fp-svcpage .fp-hero { border-radius: var(--fp-r-hero); }
     html:not([data-fp-app="mac"]) .fp-svcpage .fp-poster { border-radius: var(--fp-r-card); }

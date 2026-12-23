@@ -322,8 +322,8 @@
     function pipe(bytes, stream) { return new Response(new Blob([bytes]).stream().pipeThrough(stream)).arrayBuffer().then(function (b) { return new Uint8Array(b); }); }
     function markWatched(serialized, ids, videoId, on) {
         if (on === undefined) on = true;
-        var idx = ids.indexOf(videoId);
-        if (idx < 0 || typeof CompressionStream === 'undefined') return Promise.resolve(serialized);
+        var idxs = [].concat(videoId).map(function (v) { return ids.indexOf(v); }).filter(function (i) { return i >= 0; });
+        if (!idxs.length || typeof CompressionStream === 'undefined') return Promise.resolve(serialized);
         var bits = new Uint8Array(Math.ceil(ids.length / 8)), base;
         if (serialized && serialized !== 'null') {
             var c2 = serialized.lastIndexOf(':'), c1 = c2 > 0 ? serialized.lastIndexOf(':', c2 - 1) : -1;
@@ -336,7 +336,7 @@
             });
         } else base = Promise.resolve();
         return base.then(function () {
-            if (on) bits[idx >> 3] |= 1 << (idx & 7); else bits[idx >> 3] &= ~(1 << (idx & 7));
+            idxs.forEach(function (idx) { if (on) bits[idx >> 3] |= 1 << (idx & 7); else bits[idx >> 3] &= ~(1 << (idx & 7)); });
             return pipe(bits, new CompressionStream('deflate'));
         }).then(function (z) { var last = ids.length - 1; return ids[last] + ':' + (last + 1) + ':' + bytesToB64(z); })
           .catch(function () { return serialized; });
@@ -366,6 +366,62 @@
             st.lastWatched = iso(); return put(it);
         }
         return markWatched(st.watched == null ? null : String(st.watched), episodeIds(videos), videoId, on).then(function (nw) { if (nw) st.watched = nw; st.lastWatched = iso(); return put(it); });
+    };
+
+    // ---------- temporada inteira ----------
+    // episódios já estreados de uma temporada (sem data conta como estreado, como em nextEpisodeId)
+    S.airedOfSeason = function (videos, season) {
+        var today = FP.today();
+        return (videos || []).filter(function (v) { var rel = String(v.released || v.firstAired || '').slice(0, 10); return v && v.id && (v.season == null ? 1 : v.season) === season && !(rel && rel > today); }).map(function (v) { return v.id; });
+    };
+    function watchedSet(w, ids) { return !w || w === 'null' || typeof DecompressionStream === 'undefined' ? Promise.resolve({}) : decodeWatched(String(w), ids).catch(function () { return {}; }); }
+    var UNDO_KEYS = ['video_id', 'timeOffset', 'duration'];
+    // marca (ou desmarca) os episódios dados numa só gravação, relendo a conta antes. «Continuar a ver» fica no episódio certo a seguir; um episódio a meio fora do
+    // que se marca não se mexe. Devolve uma função que anula (só o que esta mudou).
+    S.setSeasonWatched = function (meta, list, on, videos) {
+        var ids = episodeIds(videos);
+        return freshItem(meta).then(function (it) {
+            var st = it.state, before = JSON.parse(JSON.stringify(st)), was = { removed: it.removed, temp: it.temp };
+            return watchedSet(st.watched, ids).then(function (seen) {
+                var changed = list.filter(function (id) { return !!seen[id] !== on; });
+                return markWatched(st.watched == null ? null : String(st.watched), ids, changed, on).then(function (nw) {
+                    if (changed.length && nw === st.watched) throw new Error('lista de vistos ilegível');   // nunca estraga o que lá está
+                    if (changed.length) st.watched = nw;
+                    changed.forEach(function (id) { if (on) seen[id] = 1; else delete seen[id]; });
+                    var cur = st.video_id && st.video_id !== 'null' ? st.video_id : null, mid = st.timeOffset >= CT.MIN_RESUME_MS && !CT.isFinished(st.timeOffset, st.duration, false);
+                    var inList = list.indexOf(cur) >= 0;
+                    if (on && (inList || !cur || !mid)) {
+                        // o seguinte por ver: depois do que se marcou (ou de onde se estava, se já ia mais à frente)
+                        var from = cur && ids.indexOf(cur) > ids.indexOf(list[list.length - 1]) ? cur : list[list.length - 1];
+                        var next = from === cur && !seen[cur] ? cur : CT.nextEpisodeId(videos, from, FP.today());
+                        while (next && seen[next]) next = CT.nextEpisodeId(videos, next, FP.today());
+                        if (next) { st.video_id = next; st.timeOffset = 1; st.duration = 0; if (it.removed) it.temp = true; }
+                        else { st.video_id = list[list.length - 1]; st.timeOffset = 0; st.duration = 0; leaveList(it); }
+                        st.timesWatched = Math.max(1, st.timesWatched || 0);
+                    } else if (!on && !mid) {
+                        var order = CT.orderedIds(videos, false, FP.today()), last = -1;
+                        order.forEach(function (id, i) { if (seen[id]) last = i; });
+                        var back = last < 0 ? null : order.slice(last + 1).filter(function (id) { return !seen[id]; })[0] || null;
+                        if (last < 0) { st.video_id = null; st.timeOffset = 0; st.duration = 0; }   // nada visto: sai do Continuar a ver
+                        else if (back) { st.video_id = back; st.timeOffset = 1; st.duration = 0; }
+                    }
+                    st.lastWatched = iso();
+                    var after = JSON.parse(JSON.stringify(st));
+                    function undo() {
+                        return freshItem(meta).then(function (cur2) {
+                            var s2 = cur2.state;
+                            return markWatched(s2.watched == null ? null : String(s2.watched), ids, changed, !on).then(function (back2) {
+                                if (changed.length) s2.watched = back2;
+                                if (UNDO_KEYS.every(function (k) { return s2[k] === after[k]; })) { UNDO_KEYS.concat('timesWatched').forEach(function (k) { s2[k] = before[k]; }); cur2.removed = was.removed; cur2.temp = was.temp; }
+                                s2.lastWatched = before.lastWatched;
+                                return put(cur2);
+                            });
+                        });
+                    }
+                    return put(it).then(function () { return undo; });
+                });
+            });
+        });
     };
 
     // A regra de guardar o progresso (a de serviço de origem.applyProgress da TV). Filme terminado: tempo 0 e visto. Episódio terminado: o item passa para o

@@ -50,6 +50,7 @@
             }) });
         }
         var failed = false, streamsFor = {};   // episódio -> { list, done, cancel }
+        var undoBox = null, undoTimer = 0;
         var sheet = null;      // { videoId, label, tab }
         // a ficha, a sinopse e os serviços chegam quase juntos: um só desenho por tick em vez de um por resposta
         var drawQ = false;
@@ -419,7 +420,7 @@
         function phCast(list) {
             var g = el('div', 'fp-dp-people');
             list.forEach(function (p) {
-                var it = el('div', 'fp-dp-person'), av = personAv(p);
+                var it = el('button', 'fp-dp-person'), av = personAv(p); it.type = 'button'; it.setAttribute('data-fp', 'cast'); it.addEventListener('click', function () { FP.searchGo(p.name); });
                 it.appendChild(av); it.appendChild(el('span', 'fp-dp-pn', p.name)); if (p.role) it.appendChild(el('span', 'fp-dp-pr', p.role)); g.appendChild(it);
             });
             return g;
@@ -597,6 +598,30 @@
             if (l.length) return l;
             return cat === 'Cast' ? (meta.cast || []) : cat === 'Directors' ? [].concat(meta.director || []) : cat === 'Genres' ? (meta.genres || []) : [];
         }
+        // «Marcar temporada como vista» (ou «desmarcar», se já estão todos): só os estreados, uma gravação, com «Anular»
+        function seasonButton(m, season) {
+            var list = FP.store.airedOfSeason(m.videos, season);
+            if (!list.length) return null;
+            var all = list.every(function (v) { return FP.store.episodeWatched(id, v, m.videos); });
+            var row = el('div', 'fp-d-season-mark'), b = el('button', 'fp-d-season', (all ? '' : '\u2713 ') + FP.t(all ? 'Desmarcar temporada' : 'Marcar temporada como vista'));
+            b.type = 'button'; b.setAttribute('data-fp', 'season-mark');
+            b.addEventListener('click', function () {
+                if (!FP.api.signedIn()) { FP.router.go('#/login'); return; }
+                b.disabled = true;
+                FP.store.setSeasonWatched(fullMeta(), list, !all, m.videos).then(function (undo) { b.disabled = false; offerUndo(FP.t(all ? 'Temporada desmarcada' : 'Temporada marcada como vista'), undo); }, function () { b.disabled = false; seasonFail(); });
+            });
+            row.appendChild(b); return row;
+        }
+        function seasonFail() { FP.toast('error', FP.t('Não foi possível guardar'), FP.t('Verifica a ligação e tenta de novo.')); }
+        function hideUndo() { clearTimeout(undoTimer); if (undoBox) { undoBox.remove(); undoBox = null; } }
+        function offerUndo(text, undo) {
+            if (dead) return;
+            hideUndo();
+            undoBox = el('div', 'fp-mt-undo'); undoBox.setAttribute('role', 'status'); undoBox.setAttribute('data-fp', 'season-undo'); undoBox.appendChild(el('span', null, text));
+            var u = el('button', 'fp-mt-undo-b', FP.t('Anular')); u.type = 'button'; u.setAttribute('data-fp', 'season-undo-btn');
+            u.addEventListener('click', function () { hideUndo(); undo().catch(seasonFail); });
+            undoBox.appendChild(u); page.appendChild(undoBox); undoTimer = setTimeout(hideUndo, 7000);
+        }
         function episodes(m, target, lib, wm) {
             var wrap = el('div', 'fp-d-episodes'), by = {}, list = wm ? el('div', 'fp-dm-eps') : wrap;
             (m.videos || []).forEach(function (v) { var sn = v.season == null ? 1 : v.season; (by[sn] = by[sn] || []).push(v); });
@@ -613,6 +638,7 @@
                 wrap.appendChild(chips);
                 requestAnimationFrame(function () { var a = chips.querySelector('.is-active'); if (a) chips.scrollLeft = Math.max(0, a.getBoundingClientRect().left - chips.getBoundingClientRect().left + chips.scrollLeft - 16); });
             }
+            var sb = seasonButton(m, cur); if (sb) wrap.appendChild(sb);
             var st = lib && lib.state;
             by[cur].slice().sort(function (a, b) { return (a.episode || 0) - (b.episode || 0); }).forEach(function (v, i) {
                 var n = v.episode || i + 1, row = el('button', 'fp-d-ep' + (target && v.id === target.id ? ' is-next' : '')); row.type = 'button'; row.setAttribute('data-fp', 'episode'); row.setAttribute('data-vid', v.id);
@@ -885,7 +911,7 @@
             rail.appendChild(el('h2', 'fp-dm-h', 'ELENCO'));
             var row = el('div', 'fp-dm-row fp-dm-people');
             people.forEach(function (p) {
-                var it = el('div', 'fp-dm-person'); it.appendChild(personAv(p, 'fp-dp-av fp-dm-av')); it.appendChild(el('span', 'fp-dm-pn', p.name)); if (p.role) it.appendChild(el('span', 'fp-dm-pr', p.role)); row.appendChild(it);
+                var it = el('button', 'fp-dm-person'); it.type = 'button'; it.setAttribute('data-fp', 'cast'); it.addEventListener('click', function () { FP.searchGo(p.name); }); it.appendChild(personAv(p, 'fp-dp-av fp-dm-av')); it.appendChild(el('span', 'fp-dm-pn', p.name)); if (p.role) it.appendChild(el('span', 'fp-dm-pr', p.role)); row.appendChild(it);
             });
             rail.appendChild(row); return rail;
         }
@@ -924,7 +950,7 @@
         FP.data.where(id).then(function (l) { if (dead) return; where = l; whereDone = true; redraw(); }, function () {});
         return {
             el: page,
-            destroy: function () { dead = true; if (mac) w.removeEventListener('scroll', onScroll); if (titleRO) titleRO.disconnect(); if (logo.timer) clearTimeout(logo.timer); if (simH) simH.cancel(); offLib(); w.removeEventListener('resize', onResize); document.documentElement.removeAttribute('data-fp-dw'); document.removeEventListener('keydown', onKey); if (FP.closeSheet === closeFn) FP.closeSheet = null; Object.keys(streamsFor).forEach(function (k) { if (streamsFor[k].cancel) streamsFor[k].cancel(); }); var r = document.getElementById('fp-sheet'); if (r) r.remove(); }
+            destroy: function () { dead = true; hideUndo(); if (mac) w.removeEventListener('scroll', onScroll); if (titleRO) titleRO.disconnect(); if (logo.timer) clearTimeout(logo.timer); if (simH) simH.cancel(); offLib(); w.removeEventListener('resize', onResize); document.documentElement.removeAttribute('data-fp-dw'); document.removeEventListener('keydown', onKey); if (FP.closeSheet === closeFn) FP.closeSheet = null; Object.keys(streamsFor).forEach(function (k) { if (streamsFor[k].cancel) streamsFor[k].cancel(); }); var r = document.getElementById('fp-sheet'); if (r) r.remove(); }
         };
     });
 })(window);

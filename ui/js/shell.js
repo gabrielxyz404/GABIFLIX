@@ -107,7 +107,7 @@
     // Mac: "Pesquisar" no cabeçalho do Início vira o próprio campo (o mesmo FP.searchInput e o mesmo motor de v-search.js); inline = campo ativo no cabeçalho
     var inline = false, inlineSearched = false, inlineTimer = 0;
     // os ícones da barra de navegação são os de traço do menu; o separador escolhido fica com o traço mais grosso
-    var NAV = { home: 'home', search: 'search', clock: 'clock', gear: 'settings', download: 'download' };
+    var NAV = { home: 'home', search: 'search', clock: 'clock', gear: 'settings' };
     function setIcon(a, n, on, size) {
         var cur = a.querySelector('svg');
         if (!cur) { cur = FP.line(NAV[n], size); a.insertBefore(cur, a.firstChild); }
@@ -128,7 +128,8 @@
         // o nome «Frame»+«Play» do Início (mesmas classes, v-inicio.js/inicio.css): só aparece no topo compacto do telemóvel (aspeto.css), no lugar do cubo
         var wm = el('span', 'fp-ini-wm fp-logo-wm'); wm.setAttribute('aria-hidden', 'true'); wm.setAttribute('translate', 'no'); wm.appendChild(el('span', 'fp-ini-wm-a', 'Frame')); wm.appendChild(el('span', 'fp-ini-wm-b', 'Play'));
         logoBox.appendChild(img); logoBox.appendChild(wm); logoBox.appendChild(titleEl);
-        backBtn = el('button', 'fp-top-btn fp-top-back'); backBtn.type = 'button'; backBtn.setAttribute('aria-label', FP.t('Voltar')); backBtn.appendChild(FP.svg(FP.ICON.back, 24)); backBtn.addEventListener('click', FP.router.back);
+        backBtn = el('button', 'fp-top-btn fp-top-back'); backBtn.type = 'button'; backBtn.setAttribute('aria-label', FP.t('Voltar')); backBtn.appendChild(FP.svg(FP.ICON.back, 24)); // sem rede, «voltar» na raiz das transferências não tem para onde ir senão a «Quem está a ver?» (tudo o resto volta para aqui)
+        backBtn.addEventListener('click', function () { if (FP.offline && location.hash === '#/transferencias') FP.router.go('#/perfis'); else FP.router.back(); });
         (function () { var ns = 'http://www.w3.org/2000/svg', sv = document.createElementNS(ns, 'svg'), pa = document.createElementNS(ns, 'path'); sv.setAttribute('viewBox', '0 0 512 512'); sv.setAttribute('class', 'fp-nf-back'); sv.setAttribute('aria-hidden', 'true'); pa.setAttribute('d', 'M328 112 184 255.999l144 144'); pa.setAttribute('fill', 'none'); pa.setAttribute('stroke', 'currentColor'); pa.setAttribute('stroke-width', '48'); pa.setAttribute('stroke-linecap', 'round'); pa.setAttribute('stroke-linejoin', 'round'); sv.appendChild(pa); backBtn.appendChild(sv); })();
         nfTitle = el('h2', 'fp-nf-title', FP.t('Página não encontrada!')); nfTitle.hidden = true;
         searchBar = el('div', 'fp-search-bar');
@@ -194,13 +195,12 @@
         }, true);
 
         bnav = el('nav', 'fp-bnav'); bnav.hidden = true; bnav.setAttribute('aria-label', FP.t('Navegação'));
-        [['home', FP.t('Início'), '#/'], ['clock', FP.t('Mais tarde'), '#/library'], ['search', FP.t('Pesquisar'), '#/search']].concat(FP.dl && FP.dl.supported() ? [['download', FP.t('Transferências'), '#/transferencias']] : []).forEach(function (t) {
+        [['home', FP.t('Início'), '#/'], ['clock', FP.t('Mais tarde'), '#/library'], ['search', FP.t('Pesquisar'), '#/search']].forEach(function (t) {
             var a = el('a', 'fp-tab' + (t[2] === '#/' ? ' selected' : '')); a.href = t[2]; a.setAttribute('data-fp', 'tab-' + t[0]);
             a.appendChild(FP.line(NAV[t[0]])); a.appendChild(el('span', 'fp-tab-label', t[1]));
             a.addEventListener('click', function (e) { e.preventDefault(); FP.router.go(t[2]); });
             bnav.appendChild(a);
         });
-        if (FP.dl && FP.dl.supported()) bnav.classList.add('has-dl');
         var side = el('div', 'fp-side'); side.hidden = true;
         if (!FP.app) {
             // navegador: barra vertical só com ícones (Início, Mais tarde, Pesquisar, Definições)
@@ -230,7 +230,7 @@
         top.classList.toggle('is-detail', route === 'detail');
         var cfg = route === 'settings', lib = route === 'library', srch = route === 'search', adn = route === 'addons';
         var wideApp = FP.app === 'mac' || (FP.app === 'android' && mac);   // Mac e tablet Android: o mesmo topo (voltar + nome «FramePlay» que leva ao Início); a barra lateral do tablet não tem ligações
-        backBtn.hidden = home || (route === 'transferencias' && !/^#\/transferencias\/./.test(location.hash)) || (wideApp ? false : ((cfg && mac) || lib || srch || adn));   // Mac: a seta de voltar em todas as páginas internas, como o topo compacto do telemóvel
+        backBtn.hidden = home || (wideApp ? false : ((cfg && mac) || lib || srch || adn));   // Mac: a seta de voltar em todas as páginas internas, como o topo compacto do telemóvel
         logoBox.hidden = !(home || cfg || lib || srch || adn) || (FP.app === 'mac' && mac && route === 'servico');
         var showHome = wideApp && route !== 'login' && route !== 'perfis';
         homeBtn.hidden = !showHome; svcSlot.hidden = !(svcNode && route === 'servico');
@@ -241,10 +241,11 @@
         titleEl.hidden = route === 'servico' || (srch && !isSearch);
         if (isSearch) { logoBox.setAttribute('role', 'button'); logoBox.tabIndex = 0; logoBox.setAttribute('aria-label', FP.t('Pesquisar')); titleEl.textContent = FP.t('Pesquisar'); }
         else { logoBox.removeAttribute('role'); logoBox.removeAttribute('tabindex'); logoBox.removeAttribute('aria-label'); titleEl.textContent = cfg ? FP.t('Definições') : lib ? FP.t('Mais tarde') : adn ? 'Addons' : FP.t('Início'); }
-        bnav.hidden = route === 'login' || route === 'perfis' || mac || !(home || lib || srch || adn || route === 'transferencias');
+        // sem rede só há as transferências e os perfis: separadores que voltariam ao mesmo sítio não se mostram
+        bnav.hidden = route === 'login' || route === 'perfis' || mac || !!FP.offline || !(home || lib || srch || adn || route === 'transferencias');
         // Pesquisar e Mais tarde: o Tab vai do campo/lista aos filtros e aos cartões (os botões do cabeçalho e da barra de baixo não entram na sequência)
         [].forEach.call(document.querySelectorAll('.fp-top-btn, .fp-tab'), function (b) { if (lib || srch || adn) b.tabIndex = -1; else b.removeAttribute('tabindex'); });
-        var cur = route === 'transferencias' ? 'download' : adn ? '' : lib ? 'clock' : srch ? 'search' : 'home';
+        var cur = route === 'transferencias' || adn ? '' : lib ? 'clock' : srch ? 'search' : 'home';
         [].forEach.call(bnav.querySelectorAll('.fp-tab'), function (a) { var n = a.getAttribute('data-fp').slice(4), on = n === cur; a.classList.toggle('selected', on); setIcon(a, n, on, 23.8); });
         FP._side.hidden = route === 'login' || route === 'perfis' || nf || !mac || !!FP.app;
         var scur = adn ? '' : cfg ? 'gear' : lib ? 'clock' : srch ? 'search' : 'home';

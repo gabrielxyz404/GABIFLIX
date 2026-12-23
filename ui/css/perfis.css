@@ -1,7 +1,7 @@
 /* Perfis: «Quem está a ver?», criar o primeiro perfil, folha dos avatares, confirmação, Definições > Perfis e o menu ☰ com o perfil em uso. */
 .fp-pf-av { display: block; overflow: hidden; border-radius: 22%; background: #1A1A21; line-height: 0; }
 .fp-pf-av svg { display: block; width: 100%; height: 100%; }
-.fp-pf-page { min-height: 100vh; min-height: 100dvh; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 72px 20px 32px; background: radial-gradient(ellipse at 50% 28%, #1c1c24 0, #0B0B0F 70%); }
+.fp-pf-page { min-height: 100vh; min-height: 100dvh; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 72px 20px 32px; background: radial-gradient(ellipse at 50% 28%, #1c1c24 0, var(--fp-bg) 70%); }
 .fp-pf-wm { position: absolute; top: 22px; left: 24px; font-size: 26px; }
 .fp-pf-box { display: flex; flex-direction: column; align-items: center; width: 100%; max-width: 760px; }
 .fp-pf-h { margin: 0 0 28px; font-size: 30px; font-weight: 700; letter-spacing: -.02em; text-align: center; }
@@ -25,7 +25,7 @@
 .fp-pf-input:focus { outline: 2px solid #fff; outline-offset: 1px; }
 .fp-pf-err { color: #ff6b6b; font-size: 14px; }
 .fp-pf-btn { all: unset; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 22px; border-radius: 14px; background: var(--fp-s3); color: #fff; font-weight: 600; font-size: 16px; cursor: pointer; }
-.fp-pf-btn.is-main { background: #fff; color: #0B0B0F; width: 100%; }
+.fp-pf-btn.is-main { background: #fff; color: var(--fp-bg); width: 100%; }
 .fp-pf-btn.is-danger { background: #e5484d; color: #fff; }
 .fp-pf-btn:disabled { opacity: .5; }
 .fp-pf-btn:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }

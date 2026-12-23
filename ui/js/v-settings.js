@@ -44,6 +44,24 @@
         c.addEventListener('click', openSubtitleTest); g.appendChild(c); return g;
     }
 
+    // «Fundo preto puro»: é do ecrã deste aparelho (não do perfil); vale já (css/base.css) e o index.html aplica-o antes do primeiro desenho
+    function amoledCard() {
+        var g = el('div', 'fp-sa-grid'), c = el('div', 'fp-sa-card'), top = el('div', 'fp-sa-top'), ic = el('span', 'fp-sa-ic'), cw = el('div', 'fp-sa-ctl'), sg = el('div', 'fp-set-seg'), root = document.documentElement;
+        g.style.marginTop = '14px'; sg.setAttribute('role', 'radiogroup'); sg.setAttribute('data-fp', 'set-amoled');
+        ic.appendChild(FP.line('eye')); top.appendChild(ic); c.appendChild(top); c.appendChild(el('div', 'fp-sa-t', FP.t('Fundo preto puro'))); c.appendChild(el('div', 'fp-sa-d', FP.t('Fundo totalmente preto: mais contraste e menos bateria nos ecrãs OLED. Só neste aparelho.')));
+        function paint() { var on = root.hasAttribute('data-fp-amoled'); [].forEach.call(sg.children, function (b) { var is = (b.dataset.v === '1') === on; b.classList.toggle('is-on', is); b.setAttribute('aria-checked', is ? 'true' : 'false'); }); }
+        [['1', FP.t('Ligado')], ['0', FP.t('Desligado')]].forEach(function (o) { var b = el('button', 'fp-set-seg-b', o[1]); b.type = 'button'; b.setAttribute('role', 'radio'); b.dataset.v = o[0]; b.setAttribute('data-fp', 'amoled-' + o[0]); b.addEventListener('click', function () { FP.ls.set('fp.amoled', o[0]); root.toggleAttribute('data-fp-amoled', o[0] === '1'); paint(); }); sg.appendChild(b); });
+        paint(); cw.appendChild(sg); c.appendChild(cw); g.appendChild(c); return g;
+    }
+
+    // as Transferências já não têm separador em baixo: entram pelo menu ☰ e por aqui (só onde há transferências)
+    function downloadsCard() {
+        var g = el('div', 'fp-sa-grid'), c = el('button', 'fp-sa-card fp-sa-act'), ic = el('span', 'fp-sa-ic');
+        g.style.marginTop = '14px'; c.type = 'button'; c.setAttribute('data-fp', 'set-downloads');
+        ic.appendChild(FP.line('download')); c.appendChild(ic); c.appendChild(el('span', 'fp-sa-t', FP.t('Transferências'))); c.appendChild(el('span', 'fp-sa-d', FP.t('Vê o que transferiste para ver sem internet.')));
+        c.addEventListener('click', function () { FP.router.go('#/transferencias'); }); g.appendChild(c); return g;
+    }
+
     // "Tradução no aparelho" (telemóvel e Mac; a TV nunca traduz): quando não há legenda em português, traduz a inglesa no próprio aparelho, em segundo plano
     function translateCard() {
         var mac = /GabiFlixApp\/mac/.test(navigator.userAgent), g = el('div', 'fp-sa-grid'), c = el('div', 'fp-sa-card'), top = el('div', 'fp-sa-top'), ic = el('span', 'fp-sa-ic'), cw = el('div', 'fp-sa-ctl'), sg = el('div', 'fp-set-seg');
@@ -176,9 +194,9 @@
             if (!list.some(function (x) { return x.id === id; })) id = 'conta';
             [].forEach.call(tabs.children, function (t) { var on = t.dataset.id === id; t.classList.toggle('is-on', on); t.setAttribute('aria-selected', on ? 'true' : 'false'); });
             body.replaceChildren();
-            if (id === 'conta') { var g = el('div', 'fp-sa-grid'), c = el('div', 'fp-sa-card fp-sa-wide'); c.appendChild(account()); g.appendChild(c); body.appendChild(g); body.appendChild(versionLine()); }
+            if (id === 'conta') { var g = el('div', 'fp-sa-grid'), c = el('div', 'fp-sa-card fp-sa-wide'); c.appendChild(account()); g.appendChild(c); body.appendChild(g); if (FP.dl && FP.dl.supported()) body.appendChild(downloadsCard()); body.appendChild(versionLine()); }
             else if (id === 'perfis') { profilesCard(body, function (t) { var tb = tabs.querySelector('[data-id=perfis]'); if (tb) tb.textContent = t; }); }
-            else if (id === 'interface') { body.appendChild(langCard()); body.appendChild(zoomCard()); body.appendChild(audioCard()); }
+            else if (id === 'interface') { body.appendChild(langCard()); body.appendChild(zoomCard()); body.appendChild(amoledCard()); body.appendChild(audioCard()); }
             else if (id === 'leitor') { if (FP.hasNative()) body.appendChild(translateCard()); if (hasSubtitleTest()) body.appendChild(subtitleTestCard()); }
         }
         list.forEach(function (s) { var t = el('button', 'fp-sa-tab', s.title); t.type = 'button'; t.setAttribute('role', 'tab'); t.dataset.id = s.id; t.setAttribute('data-fp', 'tab-' + s.id); t.addEventListener('click', function () { show(s.id); }); tabs.appendChild(t); });

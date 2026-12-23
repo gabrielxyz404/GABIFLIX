@@ -12,7 +12,7 @@
     html:not([data-fp-app="mac"]) .fp-genre-btn { background: var(--fp-s2); }
     /* filtros da Pesquisa: sólidos; o ativo é o botão branco */
     html:not([data-fp-app="mac"]) .fp-s .fp-s-chip { background: var(--fp-s2); border: 1px solid var(--fp-line); box-shadow: none; color: var(--fp-t2); border-radius: 999px; height: 44px; }
-    html:not([data-fp-app="mac"]) .fp-s .fp-s-chip.is-active { background: var(--fp-t1); color: #0B0B0F; border-color: transparent; box-shadow: none; }
+    html:not([data-fp-app="mac"]) .fp-s .fp-s-chip.is-active { background: var(--fp-t1); color: var(--fp-bg); border-color: transparent; box-shadow: none; }
 }
 
 /* ---------- global (telemóvel e Mac, inofensivo): títulos equilibrados, sinopse sem palavra órfã, foco ---------- */
@@ -48,14 +48,14 @@ h1, h2, h3, .fp-dp-title, .fp-ini-title, .fp-hero-title, .fp-row-title, .fp-mt-e
     html:not([data-fp-app="mac"]) .fp-dp-meta { color: var(--fp-t2); }
     html:not([data-fp-app="mac"]) .fp-dp .fp-dp-play, html:not([data-fp-app="mac"]) .fp-d-play { border-radius: var(--fp-r-ctl); }
     html:not([data-fp-app="mac"]) .fp-dp-poster, html:not([data-fp-app="mac"]) .fp-d-ep-thumb { border-radius: var(--fp-r-ctl); }
-    html:not([data-fp-app="mac"]) .fp-d-season.is-active { background: var(--fp-t1); color: #0B0B0F; border-color: transparent; box-shadow: none; }
+    html:not([data-fp-app="mac"]) .fp-d-season.is-active { background: var(--fp-t1); color: var(--fp-bg); border-color: transparent; box-shadow: none; }
     html:not([data-fp-app="mac"]) .fp-d-season { background: var(--fp-s2); color: var(--fp-t2); border-color: var(--fp-line); }
 }
 .fp-d-dot { color: var(--fp-t3); }
 
 /* ---------- janela de fontes ---------- */
 @media (max-width: 700px) {
-    html:not([data-fp-app="mac"]) .fp-fs-best { background: var(--fp-t1); color: #0B0B0F; border-radius: var(--fp-r-ctl); height: 52px; }
+    html:not([data-fp-app="mac"]) .fp-fs-best { background: var(--fp-t1); color: var(--fp-bg); border-radius: var(--fp-r-ctl); height: 52px; }
     html:not([data-fp-app="mac"]) .fp-fs-best:not(.is-off):hover, html:not([data-fp-app="mac"]) .fp-fs-best:not(.is-off):focus-visible { background: #fff; }
     html:not([data-fp-app="mac"]) .fp-fs-title { font-weight: 600; letter-spacing: 0; }
     html:not([data-fp-app="mac"]) .fp-fs-card { border-radius: var(--fp-r-card); }

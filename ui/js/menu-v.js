@@ -23,6 +23,7 @@
         var l = [];
         if (FP.app === 'mac' || (FP.app === 'android' && !FP.phone())) l.push({ id: 'menu-library', ic: 'clock', t: FP.t('Mais tarde'), k: '\u23182', d: FP.t('A tua lista para ver depois'), fn: function () { FP.router.go('#/library'); } });
         l.push({ id: 'menu-settings', ic: 'settings', t: FP.t('Definições'), k: '\u2318,', d: FP.t('Idioma, legendas e leitor'), fn: function () { FP.router.go('#/settings'); } });
+        if (FP.dl && FP.dl.supported()) l.push({ id: 'menu-downloads', ic: 'download', t: FP.t('Transferências'), d: '', fn: function () { FP.router.go('#/transferencias'); } });
         l.push({ id: 'menu-addons', ic: 'addons', t: 'Addons', k: '\u23184', d: FP.t('Fontes de filmes e séries'), fn: function () { FP.router.go('#/addons'); } });
         l.push({ id: 'menu-update', ic: 'refresh', t: FP.t('Atualizar'), d: FP.t('Procurar a versão mais recente'), fn: function () { FP.update(); } });
         return l;
@@ -49,7 +50,10 @@
                 if (!others.children.length) { ab.disabled = true; ab.classList.add('is-solo'); }
                 ab.addEventListener('click', function () { others.hidden = !others.hidden; ab.setAttribute('aria-expanded', others.hidden ? 'false' : 'true'); });
             } else { head.appendChild(avatar(si)); det.appendChild(el('div', 'fp-mv-a-mail', mail)); }
-            var chips = el('div', 'fp-mv-chips'); chips.appendChild(chip('play', n.c, FP.t('a continuar'))); chips.appendChild(chip('list', n.l, FP.t('em Mais tarde'))); det.appendChild(chips);
+            var chips = el('div', 'fp-mv-chips'); chips.appendChild(chip('play', n.c, FP.t('a continuar'))); chips.appendChild(chip('list', n.l, FP.t('em Mais tarde')));
+            var dl = FP.dl && FP.dl.supported() ? FP.dl.items().filter(function (i) { return i.state === 'a_baixar' || i.state === 'fila'; }).length : 0;
+            if (dl) chips.appendChild(chip('download', dl, FP.t('a transferir')));
+            det.appendChild(chips);
             head.appendChild(det); pop.appendChild(head); if (pr) pop.appendChild(others);
             var grid = el('div', 'fp-mv-tiles' + (list.length === 4 ? ' is-4' : ''));
             list.forEach(function (it) {

@@ -121,12 +121,15 @@
         }, function () { return null; }).then(function (tt) { if (!tt) delete tmImdb[ck]; return tt; });
         return tmImdb[ck];
     }
-    function tmOne(tag, c, term, ctl) {
+    function tmOne(tag, c, term, ctl, raw) {
         return getJ(tmRoot(tag) + '/catalog/' + c.type + '/' + encodeURIComponent(c.id) + '/search=' + encodeURIComponent(term) + '.json', ctl).then(function (d) {
-            var metas = ((d && d.metas) || []).filter(function (m) { return m && m.id && m.name; }).slice(0, TM_MAX);
+            var metas = ((d && d.metas) || []).filter(function (m) { return m && m.id && m.name; });
+            metas.forEach(function (m) { raw.push(Object.assign({}, m, { type: c.type })); });   // a resposta toda, para a secção da pessoa
+            metas = metas.slice(0, TM_MAX);
             return Promise.all(metas.map(function (m) {
                 var o = Object.assign({}, m, { type: c.type });
                 if (/^tt\d+$/.test(String(m.id))) return o;
+                if (/^tt\d+$/.test(String(m.imdb_id))) { o.id = m.imdb_id; return o; }   // o resultado já traz o código IMDb: sem pedir a ficha
                 if (!/^tmdb:\d+$/.test(String(m.id))) return null;
                 return tmToImdb(tag, c.type, m.id, ctl).then(function (tt) { if (!tt) return null; o.id = tt; return o; });
             })).then(function (l) { return l.filter(Boolean).filter(function (m) { return !isJunk(m, false); }); });
@@ -134,18 +137,52 @@
     }
     // todas as línguas e os dois tipos em paralelo; ordem: 1.ª língua (filmes e séries intercalados), depois as outras
     function tmSearch(term, ctl) {
-        var tags = TM_LANGS[FP.lang()] || TM_LANGS.pt;
+        var tags = TM_LANGS[FP.lang()] || TM_LANGS.pt, raws = tags.map(function () { return []; });
         if (norm(term).length < 2) return Promise.resolve({ items: [], lists: [] });
-        return Promise.all(tags.map(function (tag) {
-            return tmCats(tag, ctl).then(function (cats) { return Promise.all(cats.map(function (c) { return tmOne(tag, c, term, ctl); })); });
+        return Promise.all(tags.map(function (tag, t) {
+            return tmCats(tag, ctl).then(function (cats) { return Promise.all(cats.map(function (c) { return tmOne(tag, c, term, ctl, raws[t]); })); });
         })).then(function (byLang) {
             var out = [], seen = {}, all = [];
             byLang.forEach(function (lists) { all = all.concat(lists);
                 var max = Math.max.apply(null, [0].concat(lists.map(function (l) { return l.length; })));
                 for (var i = 0; i < max; i++) lists.forEach(function (l) { var m = l[i]; if (m && !seen[m.id]) { seen[m.id] = 1; out.push(m); } });
             });
-            return { items: out, lists: all };
+            return { items: out, lists: all, person: personIn([].concat.apply([], raws), term) };
         }, function () { return { items: [], lists: [] }; });
+    }
+    // ---------- pesquisa por ator ou realizador ----------
+    // A pesquisa do addon TMDB já mistura a filmografia da pessoa com os títulos, e cada resultado traz o elenco e a realização: separam-se aqui, sem pedidos a mais.
+    // O termo tem de ser palavras inteiras do nome (a última pode ir a meio, com 4+ letras) e a pessoa tem de aparecer em 3 títulos (ou o termo ser o nome completo).
+    // É a mesma regra de tv/LocalSearch.person.
+    function nameHas(name, tokens) {
+        var w = norm(name).trim().split(' ');
+        return tokens.every(function (t, i) { return w.indexOf(t) >= 0 || (i === tokens.length - 1 && t.length >= 4 && w.some(function (x) { return x.indexOf(t) === 0; })); });
+    }
+    function personIn(metas, q) {
+        var nq = norm(q).trim(), tokens = nq.split(' '), who = {};
+        if (nq.length < 3) return null;
+        metas.forEach(function (m) {
+            var id = /^tt\d+$/.test(String(m.imdb_id)) ? m.imdb_id : /^tt\d+$/.test(String(m.id)) ? m.id : '';
+            if (!id || isJunk(m, false)) return;
+            var ex = m.app_extras || {};
+            function add(p, dir) {
+                var name = String((p && p.name) || p || '').trim();
+                if (!name || !nameHas(name, tokens)) return;
+                var k = norm(name).trim(), e = who[k] || (who[k] = { name: name, photo: '', n: 0, dirs: 0, ids: {}, items: [] });
+                if (!e.photo && p && /^https:\/\//.test(p.photo || '')) e.photo = p.photo;
+                if (e.ids[id]) return;
+                e.ids[id] = 1; e.n++; if (dir) e.dirs++;
+                e.items.push({ id: id, type: m.type, name: m.name, poster: m.poster || '', releaseInfo: m.releaseInfo || m.year || '', self: /^(self|himself|herself)\b|\(self\)/i.test((p && p.character) || '') });
+            }
+            (ex.cast || []).forEach(function (p) { add(p, false); });
+            (ex.directors || []).concat(m.director || []).forEach(function (p) { add(p, true); });
+        });
+        var best = null;
+        Object.keys(who).forEach(function (k) {
+            var e = who[k];
+            if (e.n >= 3 || (k === nq && tokens.length > 1)) if (!best || e.n > best.n) best = e;
+        });
+        return best && { name: best.name, photo: best.photo, director: best.dirs * 2 > best.n, items: best.items };
     }
     // «a besta 2022» / «2022 a besta»: o ano desambigua (os catálogos por nome não o entendem); devolve { name, year }
     function splitYear(q) {
@@ -223,7 +260,22 @@
         var cnt = {};
         out.forEach(function (m) { var k = norm(m.name || ''); cnt[k] = (cnt[k] || 0) + 1; });
         out = out.map(function (m) { var y = yearOf(m).slice(0, 4); return cnt[norm(m.name || '')] > 1 && /^\d{4}$/.test(y) ? Object.assign({}, m, { dup: y }) : m; });
-        return { items: rank(out, sp.name, sp.year, alt, rr), loading: loading, total: cats.length };
+        var items = rank(out, sp.name, sp.year, alt, rr), person = null;
+        // a secção da pessoa: os mais populares primeiro (quem várias fontes põem no topo), os documentários «no próprio papel» no fim; o que lá está sai dos resultados
+        // por título, menos o que tem exatamente o nome procurado. Termo que é um título: os títulos ficam em cima
+        var p = tm && tm.person;
+        if (p) {
+            var byId = {}, exact = function (m) { return (alt[m.id] || [nkey(m.name || '')]).indexOf(nkey(sp.name)) >= 0; };
+            out.forEach(function (m) { byId[m.id] = m; });
+            var list = p.items.map(function (m, i) { return { m: byId[m.id] || m, i: i, self: m.self ? 1 : 0, r: rr[m.id] || 0 }; })
+                .sort(function (a, b) { return a.self - b.self || b.r - a.r || a.i - b.i; }).map(function (x) { return x.m; });
+            var inSec = {}; list.forEach(function (m) { inSec[m.id] = 1; });
+            var titleFirst = items.some(exact);
+            items = items.filter(function (m) { return !inSec[m.id] || exact(m); });
+            var shownId = {}; items.forEach(function (m) { shownId[m.id] = 1; });
+            person = { name: p.name, photo: p.photo, director: p.director, items: list.filter(function (m) { return !shownId[m.id]; }), titleFirst: titleFirst };
+        }
+        return { items: items, person: person, loading: loading, total: cats.length };
     }
 
     function detailHref(m) { return '#/detail/' + encodeURIComponent(m.type) + '/' + encodeURIComponent(m.id); }
@@ -250,7 +302,7 @@
 
     FP.router.add('search', function () {
         var page = el('main', 'fp-search'), root = el('div', 'fp-s'); page.appendChild(root);
-        var vis = FP.visWatcher(), q = queryFromHash() || '', alive = true, cancel = function () {}, filter = null, data = null, lastSig = '', grid = null, nodes = {};
+        var vis = FP.visWatcher(), q = queryFromHash() || '', alive = true, cancel = function () {}, filter = null, data = null, lastSig = '', grid = null, grid2 = null, head = null, other = null, nodes = {};
         try { filter = sessionStorage.getItem(FILTER) || null; } catch (e) {}
 
         function chips() {
@@ -272,14 +324,15 @@
         function render() {
             var bar = chips();
             [].forEach.call(bar.children, function (b) { var on = b.getAttribute('data-filter') === filter; b.classList.toggle('is-active', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
-            var items = filter ? data.items.filter(function (m) { return m.type === filter; }) : data.items;
-            var sig = (filter || '*') + '|' + items.map(key).join(',') + '|' + (data.loading && !items.length ? 'L' : '');
+            function pick(l) { return filter ? l.filter(function (m) { return m.type === filter; }) : l; }
+            var items = pick(data.items), who = data.person, with_ = who ? pick(who.items) : [];
+            var sig = (filter || '*') + '|' + items.map(key).join(',') + '|' + with_.map(key).join(',') + (who ? '|' + who.titleFirst : '') + '|' + (data.loading && !items.length ? 'L' : '');
             var body = root.querySelector('.fp-s-body');
             if (sig === lastSig && body) return;
             lastSig = sig;
             if (!body) { body = el('div', 'fp-s-body'); root.appendChild(body); }
-            if (!items.length) {
-                vis.stop(); vis = FP.visWatcher(); grid = null; nodes = {};
+            if (!items.length && !with_.length) {
+                vis.stop(); vis = FP.visWatcher(); grid = null; grid2 = null; nodes = {};
                 body.replaceChildren();
                 if (data.loading || !data.total) {
                     var sk = el('div', 'fp-s-grid'); sk.setAttribute('data-fp', 'search-loading');
@@ -288,16 +341,35 @@
                 } else body.appendChild(el('div', 'fp-s-empty', filter === 'movie' ? FP.t('Nenhum filme encontrado.') : filter === 'series' ? FP.t('Nenhuma série encontrada.') : FP.t('Nenhum resultado encontrado.')));
                 return;
             }
-            // a grelha cresce com cada catálogo que responde: os cartões que já lá estão ficam (imagens e posição), só entram, saem ou mudam de sítio os que mudaram
-            if (!grid || grid.parentNode !== body) { vis.stop(); vis = FP.visWatcher(); nodes = {}; body.replaceChildren(); grid = el('div', 'fp-s-grid'); body.appendChild(grid); }
+            // as grelhas crescem com cada catálogo que responde: os cartões que já lá estão ficam (imagens e posição), só entram, saem ou mudam de sítio os que mudaram.
+            // A secção da pessoa vem antes ou depois dos títulos pela ordem do CSS (as grelhas não mudam de sítio no DOM: o foco fica)
+            if (!grid || grid.parentNode !== body) {
+                vis.stop(); vis = FP.visWatcher(); nodes = {};
+                grid = el('div', 'fp-s-grid'); grid2 = el('div', 'fp-s-grid fp-s-grid-who'); head = el('div', 'fp-s-person'); other = el('h2', 'fp-s-idle-title fp-s-other', FP.t('Outros resultados'));
+                head.setAttribute('data-fp', 'search-person'); body.replaceChildren(grid, head, grid2, other);
+            }
             var want = {};
-            items.forEach(function (m) { want[key(m)] = 1; });
+            items.concat(with_).forEach(function (m) { want[key(m)] = 1; });
             Object.keys(nodes).forEach(function (id) { if (!want[id]) { vis.unwatch(nodes[id].firstChild); nodes[id].remove(); delete nodes[id]; } });
-            var ref = grid.firstChild;
-            items.forEach(function (m) {
-                var n = nodes[key(m)] || (nodes[key(m)] = card(m, vis));
-                if (n === ref) ref = ref.nextSibling; else grid.insertBefore(n, ref);
-            });
+            function fill(g, list) {
+                var ref = g.firstChild;
+                list.forEach(function (m) {
+                    var n = nodes[key(m)] || (nodes[key(m)] = card(m, vis));
+                    if (n === ref) ref = ref.nextSibling; else g.insertBefore(n, ref);
+                });
+            }
+            fill(grid, items); fill(grid2, with_);
+            var first = !!with_.length && (!who.titleFirst || !items.length);
+            grid.hidden = !items.length; head.hidden = grid2.hidden = !with_.length; other.hidden = !(first && items.length);
+            head.style.order = grid2.style.order = first ? -1 : 1;
+            if (with_.length) personHead(head, who);
+        }
+        function personHead(h, who) {
+            if (h.__who === who.name + who.photo) return;
+            h.__who = who.name + who.photo;
+            var av = el('span', 'fp-s-person-av', who.name.charAt(0)), url = who.photo || (FP.people && FP.people.cached(who.name));
+            if (url) { var im = el('img'); im.alt = ''; im.referrerPolicy = 'no-referrer'; im.onerror = function () { im.remove(); }; im.src = url; av.appendChild(im); }
+            h.replaceChildren(av, el('h2', 'fp-s-idle-title', FP.t(who.director ? 'Realizado por {n}' : 'Com {n}', { n: who.name })));
         }
 
         // T6: 6 géneros à mão (tocar pesquisa pelo nome do género)
@@ -335,7 +407,7 @@
             var rq = 0; onFail = function () { if (rq) return; rq = setTimeout(function () { rq = 0; update(); }, 500); };
             loadIndex(update);
             var tctl = typeof AbortController === 'function' ? new AbortController() : null; if (tctl) ctls.push(tctl);
-            tmSearch(splitYear(term).name, tctl).then(function (r) { tm.items = r.items; tm.lists = r.lists; }, function () {}).then(function () { tm.done = true; update(); });
+            tmSearch(splitYear(term).name, tctl).then(function (r) { tm.items = r.items; tm.lists = r.lists; tm.person = r.person; }, function () {}).then(function () { tm.done = true; update(); });
             FP.store.addonsNow().then(function (addons) {
                 if (stopped) return;
                 cats = searchCatalogs(addons); got = cats.map(function () { return undefined; });

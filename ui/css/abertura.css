@@ -2,7 +2,7 @@
    Só transform e opacity (correm no compositor). Sem animação nenhuma o estado de base é o cubo montado com o nome: é o que o movimento reduzido mostra, só com um fade.
    Só aparece no arranque a frio (ver o script do <head> em index.html e js/abertura.js). Duração: 1,8 s. */
 @font-face{font-family:'FP Abertura';src:url(../../fonts/Poppins-Bold-abertura.woff) format('woff');font-weight:700;font-display:block}
-#abertura{display:none;position:fixed;inset:0;z-index:2147483000;background:#0B0C10;color:#fff;cursor:pointer;-webkit-user-select:none;user-select:none;touch-action:none;
+#abertura{display:none;position:fixed;inset:0;z-index:2147483000;background:var(--fp-abertura,#0B0C10);color:#fff;cursor:pointer;-webkit-user-select:none;user-select:none;touch-action:none;
   --c:clamp(90px,27vmin,150px);align-items:center;justify-content:center;overflow:hidden}
 html[data-ab] #abertura{display:flex}
 #abertura .ab-cena{display:flex;flex-direction:column;align-items:center;gap:calc(var(--c)*.5);margin-top:calc(var(--c)*-.15)}

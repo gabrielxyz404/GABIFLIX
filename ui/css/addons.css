@@ -13,7 +13,7 @@
 .fp-ap-pill { line-height: 20px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 40px; padding: 0 18px; border-radius: 999px; font-weight: 700; font-size: 14px; white-space: nowrap; transition: transform .12s ease-out, background .15s; }
 .fp-ap-pill:active:not(:disabled) { transform: scale(.97); }
 .fp-ap-pill:disabled { opacity: .5; cursor: default; }
-.fp-ap-pill.w { background: #F4F4F6; color: #0B0B0F; }
+.fp-ap-pill.w { background: #F4F4F6; color: var(--fp-bg); }
 .fp-ap-pill.g { background: rgba(255,255,255,.07); box-shadow: inset 0 0 0 1px rgba(255,255,255,.12); color: #fff; }
 .fp-ap-pill.d { background: linear-gradient(145deg, #ef4444, #b91c1c); color: #fff; box-shadow: 0 6px 18px rgba(220,38,38,.35); }
 .fp-ap-pill svg { width: 17px; height: 17px; }
