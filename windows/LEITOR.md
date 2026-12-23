@@ -2,10 +2,17 @@
 
 ## Camadas
 
-- `Player.cs`: janela, libVLC (vídeo) e a lógica dos comandos.
+- `Player.cs`: janela, libVLC (vídeo) e os comandos. `Fluxo.cs`: retoma, recuperação, link morto, fonte lenta, próximo episódio, saltar, 4K, memória de faixas, «Reportar um problema».
 - `leitor.html` (embutido no exe): os comandos do Mac no estilo «Limpo», num WebView2 transparente por cima do vídeo. Só desenha e envia `{c, v}`; o C# responde com `{type: ...}`.
-- `Regras/`: regras sem janela nem libVLC, ports das do Mac (`SeekCoalescer`, `Legenda`).
+- `Regras/`: decisões sem janela, rede nem libVLC, ports das do Mac. `Testes/` corre-as com os casos de `mac/tests/*` e `tools/relatorios/sanitizar-casos.tsv` (no job `compilar`; em Linux: `mcs -r:System.Core windows/Testes/*.cs windows/Regras/*.cs`). Mudou uma regra no Mac: mudar aqui e nos casos.
 - Legendas descarregadas (SRT/VTT) são desenhadas pelo `leitor.html`; as do vídeo (e outros formatos) pelo libVLC.
+- Memória por série e perfil: `faixas.json`; volume, letra e ecrã: `player.json` (em `%LOCALAPPDATA%\FramePlay`).
+
+## Ainda não há (face ao Mac)
+
+- Motor de legendas: acerto pelo som, «Sincronizar pela fala», escolha entre várias legendas pelo áudio, tradução, «fonte de outra versão» (depende da recusa do áudio e das legendas).
+- Abertura achada pelo som (só pelo capítulo), preparação antecipada das legendas do episódio seguinte (só se acha a fonte), aviso de «ficheiro de aviso» pela duração da ficha.
+- HDR e tons em ecrã normal ficam a cargo do libVLC (d3d11); não há como prová-los no CI (sem ecrã HDR nem placa gráfica).
 
 ## Entrada (ponte, `bridge.js` → `MainForm.OnMessage`)
 
@@ -19,33 +26,24 @@
 | `start` | ponto de retoma em ms (texto) |
 | `extra` | texto JSON: `bases[{n,b}]` (addons de fontes), `subBases[{n,b}]` (addons de legendas), `srcAddon`, `srcName`, `srcTitle`, `srcFile`, `srcSize`, `metaBase`, `title`, `srcKey`, `srcClaim4k` (0/1), `traducao` (bool), `perfil`, `audioLang`, `subLang`, `clickMs`, `provider` |
 
-Os endereços de `bases`, `subBases`, `subs` e `url` podem levar chaves pessoais: nunca em registos, relatórios ou CI (regras de `ReportSanitizer.swift`; `Sanitizer` em `Core.cs`).
+Os endereços de `bases`, `subBases`, `subs` e `url` podem levar chaves pessoais: nunca em registos, relatórios ou CI (regras de `ReportSanitizer.swift`; `Sanitizer` em `Regras/Sanitizer.cs`).
 
 ## Saída (o que o `MainForm` espera do leitor)
 
-- `new PlayerForm(Play play, Rectangle bounds, bool maximized, CoreWebView2Environment env)`, `Show()`, `Close()`.
-- `event Action<long,long> Progress` (tempo, duração em ms), a cada ~5 s: fica em `last-session.json`.
-- `event Action<long,long,bool> Done` (tempo, duração, acabou), uma vez ao fechar: o `MainForm` mostra-se, entrega `gfNativeProgress` e solta o «em uso».
-- `Command(string[])`: comandos `p-*` usados por `tools/windows/teste.py`.
-- Um `LibVLC` por filme, libertado ao fechar (a memória volta ao valor de antes).
+- `new PlayerForm(Play, Rectangle bounds, bool maximized, CoreWebView2Environment)`, `Show()`, `Close()`.
+- `Progress(tempo, duração)` a cada ~5 s; `Done(tempo, duração, acabou)` uma vez ao fechar; `Credits`; `Not4k(srcKey, altura)`.
+- `NextPlay` (episódio seguinte ou outra fonte) e `PickerId` (abrir as fontes de um episódio), lidos no `Done`.
+- `Command(string[])`: comandos `p-*` de `tools/windows/teste.py`.
+- Um `LibVLC` por filme, libertado ao fechar.
 
-Regras de progresso já cumpridas e que têm de ficar: a retoma não grava por cima antes de chegar ao ponto; um vídeo de menos de 2 min num `tt…` é aviso do debrid e não conta; fechar antes da retoma mantém o ponto antigo.
-
-## Chamadas à página que o leitor final precisa e que o `MainForm` ainda não faz
-
-| Página | Quando (como em `mac/Sources/main.swift`) |
-|---|---|
-| `gfNativeProgress(tempo, duração, acabou, url, videoId, quando, genérico)` | já é chamada; falta passar o início do genérico (hoje vai 0) |
-| `gfNot4k([[srcKey, altura]])` | a fonte dizia 4K e a imagem mede menos |
-| `gfOpenEpisodeSources(videoId)` | fechou sem fonte igual para o episódio seguinte |
-
-## Motor de legendas (acerto pelo áudio)
+## Motor de legendas (por ligar: `MotorLegendas.cs`)
 
 As classes `android/app/src/main/java/io/github/gabrielxyz404/gabiflix/audiosync/*.java` compilam num JDK sem Android e correm numa JRE reduzida no Windows (`tools/windows/MotorProva.java`, `motor.py`, job do CI). Pesos: `android/app/src/main/assets/silero_v5_16k.bin`.
 
-O que falta para o usar na app:
+Para o ligar:
 
-1. Áudio: PCM 16 kHz mono das janelas que o motor pede (`AudioSyncSession.Source.capture(inícioMs, duraçãoMs, …)`). No Windows há que o obter com uma segunda instância do libVLC (callbacks de áudio), sem tocar na do filme.
-2. Processo auxiliar: protocolo entre o C# e a JVM (pedido de janelas, resposta com PCM, resultado `Decision`), com a JRE `jlink` no instalador e o processo morto ao fechar o leitor.
-3. Fora de `audiosync/`, o fluxo (`AudioSyncAuto`, `AudioSyncCore`, `SubtitleSync`, `EmbeddedSubs`, `HttpFetch`, `SubTranslate`, `SubtitleAddons`) depende de classes Android ou de `org.json`: ou se separam as partes puras no código do Android (com o dono do motor) ou se reescrevem em C#.
-4. Tradução EN→PT: o Android usa Bergamot nativo só ARM64 Android (`libgfbergamot.so`) e o Mac usa o tradutor da Apple. No Windows teria de se compilar o Bergamot para x64/ARM64 (`tools/traducao/nativo`). Até lá a app esconde a opção.
+1. Implementar `IMotorLegendas`: processo auxiliar (JRE `jlink` no instalador), protocolo por stdin/stdout (pedido de janelas de áudio, resposta PCM 16 kHz mono, `Decision`), morto ao fechar o leitor.
+2. Áudio: uma segunda instância do libVLC (callbacks de áudio), sem tocar na do filme. O endereço do vídeo nunca vai para registos.
+3. Ligar no `PlayerForm`: chamar `Analisar` depois do `LoadSub` (as falas estão em `cues`) e aplicar o `Veredito` com `SetDelay`; o botão «Sincronizar pela fala» vai no painel `#sync` do `leitor.html`.
+4. Fora de `audiosync/`, o fluxo do Android depende de classes Android ou de `org.json`: separar as partes puras com o dono do motor, ou reescrever em C#.
+5. Tradução EN→PT: compilar o Bergamot para x64/ARM64 (`tools/traducao/nativo`). Até lá a app não mostra a opção.
