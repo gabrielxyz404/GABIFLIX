@@ -1,0 +1,171 @@
+20:41:38.652 arranque <ip> Arm64
+20:41:39.451 interface à vista ao fim de 826 ms
+20:41:50.776 leitor: comandos à vista
+20:41:50.950 hash calculado
+20:41:51.936 AUDIOSYNC T0 primeiro_quadro
+20:41:51.941 AUDIOSYNC pronto (sem limite de dados; automático=true, começa 0 s depois de a legenda ficar ativa; resultado confiante vale 30 dias e não se reverifica; sem confiança: 1 nova tentativa em 45 s; salto grande = 600 s)
+20:41:52.864 alinhamento com 0 referência(s):   sem referência: consenso entre 5 PT, grupos [5]   grupo 0: 5 legenda(s), nome 0.00, duração absurda -> -95.00   consenso escolheu o grupo 0 (5 PT), primeira #0
+20:41:52.869 leitor: legendas do motor: 6
+20:41:52.952 AUDIOSYNC estado: st=- executando=false tocando=true carregando=false legendas=6 ativa=-1 | motor java=5/185 MB
+20:41:52.968 leitor: legenda descarregada, falas=28
+20:41:53.965 AUDIOSYNC legenda ativa: d3:tt1727587|h:43d4c7fedfb20c73|7c5ed01b#raw (nova nesta sessão)
+20:41:53.965 AUDIOSYNC GATILHO motivo=troca-de-legenda legenda=d3:tt1727587|h:43d4c7fedfb20c73|7c5ed01b#raw decisão=avaliar (espera 0 s tocando; se há resultado guardado, não analisa) [análises=0 sem_confiança=0 estado=nova]
+20:41:55.991 AUDIOSYNC GATILHO motivo=início legenda=d3:tt1727587|h:43d4c7fedfb20c73|7c5ed01b#raw decisão=análise [análises=1 sem_confiança=0 estado=nova]
+20:41:55.991 AUDIOSYNC antes da análise: saúde da reprodução: amostras=3 paradas=0 razão_mínima=0.99 carregando=0 quadros_perdidos=0
+20:41:55.991 AUDIOSYNC começando: posição 4 s, duração 1500 s, atraso atual 0 ms, faixa de áudio 1
+20:41:56.022 AUDIOSYNC t_play_ms=4088 origem=audio
+20:41:56.022 AUDIOSYNC resultado: poucas falas na legenda | vad=? janelas=0 captura=0 ms vad=0 ms (cpu 0) solve=0 ms (cpu 0) cpu_thread=0 ms total=13 ms leitura_estimada=0 MB leitura_real=? pss=0->0 MB java=5->5 MB
+20:41:56.026 AUDIOSYNC saúde da reprodução: amostras=0 paradas=0 razão_mínima=0.00 carregando=0 quadros_perdidos=0
+20:41:56.039 AUDIOSYNC o áudio não tem certeza: legenda deixada como estava
+20:41:56.039 ANALISE origem=automatico resultado=sem_confianca motivo=recusou: manteve legenda=externa addon= tentativa=1 | duracao_s=1500 janelas=0 rodadas=0 vad=? motor=a4 resultado=sem_confianca nota=poucas falas na legenda tempos captura_ms=0 vad_ms=0 total_ms=13 leitura_mb=0 t_play_ms=4102 origem=audio decisao=recusou: manteve atraso_ao_iniciar_ms=0 atraso_manual_guardado=0 tentativa=1 manual pontos=[] 
+20:41:56.042 AUDIOSYNC GATILHO motivo=sem-confiança legenda=d3:tt1727587|h:43d4c7fedfb20c73|7c5ed01b#raw decisão=agendar UMA segunda tentativa em 45 s: o áudio não tem certeza [análises=1 sem_confiança=1 estado=nova]
+20:42:01.261 estado t=9992 len=1500006 tocar=True video=h264 1280x720 audio=a52  1c faixaAudio=1 faixasAudio=2 legenda=-1 legendas=0 falas=28 comandos=escondidos volume=100 rate=1 descodificados=304 mostrados=169 perdidos=0 som=377 buffersSom=0
+20:42:13.135 AUDIOSYNC estado: st=nova executando=false tocando=true carregando=false legendas=6 ativa=0 | motor java=5/185 MB
+20:42:16.897 estado t=23666 len=1500006 tocar=True video=h264 1280x720 audio=a52  1c faixaAudio=1 faixasAudio=2 legenda=-1 legendas=0 falas=28 comandos=escondidos volume=100 rate=1 descodificados=634 mostrados=443 perdidos=0 som=770 buffersSom=0
+20:42:25.959 estado t=32659 len=1500006 tocar=True video=h264 1280x720 audio=a52  1c faixaAudio=1 faixasAudio=2 legenda=-1 legendas=0 falas=28 comandos=visiveis volume=100 rate=1 descodificados=848 mostrados=602 perdidos=0 som=1028 buffersSom=0
+20:42:27.205 estado t=34312 len=1500006 tocar=True video=h264 1280x720 audio=a52  1c faixaAudio=1 faixasAudio=2 legenda=-1 legendas=0 falas=28 comandos=visiveis volume=105 rate=1.25 descodificados=894 mostrados=624 perdidos=0 som=1075 buffersSom=0
+20:42:28.462 estado t=34657 len=1500006 tocar=False video=h264 1280x720 audio=a52  1c faixaAudio=1 faixasAudio=2 legenda=-1 legendas=0 falas=28 comandos=visiveis volume=100 rate=1 descodificados=900 mostrados=629 perdidos=0 som=1086 buffersSom=0
+20:42:29.394 estado t=35243 len=1500006 tocar=True video=h264 1280x720 audio=a52  1c faixaAudio=1 faixasAudio=2 legenda=-1 legendas=0 falas=28 comandos=visiveis volume=100 rate=1 descodificados=914 mostrados=655 perdidos=0 som=1102 buffersSom=0
+20:42:32.211 estado t=64407 len=1500006 tocar=True video=h264 1280x720 audio=a52  1c faixaAudio=1 faixasAudio=2 legenda=-1 legendas=0 falas=28 comandos=visiveis volume=100 rate=1 descodificados=1052 mostrados=701 perdidos=0 som=1275 buffersSom=0
+20:42:33.309 AUDIOSYNC estado: st=nova executando=false tocando=true carregando=false legendas=6 ativa=0 | motor java=5/185 MB
+20:42:33.310 AUDIOSYNC salto na linha do tempo de 685 s (de 64 s para 750 s): só conta se o usuário também mexer no atraso à mão; sozinho não dispara análise
+20:42:35.966 estado t=753326 len=1500006 tocar=True video=h264 1280x720 audio=a52  1c faixaAudio=1 faixasAudio=2 legenda=-1 legendas=0 falas=28 comandos=escondidos volume=100 rate=1 descodificados=1208 mostrados=772 perdidos=0 som=1473 buffersSom=0
+20:42:37.367 AUDIOSYNC salto na linha do tempo de 750 s (de 753 s para 3 s): só conta se o usuário também mexer no atraso à mão; sozinho não dispara análise
+20:42:41.392 AUDIOSYNC marca antiga de recusa ignorada: a recusa já não bloqueia a legenda (v2)
+20:42:41.392 AUDIOSYNC GATILHO motivo=segunda-tentativa-após-sem-confiança legenda=d3:tt1727587|h:43d4c7fedfb20c73|7c5ed01b#raw decisão=análise [análises=2 sem_confiança=1 estado=nova]
+20:42:41.392 AUDIOSYNC antes da análise: saúde da reprodução: amostras=37 paradas=0 razão_mínima=0.75 carregando=0 quadros_perdidos=6
+20:42:41.395 AUDIOSYNC começando: posição 8 s, duração 1500 s, atraso atual 0 ms, faixa de áudio 1
+20:42:41.673 motor: ouviu 65 s + 90 s: fim, 90 s de som em 271 ms
+20:42:41.844 AUDIOSYNC captura 65 s +90 s: 90.03 s de PCM em 0.27 s (fim) excesso_ms=25 leitura=?
+20:42:42.152 motor: ouviu 180 s + 90 s: fim, 90 s de som em 285 ms
+20:42:42.275 AUDIOSYNC captura 180 s +90 s: 90.03 s de PCM em 0.29 s (fim) excesso_ms=25 leitura=?
+20:42:42.528 motor: ouviu 375 s + 90 s: fim, 90 s de som em 251 ms
+20:42:42.637 AUDIOSYNC captura 375 s +90 s: 90.03 s de PCM em 0.25 s (fim) excesso_ms=25 leitura=?
+20:42:43.916 AUDIOSYNC segunda tentativa, legenda #0 (ativa): recusada z=0.0 janelas=0/0 (pouca fala no áudio capturado (0 blocos)) (14 ms)
+20:42:43.947 AUDIOSYNC segunda tentativa, legenda #1: recusada z=0.0 janelas=0/0 (pouca fala no áudio capturado (0 blocos)) (5 ms)
+20:42:43.972 AUDIOSYNC segunda tentativa, legenda #2: recusada z=0.0 janelas=0/0 (pouca fala no áudio capturado (0 blocos)) (4 ms)
+20:42:44.033 AUDIOSYNC segunda tentativa, legenda #3: recusada z=0.0 janelas=0/0 (pouca fala no áudio capturado (0 blocos)) (16 ms)
+20:42:44.061 AUDIOSYNC segunda tentativa, legenda #4: recusada z=0.0 janelas=0/0 (pouca fala no áudio capturado (0 blocos)) (6 ms)
+20:42:44.093 AUDIOSYNC t_play_ms=52157 origem=audio
+20:42:44.094 AUDIOSYNC resultado: nenhuma das 5 legendas PT passou nas portas com 3 janelas | vad=silero janelas=3 captura=812 ms vad=2031 ms (cpu 0) solve=0 ms (cpu 0) cpu_thread=0 ms total=2692 ms leitura_estimada=0 MB leitura_real=? pss=0->0 MB java=6->21 MB
+20:42:44.095 AUDIOSYNC saúde da reprodução: amostras=2 paradas=0 razão_mínima=0.81 carregando=0 quadros_perdidos=0
+20:42:44.095 AUDIOSYNC o áudio não tem certeza: legenda deixada como estava
+20:42:44.096 ANALISE origem=automatico resultado=sem_confianca motivo=recusou: manteve legenda=externa addon= tentativa=2 | duracao_s=1500 janelas=3 rodadas=0 vad=silero motor=a4 ajuste escala=1.000000 deslocamento_ms=0 inclinacao=0.000000 residuo_ms=0 residuo_sem_escala_ms=0 deriva_janelas_ms=0 deriva_filme_ms=0 confiaveis=0 deriva_provada=0 motor aceita=0 inSync=0 z=0.0 margem=0.00 ncc=0.00 janelas_concordam=0/0 desvio_max_ms=0 escala_conhecida=0 suspeita_deriva=0 cortes=0 plano_b=0 consenso=1 motivo=pouca fala no áudio capturado (0 blocos) |  resultado=sem_confianca nota=nenhuma das 5 legendas PT passou nas portas com 3 janelas tempos captura_ms=812 vad_ms=2031 total_ms=2692 leitura_mb=0 t_play_ms=52159 origem=audio decisao=recusou: manteve atraso_ao_iniciar_ms=0 atraso_manual_guardado=0 tentativa=2 manual pontos=[] 
+20:42:44.098 AUDIOSYNC GATILHO motivo=sem-confiança legenda=d3:tt1727587|h:43d4c7fedfb20c73|7c5ed01b#raw decisão=agendar UMA segunda tentativa em 45 s: o áudio não tem certeza [análises=2 sem_confiança=2 estado=nova]
+20:42:53.508 AUDIOSYNC estado: st=nova executando=false tocando=true carregando=false legendas=6 ativa=0 | motor java=4/185 MB
+20:42:56.589 estado t=21143 len=1500006 tocar=False video=h264 1280x720 audio=a52  1c faixaAudio=1 faixasAudio=2 legenda=-1 legendas=0 falas=28 comandos=visiveis volume=100 rate=1 descodificados=1759 mostrados=1094 perdidos=6 som=2183 buffersSom=0
+20:42:58.765 estado t=21143 len=1500006 tocar=False video=h264 1280x720 audio=a52  1c faixaAudio=1 faixasAudio=2 legenda=-1 legendas=0 falas=28 comandos=visiveis volume=100 rate=1 descodificados=1759 mostrados=1094 perdidos=6 som=2183 buffersSom=0
+20:43:06.592 estado t=298736 len=1500006 tocar=True video=h264 1280x720 audio=a52  1c faixaAudio=1 faixasAudio=2 legenda=-1 legendas=0 falas=28 comandos=escondidos volume=100 rate=1 descodificados=2009 mostrados=1273 perdidos=6 som=2493 buffersSom=0
+20:43:10.421 progresso entregue: 302 s de 1500
+20:43:19.734 leitor: comandos à vista
+20:43:19.991 hash calculado
+20:43:20.066 AUDIOSYNC T0 primeiro_quadro
+20:43:20.075 AUDIOSYNC pronto (sem limite de dados; automático=true, começa 0 s depois de a legenda ficar ativa; resultado confiante vale 30 dias e não se reverifica; sem confiança: 1 nova tentativa em 45 s; salto grande = 600 s)
+20:43:20.392 alinhamento com 0 referência(s):   sem referência: consenso entre 5 PT, grupos [5]   grupo 0: 5 legenda(s), nome 0.00, duração absurda -> -95.00   consenso escolheu o grupo 0 (5 PT), primeira #0
+20:43:20.397 leitor: legendas do motor: 6
+20:43:20.514 leitor: legenda descarregada, falas=28
+20:43:21.096 AUDIOSYNC estado: st=- executando=false tocando=true carregando=false legendas=6 ativa=0 | motor java=6/185 MB
+20:43:21.097 AUDIOSYNC legenda ativa: d3:tt1727587|h:43d4c7fedfb20c73|7c5ed01b#raw (nova nesta sessão)
+20:43:21.099 AUDIOSYNC GATILHO motivo=troca-de-legenda legenda=d3:tt1727587|h:43d4c7fedfb20c73|7c5ed01b#raw decisão=avaliar (espera 0 s tocando; se há resultado guardado, não analisa) [análises=0 sem_confiança=0 estado=nova]
+20:43:24.119 AUDIOSYNC marca antiga de recusa ignorada: a recusa já não bloqueia a legenda (v2)
+20:43:24.119 AUDIOSYNC GATILHO motivo=início legenda=d3:tt1727587|h:43d4c7fedfb20c73|7c5ed01b#raw decisão=análise [análises=1 sem_confiança=0 estado=nova]
+20:43:24.119 AUDIOSYNC antes da análise: saúde da reprodução: amostras=3 paradas=0 razão_mínima=0.95 carregando=0 quadros_perdidos=0
+20:43:24.119 AUDIOSYNC começando: posição 295 s, duração 1500 s, atraso atual 0 ms, faixa de áudio 1
+20:43:24.140 AUDIOSYNC t_play_ms=4075 origem=audio
+20:43:24.140 AUDIOSYNC resultado: poucas falas na legenda | vad=? janelas=0 captura=0 ms vad=0 ms (cpu 0) solve=0 ms (cpu 0) cpu_thread=0 ms total=1 ms leitura_estimada=0 MB leitura_real=? pss=0->0 MB java=5->5 MB
+20:43:24.143 AUDIOSYNC saúde da reprodução: amostras=0 paradas=0 razão_mínima=0.00 carregando=0 quadros_perdidos=0
+20:43:24.153 AUDIOSYNC o áudio não tem certeza: legenda deixada como estava
+20:43:24.156 ANALISE origem=automatico resultado=sem_confianca motivo=recusou: manteve legenda=externa addon= tentativa=1 | duracao_s=1500 janelas=0 rodadas=0 vad=? motor=a4 resultado=sem_confianca nota=poucas falas na legenda tempos captura_ms=0 vad_ms=0 total_ms=1 leitura_mb=0 t_play_ms=4088 origem=audio decisao=recusou: manteve atraso_ao_iniciar_ms=0 atraso_manual_guardado=0 tentativa=1 manual pontos=[] 
+20:43:24.156 AUDIOSYNC GATILHO motivo=sem-confiança legenda=d3:tt1727587|h:43d4c7fedfb20c73|7c5ed01b#raw decisão=agendar UMA segunda tentativa em 45 s: o áudio não tem certeza [análises=1 sem_confiança=1 estado=nova]
+20:43:28.784 estado t=300327 len=1500006 tocar=True video=h264 1280x720 audio=a52  1c faixaAudio=1 faixasAudio=2 legenda=-1 legendas=0 falas=28 comandos=escondidos volume=100 rate=1 descodificados=274 mostrados=161 perdidos=0 som=339 buffersSom=0
+20:43:29.463 progresso entregue: 300 s de 1500
+20:43:35.918 leitor: comandos à vista
+20:43:36.573 AUDIOSYNC T0 primeiro_quadro
+20:43:36.608 AUDIOSYNC pronto (sem limite de dados; automático=true, começa 0 s depois de a legenda ficar ativa; resultado confiante vale 30 dias e não se reverifica; sem confiança: 1 nova tentativa em 45 s; salto grande = 600 s)
+20:43:36.649 hash calculado
+20:43:37.640 AUDIOSYNC estado: st=- executando=false tocando=true carregando=false legendas=0 ativa=-1 | motor java=5/185 MB
+20:43:38.012 alinhamento com 0 referência(s):   sem referência (nem outro idioma, nem PT do hash) e menos de 2 PT para comparar: ranking antigo
+20:43:38.017 leitor: legendas do motor: 1
+20:43:42.858 estado t=6538 len=20000 tocar=True video=hevc 3840x2160 audio=a52  6c,eac3 6c,dts  6c,trhd 6c faixaAudio=1 faixasAudio=5 legenda=5 legendas=3 falas=0 comandos=escondidos volume=100 rate=1 descodificados=378 mostrados=157 perdidos=0 som=301 buffersSom=0
+20:43:51.608 estado t=3545 len=20000 tocar=True video=hevc 3840x2160 audio=a52  6c,eac3 6c,dts  6c,trhd 6c faixaAudio=1 faixasAudio=5 legenda=5 legendas=3 falas=0 comandos=escondidos volume=100 rate=1 descodificados=882 mostrados=364 perdidos=6 som=700 buffersSom=0
+20:43:55.053 estado t=3499 len=20000 tocar=True video=hevc 3840x2160 audio=a52  6c,eac3 6c,dts  6c,trhd 6c faixaAudio=2 faixasAudio=5 legenda=5 legendas=3 falas=0 comandos=escondidos volume=100 rate=1 descodificados=1126 mostrados=437 perdidos=12 som=930 buffersSom=0
+20:43:57.832 AUDIOSYNC estado: st=- executando=false tocando=true carregando=false legendas=1 ativa=-1 | motor java=6/185 MB
+20:43:58.498 estado t=3498 len=20000 tocar=True video=hevc 3840x2160 audio=a52  6c,eac3 6c,dts  6c,trhd 6c faixaAudio=3 faixasAudio=5 legenda=5 legendas=3 falas=0 comandos=escondidos volume=100 rate=1 descodificados=1372 mostrados=515 perdidos=18 som=1591 buffersSom=0
+20:44:01.942 estado t=2835 len=20000 tocar=True video=hevc 3840x2160 audio=a52  6c,eac3 6c,dts  6c,trhd 6c faixaAudio=4 faixasAudio=5 legenda=5 legendas=3 falas=0 comandos=escondidos volume=100 rate=1 descodificados=1584 mostrados=571 perdidos=24 som=9100 buffersSom=0
+20:44:05.693 estado t=4714 len=20000 tocar=True video=hevc 3840x2160 audio=a52  6c,eac3 6c,dts  6c,trhd 6c faixaAudio=4 faixasAudio=5 legenda=5 legendas=3 falas=0 comandos=escondidos volume=100 rate=1 descodificados=1812 mostrados=636 perdidos=30 som=18848 buffersSom=0
+20:44:07.767 FONTE_LENTA paragens=3 parado_s=2
+20:44:10.386 estado t=4880 len=20000 tocar=True video=hevc 3840x2160 audio=a52  6c,eac3 6c,dts  6c,trhd 6c faixaAudio=4 faixasAudio=5 legenda=6 legendas=3 falas=0 comandos=escondidos volume=100 rate=1 descodificados=2098 mostrados=705 perdidos=36 som=30061 buffersSom=0
+20:44:11.634 leitor: legenda descarregada, falas=30
+20:44:15.387 estado t=4332 len=20000 tocar=True video=hevc 3840x2160 audio=a52  6c,eac3 6c,dts  6c,trhd 6c faixaAudio=4 faixasAudio=5 legenda=-1 legendas=3 falas=30 comandos=escondidos volume=100 rate=1 descodificados=2383 mostrados=786 perdidos=42 som=40601 buffersSom=0
+20:44:48.062 leitor: comandos à vista
+20:44:48.240 hash calculado
+20:44:48.935 AUDIOSYNC T0 primeiro_quadro
+20:44:48.947 AUDIOSYNC pronto (sem limite de dados; automático=true, começa 0 s depois de a legenda ficar ativa; resultado confiante vale 30 dias e não se reverifica; sem confiança: 1 nova tentativa em 45 s; salto grande = 600 s)
+20:44:49.921 alinhamento com 0 referência(s):   sem referência (nem outro idioma, nem PT do hash) e menos de 2 PT para comparar: ranking antigo   referência de fim=0ms (sem referência), duração=12008ms   #0 fim=27469ms hash=false corrigida=false nota=0.3120
+20:44:49.926 leitor: legendas do motor: 2
+20:44:49.959 AUDIOSYNC estado: st=- executando=false tocando=true carregando=false legendas=2 ativa=-1 | motor java=6/185 MB
+20:44:50.017 leitor: legenda descarregada, falas=9
+20:44:50.966 AUDIOSYNC legenda ativa: d3:tt0000002|h:475db8d9e19a17d5|4744a8a3#raw (nova nesta sessão)
+20:44:50.966 AUDIOSYNC GATILHO motivo=troca-de-legenda legenda=d3:tt0000002|h:475db8d9e19a17d5|4744a8a3#raw decisão=avaliar (espera 0 s tocando; se há resultado guardado, não analisa) [análises=0 sem_confiança=0 estado=nova]
+20:44:52.997 AUDIOSYNC GATILHO motivo=início legenda=d3:tt0000002|h:475db8d9e19a17d5|4744a8a3#raw decisão=análise [análises=1 sem_confiança=0 estado=nova]
+20:44:52.997 AUDIOSYNC antes da análise: saúde da reprodução: amostras=3 paradas=0 razão_mínima=0.93 carregando=0 quadros_perdidos=0
+20:44:53.000 AUDIOSYNC começando: posição 4 s, duração 12 s, atraso atual 0 ms, faixa de áudio 1
+20:44:53.007 AUDIOSYNC t_play_ms=4072 origem=audio
+20:44:53.007 AUDIOSYNC resultado: poucas falas na legenda | vad=? janelas=0 captura=0 ms vad=0 ms (cpu 0) solve=0 ms (cpu 0) cpu_thread=0 ms total=1 ms leitura_estimada=0 MB leitura_real=? pss=0->0 MB java=5->5 MB
+20:44:53.007 AUDIOSYNC saúde da reprodução: amostras=0 paradas=0 razão_mínima=0.00 carregando=0 quadros_perdidos=0
+20:44:53.019 AUDIOSYNC o áudio não tem certeza: legenda deixada como estava
+20:44:53.034 ANALISE origem=automatico resultado=sem_confianca motivo=recusou: manteve legenda=externa addon= tentativa=1 | duracao_s=12 janelas=0 rodadas=0 vad=? motor=a4 resultado=sem_confianca nota=poucas falas na legenda tempos captura_ms=0 vad_ms=0 total_ms=1 leitura_mb=0 t_play_ms=4086 origem=audio decisao=recusou: manteve atraso_ao_iniciar_ms=0 atraso_manual_guardado=0 tentativa=1 manual pontos=[] 
+20:44:53.036 AUDIOSYNC GATILHO motivo=sem-confiança legenda=d3:tt0000002|h:475db8d9e19a17d5|4744a8a3#raw decisão=agendar UMA segunda tentativa em 45 s: o áudio não tem certeza [análises=1 sem_confiança=1 estado=nova]
+20:44:54.147 estado t=5705 len=12008 tocar=True video=av01 1920x1080 audio=Opus 1c faixaAudio=1 faixasAudio=2 legenda=-1 legendas=0 falas=9 comandos=escondidos volume=100 rate=1 descodificados=305 mostrados=137 perdidos=0 som=442 buffersSom=0
+20:44:56.650 informações do PC copiadas=True
+20:45:11.183 leitor: comandos à vista
+20:45:11.440 hash calculado
+20:45:11.497 AUDIOSYNC T0 primeiro_quadro
+20:45:11.502 AUDIOSYNC pronto (sem limite de dados; automático=true, começa 0 s depois de a legenda ficar ativa; resultado confiante vale 30 dias e não se reverifica; sem confiança: 1 nova tentativa em 45 s; salto grande = 600 s)
+20:45:12.424 alinhamento com 0 referência(s):   sem referência (nem outro idioma, nem PT do hash) e menos de 2 PT para comparar: ranking antigo
+20:45:12.424 leitor: legendas do motor: 0
+20:45:12.521 AUDIOSYNC estado: st=- executando=false tocando=true carregando=false legendas=0 ativa=-1 | motor java=5/185 MB
+20:45:16.053 leitor: legenda descarregada, falas=90
+20:45:32.698 AUDIOSYNC estado: st=- executando=false tocando=true carregando=false legendas=0 ativa=-1 | motor java=6/185 MB
+20:45:37.099 progresso entregue: 137 s de 400
+20:45:51.923 leitor: comandos à vista
+20:45:52.196 hash calculado
+20:45:52.262 AUDIOSYNC T0 primeiro_quadro
+20:45:52.267 AUDIOSYNC pronto (sem limite de dados; automático=true, começa 0 s depois de a legenda ficar ativa; resultado confiante vale 30 dias e não se reverifica; sem confiança: 1 nova tentativa em 45 s; salto grande = 600 s)
+20:45:53.197 alinhamento com 0 referência(s):   sem referência (nem outro idioma, nem PT do hash) e menos de 2 PT para comparar: ranking antigo
+20:45:53.197 leitor: legendas do motor: 0
+20:45:53.283 AUDIOSYNC estado: st=- executando=false tocando=true carregando=false legendas=0 ativa=-1 | motor java=5/185 MB
+20:46:08.002 estado t=43324 len=300006 tocar=True video=h264 1280x720 audio=a52  1c,a52  1c faixaAudio=1 faixasAudio=3 legenda=-1 legendas=0 falas=0 comandos=visiveis volume=100 rate=1 descodificados=580 mostrados=284 perdidos=0 som=726 buffersSom=0
+20:46:09.597 próximo episódio: T1E2 fontes=1 igual=sim
+20:46:10.339 próximo episódio preparado: hash sim, PT=0, referências=0, 0 legendas em memória, 0 s
+20:46:11.242 motor: ouviu 0 s + 300 s: fim, 300 s de som em 573 ms
+20:46:12.913 motor: ouviu 0 s + 300 s: fim, 300 s de som em 620 ms
+20:46:13.434 AUDIOSYNC estado: st=- executando=false tocando=true carregando=false legendas=0 ativa=-1 | motor java=23/185 MB
+20:46:13.708 abertura: sem trecho comum entre os dois episódios (3 s)
+20:46:20.184 progresso entregue: 300 s de 300
+20:46:20.192 legendas deste episódio já preparadas no anterior: sem nova pesquisa
+20:46:20.193 hash calculado
+20:46:20.267 leitor: comandos à vista
+20:46:20.723 AUDIOSYNC T0 primeiro_quadro
+20:46:20.723 AUDIOSYNC pronto (sem limite de dados; automático=true, começa 0 s depois de a legenda ficar ativa; resultado confiante vale 30 dias e não se reverifica; sem confiança: 1 nova tentativa em 45 s; salto grande = 600 s)
+20:46:20.812 alinhamento com 0 referência(s):   sem referência (nem outro idioma, nem PT do hash) e menos de 2 PT para comparar: ranking antigo
+20:46:20.812 leitor: legendas do motor: 0
+20:46:21.729 AUDIOSYNC estado: st=- executando=false tocando=true carregando=false legendas=0 ativa=-1 | motor java=26/185 MB
+20:46:25.524 estado t=5074 len=300006 tocar=True video=h264 1280x720 audio=a52  1c,a52  1c faixaAudio=1 faixasAudio=3 legenda=-1 legendas=0 falas=0 comandos=escondidos volume=100 rate=1 descodificados=188 mostrados=87 perdidos=0 som=237 buffersSom=0
+20:46:25.908 REPORTE: enviado
+20:46:30.299 progresso entregue: 9 s de 300
+20:46:33.196 leitor: comandos à vista
+20:46:33.361 hash não calculado: início do arquivo: HTTP 404
+20:46:33.546 recuperação 3/3 em 0 ms: erro ao abrir
+20:46:36.610 recuperação 3/3 em 0 ms: erro ao abrir
+20:46:39.685 fonte de reserva: troca em 0 ms
+20:46:39.914 leitor: comandos à vista
+20:46:39.974 hash calculado
+20:46:40.012 alinhamento com 0 referência(s):   sem referência (nem outro idioma, nem PT do hash) e menos de 2 PT para comparar: ranking antigo
+20:46:40.249 AUDIOSYNC T0 primeiro_quadro
+20:46:40.254 AUDIOSYNC pronto (sem limite de dados; automático=true, começa 0 s depois de a legenda ficar ativa; resultado confiante vale 30 dias e não se reverifica; sem confiança: 1 nova tentativa em 45 s; salto grande = 600 s)
+20:46:40.365 alinhamento com 0 referência(s):   sem referência (nem outro idioma, nem PT do hash) e menos de 2 PT para comparar: ranking antigo
+20:46:40.365 leitor: legendas do motor: 0
+20:46:41.274 AUDIOSYNC estado: st=- executando=false tocando=true carregando=false legendas=0 ativa=-1 | motor java=7/185 MB
+20:46:48.971 estado t=8885 len=300006 tocar=True video=h264 1280x720 audio=a52  1c,a52  1c faixaAudio=1 faixasAudio=3 legenda=-1 legendas=0 falas=0 comandos=escondidos volume=100 rate=1 descodificados=278 mostrados=165 perdidos=0 som=345 buffersSom=0
+20:46:49.338 progresso entregue: 9 s de 300
