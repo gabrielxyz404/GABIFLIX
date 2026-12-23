@@ -425,5 +425,16 @@
 "Anterior":"Anterior",
 "Seguinte":"Siguiente",
 "Não há nada novo para mostrar.":"No hay nada nuevo que mostrar.",
-"↑ ↓ mudar de trailer   M som   G guardar em Mais tarde":"↑ ↓ cambiar de tráiler   M sonido   G guardar en Ver más tarde"
+"↑ ↓ mudar de trailer   M som   G guardar em Mais tarde":"↑ ↓ cambiar de tráiler   M sonido   G guardar en Ver más tarde",
+"a transferir":"descargando",
+"Vê o que transferiste para ver sem internet.":"Mira lo que has descargado para ver sin internet.",
+"Fundo preto puro":"Fondo negro puro",
+"Fundo totalmente preto: mais contraste e menos bateria nos ecrãs OLED. Só neste aparelho.":"Fondo totalmente negro: más contraste y menos batería en pantallas OLED. Solo en este dispositivo.",
+"Marcar temporada como vista":"Marcar temporada como vista",
+"Desmarcar temporada":"Desmarcar temporada",
+"Temporada marcada como vista":"Temporada marcada como vista",
+"Temporada desmarcada":"Temporada desmarcada",
+"Com {n}":"Con {n}",
+"Realizado por {n}":"Dirigido por {n}",
+"Outros resultados":"Otros resultados"
 };

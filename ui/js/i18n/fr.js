@@ -461,5 +461,16 @@
 "Anterior":"Précédent",
 "Seguinte":"Suivant",
 "Não há nada novo para mostrar.":"Rien de nouveau à afficher.",
-"↑ ↓ mudar de trailer   M som   G guardar em Mais tarde":"↑ ↓ changer de bande-annonce   M son   G ajouter à Plus tard"
+"↑ ↓ mudar de trailer   M som   G guardar em Mais tarde":"↑ ↓ changer de bande-annonce   M son   G ajouter à Plus tard",
+"a transferir":"en téléchargement",
+"Vê o que transferiste para ver sem internet.":"Retrouvez vos téléchargements pour les regarder sans internet.",
+"Fundo preto puro":"Fond noir pur",
+"Fundo totalmente preto: mais contraste e menos bateria nos ecrãs OLED. Só neste aparelho.":"Fond entièrement noir : plus de contraste et moins de batterie sur les écrans OLED. Sur cet appareil uniquement.",
+"Marcar temporada como vista":"Marquer la saison comme vue",
+"Desmarcar temporada":"Retirer la saison des vues",
+"Temporada marcada como vista":"Saison marquée comme vue",
+"Temporada desmarcada":"Saison retirée des vues",
+"Com {n}":"Avec {n}",
+"Realizado por {n}":"Réalisé par {n}",
+"Outros resultados":"Autres résultats"
 };

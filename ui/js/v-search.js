@@ -182,10 +182,13 @@
             var e = who[k];
             if (e.n >= 3 || (k === nq && tokens.length > 1)) if (!best || e.n > best.n) best = e;
         });
-        // nome completo de alguém conhecido (3+ títulos): o addon também traz filmografia sem a pessoa no elenco do resultado (ex.: participações em séries); é o que não tem nenhuma das palavras no título, em nenhuma língua
-        if (best && best.n >= 3 && tokens.length > 1 && norm(best.name).trim() === nq) {
+        if (!best) return null;
+        // pessoa clara (3+ títulos e o dobro de qualquer outra): o addon também traz filmografia sem ela no elenco do resultado (ex.: participações em séries);
+        // é tudo o que não tem nenhuma das palavras no título, em nenhuma língua. Os catálogos do Cinemeta respondem igual: ver collect()
+        var clear = best.n >= 3 && Object.keys(who).every(function (k) { return who[k] === best || who[k].n * 2 <= best.n; });
+        if (clear) {
             var named = {};
-            metas.forEach(function (m) { var w = norm(m.name || '').split(' '); if (tokens.some(function (t) { return w.indexOf(t) >= 0; })) named[m.imdb_id || m.id] = 1; });
+            metas.forEach(function (m) { if (titleHas(m.name, tokens)) named[m.imdb_id || m.id] = 1; });
             metas.forEach(function (m) {
                 var id = /^tt\d+$/.test(String(m.imdb_id)) ? m.imdb_id : /^tt\d+$/.test(String(m.id)) ? m.id : '';
                 if (!id || best.ids[id] || named[m.imdb_id || m.id] || isJunk(m, false)) return;
@@ -193,7 +196,12 @@
                 best.items.push({ id: id, type: m.type, name: m.name, poster: m.poster || '', releaseInfo: m.releaseInfo || m.year || '', self: false });
             });
         }
-        return best && { name: best.name, photo: best.photo, director: best.dirs * 2 > best.n, items: best.items };
+        return { name: best.name, photo: best.photo, director: best.dirs * 2 > best.n, items: best.items, clear: clear, full: tokens.length > 1 && norm(best.name).trim() === nq };
+    }
+    // o título tem alguma das palavras do termo (ou começa por ela, com 4+ letras: «Pascale»)
+    function titleHas(name, tokens) {
+        var w = norm(name || '').trim().split(' ');
+        return tokens.some(function (t) { return w.indexOf(t) >= 0 || (t.length >= 4 && w.some(function (x) { return x.indexOf(t) === 0; })); });
     }
     // «a besta 2022» / «2022 a besta»: o ano desambigua (os catálogos por nome não o entendem); devolve { name, year }
     function splitYear(q) {
@@ -281,8 +289,15 @@
             var list = p.items.map(function (m, i) { return { m: byId[m.id] || m, i: i, self: m.self ? 1 : 0, r: rr[m.id] || 0 }; })
                 .sort(function (a, b) { return a.self - b.self || b.r - a.r || a.i - b.i; }).map(function (x) { return x.m; });
             var inSec = {}; list.forEach(function (m) { inSec[m.id] = 1; });
-            var titleFirst = items.some(exact);
+            var tokens = norm(sp.name).trim().split(' '), byTitle = function (m) { return (alt[m.id] || [nkey(m.name || '')]).some(function (n) { return titleHas(n, tokens); }); };
+            // o que o Cinemeta devolve para o nome e não tem o termo no título é dessa pessoa: vai para o fim da secção, não para o meio dos títulos
+            if (p.clear) cats.forEach(function (c, i) {
+                if (!/cinemeta/i.test(c.base) || !got[i]) return;
+                got[i].forEach(function (x) { var m = byId[x.id]; if (m && !inSec[m.id] && !localIds[m.id] && !byTitle(m)) { inSec[m.id] = 1; list.push(m); } });
+            });
+            var titleFirst = items.some(exact) || (!p.full && items.some(byTitle));
             items = items.filter(function (m) { return !inSec[m.id] || exact(m); });
+            items = items.filter(byTitle).concat(items.filter(function (m) { return !byTitle(m); }));
             var shownId = {}; items.forEach(function (m) { shownId[m.id] = 1; });
             person = { name: p.name, photo: p.photo, director: p.director, items: list.filter(function (m) { return !shownId[m.id]; }), titleFirst: titleFirst };
         }

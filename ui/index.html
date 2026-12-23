@@ -33,7 +33,7 @@ if(innerWidth<=700){var k=document.createElement('link');k.rel='preload';k.as='f
 <link rel="stylesheet" href="css/variants.css?v=df7e5ab8">
 <link rel="stylesheet" href="css/search.css?v=b3b4ad9c">
 <link rel="stylesheet" href="css/addons.css?v=f70f8fe6">
-<link rel="stylesheet" href="css/aspeto.css?v=4ea3663f">
+<link rel="stylesheet" href="css/aspeto.css?v=e3503388">
 <link rel="stylesheet" href="css/maistarde.css?v=e37c899d">
 <link rel="stylesheet" href="css/trailers.css?v=cc9a8be0" media="print" data-lazy onload="this.media='all'">
 <link rel="stylesheet" href="css/login.css">
@@ -43,7 +43,7 @@ if(innerWidth<=700){var k=document.createElement('link');k.rel='preload';k.as='f
 <script>/* folhas que o Início das apps não usa (ficha e janela de fontes; as outras são pequenas e uma página aberta logo a seguir deslocava-se ao chegarem) não bloqueiam o primeiro desenho: carregam em segundo plano (media=print até chegarem). Fora do Início das apps (ligação direta a outra página, web) são normais, como antes */
 (function(){try{var h=location.hash;if(/GabiFlixApp\//.test(navigator.userAgent)&&(!h||h==='#'||h==='#/'))return;var l=document.querySelectorAll('link[data-lazy]');for(var i=0;i<l.length;i++)l[i].media='all'}catch(e){var q=document.querySelectorAll('link[data-lazy]');for(var k=0;k<q.length;k=k+1)q[k].media='all'}})()</script>
 <script>/* língua da interface: só o dicionário da língua escolhida (Definições; Automática = a do aparelho se for en/es/fr/de) é pedido, em ordem com os outros scripts (defer). O português está no próprio código. Os ?v= acompanham tools/ui-versao.py */
-(function(w){var V={en:'js/i18n/en.js?v=cc7f0c46',es:'js/i18n/es.js?v=8f263c49',fr:'js/i18n/fr.js?v=e04412ef',de:'js/i18n/de.js?v=e10794db'};w.FP_I18N_SRC=function(l){return V[l]};try{var p=localStorage.getItem('fp.lang')||'auto',L=['pt','en','es','fr','de'],l=null;if(L.indexOf(p)>=0)l=p;else{var n=navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||'pt'];for(var i=0;i<n.length&&!l;i++){var c=String(n[i]||'').slice(0,2).toLowerCase();if(L.indexOf(c)>=0)l=c}}if(l&&V[l])document.write('<script defer src="'+V[l]+'"><\/script>')}catch(e){}})(window)</script>
+(function(w){var V={en:'js/i18n/en.js?v=708b6f31',es:'js/i18n/es.js?v=04f9472b',fr:'js/i18n/fr.js?v=fd2777ff',de:'js/i18n/de.js?v=016a299a'};w.FP_I18N_SRC=function(l){return V[l]};try{var p=localStorage.getItem('fp.lang')||'auto',L=['pt','en','es','fr','de'],l=null;if(L.indexOf(p)>=0)l=p;else{var n=navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||'pt'];for(var i=0;i<n.length&&!l;i++){var c=String(n[i]||'').slice(0,2).toLowerCase();if(L.indexOf(c)>=0)l=c}}if(l&&V[l])document.write('<script defer src="'+V[l]+'"><\/script>')}catch(e){}})(window)</script>
 <script defer src="js/abertura.js?v=3474ffee"></script>
 <script defer src="js/fp.js?v=4ff7f547"></script>
 <script defer src="js/i18n.js?v=d8469e90"></script>
@@ -61,7 +61,7 @@ if(innerWidth<=700){var k=document.createElement('link');k.rel='preload';k.as='f
 <script defer src="js/router.js?v=32c61d81"></script>
 <script defer src="js/toast.js?v=72a1a0bc"></script>
 <script defer src="js/menu-v.js?v=887b0823"></script>
-<script defer src="js/shell.js?v=f3e2d883"></script>
+<script defer src="js/shell.js?v=5e01bd1b"></script>
 <script defer src="js/perfis.js?v=b1b3900e"></script>
 <script defer src="js/surpresa-regra.js?v=1b4e8ba3"></script>
 <script defer src="js/surpresa.js?v=06db0047"></script>
@@ -76,11 +76,11 @@ if(innerWidth<=700){var k=document.createElement('link');k.rel='preload';k.as='f
 <script defer src="js/trailer.js?v=ec9bf165"></script>
 <script defer src="js/v-detail.js?v=dbb7f77b"></script>
 <script defer src="js/v-settings.js?v=a6f6c0de"></script>
-<script defer src="js/v-search.js?v=9f76e3e0"></script>
+<script defer src="js/v-search.js?v=50fdbff4"></script>
 <script defer src="js/v-library.js?v=f54c57c3"></script>
 <script defer src="js/v-addons.js?v=f03e6998"></script>
 <script defer src="js/v-misc.js?v=ce392fdc"></script>
-<script defer src="js/offline.js?v=7f533b79"></script>
+<script defer src="js/offline.js?v=3b30dec2"></script>
 <script defer src="js/app.js?v=87ca084a"></script>
 </head>
 <body>

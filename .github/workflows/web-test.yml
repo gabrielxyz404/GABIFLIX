@@ -40,7 +40,7 @@ jobs:
         run: node --test tools/filtro-genero-test/generos.test.mjs
       - name: Filas da Início dos serviços (sem títulos repetidos)
         run: node --test tools/filas-test/filas.test.mjs
-      - name: «Surpresa»: regra da escolha
+      - name: Regra da «Surpresa» (mesmos casos da TV)
         run: node --test tools/surpresa-test/surpresa.test.js
 
   web:
@@ -111,6 +111,7 @@ jobs:
           prova trailers trailers.py   # «Trailers»: entradas, um só iframe, som, «Mais tarde», dados móveis, trailer recusado, teclas no Mac, menu com 5 cartões (YouTube de imitação)
           prova perfis perfis.py   # perfis; «Língua do áudio preferida» grava no perfil
           prova menu menu_test.py
+          prova ronda-dez23 ronda_dez23.py BASE_OLD=http://localhost:8098   # Transferências no menu, pesquisa por ator, «Fundo preto puro», «Marcar temporada como vista»
           prova linguas linguas.py   # interface em pt, en, es, fr e de (telemóvel 412 e Mac 1440): sem chaves por traduzir nem português escondido, sem transbordos, troca em Definições sem recarregar; grava capturas
           prova pesquisa-tmdb pesquisa_tmdb.py BASE_OLD=http://localhost:8098   # pesquisa em português pelo addon TMDB (de mentira): «a besta» acha a de 2022, o ano desambigua; capturas antes (main) x depois
           prova pesquisa-pares pesquisa_pares.py   # 16 pares português/inglês (filmes e séries, TMDB e Cinemeta de mentira, sósias à frente): os dois nomes dão o mesmo título nos 3 primeiros; capturas de «a besta» e «beast»

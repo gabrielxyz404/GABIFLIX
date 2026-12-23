@@ -301,12 +301,14 @@
         if (FP.offline) page.appendChild(el('div', 'fp-dl-offline', FP.t('Sem internet. Podes ver o que transferiste.')));
         var list = items();
         if (groupOpen) list = list.filter(function (i) { return i.metaId === groupOpen; });
-        var head = el('div', 'fp-dl-head'); head.appendChild(el('h1', 'fp-dl-h', groupOpen && list[0] ? list[0].name : FP.t('Transferências')));
+        // o nome «Transferências» está no topo (js/shell.js): aqui só o nome da série aberta, ou o espaço usado, com «Editar» ao lado
+        var used = items().reduce(function (n, i) { return n + (i.state === 'concluido' ? i.total : i.done); }, 0);
+        var space = state ? el('div', 'fp-dl-sub', FP.t('{a} usados · {b} livres', { a: size(used) || '0 MB', b: size(state.free) || '0 MB' })) : el('p', 'fp-dl-sub', FP.t('A carregar…'));
+        var head = el('div', 'fp-dl-head'); head.appendChild(groupOpen && list[0] ? el('h1', 'fp-dl-h', list[0].name) : space);
         if (list.length) head.appendChild(button('fp-dl-edit', editing ? FP.t('Feito') : FP.t('Editar'), 'dl-edit', function () { editing = !editing; draw(); }));
         page.appendChild(head);
-        if (!state) { page.appendChild(el('p', 'fp-dl-sub', FP.t('A carregar…'))); return; }
-        var used = items().reduce(function (n, i) { return n + (i.state === 'concluido' ? i.total : i.done); }, 0);
-        page.appendChild(el('div', 'fp-dl-sub', FP.t('{a} usados · {b} livres', { a: size(used) || '0 MB', b: size(state.free) || '0 MB' })));
+        if (!state) return;
+        if (groupOpen && list[0]) page.appendChild(space);
         var bar = el('span', 'fp-dl-bar is-space'), fill = el('i'); fill.style.width = (used ? Math.max(1, used * 100 / (used + state.free)) : 0) + '%'; bar.appendChild(fill); page.appendChild(bar);
         if (!list.length) page.appendChild(el('p', 'fp-dl-empty', FP.t('Ainda não transferiste nada. Abre um filme ou um episódio e toca em «Transferir».')));
         var groups = {}, order = [];
