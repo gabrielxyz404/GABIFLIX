@@ -1,0 +1,152 @@
+--------- beginning of main
+12-23 08:24:40.906 D/BoundBrokerSvc( 1025): onUnbind: Intent { act=com.google.android.gms.clearcut.service.START pkg=com.google.android.gms }
+--------- beginning of system
+12-23 08:24:41.127 W/WindowManager(  476): Unable to start animation, surface is null or no children.
+12-23 08:24:42.062 E/SELinux (  155): avc:  denied  { find } for interface=android.hardware.memtrack::IMemtrack sid=u:r:gmscore_app:s0:c512,c768 pid=2088 scontext=u:r:gmscore_app:s0:c512,c768 tcontext=u:object_r:hal_memtrack_hwservice:s0 tclass=hwservice_manager permissive=0
+12-23 08:24:42.063 E/memtrack( 2088): Couldn't load memtrack module
+12-23 08:24:43.523 E/Clearcut-EventLogger( 1385): Unexpected log parameter tray_notification_count
+12-23 08:24:43.702 I/ActivityTaskManager(  476): START u0 {flg=0x10000000 cmp=io.github.gabrielxyz404.gabiflix/.tv.TvHomeActivity (has extras)} from uid 2000
+12-23 08:24:43.771 W/InputReader(  476): Device virtio_input_multi_touch_10 is associated with display ADISPLAY_ID_NONE.
+12-23 08:24:43.771 W/InputReader(  476): Device virtio_input_multi_touch_7 is associated with display ADISPLAY_ID_NONE.
+12-23 08:24:43.771 W/InputReader(  476): Device virtio_input_multi_touch_4 is associated with display ADISPLAY_ID_NONE.
+12-23 08:24:43.771 W/InputReader(  476): Device virtio_input_multi_touch_11 is associated with display ADISPLAY_ID_NONE.
+12-23 08:24:43.771 W/InputReader(  476): Device virtio_input_multi_touch_5 is associated with display ADISPLAY_ID_NONE.
+12-23 08:24:43.771 W/InputReader(  476): Device virtio_input_multi_touch_2 is associated with display ADISPLAY_ID_NONE.
+12-23 08:24:43.771 W/InputReader(  476): Device virtio_input_multi_touch_6 is associated with display ADISPLAY_ID_NONE.
+12-23 08:24:43.771 W/InputReader(  476): Device virtio_input_multi_touch_3 is associated with display ADISPLAY_ID_NONE.
+12-23 08:24:43.771 W/InputReader(  476): Device virtio_input_multi_touch_8 is associated with display ADISPLAY_ID_NONE.
+12-23 08:24:43.771 W/InputReader(  476): Device virtio_input_multi_touch_9 is associated with display ADISPLAY_ID_NONE.
+12-23 08:24:43.772 W/InputReader(  476): Device virtio_input_multi_touch_10 is associated with display ADISPLAY_ID_NONE.
+12-23 08:24:43.772 W/InputReader(  476): Device virtio_input_multi_touch_7 is associated with display ADISPLAY_ID_NONE.
+12-23 08:24:43.772 W/InputReader(  476): Device virtio_input_multi_touch_4 is associated with display ADISPLAY_ID_NONE.
+12-23 08:24:43.772 W/InputReader(  476): Device virtio_input_multi_touch_11 is associated with display ADISPLAY_ID_NONE.
+12-23 08:24:43.772 W/InputReader(  476): Device virtio_input_multi_touch_5 is associated with display ADISPLAY_ID_NONE.
+12-23 08:24:43.772 W/InputReader(  476): Device virtio_input_multi_touch_2 is associated with display ADISPLAY_ID_NONE.
+12-23 08:24:43.772 W/InputReader(  476): Device virtio_input_multi_touch_6 is associated with display ADISPLAY_ID_NONE.
+12-23 08:24:43.772 W/InputReader(  476): Device virtio_input_multi_touch_3 is associated with display ADISPLAY_ID_NONE.
+12-23 08:24:43.772 W/InputReader(  476): Device virtio_input_multi_touch_8 is associated with display ADISPLAY_ID_NONE.
+12-23 08:24:43.772 W/InputReader(  476): Device virtio_input_multi_touch_9 is associated with display ADISPLAY_ID_NONE.
+12-23 08:24:43.792 D/goldfish-address-space(  282): claimShared: Ask to claim region [0x3f87e9000 0x3f8fd2000]
+12-23 08:24:43.796 D/ConnectivityService(  476): requestNetwork for uid/pid:10076/6645 NetworkRequest [ TRACK_DEFAULT id=64, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10076 AdministratorUids: [] RequestorUid: 10076 RequestorPackageName: io.github.gabrielxyz404.gabiflix] ]
+12-23 08:24:43.798 D/ConnectivityService(  476): NetReassign [64 : null → 100]
+12-23 08:24:43.798 D/Ethernet(  476): got request NetworkRequest [ TRACK_DEFAULT id=64, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10076 AdministratorUids: [] RequestorUid: 10076 RequestorPackageName: io.github.gabrielxyz404.gabiflix] ] with score 60 and providerId 2
+12-23 08:24:43.798 D/WifiNetworkFactory(  476): got request NetworkRequest [ TRACK_DEFAULT id=64, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10076 AdministratorUids: [] RequestorUid: 10076 RequestorPackageName: io.github.gabrielxyz404.gabiflix] ] with score 60 and providerId 2
+12-23 08:24:43.798 D/UntrustedWifiNetworkFactory(  476): got request NetworkRequest [ TRACK_DEFAULT id=64, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10076 AdministratorUids: [] RequestorUid: 10076 RequestorPackageName: io.github.gabrielxyz404.gabiflix] ] with score 60 and providerId 2
+12-23 08:24:43.841 D/goldfish-address-space(  282): claimShared: Ask to claim region [0x3f8fd2000 0x3f97bb000]
+12-23 08:24:43.868 D/goldfish-address-space(  282): claimShared: Ask to claim region [0x3f97bb000 0x3f9fa4000]
+12-23 08:24:43.869 D/goldfish-address-space(  282): claimShared: Ask to claim region [0x3f9fa4000 0x3fa78d000]
+12-23 08:24:43.913 D/ArtManagerInternalImpl(  476): /data/misc/iorapd/io.github.gabrielxyz404.gabiflix/1/io.github.gabrielxyz404.gabiflix.tv.TvHomeActivity/compiled_traces/compiled_trace.pb doesn't exist
+12-23 08:24:43.945 I/GoogleInputMethodService( 1067): GoogleInputMethodService.onFinishInput():3466 
+12-23 08:24:43.946 I/GoogleInputMethodService( 1067): GoogleInputMethodService.onStartInput():2045 
+12-23 08:24:43.946 I/DeviceUnlockedTag( 1067): DeviceUnlockedTag.notifyDeviceLockStatusChanged():38 Notify device unlocked.
+12-23 08:24:44.470 I/chromium( 2459): [2459:2459:INFO:grpc_manager_impl.cc(818)] GRPC[uri=]: num_pending_calls=0, num_active_handlers=0, num_free_handlers=0
+12-23 08:24:44.471 I/chromium( 2459): [2459:2459:INFO:grpc_manager_impl.cc(818)] GRPC[uri=[::]:0]: num_pending_calls=0, num_active_handlers=3, num_free_handlers=0
+12-23 08:24:44.491 I/chromium( 2459): [2459:2527:INFO:grpc_manager_impl.cc(818)] GRPC[uri=binder:com.google.android.apps.mediashell:usonia-ipc-socket]: num_pending_calls=0, num_active_handlers=0, num_free_handlers=0
+12-23 08:24:44.491 I/chromium( 2459): [2459:2459:INFO:grpc_manager_impl.cc(818)] GRPC[uri=]: num_pending_calls=0, num_active_handlers=0, num_free_handlers=0
+12-23 08:24:44.491 I/chatty  ( 2459): uid=10046(com.google.android.apps.mediashell) identical 1 line
+12-23 08:24:44.491 I/chromium( 2459): [2459:2459:INFO:grpc_manager_impl.cc(818)] GRPC[uri=]: num_pending_calls=0, num_active_handlers=0, num_free_handlers=0
+12-23 08:24:44.515 I/chromium( 2459): [2459:2459:INFO:metrics_stat_logger.cc(55)] Metrics stat for the past 60 secs : total=5
+12-23 08:24:44.515 I/chromium( 2459): [metrics_stat_logger] AppRunning=1
+12-23 08:24:44.515 I/chromium( 2459): [metrics_stat_logger] Cast.CecHdmiInputState.Unknown=1
+12-23 08:24:44.515 I/chromium( 2459): [metrics_stat_logger] Cast.CecStandby.Unknown=1
+12-23 08:24:44.515 I/chromium( 2459): [metrics_stat_logger] Cast.ConnectionType.Unknown=1
+12-23 08:24:44.515 I/chromium( 2459): [metrics_stat_logger] Cast.Network.CheckIn=1
+12-23 08:24:45.928 I/WVCdm   (  280): [cdm_engine.cpp(114):OpenSession] Opening session
+12-23 08:24:45.928 D/WVCdm   (  280): [crypto_session.cpp(714):Open] Opening crypto session: requested_security_level = Default
+12-23 08:24:45.929 I/WVCdm   (  280): [cdm_engine.cpp(148):OpenSession] New session ID: sid7
+12-23 08:24:45.929 I/WVCdm   (  280): [cdm_engine.cpp(871):QueryOemCryptoSessionId] Querying OEMCrypto Session ID: session_id = sid7
+12-23 08:24:45.930 I/WVCdm   (  280): [cdm_engine.cpp(194):CloseSession] Closing session: session_id = sid7
+12-23 08:24:45.930 I/cr_ClientAuthCredsWidevine( 2459): ensureProvisioned: already provisioned, nothing more to do.
+12-23 08:24:45.930 I/WVCdm   (  280): [cdm_engine.cpp(911):GetProvisioningRequest] Getting provisioning request
+12-23 08:24:45.930 D/WVCdm   (  280): [crypto_session.cpp(714):Open] Opening crypto session: requested_security_level = Default
+12-23 08:24:45.957 D/cr_ClientAuthCredsWidevine( 2459): [ClientAuthCredsWidevine.java:276] PostRequest:https://www.googleapis.com/certificateprovisioning/v1/devicecertificates/create?key=AIzaSyB-5OLKTx2iU5mko18DfdwK5611JIjbUhE&signedRequest=CugYEgTGPJsuGhMIARIPY2FzdC5nb29nbGUuY29tKqgYCgx3aWRldmluZS5jb20SEFFDT-KkTHY7zCyCai1u-aca8BU9kZ3BUv-fHYWEZifVlnnSXiMtNWIDZ4YUp7SPOWFQrX5MqvB5hbgwlMWj-JfXXuUk8EsLq2RnGnSnwOb46INL_PIjYvBK3n02gNpIFiU2C11XvLVTlbDxlQ9Eh8EVQhzrVfkr23TV-iAjIOwIDaru3_MtABt0HArkq8hdHh2eDT5CPUV2UqCbrfjKUAFE3SWv7eXsfiC1S-JdN4EaSWtVf0Q3AKo_mnV_tqMinxneh14DWNALa8cazsiY_-7aYM7h6lHJ74ccoZj3ltYCY07xlH_Uqy1OyCyeNi7WJVTLwdASANWAMmSAvMv4DLpZEgyI7u_uG1KbPLLjF7UtibdBOQ88qTERdhg5r0gcRy4XhqacjkPf00sjs0YY5ipInMM4dkk0wJQd2umQCKrF-sYIiyswrFkMGyHMbURqmsUb0VIykG3zew29LUm2MV6kuMENfwdeMZ2aVSLmynych8K05oFV8IkkbieOduu7Brtmkv26NWPIFVLe02mVw2LrcAbL3WeWqNZjzjN3ysbjjSVZWKbJEt5kltkLwW925iC3rvAI6WZ9s4jzvQUiaG9G1NHgPE3OHMXmlzgpiuhaFXQDVV4Fv2J8RDJQva_Rh9vwp1IJOP-Wa5D945kMXgF4HORYzI9RmnIQqpJVQUcRqzblgcgGV0nQ5HdA5iQk1D_NOAPHQksXzcVdhZhRdN4iWXB-DB0wJzPLAdfB0tGJGCk4-yChZy5wlwpK2p9A8TKe3UX92gA8WD2O2FnCT0rFl-uiDg4r9YtRfh1flLIk6Sf4-I1JLInA62a6e8g16UQLswAY-0shx7kw88p7U6qPN2fg0oro9lb2emuIOBcg2bEVzYfYNTuy0RkVF3_z7Y2nv_Yj7Khn7Wq_4Niw-ZNiT0tLyXSLsfYxRbWeW1s_5tQVTfskqH6bLw51tfMwuNzCvtFoW7LVn8a1l7vFtyJjlspT3dypqJWWmkagqzbFQgjk_Pl1zUgj_z-JWX14HdzVg13-GxIv-uALXBdxJs6nki0tQVco61QHFHee78Kv8atI72UAQOcOQVM4uF-180mAv1a44RGnBnxH9NFnVHrydVz3-jUwfO5xlhEwg6UKBq5jDF6zugqIOr1bHlzH4dXgMrr3iPC8a1eZjYvm970LtEx0TjPYfv2c6nOI-0lUCUVk4I-i5j9GCC6MbeU3PfmkuZl57-yNW9_wbIQivs2bSdB2BVV5QsL48zrmvs1bWmfBt7pSaYsOWo9IvIqztRGwv8k1cpSnp8E7f1WnykrldmKDDbEmBUX-aOqAHH3_yExtATwiWj_e5k01hE0nISa4Q0XjTib9cZfpCyEPao9KxRUV7Fiz6MSuAMg9VRudGcFVDCohROeVNVBHe4AU8K8Te6e7dncPmWDyP9PD50D2fSBuofAbpdPrgjO4V_oaDYB_sKl961g9yQksHjp3OaXaB9_cWnB-AqmEIcngQnwQEUsKpeN09ep3sbv7dYPROYHUlApFgUFeFEf3ALkNVfs8TEHfjVf0VCVYqn55CsXMH7RIpD-_C_LpM5zFK2Cy3L4mH2IidLri_X-LEqpuDbIq9QbFtVRN758K1QfDCKuxZVoXTPj0cejhNzogveYzot0EMREIs8X6gSfqYHx9iq34mp6I-1fLUJC_vKB6B85L70snvow6bOAEOH9n7c9qyXlUmZfimOPUHuedD4F53ho1C_k1MSUOb6mK-mHvK-XZAfckvGYYJL_oZ-0xkzOxpXn15DZ8H44unmczkB5LhkhrG9qwzZgcIqLTSgGpKGXrDM399BEBtzpGHC4yBWtbByQFRj4hfDWzNIeiN_-83abDKI5pEf5p9WV7VG9uMx1efn9y4uZ2P5nKO2mf35if5Bmq60TmsDnp12-HeGXci5MIQzV5P8rz7Q3spSX61_ZCY2bg0aU2Juo8S0vLg-H57Oc-IKSXKm_53kt5P6zdw1ZW4ei0MTHlDHFsgj5mMaTEeJipEW2ExLTcrEmJY7Ci5RezVA-ukEWN1zZKcjPFHXs22V9I5ickWjey_VQZuR29WsoKTFaV3Fb5SckV0LT0MhZ8-X9GCHKfJgMvhyDm0GTzxfsK7BSc1KK5SVudK42eHxgu0yRPJaGDl6d1BvGHE-ZtXvl3A1_2G31Z_M2gi2V5fZiyCLVjA4XIzieAC7QTZBZZpKQ2hAWhDi8Upw0oIuFSUEg1NVLjtcLgUHS9FCDQX8CHkVsBdAvjiGMDxmfw6HH_JQVDqziApOm8kfTbXYoe344-HULq9mS-sIeaMgCYAlaxXfUvdkPJyvQcfnDHEkGmNLZT--KNKlrAbuDg4wk8RbxLHhQsrr54eDTkM4RVzbl1p8WXIPpTiCG_fyApNd5RgkTapf7VJ4ZvaMZ7o5Akc9C3UIxl49bgx03tV-ai1gFreGJXQZcj4plDcwC5_bUz0W92v6IV4MHAvFMtvvgwrZZnVpfOuDf--H2Z44GvT8GZ4mm1n5hGL8NpKEE4y6hj9EaBtlFfualfzexLJgY8sgP4w25v8flQZuAuXLy24BcIn4JShtpnShC3HcT_dEdGUe0yFv5bAZLalht-xABaFLmX-E2SPuKYsoWPoMg5fnAVn2npQ-kuVF0HAUDAQut6O2AV8i3DgL2U-rrSCo1stChsP3KhFRi9jZUIByjxfZ4UT9TLW-MWldc9Skn-2yqdGPV5hafMx5Vcspk1cZ9E0Bp1MJDEqc6Q3iXk_FTwswwyvcXVQqecXbBiZX7Kx8mPv8Zj5iUKUcQoVFGn-3sgSUDGMzLeKZUq5Y4Wr_Vc1kl9bH_m1gUmXPH8xT9S_oMAW2sVnmJknNxad8K5yJ3v_HOnOL1Xm62ehVgKTUnOUgo1yP5PMgjZCDLhgHt4lwpYFaRjIUZQqlYqi1iqEBlXXSmP9SKSaV5pdTT2T5jHB55qqp85QYqiIdTgjTTcGIZ6fdkhsWlSlH4UYhSRkVCjlOhFywjuddl-LELpE32UrKXs27d9HK51cXj67QtVfgxN6WEDjbmU2qBusxiFQbLhV4HoUlvZh3CuSXTTGNNKrhr_ExINOj5YqjcH9EgyNBvtnJkU1s5tuE9gLO4xsEqppzCxXm4a-9wvU27qdOwX-cJMnpSlKkRhUQOW6zZV9WqtQN_RAEoXlyqRi7aZ6RP_ucPisP2NRB70iyiNmsT41SoGL6XTD_9YrdMGvORPvPJbp9p63gzQySROZW0pfZyXAygbB7zhTUnXqAGC2KHnwrWAJmpGcEbQ1GAkCUHTSceegoE84xQxhLajWhRD9gLQr37Tn_GwavBdCT7ogodZQ3XdjHBSoB4j11ktNy-Irlbjpv04sVmvC9i9d8w5RV4oyKL2Kb26m0ZBy5InyiuF2BwRmCeTA7JOLpXq6Up3gbDEc3EYTCyfseeW2gvlZP4VwfN61PpO62aRAPUDGcbR6ohAaHe2RtKQ986TlC8qP0wblQcKYIWPLFCtbNj-YRK9XyejzkOWkf-6I3HhUfh8zDZWUJ5rSwgFAVuoh8dd-L8LfX23-jHVWNOoSgY_LB9i95l833Df9EQcjUKxeYHjJpHP09p2-8uKXZO83tMQzXcyatth63b25oppV0B-T1b1NeWmF17uV-1tMVrM5KtvCELIjkqd3c2DPj8hi9FBcl3e2sVlSYEvq1Eb6qbVZMS-CT4C8Fslw3jx5En7khNH7nBtqbYc44_7LEoGCVf0VWUm0-U-VOoe15NCUflqEPwmIhBsq99O43kU9aLypfYTRBF0KoACVc
+12-23 08:24:46.017 E/cr_ClientAuthCredsWidevine( 2459): Server returned HTTP error code 401
+12-23 08:24:46.017 E/cr_ClientAuthCredsWidevine( 2459): attemptCredsProvisioning. Received null response.
+12-23 08:24:46.018 I/cr_ClientAuthCredsProvisioning( 2459): ClientAuthCredsProvisioning. Next attempt(secs): 60
+12-23 08:24:46.807 E/TaskPersister(  476): File error accessing recents directory (directory doesn't exist?).
+12-23 08:24:50.637 W/WindowManager(  476): removeWindowToken: Attempted to remove non-existing token: android.os.Binder@1bc17b1
+12-23 08:24:52.865 I/NetworkScheduler.Stats( 1025): Task com.google.android.gms/com.google.android.gms.checkin.CheckinService started execution. cause:4 exec_start_elapsed_seconds: 359 [CONTEXT service_id=218 ]
+12-23 08:24:52.872 I/NetworkScheduler.Stats( 1025): Task com.google.android.gms/com.google.android.gms.checkin.CheckinService finished executing. cause:4 result: 3 elapsed_millis: 11 uptime_millis: 11 exec_start_elapsed_seconds: 359 [CONTEXT service_id=218 ]
+12-23 08:24:52.881 I/NetworkScheduler.Stats( 1025): Task com.google.android.gms/com.google.android.gms.auth.account.be.legacy.AuthCronService started execution. cause:5 exec_start_elapsed_seconds: 359 [CONTEXT service_id=218 ]
+12-23 08:24:52.890 W/id.gms.unstabl( 2088): Couldn't lock the profile file /data/user/0/com.google.android.gms/app_fb/oat/f.apk.cur.prof: Failed to open file '/data/user/0/com.google.android.gms/app_fb/oat/f.apk.cur.prof': No such file or directory
+12-23 08:24:52.890 W/id.gms.unstabl( 2088): Could not forcefully load profile /data/user/0/com.google.android.gms/app_fb/oat/f.apk.cur.prof
+12-23 08:24:52.931 E/libc    ( 2088): Access denied finding property "persist.adb.tls_server.enable"
+12-23 08:24:52.931 E/libc    ( 2088): Access denied finding property "service.adb.tls.port"
+12-23 08:24:52.928 W/Binder:2088_4( 2088): type=1400 audit(0.0:86): avc: denied { read } for name="u:object_r:system_adbd_prop:s0" dev="tmpfs" ino=313 scontext=u:r:gmscore_app:s0:c512,c768 tcontext=u:object_r:system_adbd_prop:s0 tclass=file permissive=0 app=com.google.android.gms
+12-23 08:24:52.928 W/Binder:2088_4( 2088): type=1400 audit(0.0:87): avc: denied { read } for name="u:object_r:adbd_prop:s0" dev="tmpfs" ino=171 scontext=u:r:gmscore_app:s0:c512,c768 tcontext=u:object_r:adbd_prop:s0 tclass=file permissive=0 app=com.google.android.gms
+12-23 08:24:53.003 W/GLSUser ( 1025): [AppCertManager] Failed to get security token.
+12-23 08:24:53.003 W/GLSUser ( 1025): java.io.IOException: Invalid scope
+12-23 08:24:53.003 W/GLSUser ( 1025): 	at xom.d(:com.google.android.gms@223616104@22.36.16 (180706-476895098):22)
+12-23 08:24:53.003 W/GLSUser ( 1025): 	at xom.c(:com.google.android.gms@223616104@22.36.16 (180706-476895098):8)
+12-23 08:24:53.003 W/GLSUser ( 1025): 	at jpp.b(:com.google.android.gms@223616104@22.36.16 (180706-476895098):14)
+12-23 08:24:53.003 W/GLSUser ( 1025): 	at jpn.b(:com.google.android.gms@223616104@22.36.16 (180706-476895098):2)
+12-23 08:24:53.003 W/GLSUser ( 1025): 	at jpi.a(:com.google.android.gms@223616104@22.36.16 (180706-476895098):0)
+12-23 08:24:53.003 W/GLSUser ( 1025): 	at jpl.a(:com.google.android.gms@223616104@22.36.16 (180706-476895098):5)
+12-23 08:24:53.003 W/GLSUser ( 1025): 	at hob.call(:com.google.android.gms@223616104@22.36.16 (180706-476895098):13)
+12-23 08:24:53.003 W/GLSUser ( 1025): 	at java.util.concurrent.FutureTask.run(FutureTask.java:266)
+12-23 08:24:53.003 W/GLSUser ( 1025): 	at oiz.c(:com.google.android.gms@223616104@22.36.16 (180706-476895098):6)
+12-23 08:24:53.003 W/GLSUser ( 1025): 	at oiz.run(:com.google.android.gms@223616104@22.36.16 (180706-476895098):7)
+12-23 08:24:53.003 W/GLSUser ( 1025): 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+12-23 08:24:53.003 W/GLSUser ( 1025): 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+12-23 08:24:53.003 W/GLSUser ( 1025): 	at ooc.run(:com.google.android.gms@223616104@22.36.16 (180706-476895098):0)
+12-23 08:24:53.003 W/GLSUser ( 1025): 	at java.lang.Thread.run(Thread.java:923)
+12-23 08:24:53.031 E/GmsTaskScheduler( 1025): sendWakeUpEvent called on SchedulerClientBroadcastStrategy
+12-23 08:24:53.033 W/GLSUser ( 1025): [AppCertManager] IOException while requesting key: 
+12-23 08:24:53.033 W/GLSUser ( 1025): java.io.IOException: Invalid device key response.
+12-23 08:24:53.033 W/GLSUser ( 1025): 	at jpp.b(:com.google.android.gms@223616104@22.36.16 (180706-476895098):30)
+12-23 08:24:53.033 W/GLSUser ( 1025): 	at jpn.b(:com.google.android.gms@223616104@22.36.16 (180706-476895098):2)
+12-23 08:24:53.033 W/GLSUser ( 1025): 	at jpi.a(:com.google.android.gms@223616104@22.36.16 (180706-476895098):0)
+12-23 08:24:53.033 W/GLSUser ( 1025): 	at jpl.a(:com.google.android.gms@223616104@22.36.16 (180706-476895098):5)
+12-23 08:24:53.033 W/GLSUser ( 1025): 	at hob.call(:com.google.android.gms@223616104@22.36.16 (180706-476895098):13)
+12-23 08:24:53.033 W/GLSUser ( 1025): 	at java.util.concurrent.FutureTask.run(FutureTask.java:266)
+12-23 08:24:53.033 W/GLSUser ( 1025): 	at oiz.c(:com.google.android.gms@223616104@22.36.16 (180706-476895098):6)
+12-23 08:24:53.033 W/GLSUser ( 1025): 	at oiz.run(:com.google.android.gms@223616104@22.36.16 (180706-476895098):7)
+12-23 08:24:53.033 W/GLSUser ( 1025): 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+12-23 08:24:53.033 W/GLSUser ( 1025): 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+12-23 08:24:53.033 W/GLSUser ( 1025): 	at ooc.run(:com.google.android.gms@223616104@22.36.16 (180706-476895098):0)
+12-23 08:24:53.033 W/GLSUser ( 1025): 	at java.lang.Thread.run(Thread.java:923)
+12-23 08:24:53.036 I/NetworkScheduler.Stats( 1025): Task com.google.android.gms/com.google.android.gms.auth.account.be.legacy.AuthCronService finished executing. cause:5 result: 3 elapsed_millis: 156 uptime_millis: 156 exec_start_elapsed_seconds: 359 [CONTEXT service_id=218 ]
+12-23 08:24:54.872 W/System  (  476): A resource failed to call release. 
+12-23 08:24:54.873 W/System  (  476): A resource failed to call release. 
+12-23 08:25:07.719 E/netmgr  (  424): qemu_pipe_open_ns:62: Could not connect to the 'pipe:qemud:network' service: Invalid argument
+12-23 08:25:07.719 E/netmgr  (  424): Failed to open QEMU pipe 'qemud:network': Invalid argument
+12-23 08:25:07.755 D/RetryBindingHandler( 1156): Handle WHAT_RETRY_GET_LOCAL_CLOUDCAST_SERVICE_INFO message
+12-23 08:25:07.756 E/cr_LocalGrpcAuthService( 2459): Calling package not allowed.
+12-23 08:25:07.756 E/LocalGrpcAuthClientImpl( 1156): invalid message
+12-23 08:25:07.756 D/RetryBindingHandler( 1156): retry get auth info
+12-23 08:25:07.756 D/RetryBindingHandler( 1156): send message in 256000 ms
+12-23 08:25:07.756 E/cr_AssistantManagerInternal$AssistantLocalGrpcAuthCallback( 1156): the port or token cannot be retrieved from local grpc client
+12-23 08:25:07.799 E/wifi_forwarder(  437): qemu_pipe_open_ns:62: Could not connect to the 'pipe:qemud:wififorward' service: Invalid argument
+12-23 08:25:07.799 E/wifi_forwarder(  437): RemoteConnection failed to initialize: RemoteConnection failed to open pipe
+12-23 08:25:09.354 D/BindingManager( 1156): with
+12-23 08:25:09.355 W/cr_GrpcIpcUidPolicy( 2459): Signaure hash T3FWTW4FrfZGfnxVLvvYYYrf02Ws4NZTsvI808lwDxA= not in whitelisted signatures
+12-23 08:25:09.355 E/cr_GrpcIpcUidPolicy( 2459): Unauthorized access attempt from com.google.android.katniss
+12-23 08:25:09.355 E/cr_GrpcIpcSocketService( 2459): Calling package not allowed.
+12-23 08:25:09.355 E/GrpcIpcSocketClientImpl( 1156): invalid message
+12-23 08:25:09.355 E/native  ( 1156): E0000 00:00:1798014309.355818    5088 grpc_ipc_socket_client.cc:77] Error for usonia-ipc-socket
+12-23 08:25:09.355 E/native  ( 1156): E0000 00:00:1798014309.355860    5088 android_grpc_builder.cc:149] Could not get a socket for binder:com.google.android.apps.mediashell:usonia-ipc-socket
+12-23 08:25:09.355 E/native  ( 1156): E0000 00:00:1798014309.355877    5088 grpc_manager_impl.cc:634] GRPC[uri=]: Grpc cannot connect to host {UNDEFINED}
+12-23 08:25:09.355 E/native  ( 1156): E0000 00:00:1798014309.355888    5088 grpc_manager_impl.cc:782] GRPC[uri=]: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+12-23 08:25:09.355 W/native  ( 1156): W0000 00:00:1798014309.355898    5088 grpc_auth_manager_with_grpc_ipc.cc:65] IPC for Auth.AuthReadyStreaming closed: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+12-23 08:25:09.355 E/native  ( 1156): E0000 00:00:1798014309.355907    5088 grpc_manager_impl.cc:782] GRPC[uri=]: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+12-23 08:25:09.355 W/native  ( 1156): W0000 00:00:1798014309.355914    5088 distributed_service_discovery_with_grpc_ipc.cc:150] IPC for DistributedServiceDiscovery.AddService closed: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+12-23 08:25:09.355 E/native  ( 1156): E0000 00:00:1798014309.355922    5088 grpc_manager_impl.cc:782] GRPC[uri=]: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+12-23 08:25:09.355 W/native  ( 1156): W0000 00:00:1798014309.355930    5088 distributed_service_discovery_with_grpc_ipc.cc:64] IPC for DistributedServiceDiscovery.UpdateObservers closed: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+12-23 08:25:09.355 E/native  ( 1156): E0000 00:00:1798014309.355937    5088 grpc_manager_impl.cc:782] GRPC[uri=]: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+12-23 08:25:09.355 W/native  ( 1156): W0000 00:00:1798014309.355943    5088 distributed_service_discovery_with_grpc_ipc.cc:251] IPC for DistributedServiceDiscovery.GetIamMode closed: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+12-23 08:25:09.355 E/native  ( 1156): E0000 00:00:1798014309.355951    5088 grpc_manager_impl.cc:782] GRPC[uri=]: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+12-23 08:25:09.355 W/native  ( 1156): W0000 00:00:1798014309.355957    5088 metrics_recorder_with_grpc_ipc.cc:164] IPC for MetricsRecorder.RecordMetrics closed: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+12-23 08:25:09.355 E/native  ( 1156): E0000 00:00:1798014309.355965    5088 grpc_manager_impl.cc:782] GRPC[uri=]: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+12-23 08:25:09.355 W/native  ( 1156): W0000 00:00:1798014309.355971    5088 synchronous_sound_player_with_grpc_ipc.cc:173] IPC for SynchronousSoundPlayer.UpdateSound closed: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+12-23 08:25:09.355 E/native  ( 1156): E0000 00:00:1798014309.355979    5088 grpc_manager_impl.cc:782] GRPC[uri=]: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+12-23 08:25:09.355 E/native  ( 1156): E0000 00:00:1798014309.355985    5088 ipc_common.h:486] Error in fetching local device info: [error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+12-23 08:25:09.355 E/native  ( 1156): E0000 00:00:1798014309.355993    5088 grpc_manager_impl.cc:782] GRPC[uri=]: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+12-23 08:25:09.356 W/native  ( 1156): W0000 00:00:1798014309.355999    5088 directory_service_with_grpc_ipc.cc:123] IPC for DirectoryService.ObserveCommonTime closed: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+12-23 08:25:09.356 E/native  ( 1156): E0000 00:00:1798014309.356006    5088 grpc_manager_impl.cc:782] GRPC[uri=]: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+12-23 08:25:09.356 E/native  ( 1156): E0000 00:00:1798014309.356012    5088 directory_service_with_grpc_ipc.cc:277] IPC for DirectoryService.UpdateStateObservers closed: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+12-23 08:25:09.356 E/native  ( 1156): E0000 00:00:1798014309.356020    5088 grpc_manager_impl.cc:782] GRPC[uri=]: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+12-23 08:25:09.356 E/native  ( 1156): E0000 00:00:1798014309.356026    5088 directory_service_with_grpc_ipc.cc:378] IPC for DirectoryService.UpdateMessageObservers closed: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+12-23 08:25:09.356 E/native  ( 1156): E0000 00:00:1798014309.356033    5088 grpc_manager_impl.cc:782] GRPC[uri=]: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+12-23 08:25:09.356 W/native  ( 1156): W0000 00:00:1798014309.356041    5088 state_manager_with_grpc_ipc.cc:74] IPC for StateManager.ReceiveStateUpdates closed: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+12-23 08:25:23.159 E/SELinux (  155): avc:  denied  { find } for interface=android.hardware.memtrack::IMemtrack sid=u:r:gmscore_app:s0:c512,c768 pid=4021 scontext=u:r:gmscore_app:s0:c512,c768 tcontext=u:object_r:hal_memtrack_hwservice:s0 tclass=hwservice_manager permissive=0
+12-23 08:25:23.159 E/memtrack( 4021): Couldn't load memtrack module

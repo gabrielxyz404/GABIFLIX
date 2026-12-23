@@ -1,0 +1,106 @@
+--------- beginning of system
+12-23 08:26:27.074 W/WindowManager(  476): Unable to start animation, surface is null or no children.
+--------- beginning of main
+12-23 08:26:28.803 W/chromium( 2459): [2459:2459:WARNING:ccs_manager_impl.cc(1522)] Device does not have a weave device id
+12-23 08:26:28.803 I/chromium( 2459): [2459:2459:INFO:ccs_transport_https.cc(1242)] No cloud settings for register request
+12-23 08:26:28.803 W/chromium( 2459): [2459:2459:WARNING:client_auth_signer.cc(168)] No private key, hence empty signature.
+12-23 08:26:28.803 I/chromium( 2459): [2459:2459:INFO:ccs_manager_impl.cc(1452)] Registering device with CCS: message_id = ac8cfcfc-f6c1-47b0-b19f-bec340e791bc
+12-23 08:26:28.803 I/chromium( 2459): [2459:2459:INFO:application_identification_settings.cc(1437)] CreateJwt completed; running all done signing callbacks.
+12-23 08:26:28.803 I/chromium( 2459): [2459:2459:INFO:application_identification_settings.cc(1442)] Missing signature, return empty JWT
+12-23 08:26:28.803 E/chromium( 2459): [2459:2459:ERROR:ccs_transport_https.cc(1198)] CreateAndSignJwtAsync() returned invalid JWT. Not attaching to headers.
+12-23 08:26:28.803 E/chromium( 2459): [2459:2459:ERROR:cast_auth_headers.cc(169)] Unable to update signature header
+12-23 08:26:28.803 I/chromium( 2459): [2459:2459:INFO:metrics_recorder.cc(188)] cast event: Cloud.Transport.Https.Register.Out
+12-23 08:26:28.872 E/chromium( 2459): [2459:2459:ERROR:ccs_transport_https.cc(1846)] Received response code 403 for message_id = ac8cfcfc-f6c1-47b0-b19f-bec340e791bc - 
+12-23 08:26:28.872 I/chromium( 2459): [2459:2459:INFO:metrics_recorder.cc(188)] cast event: Cloud.Transport.Https.Register.Out.Error
+12-23 08:26:28.872 I/chromium( 2459): [2459:2459:INFO:ccs_manager_impl.cc(2465)] Scheduling next register for device in time: 441.125 s
+12-23 08:26:29.462 E/Clearcut-EventLogger( 1385): Unexpected log parameter tray_notification_count
+12-23 08:26:29.596 I/ActivityTaskManager(  476): START u0 {flg=0x10000000 cmp=io.github.gabrielxyz404.gabiflix/.tv.TvHomeActivity (has extras)} from uid 2000
+12-23 08:26:29.636 W/InputReader(  476): Device virtio_input_multi_touch_10 is associated with display ADISPLAY_ID_NONE.
+12-23 08:26:29.636 W/InputReader(  476): Device virtio_input_multi_touch_7 is associated with display ADISPLAY_ID_NONE.
+12-23 08:26:29.636 W/InputReader(  476): Device virtio_input_multi_touch_4 is associated with display ADISPLAY_ID_NONE.
+12-23 08:26:29.636 W/InputReader(  476): Device virtio_input_multi_touch_11 is associated with display ADISPLAY_ID_NONE.
+12-23 08:26:29.636 W/InputReader(  476): Device virtio_input_multi_touch_5 is associated with display ADISPLAY_ID_NONE.
+12-23 08:26:29.636 W/InputReader(  476): Device virtio_input_multi_touch_2 is associated with display ADISPLAY_ID_NONE.
+12-23 08:26:29.636 W/InputReader(  476): Device virtio_input_multi_touch_6 is associated with display ADISPLAY_ID_NONE.
+12-23 08:26:29.636 W/InputReader(  476): Device virtio_input_multi_touch_3 is associated with display ADISPLAY_ID_NONE.
+12-23 08:26:29.636 W/InputReader(  476): Device virtio_input_multi_touch_8 is associated with display ADISPLAY_ID_NONE.
+12-23 08:26:29.636 W/InputReader(  476): Device virtio_input_multi_touch_9 is associated with display ADISPLAY_ID_NONE.
+12-23 08:26:29.636 W/InputReader(  476): Device virtio_input_multi_touch_10 is associated with display ADISPLAY_ID_NONE.
+12-23 08:26:29.636 W/InputReader(  476): Device virtio_input_multi_touch_7 is associated with display ADISPLAY_ID_NONE.
+12-23 08:26:29.636 W/InputReader(  476): Device virtio_input_multi_touch_4 is associated with display ADISPLAY_ID_NONE.
+12-23 08:26:29.636 W/InputReader(  476): Device virtio_input_multi_touch_11 is associated with display ADISPLAY_ID_NONE.
+12-23 08:26:29.636 W/InputReader(  476): Device virtio_input_multi_touch_5 is associated with display ADISPLAY_ID_NONE.
+12-23 08:26:29.636 W/InputReader(  476): Device virtio_input_multi_touch_2 is associated with display ADISPLAY_ID_NONE.
+12-23 08:26:29.636 W/InputReader(  476): Device virtio_input_multi_touch_6 is associated with display ADISPLAY_ID_NONE.
+12-23 08:26:29.636 W/InputReader(  476): Device virtio_input_multi_touch_3 is associated with display ADISPLAY_ID_NONE.
+12-23 08:26:29.636 W/InputReader(  476): Device virtio_input_multi_touch_8 is associated with display ADISPLAY_ID_NONE.
+12-23 08:26:29.636 W/InputReader(  476): Device virtio_input_multi_touch_9 is associated with display ADISPLAY_ID_NONE.
+12-23 08:26:29.663 D/goldfish-address-space(  282): claimShared: Ask to claim region [0x3faf76000 0x3fb75f000]
+12-23 08:26:29.695 D/ConnectivityService(  476): requestNetwork for uid/pid:10076/6645 NetworkRequest [ TRACK_DEFAULT id=66, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10076 AdministratorUids: [] RequestorUid: 10076 RequestorPackageName: io.github.gabrielxyz404.gabiflix] ]
+12-23 08:26:29.695 D/ConnectivityService(  476): NetReassign [66 : null → 100]
+12-23 08:26:29.695 D/Ethernet(  476): got request NetworkRequest [ TRACK_DEFAULT id=66, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10076 AdministratorUids: [] RequestorUid: 10076 RequestorPackageName: io.github.gabrielxyz404.gabiflix] ] with score 60 and providerId 2
+12-23 08:26:29.695 D/WifiNetworkFactory(  476): got request NetworkRequest [ TRACK_DEFAULT id=66, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10076 AdministratorUids: [] RequestorUid: 10076 RequestorPackageName: io.github.gabrielxyz404.gabiflix] ] with score 60 and providerId 2
+12-23 08:26:29.695 D/UntrustedWifiNetworkFactory(  476): got request NetworkRequest [ TRACK_DEFAULT id=66, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10076 AdministratorUids: [] RequestorUid: 10076 RequestorPackageName: io.github.gabrielxyz404.gabiflix] ] with score 60 and providerId 2
+12-23 08:26:29.703 D/goldfish-address-space(  282): claimShared: Ask to claim region [0x3fb75f000 0x3fbf48000]
+12-23 08:26:29.729 D/goldfish-address-space(  282): claimShared: Ask to claim region [0x3f87e9000 0x3f8fd2000]
+12-23 08:26:29.743 D/goldfish-address-space(  282): claimShared: Ask to claim region [0x3f8fd2000 0x3f97bb000]
+12-23 08:26:29.897 I/GoogleInputMethodService( 1067): GoogleInputMethodService.onFinishInput():3466 
+12-23 08:26:29.897 I/GoogleInputMethodService( 1067): GoogleInputMethodService.onStartInput():2045 
+12-23 08:26:29.898 I/DeviceUnlockedTag( 1067): DeviceUnlockedTag.notifyDeviceLockStatusChanged():38 Notify device unlocked.
+12-23 08:26:29.916 D/ArtManagerInternalImpl(  476): /data/misc/iorapd/io.github.gabrielxyz404.gabiflix/1/io.github.gabrielxyz404.gabiflix.tv.TvHomeActivity/compiled_traces/compiled_trace.pb doesn't exist
+12-23 08:26:32.690 E/TaskPersister(  476): File error accessing recents directory (directory doesn't exist?).
+12-23 08:26:34.815 I/chromium( 2459): [2459:2459:INFO:debug_endpoint_manager_grpc_client.cc(365)] gRPC client channel state changed to GRPC_CHANNEL_TRANSIENT_FAILURE
+12-23 08:26:36.576 W/WindowManager(  476): removeWindowToken: Attempted to remove non-existing token: android.os.Binder@ecc027d
+12-23 08:26:40.979 I/PlayCommon( 6302): [373] Preparing logs for uploading
+12-23 08:26:40.979 W/PlayCommon( 6302): [373] No account for auth token provided
+12-23 08:26:40.980 I/PlayCommon( 6302): [373] Connecting to server: https://play.googleapis.com/play/log?format=raw&proto_v2=true
+12-23 08:26:41.028 I/PlayCommon( 6302): [373] Successfully uploaded logs.
+12-23 08:26:44.515 I/chromium( 2459): [2459:2459:INFO:metrics_stat_logger.cc(55)] Metrics stat for the past 60 secs : total=2
+12-23 08:26:44.515 I/chromium( 2459): [metrics_stat_logger] Cloud.Transport.Https.Register.Out=1
+12-23 08:26:44.515 I/chromium( 2459): [metrics_stat_logger] Cloud.Transport.Https.Register.Out.Error=1
+12-23 08:26:46.097 I/WVCdm   (  280): [cdm_engine.cpp(114):OpenSession] Opening session
+12-23 08:26:46.097 D/WVCdm   (  280): [crypto_session.cpp(714):Open] Opening crypto session: requested_security_level = Default
+12-23 08:26:46.098 I/WVCdm   (  280): [cdm_engine.cpp(148):OpenSession] New session ID: sid9
+12-23 08:26:46.098 I/WVCdm   (  280): [cdm_engine.cpp(871):QueryOemCryptoSessionId] Querying OEMCrypto Session ID: session_id = sid9
+12-23 08:26:46.099 I/WVCdm   (  280): [cdm_engine.cpp(194):CloseSession] Closing session: session_id = sid9
+12-23 08:26:46.099 I/cr_ClientAuthCredsWidevine( 2459): ensureProvisioned: already provisioned, nothing more to do.
+12-23 08:26:46.099 I/WVCdm   (  280): [cdm_engine.cpp(911):GetProvisioningRequest] Getting provisioning request
+12-23 08:26:46.099 D/WVCdm   (  280): [crypto_session.cpp(714):Open] Opening crypto session: requested_security_level = Default
+12-23 08:26:46.123 D/cr_ClientAuthCredsWidevine( 2459): [ClientAuthCredsWidevine.java:276] PostRequest:https://www.googleapis.com/certificateprovisioning/v1/devicecertificates/create?key=AIzaSyB-5OLKTx2iU5mko18DfdwK5611JIjbUhE&signedRequest=CugYEgQ2zFQKGhMIARIPY2FzdC5nb29nbGUuY29tKqgYCgx3aWRldmluZS5jb20SEFFDT-KkTHY7zCyCai1u-aca8BUPs41H73mMZQc87q8oUr5gC-4U_FtxiKRRyfIwOAPR8zd6YriQnMjw537OoEaZRbpTqIzRB0FilKYif0agp6_BHYUYe0T8Lps0McXgWE8QQhLRLNOV839F-QRV6EouCS_1xeLMFotfFlf48UVO6rV6inOZVl2A2auw6yXmZwEm83DMn2fpxLr66WBIYdWPe0gaZYndsU0tV3AcKsapxeSBGraY-9EV9wD_Sck0npdYT6Jbh6lxS6eU2uItlCSZiulD6_UfLsKmDbZllYs_zOi52h6FNJ9gXQFNS9XQAl9ODzF-C5UwnYAnI63m2Q_YbnEuFB4WePL1_EytP8byQ-w0NRq_DrSlVvQV7bYzAwCg1scyQqoRBfClnS_o07Zg_nYKSufa3gKZWswQIHqkFAErWI-iQq1jG_394fEmpENSjV3tdHAWxYvnLMHVHMD-WUYirj109xKv91b7i8lElrk-aKuWveOa0qBI_sGK9avjcFfmDf7szmDrjMDUBn5YW7E9NiLQl2kb9uCwJ2f9WyV4gGZkmATjrKoU6AP6zoSgUuKivTXg5e6q2SbGmhOttS1qSgsPBOVjDi1j7ZmozfhRG6Ve5EDunjBQxIXcU6NVrOFaLTtGl4n6xzYP5Ic0y3u3VVmsPNnHqDr4WWHMwhn5S77ZFDYOFGYpMYVtdatESK11aGFpyZarLnewwL4_-e5wlz3E7CmFqh6afsxIFXRsulYJycgfc4TDU5rymd5Mj2Z1URloxfq_8C9wCiPGo-4XIpykcNWUAJLs3zS0pkhKbBK2fNZbpVAbV1E8Ns3zqZoPwBujwjECBHBK6r-sYTvAjz7N_MfV-p0YSqbbPiY-Rj1pIdC7k1Tye8ej-GnsvIYzQLK1HfizFPBydC5v_OnuO8LrPFjsRXG3AniJXPtQvND0khGe1TKUsy6IigM_3O1E0sZCK9JJhSriAKKlBwdrQPzYDvJWhpaq25rJRZ_-_8OViM6u3ElguF33Ne0fA3DOsoZK2JtgdUmjFt7rSiWESsXCtk9Je4KhOsGMNf6YDiBwUvWq8ypVSZxzBt_l-i-pzbAvrQIn9S4esNP-NBTnbnW4pgvuNFTDRuysPwwcknuren04LpdlAq8CSK0dP3_jN8d1Vsvh0IFs6GC7kvzVUIv_C9__GHAlGfwAiYtL5ALuqmnw-7AuJfnhmnGNE9k3v72VUMBnVLTHtr1QhhcgKtcaltKR4cntY1MBcgxNOfcKK9n5wfxfgRCwmtEL0hHBsMVqKuVF6QMWScaPIVO5gwiNvA9NhIzze_YHxSdg5QRlYpUGT1lYJVRMgVffw5UMSelEDzTkEi5_7wffzPYy2F4ZhSMHX48n6BEoxqTkcQ2QxgfH4Ywk0g1wgZ4Pj28f8ABFrfLysstrMPVIcsFKUCINgEeQnI-DO1rVDCsHrny9FinFI2CQbnn3rivf75zlTVGFBNIjr-O6CCPBeiQfZbeRSjbCshNydwoTEf1kM_cRohZFtZUT6J51wimRnhrainf9uJnVb05hUKh6Da6CbhND-xJqSTQZYssn1oxb_eOP5pqXUOZ2AXq59tEet3rOR1YQ8jmAKOpzevX56sATERaIazY7C3MI7jKqyigrhzX2ZvEcU6gZCyuqvA-U8rSBplMPTyiH8-ZH1J4kB-5MZgYtdQQk8TK5a8xmKXQVJGPYJgYK6leXEaH6cN3dLIMB9lx8X4UYvTe-aXjYlEBjySwE4ZJgWX7DuwO9efx0vPvxej9om1w6JPWIXaQBt6jT011KzXVBAGuKNw6CXA8o-9YhVhV3s3lfjHDL34z38WBoNiocXUeOUvGZ0NXQGJCosFnhHfAfExBsh9WZqHQ4VC5W9Bu1EEdPv54f3jV4tmvlY1Ln1WRmE56dgkqUZCgdxS3eXt4E4VFBhKI3GBjxIY4WMJqRPkz_szsxWmd46bQjnFmGfKbMZxmee4dZd5N_UFzG6MJUBIzAHAtI7eZm2aH-yvnyKjRp7oFyUKt8fSwhapaou_Cdny-YZHllJBjRh0mKriq-SRUIRuqnnOsrMBNuII41ulg6vVthxy1lrNu1-sNOcc4g74zn7Yd585nhZ4ZIvnHrfxBGJl8h2OibdBA3kc-A0rA0lFyrW0-tV_h4oSzP8ljIcfO641vrCWZCJyo4q9vVelvxolIohSzrqWPPWgQi0LOLHN8dnnKUY0dNmuyHluLv2HlGsa5eqk6kbwj6m_eVK4cPcTmfb4dTbDjbXX92YWmqyrv1ovr-WFaIm9-QVRS9DL9waSQMyZK5KKIU9-uUXePjcRT_6Yh8zovAxIhkr6EPo40hpF2CRkBj9OfbJIMS6iF-fzYbwoI3KH9hLXWE99uSa6CcmwHbO5-z2UGuPLhh1uOHqwSKSZ40vyo1OIyT6-2IR4hWHT9wqm9X0I-htZLnigWr_5zvdCRNsrCTEEGoYAATc0jCJpQncQW_WitFPzK-ST1APoKuxxlasEAIrZWyq3QVgel21Nzi03-_DVExxi-nv5PWZ2rqoOe5vzjWmksfaiMcokcegRq1dnBRB8v18sIOL5RzggnjBu_8Vg4_fVcgqT4fc4b22JV25-P4wFaTO63nIb7fmR7X0p5Nk840Ub2pZleUILTgI6rDs86S1ANgZ-5WNIlWpDfib2_Wk0b_9sVm7PodfqPpQlr_A214RyakUYoMkQIcu8_bElyFqPxVMtg0MpL2XtHqp1ZLyaxtdLl6EIrdStv2KR1cVASV8mFGz1Wi3ZhVJ3uckeOYmgJGRnzt2gKOg0xW16SOfpA0Ix9H96yDln-FZgL_0gz7AWK_SE_6GLs2pt9F9CBB0HwyICIpGMmXxHxDcNbwElnUJt0brzSKOfej8EAHGa_aONdG7rvTpRerSKgD_ni_Rjzw3OBNu4Ci0UMKEshQj6bx9AZlXuNNEVzLDOmpVxzeb1cUo-Jtfsph-3VhzVCZLQiMWjNoODZ_GGUnpIN1cazgHFc204lp7mHJsVifW7ri3swqqfoNWwv1DMbx1btE0Cpmgn_aG21mYdWjSxtd-yxa1bE_faw6R0y3wLcuzAPzPi7HKSVpY9BlJ0_IXzcvYA45N-fdkFscraCgcTuF2BiKem17sLSxde5spXfpDrGzmDEv5Tmsdm6YF-cj61GyL-5k6Cri_qBPrZAJR4qtIkhTxJpFbSrn2u2o4TH-e5W0SyF6eu1QMFgtAQCjwZkqQCw2tSSk3FVxyMibKIuSC97hyE5mGKKCQjoIPaiMdtxUdv2n-waX5KL7PU-3cM1ejl8VcwVjHNimL-ElJo6Wz-qJNTZQHysbrSJWYA5jH7PhsBLnCaZX0vDZCVOAdZ7-qVXAFqLWyGvk5zgaV64wjBLFmjhOuQ5Xn0wTHG8eop0CQrMaecm7c12RpskswpL1ZbwH1gJWh2knFjm-euA_nlMR4GhAhuYZ7kcyvxSLyEcmrlhtrOUOyLokTcQHfYTelVohffMgh5adLF_ukcCeGlZpl6_b_1h5vhY_W9iU7T_XmLHmg4_xuAmE-Wmuyh37EZzdoV1uyR29wmtJkT6Ve8TxLsLXdbc1u138giRWM_ayNEGyRAWZQ9N7SAo5NxFb91-4IVWBFsQHd-gNT-pnyzlBikkhuar2WvLamIrPKMqf27jgsyPxe8shHXjwteZTYYeZM2Jec4fO3Tdbr3uuePGAjJE8b1y4R2wuGyMwGjJ-mtP17atd9oblE_rvgZhBjBV-0sCyIhAJa0hBCoQSqgSvEdwjYMK-KoACll
+12-23 08:26:46.171 E/cr_ClientAuthCredsWidevine( 2459): Server returned HTTP error code 401
+12-23 08:26:46.171 E/cr_ClientAuthCredsWidevine( 2459): attemptCredsProvisioning. Received null response.
+12-23 08:26:46.171 I/cr_ClientAuthCredsProvisioning( 2459): ClientAuthCredsProvisioning. Next attempt(secs): 60
+12-23 08:26:46.615 I/Finsky  ( 6302): [2] SCH: job service start with id 9231.
+12-23 08:26:46.633 I/Finsky  ( 6302): [486] SCH: Satisfied jobs for 9231 are: 10-93
+12-23 08:26:46.633 I/Finsky  ( 6302): [485] SCH: Job 10-93 starting
+12-23 08:26:46.633 I/Finsky  ( 6302): [2] WM::SCH: Logging work start for 10-93
+12-23 08:26:46.633 I/Finsky  ( 6302): [2] AIM: AppInfoManager-Perf > getLocalApps > called: REFRESH_LOCAL_CACHE
+12-23 08:26:46.634 I/Finsky  ( 6302): [363] AIM: AppInfoManager-Perf > getInstalledAppsFromPackageStateRepository > packageNames ready: Installed: 90 + Unowned: 0
+12-23 08:26:46.635 I/Finsky  ( 6302): [357] AIM: AppInfoManager-Perf > getLocalApps > packageNames ready: Installed: 90 + Install Queue: 9, Queue only: 0 sample: []
+12-23 08:26:46.635 I/Finsky  ( 6302): [357] AIM: AppInfoManager-Perf > getApps > called for 90 apps
+12-23 08:26:46.636 I/Finsky  ( 6302): [363] AIM: AppInfoManager-Perf > OnDeviceAppInfo > cacheHitCount=0, cacheMissCount=90. Missed  in cache (limit 10) : [com.google.android.youtube.tv, com.android.printspooler, com.android.emulator.multidisplay, com.google.android.tv.bugreportsender, android.auto_generated_rro_vendor__, com.android.pacprocessor, com.google.android.backdrop, com.google.android.packageinstaller, com.android.systemui.emulation.pixel_2_xl, com.google.android.tv.remote.service]
+12-23 08:26:46.639 I/Finsky  ( 6302): [363] AIM: Got app ownership map. App counts: . Unique apps: 0
+12-23 08:26:46.639 E/Finsky  ( 6302): [363] [Counters] attempted to use a non-positive increment for: 4752
+12-23 08:26:46.641 E/Finsky  ( 6302): [363] [Counters] attempted to use a non-positive increment for: 4753
+12-23 08:26:46.645 I/Finsky  ( 6302): [357] AIM: AppInfoManager-Perf > ItemModel > CacheSize=90, cacheHitCount=77, cacheMissCount=13, total appsWithNoServerDataCount=77. Missed  in cache (limit 10) : [com.google.android.tvrecommendations, com.google.android.webview, com.google.android.apps.mediashell, com.google.android.tts, com.google.android.tvlauncher, com.google.android.tv.remote.service, com.google.android.tv, com.google.android.youtube.tv, com.google.android.backdrop, com.google.android.inputmethod.latin]
+12-23 08:26:46.646 I/Finsky  ( 6302): [357] AIM: AppInfoManager-Perf > ItemModel > ItemStore Called 13 apps cacheOptions = REFRESH_LOCAL_CACHE
+12-23 08:26:46.647 I/Finsky  ( 6302): [357] AIM: ItemModel fetch - unauth(13), auth()
+12-23 08:26:46.657 E/Finsky  ( 6302): [357] [Counters] attempted to use a non-positive increment for: 4751
+12-23 08:26:46.669 I/Finsky  ( 6302): [363] AIM: AppInfoManager-Perf > getApps > data collection finished
+12-23 08:26:46.669 I/Finsky  ( 6302): [363] AppInfoManager-Perf > Successful cache refresh from My Apps Caching hygiene job. Refresh happened: true
+12-23 08:26:46.669 I/Finsky  ( 6302): [363] AIM: AppInfoManager-Perf > maybeDestroyAppInfoManager is called. actives = 1
+12-23 08:26:46.669 I/Finsky  ( 6302): [363] SCH: jobFinished: 10-93. TimeElapsed: 36ms.
+12-23 08:26:46.669 I/Finsky  ( 6302): [363] WM::SCH: Logging work end for 10-93
+12-23 08:26:46.680 I/Finsky  ( 6302): [360] SCH: Scheduling phonesky job Id: 1-1337, CT: 1798014107205, Constraints: [{ L: 15140162, D: 58340162, C: CHARGING_NONE, I: IDLE_NONE, N: NET_ANY, B: BATTERY_ANY }]
+12-23 08:26:46.680 I/Finsky  ( 6302): [360] SCH: Scheduling phonesky job Id: 10-4, CT: 1798014106575, Constraints: [{ L: 1200000, D: 86400000, C: CHARGING_NONE, I: IDLE_NONE, N: NET_ANY, B: BATTERY_ANY }]
+12-23 08:26:46.680 I/Finsky  ( 6302): [360] SCH: Scheduling phonesky job Id: 10-11, CT: 1798014106575, Constraints: [{ L: 600000, D: 86400000, C: CHARGING_NONE, I: IDLE_NONE, N: NET_ANY, B: BATTERY_ANY }]
+12-23 08:26:46.680 I/Finsky  ( 6302): [360] SCH: Scheduling phonesky job Id: 10-26, CT: 1798014106587, Constraints: [{ L: 600000, D: 86400000, C: CHARGING_NONE, I: IDLE_NONE, N: NET_ANY, B: BATTERY_ANY }]
+12-23 08:26:46.680 I/Finsky  ( 6302): [360] SCH: Scheduling phonesky job Id: 10-123, CT: 1798014106611, Constraints: [{ L: 600000, D: 86400000, C: CHARGING_NONE, I: IDLE_NONE, N: NET_ANY, B: BATTERY_ANY }]
+12-23 08:26:46.681 I/Finsky  ( 6302): [363] SCH: Scheduling 1 system job(s)
+12-23 08:26:46.681 I/Finsky  ( 6302): [363] SCH: Scheduling system job Id: 9237, L: 299894, D: 58040686, C: false, I: false, N: 1
+12-23 08:26:46.685 I/Finsky  ( 6302): [485] SCH: job service finished with id 9231.
+12-23 08:27:07.754 E/netmgr  (  424): qemu_pipe_open_ns:62: Could not connect to the 'pipe:qemud:network' service: Invalid argument
+12-23 08:27:07.754 E/netmgr  (  424): Failed to open QEMU pipe 'qemud:network': Invalid argument
+12-23 08:27:07.895 E/wifi_forwarder(  437): qemu_pipe_open_ns:62: Could not connect to the 'pipe:qemud:wififorward' service: Invalid argument
+12-23 08:27:07.895 E/wifi_forwarder(  437): RemoteConnection failed to initialize: RemoteConnection failed to open pipe
+12-23 08:27:13.338 D/BoundBrokerSvc( 1025): onUnbind: Intent { act=com.google.android.gms.phenotype.service.START pkg=com.google.android.gms }
