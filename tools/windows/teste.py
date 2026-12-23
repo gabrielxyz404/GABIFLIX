@@ -409,6 +409,8 @@ def prova_comandos(a, ctx, page):
     a.cmd('p-pause', page=page); mostra('34-em-pausa'); a.cmd('p-pause', page=page)
     ui.mouse.move(5, 300); page.wait_for_timeout(5500); x = estado(a, page); ecra('35-sem-comandos')
     check('os comandos somem sozinhos', x.get('comandos') == 'escondidos', x.get('comandos'))
+    page.wait_for_timeout(8000); mem, por = a.memoria(); medida('memória a tocar 720p sem comandos, 8 s depois (MB privados)', mem); medida('  por processo', por)
+    check('com os comandos escondidos a camada não tem temporizadores nem animações', ui.evaluate("document.getAnimations().filter(a=>a.playState==='running').length") == 0)
     ui.mouse.move(400, 300); page.wait_for_timeout(600)
     check('mexer o rato mostra-os', estado(a, page).get('comandos') == 'visiveis')
     ui.keyboard.press('ArrowUp'); ui.keyboard.press(']'); page.wait_for_timeout(800); ecra('36-volume-velocidade'); x = estado(a, page)
@@ -518,6 +520,7 @@ def prova_leitor(pw):
     a.cmd('p-ui show', page=page); page.wait_for_timeout(1200); ecra('23-leitor-legenda-externa')
     a.cmd('p-close', page=page); page.wait_for_timeout(6000)
     mem, por = a.memoria(); medida('memória depois de sair do filme (MB privados)', mem); medida('  por processo (depois de sair)', por)
+    page.wait_for_timeout(20000); mem, por = a.memoria(); medida('memória 26 s depois de sair do filme (MB privados)', mem); medida('  por processo (26 s depois)', por)
     if os.path.exists(os.path.join(MEDIA, 'av1.mkv')):
         tocar(page, BASE + '/media/av1.mkv', 'tt0000002', 'Prova AV1', '1080p'); page.wait_for_timeout(6000); e = estado(a, page)
         check('AV1 10 bits: descodifica', num(e, 'descodificados') > 0 and num(e, 'mostrados') > 0, e)

@@ -202,7 +202,12 @@ namespace FramePlay
             switch (c)
             {
                 case "ready": ready = true; lastState = ""; ui.Focus(); Data.Log("leitor: comandos à vista"); break;
-                case "chrome": if (chrome != (v == "1")) { chrome = v == "1"; PlaceOverlays(); } break;
+                case "chrome": if (chrome != (v == "1"))
+                    {
+                        chrome = v == "1"; PlaceOverlays();
+                        // com os comandos escondidos a camada devolve a memória que puder
+                        ui.CoreWebView2.MemoryUsageTargetLevel = chrome ? CoreWebView2MemoryUsageTargetLevel.Normal : CoreWebView2MemoryUsageTargetLevel.Low;
+                    } break;
                 case "back": Close(); break;
                 case "esc": if (fullscreen) SetFullscreen(false); else Close(); break;
                 case "toggle": Toggle(); break;
@@ -289,13 +294,28 @@ namespace FramePlay
         static object Row(string id, string label, bool on = false, bool off = false) => new { id, label, on, off };
         static readonly object Line = Row("-", "");
 
-        List<object> AudioItems() => mp.AudioTrackDescription.Select(t => Row("a:" + t.Id, t.Id < 0 ? "Sem som" : t.Name, t.Id == mp.AudioTrack)).ToList();
+        List<KeyValuePair<int, string>> AudioNames()
+        {
+            var info = media.Tracks ?? new MediaTrack[0];
+            var n = 0;
+            return mp.AudioTrackDescription.Select(t =>
+            {
+                if (t.Id < 0) return new KeyValuePair<int, string>(t.Id, "Desativado");
+                var m = info.FirstOrDefault(x => x.TrackType == TrackType.Audio && x.Id == t.Id);
+                var has = m.TrackType == TrackType.Audio && m.Id == t.Id;
+                return new KeyValuePair<int, string>(t.Id, Faixas.Audio(t.Name, has ? m.Language : null, has ? Fourcc(m.Codec) : null, has ? (int)m.Data.Audio.Channels : 0, ++n));
+            }).ToList();
+        }
+        List<object> AudioItems() => AudioNames().Select(t => Row("a:" + t.Key, t.Value, t.Key == mp.AudioTrack)).ToList();
 
         /// chave, nome: desativada, as do vídeo e as descarregadas
         List<KeyValuePair<string, string>> SubChoices()
         {
             var list = new List<KeyValuePair<string, string>> { new KeyValuePair<string, string>("s:-1", "Desativado") };
-            list.AddRange(mp.SpuDescription.Where(t => t.Id >= 0).Select(t => new KeyValuePair<string, string>("s:" + t.Id, t.Name)));
+            var info = media.Tracks ?? new MediaTrack[0];
+            var n = 0;
+            foreach (var t in mp.SpuDescription.Where(t => t.Id >= 0))
+                list.Add(new KeyValuePair<string, string>("s:" + t.Id, Faixas.Sub(t.Name, info.FirstOrDefault(x => x.TrackType == TrackType.Text && x.Id == t.Id).Language, ++n)));
             list.AddRange(external.Select((x, i) => new KeyValuePair<string, string>("x:" + i, x.Key)));
             return list;
         }
@@ -336,7 +356,7 @@ namespace FramePlay
         {
             if (ids.Count == 0) return;
             var next = ids[(ids.IndexOf(current) + 1) % ids.Count];
-            var name = next.StartsWith("a:") ? mp.AudioTrackDescription.FirstOrDefault(t => "a:" + t.Id == next).Name : SubChoices().First(x => x.Key == next).Value;
+            var name = next.StartsWith("a:") ? AudioNames().First(t => "a:" + t.Key == next).Value : SubChoices().First(x => x.Key == next).Value;
             Pick(next);
             Notice((next.StartsWith("a:") ? "Áudio: " : "Legendas: ") + name);
         }

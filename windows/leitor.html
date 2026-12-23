@@ -116,15 +116,19 @@ body:not(.idle) #cue.up { bottom: calc(42px * var(--b) + 90px * var(--k)); }
   addEventListener('resize', scale); scale();
 
   // ---------- aparecer e desaparecer (3,5 s sem mexer) ----------
-  var hideAt = 0, state = { t: 0, len: 0, playing: false }, menu = null, over = false;
-  function show(ms) { hideAt = Date.now() + (ms || 3500); document.body.classList.remove('idle'); send('chrome', 1); }
-  setInterval(function () {
-    if (menu || $('sync').style.display === 'block' || !state.playing || over) return;
-    if (Date.now() > hideAt && !document.body.classList.contains('idle')) { document.body.classList.add('idle'); send('chrome', 0); }
-  }, 250);
+  var hideAt = 0, state = { t: 0, len: 0, playing: false }, menu = null;
+  // um só temporizador, e só com os comandos à vista: escondidos, a camada fica sem temporizadores nem animações
+  var hideTimer = null;
+  function arm() { clearTimeout(hideTimer); hideTimer = setTimeout(hide, Math.max(250, hideAt - Date.now())); }
+  function show(ms) { hideAt = Date.now() + (ms || 3500); if (document.body.classList.contains('idle')) { document.body.classList.remove('idle'); send('chrome', 1); } arm(); }
+  function hide() {
+    if (menu || $('sync').style.display === 'block' || !state.playing) return;   // fechar o menu/painel ou voltar a tocar chama show()
+    if (Date.now() < hideAt) { arm(); return; }
+    document.body.classList.add('idle'); send('chrome', 0);
+  }
   var last = '';
   addEventListener('mousemove', function (e) { var p = e.screenX + ',' + e.screenY; if (p !== last) { last = p; show(); } });
-  addEventListener('mouseleave', function () { hideAt = Math.min(hideAt, Date.now() + 800); });
+  addEventListener('mouseleave', function () { hideAt = Math.min(hideAt, Date.now() + 800); arm(); });
   addEventListener('mousedown', function (e) {
     if (menu && !menu.contains(e.target)) closeMenu();
     show();
@@ -157,7 +161,7 @@ body:not(.idle) #cue.up { bottom: calc(42px * var(--b) + 90px * var(--k)); }
 
   // ---------- menus ----------
   var menuAt = null;
-  function closeMenu() { if (menu) { menu.remove(); menu = null; } }
+  function closeMenu() { if (menu) { menu.remove(); menu = null; show(); } }
   function openMenu(m) {
     closeMenu();
     menu = document.createElement('div'); menu.className = 'menu'; menu.dataset.m = m.m;
@@ -239,7 +243,7 @@ body:not(.idle) #cue.up { bottom: calc(42px * var(--b) + 90px * var(--k)); }
     var m = ev.data;
     if (m.type === 's') {
       var was = state.playing; state = m;
-      if (was !== m.playing) { $('play').innerHTML = m.playing ? PAUSE : PLAY; $('play').setAttribute('aria-label', m.playing ? 'Pausa' : 'Tocar'); if (!m.playing) show(); }
+      if (was !== m.playing) { $('play').innerHTML = m.playing ? PAUSE : PLAY; $('play').setAttribute('aria-label', m.playing ? 'Pausa' : 'Tocar'); show(); }
       if (!drag) { $('time').textContent = clock(m.t); paint(m.len > 0 ? Math.min(1, m.t / m.len) : 0); }
       $('len').textContent = clock(m.len);
       var c = $('cue'); c.textContent = m.cue; c.style.fontSize = Math.max(16, Math.round(innerHeight * 0.046 * m.size)) + 'px'; c.classList.add('up');
