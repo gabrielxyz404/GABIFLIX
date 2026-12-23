@@ -1,0 +1,408 @@
+"""Prova da app de Windows no CI: instala em silêncio, abre, navega (conta e metadados de imitação, os mesmos de tools/ui-propria-test), abre o leitor
+com vídeos de prova, mede memória/CPU/arranque, atualiza e desinstala. Uso: python teste.py <pasta com os instaladores> <pasta de saída>"""
+import functools, hashlib, http.server, json, os, re, shutil, socketserver, subprocess, sys, threading, time, traceback, urllib.request
+import psutil
+from PIL import ImageGrab
+from playwright.sync_api import sync_playwright
+
+RAIZ = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
+sys.path.insert(0, os.path.join(RAIZ, 'tools', 'ui-propria-test'))
+import mocks
+
+INST, OUT = os.path.abspath(sys.argv[1]), os.path.abspath(sys.argv[2])
+os.makedirs(OUT, exist_ok=True)
+TMP = os.path.join(os.environ.get('RUNNER_TEMP', os.environ.get('TEMP', '/tmp')), 'fp-teste')
+shutil.rmtree(TMP, ignore_errors=True)
+MEDIA = os.path.join(TMP, 'media'); os.makedirs(MEDIA)
+APPDIR = os.path.join(os.environ['LOCALAPPDATA'], 'Programs', 'FramePlay'); EXE = os.path.join(APPDIR, 'FramePlay.exe')
+PORT = 8099; BASE = 'http://127.0.0.1:%d' % PORT; UI = BASE + '/ui/index.html'
+res = []; medidas = []
+
+def check(nome, ok, info=''):
+    res.append(bool(ok)); linha = ('OK    ' if ok else 'FALHA ') + nome + ('  [' + str(info)[:400] + ']' if info != '' else '')
+    print(linha, flush=True); open(os.path.join(OUT, 'resultados.txt'), 'a', encoding='utf-8').write(linha + '\n')
+
+def medida(nome, valor):
+    medidas.append((nome, valor)); print('MEDIDA', nome, valor, flush=True)
+    open(os.path.join(OUT, 'medidas.txt'), 'a', encoding='utf-8').write('%s: %s\n' % (nome, valor))
+
+# ---------- servidor local: a UI do ramo, os vídeos (com Range) e uma release de imitação ----------
+class H(http.server.SimpleHTTPRequestHandler):
+    def log_message(self, *a): pass
+    def translate_path(self, path):
+        p = path.split('?')[0]
+        if p.startswith('/media/'): return os.path.join(MEDIA, os.path.basename(p))
+        return super().translate_path(path)
+    def send_head(self):
+        f = self.translate_path(self.path)
+        rng = self.headers.get('Range')
+        if not rng or not os.path.isfile(f): return super().send_head()
+        size = os.path.getsize(f); m = re.match(r'bytes=(\d*)-(\d*)', rng)
+        a = int(m.group(1)) if m.group(1) else max(0, size - int(m.group(2)))
+        b = min(size - 1, int(m.group(2))) if m.group(1) and m.group(2) else size - 1
+        if a >= size: self.send_error(416); return None
+        self.send_response(206); self.send_header('Content-Type', self.guess_type(f)); self.send_header('Accept-Ranges', 'bytes')
+        self.send_header('Content-Range', 'bytes %d-%d/%d' % (a, b, size)); self.send_header('Content-Length', str(b - a + 1)); self.end_headers()
+        fh = open(f, 'rb'); fh.seek(a); self.left = b - a + 1; return fh
+    def copyfile(self, src, dst):
+        left = getattr(self, 'left', None)
+        try:
+            if left is None: return super().copyfile(src, dst)
+            while left > 0:
+                d = src.read(min(65536, left))
+                if not d: break
+                dst.write(d); left -= len(d)
+        except (ConnectionError, OSError): pass
+        finally: self.left = None
+
+class S(socketserver.ThreadingMixIn, http.server.HTTPServer):
+    daemon_threads = True
+    def handle_error(self, *a): pass
+
+threading.Thread(target=S(('127.0.0.1', PORT), functools.partial(H, directory=RAIZ)).serve_forever, daemon=True).start()
+
+# ---------- a app ----------
+class App:
+    def __init__(self, nome, url=UI, cdp=9333, extra=()):
+        self.dir = os.path.join(TMP, nome); os.makedirs(self.dir, exist_ok=True)
+        self.cmdfile = os.path.join(self.dir, 'cmd.txt'); self.cdp = cdp
+        args = [EXE, '--test-data', self.dir, '--test-cmd', self.cmdfile, '--test-no-open']
+        if url: args += ['--test-url', url]
+        if cdp: args += ['--test-cdp', str(cdp)]
+        self.t0 = time.time(); self.p = subprocess.Popen(args + list(extra))
+    def log(self):
+        try: return open(os.path.join(self.dir, 'app.log'), encoding='utf-8-sig', errors='replace').read()
+        except OSError: return ''
+    def wait_log(self, rx, timeout=30, after=0, page=None):
+        end = time.time() + timeout
+        while time.time() < end:
+            m = re.search(rx, self.log()[after:])
+            if m: return m
+            if page: page.wait_for_timeout(300)
+            else: time.sleep(0.3)
+        return None
+    def cmd(self, *linhas, page=None):
+        open(self.cmdfile + '.t', 'w').write('\n'.join(linhas) + '\n'); os.replace(self.cmdfile + '.t', self.cmdfile)
+        for _ in range(30):
+            if not os.path.exists(self.cmdfile): break
+            if page: page.wait_for_timeout(200)
+            else: time.sleep(0.2)
+    def connect(self, pw):
+        end = time.time() + 60
+        while True:
+            try:
+                self.b = pw.chromium.connect_over_cdp('http://127.0.0.1:%d' % self.cdp); ctx = self.b.contexts[0]
+                if ctx.pages: return ctx, ctx.pages[0]
+            except Exception:
+                if time.time() > end: raise
+            time.sleep(0.5)
+    def procs(self):
+        try: p = psutil.Process(self.p.pid); return [p] + p.children(recursive=True)
+        except psutil.NoSuchProcess: return []
+    def memoria(self):
+        """memória privada residente (a coluna do Gestor de Tarefas) da app + processos do WebView2, em MB"""
+        tot, por = 0, {}
+        for p in self.procs():
+            try: m = p.memory_full_info().uss / 2**20; tot += m; por[p.name()] = round(por.get(p.name(), 0) + m)
+            except psutil.Error: pass
+        return round(tot), por
+    def cpu(self, seg, page):
+        ps = self.procs()
+        def t():
+            s = 0
+            for p in ps:
+                try: c = p.cpu_times(); s += c.user + c.system
+                except psutil.Error: pass
+            return s
+        a = t(); page.wait_for_timeout(seg * 1000); return round((t() - a) / seg / psutil.cpu_count() * 100, 1)
+    def vivo(self): return self.p.poll() is None
+    def fechar(self):
+        for p in self.procs():
+            try: p.kill()
+            except psutil.Error: pass
+        time.sleep(1.5)
+
+def ecra(nome):
+    try: ImageGrab.grab().save(os.path.join(OUT, nome + '.png'))
+    except Exception as e: print('sem captura do ecrã:', e)
+
+def foto(page, nome):
+    try: page.screenshot(path=os.path.join(OUT, nome + '.png'))
+    except Exception as e: print('sem captura da página:', str(e)[:150])
+
+def instalador(nome): return os.path.join(INST, nome)
+
+def instalar(exe):
+    t = time.time()
+    r = subprocess.run([exe, '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/LOG=' + os.path.join(OUT, 'instalador.log')], timeout=600)
+    return r.returncode, round(time.time() - t)
+
+def versao():
+    return subprocess.run(['powershell', '-NoProfile', '-Command', "(Get-Item '%s').VersionInfo.FileVersion" % EXE], capture_output=True, text=True).stdout.strip()
+
+def atalho(): return os.path.exists(os.path.join(os.environ['APPDATA'], r'Microsoft\Windows\Start Menu\Programs\FramePlay.lnk'))
+
+# =====================================================================
+def prova_instalar():
+    code, seg = instalar(instalador('FramePlay-Setup.exe'))
+    check('instalação silenciosa sem pedir administrador', code == 0 and os.path.isfile(EXE), (code, seg))
+    check('atalho no menu Iniciar', atalho())
+    medida('instalado em disco (MB)', round(sum(os.path.getsize(os.path.join(d, f)) for d, _, fs in os.walk(APPDIR) for f in fs) / 2**20))
+    medida('versão instalada', versao())
+    arm = os.path.isdir(os.path.join(APPDIR, 'libvlc', 'win-arm64'))
+    check('o instalador escolheu a arquitetura certa', arm == (os.environ.get('ARQ') == 'arm64'), sorted(os.listdir(os.path.join(APPDIR, 'libvlc'))))
+
+def prova_arranque_real():
+    """contra o site publicado (o que o utilizador abre), sem conta: tempo até a interface aparecer, a frio e de novo"""
+    for i, rotulo in enumerate(('primeira abertura', 'segunda abertura')):
+        a = App('real', url=None, cdp=None)
+        m = a.wait_log(r'interface à vista ao fim de (\d+) ms', 60)
+        check('abre o site publicado (%s)' % rotulo, m and a.vivo())
+        if m: medida('arranque até a interface, site publicado, %s (ms)' % rotulo, int(m.group(1)))
+        time.sleep(2); ecra('01-ecra-site-publicado' if i == 0 else '01b-ecra-segunda'); a.fechar()
+
+def prova_interface(pw):
+    st = mocks.State()
+    a = App('ui'); ctx, page = a.connect(pw); erros = []
+    mocks.install(ctx, st, perfil=None)
+    page.on('pageerror', lambda e: erros.append(str(e)[:200]))
+    page.goto(UI + '#/login'); page.wait_for_selector('[data-fp=login-email]', timeout=30000); page.wait_for_timeout(800)
+    a.cmd('resize 1280 800', page=page); page.wait_for_timeout(800)
+    ambiente = page.evaluate("({app:FP.app,win:FP.win,ponte:typeof FramePlayNative,v:FramePlayNative.version(),w:innerWidth,h:innerHeight,dpr:devicePixelRatio,fs:document.documentElement.hasAttribute('data-fp-fs')})")
+    check('a UI reconhece a app de Windows e tem a ponte', ambiente['app'] == 'mac' and ambiente['win'] and ambiente['ponte'] == 'object' and ambiente['v'] == 5 and ambiente['fs'], ambiente)
+    foto(page, '02-entrar')
+    page.fill('[data-fp=login-email]', 'autorizado@exemplo.test'); page.fill('[data-fp=login-pass]', 'palavra-passe-1'); page.click('[data-fp=login-submit]')
+    page.wait_for_timeout(3000)
+    check('entrar com a conta FramePlay (servidor de imitação)', st.logins == 1 and '#/login' not in page.evaluate('location.hash'), page.evaluate('location.hash'))
+    foto(page, '03-perfis')
+    page.goto(UI + '#/perfis'); page.wait_for_timeout(1500)
+    page.get_by_text('Teste', exact=True).first.click(); page.wait_for_timeout(6000)
+    check('escolher o perfil leva ao Início', page.evaluate("location.hash.replace('#','')") in ('', '/'), page.evaluate('location.hash'))
+    foto(page, '04-inicio'); ecra('04-ecra-inicio')
+    page.wait_for_timeout(8000)
+    mem, por = a.memoria(); medida('memória no Início, parada (MB privados)', mem); medida('  por processo', por)
+    medida('CPU no Início, parada (% da máquina)', a.cpu(10, page))
+    medida('heap de JS no Início (MB)', page.evaluate('performance.memory ? Math.round(performance.memory.usedJSHeapSize/1048576) : -1'))
+
+    for nome, rota, espera in (('05-servico', '#/servico/netflix', 5000), ('06-ficha', '#/detail/movie/tt0816692', 5000), ('07-serie', '#/detail/series/tt0944947', 5000),
+                               ('08-pesquisa', '#/search', 2500), ('09-mais-tarde', '#/library', 3000), ('10-surpresa', '#/surpresa', 4000), ('11-trailers', '#/trailers', 6000),
+                               ('12-definicoes', '#/settings', 2500), ('13-addons', '#/addons', 2500)):
+        page.evaluate('location.hash=%s' % json.dumps(rota)); page.wait_for_timeout(espera); foto(page, nome)
+        check('página %s desenha' % rota, page.evaluate("!!document.querySelector('#view > *')") and a.vivo())
+    ecra('11-ecra-definicoes')
+    page.evaluate("location.hash='#/search'"); page.wait_for_timeout(1500)
+    page.fill('input.fp-search-input', 'inter'); page.keyboard.press('Enter'); page.wait_for_timeout(3000); foto(page, '14-resultados')
+    page.evaluate("location.hash='#/trailers'"); page.wait_for_timeout(8000)
+    frames = [f.url[:60] for f in page.frames if 'youtube' in f.url]
+    check('Trailers: o leitor do YouTube carrega dentro do WebView2', frames, frames); ecra('11b-ecra-trailers')
+
+    # fontes e «Real-Debrid em uso»
+    st.playing = [{'deviceId': 'outro', 'provider': 'rd', 'device': 'tv', 'profileId': 'p2', 'profileName': 'Outro', 'title': 'Outro filme'}]
+    page.evaluate("location.hash='#/'"); page.wait_for_timeout(1500)
+    s = page.evaluate("FP.emUso.fetch().then(function(s){return s.banner})")
+    check('«Real-Debrid em uso» noutro aparelho chega a este', 'Real-Debrid' in s, s); st.playing = []
+
+    # teclado
+    page.evaluate("location.hash='#/'"); page.wait_for_timeout(1500)
+    page.keyboard.press('Control+2'); page.wait_for_timeout(800); h2 = page.evaluate('location.hash')
+    page.keyboard.press('Control+f'); page.wait_for_timeout(1200); hf = page.evaluate("[location.hash, document.activeElement.className]")
+    page.keyboard.press('Control+,'); page.wait_for_timeout(800); hs = page.evaluate('location.hash')
+    page.keyboard.press('Escape'); page.wait_for_timeout(800); he = page.evaluate('location.hash')
+    check('teclado: Ctrl+2, Ctrl+F (cursor no campo), Ctrl+, e Esc para voltar', h2.startswith('#/library') and hf[0].startswith('#/search') and 'search' in hf[1] and hs.startswith('#/settings') and he != hs, (h2, hf, hs, he))
+    page.evaluate("location.hash='#/'"); page.wait_for_timeout(2000)
+    kbd = page.evaluate("[].map.call(document.querySelectorAll('kbd'),function(k){return k.textContent})")
+    check('as dicas mostram Ctrl em vez de ⌘', kbd and all('⌘' not in k for k in kbd), kbd)
+    antes = len(a.log()); page.keyboard.press('F11'); m1 = a.wait_log(r'ecrã inteiro True', 8, antes, page); page.wait_for_timeout(1000); ecra('15-ecra-inteiro')
+    a.cmd('state', page=page); e1 = a.wait_log(r'janela (\d+)x(\d+) dpi \d+ cheio=True', 8, antes, page)
+    page.keyboard.press('Escape'); m2 = a.wait_log(r'ecrã inteiro False', 8, antes, page)
+    check('ecrã inteiro: F11 entra e Esc sai', m1 and e1 and m2, e1 and e1.group(0))
+
+    # janela: tamanho mínimo, e a memória com a janela minimizada
+    antes = len(a.log()); a.cmd('resize 300 200', 'state', page=page); m = a.wait_log(r'janela (\d+)x(\d+) dpi (\d+)', 8, antes, page)
+    check('a janela não fica abaixo do mínimo', m and int(m.group(1)) >= 800 and int(m.group(2)) >= 500, m and m.group(0))
+    a.cmd('resize 1280 800', page=page); page.wait_for_timeout(1000)
+
+    # ligações externas e a ponte só para a própria app
+    antes = len(a.log()); page.evaluate("window.open('https://example.org/x','_blank')"); m = a.wait_log('ligação externa', 8, antes, page)
+    check('uma ligação externa vai para o navegador e a app fica onde está', m and len(ctx.pages) == 1)
+    page.evaluate("location.href='https://example.com/'"); page.wait_for_timeout(2500)
+    check('a janela não sai da app para outro site', page.url.startswith(BASE), page.url[:60])
+    page.evaluate("var f=document.createElement('iframe');f.id='x';f.src='index.html?quadro';document.body.appendChild(f)"); page.wait_for_timeout(2500)
+    t = page.evaluate("typeof document.getElementById('x').contentWindow.FramePlayNative")
+    antes = len(a.log()); page.evaluate("document.getElementById('x').contentWindow.eval(\"window.chrome.webview&&window.chrome.webview.postMessage({h:'gfmac',b:{cmd:'fullscreen'}})\")"); page.wait_for_timeout(1500)
+    check('um iframe não recebe a ponte nem consegue mandar comandos', t == 'undefined' and 'ecrã inteiro True' not in a.log()[antes:], t)
+    page.evaluate("document.getElementById('x').remove()")
+    st_reduz = page.evaluate("(function(){return {v:matchMedia('(prefers-reduced-motion: reduce)').matches,s:!!(navigator.connection&&navigator.connection.saveData)}})()")
+    medida('neste runner: reduzir animações / poupar dados', st_reduz)
+
+    # uma só instância
+    b = subprocess.Popen([EXE, '--test-data', os.path.join(TMP, 'ui')]);
+    try: b.wait(15); saiu = True
+    except subprocess.TimeoutExpired: saiu = False; b.kill()
+    check('uma só instância: a segunda sai e a primeira fica', saiu and a.vivo())
+
+    # minimizada
+    antes = len(a.log()); a.cmd('minimize', page=page); m = a.wait_log(r'minimizada: página suspensa=(\w+)', 10, antes); time.sleep(20)
+    mem, por = a.memoria(); medida('memória minimizada, 20 s depois (MB privados)', mem); medida('  por processo (minimizada)', por)
+    check('minimizada: a página é suspensa', m and m.group(1) == 'True', m and m.group(0))
+    a.cmd('restore'); page.wait_for_timeout(2000)
+    check('volta a responder depois de restaurar', page.evaluate('1+1') == 2)
+    cache = os.path.join(a.dir, 'WebView2')
+    medida('pasta do WebView2 depois de navegar tudo (MB)', round(sum(os.path.getsize(os.path.join(d, f)) for d, _, fs in os.walk(cache) for f in fs if os.path.exists(os.path.join(d, f))) / 2**20))
+    medida('  dos quais cache de rede (MB; teto 200)', round(sum(os.path.getsize(os.path.join(d, f)) for d, _, fs in os.walk(cache) if os.sep + 'Cache' in d and 'Code Cache' not in d for f in fs) / 2**20))
+    check('sem erros de JavaScript nas páginas', not erros, erros[:3])
+    check('a app continua aberta depois de tudo', a.vivo())
+    shutil.copy(os.path.join(a.dir, 'app.log'), os.path.join(OUT, 'app-interface.log'))
+    a.fechar()
+
+def prova_escalas(pw):
+    for esc in (1.25, 1.5):
+        a = App('escala%d' % int(esc * 100), extra=['--test-scale', str(esc)]); ctx, page = a.connect(pw)
+        mocks.install(ctx, mocks.State())
+        ctx.add_init_script("localStorage.setItem('fp.auth2', JSON.stringify({key:'fake-auth-key',email:'tester@example.com'}))")
+        page.goto(UI + '#/'); page.wait_for_timeout(6000)
+        d = page.evaluate('[devicePixelRatio, innerWidth, document.documentElement.scrollWidth]')
+        check('conteúdo a %d %% sem barra horizontal' % int(esc * 100), abs(d[0] - esc) < 0.05 and d[2] <= d[1] + 1, d)
+        foto(page, '16-escala-%d' % int(esc * 100)); a.fechar()
+
+def prova_sem_internet():
+    a = App('sem-net', url='http://127.0.0.1:1/ui/index.html', cdp=None)
+    m = a.wait_log('a página não abriu', 30); time.sleep(1.5)
+    check('sem internet: ecrã próprio com «Tentar de novo»', m and a.vivo()); ecra('17-ecra-sem-internet'); a.fechar()
+
+def estado(a, page):
+    antes = len(a.log()); a.cmd('p-state', page=page)
+    m = a.wait_log(r'estado (t=.*)', 10, antes, page)
+    if not m: return {}
+    return {k: v for k, v in re.findall(r'(\w+)=([^=]*?)(?= \w+=|$)', m.group(1).strip())}
+
+def num(d, k):
+    try: return int(float(d.get(k, '0').split()[0]))
+    except (ValueError, IndexError): return 0
+
+def tocar(page, url, mid, nome, desc, sub_bases=True):
+    page.wait_for_timeout(4200)   # a ponte e o player.js ignoram pedidos repetidos
+    return page.evaluate("""([u,id,n,d])=>FP.player.play({id:id,type:'movie',name:n}, id, {url:u,name:'Torrentio\\n[RD+] '+d,description:n+' '+d,behaviorHints:{filename:'prova.mkv',videoSize:1000000}})""", [url, mid, nome, desc])
+
+def prova_leitor(pw):
+    subprocess.run([sys.executable, os.path.join(RAIZ, 'tools', 'windows', 'amostras.py'), MEDIA], check=True, timeout=900)
+    V = None
+    for u in ('https://download.blender.org/durian/movies/Sintel.2010.720p.mkv', 'https://download.blender.org/peach/bigbuckbunny_movies/BigBuckBunny_320x180.mp4'):
+        try:
+            with urllib.request.urlopen(urllib.request.Request(u, headers={'Range': 'bytes=0-100', 'User-Agent': 'FramePlay-CI'}), timeout=20) as r:
+                if r.status in (200, 206): V = u; break
+        except Exception as e: print('vídeo público indisponível:', e)
+    check('vídeo de teste público (o do mac.yml) disponível', V)
+    st = mocks.State(); a = App('leitor'); ctx, page = a.connect(pw)
+    mocks.install(ctx, st)
+    ctx.add_init_script("localStorage.setItem('fp.auth2', JSON.stringify({key:'fake-auth-key',email:'tester@example.com'}))")
+    page.goto(UI + '#/'); page.wait_for_timeout(5000)
+    a.cmd('resize 1280 800', page=page)
+
+    # 1) filme público por HTTP: tocar, pausar, avançar, gravar na conta, fechar, continuar do ponto
+    mid = 'tt1727587'
+    check('a ponte aceita a fonte (FP.player.play)', tocar(page, V, mid, 'Sintel', '720p') is True)
+    m = a.wait_log('leitor: legendas', 20, 0, page); page.wait_for_timeout(8000)
+    e1 = estado(a, page); ecra('18-leitor-sintel'); a.cmd('p-shot ' + os.path.join(OUT, '18b-quadro-sintel.png'), page=page)
+    check('toca o vídeo público por HTTP', a.vivo() and num(e1, 't') > 2000 and num(e1, 'descodificados') > 20, e1)
+    a.cmd('p-pause', page=page); page.wait_for_timeout(1500); p1 = estado(a, page); page.wait_for_timeout(2000); p2 = estado(a, page)
+    check('pausa', p1.get('a-tocar', p1.get('tocar')) and abs(num(p2, 't') - num(p1, 't')) < 300, (p1.get('t'), p2.get('t')))
+    a.cmd('p-pause', page=page); a.cmd('p-seek 300000', page=page); page.wait_for_timeout(7000); s1 = estado(a, page)
+    check('avançar para os 5 minutos', num(s1, 't') >= 299000, s1.get('t'))
+    antes = len(a.log()); a.cmd('p-fs', page=page); page.wait_for_timeout(2500); ecra('19-leitor-ecra-inteiro'); a.cmd('p-fs', page=page)
+    plays = [n for n, _ in getattr(st, 'play_calls', [])]
+    check('«em uso»: a conta fica a saber que este PC está a ver (Real-Debrid)', 'playingStart' in plays, plays)
+    antes = len(a.log()); a.cmd('p-close', page=page); m = a.wait_log(r'progresso entregue: (\d+) s de (\d+)', 20, antes, page); page.wait_for_timeout(3000)
+    put = [p for p in st.puts if p.get('_id') == mid]
+    off = put[-1]['state'].get('timeOffset', 0) if put else 0
+    check('fechar grava o ponto na conta pelas regras da web (datastorePut)', m and 299000 <= off < 420000, (m and m.group(0), off))
+    plays = [n for n, _ in getattr(st, 'play_calls', [])]
+    check('«em uso»: ao fechar o leitor liberta', 'playingStop' in plays, plays)
+    foto(page, '20-continuar-a-ver')
+    tocar(page, V, mid, 'Sintel', '720p'); page.wait_for_timeout(9000); r1 = estado(a, page)
+    check('continua do ponto guardado', abs(num(r1, 't') - off) < 45000 and num(r1, 't') >= off - 5000, (r1.get('t'), off))
+    a.cmd('p-close', page=page); page.wait_for_timeout(2000)
+
+    # 2) 4K HEVC 10 bits HDR10 + AC3, E-AC3, DTS, TrueHD + SRT e ASS
+    antes = len(a.log()); tocar(page, BASE + '/media/hdr4k.mkv', 'tt0000001', 'Prova 4K', '2160p HDR'); page.wait_for_timeout(7000)
+    e = estado(a, page)
+    check('4K HEVC 10 bits: abre e descodifica', 'hevc' in e.get('video', '').lower() and num(e, 'descodificados') > 0 and num(e, 'mostrados') > 0, e)
+    medida('4K HEVC10 no runner (sem gráfica: por software): quadros mostrados/perdidos', (e.get('mostrados'), e.get('perdidos')))
+    ecra('21-leitor-4k-hdr'); a.cmd('p-shot ' + os.path.join(OUT, '21b-quadro-4k.png'), page=page)
+    page.wait_for_timeout(1000)
+    mem, por = a.memoria(); medida('memória a tocar 4K (MB privados)', mem); medida('  por processo (a tocar 4K)', por)
+    medida('CPU a tocar 4K por software (% da máquina, 4 núcleos)', a.cpu(4, page))
+    codecs = []
+    for i, nome in enumerate(('AC3', 'E-AC3', 'DTS', 'TrueHD')):
+        a.cmd('p-audio %d' % i, page=page); a.cmd('p-seek 1000', page=page); page.wait_for_timeout(2500); x = estado(a, page); codecs.append((nome, x.get('faixaAudio'), x.get('som'), x.get('buffersSom')))
+    check('escolher entre as 4 faixas de áudio (AC3, E-AC3, DTS, TrueHD)', len({c[1] for c in codecs}) == 4, codecs)
+    medida('áudio por faixa (nome, id, blocos descodificados, buffers tocados)', codecs)
+    medida('  codecs de áudio vistos no ficheiro', e.get('audio'))
+    subs = []
+    for i in (0, 1):
+        a.cmd('p-sub %d' % i, 'p-seek 3000', page=page); page.wait_for_timeout(3000); x = estado(a, page); subs.append(x.get('legenda'))
+        a.cmd('p-shot ' + os.path.join(OUT, '22-legenda-%s.png' % ('srt' if i == 0 else 'ass')), page=page); page.wait_for_timeout(500); ecra('22b-ecra-legenda-%d' % i)
+    check('escolher legendas embutidas (SRT e ASS)', len(set(subs)) == 2 and '-1' not in subs, subs)
+    antes2 = num(estado(a, page), 'legendas'); a.cmd('p-slave ' + BASE + '/media/leg.srt', 'p-seek 2000', page=page); page.wait_for_timeout(3500); x = estado(a, page)
+    check('carregar uma legenda externa por HTTP', num(x, 'legendas') > antes2, (antes2, x.get('legendas'), x.get('legenda')))
+    a.cmd('p-close', page=page); page.wait_for_timeout(6000)
+    mem, por = a.memoria(); medida('memória depois de sair do filme (MB privados)', mem); medida('  por processo (depois de sair)', por)
+    if os.path.exists(os.path.join(MEDIA, 'av1.mkv')):
+        tocar(page, BASE + '/media/av1.mkv', 'tt0000002', 'Prova AV1', '1080p'); page.wait_for_timeout(6000); e = estado(a, page)
+        check('AV1 10 bits: descodifica', num(e, 'descodificados') > 0 and num(e, 'mostrados') > 0, e)
+        a.cmd('p-close', page=page); page.wait_for_timeout(2000)
+    else: medida('AV1', 'não provado (o ffmpeg do CI não tem codificador AV1)')
+    check('a app continua aberta depois do leitor', a.vivo())
+    log = a.log()
+    check('os registos não têm endereços de vídeo', 'blender.org' not in log and '/media/' not in log and 'http://' not in log and 'https://' not in log)
+    shutil.copy(os.path.join(a.dir, 'app.log'), os.path.join(OUT, 'app-leitor.log'))
+    a.fechar()
+
+def prova_atualizar():
+    novo = instalador('FramePlay-Setup-seguinte.exe')
+    if not os.path.isfile(novo): return
+    shutil.copy(novo, os.path.join(MEDIA, 'FramePlay-Setup.exe'))
+    soma = hashlib.sha256(open(novo, 'rb').read()).hexdigest()
+    def rel(sha, build):
+        json.dump({'name': 'FramePlay para Windows', 'body': 'Versão 9 <!-- build 1.0.%d -->' % build,
+                   'assets': [{'name': 'FramePlay-Setup.exe', 'browser_download_url': BASE + '/media/FramePlay-Setup.exe', 'digest': 'sha256:' + sha}]}, open(os.path.join(MEDIA, 'release.json'), 'w'))
+    v0 = versao(); b = int(v0.split('.')[2])
+    rel('0' * 64, b + 1)
+    a = App('atualizar', cdp=None, extra=['--test-release', BASE + '/media/release.json', '--test-update-yes'])
+    m = a.wait_log('SHA-256 não confere', 120)
+    check('atualização com o ficheiro alterado é recusada', m and versao() == v0 and a.vivo()); a.fechar()
+    rel(soma, b + 1)
+    a = App('atualizar2', cdp=None, extra=['--test-release', BASE + '/media/release.json', '--test-update-yes'])
+    m = a.wait_log('a instalar o build', 120)
+    fim = time.time() + 240
+    while time.time() < fim and versao() == v0: time.sleep(3)
+    time.sleep(8)
+    abertos = [p for p in psutil.process_iter(['name']) if p.info['name'] == 'FramePlay.exe']
+    check('atualização dentro da app: descarrega, confere, instala e volta a abrir', m and versao() != v0 and abertos, (v0, versao(), len(abertos)))
+    for p in abertos:
+        try:
+            for c in p.children(recursive=True): c.kill()
+            p.kill()
+        except psutil.Error: pass
+    time.sleep(3)
+
+def prova_desinstalar():
+    u = os.path.join(APPDIR, 'unins000.exe')
+    subprocess.run([u, '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART'], timeout=300)
+    for _ in range(40):
+        if not os.path.exists(EXE): break
+        time.sleep(1)
+    check('desinstalar tira a app e o atalho', not os.path.exists(EXE) and not atalho())
+
+with sync_playwright() as pw:
+    for f in (prova_instalar, prova_arranque_real, lambda: prova_interface(pw), lambda: prova_escalas(pw), prova_sem_internet, lambda: prova_leitor(pw), prova_atualizar, prova_desinstalar):
+        try: f()
+        except Exception as e:
+            check('a prova não rebentou', False, ''.join(traceback.format_exception_only(type(e), e)) + traceback.format_exc()[-600:])
+            ecra('erro-%d' % len(res))
+            for p in psutil.process_iter(['name']):
+                if p.info['name'] == 'FramePlay.exe':
+                    try: p.kill()
+                    except psutil.Error: pass
+print('%d provas, %d falharam' % (len(res), res.count(False)))
+sys.exit(1 if res.count(False) else 0)

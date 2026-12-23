@@ -1,0 +1,158 @@
+name: App Windows
+
+# Compila o FramePlay para Windows 11 (x64 e ARM64), faz o instalador e prova-o em Windows a sério (x64 e Windows 11 ARM64).
+# Só a main publica (release «windows»); os ramos win-run-** só provam: as capturas e medidas vão para win-out-<arquitetura>-<n>.
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, 'win-run-**']
+    paths:
+      - windows/**
+      - tools/windows/**
+      - VERSAO
+      - .github/workflows/windows.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: windows-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  compilar:
+    runs-on: windows-2025
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - name: Ícone, WebView2 e compilador do instalador
+        run: |
+          pip install -q pillow
+          python tools/windows/icone.py
+          New-Item windows/dist -ItemType Directory -Force | Out-Null
+          curl.exe -fsSL --retry 3 "https://go.microsoft.com/fwlink/p/?LinkId=2124703" -o windows/dist/MicrosoftEdgeWebview2Setup.exe
+          $s = Get-AuthenticodeSignature windows/dist/MicrosoftEdgeWebview2Setup.exe
+          if ($s.Status -ne 'Valid' -or $s.SignerCertificate.Subject -notmatch 'O=Microsoft Corporation') { throw "o instalador do WebView2 não está assinado pela Microsoft" }
+          if (-not (Test-Path "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe")) { choco install innosetup -y --no-progress | Out-Null }
+      - name: Compilar e montar os instaladores
+        run: |
+          $iscc = @("${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe", "$env:ProgramFiles\Inno Setup 7\ISCC.exe", "${env:ProgramFiles(x86)}\Inno Setup 7\ISCC.exe") | Where-Object { Test-Path $_ } | Select-Object -First 1
+          $v = (Get-Content VERSAO -Raw).Trim()
+          function Montar($build, $nome, $defs) {
+            & $iscc /Qp "/DVersao=$v.$build.0" "/DNome=$nome" @defs windows/installer.iss
+            if ($LASTEXITCODE) { throw "o instalador falhou" }
+          }
+          $n = [int]'${{ github.run_number }}'
+          $x = "/DX64=dist\x64"; $a = "/DARM64=dist\arm64"
+          # o «seguinte» (build + 1) só serve para provar a atualização dentro da app
+          windows/build.ps1 -Arch x64 -Build ($n + 1); windows/build.ps1 -Arch ARM64 -Build ($n + 1)
+          Montar ($n + 1) FramePlay-Setup-seguinte @($x, $a)
+          Remove-Item windows/dist/medidas.txt
+          windows/build.ps1 -Arch x64 -Build $n; windows/build.ps1 -Arch ARM64 -Build $n
+          Montar $n FramePlay-Setup @($x, $a)
+          Montar $n FramePlay-Setup-x64 @($x)
+          Montar $n FramePlay-Setup-arm64 @($a)
+      - name: Medir tamanhos (e quanto custaria levar o .NET 10 dentro da app)
+        run: |
+          function MB($f) { "{0:N1} MB" -f ((Get-Item $f).Length / 1MB) }
+          Get-ChildItem windows/dist/*.exe | ForEach-Object { "instalador $($_.Name): $(MB $_.FullName)" } | Tee-Object -Append windows/dist/medidas.txt
+          dotnet --list-sdks
+          dotnet new winforms -f net10.0 -o "$env:RUNNER_TEMP/vazio" | Out-Null
+          dotnet publish "$env:RUNNER_TEMP/vazio" -c Release -r win-x64 --self-contained -o "$env:RUNNER_TEMP/vazio-out" -v:quiet
+          if (-not $LASTEXITCODE) {
+            $t = (Get-ChildItem "$env:RUNNER_TEMP/vazio-out" -Recurse -File | Measure-Object Length -Sum).Sum / 1MB
+            7z a -mx9 "$env:RUNNER_TEMP/vazio.7z" "$env:RUNNER_TEMP/vazio-out/*" | Out-Null
+            "uma app WinForms VAZIA em .NET 10 autónomo (x64): {0:N0} MB instalada, {1} comprimida, por arquitetura" -f $t, (MB "$env:RUNNER_TEMP/vazio.7z") | Tee-Object -Append windows/dist/medidas.txt
+          }
+          Get-ChildItem windows/dist/x64 -Recurse -File | Sort-Object Length -Descending | Select-Object -First 15 | ForEach-Object { "  {0:N1} MB {1}" -f ($_.Length / 1MB), $_.Name } | Tee-Object -Append windows/dist/medidas.txt
+          Get-Content windows/dist/medidas.txt | ForEach-Object { "::notice::$_" }
+          Get-ChildItem "$env:USERPROFILE/.nuget/packages/microsoft.web.webview2", "$env:USERPROFILE/.nuget/packages/libvlcsharp", "$env:USERPROFILE/.nuget/packages/videolan.libvlc.windows" -Directory | ForEach-Object { "::notice::pacote $($_.Parent.Name) $($_.Name)" }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: instaladores
+          path: |
+            windows/dist/*.exe
+            windows/dist/medidas.txt
+            !windows/dist/MicrosoftEdgeWebview2Setup.exe
+          compression-level: 0
+
+  provar:
+    needs: compilar
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { arq: x64, so: windows-2025 }
+          - { arq: arm64, so: windows-11-arm }
+    runs-on: ${{ matrix.so }}
+    timeout-minutes: 40
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12', architecture: x64 }
+      - uses: actions/download-artifact@v4
+        with: { name: instaladores, path: inst }
+      - name: Preparar
+        run: |
+          pip install -q playwright psutil pillow imageio-ffmpeg
+          try { Set-DisplayResolution -Width 1920 -Height 1080 -Force } catch { "sem mudar a resolução" }
+          (Get-CimInstance Win32_OperatingSystem).Caption
+      - name: Instalar, abrir, navegar, tocar, atualizar, desinstalar
+        env:
+          ARQ: ${{ matrix.arq }}
+          PYTHONUTF8: '1'
+        timeout-minutes: 25
+        run: |
+          New-Item out -ItemType Directory -Force | Out-Null
+          "$((Get-CimInstance Win32_OperatingSystem).Caption) | $env:PROCESSOR_ARCHITECTURE | $((Get-CimInstance Win32_ComputerSystem).TotalPhysicalMemory / 1GB) GB | $((Get-CimInstance Win32_Processor).NumberOfLogicalProcessors) núcleos | gráfica: $((Get-CimInstance Win32_VideoController).Name)" | Out-File out/runner.txt -Encoding utf8
+          python tools/windows/teste.py inst out
+      - name: Guardar as capturas e os registos
+        if: always()
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          Copy-Item inst/medidas.txt out/tamanhos.txt -ErrorAction SilentlyContinue
+          Get-Content out/resultados.txt | Where-Object { $_ -match '^FALHA' } | Select-Object -First 9 | ForEach-Object { "::error::$_" }
+          cd out
+          git init -q; git checkout -q -b "win-out-${{ matrix.arq }}-${{ github.run_number }}"
+          git config user.name "FramePlay CI"; git config user.email "ci@frameplay.local"
+          git add -A; git commit -qm "provas do Windows ${{ matrix.arq }}"
+          git push -q -f "https://x-access-token:$env:TOKEN@github.com/${{ github.repository }}.git" HEAD
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: provas-${{ matrix.arq }}
+          path: out
+
+  publicar:
+    needs: provar
+    # só a main publica: nenhum outro ramo nem um workflow_dispatch fora dela
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: instaladores, path: inst }
+      - name: Versão e soma
+        run: |
+          echo "V=$(tr -d '[:space:]' < VERSAO)" >> "$GITHUB_ENV"
+          echo "SOMA=$(sha256sum inst/FramePlay-Setup.exe | cut -d' ' -f1)" >> "$GITHUB_ENV"
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: windows
+          name: FramePlay para Windows
+          body: |
+            Versão ${{ env.V }} — Windows 11 (Intel, AMD e ARM64).
+            <!-- build 1.0.${{ github.run_number }} -->
+            sha256: ${{ env.SOMA }}
+
+            Descarrega o FramePlay-Setup.exe e abre-o. A app ainda não está assinada: se o Windows mostrar «O Windows protegeu o seu PC», carrega em «Mais informações» e depois em «Executar mesmo assim».
+          files: inst/FramePlay-Setup.exe
+          make_latest: false

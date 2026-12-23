@@ -91,7 +91,7 @@
     FP.update = function () {
         if (w.__fpUpdating) return;
         w.__fpUpdating = true;
-        try { var N = (w.FramePlayNative || w.GabiFlixNative); if (N && typeof N.checkUpdate === 'function' && /GabiFlixApp\//.test(navigator.userAgent) && !/GabiFlixApp\/mac/.test(navigator.userAgent)) N.checkUpdate(); } catch (e) {}
+        try { var N = (w.FramePlayNative || w.GabiFlixNative); if (N && typeof N.checkUpdate === 'function' && /GabiFlixApp\//.test(navigator.userAgent) && (!/GabiFlixApp\/mac/.test(navigator.userAgent) || FP.win)) N.checkUpdate(); } catch (e) {}
         var o = el('div', 'fp-updating'); o.setAttribute('role', 'status');
         var box = el('div', 'fp-updating-box'); box.appendChild(el('span', 'fp-updating-spin')); box.appendChild(el('span', null, FP.t('A atualizar o FramePlay…'))); o.appendChild(box); document.body.appendChild(o);
         var tasks = [];
@@ -137,7 +137,7 @@
         sin.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); FP.searchGo(sin.value); } });
         if (FP.app === 'mac') searchBar.appendChild(FP.line('search', 18));   // Mac: o ícone do campo largo (o mesmo do Início)
         searchBar.appendChild(sin); FP.searchInput = sin;
-        if (FP.app === 'mac') { sin.setAttribute('aria-keyshortcuts', 'Meta+F'); var kf = el('kbd', 'fp-kbd fp-search-kbd', '\u2318F'); kf.setAttribute('aria-hidden', 'true'); searchBar.appendChild(kf); }   // Mac: a dica do atalho (some ao focar ou escrever; css/mac.css)
+        if (FP.app === 'mac') { sin.setAttribute('aria-keyshortcuts', FP.aria('Meta+F')); var kf = el('kbd', 'fp-kbd fp-search-kbd', FP.kbd('\u2318F')); kf.setAttribute('aria-hidden', 'true'); searchBar.appendChild(kf); }   // Mac: a dica do atalho (some ao focar ou escrever; css/mac.css)
         var space = el('div', 'fp-top-space');
         var fs = el('button', 'fp-top-btn fp-top-fs'); fs.type = 'button'; fs.setAttribute('aria-label', FP.t('Ecrã inteiro')); fs.title = FP.t('Ecrã inteiro'); fs.appendChild(icon('fs', 24)); fs.addEventListener('click', function () { if (FP.app === 'mac') sendMac('fullscreen'); else try { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen(); } catch (e) {} });
         var menu = el('button', 'fp-top-btn fp-top-menu'); menu.type = 'button'; menu.setAttribute('aria-label', FP.t('Menu')); menu.setAttribute('aria-expanded', 'false'); menu.appendChild(el('i', 'fp-burger'));

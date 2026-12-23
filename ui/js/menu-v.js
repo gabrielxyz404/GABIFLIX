@@ -60,7 +60,7 @@
             list.forEach(function (it) {
                 var t = el('button', 'fp-mv-tile'); t.type = 'button'; t.setAttribute('role', 'menuitem'); t.setAttribute('data-fp', it.id);
                 var ic = el('span', 'fp-mv-tile-ic'); ic.appendChild(it.ic === 'trailers' ? FP.svg(FP.trailers.icon, 24, false, 1.8) : FP.line(it.ic)); t.appendChild(ic); t.appendChild(el('span', 'fp-mv-tile-t', it.t));
-                if (FP.app === 'mac' && it.k) { var kb = el('kbd', 'fp-kbd fp-mv-kbd', it.k); kb.setAttribute('aria-hidden', 'true'); t.appendChild(kb); t.setAttribute('aria-keyshortcuts', it.k === '\u2318,' ? 'Meta+,' : 'Meta+' + it.k.slice(1)); }   // Mac: o atalho do menu da barra do macOS, à vista
+                if (FP.app === 'mac' && it.k) { var kb = el('kbd', 'fp-kbd fp-mv-kbd', FP.kbd(it.k)); kb.setAttribute('aria-hidden', 'true'); t.appendChild(kb); t.setAttribute('aria-keyshortcuts', FP.aria(it.k === '\u2318,' ? 'Meta+,' : 'Meta+' + it.k.slice(1))); }   // Mac: o atalho do menu da barra do macOS, à vista
                 t.addEventListener('click', go(it)); grid.appendChild(t);
             });
             pop.appendChild(grid); pop.appendChild(logout(close, 'fp-mv-a-logout'));

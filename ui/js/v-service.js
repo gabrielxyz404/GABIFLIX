@@ -731,7 +731,7 @@
             var si = el('input'); si.type = 'search'; si.name = 'q'; si.placeholder = FP.t('Pesquisar…'); si.setAttribute('aria-label', FP.t('Pesquisar')); si.setAttribute('enterkeyhint', 'search'); si.setAttribute('autocomplete', 'off'); si.spellcheck = false;
             si.addEventListener('keydown', function (e) { if (e.key === 'Enter') FP.router.go('#/search' + (si.value.trim() ? '?' + new URLSearchParams({ search: si.value }).toString() : '')); });
             sl.appendChild(si);
-            if (FP.app === 'mac') { var sk = el('kbd', 'fp-kbd', '\u2318F'); sk.setAttribute('aria-hidden', 'true'); sl.appendChild(sk); }   // Mac: a dica do atalho, como no Início
+            if (FP.app === 'mac') { var sk = el('kbd', 'fp-kbd', FP.kbd('\u2318F')); sk.setAttribute('aria-hidden', 'true'); sl.appendChild(sk); }   // Mac: a dica do atalho, como no Início
             topBox.appendChild(sl); box.appendChild(topBox);
             requestAnimationFrame(function () {
                 if (tabsScroll) bar.scrollLeft = tabsScroll;

@@ -5,6 +5,10 @@
     var ua = navigator.userAgent;
     FP.app = /GabiFlixApp\/mac/.test(ua) ? 'mac' : (/GabiFlixApp\//.test(ua) ? 'android' : '');
     document.documentElement.setAttribute('data-fp-app', FP.app || 'web');
+    // app de Windows: apresenta-se como o Mac (mesmo desenho largo e mesma ponte) com «GabiFlixWin»; só muda as teclas mostradas
+    FP.win = /GabiFlixWin/.test(ua);
+    FP.kbd = function (k) { return FP.win ? k.replace('\u2318', 'Ctrl+') : k; };
+    FP.aria = function (k) { return FP.win ? k.replace('Meta', 'Control') : k; };
 
     // dados do site (catálogos diários, sinopses em português): pasta ../data/ ao lado desta UI; a versão do endereço muda por dia (o servidor revalida em 10 min)
     FP.DATA = '../data/';
