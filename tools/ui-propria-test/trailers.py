@@ -77,7 +77,7 @@ def main():
         check("phone: disposição sem sobreposições", pg.evaluate(LAYOUT)["ok"], pg.evaluate(LAYOUT))
         n0 = yt(pg)["pauses"]; pg.click(".is-cur .fp-trl-video"); pg.wait_for_timeout(300); y = yt(pg)
         check("phone: toque no vídeo pausa", y["pauses"] > n0 and y["state"] == 2, y)
-        check("phone: em pausa fica a nossa imagem", pg.locator(".fp-trl-player.is-on").count() == 0 and pg.locator(".is-cur .fp-trl-go").is_visible()); pg.wait_for_timeout(400); pg.screenshot(path=f"{OUT}/{ENGINE}-phone-pausa.png")
+        check("phone: em pausa fica a nossa imagem", pg.locator(".fp-trl-player.is-on").count() == 0 and pg.evaluate("getComputedStyle(document.querySelector('.is-cur .fp-trl-go')).opacity") == "1" and pg.evaluate("getComputedStyle(document.querySelector('.is-cur').nextElementSibling.querySelector('.fp-trl-go')).opacity") == "0"); pg.wait_for_timeout(400); pg.screenshot(path=f"{OUT}/{ENGINE}-phone-pausa.png")
         pg.click(".is-cur .fp-trl-video"); pg.wait_for_timeout(300); check("phone: novo toque toca", pg.locator(".fp-trl-player.is-on").count() == 1 and yt(pg)["state"] == 1 and yt(pg)["created"] == 1)
         pg.evaluate("window.__yt.end()"); pg.wait_for_timeout(300)
         check("phone: quando acaba, repete", yt(pg).get("seeks") == 1 and yt(pg)["state"] == 1, yt(pg))

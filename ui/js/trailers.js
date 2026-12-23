@@ -215,7 +215,8 @@
             video.addEventListener('click', function () {
                 var i = rows.indexOf(r); if (i !== cur) select(i);
                 away = false;
-                if (player.item() === it && player.isPlaying()) player.pause(); else player.play(it);
+                var stop = player.item() === it && player.isPlaying(); box.classList.toggle('is-paused', stop);
+                if (stop) player.pause(); else player.play(it);
             });
             name.addEventListener('click', function () { openTitle(it); }); ficha.addEventListener('click', function () { openTitle(it); });
             later.addEventListener('click', function () { save(it); });
@@ -239,7 +240,7 @@
         }
         function select(i) {
             if (i < 0 || !rows[i]) return;
-            if (cur >= 0 && rows[cur]) rows[cur].el.classList.remove('is-cur');
+            if (cur >= 0 && rows[cur]) rows[cur].el.classList.remove('is-cur', 'is-paused');
             cur = i; feed.at = i; rows[i].el.classList.add('is-cur');
             paintSounds(); place(); hydrate(i);
         }
