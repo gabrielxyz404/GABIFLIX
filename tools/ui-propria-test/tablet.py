@@ -92,7 +92,12 @@ with sync_playwright() as p:
         check(f"{prof}: data-fp-form={esperado}", pg.evaluate("document.documentElement.getAttribute('data-fp-form')") == esperado, pg.evaluate("document.documentElement.getAttribute('data-fp-form')")); ctx.close()
     # rodar: o atributo acompanha a rotação
     ctx, st = ctx_for(b, 1024, 768); pg = ctx.new_page(); pg.goto(f"{BASE}/ui/index.html#/settings"); pg.wait_for_timeout(1500)
-    pg.set_viewport_size({"width": 600, "height": 900}); pg.wait_for_timeout(400); a = pg.evaluate("document.documentElement.getAttribute('data-fp-form')")
-    pg.set_viewport_size({"width": 820, "height": 1180}); pg.wait_for_timeout(400); c = pg.evaluate("document.documentElement.getAttribute('data-fp-form')")
+    # espera pelo atributo (até 8 s) em vez de um tempo fixo: numa máquina de CI carregada o evento «resize» pode chegar depois de 400 ms
+    def muda(w_, h_, quer):
+        pg.set_viewport_size({"width": w_, "height": h_})
+        try: pg.wait_for_function("f => document.documentElement.getAttribute('data-fp-form') === f", arg=quer, timeout=8000)
+        except Exception: pass
+        return pg.evaluate("document.documentElement.getAttribute('data-fp-form')")
+    a = muda(600, 900, "phone"); c = muda(820, 1180, "tablet")
     check("rodar/redimensionar: tablet -> phone (600 px) -> tablet (820 px)", (a, c) == ("phone", "tablet"), (a, c)); ctx.close()
 print(f"\n{sum(res)}/{len(res)} OK"); sys.exit(0 if all(res) else 1)
