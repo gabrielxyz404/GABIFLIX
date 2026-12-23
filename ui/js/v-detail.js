@@ -140,9 +140,10 @@
             var e = streamsFor[videoId];
             if (e) return e;
             e = streamsFor[videoId] = { list: [], done: false, cancel: null };
+            var li = FP.store.item(id), going = !!li && (FP.store.resumeFor(id, videoId) > 0 || type !== 'movie'), warm = going && FP.store.warmContinue({ id: id, type: type }, videoId);
             FP.store.addonsNow().then(function (addons) {
                 if (dead) return;
-                e.cancel = FP.addons.streams(addons, type, videoId, function (list, done) { e.list = list; e.done = done; if (sheet && sheet.videoId === videoId) renderSheet(); if (meta && (videoId === id || videoId === wideVid)) redraw(); });
+                e.cancel = FP.addons.streams(addons, type, videoId, function (list, done) { e.list = list; e.done = done; if (going && !warm) warm = FP.store.warmContinue({ id: id, type: type }, videoId, list); if (sheet && sheet.videoId === videoId) renderSheet(); if (meta && (videoId === id || videoId === wideVid)) redraw(); });
             }, function () { e.done = true; if (sheet && sheet.videoId === videoId) renderSheet(); if (meta && (videoId === id || videoId === wideVid)) redraw(); });
             return e;
         }

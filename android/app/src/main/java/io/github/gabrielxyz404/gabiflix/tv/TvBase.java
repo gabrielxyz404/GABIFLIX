@@ -210,6 +210,7 @@ public abstract class TvBase extends Activity {
 
     /** «Continuar» numa fonte cujo serviço está em uso noutro aparelho: em vez de tocar às cegas abre a janela de fontes (com o aviso) */
     private void playUnlessBusy(JSONObject meta, String vid, Conta.Source src, Runnable fallback) {
+        io.github.gabrielxyz404.gabiflix.LinkCache.warm(src.url);   // enquanto se pergunta se a fonte está em uso
         EmUso.check(this, src, busy -> {
             if (!alive()) return;
             if (busy) { srcHow = null; fallback.run(); } else play(meta, vid, src);

@@ -1060,7 +1060,8 @@ public class PlayerActivity extends Activity {
         if (gx("gfStartMs") != null) try { prefs().edit().putLong(key(), Long.parseLong(gx("gfStartMs"))).commit(); } catch (Throwable ignored) {}   // só nos testes: o ponto guardado de onde se retoma
         long savedPoint = metaId != null ? startMs : prefs().getLong(key(), 0);
         perfWant = PlayerStart.resumeValid(savedPoint, 0) ? savedPoint : 0;
-        exoOpenedAt = PlayerStart.exoOpenAt(tv, "exo".equals(player.name()), savedPoint, gx("gfAbrirNoPonto") == null);   // experimental, desligado: no emulador com latência abrir já no ponto ficou MAIS lento (o Exo busca o índice do MKV antes do 1.º dado); só com o extra de teste gfAbrirNoPonto
+        exoOpenedAt = PlayerStart.exoOpenAt(tv, "exo".equals(player.name()), savedPoint, "0".equals(gx("gfAbrirNoPonto")));   // com o link resolvido uma só vez (LinkCache) abrir já no ponto é o mais rápido
+        ExoEngine.testExact = gx("gfExato") != null;
         glog("arranque: ponto guardado " + savedPoint + " ms, " + player.name() + (exoOpenedAt > 0 ? " abre já nele" : " abre do início"));
         player.open(url, exoOpenedAt, netCacheMs);
         player.play();
@@ -1630,6 +1631,7 @@ public class PlayerActivity extends Activity {
                 long t = player.getTime(), len = player.getLength();
                 if (!perfTime && t > 0) { perfTime = true; slowGraceUntil = SystemClock.uptimeMillis() + 10_000; perf("tempo a andar (" + t + " ms)"); maybeReportStart(t); }
                 if (!perfPoint && perfTime && !buffering && t >= (perfWant > 0 ? perfWant + 1000 : 1)) { perfPoint = true; perf("a andar no ponto certo (" + t + " ms)"); }   // numa retomada o motor já diz t=ponto antes de ter os dados do salto: só conta quando o tempo avançou 1 s
+                if (gx("gfStartMs") != null && SystemClock.uptimeMillis() - perfT0 < 20_000) perf("t=" + t + (buffering ? " a encher" : ""));
                 if (len > 0) seek.setSeekable(true);
                 long nowT = SystemClock.uptimeMillis();
                 if (seeker.onTime(t, nowT)) seekLanded();
@@ -1912,6 +1914,7 @@ public class PlayerActivity extends Activity {
 
     private void startRebuild(long posMs, String why) {
         if (offline) { java.io.File f = LocalSubs.file(url); if (f != null && !f.isFile()) { giveUp("o ficheiro transferido já não existe"); return; } }
+        LinkCache.drop(url);   // o destino guardado pode ter expirado
         glog("recuperação: refazendo a ligação na posição " + posMs + " ms: " + why);
         if (playing && !offline) noticeQuiet("Ligação perdida: a reconectar…", 6000);
         final boolean keep = playing;
@@ -1961,7 +1964,7 @@ public class PlayerActivity extends Activity {
         if (player == null || destroyed || !rebuildKeep) return;
         try {
             long t = player.getTime();
-            if (restoreMs > 1000 && Math.abs(t - restoreMs) > 5000) { glog("recuperação: o Media novo está em " + t + " ms; indo para " + restoreMs + " ms"); player.setTime(restoreMs); }
+            if (restoreMs > 1000 && Math.abs(t - restoreMs) > 15_000) { glog("recuperação: o Media novo está em " + t + " ms; indo para " + restoreMs + " ms"); player.setTime(restoreMs); }
         } catch (Throwable th) { glog("recuperação: posição: " + th); }
     }
 
@@ -1970,7 +1973,7 @@ public class PlayerActivity extends Activity {
         if (player == null || destroyed || !rebuildKeep) return;
         try {
             long t = player.getTime();
-            if (restoreMs > 1000 && Math.abs(t - restoreMs) > 5000) { glog("recuperação: posição " + t + " ms; indo para " + restoreMs + " ms"); player.setTime(restoreMs); }
+            if (restoreMs > 1000 && Math.abs(t - restoreMs) > 15_000) { glog("recuperação: posição " + t + " ms; indo para " + restoreMs + " ms"); player.setTime(restoreMs); }
             if (engineSwitched) {   // os ids das faixas embutidas são os do motor novo: lê-os antes de juntar as legendas baixadas
                 engineSwitched = false;
                 Engine.Track[] t0 = player.getSpuTracks();
@@ -2468,10 +2471,10 @@ public class PlayerActivity extends Activity {
         // aberto pelo FramePlay: o ponto certo é o da biblioteca (se foi removido do Continuar assistindo, começa do zero)
         long saved = metaId != null ? startMs : prefs().getLong(key(), 0);
         long len = player.getLength();
-        PlayerStart.After af = "exo".equals(player.name()) ? PlayerStart.afterFirstPlay(exoOpenedAt, saved, len) : PlayerStart.After.SEEK;   // outro motor (reserva VLC): como sempre
+        PlayerStart.After af = PlayerStart.afterFirstPlay(exoOpenedAt, saved, len);
         if (af == PlayerStart.After.NOTHING) glog("retomada: o motor abriu já em " + exoOpenedAt + " ms; sem salto");
         else if (af == PlayerStart.After.BACK_TO_START) { glog("retomada: o ponto " + saved + " ms está no fim; volta ao início"); try { player.setTime(0); } catch (Throwable ignored) {} }
-        else if (saved > 30000 && (len <= 0 || saved < len - 60000)) { resumeTarget = saved; resumeTries = 0; resumeWaits = 0; player.setTime(saved); ui.postDelayed(resumeCheck, 1500); }
+        else if (saved > 30000 && (len <= 0 || saved < len - 60000)) { resumeTarget = saved; resumeTries = 0; resumeWaits = 0; player.resumeAt(saved); ui.postDelayed(resumeCheck, 1500); }
         String sk = gx("gfSeekSec");   // só nos testes: começa depois (onde há fala)
         if (sk != null) try { player.setTime(Long.parseLong(sk) * 1000); } catch (Throwable ignored) {}
         if (bgStartPaused) { bgStartPaused = false; pausedByUser = true; try { player.pause(); } catch (Throwable ignored) {} }   // TV: estava em pausa quando o leitor foi solto
@@ -2489,7 +2492,7 @@ public class PlayerActivity extends Activity {
         @Override public void run() {
             if (player == null || destroyed || resumeTarget < 0) return;
             long t = player.getTime();
-            if (Math.abs(t - resumeTarget) < 8000 || t > resumeTarget) { glog("retomada: confirmada em " + t + " ms"); resumeTarget = -1; return; }
+            if (Math.abs(t - resumeTarget) < 15_000 || t > resumeTarget) { glog("retomada: confirmada em " + t + " ms"); resumeTarget = -1; return; }
             if (buffering && ++resumeWaits <= 40) { ui.postDelayed(this, 1500); return; }   // ainda a carregar o ponto pedido: repetir o salto deitava fora o que já veio e recomeçava
             if (++resumeTries > 12) { glog("retomada: desistiu em " + t + " ms (alvo " + resumeTarget + ")"); resumeTarget = -1; return; }
             glog("retomada: ainda em " + t + " ms, pede " + resumeTarget + " ms de novo (" + resumeTries + ")");

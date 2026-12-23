@@ -1,0 +1,55 @@
+name: Arranque do leitor do Mac, medir (só teste, nunca publica)
+
+on:
+  push:
+    branches: ['mac-arranque-run-**']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  filme:   # no Linux: no Mac Intel o ffmpeg do brew compila-se de raiz (mais de meia hora)
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null; mkdir -p /tmp/media
+          ffmpeg -v error -f lavfi -i testsrc2=size=1280x720:rate=24 -f lavfi -i sine=frequency=440 -t 600 -c:v libx264 -preset ultrafast -b:v 6M -minrate 6M -maxrate 6M -bufsize 12M -x264-params nal-hrd=cbr -g 240 -pix_fmt yuv420p -c:a aac /tmp/media/f.mkv
+      - uses: actions/upload-artifact@v4
+        with: { name: filme, path: /tmp/media/f.mkv, retention-days: 1, compression-level: 0 }
+  medir:
+    needs: filme
+    runs-on: macos-15-intel
+    timeout-minutes: 90
+    env:
+      FRAMEPLAY_ARCH: x86_64
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with: { ref: main, path: base }
+      - name: Testes do destino dos links
+        run: ./mac/tests/linkcache/run.sh
+      - name: Montar o app novo e o da main
+        run: |
+          set -o pipefail
+          ./mac/build.sh 2>&1 | tee build.log | grep -E 'error:|warning: unre|ORT_OK' || true
+          test -d mac/build/FramePlay.app
+          (cd base && ./mac/build.sh > ../base.log 2>&1); test -d base/mac/build/FramePlay.app
+      - uses: actions/download-artifact@v4
+        with: { name: filme, path: /tmp/media }
+      - name: Serviço lento
+        run: |
+          (nohup python3 tools/arranque-teste/server.py /tmp/media 8000 > /tmp/pedidos.txt 2>&1 &); sleep 2
+          xattr -cr mac/build/FramePlay.app base/mac/build/FramePlay.app
+      - name: Medir
+        run: bash tools/arranque-teste/mac.sh mac/build/FramePlay.app base/mac/build/FramePlay.app
+      - name: Resultados
+        if: always()
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p shots; cp build.log base.log /tmp/pedidos.txt shots/ 2>/dev/null || true; cd shots
+          git init -q && git checkout -q -b saida
+          git config user.name "FramePlay CI"; git config user.email "ci@frameplay.local"
+          git add -A && git commit -qm "arranque do Mac (${{ github.sha }})"
+          git push -q -f "https://x-access-token:${TOKEN}@github.com/${{ github.repository }}.git" "saida:arranque-out-${{ github.ref_name }}"

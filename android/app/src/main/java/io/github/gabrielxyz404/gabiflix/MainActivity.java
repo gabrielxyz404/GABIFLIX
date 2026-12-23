@@ -694,6 +694,7 @@ public class MainActivity extends Activity {
             + "playSessionX:function(a,b,c,d,e,f){send('playSessionX',[a,b,c,d,e,f])},"
             + "checkUpdate:function(){send('checkUpdate',[])},"
             + "progressAck:function(a){send('progressAck',[a])},"
+            + "warm:function(u){send('warm',[u])},"
             + "openSubtitleTest:function(a){send('openSubtitleTest',[a])},"
             + "dl:function(a){send('dl',[a])},"
             + "transferencias:function(){return " + BuildConfig.TRANSFERENCIAS + "},"
@@ -1068,6 +1069,10 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void progressAck(String gen) { runOnUiThread(() -> progressAcked(gen)); }
 
+        /** a página mostra «Continuar» para esta fonte: resolve já o link, para o filme abrir sem essa espera (LinkCache) */
+        @JavascriptInterface
+        public void warm(String link) { if (link != null && (link.startsWith("http://") || link.startsWith("https://"))) LinkCache.warm(link); }
+
         @JavascriptInterface
         public int version() { return 6; }
 
@@ -1089,6 +1094,7 @@ public class MainActivity extends Activity {
                     case "playSession": playSession(arg(a, 0), arg(a, 1), arg(a, 2), arg(a, 3), arg(a, 4)); break;
                     case "playSessionX": playSessionX(arg(a, 0), arg(a, 1), arg(a, 2), arg(a, 3), arg(a, 4), arg(a, 5)); break;
                     case "checkUpdate": checkUpdate(); break;
+                    case "warm": warm(arg(a, 0)); break;
                     case "progressAck": progressAck(arg(a, 0)); break;
                     case "openSubtitleTest": openSubtitleTest(arg(a, 0)); break;
                     default: break;

@@ -600,9 +600,32 @@ public class TvDetailActivity extends TvBase {
             String vid = mainVideo();
             if (vid != null) {
                 Conta.prefetchStreams(getApplicationContext(), meta.optString("type"), vid);
+                warmContinue(vid);
                 watchBadges(vid);
             }
         } catch (Throwable ignored) {}
+    }
+
+    private String warmed = "";
+    /** o botão diz «Continuar»: resolve já o link da fonte que ele vai abrir (LinkCache), para o filme começar sem essa espera */
+    private void warmContinue(String vid) {
+        if (vid.equals(warmed) || !continues(vid)) return;
+        warmed = vid;
+        final Conta.Source saved = Conta.savedSource(this, vid);
+        if (Conta.fresh(saved, System.currentTimeMillis())) { io.github.gabrielxyz404.gabiflix.LinkCache.warm(saved.url); return; }
+        final Conta.Source cur = saved != null ? saved : isSeries() ? Conta.latestSourceOfSeries(this, meta.optString("id"), vid) : null;
+        if (cur == null) return;
+        final boolean[] done = {false};
+        Conta.observeStreams(meta.optString("type"), vid, (all, finished) -> {
+            if (done[0] || isFinishing()) return;
+            Conta.Source m = Conta.matchSame(cur, all);   // a mesma escolha que resumeDirect faz
+            if (m != null && m.url != null) { done[0] = true; io.github.gabrielxyz404.gabiflix.LinkCache.warm(m.url); }
+        });
+    }
+
+    private boolean continues(String vid) {
+        String id = meta.optString("id");
+        return Conta.loggedIn(this) && (Conta.resumeFor(this, id, vid) > 0 || (isSeries() && libState() != null && Conta.latestSourceOfSeries(this, id, vid) != null));
     }
 
     /** as etiquetas de qualidade (4K, HDR, 5.1) saem das fontes que o pedido adiantado vai trazendo; as regras correm fora da thread da tela */
@@ -993,9 +1016,7 @@ public class TvDetailActivity extends TvBase {
         String vid = mainVideo();
         if (vid == null) { say(Tr.t("Sem episódios disponíveis.")); return; }
         // «Continuar» (ou o episódio seguinte de uma série que já se viu): toca já na fonte de sempre, no minuto onde parou; sem fonte igual abre a janela
-        String id = meta.optString("id");
-        boolean direct = Conta.loggedIn(this) && (Conta.resumeFor(this, id, vid) > 0 || (isSeries() && libState() != null && Conta.latestSourceOfSeries(this, id, vid) != null));
-        if (direct) resumeDirect(meta, vid, !isSeries(), () -> sources(vid));
+        if (continues(vid)) resumeDirect(meta, vid, !isSeries(), () -> sources(vid));
         else sources(vid);
     }
 
