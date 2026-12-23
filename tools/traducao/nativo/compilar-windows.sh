@@ -38,7 +38,7 @@ target_link_libraries(gfbergamot PRIVATE bergamot-translator psapi)
 target_link_options(gfbergamot PRIVATE -static -Wl,--gc-sections -Wl,-s)
 set_target_properties(gfbergamot PROPERTIES PREFIX "")
 CM
-[ -x "$AQUI/win/remendos.sh" ] && "$AQUI/win/remendos.sh" "$A"
+"$AQUI/win/remendos.sh"
 export CMAKE_POLICY_VERSION_MINIMUM=3.5
 X=(-DUSE_RUY_SGEMM=on -DUSE_ONNX_SGEMM=off); [ $A = arm64 ] && X+=(-DUSE_RUY=on)
 cmake -S . -B build -G Ninja -DCMAKE_TOOLCHAIN_FILE="$TRAB/cadeia.cmake" -DCMAKE_BUILD_TYPE=Release -DUSE_WASM_COMPATIBLE_SOURCE=on "${X[@]}" -DBUILD_ARCH=$ARCH -DCOMPILE_UNIT_TESTS=off -DCOMPILE_TESTS=off -DGIT_SUBMODULE=OFF \

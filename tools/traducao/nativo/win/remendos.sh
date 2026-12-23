@@ -1,0 +1,17 @@
+#!/bin/bash
+# Corre na pasta do bergamot-translator: o que falta para o compilar com clang + libc++ para Windows (o projeto só conta com o MSVC). Cada troca tem de acertar, senão pára.
+set -euo pipefail
+M=3rd_party/marian-dev/src/3rd_party
+troca() { local f=$1; shift; cp "$f" /tmp/antes; perl -0pi -e "$1" "$f"; cmp -s "$f" /tmp/antes && { echo "remendo sem efeito: $f"; exit 1; }; return 0; }
+( cd 3rd_party/marian-dev && git checkout -q -f . && git submodule foreach -q --recursive 'git checkout -q -f .' )
+git checkout -q -f src
+# os «fstream» do pathie: o caminho do MSVC (abrir com wchar_t) também existe na libc++
+for f in include/pathie_ofstream.hpp include/pathie_ifstream.hpp src/pathie_ofstream.cpp src/pathie_ifstream.cpp; do troca "$M/pathie-cpp/$f" 's/defined\(__GNUC__\)/defined(NUNCA_LIBSTDCXX)/g; s/defined\(_MSC_VER\)/defined(_WIN32)/g'; done
+# no Linux os nomes dos cabeçalhos distinguem maiúsculas
+sed -i 's/<Windows\.h>/<windows.h>/; s/<Shlobj\.h>/<shlobj.h>/' $M/pathie-cpp/src/*.cpp $M/pathie-cpp/include/*.hpp
+troca $M/spdlog/details/os.h 's/Last error: " \+ GetLastError\(\)/Last error: " + std::to_string(GetLastError())/'
+troca $M/sentencepiece/src/trainer_interface.cc 's/constexpr (unicode_script::ScriptType kAnyType)/const $1/'
+# memória alinhada: no Windows pede-se e devolve-se pelo par próprio
+troca src/translator/aligned.h 's/#ifdef _MSC_VER\n\/\/ Ensure[^\n]*\n#include <vcruntime.h>\n/#ifdef _WIN32\n/; s/#ifdef _MSC_VER/#ifdef _WIN32/g'
+[ -f $M/simd_utils/sse2neon.h ] && troca $M/simd_utils/sse2neon.h 's/(FORCE_INLINE void _mm_free\(void \*addr\)\n\{\n    )free\(addr\)/$1_aligned_free(addr)/; s/if \(align == 1\)\n        return malloc\(size\);/ptr = _aligned_malloc(size, align < 8 ? 8 : align);\n    return ptr;/; s/if \(!posix_memalign\(&ptr, align, size\)\)\n        return ptr;\n//'
+exit 0
