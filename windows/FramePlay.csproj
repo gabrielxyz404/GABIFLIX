@@ -21,6 +21,7 @@
     <PackageReference Include="LibVLCSharp" Version="[3.10.2]" />
     <PackageReference Include="VideoLAN.LibVLC.Windows" Version="[3.0.24]" />
     <EmbeddedResource Include="bridge.js" LogicalName="bridge.js" />
+    <EmbeddedResource Include="leitor.html" LogicalName="leitor.html" />
   </ItemGroup>
   <PropertyGroup>
     <!-- o libVLC é copiado pelo workflow (por arquitetura e sem os módulos que não se usam), não pelo pacote -->

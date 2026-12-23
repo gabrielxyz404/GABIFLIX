@@ -1,6 +1,8 @@
-// Leitor mínimo (prova técnica) com libVLC: o leitor final, com as legendas automáticas, é trabalho à parte (ver windows/LEITOR.md).
+// Leitor com libVLC. O vídeo é desenhado numa janela; os comandos (os do Mac, estilo «Limpo») são o leitor.html num WebView2 transparente por cima.
+// O motor de legendas (acerto pelo som, tradução) é trabalho à parte: ver windows/LEITOR.md.
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Drawing;
 using System.IO;
 using System.Linq;
@@ -9,7 +11,10 @@ using System.Runtime.InteropServices;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using System.Windows.Forms;
+using FramePlay.Regras;
 using LibVLCSharp.Shared;
+using Microsoft.Web.WebView2.Core;
+using Microsoft.Web.WebView2.WinForms;
 
 namespace FramePlay
 {
@@ -47,23 +52,31 @@ namespace FramePlay
 
     sealed class PlayerForm : Form
     {
+        static readonly float[] Rates = { 0.5f, 0.75f, 1f, 1.25f, 1.5f, 2f };
+        static readonly KeyValuePair<string, double>[] Sizes = { Kv("Pequeno", .8), Kv("Normal", 1), Kv("Grande", 1.25), Kv("Muito grande", 1.5) };
+        static KeyValuePair<string, double> Kv(string k, double v) => new KeyValuePair<string, double>(k, v);
+        const string Prefs = "player.json";
+        const int MaxDelayMs = 600000;
+
         readonly Play play;
         readonly LibVLC vlc;       // um por filme: fechar o leitor devolve a memória toda do motor
         readonly MediaPlayer mp;
         readonly Media media;
         readonly Panel video = new Panel { Dock = DockStyle.Fill, BackColor = Color.Black };
-        readonly Panel bar = new Panel { Dock = DockStyle.Bottom, BackColor = Color.FromArgb(18, 18, 22) };
-        readonly Seek seek = new Seek();
-        readonly Button pause, audio, subs, full;
-        readonly Label time = new Label { AutoSize = true, ForeColor = Color.White };
-        readonly TrackBar volume = new TrackBar { Minimum = 0, Maximum = 100, Value = 100, TickStyle = TickStyle.None, AutoSize = false, TabStop = false };
-        readonly Timer tick = new Timer { Interval = 400 };
+        readonly WebView2 ui = new WebView2 { Dock = DockStyle.Fill, DefaultBackgroundColor = Color.Transparent };
+        readonly CoreWebView2Environment environment;
+        readonly Timer tick = new Timer { Interval = 100 };
+        readonly SeekCoalescer seeker = new SeekCoalescer();
+        readonly Stopwatch clock = Stopwatch.StartNew();
         readonly List<KeyValuePair<string, string>> external = new List<KeyValuePair<string, string>>();   // etiqueta, endereço
-        DateTime lastReport = DateTime.MinValue, lastMove = DateTime.Now;
-        Point lastMouse;
-        long lastTime, length;
-        bool resuming, ended, finished, fullscreen, cursorHidden;
-        volatile bool hardware;   // o libVLC disse que está a descodificar pela placa gráfica
+        List<Fala> cues;           // a legenda descarregada em uso (desenhada pela app); null = nenhuma ou a do vídeo (desenhada pelo libVLC)
+        int cueIndex = -1;         // qual das «external»
+        DateTime lastReport = DateTime.MinValue;
+        long lastTime, length, delayMs;
+        int volume = 100, mutedFrom = -1, size = 1;
+        bool resuming, ended, finished, fullscreen, fill, buffering, ready, chrome = true, volumeSet;
+        volatile bool hardware;    // o libVLC disse que está a descodificar pela placa gráfica
+        string lastState = "";
         FormWindowState stateBefore;
         Rectangle boundsBefore;
 
@@ -89,40 +102,23 @@ namespace FramePlay
             return lib;
         }
 
-        public PlayerForm(Play p, Rectangle bounds, bool maximized)
+        public PlayerForm(Play p, Rectangle bounds, bool maximized, CoreWebView2Environment env)
         {
             play = p;
+            environment = env;
             vlc = Library();
             vlc.Log += (s, e) => { if (e.Message != null && e.Message.Contains("for hardware decoding")) hardware = true; };
+            var prefs = Data.Read(Prefs);
+            if (prefs != null) { volume = (int)prefs.Num("volume"); size = (int)Math.Max(0, Math.Min(3, prefs.Num("size"))); fill = prefs.Str("fill") == "True"; }
             Text = p.Title.Length > 0 ? p.Title + " — FramePlay" : "FramePlay";
             BackColor = Color.Black;
             Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath);
-            KeyPreview = true;
             StartPosition = FormStartPosition.Manual;
             Bounds = bounds;
             if (maximized) WindowState = FormWindowState.Maximized;
-            float s = DeviceDpi / 96f;
-            bar.Height = (int)(80 * s);
-            var row = new FlowLayoutPanel { Dock = DockStyle.Fill, WrapContents = false, Padding = new Padding((int)(12 * s), 0, 0, 0) };
-            seek.Dock = DockStyle.Top;
-            seek.Height = (int)(24 * s);
-            seek.Picked += f => { if (length > 0) SeekTo((long)(f * length)); };
-            pause = Button(row, "Pausa", Toggle);
-            Button(row, "−10 s", () => SeekTo(mp.Time - 10000));
-            Button(row, "+10 s", () => SeekTo(mp.Time + 10000));
-            time.Margin = new Padding((int)(8 * s), (int)(14 * s), (int)(16 * s), 0);
-            row.Controls.Add(time);
-            volume.Size = new Size((int)(120 * s), (int)(32 * s));
-            volume.Margin = new Padding(0, (int)(10 * s), 0, 0);
-            volume.ValueChanged += (a, b) => mp.Volume = volume.Value;
-            row.Controls.Add(volume);
-            audio = Button(row, "Áudio", AudioMenu);
-            subs = Button(row, "Legendas", SubsMenu);
-            full = Button(row, "Ecrã inteiro", () => SetFullscreen(!fullscreen));
-            bar.Controls.Add(row);
-            bar.Controls.Add(seek);
             Controls.Add(video);
-            Controls.Add(bar);
+            Controls.Add(ui);
+            ui.BringToFront();
 
             mp = new MediaPlayer(vlc) { EnableHardwareDecoding = true, EnableMouseInput = false, EnableKeyInput = false, Hwnd = video.Handle };
             media = new Media(vlc, p.Url);
@@ -137,6 +133,7 @@ namespace FramePlay
             resuming = p.StartMs > 5000;
             // os eventos do VLC chegam noutra thread: nunca chamar o VLC de dentro deles
             mp.EndReached += (a, b) => BeginInvoke(new Action(() => { ended = true; lastTime = length; Close(); }));
+            mp.Buffering += (a, b) => buffering = b.Cache < 100;
             mp.EncounteredError += (a, b) => BeginInvoke(new Action(() =>
             {
                 Data.Log("leitor: não foi possível reproduzir");
@@ -144,65 +141,217 @@ namespace FramePlay
                 Close();
             }));
             tick.Tick += (a, b) => Tick();
-            video.DoubleClick += (a, b) => SetFullscreen(!fullscreen);
-            video.MouseClick += (a, b) => Toggle();
-            Shown += (a, b) =>
+            Shown += async (a, b) =>
             {
                 SetThreadExecutionState(0x80000003);   // o ecrã não se desliga a meio do filme
                 mp.Play(media);
-                foreach (var u in p.Subs) mp.AddSlave(MediaSlaveType.Subtitle, u.AbsoluteUri, false);
+                foreach (var u in p.Subs) external.Add(new KeyValuePair<string, string>("Legenda " + (external.Count + 1), u.AbsoluteUri));
                 tick.Start();
-                var _ = FetchSubs();
+                var subsTask = FetchSubs();
+                await StartUi();
             };
+            Activated += (a, b) => { if (ready) ui.Focus(); };
+            Resize += (a, b) => ApplyScale();
             FormClosing += (a, b) => Finish();
         }
 
         protected override void OnHandleCreated(EventArgs e) { base.OnHandleCreated(e); MainForm.DarkTitle(Handle); }
 
-        Button Button(Control row, string text, Action click)
+        // ---------- a camada dos comandos ----------
+        async Task StartUi()
         {
-            float s = DeviceDpi / 96f;
-            var b = new Button { Text = text, AutoSize = true, FlatStyle = FlatStyle.Flat, ForeColor = Color.White, TabStop = false, MinimumSize = new Size((int)(64 * s), (int)(36 * s)), Margin = new Padding((int)(4 * s), (int)(8 * s), 0, 0) };
-            b.FlatAppearance.BorderColor = Color.FromArgb(70, 70, 80);
-            b.Click += (a, c) => click();
-            row.Controls.Add(b);
-            return b;
-        }
-
-        // ---------- controlos ----------
-        void Toggle() { mp.SetPause(mp.IsPlaying); Report(true); ShowBar(); }
-        void SeekTo(long ms)
-        {
-            if (!mp.IsSeekable) return;
-            resuming = false;
-            mp.Time = Math.Max(0, length > 0 ? Math.Min(ms, length - 1000) : ms);
-            Report(true);
-            ShowBar();
-        }
-
-        void Menu(Control anchor, IEnumerable<ToolStripMenuItem> items)
-        {
-            var m = new ContextMenuStrip();
-            m.Items.AddRange(items.Cast<ToolStripItem>().ToArray());
-            m.Show(anchor, new Point(0, 0), ToolStripDropDownDirection.AboveRight);
-        }
-        static ToolStripMenuItem Item(string text, bool on, Action click)
-        {
-            var i = new ToolStripMenuItem(text) { Checked = on };
-            i.Click += (a, b) => click();
-            return i;
-        }
-        void AudioMenu() => Menu(audio, mp.AudioTrackDescription.Select(t => Item(t.Id < 0 ? "Sem som" : t.Name, t.Id == mp.AudioTrack, () => mp.SetAudioTrack(t.Id))));
-        void SubsMenu()
-        {
-            var items = mp.SpuDescription.Select(t => Item(t.Id < 0 ? "Sem legendas" : t.Name, t.Id == mp.Spu, () => mp.SetSpu(t.Id))).ToList();
-            foreach (var x in external) items.Add(Item(x.Key, false, () => mp.AddSlave(MediaSlaveType.Subtitle, x.Value, true)));
-            items.Add(Item("Abrir ficheiro de legendas…", false, () =>
+            try
             {
-                using (var d = new OpenFileDialog { Filter = "Legendas|*.srt;*.ass;*.ssa;*.vtt;*.sub" })
-                    if (d.ShowDialog(this) == DialogResult.OK) mp.AddSlave(MediaSlaveType.Subtitle, new Uri(d.FileName).AbsoluteUri, true);
-            }));
-            Menu(subs, items);
+                await ui.EnsureCoreWebView2Async(environment);
+                if (finished) return;
+                var st = ui.CoreWebView2.Settings;
+                st.AreDefaultContextMenusEnabled = false;
+                st.AreBrowserAcceleratorKeysEnabled = false;
+                st.AreDevToolsEnabled = Args.Has("--test-cdp");
+                st.IsStatusBarEnabled = false;
+                st.IsZoomControlEnabled = false;
+                st.IsPinchZoomEnabled = false;
+                st.IsSwipeNavigationEnabled = false;
+                ui.CoreWebView2.NewWindowRequested += (s, e) => e.Handled = true;
+                ui.CoreWebView2.WebMessageReceived += (s, e) => { var m = Json.Obj(e.WebMessageAsJson); if (m != null && !finished) OnUi(m.Str("c"), m.Str("v")); };
+                using (var r = new StreamReader(typeof(PlayerForm).Assembly.GetManifestResourceStream("leitor.html"))) ui.NavigateToString(r.ReadToEnd());
+                ui.Focus();
+            }
+            catch (Exception e) when (e is InvalidOperationException || e is COMException || e is ObjectDisposedException)
+            {
+                Data.Log("leitor: comandos: " + e.GetType().Name + " " + e.Message);
+                if (!finished) Close();
+            }
+        }
+
+        protected override bool ProcessCmdKey(ref Message msg, Keys key)
+        {
+            if (key == Keys.Escape && !ready) { Close(); return true; }   // os comandos ainda não abriram
+            return base.ProcessCmdKey(ref msg, key);
+        }
+
+        void Post(object o) { if (ready && !finished) ui.CoreWebView2.PostWebMessageAsJson(Json.Text(o)); }
+        void Notice(string text, int ms = 1500) => Post(new { type = "notice", text, ms });
+
+        void OnUi(string c, string v)
+        {
+            long.TryParse(v, out var n);
+            switch (c)
+            {
+                case "ready": ready = true; lastState = ""; ui.Focus(); Data.Log("leitor: comandos à vista"); break;
+                case "chrome": chrome = v == "1"; break;
+                case "back": Close(); break;
+                case "esc": if (fullscreen) SetFullscreen(false); else Close(); break;
+                case "toggle": Toggle(); break;
+                case "skip": Skip(n); break;
+                case "seek": Seek(n); break;
+                case "seekend": CommitSeek(); break;
+                case "vol": SetVolume((mutedFrom >= 0 ? 0 : volume) + (int)n, true); break;
+                case "mute": Mute(); break;
+                case "rate": ChangeRate((int)n); break;
+                case "size": SetSize(size + (int)n); break;
+                case "delay": SetDelay(delayMs + n); break;
+                case "delayreset": SetDelay(0); break;
+                case "scale": fill = !fill; ApplyScale(); SavePrefs(); break;
+                case "fs": SetFullscreen(!fullscreen); break;
+                case "menu": Post(new { type = "menu", m = v, items = v == "audio" ? AudioItems() : SubItems() }); break;
+                case "pick": Pick(v); break;
+                case "cycleaudio": Cycle(mp.AudioTrackDescription.Where(x => x.Id >= 0).Select(x => "a:" + x.Id).ToList(), "a:" + mp.AudioTrack); break;
+                case "cyclesub":
+                    var all = SubChoices().Select(x => x.Key).ToList();
+                    Cycle(all, CurrentSub());
+                    break;
+            }
+        }
+
+        // ---------- comandos ----------
+        void Toggle() { mp.SetPause(mp.IsPlaying); Report(true); }
+
+        long Now => clock.ElapsedMilliseconds;
+        void Skip(long ms) { if (!mp.IsSeekable) return; resuming = false; seeker.Tap(ms, Now, Math.Max(0, mp.Time), length); }
+        void Seek(long ms) { if (!mp.IsSeekable) return; resuming = false; seeker.SetAbsolute(length > 0 ? Math.Min(ms, Math.Max(0, length - 1000)) : ms, Now); }
+        void CommitSeek()
+        {
+            var t = seeker.Commit();
+            if (t < 0 || !seeker.Started(Math.Max(0, mp.Time), t, Now, mp.IsPlaying)) return;
+            mp.Time = t;
+            lastTime = t;
+            Report(true);
+        }
+
+        void SetVolume(int v, bool tell)
+        {
+            mutedFrom = -1;
+            volume = Math.Max(0, Math.Min(125, v));
+            mp.Volume = volume;
+            SavePrefs();
+            if (tell) Notice(volume == 0 ? "Sem som" : "Volume " + volume + "%");
+        }
+        void Mute()
+        {
+            if (mutedFrom >= 0) { SetVolume(mutedFrom, true); return; }
+            if (volume == 0) { SetVolume(100, true); return; }
+            mutedFrom = volume; mp.Volume = 0; Notice("Sem som");
+        }
+        void ChangeRate(int dir)
+        {
+            var cur = mp.Rate;
+            var i = Enumerable.Range(0, Rates.Length).OrderBy(x => Math.Abs(Rates[x] - cur)).First();
+            i = dir == 0 ? 2 : Math.Max(0, Math.Min(Rates.Length - 1, i + dir));
+            mp.SetRate(Rates[i]);
+            Notice(Rates[i] == 1 ? "Velocidade normal" : "Velocidade " + Rates[i].ToString("0.##", System.Globalization.CultureInfo.InvariantCulture).Replace('.', ',') + "×");
+        }
+        void SetSize(int i)
+        {
+            size = Math.Max(0, Math.Min(Sizes.Length - 1, i));
+            SavePrefs();
+            Notice("Tamanho da legenda: " + Sizes[size].Key);
+        }
+        void SetDelay(long ms)
+        {
+            delayMs = Math.Max(-MaxDelayMs, Math.Min(MaxDelayMs, ms));
+            mp.SetSpuDelay(delayMs * 1000);
+        }
+        static string Signed(long ms) => ms == 0 ? "0,0 s" : (ms > 0 ? "+" : "−") + (Math.Abs(ms) / 1000.0).ToString("0.0", System.Globalization.CultureInfo.InvariantCulture).Replace('.', ',') + " s";
+        void SavePrefs() => Data.Write(Prefs, new { volume, size, fill });
+
+        /// «Preencher»: corta a imagem na proporção da janela (sem barras); «Normal»: a imagem toda
+        void ApplyScale()
+        {
+            if (mp == null || finished || video.Width <= 0 || video.Height <= 0) return;
+            mp.CropGeometry = fill ? video.Width + ":" + video.Height : null;
+        }
+
+        // ---------- faixas ----------
+        static object Row(string id, string label, bool on = false, bool off = false) => new { id, label, on, off };
+        static readonly object Line = Row("-", "");
+
+        List<object> AudioItems() => mp.AudioTrackDescription.Select(t => Row("a:" + t.Id, t.Id < 0 ? "Sem som" : t.Name, t.Id == mp.AudioTrack)).ToList();
+
+        /// chave, nome: desativada, as do vídeo e as descarregadas
+        List<KeyValuePair<string, string>> SubChoices()
+        {
+            var list = new List<KeyValuePair<string, string>> { new KeyValuePair<string, string>("s:-1", "Desativado") };
+            list.AddRange(mp.SpuDescription.Where(t => t.Id >= 0).Select(t => new KeyValuePair<string, string>("s:" + t.Id, t.Name)));
+            list.AddRange(external.Select((x, i) => new KeyValuePair<string, string>("x:" + i, x.Key)));
+            return list;
+        }
+        string CurrentSub() => cueIndex >= 0 ? "x:" + cueIndex : "s:" + mp.Spu;
+
+        List<object> SubItems()
+        {
+            var cur = CurrentSub();
+            var none = cur == "s:-1";
+            var items = SubChoices().Select(x => Row(x.Key, x.Value, x.Key == cur)).ToList();
+            items.Add(Line);
+            items.Add(Row("-t", "Ajuste manual", off: true));
+            foreach (var d in new[] { -10000, -5000, -1000, 1000, 5000, 10000 }) items.Add(Row("d:" + d, (d < 0 ? "−" : "+") + Math.Abs(d / 1000) + " s", off: none));
+            items.Add(Row("d:0", "Repor", off: none));
+            items.Add(Row("-d", "Atraso: " + Signed(delayMs) + " · − mais cedo, + mais tarde", off: true));
+            items.Add(Line);
+            items.Add(Row("-z", "Tamanho da letra (teclas − e +)", off: true));
+            for (var i = 0; i < Sizes.Length; i++) items.Add(Row("z:" + i, Sizes[i].Key, i == size));
+            items.Add(Line);
+            items.Add(Row("-v", "FramePlay " + Updater.Shown, off: true));
+            return items;
+        }
+
+        void Pick(string id)
+        {
+            var at = id.IndexOf(':');
+            if (at < 0 || !long.TryParse(id.Substring(at + 1), out var n)) return;
+            switch (id.Substring(0, at))
+            {
+                case "a": mp.SetAudioTrack((int)n); break;
+                case "s": cues = null; cueIndex = -1; mp.SetSpu((int)n); mp.SetSpuDelay(delayMs * 1000); break;
+                case "x": if (n >= 0 && n < external.Count) { var _ = LoadSub((int)n); } break;
+                case "d": SetDelay(n == 0 ? 0 : delayMs + n); Notice("Atraso da legenda: " + Signed(delayMs)); break;
+                case "z": SetSize((int)n); break;
+            }
+        }
+        void Cycle(List<string> ids, string current)
+        {
+            if (ids.Count == 0) return;
+            var next = ids[(ids.IndexOf(current) + 1) % ids.Count];
+            var name = next.StartsWith("a:") ? mp.AudioTrackDescription.FirstOrDefault(t => "a:" + t.Id == next).Name : SubChoices().First(x => x.Key == next).Value;
+            Pick(next);
+            Notice((next.StartsWith("a:") ? "Áudio: " : "Legendas: ") + name);
+        }
+
+        /// descarrega e passa a desenhar a legenda na app (o endereço nunca vai para os registos)
+        async Task LoadSub(int i)
+        {
+            try
+            {
+                byte[] bytes;
+                using (var http = new HttpClient { Timeout = TimeSpan.FromSeconds(20), MaxResponseContentBufferSize = 8 << 20 }) bytes = await http.GetByteArrayAsync(external[i].Value);
+                var list = Legenda.Parse(Legenda.Decode(bytes));
+                if (finished) return;
+                if (list.Count == 0) { cues = null; cueIndex = -1; mp.AddSlave(MediaSlaveType.Subtitle, external[i].Value, true); return; }   // ASS e outros: desenha o libVLC
+                cues = list; cueIndex = i; mp.SetSpu(-1);
+                Data.Log("leitor: legenda descarregada, falas=" + list.Count);
+            }
+            catch (Exception e) when (e is HttpRequestException || e is TaskCanceledException || e is UriFormatException || e is InvalidOperationException) { Notice("Não consegui descarregar a legenda"); }
         }
 
         /// legendas dos addons da conta (só português e inglês); os endereços nunca vão para os registos
@@ -239,39 +388,27 @@ namespace FramePlay
             var t = mp.Time;
             // a voltar ao ponto guardado: o tempo atual (0:05...) não pode escrever por cima do progresso
             if (resuming && t >= play.StartMs - 5000) resuming = false;
-            if (t > 0 && !resuming) lastTime = t;
-            time.Text = Clock(t) + " / " + Clock(length);
-            seek.Value = length > 0 ? (double)Math.Max(0, t) / length : 0;
-            pause.Text = mp.IsPlaying ? "Pausa" : "Tocar";
+            seeker.OnTime(t, Now);
+            if (seeker.Due(Now)) CommitSeek();
+            var held = seeker.HoldsUi(Now);
+            if (t > 0 && !resuming && !held) lastTime = t;
+            if (!volumeSet && t > 0) { volumeSet = true; mp.Volume = volume; ApplyScale(); }
+            var shown = held ? Math.Max(0, seeker.ShownTarget(Now)) : Math.Max(0, t);
+            var busy = t <= 0 || seeker.SpinnerWanted(Now) || (buffering && mp.IsPlaying);
+            var cue = cues == null ? "" : Legenda.At(cues, shown, delayMs);
+            // com os comandos escondidos só interessa o que se vê: a legenda e o indicador
+            var state = chrome ? Json.Text(new { type = "s", t = shown / 500 * 500, len = length, playing = mp.IsPlaying, busy, title = play.Title, fill, fs = fullscreen, delay = delayMs, size = Sizes[size].Value, cue })
+                               : Json.Text(new { type = "s", t = 0, len = length, playing = mp.IsPlaying, busy, title = play.Title, fill, fs = fullscreen, delay = delayMs, size = Sizes[size].Value, cue });
+            if (ready && state != lastState) { lastState = state; ui.CoreWebView2.PostWebMessageAsJson(state); }
             Report(false);
-            var mouse = Cursor.Position;
-            if (mouse != lastMouse) { lastMouse = mouse; ShowBar(); }
-            else if (fullscreen && mp.IsPlaying && bar.Visible && DateTime.Now - lastMove > TimeSpan.FromSeconds(3.5))
-            {
-                bar.Visible = false;
-                if (!cursorHidden) { Cursor.Hide(); cursorHidden = true; }
-            }
-        }
-
-        void ShowBar()
-        {
-            lastMove = DateTime.Now;
-            bar.Visible = true;
-            if (cursorHidden) { Cursor.Show(); cursorHidden = false; }
-        }
-
-        static string Clock(long ms)
-        {
-            var t = TimeSpan.FromMilliseconds(Math.Max(0, ms));
-            return t.TotalHours >= 1 ? t.ToString(@"h\:mm\:ss") : t.ToString(@"m\:ss");
         }
 
         // um vídeo de menos de 2 minutos num filme ou série é o aviso do debrid, não é progresso
-        bool Notice => play.Id.StartsWith("tt") && length > 0 && length < 120000;
+        bool DebridNotice => play.Id.StartsWith("tt") && length > 0 && length < 120000;
 
         void Report(bool force)
         {
-            if (finished || ended || resuming || lastTime <= 0 || Notice) return;
+            if (finished || ended || resuming || lastTime <= 0 || DebridNotice) return;
             if (!force && DateTime.Now - lastReport < TimeSpan.FromSeconds(5)) return;
             lastReport = DateTime.Now;
             Progress?.Invoke(lastTime, length);
@@ -296,26 +433,7 @@ namespace FramePlay
                 WindowState = stateBefore;
                 MainForm.DarkTitle(Handle);
             }
-            full.Text = on ? "Sair do ecrã inteiro" : "Ecrã inteiro";
-            ShowBar();
-        }
-
-        protected override bool ProcessCmdKey(ref Message msg, Keys key)
-        {
-            switch (key)
-            {
-                case Keys.Space: Toggle(); return true;
-                case Keys.Left: SeekTo(mp.Time - 10000); return true;
-                case Keys.Right: SeekTo(mp.Time + 10000); return true;
-                case Keys.Up: volume.Value = Math.Min(100, volume.Value + 5); ShowBar(); return true;
-                case Keys.Down: volume.Value = Math.Max(0, volume.Value - 5); ShowBar(); return true;
-                case Keys.M: mp.ToggleMute(); return true;
-                case Keys.F: case Keys.F11: SetFullscreen(!fullscreen); return true;
-                case Keys.A: ShowBar(); AudioMenu(); return true;
-                case Keys.S: ShowBar(); SubsMenu(); return true;
-                case Keys.Escape: if (fullscreen) SetFullscreen(false); else Close(); return true;
-            }
-            return base.ProcessCmdKey(ref msg, key);
+            lastState = "";
         }
 
         void Finish()
@@ -324,20 +442,20 @@ namespace FramePlay
             finished = true;
             tick.Stop();
             if (ended) lastTime = length;
-            var t = Notice ? 0 : lastTime;
+            var t = DebridNotice ? 0 : lastTime;
             // fechado antes de a retoma chegar ao ponto guardado: o progresso fica o que era
             if (resuming) t = play.StartMs;
             SetThreadExecutionState(0x80000000);
             // para «Copiar informações do PC»: codec e tamanho, nunca o título
             foreach (var v in (media.Tracks ?? new MediaTrack[0]).Where(x => x.TrackType == TrackType.Video).Take(1))
                 Data.Write(Diagnostico.LastVideo, new { video = Fourcc(v.Codec) + " " + v.Data.Video.Width + "x" + v.Data.Video.Height, hw = hardware });
-            if (cursorHidden) Cursor.Show();
             mp.Stop();
             mp.Hwnd = IntPtr.Zero;
             mp.Dispose();
             media.Dispose();
             vlc.Dispose();
-            Done?.Invoke(t, length, ended && !Notice);
+            ui.Dispose();
+            Done?.Invoke(t, length, ended && !DebridNotice);
         }
 
         // ---------- só nos testes ----------
@@ -352,44 +470,21 @@ namespace FramePlay
                     Data.Log("estado t=" + mp.Time + " len=" + mp.Length + " a-tocar=" + mp.IsPlaying +
                         " video=" + string.Join(",", tr.Where(x => x.TrackType == TrackType.Video).Select(x => Fourcc(x.Codec) + " " + x.Data.Video.Width + "x" + x.Data.Video.Height)) +
                         " audio=" + string.Join(",", tr.Where(x => x.TrackType == TrackType.Audio).Select(x => Fourcc(x.Codec) + " " + x.Data.Audio.Channels + "c")) +
-                        " faixaAudio=" + mp.AudioTrack + " faixasAudio=" + mp.AudioTrackCount + " legenda=" + mp.Spu + " legendas=" + mp.SpuCount +
+                        " faixaAudio=" + mp.AudioTrack + " faixasAudio=" + mp.AudioTrackCount + " legenda=" + mp.Spu + " legendas=" + mp.SpuCount + " falas=" + (cues?.Count ?? 0) + " comandos=" + (ready ? (chrome ? "visiveis" : "escondidos") : "nao") + " volume=" + mp.Volume + " rate=" + mp.Rate.ToString(System.Globalization.CultureInfo.InvariantCulture) +
                         " descodificados=" + st.DecodedVideo + " mostrados=" + st.DisplayedPictures + " perdidos=" + st.LostPictures + " som=" + st.DecodedAudio + " buffersSom=" + st.PlayedAudioBuffers);
                     break;
                 case "p-pause": Toggle(); break;
-                case "p-seek": SeekTo(long.Parse(a[1])); break;
+                case "p-seek": Seek(long.Parse(a[1])); CommitSeek(); break;
                 case "p-audio": var at = mp.AudioTrackDescription.Where(x => x.Id >= 0).ToList(); if (at.Count > 0) mp.SetAudioTrack(at[int.Parse(a[1]) % at.Count].Id); break;
                 case "p-sub": var sp = mp.SpuDescription.Where(x => x.Id >= 0).ToList(); if (sp.Count > 0) mp.SetSpu(sp[int.Parse(a[1]) % sp.Count].Id); break;
-                case "p-slave": mp.AddSlave(MediaSlaveType.Subtitle, a[1], true); break;
+                case "p-slave": external.Add(new KeyValuePair<string, string>("Legenda de prova", a[1])); Pick("x:" + (external.Count - 1)); break;
+                case "p-ui": Post(a[1] == "sync" ? (object)new { type = "sync" } : a[1] == "show" ? (object)new { type = "show", ms = 60000 } : new { type = "click", sel = "[data-v=" + a[1] + "]" }); break;
                 case "p-fs": SetFullscreen(!fullscreen); break;
+                case "p-resize": SetFullscreen(false); WindowState = FormWindowState.Normal; Location = Point.Empty; Size = new Size(int.Parse(a[1]), int.Parse(a[2])); break;
                 case "p-shot": mp.TakeSnapshot(0, a[1], 0, 0); break;
                 case "p-close": Close(); break;
             }
         }
         static string Fourcc(uint c) => new string(new[] { (char)(c & 255), (char)(c >> 8 & 255), (char)(c >> 16 & 255), (char)(c >> 24 & 255) });
-    }
-
-    /// a linha do tempo: clicar ou arrastar escolhe o ponto
-    sealed class Seek : Control
-    {
-        public event Action<double> Picked;
-        double value;
-        public double Value { get => value; set { var v = Math.Max(0, Math.Min(1, value)); if (Math.Abs(v - this.value) > 0.0005) { this.value = v; Invalidate(); } } }
-        public Seek() { DoubleBuffered = true; ResizeRedraw = true; SetStyle(ControlStyles.Selectable, false); }
-        protected override void OnPaint(PaintEventArgs e)
-        {
-            int h = Math.Max(4, Height / 5), y = (Height - h) / 2, pad = Height / 2, w = Width - 2 * pad;
-            using (var back = new SolidBrush(Color.FromArgb(70, 70, 80)))
-            using (var red = new SolidBrush(Color.FromArgb(242, 67, 77)))
-            {
-                e.Graphics.FillRectangle(back, pad, y, w, h);
-                e.Graphics.FillRectangle(red, pad, y, (int)(w * value), h);
-                e.Graphics.FillEllipse(red, pad + (int)(w * value) - h, y - h / 2, 2 * h, 2 * h);
-            }
-        }
-        protected override void OnMouseUp(MouseEventArgs e)
-        {
-            int pad = Height / 2;
-            Picked?.Invoke(Math.Max(0, Math.Min(1, (e.X - pad) / (double)Math.Max(1, Width - 2 * pad))));
-        }
     }
 }

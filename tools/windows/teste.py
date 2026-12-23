@@ -387,6 +387,46 @@ def transferencia():
     r = subprocess.run(['powershell', '-NoProfile', '-Command', '[Console]::OutputEncoding=[Text.Encoding]::UTF8; Get-Clipboard -Raw'], capture_output=True, text=True, encoding='utf-8')
     return r.stdout.replace('\r', '').strip()
 
+def camada(ctx, page):
+    for p in ctx.pages:
+        try:
+            if p.evaluate("!!document.getElementById('seekrow')"): return p
+        except Exception: pass
+    page.wait_for_timeout(500)
+
+def prova_comandos(a, ctx, page):
+    ui = camada(ctx, page)
+    check('a camada dos comandos está no leitor', ui is not None, [p.url[:30] for p in ctx.pages])
+    if not ui: return
+    def mostra(nome, *cmds):
+        a.cmd('p-ui show', *cmds, page=page); page.wait_for_timeout(1300); ecra(nome)
+    mostra('30-comandos')
+    foto(ui, '30b-camada')
+    medida('camada: tamanho e k', ui.evaluate("[innerWidth, innerHeight, devicePixelRatio, document.body.style.getPropertyValue('--k'), document.body.style.getPropertyValue('--b')]"))
+    mostra('31-menu-legendas', 'p-ui subs'); ui.keyboard.press('Escape')
+    mostra('32-menu-audio', 'p-ui audio'); ui.keyboard.press('Escape')
+    mostra('33-painel-sync', 'p-ui sync'); ui.keyboard.press('Escape')
+    a.cmd('p-pause', page=page); mostra('34-em-pausa'); a.cmd('p-pause', page=page)
+    ui.mouse.move(5, 300); page.wait_for_timeout(5500); x = estado(a, page); ecra('35-sem-comandos')
+    check('os comandos somem sozinhos', x.get('comandos') == 'escondidos', x.get('comandos'))
+    ui.mouse.move(400, 300); page.wait_for_timeout(600)
+    check('mexer o rato mostra-os', estado(a, page).get('comandos') == 'visiveis')
+    ui.keyboard.press('ArrowUp'); ui.keyboard.press(']'); page.wait_for_timeout(800); ecra('36-volume-velocidade'); x = estado(a, page)
+    check('teclado: volume e velocidade', x.get('volume') == '105' and x.get('rate') == '1.25', (x.get('volume'), x.get('rate')))
+    ui.keyboard.press('ArrowDown'); ui.keyboard.press('\\')
+    ui.keyboard.press('Space'); page.wait_for_timeout(1000); x = estado(a, page); ui.keyboard.press('Space'); page.wait_for_timeout(500)
+    check('teclado: espaço pausa', x.get('a-tocar') == 'False', x.get('a-tocar'))
+    t0 = num(estado(a, page), 't'); ui.click('#ff'); page.wait_for_timeout(2500); t1 = num(estado(a, page), 't')
+    check('botão +10 s', t1 - t0 >= 10000, (t0, t1))
+    r = ui.evaluate("(function(){var r=document.getElementById('seek').getBoundingClientRect();return [r.left,r.width,r.top+r.height/2]})()")
+    ui.mouse.click(r[0] + r[1] * 0.5, r[2]); page.wait_for_timeout(3500); x = estado(a, page)
+    check('clicar a meio da barra vai para o meio', abs(num(x, 't') - num(x, 'len') / 2) < num(x, 'len') * 0.06, (x.get('t'), x.get('len')))
+    a.cmd('p-seek 3000', 'p-resize 800 500', page=page); page.wait_for_timeout(1500); mostra('37-janela-pequena'); a.cmd('p-resize 1280 800', page=page); page.wait_for_timeout(1000)
+    mem, por = a.memoria(); medida('memória a tocar com os comandos (MB privados)', mem); medida('  por processo', por)
+    medida('CPU a tocar 720p com os comandos à vista (%)', (a.cmd('p-ui show', page=page), a.cpu(4, page))[1])
+    ui.mouse.move(5, 300); page.wait_for_timeout(5000); medida('CPU a tocar 720p sem comandos (%)', a.cpu(4, page))
+    ui.mouse.move(400, 300)
+
 def prova_leitor(pw):
     subprocess.run([sys.executable, os.path.join(RAIZ, 'tools', 'windows', 'amostras.py'), MEDIA], check=True, timeout=900)
     V = None; codigos = []
@@ -413,6 +453,7 @@ def prova_leitor(pw):
     m = a.wait_log('leitor: legendas', 20, 0, page); page.wait_for_timeout(8000)
     e1 = estado(a, page); ecra('18-leitor-sintel'); a.cmd('p-shot ' + os.path.join(OUT, '18b-quadro-sintel.png'), page=page)
     check('toca o vídeo público por HTTP', a.vivo() and num(e1, 't') > 2000 and num(e1, 'descodificados') > 20, e1)
+    prova_comandos(a, ctx, page)
     a.cmd('p-pause', page=page); page.wait_for_timeout(1500); p1 = estado(a, page); page.wait_for_timeout(2000); p2 = estado(a, page)
     check('pausa', p1.get('a-tocar', p1.get('tocar')) and abs(num(p2, 't') - num(p1, 't')) < 300, (p1.get('t'), p2.get('t')))
     a.cmd('p-pause', page=page); a.cmd('p-seek 300000', page=page); page.wait_for_timeout(7000); s1 = estado(a, page)
@@ -451,8 +492,9 @@ def prova_leitor(pw):
         a.cmd('p-sub %d' % i, 'p-seek 3000', page=page); page.wait_for_timeout(3000); x = estado(a, page); subs.append(x.get('legenda'))
         a.cmd('p-shot ' + os.path.join(OUT, '22-legenda-%s.png' % ('srt' if i == 0 else 'ass')), page=page); page.wait_for_timeout(500); ecra('22b-ecra-legenda-%d' % i)
     check('escolher legendas embutidas (SRT e ASS)', len(set(subs)) == 2 and '-1' not in subs, subs)
-    antes2 = num(estado(a, page), 'legendas'); a.cmd('p-slave ' + BASE + '/media/leg.srt', 'p-seek 2000', page=page); page.wait_for_timeout(3500); x = estado(a, page)
-    check('carregar uma legenda externa por HTTP', num(x, 'legendas') > antes2, (antes2, x.get('legendas'), x.get('legenda')))
+    a.cmd('p-slave ' + BASE + '/media/leg.srt', 'p-seek 2000', page=page); page.wait_for_timeout(3500); x = estado(a, page)
+    check('carregar uma legenda externa por HTTP (desenhada pela app)', num(x, 'falas') > 0 and x.get('legenda') == '-1', (x.get('falas'), x.get('legenda')))
+    a.cmd('p-ui show', page=page); page.wait_for_timeout(1200); ecra('23-leitor-legenda-externa')
     a.cmd('p-close', page=page); page.wait_for_timeout(6000)
     mem, por = a.memoria(); medida('memória depois de sair do filme (MB privados)', mem); medida('  por processo (depois de sair)', por)
     if os.path.exists(os.path.join(MEDIA, 'av1.mkv')):

@@ -441,7 +441,7 @@ namespace FramePlay
         {
             player?.Close();
             PlayerForm p;
-            try { p = new PlayerForm(play, fullscreen ? Screen.FromControl(this).Bounds : Bounds, WindowState == FormWindowState.Maximized); }
+            try { p = new PlayerForm(play, fullscreen ? Screen.FromControl(this).Bounds : Bounds, WindowState == FormWindowState.Maximized, web.CoreWebView2.Environment); }
             catch (Exception e)
             {
                 Data.Log("leitor: " + e.GetType().Name + " " + e.Message);
