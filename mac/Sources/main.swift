@@ -73,6 +73,8 @@ let BRIDGE_JS = """
     playTrailer: function (id, title) {
       window.webkit.messageHandlers.gfmac.postMessage({ cmd: 'trailer', id: String(id || ''), title: String(title || '') });
     },
+    // a página mostra «Continuar»: resolve já o link da fonte que esse botão abre
+    warm: function (url) { window.webkit.messageHandlers.gfmac.postMessage({ cmd: 'warm', url: String(url || '') }); },
     version: function () { return 5; }
   };
 })();
@@ -233,6 +235,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKScriptMessageHandler
         if let i = args.firstIndex(of: "--gf-test-play"), i + 2 < args.count, let u = URL(string: args[i + 1]) {
             let id = args[i + 2]
             PlayerWindowController.testLog = true
+            if ProcessInfo.processInfo.environment["FP_TEST_WARM"] == "1" { LinkCache.warm(u) }   // como a página de um título com «Continuar»
             VLCLibrary.shared().debugLogging = true
             VLCLibrary.shared().debugLoggingLevel = 3
             // --gf-test-sub <link de uma legenda SRT>: legenda do "site" (sem busca no addon quando o código IMDb é "-")
@@ -630,6 +633,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKScriptMessageHandler
             default: target.performZoom(nil)
             }
         case "fullscreen": window.toggleFullScreen(nil)
+        case "warm": if let s = d["url"] as? String, s.hasPrefix("http"), let u = URL(string: s) { LinkCache.warm(u) }
         case "trailer":
             // o botão Trailer da ficha: abre o trailer dentro da app (o mesmo comportamento da TV)
             openTrailer(id: d["id"] as? String ?? "", title: d["title"] as? String ?? "")

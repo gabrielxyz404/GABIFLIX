@@ -63,6 +63,13 @@ final class EmbHttpSource: NSObject, EmbByteSource, URLSessionDataDelegate {
     private func setFailure(_ s: String) { lock.lock(); lastFailure = s; lock.unlock() }
 
     func read(_ pos: Int64, _ len: Int) -> Data? {
+        let direct = LinkCache.resolve(url)
+        if let d = read(direct, pos, len) { return d }
+        if direct == url { return nil }
+        LinkCache.drop(url)   // o destino guardado não serviu: pelo link original
+        return read(url, pos, len)
+    }
+    private func read(_ url: URL, _ pos: Int64, _ len: Int) -> Data? {
         var req = URLRequest(url: url, timeoutInterval: 20)
         req.setValue("bytes=\(pos)-\(pos + Int64(len) - 1)", forHTTPHeaderField: "Range")
         req.setValue("identity", forHTTPHeaderField: "Accept-Encoding")

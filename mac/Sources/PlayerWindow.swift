@@ -143,6 +143,7 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
     private let metaType: String
     private let metaId: String
     private let startMs: Int64
+    private var openedAtMs: Int64 = 0   // onde o motor abriu o filme (0 = do início)
 
     // o tamanho das legendas só vale se for passado aqui (opção da biblioteca), ver SubStyle
     // FP_VLC_OPTS (só no teste automático, ex.: --vout=dummy no GitHub, que não tem placa gráfica)
@@ -813,7 +814,7 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
     // ---------- reprodução ----------
     /** o VLCMedia do filme; startMs > 0 abre já nessa posição (usado ao refazer a ligação depois de uma queda) */
     private func makeMedia(startMs: Int64 = 0) -> VLCMedia {
-        let media = VLCMedia(url: url)
+        let media = VLCMedia(url: LinkCache.known(url) ?? url)
         // 4K / débito alto enche mais à frente (ver BufferPlan); FP_NET_CACHE só para a prova
         let high = BufferPlan.isHigh(height: Int(player.videoSize.height), claims4k: flow.x.srcClaim4k || SourceRes.claims4k(flow.cur.name, flow.cur.title, flow.cur.filename), sizeBytes: flow.cur.size, durationMs: Int64(player.media?.length.intValue ?? 0))
         bufferMs = BufferPlan.netCacheMs(high: high, env: ProcessInfo.processInfo.environment["FP_NET_CACHE"])
@@ -832,7 +833,10 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
         openedAt = Date()
         // FP_TEST_START_SEC só existe nos testes: abre o filme já numa zona com muita fala (os primeiros minutos do filme de prova são genérico, quase sem diálogo)
         let testStart = Int64(Double(ProcessInfo.processInfo.environment["FP_TEST_START_SEC"] ?? "") ?? 0) * 1000
-        player.media = makeMedia(startMs: testStart)
+        // a retomar: abre já no ponto em vez de abrir do início e só depois saltar (o ResumeGuard confirma e, se o VLC não respeitou, salta)
+        let saved = savedPosition()
+        openedAtMs = testStart > 0 ? testStart : (saved > 30000 ? saved : 0)
+        player.media = makeMedia(startMs: openedAtMs)
         log("arranque: play()")
         player.play()
         showControls()
@@ -1136,6 +1140,7 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
                 resumeDone = true
                 let saved = savedPosition()
                 if saved > 30000 && saved < len - 60000 { resume.begin(target: saved, now: Date().timeIntervalSince1970); log("retomar: ponto guardado \(saved) ms") }
+                else if saved > 30000 && openedAtMs == saved { log("retomar: o ponto \(saved) ms está no fim; volta ao início"); player.time = VLCTime(int: 0) }
             }
         case .buffering, .opening:
             if !startedPlaying { spinner.isHidden = false }
@@ -1320,6 +1325,7 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
     private func rebuild(why: String, at posMs: Int64) {
         guard !rebuilding, !finished else { return }
         rebuilding = true
+        LinkCache.drop(url)
         let n = startedPlaying ? watchdog.rebuilds : openRetries
         log("recuperação 3/3 (\(n)): refazendo a ligação em \(posMs) ms: \(why)")
         NSLog("FramePlay recuperação 3/3 (%d): refazer ligação em %lld ms: %@", n, posMs, why)
@@ -4279,6 +4285,13 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
     }
 
     private static func getRange(_ url: URL, _ range: String, mustBePartial: Bool) -> RangeResult {
+        let direct = LinkCache.resolve(url)
+        let r = getRangeAt(direct, range, mustBePartial: mustBePartial)
+        if r.data != nil || direct == url { return r }
+        LinkCache.drop(url)   // o destino guardado não serviu: pelo link original
+        return getRangeAt(url, range, mustBePartial: mustBePartial)
+    }
+    private static func getRangeAt(_ url: URL, _ range: String, mustBePartial: Bool) -> RangeResult {
         var res = RangeResult()
         let fetcher = RangeFetcher(need: chunkSize, mustBePartial: mustBePartial, range: range)
         let cfg = URLSessionConfiguration.ephemeral
