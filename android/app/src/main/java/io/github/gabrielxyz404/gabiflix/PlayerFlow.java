@@ -399,6 +399,7 @@ final class PlayerFlow {
     private void showCard() {
         Next n = next;
         if (n == null) return;
+        if (n.src != null) LinkCache.warm(n.src.url);   // o destino do link fica pronto durante a contagem
         card.setEpisode(n.label);
         remainingMs = EpisodeFlow.COUNTDOWN_S * 1000L;
         lastCountTick = SystemClock.uptimeMillis();

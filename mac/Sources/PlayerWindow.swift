@@ -4573,6 +4573,7 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
     private func showNextCard() {
         guard let n = flow.next else { return }
         nextCard.set(head: "Próximo episódio em \(EpisodeFlow.countdownSeconds) s", episode: n.label)
+        if let s = n.src?.url, let u = URL(string: s) { LinkCache.warm(u) }   // o destino do link fica pronto durante a contagem
         nextCard.isHidden = false
         countdownLeft = Double(EpisodeFlow.countdownSeconds)
         countdownAt = Date()

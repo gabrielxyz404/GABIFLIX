@@ -79,18 +79,18 @@ final class VlcEngine implements Engine {
         // filme transferido: o libVLC carregava sozinho as legendas ao lado do vídeo e, com duas, caía ao retomar (SIGSEGV em demux_vaControl); quem as junta é o leitor
         if (url.startsWith("file:")) media.addOption(":no-sub-autodetect-file");
         if (startAtMs > 1000) media.addOption(String.format(Locale.ROOT, ":start-time=%.3f", startAtMs / 1000.0));
-        if (testFastMedia) media.addOption(":input-fast-seek");
         player.setMedia(media);
         media.release();
     }
-    static boolean testFastMedia, testFastSeek;   // só nos testes: saltos até ao quadro-chave mais próximo
+
     @Override public void play() { player.play(); }
     @Override public void pause() { player.pause(); }
     @Override public void stop() { player.stop(); }
     @Override public boolean isPlaying() { return player.isPlaying(); }
     @Override public long getTime() { return player.getTime(); }
     @Override public long getLength() { return player.getLength(); }
-    @Override public void setTime(long ms) { if (testFastSeek) player.setTime(ms, true); else player.setTime(ms); }
+    @Override public void setTime(long ms) { player.setTime(ms); }
+    @Override public void resumeAt(long ms) { player.setTime(ms, true); }
 
     private static Track[] conv(MediaPlayer.TrackDescription[] t) {
         if (t == null) return null;

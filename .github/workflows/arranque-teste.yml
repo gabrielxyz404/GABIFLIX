@@ -40,7 +40,7 @@ jobs:
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
           mkdir -p /tmp/media
-          ffmpeg -v error -f lavfi -i testsrc2=size=1280x720:rate=24 -f lavfi -i sine=frequency=440 -t 600 -c:v libx264 -preset ultrafast -b:v 6M -minrate 6M -maxrate 6M -bufsize 12M -x264-params nal-hrd=cbr -g 96 -pix_fmt yuv420p -c:a aac /tmp/media/f.mkv
+          ffmpeg -v error -f lavfi -i testsrc2=size=1280x720:rate=24 -f lavfi -i sine=frequency=440 -t 600 -c:v libx264 -preset ultrafast -b:v 6M -minrate 6M -maxrate 6M -bufsize 12M -x264-params nal-hrd=cbr -g 240 -pix_fmt yuv420p -c:a aac /tmp/media/f.mkv
           ls -l /tmp/media
           nohup python3 tools/arranque-teste/server.py /tmp/media 8000 >/tmp/pedidos.txt 2>&1 &
       - name: KVM

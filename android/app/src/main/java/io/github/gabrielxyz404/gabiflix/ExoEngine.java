@@ -134,7 +134,7 @@ final class ExoEngine implements Engine {
             @Override public void onRenderedFirstFrame() { firstFrameSeen(); }
             @Override public void onVideoSizeChanged(VideoSize vs) { sizeSeen(vs); }
             @Override public void onPositionDiscontinuity(Player.PositionInfo o, Player.PositionInfo n, int reason) { snap(); emit(new Event(Event.TimeChanged)); }
-            @Override public void onTimelineChanged(androidx.media3.common.Timeline tl, int reason) { lengthMaybe(); }
+            @Override public void onTimelineChanged(androidx.media3.common.Timeline tl, int reason) { lengthMaybe(); snapToKeyframe(tl); }
         });
         // sem @Override de propósito: se uma versão do Media3 mudar a assinatura, o método fica sem uso em vez de impedir a compilação
         player.addAnalyticsListener(new AnalyticsListener() {
@@ -403,9 +403,23 @@ final class ExoEngine implements Engine {
             DefaultTrackSelector.Parameters.Builder tp = selector.buildUponParameters().clearOverrides()
                     .setTrackTypeDisabled(C.TRACK_TYPE_TEXT, true).setTrackTypeDisabled(C.TRACK_TYPE_AUDIO, false);
             selector.setParameters(tp);
-            player.setMediaItem(MediaItem.fromUri(Uri.parse(url)), startAtMs > 1000 ? startAtMs : 0);
+            keyframeAt = startAtMs > 1000 ? startAtMs : 0;
+            player.setMediaItem(MediaItem.fromUri(Uri.parse(url)), keyframeAt);
             player.prepare();
         });
+    }
+
+    /** aberto a meio: o motor carrega desde o quadro-chave anterior e descodificava tudo até ao ponto exato antes de mostrar imagem (segundos, em 4K). Assim que se sabe
+        o índice, começa logo nesse quadro-chave, que já está carregado: não há pedido novo à fonte */
+    private long keyframeAt = 0;
+    private void snapToKeyframe(androidx.media3.common.Timeline tl) {
+        if (keyframeAt <= 0 || tl.isEmpty() || firstFrame) return;
+        androidx.media3.common.Timeline.Window w = tl.getWindow(0, new androidx.media3.common.Timeline.Window());
+        if (w.isPlaceholder || !w.isSeekable) return;
+        long at = keyframeAt; keyframeAt = 0;
+        player.setSeekParameters(SeekParameters.PREVIOUS_SYNC);
+        player.seekTo(at);
+        player.setSeekParameters(SeekParameters.CLOSEST_SYNC);
     }
 
     @Override public void play() { onMain(() -> { player.setPlayWhenReady(true); if (player.getPlaybackState() == Player.STATE_ENDED) player.seekToDefaultPosition(); }); }
