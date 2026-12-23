@@ -478,7 +478,10 @@ final class Conta {
     static List<JSONObject> tmdbSearch(String q) { return tmdbSearch(q, Tr.lang(), u -> Net.get(u, 8000)); }
 
     /** separado de {@link #tmdbSearch(String)} para o teste da JVM trocar a rede por pedidos simulados (e a língua) */
-    static List<JSONObject> tmdbSearch(String q, String lang, Fetch fetch) {
+    static List<JSONObject> tmdbSearch(String q, String lang, Fetch fetch) { return tmdbSearch(q, lang, fetch, null); }
+
+    /** com «raw», junta lá as respostas inteiras (com elenco e realização), para a secção da pessoa (LocalSearch.person) */
+    static List<JSONObject> tmdbSearch(String q, String lang, Fetch fetch, List<JSONObject> raw) {
         // sempre em português E em inglês, seja qual for a língua da app: «a besta» e «beast» dão o mesmo filme (o TMDB também casa os títulos alternativos)
         final String[] tags = "en".equals(lang) ? new String[]{"en-US", "pt-PT"} : "es".equals(lang) ? new String[]{"es-ES", "en-US"} : "fr".equals(lang) ? new String[]{"fr-FR", "en-US"}
                 : "de".equals(lang) ? new String[]{"de-DE", "en-US"} : new String[]{"pt-PT", "pt-BR", "en-US"};
@@ -487,15 +490,19 @@ final class Conta {
         final String[] types = {"movie", "series"};
         final List<List<JSONObject>> got = new ArrayList<>();
         final List<Thread> ts = new ArrayList<>();
+        final List<List<JSONObject>> raws = new ArrayList<>();
         for (int i = 0; i < tags.length * types.length; i++) got.add(null);
         for (int i = 0; i < tags.length * types.length; i++) {
             final int at = i; final String tag = tags[i / types.length], type = types[i % types.length];
-            Thread t = new Thread(() -> { List<JSONObject> l = tmdbOne(tag, type, q.trim(), fetch); synchronized (got) { got.set(at, l); } }, "gf-tmdb-search");
+            final List<JSONObject> all = new ArrayList<>();
+            raws.add(all);
+            Thread t = new Thread(() -> { List<JSONObject> l = tmdbOne(tag, type, q.trim(), fetch, all); synchronized (got) { got.set(at, l); } }, "gf-tmdb-search");
             t.setPriority(Thread.NORM_PRIORITY - 1); t.start(); ts.add(t);
         }
         long end = System.currentTimeMillis() + 9000;
         for (Thread t : ts) { try { t.join(Math.max(1, end - System.currentTimeMillis())); } catch (InterruptedException e) { Thread.currentThread().interrupt(); break; } }
         java.util.Map<String, JSONObject> seen = new java.util.HashMap<>();
+        if (raw != null) for (List<JSONObject> l : raws) synchronized (l) { raw.addAll(l); }   // pela ordem das línguas, não pela de chegada
         synchronized (got) {
             // 1.ª língua primeiro (filmes e séries intercalados), depois as outras
             for (int g = 0; g < tags.length; g++) {
@@ -518,13 +525,15 @@ final class Conta {
         return out;
     }
 
-    private static List<JSONObject> tmdbOne(String tag, String type, String q, Fetch fetch) {
+    private static List<JSONObject> tmdbOne(String tag, String type, String q, Fetch fetch, List<JSONObject> all) {
         final String root = TMDB + enc("{\"language\":\"" + tag + "\"}");
         final List<JSONObject> cand = new ArrayList<>();
         try {
             JSONArray metas = new JSONObject(fetch.get(root + "/catalog/" + type + "/" + TMDB_SEARCH_ID + "/search=" + enc(q) + ".json")).optJSONArray("metas");
-            for (int i = 0; metas != null && i < metas.length() && cand.size() < TMDB_MAX; i++) {
+            for (int i = 0; metas != null && i < metas.length(); i++) {
                 JSONObject m = metas.optJSONObject(i);
+                if (m != null && !m.optString("name").isEmpty()) synchronized (all) { all.add(new JSONObject(m.toString()).put("type", type)); }
+                if (cand.size() >= TMDB_MAX) continue;
                 if (m == null || m.optString("name").isEmpty()) continue;
                 String id = m.optString("id");
                 if (!id.matches("tt\\d+") && !id.matches("tmdb:\\d+")) continue;
@@ -539,6 +548,8 @@ final class Conta {
         for (int i = 0; i < cand.size(); i++) {
             final int at = i; final String id = cand.get(i).optString("id");
             if (id.startsWith("tt")) { tt[at] = id; continue; }
+            String own = cand.get(i).optString("imdb_id");   // o resultado já traz o código IMDb: sem pedir a ficha
+            if (own.matches("tt\\d+")) { tt[at] = own; continue; }
             String known = TMDB_IMDB.get(type + "/" + id);
             if (known != null) { tt[at] = known; continue; }
             Thread t = new Thread(() -> {

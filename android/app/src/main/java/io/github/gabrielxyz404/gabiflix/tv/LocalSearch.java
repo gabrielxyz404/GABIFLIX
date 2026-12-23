@@ -278,6 +278,157 @@ final class LocalSearch {
         return out;
     }
 
+    // ---------- pesquisa por ator ou realizador (a mesma regra de ui/js/v-search.js: personIn e a secção em collect) ----------
+    static final class Person {
+        String name, photo = "";
+        boolean director, clear, full;
+        final List<JSONObject> items = new ArrayList<>();
+    }
+
+    private static final class Who {
+        String name, photo = "";
+        int n, dirs;
+        final Set<String> ids = new HashSet<>();
+        final List<JSONObject> items = new ArrayList<>();
+    }
+
+    private static final java.util.regex.Pattern SELF = java.util.regex.Pattern.compile("^(self|himself|herself)\\b|\\(self\\)", java.util.regex.Pattern.CASE_INSENSITIVE);
+
+    private static String imdbOf(JSONObject m) {
+        String a = m.optString("imdb_id"), b = m.optString("id");
+        return a.matches("tt\\d+") ? a : b.matches("tt\\d+") ? b : "";
+    }
+
+    private static boolean nameHas(String name, String[] tokens) {
+        String[] w = normalize(name).split(" ");
+        for (int i = 0; i < tokens.length; i++) {
+            boolean ok = false;
+            for (String x : w) if (x.equals(tokens[i]) || (i == tokens.length - 1 && tokens[i].length() >= 4 && x.startsWith(tokens[i]))) ok = true;
+            if (!ok) return false;
+        }
+        return true;
+    }
+
+    /** o título tem alguma das palavras do termo (ou começa por ela, com 4+ letras: «Pascale») */
+    static boolean titleHas(String name, String[] tokens) {
+        for (String x : normalize(name).split(" ")) for (String t : tokens) if (x.equals(t) || (t.length() >= 4 && x.startsWith(t))) return true;
+        return false;
+    }
+
+    private static JSONObject item(String id, JSONObject m) {
+        try {
+            String year = m.optString("releaseInfo", "");
+            return new JSONObject().put("id", id).put("type", m.optString("type")).put("name", m.optString("name")).put("poster", m.optString("poster", ""))
+                    .put("releaseInfo", year.isEmpty() ? m.optString("year", "") : year);
+        } catch (Exception e) { return new JSONObject(); }
+    }
+
+    private static void credit(java.util.Map<String, Who> who, JSONObject m, String id, String[] tokens, Object p, boolean dir) {
+        JSONObject o = p instanceof JSONObject ? (JSONObject) p : null;
+        String name = (o != null ? o.optString("name") : p instanceof String ? (String) p : "").trim();
+        if (name.isEmpty() || !nameHas(name, tokens)) return;
+        String k = normalize(name);
+        Who e = who.get(k);
+        if (e == null) { e = new Who(); e.name = name; who.put(k, e); }
+        if (e.photo.isEmpty() && o != null && o.optString("photo").startsWith("https://")) e.photo = o.optString("photo");
+        if (!e.ids.add(id)) return;
+        e.n++; if (dir) e.dirs++;
+        JSONObject it = item(id, m);
+        if (o != null && SELF.matcher(o.optString("character")).find()) try { it.put("self", true); } catch (Exception ignored) {}
+        e.items.add(it);
+    }
+
+    /** a pessoa do termo, pelas respostas inteiras do addon TMDB; null se o termo não é o nome de ninguém (ou não há certeza) */
+    static Person person(List<JSONObject> raws, String q) {
+        String nq = normalize(q);
+        if (nq.length() < 3 || raws == null) return null;
+        String[] tokens = nq.split(" ");
+        java.util.Map<String, Who> who = new java.util.LinkedHashMap<>();
+        for (JSONObject m : raws) {
+            String id = imdbOf(m);
+            if (id.isEmpty() || isJunk(m)) continue;
+            JSONObject ex = m.optJSONObject("app_extras");
+            JSONArray cast = ex == null ? null : ex.optJSONArray("cast"), dirs = ex == null ? null : ex.optJSONArray("directors");
+            for (int i = 0; cast != null && i < cast.length(); i++) credit(who, m, id, tokens, cast.opt(i), false);
+            for (int i = 0; dirs != null && i < dirs.length(); i++) credit(who, m, id, tokens, dirs.opt(i), true);
+            Object d = m.opt("director");
+            if (d instanceof JSONArray) for (int i = 0; i < ((JSONArray) d).length(); i++) credit(who, m, id, tokens, ((JSONArray) d).opt(i), true);
+            else credit(who, m, id, tokens, d, true);
+        }
+        Who best = null;
+        for (java.util.Map.Entry<String, Who> x : who.entrySet()) {
+            Who e = x.getValue();
+            if (e.n >= 3 || (x.getKey().equals(nq) && tokens.length > 1)) if (best == null || e.n > best.n) best = e;
+        }
+        if (best == null) return null;
+        Person p = new Person();
+        p.name = best.name; p.photo = best.photo; p.director = best.dirs * 2 > best.n;
+        p.full = tokens.length > 1 && normalize(best.name).equals(nq);
+        p.clear = best.n >= 3;
+        for (Who e : who.values()) if (e != best && e.n * 2 > best.n) p.clear = false;
+        p.items.addAll(best.items);
+        if (p.clear) {   // filmografia sem a pessoa no elenco do resultado: o que não tem nenhuma das palavras no título, em nenhuma língua
+            Set<String> named = new HashSet<>();
+            for (JSONObject m : raws) if (titleHas(m.optString("name"), tokens)) named.add(imdbOf(m));
+            for (JSONObject m : raws) {
+                String id = imdbOf(m);
+                if (!id.isEmpty() && !named.contains(id) && !isJunk(m) && best.ids.add(id)) p.items.add(item(id, m));
+            }
+        }
+        return p;
+    }
+
+    /** o que vai para os resultados por título e o que vai para a secção da pessoa */
+    static final class Split {
+        List<JSONObject> titles, with = new ArrayList<>();
+        boolean personFirst;
+    }
+
+    private static boolean byTitle(JSONObject m, String[] tokens) {
+        if (titleHas(baseName(m), tokens)) return true;
+        for (String a : m.optString("alt").split("\\|")) if (!a.isEmpty() && titleHas(a, tokens)) return true;
+        return false;
+    }
+
+    /** {@code list}: os resultados já limpos ({@link #clean}); {@code cine}: os do Cinemeta (pode ser null) */
+    static Split split(Person p, List<JSONObject> list, List<JSONObject> cine, Set<String> localIds, String q) {
+        Split s = new Split();
+        s.titles = new ArrayList<>(list);
+        if (p == null) return s;
+        String name = splitYear(q)[0], key = nkey(name);
+        String[] tokens = normalize(name).split(" ");
+        java.util.Map<String, JSONObject> byId = new java.util.HashMap<>();
+        for (JSONObject m : list) byId.put(m.optString("id"), m);
+        List<JSONObject> with = new ArrayList<>();
+        Set<String> in = new HashSet<>();
+        for (JSONObject m : p.items) {
+            JSONObject have = byId.get(m.optString("id"));
+            JSONObject use = have != null ? have : m;
+            if (have != null && m.optBoolean("self")) try { use = new JSONObject(have.toString()).put("self", true); } catch (Exception ignored) {}
+            with.add(use); in.add(m.optString("id"));
+        }
+        // ordenação estável: «no próprio papel» no fim, os mais populares primeiro, depois a ordem do TMDB
+        java.util.Collections.sort(with, (a, b) -> a.optBoolean("self") != b.optBoolean("self") ? (a.optBoolean("self") ? 1 : -1) : Double.compare(b.optDouble("rr", 0), a.optDouble("rr", 0)));
+        if (p.clear && cine != null) for (JSONObject c : cine) {
+            JSONObject m = byId.get(c.optString("id"));
+            if (m != null && !in.contains(m.optString("id")) && !localIds.contains(m.optString("id")) && !byTitle(m, tokens)) { in.add(m.optString("id")); with.add(m); }
+        }
+        boolean titleFirst = false;
+        for (JSONObject m : list) if (named(m, key) || (!p.full && byTitle(m, tokens))) titleFirst = true;
+        List<JSONObject> first = new ArrayList<>(), rest = new ArrayList<>();
+        Set<String> shown = new HashSet<>();
+        for (JSONObject m : list) {
+            if (in.contains(m.optString("id")) && !named(m, key)) continue;
+            (byTitle(m, tokens) ? first : rest).add(m);
+            shown.add(m.optString("id"));
+        }
+        first.addAll(rest);
+        s.titles = first;
+        for (JSONObject m : with) if (!shown.contains(m.optString("id"))) s.with.add(m);
+        s.personFirst = !s.with.isEmpty() && (!titleFirst || s.titles.isEmpty());
+        return s;
+    }
+
     // ---------- carregamento (uma vez por abertura do app) ----------
     private static volatile List<Entry> loaded;
     private static volatile long loadedAt;
