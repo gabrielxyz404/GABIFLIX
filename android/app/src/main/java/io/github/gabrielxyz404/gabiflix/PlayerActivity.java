@@ -1063,6 +1063,7 @@ public class PlayerActivity extends Activity {
         exoOpenedAt = PlayerStart.exoOpenAt(tv, "exo".equals(player.name()), savedPoint, gx("gfAbrirNoPonto") == null);   // experimental, desligado: no emulador com latência abrir já no ponto ficou MAIS lento (o Exo busca o índice do MKV antes do 1.º dado); só com o extra de teste gfAbrirNoPonto
         if ("vlc".equals(player.name()) && gx("gfAbrirNoPonto") != null && savedPoint > PlayerStart.MIN_RESUME_MS) exoOpenedAt = savedPoint;
         glog("arranque: ponto guardado " + savedPoint + " ms, " + player.name() + (exoOpenedAt > 0 ? " abre já nele" : " abre do início"));
+        VlcEngine.testFastMedia = "media".equals(gx("gfRapido")); VlcEngine.testFastSeek = "salto".equals(gx("gfRapido"));
         player.open(url, exoOpenedAt, netCacheMs);
         player.play();
         if (surfaceNow) startSurfaceGuard();
@@ -1631,6 +1632,7 @@ public class PlayerActivity extends Activity {
                 long t = player.getTime(), len = player.getLength();
                 if (!perfTime && t > 0) { perfTime = true; slowGraceUntil = SystemClock.uptimeMillis() + 10_000; perf("tempo a andar (" + t + " ms)"); maybeReportStart(t); }
                 if (!perfPoint && perfTime && !buffering && t >= (perfWant > 0 ? perfWant + 1000 : 1)) { perfPoint = true; perf("a andar no ponto certo (" + t + " ms)"); }   // numa retomada o motor já diz t=ponto antes de ter os dados do salto: só conta quando o tempo avançou 1 s
+                if (gx("gfStartMs") != null && SystemClock.uptimeMillis() - perfT0 < 20_000) perf("t=" + t + (buffering ? " a encher" : ""));
                 if (len > 0) seek.setSeekable(true);
                 long nowT = SystemClock.uptimeMillis();
                 if (seeker.onTime(t, nowT)) seekLanded();
