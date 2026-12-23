@@ -13,10 +13,12 @@ import android.widget.TextView;
  */
 final class SkipIntroButton extends TextView {
     private final boolean tv;
-    /** {início, fim} da abertura deste episódio (ms) */
-    long[] range;
-    /** o utilizador saltou ou fechou: não volta a aparecer nesta abertura */
-    boolean done;
+    /** {início, fim} do resumo e da abertura deste episódio (ms); null = não há ou não se sabe */
+    long[] recap, intro;
+    /** o utilizador já saltou: não volta a aparecer nesse trecho */
+    boolean recapDone, introDone;
+    /** o trecho que o botão salta agora */
+    long[] now;
 
     SkipIntroButton(Context c, boolean tv) {
         super(c);
@@ -40,8 +42,18 @@ final class SkipIntroButton extends TextView {
         setVisibility(GONE);
     }
 
-    /** a cada tick: deve estar à vista neste momento? (até 1,5 s antes do fim da abertura) */
-    boolean wanted(long t) { return range != null && !done && t >= range[0] && t < range[1] - 1500; }
+    private static boolean inside(long[] r, long t) { return r != null && t >= r[0] && t < r[1] - 1500; }
+
+    /** a cada tick: deve estar à vista neste momento? (até 1,5 s antes do fim do trecho) Põe também o texto certo */
+    boolean wanted(long t) {
+        long[] r = !recapDone && inside(recap, t) ? recap : !introDone && inside(intro, t) ? intro : null;
+        if (r != null && r != now) setText(r == recap ? "Saltar resumo  ⏭" : "Saltar abertura  ⏭");
+        now = r;
+        return r != null;
+    }
+
+    /** salta o trecho à vista: devolve onde ele acaba */
+    long take() { if (now == recap) recapDone = true; else introDone = true; return now[1]; }
 
     boolean isUp() { return getVisibility() == VISIBLE; }
 }

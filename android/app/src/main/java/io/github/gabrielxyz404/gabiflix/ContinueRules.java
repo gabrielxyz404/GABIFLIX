@@ -34,7 +34,20 @@ public final class ContinueRules {
 
     /** o filme guardado na conta já está acabado (preso na lista): conta como visto */
     public static boolean stuckMovie(JSONObject st) {
-        return st != null && isFinished(st.optLong("timeOffset"), st.optLong("duration"), true);
+        return isDone(st, true);
+    }
+
+    /** o estado guardado já acabou? Se o leitor sabia onde começa o genérico deste vídeo (state.credits = {v, ms}), só conta a partir daí; senão, os números */
+    public static boolean isDone(JSONObject st, boolean movie) {
+        if (st == null) return false;
+        long off = st.optLong("timeOffset"), dur = st.optLong("duration");
+        JSONObject c = st.optJSONObject("credits");
+        if (c != null) {
+            long ms = c.optLong("ms");
+            String v = c.optString("v", "");
+            if (!v.isEmpty() && v.equals(st.optString("video_id", "")) && ms >= dur / 2 && ms > 0 && ms <= dur) return off >= ms;
+        }
+        return isFinished(off, dur, movie);
     }
 
     public enum Kind {
@@ -65,9 +78,9 @@ public final class ContinueRules {
      * watched = ids dos episódios vistos (null = não se sabe). today = "yyyy-MM-dd" (UTC).
      */
     public static Plan plan(String type, String id, JSONObject st, JSONArray videos, Set<String> watched, String today) {
-        long off = st == null ? 0 : st.optLong("timeOffset"), dur = st == null ? 0 : st.optLong("duration");
+        long off = st == null ? 0 : st.optLong("timeOffset");
         if ("movie".equals(type)) {
-            if (isFinished(off, dur, true)) return new Plan(Kind.NONE, id, 0, null);
+            if (isDone(st, true)) return new Plan(Kind.NONE, id, 0, null);
             return new Plan(Kind.RESUME, id, off >= MIN_RESUME_MS ? off : 0, null);
         }
         String vid = normId(st == null ? null : st.optString("video_id", null));
@@ -78,7 +91,7 @@ public final class ContinueRules {
             String f = firstUnwatched(videos, watched, today);
             return f == null ? new Plan(Kind.NONE, null, 0, null) : new Plan(Kind.NEXT, f, 0, null);
         }
-        if (off > 0 && isFinished(off, dur, false)) return advance(videos, known, vid, today);
+        if (off > 0 && isDone(st, false)) return advance(videos, known, vid, today);
         if (off >= MIN_RESUME_MS) return new Plan(Kind.RESUME, vid, off, null);
         if (watched != null && watched.contains(vid)) return advance(videos, known, vid, today);   // já visto e o estado não passou ao seguinte
         return new Plan(Kind.NEXT, vid, 0, null);

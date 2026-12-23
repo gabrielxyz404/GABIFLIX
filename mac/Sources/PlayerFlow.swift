@@ -338,11 +338,15 @@ final class PlayerFlow {
 
     /// O genérico final já começou? (Continuar a ver: quem fecha a meio do genérico, num filme ou num episódio, acabou de ver, mesmo antes dos 92 %.)
     private(set) var creditsSeen = false
+    /// onde começa o genérico (ms), só quando se sabe pelo vídeo ou pela legenda; 0 = palpite, não serve de regra
+    private(set) var creditsKnown: Int64 = 0
     private var noteMs: Int64 = 0, noteLen: Int64 = -1, noteAt = Date.distantPast
     func noteCredits(time: Int64, length: Int64, chapterNames: [String]?, chapterStarts: [Int64]?, lastCue: Int64) {
         guard length >= 4 * 60_000 else { return }
         if noteLen != length || Date().timeIntervalSince(noteAt) > 4 {
-            noteMs = EpisodeFlow.creditsStart(length: length, chapterNames: chapterNames, chapterStarts: chapterStarts, lastCueEnd: lastCue).ms
+            let c = EpisodeFlow.creditsStart(length: length, chapterNames: chapterNames, chapterStarts: chapterStarts, lastCueEnd: lastCue)
+            noteMs = c.ms
+            creditsKnown = c.how == "fim" ? 0 : c.ms
             noteLen = length
             noteAt = Date()
         }

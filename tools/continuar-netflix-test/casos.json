@@ -776,5 +776,73 @@
     "faltam": -1
    }
   }
+ ],
+ "guardado": [
+  {
+   "nome": "2 h, parou a 1h52 e o genérico só começa a 1h56: ainda falta ver",
+   "filme": true,
+   "estado": {
+    "video_id": "tt9",
+    "timeOffset": 6720000,
+    "duration": 7200000,
+    "credits": {
+     "v": "tt9",
+     "ms": 6960000
+    }
+   },
+   "esperado": false
+  },
+  {
+   "nome": "o mesmo filme, já no genérico",
+   "filme": true,
+   "estado": {
+    "video_id": "tt9",
+    "timeOffset": 6960000,
+    "duration": 7200000,
+    "credits": {
+     "v": "tt9",
+     "ms": 6960000
+    }
+   },
+   "esperado": true
+  },
+  {
+   "nome": "sem saber onde começa o genérico: os números de sempre",
+   "filme": true,
+   "estado": {
+    "video_id": "tt9",
+    "timeOffset": 6720000,
+    "duration": 7200000
+   },
+   "esperado": true
+  },
+  {
+   "nome": "genérico de outro episódio: não conta",
+   "filme": false,
+   "estado": {
+    "video_id": "tt1:1:2",
+    "timeOffset": 2640000,
+    "duration": 2700000,
+    "credits": {
+     "v": "tt1:1:1",
+     "ms": 2670000
+    }
+   },
+   "esperado": true
+  },
+  {
+   "nome": "genérico impossível (na primeira metade): não conta",
+   "filme": true,
+   "estado": {
+    "video_id": "tt9",
+    "timeOffset": 2400000,
+    "duration": 7200000,
+    "credits": {
+     "v": "tt9",
+     "ms": 600000
+    }
+   },
+   "esperado": false
+  }
  ]
 }

@@ -912,7 +912,8 @@ public class MainActivity extends Activity {
         if (!hasLast && entries.length() == 0 && !pick.contains("videoId")) return;
         try {
             if (hasLast) entries.put(new org.json.JSONObject().put("time", sp.getLong("time", 0)).put("length", sp.getLong("length", 0))
-                    .put("ended", sp.getBoolean("ended", false)).put("url", sp.getString("url", "")).put("videoId", sp.getString("videoId", "")));
+                    .put("ended", sp.getBoolean("ended", false)).put("url", sp.getString("url", "")).put("videoId", sp.getString("videoId", ""))
+                    .put("at", sp.getLong("at", 0)).put("credits", sp.getLong("credits", 0)));
         } catch (Exception ignored) {}
         final String pickId = pick.getString("videoId", "");
         // só apaga o que guardou DEPOIS de a página confirmar que recebeu (progressAck): se a página ainda não abriu, ou foi recarregada a meio,
@@ -920,7 +921,7 @@ public class MainActivity extends Activity {
         final int gen = ++deliverGen;
         deliverSnapshot = snapshot(sp, chain, pick);
         final String js = "(function(){var a=" + entries + ",p=" + org.json.JSONObject.quote(pickId) + ";"
-                + "function go(n){if(window.gfNativeProgress){for(var i=0;i<a.length;i++){var e=a[i];window.gfNativeProgress(e.time,e.length,e.ended,e.url,e.videoId||'');}"
+                + "function go(n){if(window.gfNativeProgress){for(var i=0;i<a.length;i++){var e=a[i];window.gfNativeProgress(e.time,e.length,e.ended,e.url,e.videoId||'',e.at||0,e.credits||0);}"
                 + "try{if(window.GabiFlixNative&&window.GabiFlixNative.progressAck)window.GabiFlixNative.progressAck('" + gen + "')}catch(x){}"
                 + "if(p&&window.gfOpenEpisodeSources)setTimeout(function(){window.gfOpenEpisodeSources(p);},1500);}else if(n<40){setTimeout(function(){go(n+1)},500);}}go(0);})()";
         final WebView target = web;
