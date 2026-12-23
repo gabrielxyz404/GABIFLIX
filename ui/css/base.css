@@ -194,3 +194,9 @@ html[data-fp-amoled][data-fp-ini] { --ini-base: #000; --ini-base-rgb: 0, 0, 0; -
 html[data-fp-amoled][data-fp-route="servico"] { --vd-base: #000 !important; background-color: #000; }
 html[data-fp-amoled][data-fp-route="servico"] body::after, html[data-fp-amoled][data-fp-ini] body::after { display: none; }
 html[data-fp-amoled] .fp-vd-top { --vd-topbg: #000 !important; }
+
+/* selo de progresso das séries nas capas (Mais tarde e Continuar a ver): branco é episódios (o vermelho continua a ser o minuto) */
+.fp-prog { position: absolute; z-index: 1; left: 6px; top: 6px; display: inline-flex; align-items: center; gap: 4px; height: 22px; padding: 0 7px 0 5px; border-radius: 99px; background: rgba(8, 8, 10, 0.82); color: #fff; font: 700 11px/1 PlusJakartaSans, system-ui, sans-serif; font-variant-numeric: tabular-nums; letter-spacing: 0; text-transform: none; pointer-events: none; white-space: nowrap; }
+.fp-prog i { width: 12px; height: 12px; border-radius: 50%; background: conic-gradient(#fff var(--p, 0%), rgba(255, 255, 255, 0.28) 0); -webkit-mask: radial-gradient(circle, transparent 3.4px, #000 4px); mask: radial-gradient(circle, transparent 3.4px, #000 4px); }
+.fp-prog.is-done { background: #F4F4F6; color: #0B0B0F; }
+.fp-prog.is-done i { width: 10px; height: 6px; margin-bottom: 3px; border-radius: 0; background: none; -webkit-mask: none; mask: none; border: solid currentColor; border-width: 0 0 2px 2px; transform: rotate(-45deg); box-sizing: border-box; }

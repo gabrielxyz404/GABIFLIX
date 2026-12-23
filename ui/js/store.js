@@ -115,6 +115,26 @@
         videos = videos || vcache.get(it._id) || null;
         return CT.plan(it.type, it._id, it.state, videos, watchedMapOf(it, videos), FP.today());
     };
+    // o selo das capas: { season, seen, total } de uma série; null enquanto a lista de episódios ou os vistos não chegaram (nunca um «0/0»)
+    S.progressOf = function (it) {
+        var videos = it && it.type === 'series' && vcache.get(it._id); if (!videos) return null;
+        var seen = {}, w = it.state && it.state.watched;
+        if (w && w !== 'null') { seen = watchedMapOf(it, videos); if (!seen) return null; }
+        var p = S.plan(it, videos), cur = p.videoId || null;
+        if (p.advancedFrom) { seen = Object.assign({}, seen); seen[p.advancedFrom] = 1; }
+        // sem nada visto nem começado, o selo é o da 1.ª temporada
+        return CT.seasonProgress(videos, seen, it.state && it.state.video_id && it.state.video_id !== 'null' ? cur : null, FP.today());
+    };
+    // listas de episódios para os selos: só das capas visíveis, duas idas à rede de cada vez
+    var want = [], wantBusy = 0;
+    function nextWanted() {
+        while (wantBusy < 2 && want.length) {
+            var w = want.shift(); wantBusy++;
+            S.loadVideos(w[0], 'series').then(done, done);
+        }
+        function done() { wantBusy--; nextWanted(); }
+    }
+    S.wantVideos = function (id) { if (!vcache.get(id) && !want.some(function (w) { return w[0] === id; })) { want.push([id]); nextWanted(); } };
     S.card = function (it) { return CT.card(it.type, it.state, S.plan(it), vcache.get(it._id) || null); };
     // a conta ainda tem o episódio acabado como «onde parou»: marca-o visto e passa ao seguinte (relê a conta primeiro, não pisa outro aparelho)
     function heal(it) {

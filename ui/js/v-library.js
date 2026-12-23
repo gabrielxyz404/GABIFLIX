@@ -270,6 +270,11 @@
                 var im = el('img'); im.alt = ''; im.decoding = 'async'; im.loading = 'lazy'; im.draggable = false; im.onerror = function () { im.remove(); }; im.onload = function () { box.classList.add('has-img'); }; im.src = d.poster; box.appendChild(im);
             }
         }
+        // o selo de progresso e, nas séries, «Série · T2» em vez do ano. Só mexe no que mudou (a capa não se volta a carregar)
+        function paintProg(r, it) {
+            var po = r.querySelector('.fp-mt-poster'), p = po && FP.progressBadge(po, it), line = r.querySelector('.fp-mt-sub');
+            if (p && line) line.textContent = FP.t(TYPE_LABEL.series) + ' \u00b7 T' + p.season;
+        }
         function sigOf(it) { var d = info(it); return [d.title, d.year, d.poster, hasNew(it) ? 1 : 0, selecting ? (sel[it._id] ? 2 : 1) : 0].join('|'); }
         function fillRow(r, it, sig) {
             var d = info(it), nw = hasNew(it), picked = selecting && sel[it._id];
@@ -283,6 +288,7 @@
             var tx = el('div', 'fp-mt-tx'); tx.appendChild(el('div', 'fp-mt-name', d.title));
             if (nwUi) tx.appendChild(el('div', 'fp-mt-sub', [FP.t(TYPE_LABEL[it.type] || ''), d.year].filter(Boolean).join(' · ')));
             a.appendChild(tx); r.appendChild(a);
+            paintProg(r, it);
             var q = el('div', 'fp-mt-quick');
             var qs = el('button', 'fp-mt-qb'); qs.type = 'button'; qs.setAttribute('data-act', 'seen'); qs.setAttribute('data-fp', 'mt-q-seen'); qs.title = FP.t('Marcar como visto'); qs.setAttribute('aria-label', qs.title); qs.appendChild(ico('seen', 18, 2));
             var qd = el('button', 'fp-mt-qb is-danger'); qd.type = 'button'; qd.setAttribute('data-act', 'remove'); qd.setAttribute('data-fp', 'mt-q-del'); qd.title = FP.t('Remover do Mais tarde'); qd.setAttribute('aria-label', qd.title); qd.appendChild(ico('trash', 18, 2));
@@ -393,6 +399,7 @@
                     var id = it._id, r = rows[id], sig = sigOf(it); want[id] = 1;
                     if (!r) { r = rows[id] = el('div'); r._id = id; r.setAttribute('data-fp', 'mt-row'); r.setAttribute('data-id', id); fillRow(r, it, sig); }
                     else if (r._sig !== sig) fillRow(r, it, sig);
+                    else paintProg(r, it);   // a lista de episódios chegou, ou viu-se um: só o selo
                     var ref = prev ? prev.nextSibling : box.firstChild;
                     if (r !== ref) box.insertBefore(r, ref);
                     prev = r;

@@ -44,6 +44,29 @@
         S.resumeDirect(meta, vid, function () { openEpisodeSources(meta, vid); });
     }
 
+    // selo das séries nas capas (Mais tarde e Continuar a ver): anel + «4/10», ou «Vista» com a temporada toda vista. Fica por cima da capa: nada muda de sítio quando chega
+    var seenIO = 'IntersectionObserver' in window ? new IntersectionObserver(function (es) {
+        es.forEach(function (e) { if (e.isIntersecting) { seenIO.unobserve(e.target); if (e.target._progId) FP.store.wantVideos(e.target._progId); } });
+    }, { rootMargin: '120px' }) : null;
+    // põe (ou tira) o selo em «box»; devolve o progresso, para quem também mostra a temporada por baixo do nome
+    FP.progressBadge = function (box, it) {
+        var old = box.querySelector(':scope > .fp-prog'), p = it.type === 'series' ? FP.store.progressOf(it) : null;
+        if (it.type === 'series' && !p && !FP.store.videosOf(it._id)) {
+            if (old && box._progId === it._id) return null;   // a lista saiu da memória: o selo que está fica, e volta a pedir-se quando a capa se vir
+            box._progId = it._id; if (seenIO) seenIO.observe(box); else FP.store.wantVideos(it._id);
+        }
+        if (!p) { if (old && box._progId !== it._id) old.remove(); return null; }
+        box._progId = it._id;
+        var all = p.seen >= p.total, label = all ? FP.t('Vista') : p.seen + '/' + p.total, sig = it._id + '|' + label;
+        if (old && old._sig === sig) return p;
+        var b = el('span', 'fp-prog' + (all ? ' is-done' : '')), ic = el('i'); b._sig = sig; b.setAttribute('data-fp', 'prog');
+        b.setAttribute('aria-label', all ? FP.t('Temporada {n} vista', { n: p.season }) : FP.t('Temporada {n}: {a} de {b} episódios vistos', { n: p.season, a: p.seen, b: p.total }));
+        if (!all) ic.style.setProperty('--p', Math.round(p.seen * 100 / p.total) + '%');
+        b.appendChild(ic); b.appendChild(el('span', null, label));
+        if (old) old.replaceWith(b); else box.appendChild(b);
+        return p;
+    };
+
     // O cartão guarda o item atual em b._it (a biblioteca troca os objetos a cada atualização): quem reaproveita o cartão só o põe em dia
     function continueCard(it) {
         var b = el('button', 'fp-nv-wide'); b.type = 'button'; b.setAttribute('data-fp', 'continue'); b.setAttribute('data-id', it._id);
@@ -67,6 +90,7 @@
         setText(b.querySelector('.fp-nv-wide-badge'), k.badge);
         var bar = b.querySelector('.fp-nv-bar'); bar.hidden = k.pct < 0;
         bar.querySelector('i').style.width = Math.max(3, k.pct).toFixed(1) + '%';
+        FP.progressBadge(b, it);
     }
 
     // navegador: a Início de sempre, com um cartão por serviço (o CineTime em largura total)

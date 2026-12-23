@@ -417,5 +417,8 @@
 "Temporada desmarcada":"Temporada desmarcada",
 "Com {n}":"Con {n}",
 "Realizado por {n}":"Dirigido por {n}",
-"Outros resultados":"Otros resultados"
+"Outros resultados":"Otros resultados",
+"Vista":"Vista",
+"Temporada {n} vista":"Temporada {n} vista",
+"Temporada {n}: {a} de {b} episódios vistos":"Temporada {n}: {a} de {b} episodios vistos"
 };

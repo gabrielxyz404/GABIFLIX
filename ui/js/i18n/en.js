@@ -454,5 +454,8 @@
 "Temporada desmarcada":"Season unmarked",
 "Com {n}":"With {n}",
 "Realizado por {n}":"Directed by {n}",
-"Outros resultados":"Other results"
+"Outros resultados":"Other results",
+"Vista":"Watched",
+"Temporada {n} vista":"Season {n} watched",
+"Temporada {n}: {a} de {b} episódios vistos":"Season {n}: {a} of {b} episodes watched"
 };

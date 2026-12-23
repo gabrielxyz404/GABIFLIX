@@ -453,5 +453,8 @@
 "Temporada desmarcada":"Saison retirée des vues",
 "Com {n}":"Avec {n}",
 "Realizado por {n}":"Réalisé par {n}",
-"Outros resultados":"Autres résultats"
+"Outros resultados":"Autres résultats",
+"Vista":"Vue",
+"Temporada {n} vista":"Saison {n} vue",
+"Temporada {n}: {a} de {b} episódios vistos":"Saison {n} : {a} épisodes vus sur {b}"
 };

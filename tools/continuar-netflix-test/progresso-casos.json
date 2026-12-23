@@ -1,0 +1,200 @@
+{
+ "hoje": "2026-12-23",
+ "videos": [
+  {
+   "id": "s:1:1",
+   "season": 1,
+   "episode": 1,
+   "released": "2024-01-01"
+  },
+  {
+   "id": "s:1:2",
+   "season": 1,
+   "episode": 2,
+   "released": "2024-01-01"
+  },
+  {
+   "id": "s:1:3",
+   "season": 1,
+   "episode": 3,
+   "released": "2024-01-01"
+  },
+  {
+   "id": "s:2:1",
+   "season": 2,
+   "episode": 1,
+   "released": "2024-01-01"
+  },
+  {
+   "id": "s:2:2",
+   "season": 2,
+   "episode": 2,
+   "released": "2024-01-01"
+  },
+  {
+   "id": "s:2:3",
+   "season": 2,
+   "episode": 3,
+   "released": "2024-01-01"
+  },
+  {
+   "id": "s:0:1",
+   "season": 0,
+   "episode": 1,
+   "released": "2024-01-01"
+  },
+  {
+   "id": "s:2:4",
+   "season": 2,
+   "episode": 4,
+   "released": "2099-01-01"
+  }
+ ],
+ "casos": [
+  {
+   "nome": "nada visto: 1.ª temporada a zero",
+   "vistos": [],
+   "cur": null,
+   "esperado": [
+    1,
+    0,
+    3
+   ]
+  },
+  {
+   "nome": "a meio da 1.ª",
+   "vistos": [
+    "s:1:1"
+   ],
+   "cur": "s:1:2",
+   "esperado": [
+    1,
+    1,
+    3
+   ]
+  },
+  {
+   "nome": "1.ª toda vista, próximo na 2.ª: conta a 2.ª",
+   "vistos": [
+    "s:1:1",
+    "s:1:2",
+    "s:1:3"
+   ],
+   "cur": "s:2:1",
+   "esperado": [
+    2,
+    0,
+    3
+   ]
+  },
+  {
+   "nome": "tudo o que estreou visto: «Vista»",
+   "vistos": [
+    "s:1:1",
+    "s:1:2",
+    "s:1:3",
+    "s:2:1",
+    "s:2:2",
+    "s:2:3"
+   ],
+   "cur": "s:2:3",
+   "esperado": [
+    2,
+    3,
+    3
+   ]
+  },
+  {
+   "nome": "tudo visto e sem próximo",
+   "vistos": [
+    "s:1:1",
+    "s:1:2",
+    "s:1:3",
+    "s:2:1",
+    "s:2:2",
+    "s:2:3"
+   ],
+   "cur": null,
+   "esperado": [
+    2,
+    3,
+    3
+   ]
+  },
+  {
+   "nome": "sem próximo conhecido: a seguir ao último visto",
+   "vistos": [
+    "s:1:1",
+    "s:1:2",
+    "s:1:3"
+   ],
+   "cur": null,
+   "esperado": [
+    2,
+    0,
+    3
+   ]
+  },
+  {
+   "nome": "o especial não conta",
+   "vistos": [
+    "s:0:1"
+   ],
+   "cur": "s:0:1",
+   "esperado": [
+    1,
+    0,
+    3
+   ]
+  },
+  {
+   "nome": "começou a meio noutra app, sem vistos",
+   "vistos": [],
+   "cur": "s:2:2",
+   "esperado": [
+    2,
+    0,
+    3
+   ]
+  },
+  {
+   "nome": "o por estrear não entra no total",
+   "vistos": [
+    "s:2:1",
+    "s:2:2",
+    "s:2:3"
+   ],
+   "cur": "s:2:3",
+   "esperado": [
+    2,
+    3,
+    3
+   ]
+  }
+ ],
+ "sem": [
+  {
+   "videos": []
+  },
+  {
+   "videos": [
+    {
+     "id": "s:2:4",
+     "season": 2,
+     "episode": 4,
+     "released": "2099-01-01"
+    }
+   ]
+  },
+  {
+   "videos": [
+    {
+     "id": "s:0:1",
+     "season": 0,
+     "episode": 1,
+     "released": "2024-01-01"
+    }
+   ]
+  }
+ ]
+}

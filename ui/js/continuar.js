@@ -78,6 +78,21 @@
         if (watched && watched[vid]) return advance();
         return P('NEXT', vid);
     };
+    // O selo das capas: os episódios vistos da temporada em que a pessoa vai (a de «cur», o próximo a ver; sem isso a do último visto, ou a 1.ª). Só estreados, sem especiais.
+    // A mesma regra de tv/SeriesProgress (casos partilhados em tools/continuar-netflix-test/progresso-casos.json). null = nada a mostrar
+    C.seasonProgress = function (videos, seen, cur, today) {
+        var eps = (videos || []).filter(function (v) { var rel = String((v && (v.released || v.firstAired)) || '').slice(0, 10); return v && v.id && (v.season == null ? 1 : v.season) > 0 && !(rel && today && rel > today); })
+            .map(function (v, i) { return { id: v.id, s: v.season == null ? 1 : v.season, e: v.episode != null ? v.episode : v.number || 0, i: i }; })
+            .sort(function (a, b) { return a.s - b.s || a.e - b.e || a.i - b.i; });
+        if (!eps.length) return null;
+        seen = seen || {};
+        var at = -1, last = -1;
+        eps.forEach(function (x, i) { if (x.id === cur) at = i; if (seen[x.id]) last = i; });
+        if (at < 0) at = last < 0 ? 0 : last;
+        if (at === last && seen[eps[at].id] && at + 1 < eps.length && !seen[eps[at + 1].id] && !cur) at++;
+        var season = eps[at].s, list = eps.filter(function (x) { return x.s === season; });
+        return { season: season, seen: list.filter(function (x) { return seen[x.id]; }).length, total: list.length };
+    };
     // "T1 E2" a partir de tt123:1:2; "" se não for um episódio
     C.episodeTag = function (videoId) {
         var p = String(videoId || '').split(':');
