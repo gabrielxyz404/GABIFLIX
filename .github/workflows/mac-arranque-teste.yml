@@ -10,10 +10,10 @@ permissions:
 
 jobs:
   medir:
-    runs-on: macos-15-intel
+    runs-on: macos-14
     timeout-minutes: 90
     env:
-      FRAMEPLAY_ARCH: x86_64
+      FRAMEPLAY_ARCH: arm64
     steps:
       - uses: actions/checkout@v4
       - uses: actions/checkout@v4
