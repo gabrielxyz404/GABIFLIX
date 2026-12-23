@@ -34,6 +34,7 @@ namespace FramePlay
         bool leftoverTried, fullscreen;
         FormWindowState stateBefore;
         Rectangle boundsBefore;
+        Size normalSize, normalClient;   // o último tamanho em janela (nem maximizada nem minimizada)
         int crashes;
         DateTime crashSince;
 
@@ -109,6 +110,20 @@ namespace FramePlay
             Marshal.StructureToPtr(r, m.LParam, false);
         }
 
+        // O WinForms guarda o tamanho em janela pela área de cliente e, ao restaurar, volta a somar-lhe uma barra de título que aqui não existe:
+        // a janela crescia 31 px a cada maximizar ou minimizar. Repõe-se o tamanho que ela tinha mesmo.
+        protected override void SetBoundsCore(int x, int y, int width, int height, BoundsSpecified specified)
+        {
+            if (!fullscreen && !normalSize.IsEmpty && new Size(width, height) == SizeFromClientSize(normalClient)) { width = normalSize.Width; height = normalSize.Height; }
+            base.SetBoundsCore(x, y, width, height, specified);
+        }
+
+        protected override void OnResize(EventArgs e)
+        {
+            if (IsHandleCreated && !fullscreen && !Win32.IsZoomed(Handle) && !Win32.IsIconic(Handle)) { normalSize = Size; normalClient = ClientSize; }
+            base.OnResize(e);
+        }
+
         protected override void OnLayout(LayoutEventArgs e) { base.OnLayout(e); PlaceOverlays(); }
 
         void PlaceOverlays()
@@ -158,10 +173,12 @@ namespace FramePlay
 
         void SaveWindow()
         {
-            var normal = fullscreen ? boundsBefore : WindowState == FormWindowState.Normal ? Bounds : RestoreBounds;
+            var normal = fullscreen ? boundsBefore : NormalBounds();
             var max = (fullscreen ? stateBefore : WindowState) == FormWindowState.Maximized;
             Data.Write("window.json", new { x = normal.X, y = normal.Y, w = normal.Width, h = normal.Height, max });
         }
+
+        Rectangle NormalBounds() => WindowState == FormWindowState.Normal ? Bounds : new Rectangle(RestoreBounds.Location, normalSize.IsEmpty ? RestoreBounds.Size : normalSize);
 
         public void ComeToFront()
         {
@@ -178,7 +195,7 @@ namespace FramePlay
             if (on)
             {
                 stateBefore = WindowState;
-                boundsBefore = WindowState == FormWindowState.Normal ? Bounds : RestoreBounds;
+                boundsBefore = NormalBounds();
                 WindowState = FormWindowState.Normal;
                 MinimumSize = Size.Empty;
                 FormBorderStyle = FormBorderStyle.None;

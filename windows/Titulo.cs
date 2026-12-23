@@ -20,6 +20,7 @@ namespace FramePlay
         public const int HTCAPTION = 2, HTMAXBUTTON = 9, HTTOP = 12;
 
         [DllImport("user32.dll")] public static extern bool IsZoomed(IntPtr h);
+        [DllImport("user32.dll")] public static extern bool IsIconic(IntPtr h);
         [DllImport("user32.dll")] public static extern int GetSystemMetricsForDpi(int index, uint dpi);
         [DllImport("user32.dll")] public static extern bool ReleaseCapture();
         [DllImport("user32.dll")] public static extern IntPtr SendMessage(IntPtr h, int msg, IntPtr w, IntPtr l);
