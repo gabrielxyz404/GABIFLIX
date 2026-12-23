@@ -1,4 +1,4 @@
-"""«Trailers» (#/trailers): entradas, um só iframe, começa sem som e o som fica, «Mais tarde»/«Guardado», ficha e volta ao mesmo sítio, dados móveis sem tocar sozinho,
+"""«Trailers» (#/trailers): entradas, um só iframe, começa sem som e o som fica, «Mais tarde»/«Guardado», ficha e volta ao mesmo sítio, dados móveis a tocar sozinho (só a poupança de dados pede toque),
 trailer recusado sai sem aviso, pausa em segundo plano, teclas no Mac, menu em ecrãs pequenos e a 125 %, nada no modo offline. YouTube de imitação: nenhum pedido sai.
 Uso: ENGINE=chromium|webkit OUT=/tmp/out BASE=http://localhost:8099 python3 trailers.py"""
 import json, os, re, sys
@@ -40,7 +40,7 @@ def run(b, prof, size=None, net=None, scale=None, query="", hash_="#/", bad=(), 
     ctx.route("https://i.ytimg.com/**", lambda r: r.fulfill(status=200, content_type="image/jpeg", body=mocks.image_bytes(r.request.url)))
     ctx.add_init_script("localStorage.setItem('authKey','x');window.__opened=[];window.open=function(u){window.__opened.push(String(u));return null}")
     ctx.add_init_script(AUTH)
-    if net: ctx.add_init_script("Object.defineProperty(navigator,'connection',{configurable:true,get:function(){return {type:'%s',addEventListener:function(){},removeEventListener:function(){}}}})" % net)
+    if net: ctx.add_init_script("Object.defineProperty(navigator,'connection',{configurable:true,get:function(){return {type:'cellular',saveData:%s,addEventListener:function(){},removeEventListener:function(){}}}})" % ("true" if net == "poupar" else "false"))
     if scale: ctx.add_init_script("localStorage.setItem('fp.settings', JSON.stringify({interfaceScale:%d}))" % scale)
     pg = ctx.new_page(); errs = []; common.collect_errors(pg, errs)
     if size: pg.set_viewport_size(size)
@@ -73,11 +73,12 @@ def main():
         check("phone: a moldura está sobre a linha atual", pg.evaluate("(()=>{var a=document.querySelector('.fp-trl-player').getBoundingClientRect(),v=document.querySelector('.is-cur .fp-trl-video').getBoundingClientRect();return Math.abs(a.top-v.top)<2&&Math.abs(a.height-v.height)<2})()"))
         check("phone: um trailer por ecrã, até por trás da barra de estado, sem cabeçalho", pg.evaluate("(()=>{var r=document.querySelector('.is-cur').getBoundingClientRect();return Math.abs(r.top)<1&&Math.abs(r.height-innerHeight)<2&&!document.querySelector('.fp-top').getClientRects().length&&!document.querySelector('.fp-bnav').hidden&&scrollY===0})()"))
         check("phone: nada nosso por cima do vídeo e o toque atravessa o leitor", pg.evaluate("(()=>{var v=document.querySelector('.is-cur .fp-trl-video').getBoundingClientRect();return [[.5,.5],[.04,.06],[.96,.94],[.96,.06],[.04,.94]].every(p=>{var e=document.elementFromPoint(v.left+v.width*p[0],v.top+v.height*p[1]);return !!e.closest('.is-cur .fp-trl-video')})})()"))
-        check("phone: a ligação ao YouTube está à vista", pg.locator(".is-cur [data-fp=trailers-youtube]").is_visible() and "watch?v=yt_" in pg.get_attribute(".is-cur [data-fp=trailers-youtube]", "href"))
+        check("phone: sem ligação nossa ao YouTube no texto", "YouTube" not in pg.inner_text(".is-cur .fp-trl-below"))
         check("phone: disposição sem sobreposições", pg.evaluate(LAYOUT)["ok"], pg.evaluate(LAYOUT))
         n0 = yt(pg)["pauses"]; pg.click(".is-cur .fp-trl-video"); pg.wait_for_timeout(300); y = yt(pg)
         check("phone: toque no vídeo pausa", y["pauses"] > n0 and y["state"] == 2, y)
-        pg.click(".is-cur .fp-trl-video"); pg.wait_for_timeout(300); check("phone: novo toque toca", yt(pg)["state"] == 1 and yt(pg)["created"] == 1)
+        check("phone: em pausa fica a nossa imagem", pg.locator(".fp-trl-player.is-on").count() == 0 and pg.evaluate("getComputedStyle(document.querySelector('.is-cur .fp-trl-go')).opacity") == "1" and pg.evaluate("getComputedStyle(document.querySelector('.is-cur').nextElementSibling.querySelector('.fp-trl-go')).opacity") == "0"); pg.wait_for_timeout(400); pg.screenshot(path=f"{OUT}/{ENGINE}-phone-pausa.png")
+        pg.click(".is-cur .fp-trl-video"); pg.wait_for_timeout(300); check("phone: novo toque toca", pg.locator(".fp-trl-player.is-on").count() == 1 and yt(pg)["state"] == 1 and yt(pg)["created"] == 1)
         pg.evaluate("window.__yt.end()"); pg.wait_for_timeout(300)
         check("phone: quando acaba, repete", yt(pg).get("seeks") == 1 and yt(pg)["state"] == 1, yt(pg))
         check("phone: imagem do seguinte já carregada", pg.evaluate("(()=>{var r=document.querySelector('.is-cur').nextElementSibling,i=r.querySelector('.fp-trl-video img');return !!i&&i.complete&&i.naturalWidth>0&&r.querySelector('.fp-trl-bg').classList.contains('is-ready')})()"))
@@ -109,11 +110,16 @@ def main():
 
         ctx, st, pg, errs, metas = run(b, "phone", net="cellular", hash_="#/trailers")
         pg.wait_for_selector("[data-fp=trailers-row]", timeout=20000); pg.wait_for_timeout(1500)
-        check("dados móveis: não toca sozinho", frames(pg) == 0 and yt(pg)["created"] == 0, frames(pg))
+        check("dados móveis: toca sozinho, sem som", frames(pg) == 1 and yt(pg)["state"] == 1 and yt(pg)["muted"] is True, yt(pg))
+        roll(pg); pg.wait_for_timeout(1200); check("dados móveis: o seguinte começa sozinho", yt(pg)["state"] == 1 and yt(pg)["id"].endswith(cur(pg)), yt(pg)); ctx.close()
+
+        ctx, st, pg, errs, metas = run(b, "phone", net="poupar", hash_="#/trailers")
+        pg.wait_for_selector("[data-fp=trailers-row]", timeout=20000); pg.wait_for_timeout(1500)
+        check("poupança de dados: não toca sozinho", frames(pg) == 0 and yt(pg)["created"] == 0, frames(pg))
         pg.screenshot(path=f"{OUT}/{ENGINE}-phone-dados-moveis.png")
         pg.locator(".fp-trl-video").first.click(); pg.wait_for_timeout(900)
-        check("dados móveis: o toque toca", frames(pg) == 1 and yt(pg)["state"] == 1)
-        roll(pg); pg.wait_for_timeout(1000); check("dados móveis: o seguinte pede outro toque", yt(pg)["state"] != 1 and not pg.locator(".fp-trl-player.is-on").count(), yt(pg))
+        check("poupança de dados: o toque toca", frames(pg) == 1 and yt(pg)["state"] == 1)
+        roll(pg); pg.wait_for_timeout(1000); check("poupança de dados: o seguinte pede outro toque", yt(pg)["state"] != 1 and not pg.locator(".fp-trl-player.is-on").count(), yt(pg))
         ctx.close()
 
         ctx, st, pg, errs, metas = run(b, "phone", hash_="#/trailers")
