@@ -31,7 +31,10 @@ public class TvSearchActivity extends TvBase {
     private int seq = 0;
     private final Runnable run = this::search;
     private final List<TextView> segViews = new java.util.ArrayList<>();
-    private int segSel;                   // 0 Tudo, 1 Filmes, 2 Séries
+    private int segSel;                   // 0 Tudo, 1 Filmes, 2 Séries, 3 «Com …» (a secção da pessoa, só quando o termo é um ator ou realizador)
+    private LocalSearch.Person person;
+    private List<JSONObject> with = new java.util.ArrayList<>();
+    private android.widget.ImageView face;
     private int phase;                    // o texto de estado: 0 nenhum, 1 «a procurar mais…», 2 final, 3 sem ligação para procurar mais
     private String statusQ = "";
     private boolean focusWhenResults;     // a pessoa carregou em "Procurar" e ainda espera pelos resultados para entrar na grelha
@@ -90,12 +93,13 @@ public class TvSearchActivity extends TvBase {
         seg.setBackground(Ui.round(0xFF1A1A1E, Ui.du(this, 12)));
         seg.setPadding(Ui.du(this, 6), Ui.du(this, 6), Ui.du(this, 6), Ui.du(this, 6));
         String[] names = {Tr.t("Tudo"), Tr.t("Filmes"), Tr.t("Séries")};
-        for (int i = 0; i < 3; i++) {
+        for (int i = 0; i < 4; i++) {
             final int idx = i;
-            TextView t = Ui.textPx(this, names[i], 28, true, 0xFFE6E6EA);
+            TextView t = Ui.textPx(this, i < 3 ? names[i] : "", 28, true, 0xFFE6E6EA);
+            if (i == 3) { t.setVisibility(android.view.View.GONE); t.setMaxLines(1); }
             t.setGravity(android.view.Gravity.CENTER); t.setFocusable(true); t.setClickable(true);
             t.setPadding(Ui.du(this, 44), Ui.du(this, 12), Ui.du(this, 44), Ui.du(this, 12));
-            t.setContentDescription(names[i]);
+            if (i < 3) t.setContentDescription(names[i]);
             t.setOnClickListener(v -> { segSel = idx; paintSeg(); applyFilter(); });
             seg.addView(t, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
             segViews.add(t);
@@ -106,8 +110,18 @@ public class TvSearchActivity extends TvBase {
         root.addView(seg, sl);
 
         status = Ui.text(this, "", 16, false, Ui.MUTED);
-        status.setPadding(Ui.dp(this, 4), Ui.dp(this, 12), 0, Ui.dp(this, 4));
-        root.addView(status);
+        status.setPadding(Ui.dp(this, 4), 0, 0, 0);
+        LinearLayout line = new LinearLayout(this);
+        line.setOrientation(LinearLayout.HORIZONTAL);
+        line.setGravity(android.view.Gravity.CENTER_VERTICAL);
+        line.setPadding(0, Ui.dp(this, 12), 0, Ui.dp(this, 4));
+        face = new android.widget.ImageView(this);   // a foto da pessoa, ao lado da contagem
+        face.setVisibility(android.view.View.GONE);
+        LinearLayout.LayoutParams fl = new LinearLayout.LayoutParams(Ui.dp(this, 40), Ui.dp(this, 40));
+        fl.rightMargin = Ui.dp(this, 8);
+        line.addView(face, fl);
+        line.addView(status);
+        root.addView(line);
 
         FrameLayout box = new FrameLayout(this);
         grid = PosterAdapter.list(this);
@@ -169,15 +183,17 @@ public class TvSearchActivity extends TvBase {
     private void search() {
         String q = input.getText().toString().trim();
         final int my = ++seq;
-        if (q.length() < 2) { shown = new java.util.ArrayList<>(); phase = 0; adapter.set(null); status.setText(""); return; }
+        if (q.length() < 2) { shown = new java.util.ArrayList<>(); setPerson(null); phase = 0; adapter.set(null); status.setText(""); return; }
         status.setText(Tr.t("A procurar…"));
         final Set<String> lids = new HashSet<>();
+        final List<JSONObject> raws = java.util.Collections.synchronizedList(new java.util.ArrayList<>()), cineFound = new java.util.ArrayList<>();
         Net.async(() -> {
             // 1) nos catálogos do FramePlay, pelo nome em português (aparece já, sem esperar o Cinemeta); 2) no Cinemeta, para o resto
             List<JSONObject> local = LocalSearch.search(LocalSearch.index(), q, 40);
             for (JSONObject l : local) lids.add(l.optString("id"));
             if (!local.isEmpty()) Net.MAIN.post(() -> {
                 if (my != seq || !alive()) return;
+                setPerson(null);
                 show(local, q);
                 phase = 1;
                 refreshStatus();
@@ -185,10 +201,11 @@ public class TvSearchActivity extends TvBase {
             });
             // 3) o addon TMDB pesquisa nos nomes da língua da app («a besta» -> «Beast»), ao mesmo tempo que o Cinemeta; ordem: local, TMDB, Cinemeta
             final java.util.concurrent.atomic.AtomicReference<List<JSONObject>> tm = new java.util.concurrent.atomic.AtomicReference<>();
-            Thread tt = new Thread(() -> tm.set(Conta.tmdbSearch(LocalSearch.splitYear(q)[0])), "gf-tmdb");
+            Thread tt = new Thread(() -> tm.set(Conta.tmdbSearch(LocalSearch.splitYear(q)[0], Tr.lang(), u -> Net.get(u, 8000), raws)), "gf-tmdb");
             tt.setPriority(Thread.NORM_PRIORITY - 1); tt.start();
             List<JSONObject> cine = Conta.search(q);
             try { tt.join(10000); } catch (InterruptedException e) { Thread.currentThread().interrupt(); }
+            synchronized (cineFound) { cineFound.addAll(cine); }
             return LocalSearch.merge(LocalSearch.merge(local, tm.get()), cine);
         }, (list, err) -> {
             if (my != seq || !alive()) return;
@@ -198,10 +215,23 @@ public class TvSearchActivity extends TvBase {
                 return;
             }
             list = LocalSearch.clean(list, q, lids, LocalSearch.POSTER_FAILED);
+            List<JSONObject> raw, cine;
+            synchronized (raws) { raw = new java.util.ArrayList<>(raws); }
+            synchronized (cineFound) { cine = new java.util.ArrayList<>(cineFound); }
+            LocalSearch.Person p = LocalSearch.person(raw, LocalSearch.splitYear(q)[0]);
+            boolean onGrid = grid.hasFocus();
             show(list, q);
+            if (p != null) {
+                LocalSearch.Split s = LocalSearch.split(p, shown, cine, lids, q);
+                shown = s.titles; with = s.with;
+                if (with.isEmpty()) setPerson(null);
+                else { setPerson(p); if (s.personFirst) { segSel = 3; paintSeg(); } }
+                applyFilter();
+                if (onGrid && !grid.hasFocus()) focusGridFirst(0);
+            }
             phase = 2;
             refreshStatus();
-            if (list.isEmpty()) focusWhenResults = false; else focusGridIfReady();
+            if (adapter.getItemCount() == 0) focusWhenResults = false; else focusGridIfReady();
         });
     }
 
@@ -209,7 +239,8 @@ public class TvSearchActivity extends TvBase {
     private String shownQ = "";
     private final Runnable resort = () -> {
         if (!alive() || shown.isEmpty()) return;
-        shown = LocalSearch.clean(shown, shownQ, new HashSet<String>(), LocalSearch.POSTER_FAILED);
+        if (person == null) shown = LocalSearch.clean(shown, shownQ, new HashSet<String>(), LocalSearch.POSTER_FAILED);
+        else java.util.Collections.sort(shown, (a, b) -> Boolean.compare(LocalSearch.POSTER_FAILED.contains(a.optString("id")), LocalSearch.POSTER_FAILED.contains(b.optString("id"))));   // a ordem (títulos primeiro) fica
         applyFilter();
     };
 
@@ -223,17 +254,41 @@ public class TvSearchActivity extends TvBase {
         applyFilter();
     }
 
+    /** o 4.º botão («Com Pedro Pascal») e a foto; null esconde-os (e sai da secção) */
+    private void setPerson(LocalSearch.Person p) {
+        person = p;
+        TextView t = segViews.get(3);
+        if (p == null) {
+            with = new java.util.ArrayList<>();
+            face.setVisibility(android.view.View.GONE);
+            t.setVisibility(android.view.View.GONE);
+            if (segSel == 3) { segSel = 0; paintSeg(); }
+            return;
+        }
+        String label = Tr.f(p.director ? "Realizado por %s" : "Com %s", p.name);
+        t.setText(label); t.setContentDescription(label); t.setVisibility(android.view.View.VISIBLE);
+    }
+
     /** a grelha mostra só o tipo escolhido dos resultados já obtidos (sem nova pesquisa) e a contagem acompanha */
     private void applyFilter() {
-        List<JSONObject> f = LocalSearch.byType(shown, segSel);
-        adapter.set(f);
+        adapter.set(current());
+        boolean faceOn = segSel == 3 && person != null && !person.photo.isEmpty();
+        face.setVisibility(faceOn ? android.view.View.VISIBLE : android.view.View.GONE);
+        if (faceOn) com.bumptech.glide.Glide.with(TvImages.safe(this)).load(person.photo).circleCrop().into(face);
         refreshStatus();
     }
 
+    /** «Com …» ou os resultados por título; sem nenhum título (tudo é da pessoa), «Tudo» mostra o que é dela */
+    private List<JSONObject> current() {
+        if (segSel == 3) return with;
+        return LocalSearch.byType(shown.isEmpty() ? with : shown, segSel);
+    }
+
     private void refreshStatus() {
-        int n = LocalSearch.byType(shown, segSel).size();
-        if (phase == 1) status.setText(Tr.f("%d resultados · a procurar mais…", n));
-        else if (phase == 2) status.setText(shown.isEmpty() ? Tr.f("Nada encontrado para \"%s\".", statusQ) : Tr.f("%d resultados", n));
+        int n = current().size();
+        if (segSel == 3 && person != null) status.setText(Tr.f(person.director ? "%1$d títulos realizados por %2$s" : "%1$d títulos com %2$s", n, person.name));
+        else if (phase == 1) status.setText(Tr.f("%d resultados · a procurar mais…", n));
+        else if (phase == 2) status.setText(shown.isEmpty() && with.isEmpty() ? Tr.f("Nada encontrado para \"%s\".", statusQ) : Tr.f("%d resultados", n));
         else if (phase == 3) status.setText(Tr.f("%d resultados · sem ligação para procurar mais", n));
     }
 

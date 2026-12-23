@@ -27,6 +27,11 @@ final class Ui {
     private Ui() {}
 
     static final int BG = 0xFF000000;
+    /** «Fundo preto puro» (Início, folha da conta): é do ecrã desta TV, não do perfil */
+    static boolean amoled(android.content.Context c) { return c.getSharedPreferences("gf-tv-ui", android.content.Context.MODE_PRIVATE).getBoolean("amoled", false); }
+    static void setAmoled(android.content.Context c, boolean on) { c.getSharedPreferences("gf-tv-ui", android.content.Context.MODE_PRIVATE).edit().putBoolean("amoled", on).apply(); }
+    /** a cor de fundo de um ecrã: preto se a opção está ligada */
+    static int bg(android.content.Context c, int normal) { return amoled(c) ? 0xFF000000 : normal; }
     static final int CARD = 0xFF17171A;
     static final int TEXT = 0xFFFFFFFF;
     static final int MUTED = 0xB3FFFFFF;

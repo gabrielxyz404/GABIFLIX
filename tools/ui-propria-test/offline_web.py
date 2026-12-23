@@ -116,7 +116,7 @@ def run():
         check("aviso: dá para traduzir do inglês", "dá para traduzir do inglês" in pg.inner_text("[data-fp=dl-page]")); pg.screenshot(path=OUT + "/sem-legendas-traduz.png")
         push(pg, state())
         check("cada perfil vê só as suas", "De outro perfil" not in t)
-        check("barra de baixo: quarto separador escolhido", pg.locator(".fp-bnav .fp-tab").count() == 4 and pg.locator("[data-fp=tab-download].selected").count() == 1)
+        check("barra de baixo: três separadores, sem o das transferências", pg.locator(".fp-bnav .fp-tab").count() == 3 and pg.locator("[data-fp=tab-download], .fp-tab.selected").count() == 0 and pg.is_visible(".fp-top-back"))
         of = pg.evaluate("[...document.querySelectorAll('.fp-tab-label')].filter(e=>e.scrollWidth>e.parentNode.clientWidth).length")
         check("os rótulos cabem", of == 0, of)
         pg.screenshot(path=OUT + "/transferencias.png")
@@ -162,7 +162,7 @@ def run():
             if name == "navegador": ctx.add_init_script("localStorage.setItem('fp.auth2',JSON.stringify({key:'fake-auth-key',email:'t@example.com'}))")
             pg = ctx.new_page(); pg.on("pageerror", lambda e: errs.append(str(e)[:200]))
             pg.goto(BASE + "/ui/index.html#/detail/movie/" + MOVIE); pg.wait_for_selector(".fp-d-play", timeout=20000); pg.wait_for_timeout(2000)
-            check(name + ": sem botão nem separador", pg.locator("[data-fp=dl-btn]").count() == 0 and pg.locator("[data-fp=tab-download]").count() == 0)
+            check(name + ": sem botão nem entrada", pg.locator("[data-fp=dl-btn]").count() == 0 and pg.locator("[data-fp=tab-download]").count() == 0)
             if name.startswith("app"):
                 pg.screenshot(path=OUT + "/ficha-antes.png")
             ctx.close()

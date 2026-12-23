@@ -106,9 +106,33 @@ key DPAD_DOWN DPAD_DOWN; shot t-ficha-serie-muitas-temporadas-baixo 2
 # foco nas abas das temporadas (sobe das «Semelhantes»), depois até à última aba: tem de ficar dentro do ecrã e, se comprida, com reticências
 key DPAD_UP; shot t-ficha-serie-temporadas-sobe1 1
 key DPAD_UP; shot t-ficha-serie-temporadas-sobe2 1
+key DPAD_UP; shot t-ficha-serie-temporadas-sobe3 1   # com o botão «Marcar temporada como vista» há um passo a mais até às abas
 key DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT; shot t-ficha-serie-temporadas-meio 2
 key DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT; shot t-ficha-serie-temporadas-ultima 2
 tela_meta '{"id":"tt0000000","type":"movie","name":"Título que não existe"}'; espera TvDetailActivity 30; shot t-ficha-erro-semdados 10
+
+# «Marcar temporada como vista» (conta e biblioteca de mentira): o botão por baixo das temporadas, a janela com «Anular», os vistos nos episódios e «Desmarcar»
+printf "am start -n $PKG/.tv.TvHomeActivity --es gfTestApi http://127.0.0.1:9 --es gfTestMeta '%s'\n" '{"id":"tt0903747","type":"series","name":"Breaking Bad"}' > "$OUT/gm.sh"
+adb push "$OUT/gm.sh" /data/local/tmp/gm.sh >/dev/null 2>&1
+adb shell am force-stop $PKG; sleep 2; adb shell input keyevent DPAD_RIGHT; adb shell sh /data/local/tmp/gm.sh >/dev/null 2>&1
+espera TvDetailActivity 30; sleep 14
+key DPAD_DOWN; key DPAD_UP; shot t-temporada-botao 2
+key DPAD_CENTER; sleep 3; shot t-temporada-marcada-janela 1
+key DPAD_CENTER; sleep 1; shot t-temporada-marcada 2
+key DPAD_CENTER; sleep 3; key DPAD_DOWN; key DPAD_CENTER; sleep 3; shot t-temporada-anulada 2
+# pesquisa por ator: a secção «Com …» (4.º botão) e, pelo apelido, os títulos primeiro
+tela_abre --es gfTestQuery "'pedro pascal'"; espera TvSearchActivity 30; sleep 28; shot t-pesquisa-ator 1
+tela_abre --es gfTestQuery pascal; espera TvSearchActivity 30; sleep 28; shot t-pesquisa-ator-apelido 1
+adb shell pm clear $PKG >/dev/null 2>&1; sleep 2
+
+# folha da conta (perfil e definições da TV): nada de Transferências. «Fundo preto puro»: antes, ligar pela folha, depois (Início e página de serviço)
+tela_abre --es gfTestScreen account; espera TvHomeActivity 45; sleep 8; shot t-conta-folha 1
+key DPAD_DOWN DPAD_DOWN DPAD_DOWN DPAD_DOWN; shot t-conta-folha-fundo-preto 1
+key DPAD_CENTER; sleep 3
+tela_abre; espera TvHomeActivity 45; sleep 8; shot t-fundo-preto-inicio 2
+key DPAD_DOWN DPAD_DOWN DPAD_DOWN; shot t-fundo-preto-inicio-baixo 2
+cat_tela prime 0 fundo-preto-prime "DPAD_DOWN"
+adb shell pm clear $PKG >/dev/null 2>&1; sleep 2
 
 # escolha de fonte (lista de fontes de mentira; não abre o leitor)
 tela_abre --ez gfTestPicker true; sleep 6; shot t-fontes 3

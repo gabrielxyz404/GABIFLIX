@@ -95,7 +95,7 @@ public class TvCatalogActivity extends TvBase {
         color = Ui.parseColor(service.color, 0xFFFFFFFF);
         accent = color;
         accent2 = Ui.accent2(service.id, color);
-        final int ambient = Ui.ambient(service.id, color);   // o tom do serviço, muito escuro, o mesmo em toda a página (nunca preto)
+        final int ambient = Ui.bg(this, Ui.ambient(service.id, color));   // o tom do serviço, muito escuro, o mesmo em toda a página (nunca preto)
         ambientRgb = ambient & 0xFFFFFF;
         ambientColor = ambient;
         getWindow().getDecorView().setBackgroundColor(ambient);
@@ -233,7 +233,8 @@ public class TvCatalogActivity extends TvBase {
         featured = null; spotPending = null; gridView = null; outer = null; genreBar = null; tlView = null; segViews.clear();
         marvelCol = null; marvelCollapsed = false; content.setClipChildren(true); brandSeg.clear();
         boolean marvel = service.id.equals("disney") && service.tabs[idx].equals("Marvel");   // tema vermelho só na Marvel
-        stageView.setBackgroundColor(marvel ? MARVEL_BG : ambientColor); getWindow().getDecorView().setBackgroundColor(marvel ? MARVEL_BG : ambientColor); int tint = marvel ? MARVEL_RED : (0xFF << 24) | ((((color >> 16) & 0xFF) / 2) << 16) | ((((color >> 8) & 0xFF) / 2) << 8) | ((color & 0xFF) / 2);   // a cor do serviço, escurecida
+        final int marvelBg = Ui.bg(this, MARVEL_BG);
+        stageView.setBackgroundColor(marvel ? marvelBg : ambientColor); getWindow().getDecorView().setBackgroundColor(marvel ? marvelBg : ambientColor); int tint = marvel ? MARVEL_RED : (0xFF << 24) | ((((color >> 16) & 0xFF) / 2) << 16) | ((((color >> 8) & 0xFF) / 2) << 8) | ((color & 0xFF) / 2);   // a cor do serviço, escurecida
         headerView.setBackground(new android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM, new int[]{tint, tint & 0xFFFFFF}));   // faixa que desvanece para baixo (sem aresta dura), em todos os serviços
         nameView.setTextColor(0xFFFFFFFF);   // o nome do serviço a branco: o azul/roxo/vermelho do serviço não se lia sobre a faixa
         spotBox.removeCallbacks(spotApply);
@@ -241,7 +242,7 @@ public class TvCatalogActivity extends TvBase {
         boolean home = name.equals("Início");   // só a página inicial prolonga a imagem por trás da 1.ª fila
         if (spotFade != null) {
             spotFade.setVisibility(home ? View.GONE : View.VISIBLE); spotFadeLong.setVisibility(home ? View.VISIBLE : View.GONE); spotCover.setVisibility(home ? View.GONE : View.VISIBLE);
-            spotCover.setBackgroundColor(marvel ? MARVEL_BG : 0xFF << 24 | ambientRgb);
+            spotCover.setBackgroundColor(marvel ? marvelBg : 0xFF << 24 | ambientRgb);
         }
         List<Services.Section> secs = Services.sections(service, name);
         if (secs.size() == 2 && secs.get(0).timeline) showMarvel(secs.get(0), secs.get(1));
