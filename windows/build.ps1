@@ -4,10 +4,11 @@ $ErrorActionPreference = 'Stop'
 $here = $PSScriptRoot
 $version = (Get-Content "$here/../VERSAO" -Raw).Trim()
 if ($version -notmatch '^\d+\.\d+$') { $version = "$(($version -split '\.')[0]).$(($version -split '\.')[1])" }
-dotnet build "$here/FramePlay.csproj" -c Release -p:Platform=$Arch -p:Version="$version.$Build.0" -p:FileVersion="$version.$Build.0" -nologo -v:minimal
+dotnet build "$here/FramePlay.csproj" -c Release -p:Platform=$Arch -p:Version="$version.$Build.0" -p:FileVersion="$version.$Build.0" -nologo -v:minimal | ForEach-Object { if ($_ -match ': error ') { Write-Host "::error::$($_ -replace '^.*[\\/]')" }; $_ }
 if ($LASTEXITCODE) { throw "a compilação falhou" }
-(Get-Content "$here/obj/project.assets.json" -Raw | ConvertFrom-Json).libraries.PSObject.Properties.Name | Where-Object { $_ -match '^(LibVLCSharp|Microsoft\.Web\.WebView2|VideoLAN\.)' } |
-  ForEach-Object { New-Item "$here/dist" -ItemType Directory -Force | Out-Null; "pacote $_" | Tee-Object -Append "$here/dist/medidas.txt" }
+New-Item "$here/dist" -ItemType Directory -Force | Out-Null
+Select-String -Path "$here/obj/project.assets.json" -Pattern '"((?:LibVLCSharp|Microsoft\.Web\.WebView2|VideoLAN\.LibVLC\.Windows)/[\d.]+)": *\{' -AllMatches |
+  ForEach-Object { $_.Matches } | ForEach-Object { $_.Groups[1].Value } | Sort-Object -Unique | ForEach-Object { "pacote $_" | Tee-Object -Append "$here/dist/medidas.txt" }
 $out = "$here/bin/$Arch/Release/net481"
 $dist = "$here/dist/$($Arch.ToLower())"
 Remove-Item $dist -Recurse -Force -ErrorAction SilentlyContinue
