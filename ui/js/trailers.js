@@ -78,7 +78,7 @@
 
     // ---------- o leitor (um só) ----------
     function Player(onDead) {
-        var wrap = el('div', 'fp-tl-player'), ifr = null, yt = null, ready = false, want = null, playing = false, gone = false;
+        var wrap = el('div', 'fp-trl-player'), ifr = null, yt = null, ready = false, want = null, playing = false, gone = false;
         function sound() { if (soundOn) yt.unMute(); else yt.mute(); }
         function load() {
             if (!ready || !want) return;
@@ -124,7 +124,7 @@
                 want = { it: it, play: true };
                 if (!ifr) {
                     want.first = true;
-                    ifr = document.createElement('iframe'); ifr.className = 'fp-tl-frame'; ifr.title = FP.t('Trailer'); ifr.setAttribute('data-fp', 'trailers-frame');
+                    ifr = document.createElement('iframe'); ifr.className = 'fp-trl-frame'; ifr.title = FP.t('Trailer'); ifr.setAttribute('data-fp', 'trailers-frame');
                     ifr.setAttribute('allow', 'autoplay; fullscreen; picture-in-picture; encrypted-media'); ifr.setAttribute('allowfullscreen', ''); ifr.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
                     ifr.setAttribute('sandbox', 'allow-scripts allow-same-origin');
                     var origin = /^https?:/.test(location.protocol) ? '&origin=' + encodeURIComponent(location.origin) : '';
@@ -142,12 +142,12 @@
 
     // ---------- peças ----------
     function button(cls, fp, path, label, iconOnly) {
-        var b = el('button', 'fp-tl-btn ' + cls); b.type = 'button'; b.setAttribute('data-fp', fp);
+        var b = el('button', 'fp-trl-btn ' + cls); b.type = 'button'; b.setAttribute('data-fp', fp);
         function set(p, l) { b.textContent = ''; b.appendChild(FP.svg(p, 18, p === ICO_PLAY, 1.8)); if (!iconOnly) b.appendChild(el('span', null, l)); b.setAttribute('aria-label', l); }
         set(path, label); b.set = set; return b;
     }
     function newIn(it) {
-        var s = FP.service(it.svc), p = el('p', 'fp-tl-new'), t = FP.t('Novo em {a}', { a: '\u0001' }).split('\u0001');
+        var s = FP.service(it.svc), p = el('p', 'fp-trl-new'), t = FP.t('Novo em {a}', { a: '\u0001' }).split('\u0001');
         var n = el('b', null, s.name); n.style.color = s.fg;
         p.appendChild(document.createTextNode(t[0])); p.appendChild(n); if (t[1]) p.appendChild(document.createTextNode(t[1]));
         return p;
@@ -157,7 +157,7 @@
     function save(it) { FP.store.setInLibrary({ id: it.id, type: it.type, name: it.name, poster: it.poster }, !FP.store.inLibrary(it.id)).catch(function () {}); }
     function openTitle(it) { FP.openTitle({ id: it.id, type: it.type, name: it.name, en: it.en, poster: it.poster, background: it.background, releaseInfo: it.year }, it.svc); }
     function status(page, text, retry) {
-        var m = el('div', 'fp-tl-msg'); m.setAttribute('role', 'status'); m.appendChild(el('p', null, text));
+        var m = el('div', 'fp-trl-msg'); m.setAttribute('role', 'status'); m.appendChild(el('p', null, text));
         if (retry) { var b = button('is-main', 'trailers-retry', ICO_PLAY, FP.t('Tentar de novo')); b.firstChild.remove(); b.addEventListener('click', retry); m.appendChild(b); }
         page.replaceChildren(m);
     }
@@ -165,16 +165,16 @@
 
     // ---------- telemóvel: lista ----------
     function listView(page, feed, cleanups) {
-        var list = el('div', 'fp-tl-list'), rows = [], cur = -1, timer = 0, dead = false;
+        var list = el('div', 'fp-trl-list'), rows = [], cur = -1, timer = 0, dead = false;
         var player = Player(function (it) {
             var i = feed.items.indexOf(it); if (i < 0) return;
             drop(feed, it); rows[i].el.remove(); rows.splice(i, 1); cur = -1; settle(); more();
         });
         list.appendChild(player.el);
         function row(it) {
-            var box = el('article', 'fp-tl-row'); box.setAttribute('data-fp', 'trailers-row'); box.setAttribute('data-title', it.id);
-            var video = el('button', 'fp-tl-video'); video.type = 'button'; video.setAttribute('aria-label', FP.t('Trailer de {n}', { n: FP.nm(it) })); video.appendChild(thumb(it)); video.appendChild(el('span', 'fp-tl-go')).appendChild(FP.svg(ICO_PLAY, 20, true));
-            var bar = el('div', 'fp-tl-bar'), tx = el('button', 'fp-tl-name'); tx.type = 'button'; tx.setAttribute('data-fp', 'trailers-nome'); tx.appendChild(el('span', 'fp-tl-t', FP.nm(it))); tx.appendChild(newIn(it));
+            var box = el('article', 'fp-trl-row'); box.setAttribute('data-fp', 'trailers-row'); box.setAttribute('data-title', it.id);
+            var video = el('button', 'fp-trl-video'); video.type = 'button'; video.setAttribute('aria-label', FP.t('Trailer de {n}', { n: FP.nm(it) })); video.appendChild(thumb(it)); video.appendChild(el('span', 'fp-trl-go')).appendChild(FP.svg(ICO_PLAY, 20, true));
+            var bar = el('div', 'fp-trl-bar'), tx = el('button', 'fp-trl-name'); tx.type = 'button'; tx.setAttribute('data-fp', 'trailers-nome'); tx.appendChild(el('span', 'fp-trl-t', FP.nm(it))); tx.appendChild(newIn(it));
             var snd = button('is-sound', 'trailers-som', soundOn ? ICO_SOUND : ICO_MUTE, FP.t('Som'), true), later = button('is-later', 'trailers-tarde', ICO_PLUS, FP.t('Mais tarde'));
             var r = { el: box, video: video, it: it, later: later, snd: snd };
             video.addEventListener('click', function () { select(rows.indexOf(r)); player.play(it); });
@@ -227,16 +227,16 @@
     // ---------- Mac e janelas largas: um de cada vez ----------
     function oneView(page, feed, cleanups) {
         var dead = false, it = null, wheelAt = 0;
-        var col = el('div', 'fp-tl-col'), head = el('div', 'fp-tl-head'), count = el('span', 'fp-tl-count'), stage = el('div', 'fp-tl-stage'), video = el('button', 'fp-tl-video');
+        var col = el('div', 'fp-trl-col'), head = el('div', 'fp-trl-head'), count = el('span', 'fp-trl-count'), stage = el('div', 'fp-trl-stage'), video = el('button', 'fp-trl-video');
         stage.tabIndex = -1; video.type = 'button'; stage.appendChild(video);
         var player = Player(function (x) { drop(feed, x); show(feed.at); });
         stage.appendChild(player.el);
-        var bar = el('div', 'fp-tl-bar'), name = el('button', 'fp-tl-name'); name.type = 'button'; name.setAttribute('data-fp', 'trailers-nome');
+        var bar = el('div', 'fp-trl-bar'), name = el('button', 'fp-trl-name'); name.type = 'button'; name.setAttribute('data-fp', 'trailers-nome');
         var later = button('is-later', 'trailers-tarde', ICO_PLUS, FP.t('Mais tarde')), snd = button('', 'trailers-som', ICO_MUTE, FP.t('Som')), info = button('', 'trailers-ficha', ICO_INFO, FP.t('Ficha'));
-        var up = button('fp-tl-up', 'trailers-antes', ICO_UP, FP.t('Anterior'), true), down = button('fp-tl-down', 'trailers-depois', ICO_DOWN, FP.t('Seguinte'), true);
+        var up = button('fp-trl-up', 'trailers-antes', ICO_UP, FP.t('Anterior'), true), down = button('fp-trl-down', 'trailers-depois', ICO_DOWN, FP.t('Seguinte'), true);
         bar.appendChild(name); bar.appendChild(later); bar.appendChild(snd); bar.appendChild(info);
-        var hint = el('p', 'fp-tl-hint', FP.t('↑ ↓ mudar de trailer   M som   G guardar em Mais tarde'));
-        var arrows = el('div', 'fp-tl-arrows'); arrows.appendChild(up); arrows.appendChild(down);
+        var hint = el('p', 'fp-trl-hint', FP.t('↑ ↓ mudar de trailer   M som   G guardar em Mais tarde'));
+        var arrows = el('div', 'fp-trl-arrows'); arrows.appendChild(up); arrows.appendChild(down);
         col.appendChild(head); col.appendChild(stage); col.appendChild(bar); col.appendChild(hint);
         function paintSound() { snd.set(soundOn ? ICO_SOUND : ICO_MUTE, FP.t('Som')); snd.setAttribute('aria-pressed', soundOn ? 'true' : 'false'); }
         function show(i) {
@@ -248,8 +248,8 @@
             if (!col.isConnected) page.replaceChildren(col, arrows);
             player.keepSound(); feed.at = i; it = feed.items[i];
             head.replaceChildren(newIn(it), count); count.textContent = FP.t('{a} de {b}', { a: i + 1, b: feed.items.length + feed.queue.length });
-            video.replaceChildren(thumb(it)); video.appendChild(el('span', 'fp-tl-go')).appendChild(FP.svg(ICO_PLAY, 26, true)); video.setAttribute('aria-label', FP.t('Trailer de {n}', { n: FP.nm(it) }));
-            name.replaceChildren(el('span', 'fp-tl-t', FP.nm(it)), el('span', 'fp-tl-m', [it.type === 'series' ? FP.t('Série') : FP.t('Filme'), it.year, it.genre && FP.t(it.genre)].filter(Boolean).join(' · ')));
+            video.replaceChildren(thumb(it)); video.appendChild(el('span', 'fp-trl-go')).appendChild(FP.svg(ICO_PLAY, 26, true)); video.setAttribute('aria-label', FP.t('Trailer de {n}', { n: FP.nm(it) }));
+            name.replaceChildren(el('span', 'fp-trl-t', FP.nm(it)), el('span', 'fp-trl-m', [it.type === 'series' ? FP.t('Série') : FP.t('Filme'), it.year, it.genre && FP.t(it.genre)].filter(Boolean).join(' · ')));
             up.disabled = i === 0; paintLater(later, it); paintSound(); player.play(it);
             fill(feed, i + 3).then(function () { if (!dead && feed.items[feed.at] === it) count.textContent = FP.t('{a} de {b}', { a: feed.at + 1, b: feed.items.length + feed.queue.length }); }, function () {});
         }
@@ -292,7 +292,7 @@
     }
 
     FP.router.add('trailers', function () {
-        var page = el('main', 'fp-tl' + (FP.phone() ? '' : ' is-wide')); page.setAttribute('data-fp', 'trailers');
+        var page = el('main', 'fp-trl' + (FP.phone() ? '' : ' is-wide')); page.setAttribute('data-fp', 'trailers');
         var cleanups = [], alive = true, wide = !FP.phone();
         if (FP.offline) { setTimeout(function () { location.replace('#/'); }, 0); return { el: page }; }
         function ready(feed) { if (alive) (wide ? oneView : listView)(page, feed, cleanups); }
