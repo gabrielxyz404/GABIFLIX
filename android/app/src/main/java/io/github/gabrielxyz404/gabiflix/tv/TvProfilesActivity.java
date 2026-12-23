@@ -41,7 +41,7 @@ public class TvProfilesActivity extends TvBase {
         manage = getIntent().getBooleanExtra("manage", false);
         switching = getIntent().getBooleanExtra("switching", false);
         root = new FrameLayout(this);
-        GradientDrawable bg = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, new int[]{0xFF14141A, 0xFF08080B});
+        GradientDrawable bg = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, new int[]{Ui.bg(this, 0xFF14141A), Ui.bg(this, 0xFF08080B)});
         root.setBackground(bg);
         setContentView(root);
         boolean offline = TvTestHooks.ON && getIntent().getBooleanExtra("gfTestOffline", false);

@@ -59,7 +59,7 @@ import java.util.TreeMap;
  */
 public class TvDetailActivity extends TvBase {
 
-    private static final int Z_NONE = 0, Z_BAR = 1, Z_CHIPS = 2, Z_EPS = 3, Z_SIM = 4;
+    private static final int Z_NONE = 0, Z_BAR = 1, Z_CHIPS = 2, Z_EPS = 3, Z_SIM = 4, Z_MARK = 5;
     private static final int CAST_MAX = 3;             // nomes do elenco na segunda página
     private static final int FACE = 56;                 // diâmetro das fotos do elenco (no desenho de 1920x1080)
     private static final DecelerateInterpolator DECEL = new DecelerateInterpolator();
@@ -87,6 +87,7 @@ public class TvDetailActivity extends TvBase {
     // segunda página: temporadas e episódios (séries) e Semelhantes
     private FrameLayout lower;
     private LinearLayout epBlock, simBlock, chipsRow;
+    private TextView markBtn;   // «Marcar temporada como vista», por baixo das temporadas
     private RecyclerView episodes, simList;
     private final EpisodeAdapter epAdapter = new EpisodeAdapter();
     private PosterAdapter simAdapter;
@@ -432,6 +433,20 @@ public class TvDetailActivity extends TvBase {
         chipsRow.setPadding(u(96), u(6), u(96), u(6));
         hs.addView(chipsRow, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         epBlock.addView(hs, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        markBtn = tx("", 20, 0xFFF4F4F6, 600);
+        markBtn.setPadding(u(26), u(9), u(26), u(9));
+        StateListDrawable mk = new StateListDrawable();
+        mk.addState(new int[]{android.R.attr.state_focused}, Ui.round(0xFFF4F4F6, u(28)));
+        mk.addState(new int[]{}, Ui.round(0x1FFFFFFF, u(28)));
+        markBtn.setBackground(mk);
+        markBtn.setTextColor(new ColorStateList(new int[][]{{android.R.attr.state_focused}, {}}, new int[]{0xFF0B0B0F, 0xFFF4F4F6}));
+        markBtn.setFocusable(true);
+        markBtn.setClickable(true);
+        markBtn.setVisibility(View.GONE);
+        markBtn.setOnClickListener(v -> markSeason());
+        LinearLayout.LayoutParams mkl = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        mkl.leftMargin = u(96); mkl.topMargin = u(2); mkl.bottomMargin = u(2);
+        epBlock.addView(markBtn, mkl);
         episodes = PosterAdapter.list(this);
         PosterAdapter.Linear elm = new PosterAdapter.Linear(this, RecyclerView.HORIZONTAL);
         elm.smooth = true;
@@ -916,7 +931,7 @@ public class TvDetailActivity extends TvBase {
     }
 
     @Override
-    protected void onProgressSaved() { if (full) { updateButtons(); if (lowerReady) epAdapter.refresh(); } }
+    protected void onProgressSaved() { if (full) { updateButtons(); if (lowerReady) { epAdapter.refresh(); updateMark(); } } }
 
     private void toggleList() {
         if (!Conta.loggedIn(this)) { startActivity(new Intent(this, TvLoginActivity.class)); return; }
@@ -949,7 +964,7 @@ public class TvDetailActivity extends TvBase {
             Toast.makeText(this, mark ? Tr.t("Marcado como visto.") : Tr.t("Marcado como por ver."), Toast.LENGTH_SHORT).show();
             updateButtons();
             prefetchSources();
-            if (lowerReady) epAdapter.refresh();
+            if (lowerReady) { epAdapter.refresh(); updateMark(); }
         });
     }
 
@@ -1099,6 +1114,53 @@ public class TvDetailActivity extends TvBase {
         lastEp = 0;
         epAdapter.set(l == null ? new ArrayList<>() : l);
         episodes.scrollToPosition(0);
+        updateMark();
+    }
+
+    /** o texto do botão: «marcar» enquanto faltar algum episódio estreado desta temporada, depois «desmarcar»; sem estreados, não há botão */
+    private void updateMark() {
+        if (markBtn == null || meta == null) return;
+        JSONArray videos = meta.optJSONArray("videos");
+        List<String> aired = Conta.airedOfSeason(videos, season);
+        markBtn.setVisibility(aired.isEmpty() ? View.GONE : View.VISIBLE);
+        if (aired.isEmpty()) return;
+        boolean all = Conta.watchedIds(meta.optString("id"), videos).containsAll(aired);
+        markBtn.setTag(all);
+        markBtn.setText(all ? Tr.t("Desmarcar temporada") : "\u2713  " + Tr.t("Marcar temporada como vista"));
+    }
+
+    private boolean marking;
+
+    /** uma só gravação na conta para a temporada toda, com «Anular» a seguir */
+    private void markSeason() {
+        if (!Conta.loggedIn(this)) { startActivity(new Intent(this, TvLoginActivity.class)); return; }
+        if (!full || marking) return;
+        final boolean on = !Boolean.TRUE.equals(markBtn.getTag());
+        final Context c = getApplicationContext();
+        final JSONObject m = meta;
+        final JSONArray videos = meta.optJSONArray("videos");
+        final List<String> aired = Conta.airedOfSeason(videos, season);
+        marking = true;
+        Net.async(() -> Conta.setSeasonWatched(c, m, videos, aired, on), (change, e) -> {
+            marking = false;
+            if (isFinishing()) return;
+            if (change == null) { Toast.makeText(this, Tr.t("Não foi possível guardar."), Toast.LENGTH_SHORT).show(); return; }
+            seasonChanged();
+            new TvSheet(this, meta, on ? Tr.t("Temporada marcada como vista") : Tr.t("Temporada desmarcada"))
+                    .action(Tr.t("OK"), null)
+                    .action(Tr.t("Anular"), () -> Net.async(() -> { Conta.undoSeason(c, m, videos, change); return true; }, (ok, err) -> {
+                        if (isFinishing()) return;
+                        if (err != null) Toast.makeText(this, Tr.t("Não foi possível guardar."), Toast.LENGTH_SHORT).show();
+                        seasonChanged();
+                    })).show();
+        });
+    }
+
+    private void seasonChanged() {
+        updateButtons();
+        prefetchSources();
+        epAdapter.refresh();
+        updateMark();
     }
 
     private View chipOf(int s) {
@@ -1122,6 +1184,7 @@ public class TvDetailActivity extends TvBase {
         for (View v = f; v != null; ) {
             if (v == bar) return Z_BAR;
             if (v == chipsRow) return Z_CHIPS;
+            if (v == markBtn) return Z_MARK;
             if (v == episodes) return Z_EPS;
             if (v == simList) return Z_SIM;
             if (!(v.getParent() instanceof View)) return Z_NONE;
@@ -1145,7 +1208,11 @@ public class TvDetailActivity extends TvBase {
                 return true;
             case Z_EPS:
                 if (down) { if (simReady && simBlock.getVisibility() == View.VISIBLE) focusSimilar(); }
+                else if (markBtn.getVisibility() == View.VISIBLE) markBtn.requestFocus();
                 else { View chip = chipOf(season); if (chip != null) chip.requestFocus(); }
+                return true;
+            case Z_MARK:
+                if (down) focusEpisodes(); else { View chip = chipOf(season); if (chip != null) chip.requestFocus(); }
                 return true;
             case Z_SIM:
                 if (down) return true;
@@ -1272,9 +1339,11 @@ public class TvDetailActivity extends TvBase {
 
     private final class EpisodeAdapter extends RecyclerView.Adapter<EpisodeAdapter.EH> {
         final List<JSONObject> items = new ArrayList<>();
-        void set(List<JSONObject> l) { items.clear(); items.addAll(l); notifyDataSetChanged(); }
+        private java.util.Set<String> seen = new java.util.HashSet<>();   // os vistos, lidos uma vez por lista (não por cartão)
+        private void readSeen() { if (meta != null) seen = Conta.watchedIds(meta.optString("id"), meta.optJSONArray("videos")); }
+        void set(List<JSONObject> l) { items.clear(); items.addAll(l); readSeen(); notifyDataSetChanged(); }
         /** só refaz os cartões (o foco não se perde, ao contrário de notifyDataSetChanged) */
-        void refresh() { if (!items.isEmpty()) notifyItemRangeChanged(0, items.size()); }
+        void refresh() { readSeen(); if (!items.isEmpty()) notifyItemRangeChanged(0, items.size()); }
 
         final class EH extends RecyclerView.ViewHolder {
             final ImageView img; final TextView name, overview, mark;
@@ -1356,7 +1425,10 @@ public class TvDetailActivity extends TvBase {
             String id = meta.optString("id");
             String resume = Conta.resumeVideo(TvDetailActivity.this, id);
             long off = v.optString("id").equals(resume) ? Conta.resumeFor(TvDetailActivity.this, id, resume) : 0;
-            h.mark.setVisibility(off > 0 ? View.VISIBLE : View.GONE);
+            boolean done = off <= 0 && seen.contains(v.optString("id"));
+            h.mark.setVisibility(off > 0 || done ? View.VISIBLE : View.GONE);
+            h.mark.setText(done ? "\u2713  " + Tr.t("Visto") : Tr.t("Parou aqui"));
+            h.mark.setTextColor(done ? 0xFFA1A1AA : 0xFFFF5A62);
             JSONObject st = libState();
             long dur = st != null ? st.optLong("duration") : 0;
             boolean show = off > 0 && dur > 0;
