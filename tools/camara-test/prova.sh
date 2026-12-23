@@ -17,6 +17,7 @@ adb push "$CARTAZES"/*.png $DIR/ >/dev/null
 
 while IFS='|' read -r -u 3 n title; do
   open --es gfFrame $DIR/$n.png
+  if [ "$n" = 1 ]; then waitlog "linhas=" 90; sleep 1; adb exec-out screencap -p </dev/null > "$OUT/a-ler.png"; fi
   waitlog "resultado " 100
   got=$(log | sed -n 's/.*resultado title=//p' | tr -d '\r' | head -1)
   [ "${got^^}" = "${title^^}" ]; r=$?; ok $r "cartaz $n: esperado «$title», lido «$got»"

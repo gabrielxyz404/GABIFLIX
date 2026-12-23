@@ -117,6 +117,12 @@ public class CoverActivity extends Activity implements TextureView.SurfaceTextur
         preview = new TextureView(this);
         preview.setSurfaceTextureListener(this);
         root.addView(preview, new FrameLayout.LayoutParams(-1, -1));
+        if (testFrame != null) {   // o cartaz de teste no lugar da imagem da câmara (capturas)
+            android.widget.ImageView shown = new android.widget.ImageView(this);
+            shown.setImageBitmap(testFrame);
+            shown.setPadding(dp(64), 0, dp(64), dp(90));
+            root.addView(shown, new FrameLayout.LayoutParams(-1, -1));
+        }
         mira = new Mira(this);
         root.addView(mira, new FrameLayout.LayoutParams(-1, -1));
 
@@ -137,13 +143,13 @@ public class CoverActivity extends Activity implements TextureView.SurfaceTextur
         pill = pill(text("reading", "A ler…"), 0xCC101014, Color.WHITE);
         pill.setMaxLines(1);
         pill.setEllipsize(android.text.TextUtils.TruncateAt.END);
-        bottom.addView(pill);
+        bottom.addView(pill, new LinearLayout.LayoutParams(-2, -2));
         hint = label(text("hint", "Aponta ao cartaz ou à capa. A ficha abre sozinha."), 14, 0xE6F4F4F6);
         hint.setPadding(dp(40), dp(14), dp(40), dp(22));
         bottom.addView(hint);
         TextView write = pill(text("write", "Escrever o nome"), 0xCC101014, Color.WHITE);
         write.setOnClickListener(v -> finishWith("write", "1"));
-        bottom.addView(write);
+        bottom.addView(write, new LinearLayout.LayoutParams(-2, -2));
         ui.addView(bottom, place(-1, -2, Gravity.BOTTOM, 0, 0, 0, dp(28)));
 
         denied = new LinearLayout(this);
