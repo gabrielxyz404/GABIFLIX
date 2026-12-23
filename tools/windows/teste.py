@@ -303,7 +303,7 @@ def prova_faixa(a, page):
     x, y, w, h = j.cliente(); r0 = j.rect()
     check('sem barra de título: a página começa no topo da janela', y == r0[1], (r0, (x, y, w, h)))
     ecra('22-faixa')
-    j.arrastar(x + 300, y + 20, 80, 60); r1 = j.rect()
+    j.arrastar(x + 200, y + 20, 80, 60); r1 = j.rect()
     check('arrastar o cabeçalho da página move a janela', abs(r1[0] - r0[0] - 80) <= 6 and abs(r1[1] - r0[1] - 60) <= 6 and r1[2:] == r0[2:], (r0, r1))
     j.arrastar(r1[0] + r1[2] // 2, r1[1] + 2, 0, -40); r2 = j.rect()
     check('a borda de cima redimensiona', abs(r2[3] - r1[3] - 40) <= 6 and abs(r1[1] - r2[1] - 40) <= 6, (r1, r2))
@@ -312,7 +312,7 @@ def prova_faixa(a, page):
     check('botão maximizar (e a página não fica cortada em cima)', z and topo >= 0, (z, topo))
     j.clicar(*j.botao(1)); r3 = j.rect()
     check('botão restaurar volta ao mesmo tamanho', not j.u.IsZoomed(j.h) and r3 == r2, (r2, r3))
-    x, y, w, h = j.cliente(); j.clicar(x + 300, y + 20, 2); z = bool(j.u.IsZoomed(j.h)); x, y, w, h = j.cliente(); j.clicar(x + 300, y + 20, 2)
+    x, y, w, h = j.cliente(); j.clicar(x + 200, y + 20, 2); z = bool(j.u.IsZoomed(j.h)); x, y, w, h = j.cliente(); j.clicar(x + 200, y + 20, 2)
     check('duplo clique no cabeçalho maximiza e restaura', z and not j.u.IsZoomed(j.h) and j.rect() == r2, (z, j.rect()))
     j.clicar(*j.botao(0)); mini = bool(j.u.IsIconic(j.h)); a.cmd('restore'); page.wait_for_timeout(2500)
     check('botão minimizar, e volta com o mesmo tamanho', mini and j.rect() == r2, (mini, r2, j.rect()))
@@ -493,6 +493,11 @@ with sync_playwright() as pw:
         except Exception as e:
             check('a prova não rebentou', False, ''.join(traceback.format_exception_only(type(e), e)) + traceback.format_exc()[-600:])
             ecra('erro-%d' % len(res))
+            vivos = [p.info['pid'] for p in psutil.process_iter(['name', 'pid']) if p.info['name'] == 'FramePlay.exe']
+            ev = subprocess.run(['powershell', '-NoProfile', '-Command', "Get-WinEvent -FilterHashtable @{LogName='Application';Level=1,2;StartTime=(Get-Date).AddMinutes(-3)} -ErrorAction SilentlyContinue | Where-Object { $_.Message -match 'FramePlay|msedgewebview2' } | Select-Object -First 6 -ExpandProperty Message"], capture_output=True, text=True).stdout
+            check('estado no momento: FramePlay.exe vivo', bool(vivos), ' '.join(ev.split())[:380])
+            print(ev)
+            open(os.path.join(OUT, 'erro-eventos.txt'), 'a', encoding='utf-8').write(ev)
             for d in os.listdir(TMP):
                 if os.path.exists(os.path.join(TMP, d, 'app.log')): shutil.copy(os.path.join(TMP, d, 'app.log'), os.path.join(OUT, 'erro-%s.log' % d))
             for p in psutil.process_iter(['name']):
