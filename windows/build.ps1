@@ -4,7 +4,7 @@ $ErrorActionPreference = 'Stop'
 $here = $PSScriptRoot
 $version = (Get-Content "$here/../VERSAO" -Raw).Trim()
 if ($version -notmatch '^\d+\.\d+$') { $version = "$(($version -split '\.')[0]).$(($version -split '\.')[1])" }
-dotnet build "$here/FramePlay.csproj" -c Release -p:Platform=$Arch -p:Version="$version.$Build.0" -p:FileVersion="$version.$Build.0" -nologo -v:minimal | ForEach-Object { if ($_ -match ': error ') { Write-Host "::error::$($_ -replace '^.*[\\/]')" }; $_ }
+dotnet build "$here/FramePlay.csproj" -c Release -p:Platform=$Arch -p:Version="$version.$Build.0" -p:FileVersion="$version.$Build.0" -nologo -v:minimal | ForEach-Object { if ($_ -match ': error ') { Write-Host "::error::$($_ -replace ' \[[^\]]*\]$' -replace '^.*[\\/](?=[^\\/]+\()')" }; $_ }
 if ($LASTEXITCODE) { throw "a compilação falhou" }
 New-Item "$here/dist" -ItemType Directory -Force | Out-Null
 Select-String -Path "$here/obj/project.assets.json" -Pattern '"((?:LibVLCSharp|Microsoft\.Web\.WebView2|VideoLAN\.LibVLC\.Windows)/[\d.]+)": *\{' -AllMatches |
