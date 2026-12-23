@@ -464,5 +464,22 @@
 "Outros resultados":"Weitere Ergebnisse",
 "Vista":"Gesehen",
 "Temporada {n} vista":"Staffel {n} gesehen",
-"Temporada {n}: {a} de {b} episódios vistos":"Staffel {n}: {a} von {b} Folgen gesehen"
+"Temporada {n}: {a} de {b} episódios vistos":"Staffel {n}: {a} von {b} Folgen gesehen",
+"Ler capa":"Cover lesen",
+"A ler…":"Wird gelesen…",
+"A ler:":"Gelesen:",
+"Aponta ao cartaz ou à capa. A ficha abre sozinha.":"Auf das Plakat oder Cover richten. Die Titelseite öffnet sich von selbst.",
+"Pouca luz ou capa tremida":"Wenig Licht oder verwackelt",
+"Escrever o nome":"Namen eingeben",
+"Sem acesso à câmara não consigo ler a capa. Podes permitir nas definições do telemóvel.":"Ohne Kamerazugriff kann ich das Cover nicht lesen. Du kannst ihn in den Telefoneinstellungen erlauben.",
+"Abrir definições":"Einstellungen öffnen",
+"Não reconheci a capa":"Cover nicht erkannt",
+"Aproxima, evita reflexos e mostra o título inteiro.":"Näher herangehen, Spiegelungen vermeiden und den ganzen Titel zeigen.",
+"Ou escreve o nome":"Oder Namen eingeben",
+"Tentar outra vez":"Noch einmal",
+"Procurar pelo nome":"Nach Namen suchen",
+"A procurar «{t}»…":"Suche nach „{t}“…",
+"Qual destes é?":"Welcher ist es?",
+"Li «{t}»":"Gelesen: „{t}“",
+"Nenhum, tirar outra":"Keiner, neu aufnehmen"
 };

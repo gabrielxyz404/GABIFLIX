@@ -420,5 +420,22 @@
 "Outros resultados":"Otros resultados",
 "Vista":"Vista",
 "Temporada {n} vista":"Temporada {n} vista",
-"Temporada {n}: {a} de {b} episódios vistos":"Temporada {n}: {a} de {b} episodios vistos"
+"Temporada {n}: {a} de {b} episódios vistos":"Temporada {n}: {a} de {b} episodios vistos",
+"Ler capa":"Leer carátula",
+"A ler…":"Leyendo…",
+"A ler:":"Leyendo:",
+"Aponta ao cartaz ou à capa. A ficha abre sozinha.":"Apunta al cartel o a la carátula. La ficha se abre sola.",
+"Pouca luz ou capa tremida":"Poca luz o carátula movida",
+"Escrever o nome":"Escribir el nombre",
+"Sem acesso à câmara não consigo ler a capa. Podes permitir nas definições do telemóvel.":"Sin acceso a la cámara no puedo leer la carátula. Puedes permitirlo en los ajustes del teléfono.",
+"Abrir definições":"Abrir ajustes",
+"Não reconheci a capa":"No he reconocido la carátula",
+"Aproxima, evita reflexos e mostra o título inteiro.":"Acércate, evita reflejos y muestra el título entero.",
+"Ou escreve o nome":"O escribe el nombre",
+"Tentar outra vez":"Probar otra vez",
+"Procurar pelo nome":"Buscar por el nombre",
+"A procurar «{t}»…":"Buscando «{t}»…",
+"Qual destes é?":"¿Cuál es?",
+"Li «{t}»":"He leído «{t}»",
+"Nenhum, tirar outra":"Ninguno, sacar otra"
 };

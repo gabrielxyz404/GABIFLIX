@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools">
 
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
@@ -15,12 +15,17 @@
     <!-- transferências (só telemóvel): continuar depois de o aparelho ligar -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
+    <!-- «Ler capa» (só telemóvel): pedida só ao tocar no botão da câmara -->
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
+    <uses-feature android:name="android.hardware.camera.autofocus" android:required="false" />
+
     <!-- também funciona na TV (Fire TV Stick, Android TV), sem tela de toque -->
     <uses-feature android:name="android.software.leanback" android:required="false" />
     <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
     <!-- as atividades pedem paisagem (o que implica este requisito); todas as TVs a têm, mas sem o "required" explícito algumas lojas e boxes filtram o app -->
     <uses-feature android:name="android.hardware.screen.landscape" android:required="false" />
-    <!-- ligação à rede: Wi-Fi OU cabo (boxes e TVs só com Ethernet não têm Wi-Fi); nenhuma câmara, microfone, GPS nem telefonia é exigida -->
+    <!-- ligação à rede: Wi-Fi OU cabo (boxes e TVs só com Ethernet não têm Wi-Fi); nenhuma câmara (opcional, «Ler capa»), microfone, GPS nem telefonia é exigida -->
     <uses-feature android:name="android.hardware.wifi" android:required="false" />
 
     <application
@@ -36,6 +41,15 @@
         android:usesCleartextTraffic="true"
         android:hardwareAccelerated="true"
         android:largeHeap="true">
+
+        <!-- «Ler capa»: a câmara. Exportada só nos APK de teste (subTestExported), para a prova com um cartaz inventado -->
+        <activity android:name=".CoverActivity" android:exported="${subTestExported}" android:screenOrientation="portrait"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation|uiMode|density|fontScale" android:theme="@android:style/Theme.DeviceDefault.NoActionBar.Fullscreen" />
+
+        <!-- o ML Kit traz o envio de estatísticas de uso à Google: fora (a leitura é toda no aparelho) -->
+        <service android:name="com.google.android.datatransport.runtime.backends.TransportBackendDiscovery" tools:node="remove" />
+        <service android:name="com.google.android.datatransport.runtime.scheduling.jobscheduling.JobInfoSchedulerService" tools:node="remove" />
+        <receiver android:name="com.google.android.datatransport.runtime.scheduling.jobscheduling.AlarmManagerSchedulerBroadcastReceiver" tools:node="remove" />
 
         <!-- sem singleTask: tocar no ícone com o filme aberto traz a tarefa de volta como está; com singleTask o sistema fechava o player e deixava só a página inicial -->
         <activity

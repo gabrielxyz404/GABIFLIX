@@ -301,8 +301,24 @@
             var shownId = {}; items.forEach(function (m) { shownId[m.id] = 1; });
             person = { name: p.name, photo: p.photo, director: p.director, items: list.filter(function (m) { return !shownId[m.id]; }), titleFirst: titleFirst };
         }
-        return { items: items, person: person, loading: loading, total: cats.length };
+        return { items: items, person: person, loading: loading, total: cats.length, alt: alt };
     }
+
+    // uma pesquisa completa de uma vez (índice, addon TMDB e a 1.ª página dos catálogos), sem a secção da pessoa: para «Ler capa» (v-cover.js)
+    FP.searchOnce = function (term) {
+        loadIndex(function () {});
+        var got = [], cats = [], tm = { done: true, items: [], lists: [] };
+        var a = tmSearch(splitYear(term).name, null).then(function (r) { tm.items = r.items; tm.lists = r.lists; }, function () {});
+        var b = FP.store.addonsNow().then(function (addons) {
+            cats = searchCatalogs(addons);
+            return Promise.all(cats.map(function (c, i) {
+                return getJ(catUrl(c, term, 0), null, 10000).then(function (d) { got[i] = (d && d.metas) || []; }, function () { got[i] = null; });
+            }));
+        }, function () {});
+        return Promise.all([a, b]).then(function () { return collect(term, cats, got, tm); });
+    };
+    FP.titleKey = nkey;
+    FP.posterChain = posterChain;
 
     function detailHref(m) { return '#/detail/' + encodeURIComponent(m.type) + '/' + encodeURIComponent(m.id); }
     var onFail = null;

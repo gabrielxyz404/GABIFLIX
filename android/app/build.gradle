@@ -5,6 +5,8 @@ plugins {
 // Assinatura do release: a chave privada NÃO está no repositório. No CI (android.yml) o Gradle gera o APK sem assinatura (FRAMEPLAY_SIGN_EXTERNAL=1) e
 // tools/assinatura/assinar-release.sh assina com a chave dos segredos do GitHub + a linhagem de rotação (android/keystore/lineage.bin).
 // Fora disso (testes, máquina local) o release sai assinado com a chave de depuração, que serve só para instalar de novo do zero.
+// o APK leve da TV (só armeabi-v7a) não leva o leitor de texto do «Ler capa» (biblioteca e modelo): a TV não tem a função
+def soTv = System.getenv('FRAMEPLAY_ABIS') == 'armeabi-v7a'
 def signExternal = System.getenv('FRAMEPLAY_SIGN_EXTERNAL') == '1'
 // só os workflows de bancada/teste ligam isto (FRAMEPLAY_BENCH=1): exporta a atividade do teste de legendas e aceita os extras gf*; o APK público fica sempre false
 def bench = System.getenv('FRAMEPLAY_BENCH') == '1'
@@ -60,13 +62,16 @@ android {
     testOptions { unitTests.returnDefaultValues = true }
 
     packagingOptions {
-        jniLibs { useLegacyPackaging true }
+        jniLibs {
+            useLegacyPackaging true
+            if (soTv) excludes += '**/libmlkit_google_ocr_pipeline.so'
+        }
     }
 
     // assets/silero_vad.onnx continua no repositório (o app do Mac e os testes usam), mas o app Android não o carrega mais: fica de fora do APK
     androidResources {
         // !*.svg:!originais:!web:!marcas:!*.md: dos logótipos da TV só entram o mapa e os PNG (privado/servicos/tv); os da web (privado/servicos/web e privado/servicos/marcas) ficam fora
-        ignoreAssetsPattern '!silero_vad.onnx:!*.svg:!originais:!web:!marcas:!*.md:!.svn:!.git:!.ds_store:!*.scc:.*:<dir>_*:!CVS:!thumbs.db:!picasa.ini:!*~'
+        ignoreAssetsPattern '!silero_vad.onnx:!*.svg:!originais:!web:!marcas:!*.md:!.svn:!.git:!.ds_store:!*.scc:.*:<dir>_*:!CVS:!thumbs.db:!picasa.ini:!*~' + (soTv ? ':!mlkit-google-ocr-models' : '')
     }
 
     // logótipos dos serviços (versão privada): a pasta privado/servicos/ do repositório entra nos assets como servicos/...
@@ -91,6 +96,8 @@ dependencies {
     // org.json de verdade nos testes da JVM (o do android.jar devolve vazio): a busca da TV monta a lista a partir do JSON do Cinemeta
     testImplementation 'org.json:json:20240303'
     implementation 'org.videolan.android:libvlc-all:3.6.0'
+    // «Ler capa»: leitura de texto latino no aparelho, com o modelo dentro do APK
+    implementation 'com.google.mlkit:text-recognition:16.0.1'
     // motor da Fire TV (alternativa ao libVLC, só na TV e só quando escolhido; o VLC fica como reserva): só o núcleo do ExoPlayer (traz common, datasource,
     // extractor e container) e nada de media3-ui. 1.4.1 porque as seguintes (até a 1.11.1) exigem compileSdk 35-36 e o AGP 8.5.2 deste projeto só vai a 34; FRAMEPLAY_MEDIA3 só serve para experimentar outra versão.
     implementation "androidx.media3:media3-exoplayer:${System.getenv('FRAMEPLAY_MEDIA3') ?: '1.4.1'}"

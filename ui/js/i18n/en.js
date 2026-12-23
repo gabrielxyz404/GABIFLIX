@@ -457,5 +457,22 @@
 "Outros resultados":"Other results",
 "Vista":"Watched",
 "Temporada {n} vista":"Season {n} watched",
-"Temporada {n}: {a} de {b} episódios vistos":"Season {n}: {a} of {b} episodes watched"
+"Temporada {n}: {a} de {b} episódios vistos":"Season {n}: {a} of {b} episodes watched",
+"Ler capa":"Scan cover",
+"A ler…":"Reading…",
+"A ler:":"Reading:",
+"Aponta ao cartaz ou à capa. A ficha abre sozinha.":"Point at the poster or cover. The title page opens by itself.",
+"Pouca luz ou capa tremida":"Low light or shaky cover",
+"Escrever o nome":"Type the name",
+"Sem acesso à câmara não consigo ler a capa. Podes permitir nas definições do telemóvel.":"I can't read the cover without the camera. You can allow it in the phone settings.",
+"Abrir definições":"Open settings",
+"Não reconheci a capa":"I didn't recognise the cover",
+"Aproxima, evita reflexos e mostra o título inteiro.":"Move closer, avoid reflections and show the whole title.",
+"Ou escreve o nome":"Or type the name",
+"Tentar outra vez":"Try again",
+"Procurar pelo nome":"Search by name",
+"A procurar «{t}»…":"Searching for “{t}”…",
+"Qual destes é?":"Which one is it?",
+"Li «{t}»":"I read “{t}”",
+"Nenhum, tirar outra":"None, scan another"
 };

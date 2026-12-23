@@ -670,6 +670,7 @@ public class MainActivity extends Activity {
     private void installBridge() {
         final NativeBridge bridge = new NativeBridge();
         final Set<String> origins = BridgeOrigins.allowed(BuildConfig.GF_BENCH ? getIntent().getStringExtra("gfTestWeb") : null);
+        temCapa = CoverActivity.available(this);
         if (!WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)
                 || !WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) {
             CrashReporter.crumb("MainActivity: WebView sem WebMessageListener; ponte antiga");
@@ -682,7 +683,7 @@ public class MainActivity extends Activity {
             String data = message.getType() == WebMessageCompat.TYPE_STRING ? message.getData() : null;
             if (data != null) bridge.dispatch(data);
         });
-        WebViewCompat.addDocumentStartJavaScript(web, BRIDGE_SHIM, origins);
+        WebViewCompat.addDocumentStartJavaScript(web, BRIDGE_SHIM.replace("TEM_CAPA", String.valueOf(temCapa)), origins);
     }
 
     /** recria window.FramePlayNative e window.GabiFlixNative (o mesmo objeto) por cima do objeto GabiFlixBridge (que só existe na origem permitida) */
@@ -696,6 +697,8 @@ public class MainActivity extends Activity {
             + "progressAck:function(a){send('progressAck',[a])},"
             + "openSubtitleTest:function(a){send('openSubtitleTest',[a])},"
             + "dl:function(a){send('dl',[a])},"
+            + "lerCapa:function(a){send('lerCapa',[a])},"
+            + "temCapa:function(){return TEM_CAPA},"
             + "transferencias:function(){return " + BuildConfig.TRANSFERENCIAS + "},"
             + "version:function(){return 6}};"
             + "})();";
@@ -854,6 +857,16 @@ public class MainActivity extends Activity {
         if (hasFocus && resumed) AppUpdate.showPendingOffer(this);
     }
     private boolean testWebHost;
+    private static final int REQ_CAPA = 52;
+    private boolean temCapa;
+
+    /** o que a câmara leu (CoverActivity) volta para a página */
+    @Override
+    protected void onActivityResult(int code, int result, Intent data) {
+        super.onActivityResult(code, result, data);
+        if (code == REQ_CAPA && result == RESULT_OK && data != null && web != null)
+            web.evaluateJavascript("window.gfCover&&window.gfCover(" + data.getStringExtra(CoverActivity.RESULT) + ")", null);
+    }
 
     @Override
     protected void onResume() {
@@ -1077,6 +1090,17 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void dl(String json) { runOnUiThread(() -> OfflineBridge.command(MainActivity.this, json)); }
 
+        /** «Ler capa» (ui/js/v-cover.js): há câmara e leitor de texto neste aparelho e neste APK */
+        @JavascriptInterface
+        public boolean temCapa() { return temCapa; }
+
+        @JavascriptInterface
+        public void lerCapa(String texts) {
+            runOnUiThread(() -> {
+                if (temCapa && resumed) startActivityForResult(new Intent(MainActivity.this, CoverActivity.class).putExtra("t", texts), REQ_CAPA);
+            });
+        }
+
         /** mensagem do WebMessageListener: {"m":"método","a":[argumentos]}; só os métodos da ponte, nada além */
         void dispatch(String json) {
             try {
@@ -1085,6 +1109,7 @@ public class MainActivity extends Activity {
                 String m = o.optString("m", "");
                 switch (m) {
                     case "dl": dl(arg(a, 0)); break;
+                    case "lerCapa": lerCapa(arg(a, 0)); break;
                     case "playSession": playSession(arg(a, 0), arg(a, 1), arg(a, 2), arg(a, 3), arg(a, 4)); break;
                     case "playSessionX": playSessionX(arg(a, 0), arg(a, 1), arg(a, 2), arg(a, 3), arg(a, 4), arg(a, 5)); break;
                     case "checkUpdate": checkUpdate(); break;
