@@ -44,6 +44,11 @@ final class Conta {
         if (testApi() && authKey(c) == null) prefs(c).edit().putString("authKey2", "teste").putString("email2", "teste@frameplay.test").apply();
     }
 
+    /** só nos testes (capturas, com a biblioteca de mentira): parece ter sessão iniciada, para os botões que a pedem */
+    static void testLoginLocal(Context c) {
+        if (authKey(c) == null) prefs(c).edit().putString("authKey2", "teste").putString("email2", "teste@frameplay.test").apply();
+    }
+
     /** só nos testes: avança o relógio dos endereços com hora/dia (para simular "abrir uma hora depois" sem mexer no relógio do aparelho) */
     private static volatile long shiftMs;
     static void testShiftHours(int h) { if (testApi()) shiftMs = h * 3600_000L; }
