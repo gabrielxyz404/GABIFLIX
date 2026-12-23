@@ -1,0 +1,568 @@
+--------- beginning of system
+12-23 13:52:16.835 V/SplashScreenExceptionList(  522): SplashScreen checking exception for package io.github.gabrielxyz404.gabiflix (target sdk:34) -> false
+12-23 13:52:16.838 I/ActivityTaskManager(  522): START u0 {flg=0x10000000 cmp=io.github.gabrielxyz404.gabiflix/.PlayerActivity (has extras)} with LAUNCH_MULTIPLE from uid 0 (BAL_ALLOW_ALLOWLISTED_UID) result code=0
+12-23 13:52:16.839 V/WindowManagerShell(  838): Transition requested: android.os.BinderProxy@bbd108b TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=36 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=io.github.gabrielxyz404.gabiflix/.PlayerActivity } baseActivity=ComponentInfo{io.github.gabrielxyz404.gabiflix/io.github.gabrielxyz404.gabiflix.PlayerActivity} topActivity=ComponentInfo{io.github.gabrielxyz404.gabiflix/io.github.gabrielxyz404.gabiflix.PlayerActivity} origActivity=null realActivity=ComponentInfo{io.github.gabrielxyz404.gabiflix/io.github.gabrielxyz404.gabiflix.PlayerActivity} numActivities=1 lastActiveTime=492742 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@10c9568} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=ActivityInfo{e517d81 io.github.gabrielxyz404.gabiflix.PlayerActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+--------- beginning of main
+12-23 13:52:16.848 D/SplashScreenView(  838): Build android.window.SplashScreenView{66a2a67 V.E...... ......ID 0,0-0,0}
+12-23 13:52:16.848 D/SplashScreenView(  838): Icon: view: android.widget.ImageView{6c9a014 V.ED..... ......I. 0,0-0,0 #10204f0 android:id/splashscreen_icon_view} drawable: com.android.wm.shell.startingsurface.SplashscreenIconDrawableFactory$ImmobileIconDrawable@61770bd size: 440
+12-23 13:52:16.848 D/SplashScreenView(  838): Branding: view: android.view.View{b82c6b2 G.ED..... ......I. 0,0-0,0 #10204ef android:id/splashscreen_branding_view} drawable: null size w: 0 h: 0
+12-23 13:52:16.878 D/WindowManagerShell(  838): onFixedRotationStarted: null, state=PipTransitionState(mState=undefined, mInSwipePipToHomeTransition=false)
+12-23 13:52:16.884 D/OomAdjuster(  522): Not killing cached processes
+12-23 13:52:16.891 I/BpBinder(  401): onLastStrongRef automatically unlinking death recipients: 
+12-23 13:52:16.905 D/CoreBackPreview(  522): Window{8b367a5 u0 Splash Screen io.github.gabrielxyz404.gabiflix}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@234db2b, mPriority=0, mIsAnimationCallback=false}
+--------- beginning of kernel
+12-23 13:52:17.124 I/logd    (    0): logdr: UID=0 GID=0 PID=8745 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-23 13:52:16.922 I/GFLIFE  ( 8219): PlayerActivity.onCreate recriada=false
+12-23 13:52:16.922 I/GabiFlixPlayer( 8219): perfil=- legendas=- áudio=-
+12-23 13:52:16.922 I/GabiFlixPlayer( 8219): língua das legendas: pt (omissão)
+12-23 13:52:16.974 I/GabiFlixPlayer( 8219): motor: vlc (preferência "auto") | telemóvel
+12-23 13:52:16.980 I/GFPERF  ( 8219): player +59 ms: motor vlc vai ser criado
+12-23 13:52:16.985 I/GFPERF  ( 8219): player +63 ms: motor pronto
+12-23 13:52:16.987 I/GFPERF  ( 8219): player +65 ms: MediaPlayer pronto
+12-23 13:52:17.003 I/GsaVoiceInteractionSrv( 1659): Handling ACTION_STOP_HOTWORD
+12-23 13:52:17.038 E/HwDetectorWithState( 1659): a: 3
+12-23 13:52:17.062 V/WindowManagerShell(  838): onTransitionReady android.os.BinderProxy@bbd108b: {id=127 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{android.window.IWindowContainerToken$Stub$Proxy@6f3c8f1} m=OPEN f=NONE leash=Surface(name=Task=36)/@0x9b87a0a sb=Rect(0, 0 - 1080, 2280) eb=Rect(0, 0 - 1080, 2280) d=0 endFixedRotation=1},{WCT{android.window.IWindowContainerToken$Stub$Proxy@86c2cd6} m=TO_BACK f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0x677327b sb=Rect(0, 0 - 1080, 2280) eb=Rect(0, 0 - 1080, 2280) d=0}]}
+12-23 13:52:17.063 V/WindowManagerShell(  838): Playing animation for (#127)android.os.BinderProxy@bbd108b@0
+12-23 13:52:17.063 V/WindowManagerShell(  838):  try handler com.android.wm.shell.transition.DefaultMixedHandler@33a6450
+12-23 13:52:17.063 V/WindowManagerShell(  838):  try handler com.android.wm.shell.keyguard.KeyguardTransitionHandler@4d4649
+12-23 13:52:17.063 V/WindowManagerShell(  838):  try handler com.android.wm.shell.activityembedding.ActivityEmbeddingController@1c75b4e
+12-23 13:52:17.063 V/WindowManagerShell(  838):  try handler com.android.wm.shell.recents.RecentsTransitionHandler@c07d46f
+12-23 13:52:17.063 V/ShellRecents(  838): RecentsTransitionHandler.startAnimation: no controller found
+12-23 13:52:17.063 V/WindowManagerShell(  838):  try handler com.android.wm.shell.pip.PipTransition@ee9757c
+12-23 13:52:17.063 V/WindowManagerShell(  838):  try handler com.android.wm.shell.splitscreen.StageCoordinator@51afe05
+12-23 13:52:17.063 V/WindowManagerShell(  838):  try handler com.android.wm.shell.transition.RemoteTransitionHandler@2c1de5a
+12-23 13:52:17.063 V/WindowManagerShell(  838): Transition doesn't have explicit remote, search filters for match for {id=127 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{android.window.IWindowContainerToken$Stub$Proxy@6f3c8f1} m=OPEN f=NONE leash=Surface(name=Task=36)/@0x9b87a0a sb=Rect(0, 0 - 1080, 2280) eb=Rect(0, 0 - 1080, 2280) d=0 endFixedRotation=1},{WCT{android.window.IWindowContainerToken$Stub$Proxy@86c2cd6} m=TO_BACK f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0x677327b sb=Rect(0, 0 - 1080, 2280) eb=Rect(0, 0 - 1080, 2280) d=0}]}
+12-23 13:52:17.063 V/WindowManagerShell(  838):  Checking filter Pair{{types=[] flags=0x0] notFlags=0x0 checks=[{atype=dream independent=true modes=[OPEN,TO_FRONT] flags=NONE mustBeTask=false order=ANY topActivity=null},{atype=home independent=true modes=[CLOSE,TO_BACK] flags=NONE mustBeTask=false order=ANY topActivity=null}]} RemoteTransition { remoteTransition = android.window.IRemoteTransition$Stub$Proxy@5a1ba59, appThread = android.app.IApplicationThread$Stub$Proxy@679a61e, debugName = LauncherToDream }}
+12-23 13:52:17.063 V/WindowManagerShell(  838):  Checking filter Pair{{types=[] flags=0x0] notFlags=0x100 checks=[{atype=home independent=true modes=[OPEN,TO_FRONT] flags=NONE mustBeTask=false order=TOP topActivity=ComponentInfo{com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}},{atype=standard independent=true modes=[CLOSE,TO_BACK] flags=NONE mustBeTask=false order=ANY topActivity=null}]} RemoteTransition { remoteTransition = android.window.IRemoteTransition$Stub$Proxy@b9d0eff, appThread = android.app.IApplicationThread$Stub$Proxy@4ab44cc, debugName = QuickstepLaunchHome }}
+12-23 13:52:17.063 V/WindowManagerShell(  838):  Delegate animation for #127 to null
+12-23 13:52:17.063 V/WindowManagerShell(  838):  try handler com.android.wm.shell.transition.DefaultTransitionHandler@ffe267
+12-23 13:52:17.063 V/WindowManagerShell(  838): start default transition animation, info = {id=127 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{android.window.IWindowContainerToken$Stub$Proxy@6f3c8f1} m=OPEN f=NONE leash=Surface(name=Task=36)/@0x9b87a0a sb=Rect(0, 0 - 1080, 2280) eb=Rect(0, 0 - 1080, 2280) d=0 endFixedRotation=1},{WCT{android.window.IWindowContainerToken$Stub$Proxy@86c2cd6} m=TO_BACK f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0x677327b sb=Rect(0, 0 - 1080, 2280) eb=Rect(0, 0 - 1080, 2280) d=0}]}
+12-23 13:52:17.064 V/WindowManager(  522): Sent Transition #127 createdAt=12-23 13:52:16.832 via request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=36 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=io.github.gabrielxyz404.gabiflix/.PlayerActivity } baseActivity=ComponentInfo{io.github.gabrielxyz404.gabiflix/io.github.gabrielxyz404.gabiflix.PlayerActivity} topActivity=ComponentInfo{io.github.gabrielxyz404.gabiflix/io.github.gabrielxyz404.gabiflix.PlayerActivity} origActivity=null realActivity=ComponentInfo{io.github.gabrielxyz404.gabiflix/io.github.gabrielxyz404.gabiflix.PlayerActivity} numActivities=1 lastActiveTime=492742 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{5ab9bd2 Task{83027ed #36 type=standard A=10192:io.github.gabrielxyz404.gabiflix}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=ActivityInfo{9f784a3 io.github.gabrielxyz404.gabiflix.PlayerActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-23 13:52:17.064 V/WindowManager(  522):     startWCT=WindowContainerTransaction { changes = {} hops = [] errorCallbackToken=null taskFragmentOrganizer=null }
+12-23 13:52:17.065 V/WindowManagerShell(  838): loadAnimation: anim=android.view.animation.AnimationSet@69f3644 animAttr=0x13 type=OPEN isEntrance=false
+12-23 13:52:17.065 V/WindowManager(  522):     info={id=127 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{RemoteToken{5ab9bd2 Task{83027ed #36 type=standard A=10192:io.github.gabrielxyz404.gabiflix}}} m=OPEN f=NONE leash=Surface(name=Task=36)/@0xf1e834 sb=Rect(0, 0 - 1080, 2280) eb=Rect(0, 0 - 1080, 2280) d=0 endFixedRotation=1},{WCT{RemoteToken{f46f9f2 Task{8752e73 #1 type=home}}} m=TO_BACK f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0x511a7f sb=Rect(0, 0 - 1080, 2280) eb=Rect(0, 0 - 1080, 2280) d=0}]}
+12-23 13:52:17.067 V/WindowManagerShell(  838): loadAnimation: anim=android.view.animation.AnimationSet@7b72b0 animAttr=0x12 type=OPEN isEntrance=true
+12-23 13:52:17.068 I/GabiFlixPlayer( 8219): arranque: ponto guardado 296000 ms, vlc abre do início
+12-23 13:52:17.069 I/GFPERF  ( 8219): player +147 ms: play() chamado
+12-23 13:52:17.069 V/WindowManagerShell(  838):  animated by com.android.wm.shell.transition.DefaultTransitionHandler@ffe267
+12-23 13:52:17.072 I/GabiFlixPlayer( 8219): ciclo: onStart, tocando=false, tempo=-1, escala=0, atraso=0, vista=SurfaceView 0x0, vout=true
+12-23 13:52:17.119 D/EGL_emulation( 3812): app_time_stats: avg=1247.47ms min=110.26ms max=4131.87ms count=4
+12-23 13:52:17.124 W/Looper  (  838): Slow dispatch took 61ms wmshell.main h=android.os.Handler c=com.android.wm.shell.transition.Transitions$TransitionPlayerImpl$$ExternalSyntheticLambda0@6757e4f m=0
+12-23 13:52:17.136 W/Looper  (  838): Slow dispatch took 63ms wmshell.anim h=android.view.Choreographer$FrameHandler c=android.view.Choreographer$FrameDisplayEventReceiver@1db2d2a m=0
+12-23 13:52:17.136 V/WindowManagerShell(  838): Transition animation finished (aborted=false), notifying core (#127)android.os.BinderProxy@bbd108b@0
+12-23 13:52:17.153 I/GabiFlixPlayer( 8219): ciclo: onResume, tocando=false, tempo=-1, escala=0, atraso=0, vista=SurfaceView 0x0, vout=true
+12-23 13:52:17.154 V/WindowManager(  522): Finish Transition #127: created at 12-23 13:52:16.832 collect-started=0.017ms request-sent=4.937ms started=23.258ms ready=49.145ms sent=228.931ms finished=308.494ms
+12-23 13:52:17.186 I/GabiFlixPlayer( 8219): memória do filme: pss=52 MB nativo=15 MB | pico_pss=52 MB pico_nativo=15 MB (amostras=1)
+12-23 13:52:17.292 W/Looper  (  522): Slow dispatch took 138ms android.fg h=android.os.Handler c=com.android.server.wm.Transition$$ExternalSyntheticLambda2@73c7ff m=0
+12-23 13:52:17.313 W/system_server(  522): Long monitor contention with owner binder:522_19 (2327) at void com.android.server.display.DisplayManagerService.setDisplayInfoOverrideFromWindowManagerInternal(int, android.view.DisplayInfo)(DisplayManagerService.java:805) waiters=0 in android.view.DisplayInfo com.android.server.display.DisplayManagerService.getDisplayInfoInternal(int, int) for 158ms
+12-23 13:52:17.315 D/DisplayManagerService(  522): Ignore redundant display event 0/2 to 10157/1801
+12-23 13:52:17.320 I/ActivityTaskManager(  522): Config changes=20000480 {1.0 310mcc260mnc [en_US] ldltr sw393dp w829dp h345dp 440dpi nrml long land finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 2280, 1080) mAppBounds=Rect(0, 0 - 2280, 1014) mMaxBounds=Rect(0, 0 - 2280, 1080) mDisplayRotation=ROTATION_90 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_90} as.3 s.3732 fontWeightAdjustment=0}
+12-23 13:52:17.322 W/ActivityTaskManager(  522): Current config: {1.0 310mcc260mnc [en_US] ldltr sw393dp w393dp h781dp 440dpi nrml long port finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 1080, 2280) mAppBounds=Rect(0, 0 - 1080, 2214) mMaxBounds=Rect(0, 0 - 1080, 2280) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} as.3 s.3732 fontWeightAdjustment=0} unchanged for IME proc com.google.android.inputmethod.latin
+12-23 13:52:17.324 I/NoBackGesture(  838): NavbarController: newConfig={1.0 310mcc260mnc [en_US] ldltr sw393dp w829dp h345dp 440dpi nrml long land finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 2280, 1080) mAppBounds=Rect(0, 0 - 2280, 1014) mMaxBounds=Rect(0, 0 - 2280, 1080) mDisplayRotation=ROTATION_90 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_90} as.4 s.3792 fontWeightAdjustment=0} mTaskbarDelegate initialized=false willApplyConfigToNavbars=false navBarCount=1
+12-23 13:52:17.325 I/WindowManager(  522): Override config changes=20000480 {1.0 310mcc260mnc [en_US] ldltr sw393dp w829dp h345dp 440dpi nrml long land finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 2280, 1080) mAppBounds=Rect(0, 0 - 2280, 1014) mMaxBounds=Rect(0, 0 - 2280, 1080) mDisplayRotation=ROTATION_90 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_90} as.3 s.3732 fontWeightAdjustment=0} for displayId=0
+12-23 13:52:17.326 V/ActivityTaskManager(  522): Sending to IME proc com.google.android.inputmethod.latin new config {1.0 310mcc260mnc [en_US] ldltr sw393dp w829dp h345dp 440dpi nrml long land finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 2280, 1080) mAppBounds=Rect(0, 0 - 2280, 1014) mMaxBounds=Rect(0, 0 - 2280, 1080) mDisplayRotation=ROTATION_90 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_90} as.3 s.3794 fontWeightAdjustment=0}
+12-23 13:52:17.381 W/GoogleInputMethodService( 1566): GoogleInputMethodService.onConfigurationChanged():1557 onConfigurationChanged() : NewConfig = {1.0 310mcc260mnc [en_US] ldltr sw393dp w829dp h345dp 440dpi nrml long land finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 2280, 1080) mAppBounds=Rect(0, 0 - 2280, 1014) mMaxBounds=Rect(0, 0 - 2280, 1080) mDisplayRotation=ROTATION_90 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_90} as.3 s.3732 fontWeightAdjustment=0}
+12-23 13:52:17.382 I/GoogleInputMethodService( 1566): GoogleInputMethodService.onConfigurationChanged():1575 changedMask : 20000480
+12-23 13:52:17.382 I/DeviceModeUtil( 1566): DeviceModeUtil.getDeviceMode():122 Get device mode phone by ui mode:1 and smallestScreenWidthDp:393
+12-23 13:52:17.383 I/KeyboardModeManager( 1566): KeyboardModeManager.setInputView():364 setInputView() : supportsOneHandedMode=false
+12-23 13:52:17.383 I/NormalModeController( 1566): NormalModeController.getKeyboardBodyViewHolderPaddingBottom():116 currentPrimeKeyboardType:SOFT systemPaddingBottom:-1
+12-23 13:52:17.383 I/KeyboardModeManager( 1566): KeyboardModeManager.setInputView():356 setInputView() : entry=hwn{languageTag=en-US, variant=qwerty, hasLocalizedResources=true, conditionCacheKey=_device=phone_device_size=default_enable_adaptive_text_editing=true_enable_inline_suggestions_on_client_side=false_enable_large_tablet_batch_1=false_enable_large_tablet_batch_2=false_enable_more_candidates_view_for_multilingual=false_enable_nav_redesign=false_enable_number_row=false_enable_preemptive_decode=true_enable_secondary_symbols=false_expressions=normal_four_or_more_letter_rows=false_keyboard_mode=normal_language=en-US_orientation=portrait_physical_keyboard=qwerty_show_secondary_digits=true_show_suggestions=true_split_with_duplicate_keys=true_variant=qwerty, imeDef.stringId=ime_english_united_states, imeDef.className=com.google.android.apps.inputmethod.libs.latin5.LatinIme, imeDef.languageTag=en-US}
+12-23 13:52:17.387 I/StyledKeyboardTheme( 1566): StyledKeyboardTheme.<init>():87 Pref: [], themeName: [silk:], darkMode: [false], cacheKey: [overlay_builtin_dynamic_color_light_base.binarypb:dynamic-light-fff0f0f3-ff76d1ff-ce191c6173d879ea127e4e40bfd70d3c]
+12-23 13:52:17.387 I/DeviceModeUtil( 1566): DeviceModeUtil.getDeviceMode():122 Get device mode phone by ui mode:1 and smallestScreenWidthDp:393
+12-23 13:52:17.388 I/DeviceModeUtil( 1566): DeviceModeUtil.getDeviceMode():122 Get device mode phone by ui mode:1 and smallestScreenWidthDp:393
+12-23 13:52:17.388 I/DeviceModeUtil( 1566): DeviceModeUtil.getDeviceMode():122 Get device mode phone by ui mode:1 and smallestScreenWidthDp:393
+12-23 13:52:17.388 I/DeviceModeUtil( 1566): DeviceModeUtil.getDeviceMode():122 Get device mode phone by ui mode:1 and smallestScreenWidthDp:393
+12-23 13:52:17.388 I/GoogleInputMethodService( 1566): GoogleInputMethodService.initializeKeyboardTheme():1343 Apply keyboard theme: theme_border_stylesheet_noshadow_gsans_pillkey_silkpopup_refinedkp_materiallight_phone_350_overlay_builtin_dynamic_color_light_base.binarypb:dynamic-light-fff0f0f3-ff76d1ff-ce191c6173d879ea127e4e40bfd70d3c_land
+12-23 13:52:17.390 I/DeviceModeUtil( 1566): DeviceModeUtil.getDeviceMode():122 Get device mode phone by ui mode:1 and smallestScreenWidthDp:393
+12-23 13:52:17.390 I/InputMethodEntryManager( 1566): InputMethodEntryManager.startLoadingInputMethodEntrySettings():739 Start loading input method entry settings: [LanguageTagVariantTuple{languageTag=en-US, variant=qwerty}]
+12-23 13:52:17.391 I/InputMethodEntryManager( 1566): InputMethodEntryManager.updateInputMethodEntrySettingsLoadingTask():826 update loading task with resetImplicitlyEnabledEntries is false
+12-23 13:52:17.393 I/NoBackGesture(  838): Config changed: newConfig={1.0 310mcc260mnc [en_US] ldltr sw393dp w829dp h345dp 440dpi nrml long land finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 2280, 1080) mAppBounds=Rect(0, 0 - 2280, 1014) mMaxBounds=Rect(0, 0 - 2280, 1080) mDisplayRotation=ROTATION_90 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_90} as.4 s.3792 fontWeightAdjustment=0} lastReportedConfig={1.0 310mcc260mnc [en_US] ldltr sw393dp w393dp h781dp 440dpi nrml long port finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 1080, 2280) mAppBounds=Rect(0, 0 - 1080, 2214) mMaxBounds=Rect(0, 0 - 1080, 2280) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} as.4 s.3727 fontWeightAdjustment=0}
+12-23 13:52:17.394 D/CentralSurfaces(  838): Received new disable state: enaihbcrso.qingr (unchanged)
+12-23 13:52:17.395 I/BpBinder(  401): onLastStrongRef automatically unlinking death recipients: 
+12-23 13:52:17.395 I/NormalModeController( 1566): NormalModeController.getKeyboardBodyViewHolderPaddingBottom():116 currentPrimeKeyboardType:SOFT systemPaddingBottom:-1
+12-23 13:52:17.397 I/KeyboardViewUtil( 1566): KeyboardViewUtil.getKeyboardHeightRatio():189 systemKeyboardHeightRatio:1.000000; userKeyboardHeightRatio:1.000000.
+12-23 13:52:17.399 W/system_server(  522): Long monitor contention with owner binder:522_19 (2327) at android.content.res.Configuration com.android.server.wm.ActivityTaskManagerService.getGlobalConfigurationForPid(int)(ActivityTaskManagerService.java:1133) waiters=0 in void com.android.server.wm.InputMonitor$UpdateInputWindows.run() for 254ms
+12-23 13:52:17.399 W/system_server(  522): Long monitor contention with owner binder:522_19 (2327) at android.content.res.Configuration com.android.server.wm.ActivityTaskManagerService.getGlobalConfigurationForPid(int)(ActivityTaskManagerService.java:1133) waiters=1 in android.window.TaskSnapshot com.android.server.wm.ActivityTaskManagerService.getTaskSnapshot(int, boolean, boolean) for 241ms
+12-23 13:52:17.399 V/WindowManagerShell(  838): Track 0 became idle
+12-23 13:52:17.399 V/WindowManagerShell(  838): All active transition animations finished
+12-23 13:52:17.399 W/Looper  (  838): Slow dispatch took 264ms wmshell.main h=android.os.Handler c=com.android.wm.shell.transition.DefaultTransitionHandler$$ExternalSyntheticLambda0@2938612 m=0
+12-23 13:52:17.399 V/WindowManagerShell(  838): Transition requested: android.os.BinderProxy@f95c1e3 TransitionRequestInfo { type = CHANGE, triggerTask = null, remoteTransition = null, displayChange = DisplayChange { displayId = 0, startAbsBounds = null, endAbsBounds = null, startRotation = 0, endRotation = 1, physicalDisplayChanged = false } }
+12-23 13:52:17.400 D/WindowManagerShell(  838): PipTaskOrganizer: Skip onMovementBoundsChanged on rotation change InSwipePipToHomeTransition=false mWaitForFixedRotation=true getTransitionState=0
+12-23 13:52:17.410 W/StyleResolver( 1566): StyleResolver.resolveValue():233 Invalid variable: color_silk_surface_background
+12-23 13:52:17.411 I/GoogleInputMethodService( 1566): GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.google.android.apps.nexuslauncher fieldId=0 fieldName=null extras=null}, true)
+12-23 13:52:17.411 I/GoogleInputMethodService( 1566): GoogleInputMethodService.shouldHideHeaderOnInitialState():4008 ShouldHideHeaderOnInitialState = false
+12-23 13:52:17.431 I/GoogleInputMethodService( 1566): GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 2, unlocked = true
+12-23 13:52:17.432 W/SessionManager( 1566): SessionManager.beginSession():53 Try to begin an already begun session [INPUT_SESSION], end it first
+12-23 13:52:17.433 I/DeviceModeUtil( 1566): DeviceModeUtil.getDeviceMode():122 Get device mode phone by ui mode:1 and smallestScreenWidthDp:393
+12-23 13:52:17.433 I/InputMethodEntryManager( 1566): InputMethodEntryManager$5.onSuccess():845 Success load entries: [LanguageTagVariantTuple{languageTag=en-US, variant=qwerty}], resetImplicitlyEnabledEntries=false
+12-23 13:52:17.436 I/DeviceModeUtil( 1566): DeviceModeUtil.getDeviceMode():122 Get device mode phone by ui mode:1 and smallestScreenWidthDp:393
+12-23 13:52:17.441 W/Looper  (  522): Slow dispatch took 126ms android.ui h=android.os.Handler c=android.hardware.display.DisplayManagerGlobal$DisplayListenerDelegate$$ExternalSyntheticLambda0@f64b7f7 m=0
+12-23 13:52:17.442 I/StyledKeyboardTheme( 1566): StyledKeyboardTheme.<init>():87 Pref: [], themeName: [silk:], darkMode: [false], cacheKey: [overlay_builtin_dynamic_color_light_base.binarypb:dynamic-light-fff0f0f3-ff76d1ff-ce191c6173d879ea127e4e40bfd70d3c]
+12-23 13:52:17.442 I/DeviceModeUtil( 1566): DeviceModeUtil.getDeviceMode():122 Get device mode phone by ui mode:1 and smallestScreenWidthDp:393
+12-23 13:52:17.442 I/DeviceModeUtil( 1566): DeviceModeUtil.getDeviceMode():122 Get device mode phone by ui mode:1 and smallestScreenWidthDp:393
+12-23 13:52:17.442 I/DeviceModeUtil( 1566): DeviceModeUtil.getDeviceMode():122 Get device mode phone by ui mode:1 and smallestScreenWidthDp:393
+12-23 13:52:17.443 I/DeviceModeUtil( 1566): DeviceModeUtil.getDeviceMode():122 Get device mode phone by ui mode:1 and smallestScreenWidthDp:393
+12-23 13:52:17.443 I/GoogleInputMethodService( 1566): GoogleInputMethodService.initializeKeyboardTheme():1343 Apply keyboard theme: theme_border_stylesheet_noshadow_gsans_pillkey_silkpopup_refinedkp_materiallight_phone_350_overlay_builtin_dynamic_color_light_base.binarypb:dynamic-light-fff0f0f3-ff76d1ff-ce191c6173d879ea127e4e40bfd70d3c_land
+12-23 13:52:17.447 I/GoogleInputMethodService( 1566): GoogleInputMethodService.lambda$setDecorViewApplyWindowInsetsListener$10():1155 update screenHeightWithoutNaviBar to: 948
+12-23 13:52:17.448 I/GoogleInputMethodService( 1566): GoogleInputMethodService.lambda$setDecorViewApplyWindowInsetsListener$10():1161 update max height when insets changes
+12-23 13:52:17.449 I/GoogleInputMethodService( 1566): GoogleInputMethodService.lambda$setDecorViewApplyWindowInsetsListener$10():1155 update screenHeightWithoutNaviBar to: 1080
+12-23 13:52:17.449 I/GoogleInputMethodService( 1566): GoogleInputMethodService.lambda$setDecorViewApplyWindowInsetsListener$10():1161 update max height when insets changes
+12-23 13:52:17.450 I/DictionarySuperpacksManager( 1566): DictionarySuperpacksManager$1.onEnabledInputMethodEntriesChanged():61 onEnabledInputMethodEntriesChanged
+12-23 13:52:17.453 W/Looper  (  838): Slow delivery took 249ms wmshell.main h=android.os.Handler c=com.android.wm.shell.transition.Transitions$TransitionPlayerImpl$$ExternalSyntheticLambda1@108d717 m=0
+12-23 13:52:17.453 W/Looper  (  838): Slow dispatch took 54ms wmshell.main h=android.os.Handler c=com.android.wm.shell.transition.Transitions$TransitionPlayerImpl$$ExternalSyntheticLambda1@108d717 m=0
+12-23 13:52:17.453 D/WindowManagerShell(  838): onFixedRotationFinished: null, state=PipTransitionState(mState=undefined, mInSwipePipToHomeTransition=false)
+12-23 13:52:17.454 V/WindowManagerShell(  838): Display changed: 0
+12-23 13:52:17.454 I/SP      ( 1566): Registering emoticon_content_description.2022081613, url: https://www.gstatic.com/android/keyboard/emoticon_content_desc/202208161305/superpacks_manifest.json, constraints: W:*:*:*, flags: bg, requested: 2022081613, current: 2022081613
+12-23 13:52:17.455 I/GabiFlixPlayer( 8219): hash=32cd85a2976bf939 tamanho=456063245 arquivo=f.mkv
+12-23 13:52:17.455 I/GabiFlixPlayer( 8219): Hash calculado, mas a busca de legendas falhou
+12-23 13:52:17.455 I/GabiFlixPlayer( 8219): candidatas para baixar: 0 (do site: 0)
+12-23 13:52:17.455 I/GabiFlixPlayer( 8219): legendas PT válidas: 0 de 0; referências baixadas: 0
+12-23 13:52:17.456 I/GabiFlixPlayer( 8219): alinhamento com 0 referência(s):
+12-23 13:52:17.456 I/GabiFlixPlayer( 8219):   sem referência (nem outro idioma, nem PT do hash) e menos de 2 PT para comparar: ranking antigo
+12-23 13:52:17.456 I/GabiFlixPlayer( 8219):   alinhadas: 0
+12-23 13:52:17.456 I/GabiFlixPlayer( 8219): pré-arranque: duração do ficheiro pelo cabeçalho 600 s; espera extra 0 ms (sonda 533 ms desde o início, 131072 bytes)
+12-23 13:52:17.456 I/BpBinder(  401): onLastStrongRef automatically unlinking death recipients: 
+12-23 13:52:17.456 W/Looper  (  838): Drained
+12-23 13:52:17.462 I/SP      ( 1566): Registering content_cache.2022112214, url: https://www.gstatic.com/android/keyboard/modelpack/contentcache/202211221443/superpacks_manifest.json, constraints: W:*:*:*, flags: bg, requested: 2022112214, current: 2022112214
+12-23 13:52:17.464 I/SP      ( 1566): Syncing emoticon_content_description (2022081613) with slices: [7a635888cb828dfa2fc744b7b9b50f04], metadata: false
+12-23 13:52:17.467 I/SP      ( 1566): Syncing content_cache (2022112214) with slices: [e9a5a2de48a4f8b9a658b411bcfb375d, 8722425f4121ffdea802b1066df73991, fa1da98da1212aad6fb9a8efaff48148], metadata: true
+12-23 13:52:17.475 I/InputManager-JNI(  522): Viewport [0] to add: local:4619827259835644672, isActive: true
+12-23 13:52:17.477 I/InputReader(  522): Reconfiguring input devices, changes=DISPLAY_INFO
+12-23 13:52:17.478 I/InputReader(  522): Touch device 'virtio_input_multi_touch_11' could not query the properties of its associated display.  The device will be inoperable until the display size becomes available.
+12-23 13:52:17.478 I/InputReader(  522): Touch device 'virtio_input_multi_touch_10' could not query the properties of its associated display.  The device will be inoperable until the display size becomes available.
+12-23 13:52:17.478 I/InputReader(  522): Touch device 'virtio_input_multi_touch_9' could not query the properties of its associated display.  The device will be inoperable until the display size becomes available.
+12-23 13:52:17.478 I/InputReader(  522): Touch device 'virtio_input_multi_touch_7' could not query the properties of its associated display.  The device will be inoperable until the display size becomes available.
+12-23 13:52:17.478 I/InputReader(  522): Touch device 'virtio_input_multi_touch_6' could not query the properties of its associated display.  The device will be inoperable until the display size becomes available.
+12-23 13:52:17.478 I/InputReader(  522): Touch device 'virtio_input_multi_touch_5' could not query the properties of its associated display.  The device will be inoperable until the display size becomes available.
+12-23 13:52:17.478 I/InputReader(  522): Touch device 'virtio_input_multi_touch_4' could not query the properties of its associated display.  The device will be inoperable until the display size becomes available.
+12-23 13:52:17.478 I/InputReader(  522): Touch device 'virtio_input_multi_touch_3' could not query the properties of its associated display.  The device will be inoperable until the display size becomes available.
+12-23 13:52:17.478 I/InputReader(  522): Touch device 'virtio_input_multi_touch_2' could not query the properties of its associated display.  The device will be inoperable until the display size becomes available.
+12-23 13:52:17.478 I/InputReader(  522): Touch device 'virtio_input_multi_touch_8' could not query the properties of its associated display.  The device will be inoperable until the display size becomes available.
+12-23 13:52:17.489 E/SystemServiceRegistry(  997): No service published for: ethernet
+12-23 13:52:17.489 E/SystemServiceRegistry(  997): android.os.ServiceManager$ServiceNotFoundException: No service published for: ethernet
+12-23 13:52:17.489 E/SystemServiceRegistry(  997): 	at android.os.ServiceManager.getServiceOrThrow(ServiceManager.java:166)
+12-23 13:52:17.489 E/SystemServiceRegistry(  997): 	at android.app.SystemServiceRegistry$139.createService(SystemServiceRegistry.java:1872)
+12-23 13:52:17.489 E/SystemServiceRegistry(  997): 	at android.app.SystemServiceRegistry$CachedServiceFetcher.getService(SystemServiceRegistry.java:1971)
+12-23 13:52:17.489 E/SystemServiceRegistry(  997): 	at android.app.SystemServiceRegistry.getSystemService(SystemServiceRegistry.java:1645)
+12-23 13:52:17.489 E/SystemServiceRegistry(  997): 	at android.app.ContextImpl.getSystemService(ContextImpl.java:2212)
+12-23 13:52:17.489 E/SystemServiceRegistry(  997): 	at android.content.ContextWrapper.getSystemService(ContextWrapper.java:934)
+12-23 13:52:17.489 E/SystemServiceRegistry(  997): 	at com.android.networkstack.tethering.Tethering.isEthernetSupported(Tethering.java:1582)
+12-23 13:52:17.489 E/SystemServiceRegistry(  997): 	at com.android.networkstack.tethering.Tethering.makeSupportedDownstreams(Tethering.java:2550)
+12-23 13:52:17.489 E/SystemServiceRegistry(  997): 	at com.android.networkstack.tethering.Tethering.updateSupportedDownstreams(Tethering.java:2524)
+12-23 13:52:17.489 E/SystemServiceRegistry(  997): 	at com.android.networkstack.tethering.Tethering.updateConfiguration(Tethering.java:546)
+12-23 13:52:17.489 E/SystemServiceRegistry(  997): 	at com.android.networkstack.tethering.Tethering.-$$Nest$mupdateConfiguration(Tethering.java:0)
+12-23 13:52:17.489 E/SystemServiceRegistry(  997): 	at com.android.networkstack.tethering.Tethering$StateReceiver.onReceive(Tethering.java:1184)
+12-23 13:52:17.489 E/SystemServiceRegistry(  997): 	at android.app.LoadedApk$ReceiverDispatcher$Args.lambda$getRunnable$0(LoadedApk.java:1802)
+12-23 13:52:17.489 E/SystemServiceRegistry(  997): 	at android.app.LoadedApk$ReceiverDispatcher$Args.$r8$lambda$gDuJqgxY6Zb-ifyeubKeivTLAwk(Unknown Source:0)
+12-23 13:52:17.489 E/SystemServiceRegistry(  997): 	at android.app.LoadedApk$ReceiverDispatcher$Args$$ExternalSyntheticLambda0.run(Unknown Source:2)
+12-23 13:52:17.489 E/SystemServiceRegistry(  997): 	at android.os.Handler.handleCallback(Handler.java:958)
+12-23 13:52:17.489 E/SystemServiceRegistry(  997): 	at android.os.Handler.dispatchMessage(Handler.java:99)
+12-23 13:52:17.489 E/SystemServiceRegistry(  997): 	at android.os.Looper.loopOnce(Looper.java:205)
+12-23 13:52:17.489 E/SystemServiceRegistry(  997): 	at android.os.Looper.loop(Looper.java:294)
+12-23 13:52:17.489 E/SystemServiceRegistry(  997): 	at android.os.HandlerThread.run(HandlerThread.java:67)
+12-23 13:52:17.529 D/BufferPoolAccessor2.0( 8219): bufferpool2 0x7d34c375d8e8 : 0(0 size) total buffers - 0(0 size) used buffers - 0/4 (recycle/alloc) - 4/234 (fetch/transfer)
+12-23 13:52:17.529 D/BufferPoolAccessor2.0( 8219): evictor expired: 1, evicted: 1
+12-23 13:52:17.548 V/WindowManager(  522): Sent Transition #128 createdAt=12-23 13:52:17.145 via request=TransitionRequestInfo { type = CHANGE, triggerTask = null, remoteTransition = null, displayChange = DisplayChange { displayId = 0, startAbsBounds = null, endAbsBounds = null, startRotation = 0, endRotation = 1, physicalDisplayChanged = false } }
+12-23 13:52:17.548 V/WindowManager(  522):     startWCT=WindowContainerTransaction { changes = {} hops = [] errorCallbackToken=null taskFragmentOrganizer=null }
+12-23 13:52:17.552 V/WindowManager(  522):     info={id=128 t=CHANGE f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{RemoteToken{5ab9bd2 Task{83027ed #36 type=standard A=10192:io.github.gabrielxyz404.gabiflix}}} m=CHANGE f=NONE p=WCT{RemoteToken{218d019 DefaultTaskDisplayArea@112027416}} leash=Surface(name=Task=36)/@0xf1e834 sb=Rect(0, 0 - 1080, 2280) eb=Rect(0, 0 - 2280, 1080) d=0 r=0->1:0},{WCT{RemoteToken{218d019 DefaultTaskDisplayArea@112027416}} m=CHANGE f=NONE p=WCT{RemoteToken{4e68de Display{#0 state=ON size=2280x1080 ROTATION_90}}} leash=Surface(name=DefaultTaskDisplayArea)/@0x790af9e sb=Rect(0, 0 - 1080, 2280) eb=Rect(0, 0 - 2280, 1080) d=0 r=0->1:-1},{WCT{RemoteToken{4e68de Display{#0 state=ON size=2280x1080 ROTATION_90}}} m=CHANGE f=IS_DISPLAY leash=Surface(name=WindowedMagnification:0:31)/@0xee335ff sb=Rect(0, 0 - 1080, 2280) eb=Rect(0, 0 - 2280, 1080) d=0 r=0->1:3}]}
+12-23 13:52:17.553 I/A       ( 1748): onApplyWindowInsets: systemWindowInsets=Insets{left=0, top=66, right=0, bottom=66}
+12-23 13:52:17.553 I/A       ( 1748): onApplyWindowInsets: systemWindowInsets=Insets{left=0, top=66, right=0, bottom=66}
+12-23 13:52:17.578 D/CoreBackPreview(  522): Window{32420cd u0 io.github.gabrielxyz404.gabiflix/io.github.gabrielxyz404.gabiflix.PlayerActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@8c74aa6, mPriority=0, mIsAnimationCallback=false}
+12-23 13:52:17.578 W/Looper  (  838): Slow dispatch took 99ms wmshell.main h=android.os.Handler c=com.android.wm.shell.sysui.ShellController$ShellInterfaceImpl$$ExternalSyntheticLambda0@9c694d2 m=0
+12-23 13:52:17.578 W/Looper  (  838): Slow delivery took 94ms wmshell.main h=android.os.Handler c=null m=16
+12-23 13:52:17.579 V/WindowManagerShell(  838): onTransitionReady android.os.BinderProxy@f95c1e3: {id=128 t=CHANGE f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{android.window.IWindowContainerToken$Stub$Proxy@75189a3} m=CHANGE f=NONE p=WCT{android.window.IWindowContainerToken$Stub$Proxy@cb974a0} leash=Surface(name=Task=36)/@0xf831a46 sb=Rect(0, 0 - 1080, 2280) eb=Rect(0, 0 - 2280, 1080) d=0 r=0->1:0},{WCT{android.window.IWindowContainerToken$Stub$Proxy@3f9859} m=CHANGE f=NONE p=WCT{android.window.IWindowContainerToken$Stub$Proxy@9552c1e} leash=Surface(name=DefaultTaskDisplayArea)/@0x4f7b407 sb=Rect(0, 0 - 1080, 2280) eb=Rect(0, 0 - 2280, 1080) d=0 r=0->1:-1},{WCT{android.window.IWindowContainerToken$Stub$Proxy@9e91cff} m=CHANGE f=IS_DISPLAY leash=Surface(name=WindowedMagnification:0:31)/@0xabbf934 sb=Rect(0, 0 - 1080, 2280) eb=Rect(0, 0 - 2280, 1080) d=0 r=0->1:3}]}
+12-23 13:52:17.579 V/WindowManagerShell(  838): Playing animation for (#128)android.os.BinderProxy@f95c1e3@0
+12-23 13:52:17.579 V/WindowManagerShell(  838):  try handler com.android.wm.shell.transition.DefaultMixedHandler@33a6450
+12-23 13:52:17.579 V/WindowManagerShell(  838):  try handler com.android.wm.shell.keyguard.KeyguardTransitionHandler@4d4649
+12-23 13:52:17.579 V/WindowManagerShell(  838):  try handler com.android.wm.shell.activityembedding.ActivityEmbeddingController@1c75b4e
+12-23 13:52:17.579 V/WindowManagerShell(  838):  try handler com.android.wm.shell.recents.RecentsTransitionHandler@c07d46f
+12-23 13:52:17.579 V/ShellRecents(  838): RecentsTransitionHandler.startAnimation: no controller found
+12-23 13:52:17.579 V/WindowManagerShell(  838):  try handler com.android.wm.shell.pip.PipTransition@ee9757c
+12-23 13:52:17.579 V/WindowManagerShell(  838):  try handler com.android.wm.shell.splitscreen.StageCoordinator@51afe05
+12-23 13:52:17.579 V/WindowManagerShell(  838):  try handler com.android.wm.shell.transition.RemoteTransitionHandler@2c1de5a
+12-23 13:52:17.579 V/WindowManagerShell(  838):  try handler com.android.wm.shell.transition.DefaultTransitionHandler@ffe267
+12-23 13:52:17.579 V/WindowManagerShell(  838): start default transition animation, info = {id=128 t=CHANGE f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{android.window.IWindowContainerToken$Stub$Proxy@75189a3} m=CHANGE f=NONE p=WCT{android.window.IWindowContainerToken$Stub$Proxy@cb974a0} leash=Surface(name=Task=36)/@0xf831a46 sb=Rect(0, 0 - 1080, 2280) eb=Rect(0, 0 - 2280, 1080) d=0 r=0->1:0},{WCT{android.window.IWindowContainerToken$Stub$Proxy@3f9859} m=CHANGE f=NONE p=WCT{android.window.IWindowContainerToken$Stub$Proxy@9552c1e} leash=Surface(name=DefaultTaskDisplayArea)/@0x4f7b407 sb=Rect(0, 0 - 1080, 2280) eb=Rect(0, 0 - 2280, 1080) d=0 r=0->1:-1},{WCT{android.window.IWindowContainerToken$Stub$Proxy@9e91cff} m=CHANGE f=IS_DISPLAY leash=Surface(name=WindowedMagnification:0:31)/@0xabbf934 sb=Rect(0, 0 - 1080, 2280) eb=Rect(0, 0 - 2280, 1080) d=0 r=0->1:3}]}
+12-23 13:52:17.579 V/WindowManagerShell(  838): Display is changing, resolve the animation hint.
+12-23 13:52:17.579 V/WindowManagerShell(  838):   display requests explicit seamless
+12-23 13:52:17.586 V/WindowManagerShell(  838): Transition animation finished (aborted=false), notifying core (#128)android.os.BinderProxy@f95c1e3@0
+12-23 13:52:17.590 V/WindowManager(  522): Finish Transition #128: created at 12-23 13:52:17.145 collect-started=0.027ms request-sent=0.063ms started=304.387ms ready=304.793ms sent=402.232ms finished=444.674ms
+12-23 13:52:17.590 V/WindowManagerShell(  838): Track 0 became idle
+12-23 13:52:17.590 V/WindowManagerShell(  838): All active transition animations finished
+12-23 13:52:17.590 V/WindowManagerShell(  838):  animated by com.android.wm.shell.transition.DefaultTransitionHandler@ffe267
+12-23 13:52:17.591 V/WindowManagerShell(  838): Track 0 became idle
+12-23 13:52:17.591 V/WindowManagerShell(  838): All active transition animations finished
+12-23 13:52:17.592 W/Looper  (  838): Drained
+12-23 13:52:17.596 W/OpenGLRenderer( 8219): Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-23 13:52:17.611 D/b/254119092( 3812): DisplayController#onConfigurationChanged: {1.0 310mcc260mnc [en_US] ldltr sw393dp w829dp h345dp 440dpi nrml long land finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 2280, 1080) mAppBounds=Rect(0, 0 - 2280, 1014) mMaxBounds=Rect(0, 0 - 2280, 1080) mDisplayRotation=ROTATION_90 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_90} as.3 s.3732 fontWeightAdjustment=0}
+12-23 13:52:17.616 I/NoBackGesture(  838): Config changed: newConfig={1.0 310mcc260mnc [en_US] ldltr sw393dp w829dp h345dp 440dpi nrml long land finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 2280, 1080) mAppBounds=Rect(0, 0 - 2280, 1014) mMaxBounds=Rect(0, 0 - 2280, 1080) mDisplayRotation=ROTATION_90 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_90} as.4 s.3792 fontWeightAdjustment=0} lastReportedConfig={1.0 310mcc260mnc [en_US] ldltr sw393dp w829dp h345dp 440dpi nrml long land finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 2280, 1080) mAppBounds=Rect(0, 0 - 2280, 1014) mMaxBounds=Rect(0, 0 - 2280, 1080) mDisplayRotation=ROTATION_90 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_90} as.4 s.3792 fontWeightAdjustment=0}
+12-23 13:52:17.659 W/Looper  (  838): Slow delivery took 43ms wmshell.main h=android.os.Handler c=com.android.wm.shell.back.BackAnimationController$BackAnimationImpl$$ExternalSyntheticLambda0@43c8a1b m=0
+12-23 13:52:17.660 I/BpBinder(  401): onLastStrongRef automatically unlinking death recipients: 
+12-23 13:52:17.663 D/b/254119092( 3812): DisplayInfoChangeListener#CHANGE_ROTATION
+12-23 13:52:17.663 D/b/254119092( 3812): mActivity and mContext agree taskbarIsPresent=false
+12-23 13:52:17.668 D/b/254119092( 3812): TaskbarManager#mComponentCallbacks.onConfigurationChanged: {1.0 310mcc260mnc [en_US] ldltr sw393dp w829dp h345dp 440dpi nrml long land finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 2280, 1080) mAppBounds=Rect(0, 0 - 2280, 1014) mMaxBounds=Rect(0, 0 - 2280, 1080) mDisplayRotation=ROTATION_90 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_90} as.3 s.3732 fontWeightAdjustment=0}
+12-23 13:52:17.668 D/b/254119092( 3812): mActivity and mContext agree taskbarIsPresent=false
+12-23 13:52:17.675 D/b/254119092( 3812): ComponentCallbacks#onConfigurationChanged() configDiffForRecreate={CONFIG_ORIENTATION, CONFIG_SCREEN_SIZE, CONFIG_WINDOW_CONFIGURATION}
+12-23 13:52:17.675 D/b/254119092( 3812): mActivity and mContext agree taskbarIsPresent=false
+12-23 13:52:17.675 D/b/254119092( 3812): destroyExistingTaskbar: null
+12-23 13:52:17.675 D/b/254119092( 3812): mActivity and mContext agree taskbarIsPresent=false
+12-23 13:52:17.675 D/b/254119092( 3812): recreateTaskbar: isTaskbarEnabled=false [dp != null (i.e. mUserUnlocked)]=true FLAG_HIDE_NAVBAR_WINDOW=false dp.isTaskbarPresent=false
+12-23 13:52:17.675 D/b/254119092( 3812): mActivity and mContext agree taskbarIsPresent=false
+12-23 13:52:17.758 I/WindowManager(  522): finishDrawing of orientation change: Window{9d2f3d6 u0 NavigationBar0} 359ms
+12-23 13:52:17.856 W/Looper  (  838): Drained
+12-23 13:52:17.860 I/BpBinder(  401): onLastStrongRef automatically unlinking death recipients: 
+12-23 13:52:17.973 I/WindowManager(  522): finishDrawing of orientation change: Window{e07719c u0 StatusBar} 575ms
+12-23 13:52:18.071 E/VLC-std ( 8219): s_glBindAttribLocation: bind attrib 0 name resolveLevel_and_idx
+12-23 13:52:18.072 E/VLC-std ( 8219): s_glBindAttribLocation: bind attrib 1 name p01
+12-23 13:52:18.072 E/VLC-std ( 8219): s_glBindAttribLocation: bind attrib 2 name p23
+12-23 13:52:18.072 E/VLC-std ( 8219): s_glBindAttribLocation: bind attrib 3 name fanPointAttrib
+12-23 13:52:18.264 I/logd    (    0): logdr: UID=0 GID=0 PID=8754 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-23 13:52:18.378 E/VLC-std ( 8219): s_glBindAttribLocation: bind attrib 0 name position
+12-23 13:52:18.382 E/VLC-std ( 8219): s_glBindAttribLocation: bind attrib 1 name color
+12-23 13:52:18.539 E/VLC-std ( 8219): s_glBindAttribLocation: bind attrib 0 name position
+12-23 13:52:18.540 E/VLC-std ( 8219): s_glBindAttribLocation: bind attrib 1 name color
+12-23 13:52:18.579 I/SP      ( 1566): Sync for emoticon_content_description succeeded in 1116 ms: no changes
+12-23 13:52:18.580 I/SP      ( 1566): Sync for content_cache succeeded in 1117 ms: no changes
+12-23 13:52:18.580 I/SP      ( 1566): GC for 'emoticon_content_description' (10) with ttl of 0 ms took 0 ms (0/0/0)
+12-23 13:52:18.580 I/SP      ( 1566): GC for 'content_cache' (10) with ttl of 0 ms took 0 ms (0/0/0)
+12-23 13:52:18.614 E/VLC-std ( 8219): s_glBindAttribLocation: bind attrib 0 name inPosition
+12-23 13:52:18.614 E/VLC-std ( 8219): s_glBindAttribLocation: bind attrib 1 name inColor
+12-23 13:52:18.614 E/VLC-std ( 8219): s_glBindAttribLocation: bind attrib 2 name inCircleEdge
+12-23 13:52:18.614 E/VLC-std ( 8219): s_glBindAttribLocation: bind attrib 3 name inClipPlane
+12-23 13:52:18.614 E/VLC-std ( 8219): s_glBindAttribLocation: bind attrib 4 name inIsectPlane
+12-23 13:52:18.614 E/VLC-std ( 8219): s_glBindAttribLocation: bind attrib 5 name inRoundCapCenters
+12-23 13:52:18.692 E/VLC-std ( 8219): s_glBindAttribLocation: bind attrib 0 name position
+12-23 13:52:18.692 E/VLC-std ( 8219): s_glBindAttribLocation: bind attrib 1 name color
+12-23 13:52:18.692 E/VLC-std ( 8219): s_glBindAttribLocation: bind attrib 2 name localCoord
+12-23 13:52:18.711 E/SurfaceSyncGroup( 8219): Failed to receive transaction ready in 1000ms. Marking SurfaceSyncGroup(wmsSync-VRI[PlayerActivity]#65) as ready
+12-23 13:52:18.711 E/SurfaceSyncGroup( 8219): Failed to receive transaction ready in 1000ms. Marking SurfaceSyncGroup(VRI[PlayerActivity]#66) as ready
+12-23 13:52:18.715 I/ActivityTaskManager(  522): Displayed io.github.gabrielxyz404.gabiflix/.PlayerActivity for user 0: +1s882ms
+12-23 13:52:18.727 W/WindowOnBackDispatcher(  838): sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@94f5bb9
+12-23 13:52:18.728 D/CoreBackPreview(  522): Window{8b367a5 u0 Splash Screen io.github.gabrielxyz404.gabiflix EXITING}: Setting back callback null
+12-23 13:52:18.728 W/InputManager-JNI(  522): Input channel object '8b367a5 Splash Screen io.github.gabrielxyz404.gabiflix (client)' was disposed without first being removed with the input manager!
+12-23 13:52:18.793 I/ImeTracker( 3812): com.google.android.apps.nexuslauncher:a234575a: onRequestHide at ORIGIN_CLIENT_HIDE_SOFT_INPUT reason HIDE_SOFT_INPUT
+12-23 13:52:18.793 I/ImeTracker(  522): com.google.android.apps.nexuslauncher:a234575a: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-23 13:52:18.794 D/OneSearchSuggestProvider( 3812): Shut down the binder channel
+12-23 13:52:18.794 I/IPCThreadState( 3812): oneway function results for code 2 on binder at 0x7d358376cb80 will be dropped but finished with status UNKNOWN_TRANSACTION
+12-23 13:52:18.804 E/VLC-std ( 8219): s_glBindAttribLocation: bind attrib 0 name position
+12-23 13:52:18.804 E/VLC-std ( 8219): s_glBindAttribLocation: bind attrib 1 name color
+12-23 13:52:18.804 E/VLC-std ( 8219): s_glBindAttribLocation: bind attrib 2 name localCoord
+12-23 13:52:18.883 E/VLC-std ( 8219): s_glBindAttribLocation: bind attrib 0 name fillBounds
+12-23 13:52:18.883 E/VLC-std ( 8219): s_glBindAttribLocation: bind attrib 1 name color
+12-23 13:52:18.883 E/VLC-std ( 8219): s_glBindAttribLocation: bind attrib 2 name locations
+12-23 13:52:18.946 E/VLC-std ( 8219): s_glBindAttribLocation: bind attrib 0 name inPosition
+12-23 13:52:18.946 E/VLC-std ( 8219): s_glBindAttribLocation: bind attrib 1 name inColor
+12-23 13:52:18.946 E/VLC-std ( 8219): s_glBindAttribLocation: bind attrib 2 name inTextureCoords
+12-23 13:52:19.064 I/Choreographer( 8219): Skipped 96 frames!  The application may be doing too much work on its main thread.
+12-23 13:52:19.065 I/GabiFlixPlayer( 8219): tradução no aparelho: desligada (este APK não traz o tradutor)
+12-23 13:52:19.070 I/GabiFlixPlayer( 8219): pré-arranque: fonte compatível com as legendas (ou sem prova): nada a fazer
+12-23 13:52:19.078 I/GFCrash ( 8219): ANALISE: versão de teste, não enviado
+12-23 13:52:19.079 I/ImeTracker(  522): io.github.gabrielxyz404.gabiflix:8af07f0: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
+12-23 13:52:19.079 I/ImeTracker(  522): io.github.gabrielxyz404.gabiflix:8af07f0: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-23 13:52:19.082 I/GoogleInputMethodService( 1566): GoogleInputMethodService.onFinishInput():3227 
+12-23 13:52:19.087 I/GoogleInputMethodService( 1566): GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 0, unlocked = true
+12-23 13:52:19.088 I/GoogleInputMethodService( 1566): GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=io.github.gabrielxyz404.gabiflix fieldId=0 fieldName=null extras=null}, false)
+12-23 13:52:19.089 I/GoogleInputMethodService( 1566): GoogleInputMethodService.shouldHideHeaderOnInitialState():4008 ShouldHideHeaderOnInitialState = false
+12-23 13:52:19.089 I/GoogleInputMethodService( 1566): GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 2, unlocked = true
+12-23 13:52:19.092 E/VLC-std ( 8219): s_glBindAttribLocation: bind attrib 0 name position
+12-23 13:52:19.092 E/VLC-std ( 8219): s_glBindAttribLocation: bind attrib 1 name color
+12-23 13:52:19.103 I/OpenGLRenderer( 8219): Davey! duration=1730ms; Flags=1, FrameTimelineVsyncId=68788, IntendedVsync=493228307580, Vsync=493344974242, InputEventId=0, HandleInputStart=493357248996, AnimationStart=493357249415, PerformTraversalsStart=493357249710, DrawStart=493736346581, FrameDeadline=493244974246, FrameInterval=493357181544, FrameStartTime=16666666, SyncQueued=493739086088, SyncStart=493743367795, IssueDrawCommandsStart=493743645889, SwapBuffers=494853810370, FrameCompleted=494963152953, DequeueBufferDuration=5197928, QueueBufferDuration=1319131, GpuCompleted=494963152953, SwapBuffersCompleted=494960404126, DisplayPresentTime=0, CommandSubmissionCompleted=494853810370, 
+12-23 13:52:19.235 I/OpenGLRenderer( 8219): Davey! duration=1749ms; Flags=0, FrameTimelineVsyncId=68861, IntendedVsync=493361646458, Vsync=494961646298, InputEventId=0, HandleInputStart=494970330865, AnimationStart=494970331326, PerformTraversalsStart=494970422885, DrawStart=494970627748, FrameDeadline=494994974176, FrameInterval=494969831395, FrameStartTime=16666665, SyncQueued=494970697228, SyncStart=494970723592, IssueDrawCommandsStart=494977404781, SwapBuffers=495009239452, FrameCompleted=495111040212, DequeueBufferDuration=9317874, QueueBufferDuration=4285785, GpuCompleted=495111040212, SwapBuffersCompleted=495091595564, DisplayPresentTime=137658517657888, CommandSubmissionCompleted=495009239452, 
+12-23 13:52:19.460 I/logd    (    0): logdr: UID=0 GID=0 PID=8761 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-23 13:52:20.018 E/VLC     ( 8219): [00007d34d374d860/223c] libvlc window: request 1 not implemented
+12-23 13:52:20.019 E/VLC     ( 8219): [00007d34d374d860/223c] libvlc window: request 0 not implemented
+12-23 13:52:20.019 E/VLC     ( 8219): [00007d34d374d860/223c] libvlc window: request 0 not implemented
+12-23 13:52:20.023 E/VLC     ( 8219): [00007d34d374d860/223c] libvlc window: request 1 not implemented
+12-23 13:52:20.024 D/CCodec  ( 8219): allocate(c2.goldfish.h264.decoder)
+12-23 13:52:20.024 I/GFPERF  ( 8219): player +3102 ms: primeiro quadro (Vout)
+12-23 13:52:20.024 I/GabiFlixPlayer( 8219): ciclo: evento Vout, saídas=1
+12-23 13:52:20.026 I/CCodec  ( 8219): setting up 'default' as default (vendor) store
+12-23 13:52:20.026 I/GoldfishComponentStore(  353): in init
+12-23 13:52:20.026 I/GoldfishComponentStore(  353): loading dll of path libcodec2_goldfish_avcdec.so
+12-23 13:52:20.026 I/GoldfishComponentStore(  353): Create()
+12-23 13:52:20.027 I/GoldfishComponentStore(  353): created interface
+12-23 13:52:20.028 I/GoldfishComponentStore(  353): created component
+12-23 13:52:20.034 I/CCodec  ( 8219): Created component [c2.goldfish.h264.decoder]
+12-23 13:52:20.034 D/CCodecConfig( 8219): read media type: video/avc
+12-23 13:52:20.035 D/ReflectedParamUpdater( 8219): extent() != 1 for single value type: algo.buffers.max-count.values
+12-23 13:52:20.035 D/ReflectedParamUpdater( 8219): extent() != 1 for single value type: output.subscribed-indices.values
+12-23 13:52:20.035 D/ReflectedParamUpdater( 8219): extent() != 1 for single value type: input.buffers.allocator-ids.values
+12-23 13:52:20.035 D/ReflectedParamUpdater( 8219): extent() != 1 for single value type: output.buffers.allocator-ids.values
+12-23 13:52:20.035 D/ReflectedParamUpdater( 8219): extent() != 1 for single value type: algo.buffers.allocator-ids.values
+12-23 13:52:20.035 D/ReflectedParamUpdater( 8219): extent() != 1 for single value type: output.buffers.pool-ids.values
+12-23 13:52:20.035 D/ReflectedParamUpdater( 8219): extent() != 1 for single value type: algo.buffers.pool-ids.values
+12-23 13:52:20.037 D/ReflectedParamUpdater( 8219): ignored struct field coded.color-format.locations
+12-23 13:52:20.037 D/CCodecConfig( 8219): ignoring local param raw.size (0xd2001800) as it is already supported
+12-23 13:52:20.037 D/CCodecConfig( 8219): ignoring local param default.color (0x5200180b) as it is already supported
+12-23 13:52:20.037 D/ReflectedParamUpdater( 8219): ignored struct field raw.hdr-static-info.mastering
+12-23 13:52:20.039 I/CCodecConfig( 8219): query failed after returning 12 values (BAD_INDEX)
+12-23 13:52:20.040 D/CCodecConfig( 8219): c2 config diff is Dict {
+12-23 13:52:20.040 D/CCodecConfig( 8219):   c2::u32 coded.pl.level = 20496
+12-23 13:52:20.040 D/CCodecConfig( 8219):   c2::u32 coded.pl.profile = 20481
+12-23 13:52:20.040 D/CCodecConfig( 8219):   c2::u32 coded.vui.color.matrix = 0
+12-23 13:52:20.040 D/CCodecConfig( 8219):   c2::u32 coded.vui.color.primaries = 0
+12-23 13:52:20.040 D/CCodecConfig( 8219):   c2::u32 coded.vui.color.range = 2
+12-23 13:52:20.040 D/CCodecConfig( 8219):   c2::u32 coded.vui.color.transfer = 0
+12-23 13:52:20.040 D/CCodecConfig( 8219):   c2::u32 default.color.matrix = 0
+12-23 13:52:20.040 D/CCodecConfig( 8219):   c2::u32 default.color.primaries = 0
+12-23 13:52:20.040 D/CCodecConfig( 8219):   c2::u32 default.color.range = 0
+12-23 13:52:20.040 D/CCodecConfig( 8219):   c2::u32 default.color.transfer = 0
+12-23 13:52:20.040 D/CCodecConfig( 8219):   c2::u32 input.buffers.max-size.value = 6291456
+12-23 13:52:20.040 D/CCodecConfig( 8219):   c2::u32 input.delay.value = 0
+12-23 13:52:20.040 D/CCodecConfig( 8219):   string input.media-type.value = "video/avc"
+12-23 13:52:20.040 D/CCodecConfig( 8219):   c2::u32 output.delay.value = 8
+12-23 13:52:20.040 D/CCodecConfig( 8219):   string output.media-type.value = "video/raw"
+12-23 13:52:20.040 D/CCodecConfig( 8219):   c2::u32 raw.color.matrix = 0
+12-23 13:52:20.040 D/CCodecConfig( 8219):   c2::u32 raw.color.primaries = 0
+12-23 13:52:20.040 D/CCodecConfig( 8219):   c2::u32 raw.color.range = 2
+12-23 13:52:20.040 D/CCodecConfig( 8219):   c2::u32 raw.color.transfer = 0
+12-23 13:52:20.040 D/CCodecConfig( 8219):   c2::u32 raw.max-size.height = 240
+12-23 13:52:20.040 D/CCodecConfig( 8219):   c2::u32 raw.max-size.width = 320
+12-23 13:52:20.040 D/CCodecConfig( 8219):   c2::u32 raw.pixel-format.value = 35
+12-23 13:52:20.040 D/CCodecConfig( 8219):   c2::i32 raw.rotation.flip = 0
+12-23 13:52:20.040 D/CCodecConfig( 8219):   c2::i32 raw.rotation.value = 0
+12-23 13:52:20.040 D/CCodecConfig( 8219):   c2::u32 raw.sar.height = 1
+12-23 13:52:20.040 D/CCodecConfig( 8219):   c2::u32 raw.sar.width = 1
+12-23 13:52:20.040 D/CCodecConfig( 8219):   c2::u32 raw.size.height = 240
+12-23 13:52:20.040 D/CCodecConfig( 8219):   c2::u32 raw.size.width = 320
+12-23 13:52:20.040 D/CCodecConfig( 8219):   c2:
+12-23 13:52:20.040 W/ColorUtils( 8219): expected specified color aspects (2:0:0:0)
+12-23 13:52:20.071 D/MediaCodec( 8219): flushMediametrics
+12-23 13:52:20.071 D/SurfaceUtils( 8219): connecting to surface 0x7d3513762b70, reason connectToSurface
+12-23 13:52:20.071 I/MediaCodec( 8219): [c2.goldfish.h264.decoder] setting surface generation to 8416264
+12-23 13:52:20.071 D/SurfaceUtils( 8219): disconnecting from surface 0x7d3513762b70, reason connectToSurface(reconnect)
+12-23 13:52:20.072 D/SurfaceUtils( 8219): connecting to surface 0x7d3513762b70, reason connectToSurface(reconnect)
+12-23 13:52:20.072 I/CCodecBufferChannel( 8219): Using latch times for frame rendered signals - present fences not supported
+12-23 13:52:20.072 D/CCodec  ( 8219): [c2.goldfish.h264.decoder] buffers are bound to CCodec for this session
+12-23 13:52:20.080 D/CCodecConfig( 8219): no c2 equivalents for encoder
+12-23 13:52:20.080 D/CCodecConfig( 8219): no c2 equivalents for feature-adaptive-playback
+12-23 13:52:20.080 D/CCodecConfig( 8219): no c2 equivalents for native-window
+12-23 13:52:20.080 D/CCodecConfig( 8219): no c2 equivalents for flags
+12-23 13:52:20.088 D/CCodecConfig( 8219): config failed => CORRUPTED
+12-23 13:52:20.088 D/CCodecConfig( 8219): c2 config diff is   c2::u32 raw.size.height = 720
+12-23 13:52:20.088 D/CCodecConfig( 8219):   c2::u32 raw.size.width = 1280
+12-23 13:52:20.126 W/Codec2Client( 8219): query -- param skipped: index = 1107298332.
+12-23 13:52:20.126 D/CCodec  ( 8219): encoding statistics level = 0
+12-23 13:52:20.126 D/CCodec  ( 8219): setup formats input: AMessage(what = 0x00000000) = {
+12-23 13:52:20.126 D/CCodec  ( 8219):   int32_t height = 720
+12-23 13:52:20.126 D/CCodec  ( 8219):   int32_t level = 65536
+12-23 13:52:20.126 D/CCodec  ( 8219):   int32_t max-input-size = 6291456
+12-23 13:52:20.126 D/CCodec  ( 8219):   string mime = "video/avc"
+12-23 13:52:20.126 D/CCodec  ( 8219):   int32_t profile = 65536
+12-23 13:52:20.126 D/CCodec  ( 8219):   int32_t width = 1280
+12-23 13:52:20.126 D/CCodec  ( 8219):   Rect crop(0, 0, 1279, 719)
+12-23 13:52:20.126 D/CCodec  ( 8219): }
+12-23 13:52:20.126 D/CCodec  ( 8219): setup formats output: AMessage(what = 0x00000000) = {
+12-23 13:52:20.126 D/CCodec  ( 8219):   int32_t android._color-format = 2135033992
+12-23 13:52:20.126 D/CCodec  ( 8219):   int32_t android._video-scaling = 1
+12-23 13:52:20.126 D/CCodec  ( 8219):   int32_t rotation-degrees = 0
+12-23 13:52:20.126 D/CCodec  ( 8219):   int32_t color-standard = 1
+12-23 13:52:20.126 D/CCodec  ( 8219):   int32_t color-range = 2
+12-23 13:52:20.126 D/CCodec  ( 8219):   int32_t color-transfer = 3
+12-23 13:52:20.126 D/CCodec  ( 8219):   int32_t sar-height = 1
+12-23 13:52:20.126 D/CCodec  ( 8219):   int32_t sar-width = 1
+12-23 13:52:20.126 D/CCodec  ( 8219):   Rect crop(0, 0, 1279, 719)
+12-23 13:52:20.126 D/CCodec  ( 8219):   int32_t width = 1280
+12-23 13:52:20.126 D/CCodec  ( 8219):   int32_t height = 720
+12-23 13:52:20.126 D/CCodec  ( 8219):   int32_t max-height = 240
+12-23 13:52:20.126 D/CCodec  ( 8219):   int32_t max-width = 320
+12-23 13:52:20.126 D/CCodec  ( 8219):   string mime = "video/raw"
+12-23 13:52:20.126 D/CCodec  ( 8219):   int32_t android._dataspace = 260
+12-23 13:52:20.126 D/CCodec  ( 8219):   int32_t color-format = 2130708361
+12-23 13:52:20.126 D/CCodec  ( 8219): }
+12-23 13:52:20.147 I/CCodecConfig( 8219): query failed after returning 12 values (BAD_INDEX)
+12-23 13:52:20.151 D/CCodecConfig( 8219): c2 config diff is   c2::u32 raw.max-size.height = 720
+12-23 13:52:20.151 D/CCodecConfig( 8219):   c2::u32 raw.max-size.width = 1280
+12-23 13:52:20.159 D/C2GoldfishAvcDec(  353): calling onInit
+12-23 13:52:20.159 W/Codec2Client( 8219): query -- param skipped: index = 1342179345.
+12-23 13:52:20.160 W/Codec2Client( 8219): query -- param skipped: index = 2415921170.
+12-23 13:52:20.160 W/Codec2Client( 8219): query -- param skipped: index = 1610614798.
+12-23 13:52:20.160 W/Codec2Client( 8219): query -- param skipped: index = 2684356609.
+12-23 13:52:20.160 D/CCodecBufferChannel( 8219): [c2.goldfish.h264.decoder#266] Created input block pool with allocatorID 16 => poolID 24 - OK (0)
+12-23 13:52:20.160 D/CCodecBufferChannel( 8219): [c2.goldfish.h264.decoder#266] Query output surface allocator returned 0 params => BAD_INDEX (6)
+12-23 13:52:20.160 I/CCodecBufferChannel( 8219): [c2.goldfish.h264.decoder#266] Created output block pool with allocatorID 18 => poolID 45 - OK
+12-23 13:52:20.160 D/CCodecBufferChannel( 8219): [c2.goldfish.h264.decoder#266] Configured output block pool ids 45 => OK
+12-23 13:52:20.161 D/Codec2-OutputBufferQueue( 8219): remote graphic buffer migration 0/0
+12-23 13:52:20.161 D/Codec2Client( 8219): setOutputSurface -- failed to set consumer usage (6/BAD_INDEX)
+12-23 13:52:20.161 D/Codec2Client( 8219): setOutputSurface -- generation=8416264 consumer usage=0x900
+12-23 13:52:20.164 D/C2BqBuffer(  353): local generation change 8416264 , bqId: 35300336205846 migrated buffers # 0
+12-23 13:52:20.164 D/Codec2Client( 8219): Surface configure completed
+12-23 13:52:20.168 W/ResourceManagerService(  477): Ignoring request to add new resource entry with value <= 0
+12-23 13:52:20.171 I/GFPERF  ( 8219): player +3250 ms: evento Playing
+12-23 13:52:20.174 I/MediaFocusControl(  522): requestAudioFocus() from uid/pid 10192/8219 AA=USAGE_MEDIA/CONTENT_TYPE_MOVIE clientId=android.media.AudioManager@ba78e9cio.github.gabrielxyz404.gabiflix.PlayerActivity$$ExternalSyntheticLambda54@c7370a5 callingPack=io.github.gabrielxyz404.gabiflix req=1 flags=0x0 sdk=34
+12-23 13:52:20.174 I/AudioService.FadeOutManager(  522): unfadeOutUid() uid:10192
+12-23 13:52:20.175 I/GabiFlixPlayer( 8219): áudio: foco concedido
+12-23 13:52:20.177 I/GFPERF  ( 8219): player +3255 ms: tempo a andar (296000 ms)
+12-23 13:52:20.177 I/GFPERF  ( 8219): player +3255 ms: t=296000 a encher
+12-23 13:52:20.193 D/EGL_emulation( 8219): app_time_stats: avg=186.93ms min=42.33ms max=802.27ms count=6
+12-23 13:52:20.517 I/logd    (    0): logdr: UID=0 GID=0 PID=8771 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-23 13:52:20.341 E/TaskPersister(  522): File error accessing recents directory (directory doesn't exist?).
+12-23 13:52:20.353 I/netd    (  337): tetherGetStats() -> {[]} <0.41ms>
+12-23 13:52:20.358 I/netd    (  337): bandwidthSetGlobalAlert(2097152) <0.09ms>
+12-23 13:52:20.363 I/netd    (  337): bandwidthRemoveInterfaceQuota(eth0) <1.24ms>
+12-23 13:52:20.364 I/netd    (  337): bandwidthSetInterfaceQuota(eth0, 9223372036854775807) <0.68ms>
+12-23 13:52:20.957 D/BufferPoolAccessor2.0( 8219): Destruction - bufferpool2 0x7d34c375d8e8 cached: 0/0M, 0/0% in use; allocs: 4, 0% recycled; transfers: 234, 98% unfetched
+12-23 13:52:20.957 D/SimpleC2Component(  353): Using output block pool with poolID 45 => got 45 - 0
+12-23 13:52:21.033 E/VLC     ( 8219): [00007d34d374d860/223c] libvlc window: request 3 not implemented
+12-23 13:52:21.034 W/AudioFlinger(  397): createTrack_l(): mismatch between requested flags (00000008) and output flags (00000002)
+12-23 13:52:21.034 D/AudioFlinger(  397): Client defaulted notificationFrames to 4360 for frameCount 8720
+12-23 13:52:21.035 D/AF::TrackHandle(  397): OpPlayAudio: track:84 usage:1 not muted
+12-23 13:52:21.036 D/CCodecBufferChannel( 8219): [c2.goldfish.h264.decoder#266] Ignoring stale input buffer done callback: last flush index = 0, frameIndex = 0
+12-23 13:52:21.044 W/AudioTrack( 8219): Use of stream types is deprecated for operations other than volume control
+12-23 13:52:21.045 W/AudioTrack( 8219): See the documentation of AudioTrack() for what to use instead with android.media.AudioAttributes to qualify your playback use case
+12-23 13:52:21.046 D/CCodecConfig( 8219): c2 config diff is   c2::u32 raw.crop.height = 720
+12-23 13:52:21.046 D/CCodecConfig( 8219):   c2::u32 raw.crop.left = 0
+12-23 13:52:21.046 D/CCodecConfig( 8219):   c2::u32 raw.crop.top = 0
+12-23 13:52:21.046 D/CCodecConfig( 8219):   c2::u32 raw.crop.width = 1280
+12-23 13:52:21.097 I/EffectsFactory(  343): EffectCreate() create_effect
+12-23 13:52:21.097 E/EffectDP(  343): DP_reset(0x7558012e4110): null DynamicsProcessing
+12-23 13:52:21.097 E/EffectDP(  343): DP_reset(0x7558012e4110): null DynamicsProcessing
+12-23 13:52:21.098 E/EffectDP(  343): DP_reset(0x7558012e4110): null DynamicsProcessing
+12-23 13:52:21.098 E/EffectDP(  343): DP_command EFFECT_CMD_SET_VOLUME invalid channel 0
+12-23 13:52:21.099 E/EffectDP(  343): DP_reset(0x7558012e4110): null DynamicsProcessing
+12-23 13:52:21.100 E/EffectDP(  343): DP_command EFFECT_CMD_SET_VOLUME invalid channel 0
+12-23 13:52:21.104 E/VLC     ( 8219): [00007d34938a9220/2240] libvlc decoder: output: 2130708361 unknown, 1280x720 stride 0 0, crop 0 0 0 0
+12-23 13:52:21.356 D/audioserver(  397): FGS Logger Transaction failed
+12-23 13:52:21.356 D/audioserver(  397): -129
+12-23 13:52:21.685 I/logd    (    0): logdr: UID=0 GID=0 PID=8777 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-23 13:52:21.608 D/EGL_emulation( 8219): app_time_stats: avg=347.93ms min=22.35ms max=820.59ms count=4
+12-23 13:52:21.616 I/GabiFlixPlayer( 8219): 4K real: imagem 1280x720
+12-23 13:52:21.617 I/GFPERF  ( 8219): player +4695 ms: t=289991
+12-23 13:52:21.640 I/GFPERF  ( 8219): player +4718 ms: t=290262
+12-23 13:52:21.676 I/GabiFlixPlayer( 8219): vistas do vídeo: SurfaceView(vídeo) SurfaceView
+12-23 13:52:21.677 I/GabiFlixPlayer( 8219): AUDIOSYNC T0 primeiro_quadro
+12-23 13:52:21.686 I/GabiFlixPlayer( 8219): AUDIOSYNC pronto (sem limite de dados; automático=true, começa 0 s depois de a legenda ficar ativa; resultado confiante vale 30 dias e não se reverifica; sem confiança: 1 nova tentativa em 45 s; salto grande = 600 s)
+12-23 13:52:21.686 I/GabiFlixPlayer( 8219): retomada: confirmada em 290262 ms
+12-23 13:52:21.687 I/GabiFlixPlayer( 8219): legenda PT embutida: não há
+12-23 13:52:21.690 I/netd    (  337): tetherGetStats() -> {[]} <6.41ms>
+12-23 13:52:21.707 D/CompositionEngine(  401): Layer: io.github.gabrielxyz404.gabiflix/io.github.gabrielxyz404.gabiflix.PlayerActivity#1328 had an out of bounds transparent region
+12-23 13:52:21.707 D/Region  (  401):   Region transparentRegionHint (this=0x7dfd96c09530, count=1)
+12-23 13:52:21.707 D/Region  (  401):     [180, -303, 2100,   0]
+12-23 13:52:21.714 I/netd    (  337): bandwidthSetGlobalAlert(2097152) <0.12ms>
+12-23 13:52:21.894 I/GFPERF  ( 8219): player +4972 ms: t=290516
+12-23 13:52:22.025 E/VLC-std ( 8219): s_glBindAttribLocation: bind attrib 0 name inputPoint
+12-23 13:52:22.293 D/StatusBarIconController(  838): ignoring old pipeline callbacks, because the new mobile icons are enabled
+12-23 13:52:22.332 E/VLC-std ( 8219): s_glBindAttribLocation: bind attrib 0 name resolveLevel_and_idx
+12-23 13:52:22.332 E/VLC-std ( 8219): s_glBindAttribLocation: bind attrib 1 name p01
+12-23 13:52:22.333 D/AudioFlinger(  397): mixer(0x7f6b28c6f930) throttle end: throttle time(309)
+12-23 13:52:22.333 E/VLC-std ( 8219): s_glBindAttribLocation: bind attrib 2 name p23
+12-23 13:52:22.530 E/VLC-std ( 8219): s_glBindAttribLocation: bind attrib 0 name fillBounds
+12-23 13:52:22.531 E/VLC-std ( 8219): s_glBindAttribLocation: bind attrib 1 name color
+12-23 13:52:22.531 E/VLC-std ( 8219): s_glBindAttribLocation: bind attrib 2 name locations
+12-23 13:52:22.798 I/logd    (    0): logdr: UID=0 GID=0 PID=8780 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-23 13:52:22.649 E/VLC-std ( 8219): s_glBindAttribLocation: bind attrib 0 name a_vertex
+12-23 13:52:22.741 E/VLC-std ( 8219): s_glBindAttribLocation: bind attrib 0 name position
+12-23 13:52:22.742 E/VLC-std ( 8219): s_glBindAttribLocation: bind attrib 1 name localCoord
+12-23 13:52:22.857 E/VLC-std ( 8219): s_glBindAttribLocation: bind attrib 0 name position
+12-23 13:52:22.860 E/VLC-std ( 8219): s_glBindAttribLocation: bind attrib 1 name localCoord
+12-23 13:52:22.988 E/VLC-std ( 8219): s_glBindAttribLocation: bind attrib 0 name position
+12-23 13:52:22.989 E/VLC-std ( 8219): s_glBindAttribLocation: bind attrib 1 name localCoord
+12-23 13:52:23.111 E/VLC-std ( 8219): s_glBindAttribLocation: bind attrib 0 name position
+12-23 13:52:23.112 E/VLC-std ( 8219): s_glBindAttribLocation: bind attrib 1 name localCoord
+12-23 13:52:23.208 E/VLC-std ( 8219): s_glBindAttribLocation: bind attrib 0 name inPosition
+12-23 13:52:23.209 E/VLC-std ( 8219): s_glBindAttribLocation: bind attrib 1 name inColor
+12-23 13:52:23.209 E/VLC-std ( 8219): s_glBindAttribLocation: bind attrib 2 name inCircleEdge
+12-23 13:52:23.293 E/VLC-std ( 8219): s_glBindAttribLocation: bind attrib 0 name inPosition
+12-23 13:52:23.293 E/VLC-std ( 8219): s_glBindAttribLocation: bind attrib 1 name inColor
+12-23 13:52:23.293 E/VLC-std ( 8219): s_glBindAttribLocation: bind attrib 2 name inCircleEdge
+12-23 13:52:23.352 I/netd    (  337): tetherGetStats() -> {[]} <0.37ms>
+12-23 13:52:23.360 D/EGL_emulation( 8219): app_time_stats: avg=875.57ms min=93.14ms max=1658.00ms count=2
+12-23 13:52:23.361 D/CompositionEngine(  401): Layer: io.github.gabrielxyz404.gabiflix/io.github.gabrielxyz404.gabiflix.PlayerActivity#1328 had an out of bounds transparent region
+12-23 13:52:23.361 D/Region  (  401):   Region transparentRegionHint (this=0x7dfd96c09530, count=1)
+12-23 13:52:23.361 D/Region  (  401):     [180, -303, 2100,   0]
+12-23 13:52:23.362 I/GabiFlixPlayer( 8219): inglês no menu: não há
+12-23 13:52:23.363 I/GFPERF  ( 8219): player +6441 ms: t=291840
+12-23 13:52:23.363 I/GFPERF  ( 8219): player +6442 ms: t=291840
+12-23 13:52:23.383 I/OpenGLRenderer( 8219): Davey! duration=1670ms; Flags=0, FrameTimelineVsyncId=69565, IntendedVsync=497594974072, Vsync=497594974072, InputEventId=0, HandleInputStart=497595337730, AnimationStart=497595338602, PerformTraversalsStart=497595392308, DrawStart=497604770164, FrameDeadline=497644974070, FrameInterval=497595333073, FrameStartTime=16666666, SyncQueued=497605385120, SyncStart=497607608784, IssueDrawCommandsStart=497607677236, SwapBuffers=499201826434, FrameCompleted=499267940292, DequeueBufferDuration=7464, QueueBufferDuration=13723973, GpuCompleted=499265528717, SwapBuffersCompleted=499267940292, DisplayPresentTime=0, CommandSubmissionCompleted=499201826434, 
+12-23 13:52:23.413 I/netd    (  337): bandwidthSetGlobalAlert(2097152) <0.08ms>
+12-23 13:52:23.418 I/netd    (  337): bandwidthRemoveInterfaceQuota(eth0) <0.61ms>
+12-23 13:52:23.419 I/netd    (  337): bandwidthSetInterfaceQuota(eth0, 9223372036854775807) <0.47ms>
+12-23 13:52:23.486 I/GabiFlixPlayer( 8219): AUDIOSYNC estado: st=- executando=false tocando=true carregando=false faixa=-1 baixadas=0 addedSubs=0 embeddedKnown=true faixas=[] cand=false | pss=33MB java=5/576MB nativo=42MB livre=1185MB limiar=216MB poucaMemoria=false
+12-23 13:52:23.487 I/GFPERF  ( 8219): player +6565 ms: t=291840
+12-23 13:52:23.487 I/GFPERF  ( 8219): player +6565 ms: t=291840
+12-23 13:52:23.495 I/GFPERF  ( 8219): player +6574 ms: t=291840
+12-23 13:52:23.542 D/CCodecBuffers( 8219): [c2.goldfish.h264.decoder#266:1D-Input.Impl[N]] codec released a buffer owned by client (index 2)
+12-23 13:52:23.887 I/logd    (    0): logdr: UID=0 GID=0 PID=8783 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-23 13:52:23.758 I/GFPERF  ( 8219): player +6837 ms: t=292377
+12-23 13:52:23.759 I/GFPERF  ( 8219): player +6837 ms: t=292377
+12-23 13:52:24.008 I/GFPERF  ( 8219): player +7086 ms: t=292630
+12-23 13:52:24.041 D/AudioFlinger(  397): mixer(0x7f6b28c6f930) throttle end: throttle time(16)
+12-23 13:52:24.076 D/AudioFlinger(  397): mixer(0x7f6b28c6f930) throttle end: throttle time(11)
+12-23 13:52:24.197 D/AudioFlinger(  397): mixer(0x7f6b28c6f930) throttle end: throttle time(25)
+12-23 13:52:24.271 I/GFPERF  ( 8219): player +7350 ms: t=292883
+12-23 13:52:24.385 D/EGL_emulation( 8219): app_time_stats: avg=204.68ms min=91.65ms max=393.99ms count=5
+12-23 13:52:24.423 D/AudioFlinger(  397): mixer(0x7f6b28c6f930) throttle end: throttle time(11)
+12-23 13:52:24.452 D/AudioFlinger(  397): mixer(0x7f6b28c6f930) throttle end: throttle time(4)
+12-23 13:52:24.515 I/GFPERF  ( 8219): player +7593 ms: t=293137
+12-23 13:52:24.527 D/AudioFlinger(  397): mixer(0x7f6b28c6f930) throttle end: throttle time(11)
+12-23 13:52:24.581 D/AudioFlinger(  397): mixer(0x7f6b28c6f930) throttle end: throttle time(8)
+12-23 13:52:24.698 D/AudioFlinger(  397): mixer(0x7f6b28c6f930) throttle end: throttle time(15)
+12-23 13:52:24.769 I/GFPERF  ( 8219): player +7847 ms: t=293390
+12-23 13:52:24.829 D/AudioFlinger(  397): mixer(0x7f6b28c6f930) throttle end: throttle time(32)
+12-23 13:52:24.937 D/AudioFlinger(  397): mixer(0x7f6b28c6f930) throttle end: throttle time(8)
+12-23 13:52:24.965 D/AudioFlinger(  397): mixer(0x7f6b28c6f930) throttle end: throttle time(5)
+12-23 13:52:25.045 I/GFPERF  ( 8219): player +8123 ms: t=293667
+12-23 13:52:25.079 D/AudioFlinger(  397): mixer(0x7f6b28c6f930) throttle end: throttle time(2)
+12-23 13:52:25.307 I/logd    (    0): logdr: UID=0 GID=0 PID=8786 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-23 13:52:25.189 D/BufferPoolAccessor2.0( 8219): bufferpool2 0x7d34c3755078 : 4(25165824 size) total buffers - 4(25165824 size) used buffers - 0/4 (recycle/alloc) - 4/109 (fetch/transfer)
+12-23 13:52:25.189 D/BufferPoolAccessor2.0( 8219): evictor expired: 1, evicted: 1
+12-23 13:52:25.264 D/AudioFlinger(  397): mixer(0x7f6b28c6f930) throttle end: throttle time(6)
+12-23 13:52:25.305 I/GFPERF  ( 8219): player +8384 ms: t=293925
+12-23 13:52:25.422 D/AudioFlinger(  397): mixer(0x7f6b28c6f930) throttle end: throttle time(11)
+12-23 13:52:25.422 D/audioserver(  397): FGS Logger Transaction failed
+12-23 13:52:25.422 D/audioserver(  397): -129
+12-23 13:52:25.455 D/audioserver(  397): FGS Logger Transaction failed
+12-23 13:52:25.455 D/audioserver(  397): -129
+12-23 13:52:25.616 D/AudioFlinger(  397): mixer(0x7f6b28c6f930) throttle end: throttle time(11)
+12-23 13:52:25.619 I/GFPERF  ( 8219): player +8698 ms: t=294226
+12-23 13:52:25.698 D/AudioFlinger(  397): mixer(0x7f6b28c6f930) throttle end: throttle time(19)
+12-23 13:52:25.815 D/AudioFlinger(  397): mixer(0x7f6b28c6f930) throttle end: throttle time(51)
+12-23 13:52:25.874 D/AudioFlinger(  397): mixer(0x7f6b28c6f930) throttle end: throttle time(11)
+12-23 13:52:25.877 I/GFPERF  ( 8219): player +8955 ms: t=294499
+12-23 13:52:25.950 D/AudioFlinger(  397): mixer(0x7f6b28c6f930) throttle end: throttle time(39)
+12-23 13:52:26.063 D/AudioFlinger(  397): mixer(0x7f6b28c6f930) throttle end: throttle time(8)
+12-23 13:52:26.099 D/AudioFlinger(  397): mixer(0x7f6b28c6f930) throttle end: throttle time(22)
+12-23 13:52:26.131 I/netd    (  337): tetherGetStats() -> {[]} <3.52ms>
+12-23 13:52:26.139 I/GFPERF  ( 8219): player +9217 ms: t=294756
+12-23 13:52:26.180 I/netd    (  337): bandwidthSetGlobalAlert(2097152) <0.08ms>
+12-23 13:52:26.197 D/BufferPoolAccessor2.0( 8219): evictor expired: 1, evicted: 0
+12-23 13:52:26.278 D/AudioFlinger(  397): mixer(0x7f6b28c6f930) throttle end: throttle time(2)
+12-23 13:52:26.474 I/logd    (    0): logdr: UID=0 GID=0 PID=8789 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-23 13:52:26.385 I/GFPERF  ( 8219): player +9463 ms: t=295006
+12-23 13:52:26.407 D/AudioFlinger(  397): mixer(0x7f6b28c6f930) throttle end: throttle time(14)
+12-23 13:52:26.508 D/AudioFlinger(  397): mixer(0x7f6b28c6f930) throttle end: throttle time(7)
+12-23 13:52:26.655 I/GFPERF  ( 8219): player +9734 ms: t=295277
+12-23 13:52:26.695 D/AudioFlinger(  397): mixer(0x7f6b28c6f930) throttle end: throttle time(5)
+12-23 13:52:26.801 D/AudioFlinger(  397): mixer(0x7f6b28c6f930) throttle end: throttle time(8)
+12-23 13:52:26.845 D/AudioFlinger(  397): mixer(0x7f6b28c6f930) throttle end: throttle time(9)
+12-23 13:52:26.916 I/GFPERF  ( 8219): player +9995 ms: t=295538
+12-23 13:52:27.169 I/GFPERF  ( 8219): player +10247 ms: t=295791
+12-23 13:52:27.346 D/AudioFlinger(  397): mixer(0x7f6b28c6f930) throttle end: throttle time(17)
+12-23 13:52:27.427 I/GFPERF  ( 8219): player +10506 ms: t=296048
+12-23 13:52:27.436 D/AudioFlinger(  397): mixer(0x7f6b28c6f930) throttle end: throttle time(2)
+12-23 13:52:27.641 I/logd    (    0): logdr: UID=0 GID=0 PID=8792 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-23 13:52:27.550 D/AudioFlinger(  397): mixer(0x7f6b28c6f930) throttle end: throttle time(18)
+12-23 13:52:27.680 I/GFPERF  ( 8219): player +10758 ms: t=296302
+12-23 13:52:27.963 I/GFPERF  ( 8219): player +11042 ms: t=296581
+12-23 13:52:28.002 D/AudioFlinger(  397): mixer(0x7f6b28c6f930) throttle end: throttle time(111)
+12-23 13:52:28.039 D/AudioFlinger(  397): mixer(0x7f6b28c6f930) throttle end: throttle time(18)
+12-23 13:52:28.221 D/AudioFlinger(  397): mixer(0x7f6b28c6f930) throttle end: throttle time(1)
+12-23 13:52:28.249 I/GFPERF  ( 8219): player +11327 ms: t=296871
+12-23 13:52:28.518 D/AudioFlinger(  397): mixer(0x7f6b28c6f930) throttle end: throttle time(15)
+12-23 13:52:28.524 I/GFPERF  ( 8219): player +11602 ms: a andar no ponto certo (297145 ms)
+12-23 13:52:28.525 I/GFPERF  ( 8219): player +11603 ms: t=297145
+12-23 13:52:28.565 D/AudioFlinger(  397): mixer(0x7f6b28c6f930) throttle end: throttle time(7)
+12-23 13:52:28.701 D/AudioFlinger(  397): mixer(0x7f6b28c6f930) throttle end: throttle time(25)
+12-23 13:52:28.901 I/logd    (    0): logdr: UID=0 GID=0 PID=8795 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-23 13:52:28.791 I/GFPERF  ( 8219): player +11870 ms: t=297413
+12-23 13:52:28.801 D/AudioFlinger(  397): mixer(0x7f6b28c6f930) throttle end: throttle time(22)
+12-23 13:52:28.883 D/AudioFlinger(  397): mixer(0x7f6b28c6f930) throttle end: throttle time(33)
+12-23 13:52:29.054 I/GFPERF  ( 8219): player +12132 ms: t=297672
+12-23 13:52:29.062 D/AudioFlinger(  397): mixer(0x7f6b28c6f930) throttle end: throttle time(10)
+12-23 13:52:29.090 D/AudioAnalytics(  471): gc(1700, 2000): log size:1700 item map size:16, item map items:1700
+12-23 13:52:29.309 D/AudioFlinger(  397): mixer(0x7f6b28c6f930) throttle end: throttle time(96)
+12-23 13:52:29.313 I/GFPERF  ( 8219): player +12391 ms: t=297934
+12-23 13:52:29.438 D/AudioFlinger(  397): mixer(0x7f6b28c6f930) throttle end: throttle time(18)
+12-23 13:52:29.581 I/GFPERF  ( 8219): player +12659 ms: t=298203
+12-23 13:52:29.807 I/netd    (  337): tetherGetStats() -> {[]} <2.79ms>
+12-23 13:52:30.025 I/logd    (    0): logdr: UID=0 GID=0 PID=8798 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-23 13:52:29.840 I/GFPERF  ( 8219): player +12918 ms: t=298461
