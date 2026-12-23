@@ -1097,7 +1097,10 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void lerCapa(String texts) {
             runOnUiThread(() -> {
-                if (temCapa && resumed) startActivityForResult(new Intent(MainActivity.this, CoverActivity.class).putExtra("t", texts), REQ_CAPA);
+                if (!temCapa || !resumed) return;
+                Intent cover = new Intent(MainActivity.this, CoverActivity.class).putExtra("t", texts);
+                if (BuildConfig.GF_BENCH) cover.putExtra("gfFrame", getIntent().getStringExtra("gfFrame"));   // só nos testes: um cartaz no lugar da câmara
+                startActivityForResult(cover, REQ_CAPA);
             });
         }
 

@@ -34,8 +34,12 @@ CASOS = [
                                                       ('do mesmo autor de Maré Alta', 950, 26, 'Sans', grey)])),
 ]
 
+# caminho completo (stress.sh): um filme a sério, para a pesquisa de verdade o encontrar
+REAL = poster((10, 14, 30), (2, 2, 8), [('UM FILME DE CHRISTOPHER NOLAN', 90, 28, 'Sans', grey), ('INTERSTELLAR', 860, 84, 'Sans-Bold', white)])
+
 out = sys.argv[1]
 os.makedirs(out, exist_ok=True)
+REAL.save(os.path.join(out, 'real.png'))
 with open(os.path.join(out, 'esperado.txt'), 'w', encoding='utf-8') as f:
     for i, (title, img) in enumerate(CASOS, 1):
         img.save(os.path.join(out, '%d.png' % i))

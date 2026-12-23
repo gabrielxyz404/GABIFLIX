@@ -1,7 +1,7 @@
 name: Ler capa (câmara)
 on:
   push:
-    branches: ['camara-run-**']
+    branches: ['camara-run-**', '!camara-run-crash-**']
   workflow_dispatch:
 permissions:
   contents: write
