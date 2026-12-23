@@ -1,6 +1,6 @@
 """Prova da app de Windows no CI: instala em silêncio, abre, navega (conta e metadados de imitação, os mesmos de tools/ui-propria-test), abre o leitor
 com vídeos de prova, mede memória/CPU/arranque, atualiza e desinstala. Uso: python teste.py <pasta com os instaladores> <pasta de saída>"""
-import functools, hashlib, http.server, json, os, re, shutil, socketserver, subprocess, sys, threading, time, traceback, urllib.request
+import ctypes, ctypes.wintypes, functools, hashlib, http.server, json, os, re, shutil, socketserver, subprocess, sys, threading, time, traceback, urllib.request
 import psutil
 from PIL import ImageGrab
 from playwright.sync_api import sync_playwright
@@ -177,6 +177,9 @@ def prova_interface(pw):
     page.wait_for_timeout(3000)
     check('entrar com a conta FramePlay (servidor de imitação)', st.logins == 1 and '#/login' not in page.evaluate('location.hash'), page.evaluate('location.hash'))
     foto(page, '03-perfis')
+    j = Janela(); ar = ctypes.wintypes.RECT(); j.u.SystemParametersInfoW(0x30, 0, ctypes.byref(ar), 0); r = j.rect()
+    aw, ah = ar.right - ar.left, ar.bottom - ar.top
+    check('primeiro arranque: cerca de 80 % do ecrã, centrada', 0.75 <= r[2] / aw <= 0.9 and 0.75 <= r[3] / ah <= 0.9 and abs((r[0] - ar.left) * 2 + r[2] - aw) <= 4, (r, (aw, ah)))
     page.goto(UI + '#/perfis'); page.wait_for_timeout(1500)
     page.get_by_text('Teste', exact=True).first.click(); page.wait_for_timeout(6000)
     check('escolher o perfil leva ao Início', page.evaluate("location.hash.replace('#','')") in ('', '/'), page.evaluate('location.hash'))
@@ -187,14 +190,20 @@ def prova_interface(pw):
     medida('heap de JS no Início (MB)', page.evaluate('performance.memory ? Math.round(performance.memory.usedJSHeapSize/1048576) : -1'))
 
     for nome, rota, espera in (('05-servico', '#/servico/netflix', 5000), ('06-ficha', '#/detail/movie/tt0816692', 5000), ('07-serie', '#/detail/series/tt0944947', 5000),
-                               ('08-pesquisa', '#/search', 2500), ('09-mais-tarde', '#/library', 3000), ('10-surpresa', '#/surpresa', 4000), ('11-trailers', '#/trailers', 6000),
+                               ('08-pesquisa', '#/search', 2500), ('09-mais-tarde', '#/library', 3000), ('10-surpresa', '#/surpresa', 4000),
                                ('12-definicoes', '#/settings', 2500), ('13-addons', '#/addons', 2500)):
         page.evaluate('location.hash=%s' % json.dumps(rota)); page.wait_for_timeout(espera); foto(page, nome)
         check('página %s desenha' % rota, page.evaluate("!!document.querySelector('#view > *')") and a.vivo())
-    ecra('11-ecra-definicoes')
+        check('%s: nada clicável por baixo dos botões do Windows' % rota, not page.evaluate(SOBREPOSTOS), page.evaluate(SOBREPOSTOS))
+        if nome in ('05-servico', '06-ficha'): ecra(nome + '-ecra')
+        if nome == '06-ficha' and page.locator('[data-fp=choose]').count():
+            page.click('[data-fp=choose]'); page.wait_for_timeout(2000); foto(page, '06b-fontes'); ecra('06b-ecra-fontes')
+            check('folha das fontes: nada clicável por baixo dos botões do Windows', not page.evaluate(SOBREPOSTOS), page.evaluate(SOBREPOSTOS))
+            page.keyboard.press('Escape'); page.wait_for_timeout(800)
+    ecra('12-ecra-definicoes')
     page.evaluate("location.hash='#/search'"); page.wait_for_timeout(1500)
     page.fill('input.fp-search-input', 'inter'); page.keyboard.press('Enter'); page.wait_for_timeout(3000); foto(page, '14-resultados')
-    page.evaluate("location.hash='#/trailers'"); page.wait_for_timeout(8000)
+    prova_trailers(page)
     # o botão Trailer da ficha passa pela ponte (playTrailer): leitor do YouTube por cima da página, sem abrir o navegador
     page.evaluate("location.hash='#/detail/movie/tt0816692'"); page.wait_for_timeout(2500)
     antes = len(a.log()); page.evaluate("FramePlayNative.playTrailer('aqz-KE-bpKQ','Big Buck Bunny')"); page.wait_for_timeout(12000)
@@ -230,6 +239,7 @@ def prova_interface(pw):
     antes = len(a.log()); a.cmd('resize 300 200', 'state', page=page); m = a.wait_log(r'janela (\d+)x(\d+) dpi (\d+)', 8, antes, page)
     check('a janela não fica abaixo do mínimo', m and int(m.group(1)) >= 800 and int(m.group(2)) >= 500, m and m.group(0))
     a.cmd('resize 1280 800', page=page); page.wait_for_timeout(1000)
+    prova_faixa(a, page); a.cmd('resize 1280 800', page=page); page.wait_for_timeout(1000)
 
     # ligações externas e a ponte só para a própria app
     antes = len(a.log()); page.evaluate("window.open('https://example.org/x','_blank')"); m = a.wait_log('ligação externa', 8, antes, page)
@@ -264,6 +274,70 @@ def prova_interface(pw):
     shutil.copy(os.path.join(a.dir, 'app.log'), os.path.join(OUT, 'app-interface.log'))
     a.fechar()
 
+# ---------- rato a sério: a faixa do topo (botões do Windows, arrastar, redimensionar) ----------
+class Janela:
+    def __init__(self):
+        try: ctypes.windll.shcore.SetProcessDpiAwareness(2)
+        except Exception: pass
+        self.u = ctypes.windll.user32; self.h = self.u.FindWindowW(None, 'FramePlay')
+    def rect(self):
+        r = ctypes.wintypes.RECT(); self.u.GetWindowRect(self.h, ctypes.byref(r)); return (r.left, r.top, r.right - r.left, r.bottom - r.top)
+    def cliente(self):
+        r = ctypes.wintypes.RECT(); p = ctypes.wintypes.POINT(); self.u.GetClientRect(self.h, ctypes.byref(r)); self.u.ClientToScreen(self.h, ctypes.byref(p)); return (p.x, p.y, r.right, r.bottom)
+    def mover(self, x, y):
+        self.u.SetCursorPos(x, y); self.u.mouse_event(1, 1, 0, 0, 0); self.u.mouse_event(1, -1, 0, 0, 0); time.sleep(0.15)
+    def clicar(self, x, y, vezes=1):
+        self.u.SetForegroundWindow(self.h); self.mover(x, y)
+        for _ in range(vezes): self.u.mouse_event(2, 0, 0, 0, 0); self.u.mouse_event(4, 0, 0, 0, 0); time.sleep(0.08)
+        time.sleep(1.2)
+    def arrastar(self, x, y, dx, dy):
+        self.u.SetForegroundWindow(self.h); self.mover(x, y); self.u.mouse_event(2, 0, 0, 0, 0)
+        for i in range(1, 11): self.mover(x + dx * i // 10, y + dy * i // 10)
+        self.u.mouse_event(4, 0, 0, 0, 0); time.sleep(1.2)
+    def botao(self, i):   # 0 minimizar, 1 maximizar, 2 fechar
+        x, y, w, _ = self.cliente(); return (x + w - 46 * (3 - i) + 23, y + 16)
+
+def prova_faixa(a, page):
+    j = Janela(); a.cmd('resize 1280 700', page=page); page.wait_for_timeout(1000)
+    x, y, w, h = j.cliente(); r0 = j.rect()
+    check('sem barra de título: a página começa no topo da janela', y == r0[1], (r0, (x, y, w, h)))
+    ecra('22-faixa')
+    j.arrastar(x + 300, y + 20, 80, 60); r1 = j.rect()
+    check('arrastar o cabeçalho da página move a janela', abs(r1[0] - r0[0] - 80) <= 6 and abs(r1[1] - r0[1] - 60) <= 6 and r1[2:] == r0[2:], (r0, r1))
+    j.arrastar(r1[0] + r1[2] // 2, r1[1] + 2, 0, -40); r2 = j.rect()
+    check('a borda de cima redimensiona', abs(r2[3] - r1[3] - 40) <= 6 and abs(r1[1] - r2[1] - 40) <= 6, (r1, r2))
+    j.mover(*j.botao(1)); page.wait_for_timeout(2500); ecra('23-encaixes-do-windows-11'); j.mover(r2[0] + 400, r2[1] + 400); page.wait_for_timeout(800)
+    j.clicar(*j.botao(1)); z = bool(j.u.IsZoomed(j.h)); ecra('24-maximizada'); topo = j.cliente()[1]
+    check('botão maximizar (e a página não fica cortada em cima)', z and topo >= 0, (z, topo))
+    j.clicar(*j.botao(1)); r3 = j.rect()
+    check('botão restaurar volta ao mesmo tamanho', not j.u.IsZoomed(j.h) and r3 == r2, (r2, r3))
+    x, y, w, h = j.cliente(); j.clicar(x + 300, y + 20, 2); z = bool(j.u.IsZoomed(j.h)); x, y, w, h = j.cliente(); j.clicar(x + 300, y + 20, 2)
+    check('duplo clique no cabeçalho maximiza e restaura', z and not j.u.IsZoomed(j.h) and j.rect() == r2, (z, j.rect()))
+    j.clicar(*j.botao(0)); mini = bool(j.u.IsIconic(j.h)); a.cmd('restore'); page.wait_for_timeout(2500)
+    check('botão minimizar, e volta com o mesmo tamanho', mini and j.rect() == r2, (mini, r2, j.rect()))
+
+SOBREPOSTOS = """(()=>{var m=[];for(var x=innerWidth-136;x<innerWidth;x+=6)for(var y=3;y<32;y+=6){var e=document.elementFromPoint(x,y),c=e&&e.closest('button,a,input,select,[role=button]');
+if(c){var d=String(c.getAttribute('data-fp')||c.className||c.tagName);if(m.indexOf(d)<0)m.push(d)}}return m})()"""
+
+def prova_trailers(page):
+    """a página Trailers com trailers: fichas e leitor do YouTube de imitação (os de tools/ui-propria-test/trailers.py)"""
+    import trailers
+    def cine(r):
+        m = re.match(r'.*/meta/(\w+)/(tt\d+)\.json', r.request.url)
+        if not m: return r.fallback()
+        t, i = m.groups(); d = mocks.meta(t, 'tt0816692' if t == 'movie' else 'tt0944947')
+        d.update(id=i, imdb_id=i, videos=[], genres=['Drama'], trailerStreams=[{'title': 'Trailer', 'ytId': 'yt_' + i}])
+        r.fulfill(status=200, headers=mocks.CORS, content_type='application/json', body=json.dumps({'meta': d}))
+    pat = [(mocks.CINEMETA + '/**', cine),
+           ('https://www.youtube.com/iframe_api', lambda r: r.fulfill(status=200, content_type='application/javascript', body=trailers.STUB)),
+           ('https://www.youtube-nocookie.com/**', lambda r: r.fulfill(status=200, content_type='text/html', body="<meta charset=utf-8><body style='margin:0;background:#123;color:#fff;font:600 20px sans-serif'>LEITOR DE IMITAÇÃO"))]
+    for u, f in pat: page.route(u, f)
+    page.evaluate("location.hash='#/trailers'"); page.reload(); page.wait_for_timeout(9000)
+    n = page.locator('[data-fp=trailers-row]').count(); foto(page, '11-trailers'); ecra('11-ecra-trailers')
+    check('Trailers: a página mostra trailers (dados e YouTube de imitação)', n > 0 and page.locator('iframe').count() == 1, (n, page.locator('iframe').count()))
+    check('Trailers: nada clicável por baixo dos botões do Windows', not page.evaluate(SOBREPOSTOS), page.evaluate(SOBREPOSTOS))
+    for u, f in pat: page.unroute(u, f)
+
 def prova_escalas(pw):
     for esc in (1.25, 1.5):
         a = App('escala%d' % int(esc * 100), extra=['--test-scale', str(esc)]); ctx, page = a.connect(pw)
@@ -272,7 +346,11 @@ def prova_escalas(pw):
         page.goto(UI + '#/'); page.wait_for_timeout(6000)
         d = page.evaluate('[devicePixelRatio, innerWidth, document.documentElement.scrollWidth]')
         check('conteúdo a %d %% sem barra horizontal' % int(esc * 100), abs(d[0] - esc) < 0.05 and d[2] <= d[1] + 1, d)
-        foto(page, '16-escala-%d' % int(esc * 100)); a.fechar()
+        foto(page, '16-escala-%d' % int(esc * 100))
+        if esc == 1.5:
+            j = Janela(); j.clicar(*j.botao(2)); time.sleep(2)
+            check('botão fechar fecha a app', not a.vivo())
+        a.fechar()
 
 def prova_sem_internet():
     a = App('sem-net', url='http://127.0.0.1:1/ui/index.html', cdp=None)
@@ -309,7 +387,9 @@ def prova_leitor(pw):
     st = mocks.State(); a = App('leitor'); ctx, page = a.connect(pw)
     mocks.install(ctx, st)
     ctx.add_init_script("localStorage.setItem('fp.auth2', JSON.stringify({key:'fake-auth-key',email:'tester@example.com'}))")
-    page.goto(UI + '#/'); page.wait_for_timeout(5000)
+    # recarregar (só mudar o # não corre o guião de entrada) e escolher o perfil, para o progresso ir para a conta de imitação
+    page.goto(UI + '#/perfis'); page.reload(); page.wait_for_timeout(5000)
+    page.get_by_text('Teste', exact=True).first.click(); page.wait_for_timeout(5000)
     a.cmd('resize 1280 800', page=page)
 
     # 1) filme público por HTTP: tocar, pausar, avançar, gravar na conta, fechar, continuar do ponto

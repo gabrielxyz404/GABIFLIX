@@ -100,7 +100,7 @@ jobs:
         with: { name: instaladores, path: inst }
       - name: Preparar
         run: |
-          pip install -q playwright psutil pillow imageio-ffmpeg
+          pip install -q playwright psutil pillow imageio-ffmpeg numpy
           try { Set-DisplayResolution -Width 1920 -Height 1080 -Force } catch { "sem mudar a resolução" }
           (Get-CimInstance Win32_OperatingSystem).Caption
           # no runner ARM64 o assistente de primeiro arranque do Windows tapa o ecrã (as capturas do ecrã inteiro só mostravam isso)

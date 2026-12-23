@@ -175,7 +175,7 @@ html[data-fp-ini="mac"] .fp-ini-svcs { --w: 150px; --h: 96px; display: grid; gri
         z-index: 2; top: 0; bottom: 0; left: 0; right: auto; width: min(40%, 580px); padding: 0 24px calc(var(--svc-fade, 110px) + 40px) var(--svc-gut, 36px); justify-content: flex-end; border: 0; border-radius: 0; overflow: visible; isolation: auto; box-sizing: border-box;
         background: none; -webkit-backdrop-filter: none; backdrop-filter: none;
     }
-    .fp-svcpage .fp-hero-inner.is-flatm .fp-hero-tag { padding: 0; border-radius: 0; background: none; color: rgba(250, 250, 252, 0.94); font-size: 14px; font-weight: 500; letter-spacing: 0; text-transform: none; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3); }
+    .fp-svcpage .fp-hero-inner.is-flatm .fp-hero-tag.fp-hero-tag { padding: 0; border-radius: 0; background: none; color: rgba(250, 250, 252, 0.94); font-size: 14px; font-weight: 500; letter-spacing: 0; text-transform: none; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3); }
     .fp-svcpage .fp-hero-inner.is-flatm .fp-hero-title { margin-top: 8px; font: 600 56px/1.04 Outfit, Inter, system-ui, sans-serif; letter-spacing: -0.01em; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 2px 16px rgba(0, 0, 0, 0.3); }
     .fp-svcpage .fp-hero-inner.is-flatm .fp-hero-title.is-long { font-size: 46px; }
     .fp-svcpage .fp-hero-inner.is-flatm .fp-hero-title.is-xl { font-size: 36px; }
@@ -358,7 +358,6 @@ html:is([data-fp-app="mac"], [data-fp-form="tablet"]) .fp-search-input { font-si
 }
 
 /* M14 (Mac): o vermelho fica para o que está ativo ou em progresso (separador ativo, barra de progresso, pontos do destaque); etiquetas, realces ao pairar e avisos passam a neutros (a Marvel continua toda vermelha, como decidido) */
-html:is([data-fp-app="mac"], [data-fp-form="tablet"]) .fp-ini-tag { background: rgba(255, 255, 255, 0.18); color: #fff; }
 html:is([data-fp-app="mac"], [data-fp-form="tablet"]):not([data-fp-marca="marvel"]) .fp-svcpage .fp-hero-tag { background: rgba(255, 255, 255, 0.18); color: #fff; }
 html:is([data-fp-app="mac"], [data-fp-form="tablet"]) .fp-ini .fp-nv-wide-badge { color: #E4E4E7; }
 html[data-fp-app="mac"] .fp-menu-logout:hover, html[data-fp-app="mac"] .fp-menu-logout:focus-visible { color: #fff; background: rgba(255, 255, 255, 0.16); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.4); }

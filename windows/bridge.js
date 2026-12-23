@@ -24,6 +24,20 @@
   function noTrafficLights() { if (document.documentElement) document.documentElement.setAttribute('data-fp-fs', ''); }
   noTrafficLights(); document.addEventListener('DOMContentLoaded', noTrafficLights);
 
+  // uma só faixa no topo: a janela não tem barra de título, o cabeçalho da página arrasta-a e os botões do Windows ficam por cima, à direita (138 px)
+  var TOPO = 'html .fp-ini-top, html .fp-top, html .fp-vd-top';
+  var CSS = TOPO + ' { app-region: drag; }' +
+    '#fp-win-drag { position: fixed; z-index: -1; top: 0; left: 0; right: 146px; height: 32px; app-region: drag; }' +
+    'html :is(button, a, input, select, textarea, label, [role="button"], [role="menu"], [role="menuitem"], [role="dialog"], .fp-menu) { app-region: no-drag; }' +
+    'html:not([data-fp-winfs]) :is(.fp-ini-top, .fp-top, .fp-vd-top, .fp-tr-head) { padding-right: 146px !important; }' +
+    'html[data-fp-winfs] :is(.fp-ini-top, .fp-top, .fp-vd-top, #fp-win-drag) { app-region: no-drag; }';
+  function band() {
+    if (!document.body || document.getElementById('fp-win-drag')) return;
+    var s = document.createElement('style'); s.textContent = CSS; document.head.appendChild(s);
+    var d = document.createElement('div'); d.id = 'fp-win-drag'; d.setAttribute('aria-hidden', 'true'); document.body.insertBefore(d, document.body.firstChild);
+  }
+  band(); document.addEventListener('DOMContentLoaded', band);
+
   function back(blurFirst) {
     var a = document.activeElement;
     if (blurFirst && a && (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA')) { a.blur(); return; }
@@ -35,7 +49,7 @@
   }
   function reload() { if (window.gfUpdateApp) window.gfUpdateApp(); else location.reload(); }
   var full = false;
-  window.gfWinFullscreen = function (on) { full = !!on; };
+  window.gfWinFullscreen = function (on) { full = !!on; document.documentElement.toggleAttribute('data-fp-winfs', full); };
   var routes = { '1': '#/', '2': '#/library', '4': '#/addons', ',': '#/settings', 'f': '#/search' };
   window.addEventListener('keydown', function (e) {
     if (!e.isTrusted) return;   // o gfBack fecha menus com um Esc sintético: esse segue para a página

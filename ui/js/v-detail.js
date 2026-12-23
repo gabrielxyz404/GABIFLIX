@@ -842,7 +842,7 @@
             if (yt) acts.appendChild(action('film', FP.t('Trailer'), function () { openTrailer(yt, meta.name); }, false, 'trailer'));
             if (!isSeries || epView) {
                 var seen = watchedNow(meta, isSeries, epView);
-                acts.appendChild(action(seen ? 'check' : null, FP.t('Visto'), function () {
+                acts.appendChild(action(seen ? 'check' : FP.win ? 'eye' : null, FP.t('Visto'), function () {
                     FP.store.setWatched(fullMeta(), epView ? epView.id : null, !seen, meta.videos).catch(function () {});
                 }, seen, 'seen'));
             }

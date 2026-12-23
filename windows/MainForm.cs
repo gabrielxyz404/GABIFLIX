@@ -23,6 +23,8 @@ namespace FramePlay
 
         readonly WebView2 web = new WebView2 { Dock = DockStyle.Fill, DefaultBackgroundColor = Dark };
         Splash splash;
+        readonly Caption caption = new Caption();
+        readonly TopEdge topEdge = new TopEdge();
         PlayerForm player;
         Uri app;                    // endereço da UI: só esta origem (e esta pasta) fala com a ponte
         string bridgeId;
@@ -49,7 +51,11 @@ namespace FramePlay
             AutoScaleMode = AutoScaleMode.Dpi;
             RestoreWindow();
             Controls.Add(web);
+            Controls.Add(caption);
+            Controls.Add(topEdge);
             ShowSplash();
+            Activated += (s, e) => caption.Active = true;
+            Deactivate += (s, e) => caption.Active = false;
             playing.Tick += (s, e) => TellPlaying(true);
             Shown += async (s, e) => await Start();
             Resize += (s, e) => Rest();
@@ -86,8 +92,36 @@ namespace FramePlay
                 if (cmd == CmdShortcuts) { ShowShortcuts(); return; }
                 if (cmd == CmdAbout) { MessageBox.Show(this, "FramePlay " + Updater.Shown, "Sobre o FramePlay"); return; }
             }
+            if (m.Msg == Win32.WM_NCCALCSIZE && m.WParam != IntPtr.Zero && !fullscreen) { NoCaption(ref m); return; }
             base.WndProc(ref m);
-            if (m.Msg == WM_DPICHANGED && !fullscreen) SetMinimum();   // outro monitor, outra escala
+            if (m.Msg == WM_DPICHANGED && !fullscreen) { SetMinimum(); PlaceOverlays(); }   // outro monitor, outra escala
+        }
+
+        /// tira só a barra de título: as bordas de redimensionar, a sombra, os cantos e as animações do Windows ficam
+        void NoCaption(ref Message m)
+        {
+            var top = ((Win32.RECT)Marshal.PtrToStructure(m.LParam, typeof(Win32.RECT))).Top;
+            base.WndProc(ref m);
+            var r = (Win32.RECT)Marshal.PtrToStructure(m.LParam, typeof(Win32.RECT));
+            // maximizada, o Windows põe a moldura fora do ecrã: a página começa por baixo dela
+            var dpi = (uint)DeviceDpi;
+            r.Top = Win32.IsZoomed(Handle) ? top + Win32.GetSystemMetricsForDpi(33, dpi) + Win32.GetSystemMetricsForDpi(92, dpi) : top;
+            Marshal.StructureToPtr(r, m.LParam, false);
+        }
+
+        protected override void OnLayout(LayoutEventArgs e) { base.OnLayout(e); PlaceOverlays(); }
+
+        void PlaceOverlays()
+        {
+            if (caption == null || !IsHandleCreated) return;
+            var size = caption.Wanted;
+            caption.Visible = !fullscreen;
+            topEdge.Visible = !fullscreen && !Win32.IsZoomed(Handle);
+            caption.SetBounds(ClientSize.Width - size.Width, 0, size.Width, size.Height);
+            topEdge.SetBounds(0, 0, Math.Max(0, ClientSize.Width - size.Width), (int)Math.Round(5 * DeviceDpi / 96f));
+            topEdge.BringToFront();
+            caption.BringToFront();
+            caption.Redraw();
         }
 
         void SetMinimum()
@@ -117,7 +151,8 @@ namespace FramePlay
             var area = Screen.PrimaryScreen.WorkingArea;
             float scale;
             using (var g = Graphics.FromHwnd(IntPtr.Zero)) scale = g.DpiX / 96f;
-            Size = new Size(Math.Min((int)(1440 * scale), area.Width * 9 / 10), Math.Min((int)(920 * scale), area.Height * 9 / 10));
+            // primeira vez: 80 % do ecrã, centrada (nunca abaixo do mínimo nem maior que o ecrã)
+            Size = new Size(Math.Min(area.Width, Math.Max((int)(860 * scale), area.Width * 4 / 5)), Math.Min(area.Height, Math.Max((int)(560 * scale), area.Height * 4 / 5)));
             StartPosition = FormStartPosition.CenterScreen;
         }
 
@@ -148,6 +183,7 @@ namespace FramePlay
                 MinimumSize = Size.Empty;
                 FormBorderStyle = FormBorderStyle.None;
                 Bounds = Screen.FromHandle(Handle).Bounds;
+                PlaceOverlays();
             }
             else
             {
@@ -156,6 +192,7 @@ namespace FramePlay
                 WindowState = stateBefore;
                 SetMinimum();
                 DarkTitle(Handle);
+                PlaceOverlays();
             }
             Data.Log("ecrã inteiro " + on);
             Script("window.gfWinFullscreen && window.gfWinFullscreen(" + (on ? "true" : "false") + ")");
@@ -188,6 +225,7 @@ namespace FramePlay
                     (Args.Get("--test-cdp") != null ? " --remote-debugging-port=" + int.Parse(Args.Get("--test-cdp")) : "") +
                     (Args.Get("--test-scale") != null ? " --force-device-scale-factor=" + float.Parse(Args.Get("--test-scale"), System.Globalization.CultureInfo.InvariantCulture).ToString(System.Globalization.CultureInfo.InvariantCulture) : ""));
                 options.Language = "pt-PT";
+                options.ScrollBarStyle = CoreWebView2ScrollbarStyle.FluentOverlay;   // barra fina do Windows 11, por cima do conteúdo
                 var env = await CoreWebView2Environment.CreateAsync(null, Path.Combine(Data.Dir, "WebView2"), options);
                 await web.EnsureCoreWebView2Async(env);
             }
@@ -208,6 +246,7 @@ namespace FramePlay
             st.IsSwipeNavigationEnabled = false;
             st.IsGeneralAutofillEnabled = false;
             st.IsBuiltInErrorPageEnabled = false;
+            st.IsNonClientRegionSupportEnabled = true;   // app-region: drag no cabeçalho da página (bridge.js)
             // a UI reconhece a app de desktop como o Mac (mesmo desenho largo e mesma ponte); «GabiFlixWin» só muda as teclas mostradas
             st.UserAgent = st.UserAgent + " GabiFlixApp/mac/" + Updater.Shown + " GabiFlixWin" + (Args.Has("--test-data") && !Args.Has("--test-splash") ? " GfSemAbertura" : "");
             core.PermissionRequested += (s, e) => e.State = CoreWebView2PermissionState.Deny;
@@ -301,6 +340,7 @@ namespace FramePlay
             splash.Retry += () => { splash.Loading(); var _ = LoadSite(); };
             Controls.Add(splash);
             splash.BringToFront();
+            PlaceOverlays();
             return splash;
         }
 
@@ -469,6 +509,14 @@ namespace FramePlay
         public event Action Retry;
         readonly Label message = new Label { AutoSize = false, TextAlign = ContentAlignment.TopCenter, ForeColor = Color.FromArgb(184, 184, 190), Font = new Font("Segoe UI", 11) };
         readonly Button retry = new Button { Text = "Tentar de novo", AutoSize = true, FlatStyle = FlatStyle.Flat, ForeColor = Color.White, Visible = false };
+
+        protected override void OnMouseDown(MouseEventArgs e)
+        {
+            if (e.Button != MouseButtons.Left) return;
+            var f = FindForm();
+            if (e.Clicks > 1) f.WindowState = f.WindowState == FormWindowState.Maximized ? FormWindowState.Normal : FormWindowState.Maximized;
+            else Win32.Grab(f, Win32.HTCAPTION);
+        }
 
         public Splash()
         {
