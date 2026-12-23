@@ -9,7 +9,7 @@ has() { log | grep -qE "$1" && echo 1 || echo 0; }
 espera() { for i in $(seq 1 $2); do [ "$(has "$1")" = 1 ] && return; sleep 1; done; }
 abre() {
   if [ $K = tv ]; then adb shell am force-stop $PKG; sleep 2; adb logcat -c   # a imagem de TV não tem root: entra-se pelo ecrã inicial
-    adb shell "am start -n $PKG/.tv.TvHomeActivity --es gfTestUrl $URL --es gfTestType series --es gfTestId tt0000009:1:1 --es gfTestTitle 'Serie de teste'"; return; fi
+    adb shell "am start -n $PKG/.tv.TvHomeActivity --es gfTestUrl $URL --es gfTestSubs http://10.0.2.2:8000/nada.srt --es gfTestType series --es gfTestId tt0000009:1:1 --es gfTestTitle 'Serie de teste'"; return; fi
   adb shell am force-stop $PKG; sleep 2; adb logcat -c; adb shell "am start -n $PKG/.PlayerActivity --es url $URL --es type series --es id tt0000009:1:1 --es title 'Série de teste  ·  T1 E1' $*"; }
 foto() { adb exec-out screencap -p > $O/$K-$1.png; }
 salta() {
