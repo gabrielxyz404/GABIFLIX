@@ -1,0 +1,14 @@
+=== webkit phone
+OK    phone: abre com o botão ☰
+OK    phone: Escape fecha
+OK    phone: o foco volta ao botão ☰
+FALHA phone: toque fora fecha
+OK    phone: o toque fora não accionou o que estava por baixo
+Traceback (most recent call last):
+  File "/home/runner/work/GABIFLIX/GABIFLIX/tools/ui-propria-test/menu_test.py", line 29, in <module>
+    open_menu(pg); ok(pg.evaluate("window.gfBack()") is True, f"{prof}: gfBack (Voltar da app Android) fecha o menu e devolve true"); pg.wait_for_timeout(300); ok(not is_open(pg), f"{prof}: menu fechado depois do gfBack")
+    ~~~~~~~~~^^^^
+  File "/home/runner/work/GABIFLIX/GABIFLIX/tools/ui-propria-test/menu_test.py", line 16, in open_menu
+    pg.click(".fp-top-menu:visible, .fp-ini-menubtn:visible"); pg.wait_for_timeout(700); assert is_open(pg)
+                                                                                                ~~~~~~~^^^^
+AssertionError

@@ -1,0 +1,182 @@
+[
+ {
+  "nome": "webkit phone412 UA do app reconhecido (FP.app=android)",
+  "ok": true,
+  "info": "android"
+ },
+ {
+  "nome": "webkit phone412 Trailer: o leitor aparece dentro da app (sobreposição)",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "webkit phone412 Trailer: moldura youtube-nocookie.com/embed/<id> com autoplay e playsinline",
+  "ok": true,
+  "info": "https://www.youtube-nocookie.com/embed/abc123XYZ?autoplay=1&playsinline=1&rel=0&modestbranding=1&iv_load_policy=3&cc_load_policy=0&fs=1&enab"
+ },
+ {
+  "nome": "webkit phone412 Trailer: ecrã inteiro permitido; sandbox sem allow-popups nem allow-top-navigation",
+  "ok": true,
+  "info": "{'src': 'https://www.youtube-nocookie.com/embed/abc123XYZ?autoplay=1&playsinline=1&rel=0&modestbranding=1&iv_load_policy=3&cc_load_policy=0&fs=1&enablejsapi=1&origin=http%3A%2F%2Flocalhost%3A8099', 'sb': 'allow-scripts allow-same-origin', 'al': 'autoplay; fullscreen; picture-in-picture; encrypted-me"
+ },
+ {
+  "nome": "webkit phone412 Trailer: nenhuma janela nem window.open",
+  "ok": true,
+  "info": "([], [])"
+ },
+ {
+  "nome": "webkit phone412 Trailer: o quadro principal não navegou e o endereço é o mesmo",
+  "ok": true,
+  "info": "([], 'http://localhost:8099/ui/index.html#/detail/movie/tt0816692')"
+ },
+ {
+  "nome": "webkit phone412 Trailer: nenhum pedido a youtube.com/watch nem m.youtube.com",
+  "ok": true,
+  "info": "['https://www.youtube.com/iframe_api', 'https://www.youtube-nocookie.com/embed/abc123XYZ?autoplay=1&playsinline=1&rel=0&modestbranding=1&iv_load_policy=3&cc_load_policy=0&fs=1&enablejsapi=1&origin=http%3A%2F%2Flocalhost%3A8099']"
+ },
+ {
+  "nome": "webkit phone412 Trailer: o leitor (YT.Player) foi criado sobre a moldura e mandou tocar",
+  "ok": true,
+  "info": "{'created': [{'tag': 'IFRAME', 'id': 'abc123XYZ', 'src': 'https://www.youtube-nocookie.com/embed/abc123XYZ?autoplay=1&playsinline=1&rel=0&modestbranding=1&iv_load_policy=3&cc_load_policy=0&fs=1&enablejsapi=1&origin=http%3A%2F%2Flocalhost%3A8099'}], 'destroyed': 0, 'calls': ['play']}"
+ },
+ {
+  "nome": "webkit phone412 Trailer: retrato, a moldura ocupa a largura toda em 16:9",
+  "ok": true,
+  "info": "{'w': 412, 'h': 231.75, 'l': 0, 't': 373.625, 'iw': 412, 'ih': 915}"
+ },
+ {
+  "nome": "webkit phone412 Horizontal: a moldura enche a altura, 16:9, dentro do ecrã e sem rolagem lateral",
+  "ok": true,
+  "info": "{'w': 732.4375, 'h': 412, 'l': 91.28125, 't': 0, 'iw': 915, 'ih': 412, 'sw': 915}"
+ },
+ {
+  "nome": "webkit phone412 Horizontal: o ✕ continua à vista",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "webkit phone412 Voltar (gfBack): fecha o trailer (devolve true) e fica na ficha",
+  "ok": true,
+  "info": "('true', 'http://localhost:8099/ui/index.html#/detail/movie/tt0816692')"
+ },
+ {
+  "nome": "webkit phone412 Voltar: o leitor foi destruído e nada abriu fora",
+  "ok": true,
+  "info": "1"
+ },
+ {
+  "nome": "webkit phone412 Voltar sem trailer: volta ao comportamento de antes (none)",
+  "ok": true,
+  "info": "none"
+ },
+ {
+  "nome": "webkit phone412 ✕ fecha o trailer",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "webkit phone412 Escape fecha o trailer",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "webkit phone412 Trailer repetido: um leitor por abertura, nada saiu para fora",
+  "ok": true,
+  "info": "(3, [])"
+ },
+ {
+  "nome": "webkit phone412 Trailer: 0 erros na consola",
+  "ok": false,
+  "info": "[\"pageerror: Unexpected token '<<'\"]"
+ },
+ {
+  "nome": "webkit phone412 Erro 153: mensagem dentro da app e botão 'Abrir no YouTube'",
+  "ok": true,
+  "info": "Este trailer não pode ser visto dentro da app.\n\nAbrir no YouTube"
+ },
+ {
+  "nome": "webkit phone412 Erro 153: nada abriu sozinho",
+  "ok": true,
+  "info": "([], [])"
+ },
+ {
+  "nome": "webkit phone412 Erro 153: só o clique em 'Abrir no YouTube' abre o endereço",
+  "ok": true,
+  "info": "['https://www.youtube.com/watch?v=ERR153abc12']"
+ },
+ {
+  "nome": "webkit phone412 Erro 153: Voltar fecha a mensagem",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "webkit phone412 Erro 152: mensagem dentro da app e botão 'Abrir no YouTube'",
+  "ok": true,
+  "info": "Este trailer não pode ser visto dentro da app.\n\nAbrir no YouTube"
+ },
+ {
+  "nome": "webkit phone412 Erro 152: nada abriu sozinho",
+  "ok": true,
+  "info": "([], [])"
+ },
+ {
+  "nome": "webkit phone412 Erro 150: mensagem dentro da app e botão 'Abrir no YouTube'",
+  "ok": true,
+  "info": "Este trailer não pode ser visto dentro da app.\n\nAbrir no YouTube"
+ },
+ {
+  "nome": "webkit phone412 Erro 150: nada abriu sozinho",
+  "ok": true,
+  "info": "([], [])"
+ },
+ {
+  "nome": "webkit phone412 Erro 101: mensagem dentro da app e botão 'Abrir no YouTube'",
+  "ok": true,
+  "info": "Este trailer não pode ser visto dentro da app.\n\nAbrir no YouTube"
+ },
+ {
+  "nome": "webkit phone412 Erro 101: nada abriu sozinho",
+  "ok": true,
+  "info": "([], [])"
+ },
+ {
+  "nome": "webkit phone412 Erro 100: mensagem 'já não está disponível', sem botão",
+  "ok": true,
+  "info": "Este trailer já não está disponível."
+ },
+ {
+  "nome": "webkit phone412 API do YouTube sem rede: mensagem dentro da app e nada abre sozinho",
+  "ok": true,
+  "info": "Sem ligação ao YouTube. Tenta de novo mais tarde.\n\nAbrir no YouTube"
+ },
+ {
+  "nome": "webkit phone412 A carregar: enquanto o leitor não está pronto aparece 'A carregar…' (aviso de estado) por cima da moldura",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "webkit phone412 Tab e Shift+Tab ficam dentro da janela do trailer",
+  "ok": true,
+  "info": "[True, True, True, True, True, True, True, True, True]"
+ },
+ {
+  "nome": "webkit phone412 Leitor pronto: o 'A carregar…' sai",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "webkit phone412 'Abrir no YouTube' é uma ligação a sério (a[href]) e mostra o contorno de foco com o teclado",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "webkit phone412 Foco visível no ✕ do trailer (contorno)",
+  "ok": true,
+  "info": "fp-tr-open"
+ },
+ {
+  "nome": "webkit phone412 Navegador: continua a abrir o YouTube como antes, sem sobreposição",
+  "ok": true,
+  "info": "['https://www.youtube.com/watch?v=abc123XYZ']"
+ }
+]
