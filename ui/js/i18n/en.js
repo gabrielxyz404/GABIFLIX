@@ -455,5 +455,13 @@
 "Popular agora":"Popular right now",
 "Ainda não há histórico neste perfil.":"No history in this profile yet.",
 "Não repete o que já viste":"Never repeats what you’ve watched",
-"Não há nada novo para sugerir.":"Nothing new to suggest."
+"Não há nada novo para sugerir.":"Nothing new to suggest.",
+"Novo em {a}":"New on {a}",
+"Som":"Sound",
+"Guardado":"Saved",
+"Ficha":"Details",
+"Anterior":"Previous",
+"Seguinte":"Next",
+"Não há nada novo para mostrar.":"Nothing new to show.",
+"↑ ↓ mudar de trailer   M som   G guardar em Mais tarde":"↑ ↓ change trailer   M sound   G save to Watch later"
 };

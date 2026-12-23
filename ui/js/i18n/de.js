@@ -462,5 +462,13 @@
 "Popular agora":"Gerade beliebt",
 "Ainda não há histórico neste perfil.":"Dieses Profil hat noch keinen Verlauf.",
 "Não repete o que já viste":"Nichts, was du schon gesehen hast",
-"Não há nada novo para sugerir.":"Nichts Neues vorzuschlagen."
+"Não há nada novo para sugerir.":"Nichts Neues vorzuschlagen.",
+"Novo em {a}":"Neu bei {a}",
+"Som":"Ton",
+"Guardado":"Gemerkt",
+"Ficha":"Details",
+"Anterior":"Zurück",
+"Seguinte":"Weiter",
+"Não há nada novo para mostrar.":"Nichts Neues zu zeigen.",
+"↑ ↓ mudar de trailer   M som   G guardar em Mais tarde":"↑ ↓ Trailer wechseln   M Ton   G für später merken"
 };

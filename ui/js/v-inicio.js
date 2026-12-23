@@ -60,7 +60,7 @@
             find.appendChild(FP.svg(SEARCH, 18, false, 1.8)); find.appendChild(el('span', 'fp-ini-find-t', FP.t('Pesquisar filmes e séries')));
             if (FP.app === 'mac') { var fk = el('kbd', 'fp-kbd fp-ini-find-k', '\u2318F'); fk.setAttribute('aria-hidden', 'true'); find.appendChild(fk); }
             find.addEventListener('click', function (e) { e.preventDefault(); FP.router.go('#/search'); });
-            top.appendChild(lg); if (FP.surpresa && !FP.offline) top.appendChild(FP.surpresa.entry(true)); top.appendChild(find); top.appendChild(menuBtn); top.appendChild(menuPop);
+            top.appendChild(lg); if (FP.trailers && !FP.offline) { var tl = el('button', 'fp-sur-pill is-trailers'); tl.type = 'button'; tl.setAttribute('data-fp', 'ini-trailers'); tl.appendChild(FP.svg(FP.trailers.icon, 18, false, 1.8)); tl.appendChild(el('span', null, 'Trailers')); tl.addEventListener('click', function () { FP.router.go('#/trailers'); }); top.appendChild(tl); } if (FP.surpresa && !FP.offline) top.appendChild(FP.surpresa.entry(true)); top.appendChild(find); top.appendChild(menuBtn); top.appendChild(menuPop);
         } else { top.appendChild(menuBtn); top.appendChild(menuPop); top.appendChild(lg); }   // o painel logo a seguir ao botão: o Tab entra nele
         // Mac: o cabeçalho arrasta a janela (e o duplo clique faz zoom), como o da app
         var H = w.webkit && w.webkit.messageHandlers && w.webkit.messageHandlers.gfmac;

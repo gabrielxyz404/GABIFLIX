@@ -417,5 +417,13 @@
 "Popular agora":"Popular ahora",
 "Ainda não há histórico neste perfil.":"Este perfil aún no tiene historial.",
 "Não repete o que já viste":"No repite lo que ya viste",
-"Não há nada novo para sugerir.":"No hay nada nuevo que sugerir."
+"Não há nada novo para sugerir.":"No hay nada nuevo que sugerir.",
+"Novo em {a}":"Nuevo en {a}",
+"Som":"Sonido",
+"Guardado":"Guardado",
+"Ficha":"Ficha",
+"Anterior":"Anterior",
+"Seguinte":"Siguiente",
+"Não há nada novo para mostrar.":"No hay nada nuevo que mostrar.",
+"↑ ↓ mudar de trailer   M som   G guardar em Mais tarde":"↑ ↓ cambiar de tráiler   M sonido   G guardar en Ver más tarde"
 };

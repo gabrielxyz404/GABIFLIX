@@ -108,6 +108,7 @@ jobs:
           prova emuso emuso_web.py   # «em uso» (Real-Debrid 1, TorBox 5): aviso, fontes marcadas, TorBox primeiro, confirmação, «Continuar», início/fim no Mac
           prova offline offline_web.py   # «Transferir» (telemóvel Android): botão, folha, página, estados, apagar, sem rede; ponte antiga, Mac e navegador sem nada disto
           prova surpresa surpresa.py   # «Surpresa» no Início (telemóvel e Mac): botão, resultado, «Outra» sem repetir nem vistos, Voltar, falha de rede, sem botão offline
+          prova trailers trailers.py   # «Trailers»: entradas, um só iframe, som, «Mais tarde», dados móveis, trailer recusado, teclas no Mac, menu com 5 cartões (YouTube de imitação)
           prova perfis perfis.py   # perfis; «Língua do áudio preferida» grava no perfil
           prova menu menu_test.py
           prova linguas linguas.py   # interface em pt, en, es, fr e de (telemóvel 412 e Mac 1440): sem chaves por traduzir nem português escondido, sem transbordos, troca em Definições sem recarregar; grava capturas

@@ -453,5 +453,13 @@
 "Popular agora":"Populaire en ce moment",
 "Ainda não há histórico neste perfil.":"Pas encore d’historique sur ce profil.",
 "Não repete o que já viste":"Ne propose jamais ce que vous avez déjà vu",
-"Não há nada novo para sugerir.":"Rien de nouveau à proposer."
+"Não há nada novo para sugerir.":"Rien de nouveau à proposer.",
+"Novo em {a}":"Nouveau sur {a}",
+"Som":"Son",
+"Guardado":"Enregistré",
+"Ficha":"Fiche",
+"Anterior":"Précédent",
+"Seguinte":"Suivant",
+"Não há nada novo para mostrar.":"Rien de nouveau à afficher.",
+"↑ ↓ mudar de trailer   M som   G guardar em Mais tarde":"↑ ↓ changer de bande-annonce   M son   G ajouter à Plus tard"
 };
