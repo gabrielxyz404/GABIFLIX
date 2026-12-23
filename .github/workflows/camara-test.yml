@@ -34,7 +34,7 @@ jobs:
             a=$(stat -c %s /tmp/antes/android/app/build/outputs/apk/release/app-release.apk)
             d=$(stat -c %s android/app/build/outputs/apk/release/app-release.apk)
             echo "APK $abi: antes $a, depois $d, diferença $(( (d - a) / 1024 )) KB" | tee -a out/resultado.txt
-            unzip -Z1 android/app/build/outputs/apk/release/app-release.apk | grep -E "mlkit|ocr" | sed "s/^/  $abi: /" | head -12 | tee -a out/resultado.txt
+            unzip -Z1 android/app/build/outputs/apk/release/app-release.apk | grep -E "mlkit|ocr" | sed "s/^/  $abi: /" | head -4 | tee -a out/resultado.txt
           done
           AAPT=$(ls $ANDROID_HOME/build-tools/*/aapt | tail -1)
           "$AAPT" dump badging android/app/build/outputs/apk/release/app-release.apk | grep -E "sdkVersion|camera|uses-permission" | tee -a out/resultado.txt
@@ -60,7 +60,7 @@ jobs:
           arch: x86_64
           profile: pixel_5
           cores: 2
-          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back virtualscene
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back emulated
           script: APK=/tmp/app.apk CARTAZES=/tmp/cartazes bash tools/camara-test/prova.sh out
       - name: Saída para o ramo camara-out-${{ github.run_id }}
         if: always()

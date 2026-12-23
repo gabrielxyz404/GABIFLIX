@@ -14,13 +14,14 @@ DIR=/sdcard/Android/data/$PKG/files
 adb shell mkdir -p $DIR
 adb push "$CARTAZES"/*.png $DIR/ >/dev/null
 
-while IFS='|' read -r n title; do
+while IFS='|' read -r -u 3 n title; do
   open --es gfFrame $DIR/$n.png
   waitlog "resultado " 40
   got=$(log | sed -n 's/.*resultado title=//p' | tr -d '\r' | head -1)
-  [ "${got^^}" = "${title^^}" ]; ok $? "cartaz $n: esperado «$title», lido «$got»"
+  [ "${got^^}" = "${title^^}" ]; r=$?; ok $r "cartaz $n: esperado «$title», lido «$got»"
+  [ $r = 0 ] || log | grep GFCover | tail -6 | tee -a "$OUT/resultado.txt"
   sleep 1
-done < "$CARTAZES/esperado.txt"
+done 3< "$CARTAZES/esperado.txt"
 
 # recusar a permissão: mensagem com saída para as Definições
 adb shell pm revoke $PKG android.permission.CAMERA 2>/dev/null
@@ -41,7 +42,8 @@ sleep 1; adb exec-out screencap -p > "$OUT/recusada.png"
 
 # com permissão: a câmara abre e fecha ao sair para o ecrã principal e ao bloquear
 adb shell pm grant $PKG android.permission.CAMERA
-open; waitlog "câmara aberta" 30; ok $? "a câmara abre"
+open; waitlog "câmara aberta" 30; r=$?; ok $r "a câmara abre"
+[ $r = 0 ] || log | grep GFCover | tail -6 | tee -a "$OUT/resultado.txt"
 sleep 2; adb exec-out screencap -p > "$OUT/camara.png"
 adb shell input keyevent KEYCODE_HOME; waitlog "câmara fechada" 10; ok $? "segundo plano: a câmara fecha"
 open; waitlog "câmara aberta" 30; adb shell input keyevent KEYCODE_SLEEP; waitlog "câmara fechada" 10; ok $? "ecrã bloqueado: a câmara fecha"

@@ -107,7 +107,10 @@ public class CoverActivity extends Activity implements TextureView.SurfaceTextur
         try { texts = new JSONObject(getIntent().getStringExtra("t")); } catch (Exception ignored) {}
         getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         reader = TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS);
-        if (BuildConfig.GF_BENCH && getIntent().getStringExtra("gfFrame") != null) testFrame = BitmapFactory.decodeFile(getIntent().getStringExtra("gfFrame"));
+        if (BuildConfig.GF_BENCH && getIntent().getStringExtra("gfFrame") != null) {
+            testFrame = BitmapFactory.decodeFile(getIntent().getStringExtra("gfFrame"));
+            Log.i("GFCover", "imagem de teste: " + (testFrame == null ? "ilegível" : testFrame.getWidth() + "x" + testFrame.getHeight()));
+        }
 
         FrameLayout root = new FrameLayout(this);
         root.setBackgroundColor(Color.BLACK);
@@ -257,7 +260,7 @@ public class CoverActivity extends Activity implements TextureView.SurfaceTextur
             startClock();
             main.postDelayed(this::readNext, 300);
         } catch (Exception e) {
-            Log.w("GFCover", "câmara: " + e.getClass().getSimpleName());
+            Log.w("GFCover", "câmara: " + e.getClass().getSimpleName() + " " + e.getMessage());
             stopCamera();
             finishWith("failed", "1");
         }
@@ -325,6 +328,7 @@ public class CoverActivity extends Activity implements TextureView.SurfaceTextur
                     Math.round((m.right + pad - dx) / scale), Math.round((m.bottom + pad - dy) / scale)};
         }
         String title = CoverTitle.pick(lines, box[0], box[1], box[2], box[3]);
+        if (BuildConfig.GF_BENCH) Log.i("GFCover", "linhas=" + lines.size() + " título=" + title);
         if (title != null) pill.setText(text("readingOf", "A ler:") + " " + title);
         String sure = stable.push(title);
         if (sure != null) {

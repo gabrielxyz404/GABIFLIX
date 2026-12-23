@@ -97,7 +97,9 @@ dependencies {
     testImplementation 'org.json:json:20240303'
     implementation 'org.videolan.android:libvlc-all:3.6.0'
     // «Ler capa»: leitura de texto latino no aparelho, com o modelo dentro do APK
-    implementation 'com.google.mlkit:text-recognition:16.0.1'
+    // no leve da TV só para compilar (nada dele entra no APK): lá a função está desligada (CoverActivity.available não encontra o modelo)
+    if (soTv) compileOnly 'com.google.mlkit:text-recognition:16.0.1'
+    else implementation 'com.google.mlkit:text-recognition:16.0.1'
     // motor da Fire TV (alternativa ao libVLC, só na TV e só quando escolhido; o VLC fica como reserva): só o núcleo do ExoPlayer (traz common, datasource,
     // extractor e container) e nada de media3-ui. 1.4.1 porque as seguintes (até a 1.11.1) exigem compileSdk 35-36 e o AGP 8.5.2 deste projeto só vai a 34; FRAMEPLAY_MEDIA3 só serve para experimentar outra versão.
     implementation "androidx.media3:media3-exoplayer:${System.getenv('FRAMEPLAY_MEDIA3') ?: '1.4.1'}"
