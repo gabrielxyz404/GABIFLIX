@@ -12,7 +12,7 @@ import android.widget.TextView;
 
 
 /**
- * Os botões do topo da Início (Mais Tarde, Pesquisar, Atualizar, Perfil): pílulas de vidro, o nome abre ao selecionar.
+ * Os botões do topo da Início (Surpresa, Mais Tarde, Pesquisar, Atualizar, Perfil): pílulas de vidro, o nome abre ao selecionar.
  * Tudo desenhado por formas simples (sem desfoque ao vivo): leve no Fire TV.
  */
 final class TvTopBar {
@@ -20,7 +20,7 @@ final class TvTopBar {
 
     static final int RED = 0xFFE50914;
 
-    interface Acoes { void later(); void search(); void update(); void account(); }
+    interface Acoes { void surprise(); void later(); void search(); void update(); void account(); }
 
     /** botão redondo de 76 px (ícone desenhado); com o foco fica claro (preenchimento creme, ícone escuro) e abre o nome ao lado. Sem halos nem cores vivas: só uma cor lisa. */
     static View pill(Activity a, String icon, String label) {
