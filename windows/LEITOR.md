@@ -10,8 +10,9 @@
 
 ## Ainda não há (face ao Mac)
 
-- Motor de legendas: acerto pelo som, «Sincronizar pela fala», escolha entre várias legendas pelo áudio, tradução, «fonte de outra versão» (depende da recusa do áudio e das legendas).
-- Abertura achada pelo som (só pelo capítulo), preparação antecipada das legendas do episódio seguinte (só se acha a fonte), aviso de «ficheiro de aviso» pela duração da ficha.
+- Tradução EN→PT (falta o Bergamot, em `tools/traducao/nativo/compilar-windows.sh`); até lá a app não mostra a opção. Também não entram as traduções por IA dos addons.
+- Aviso de «ficheiro de aviso» pela duração da ficha.
+- Os relatórios de análise do motor ficam só no registo local.
 - HDR e tons em ecrã normal ficam a cargo do libVLC (d3d11); não há como prová-los no CI (sem ecrã HDR nem placa gráfica).
 
 ## Entrada (ponte, `bridge.js` → `MainForm.OnMessage`)
@@ -36,14 +37,13 @@ Os endereços de `bases`, `subBases`, `subs` e `url` podem levar chaves pessoais
 - `Command(string[])`: comandos `p-*` de `tools/windows/teste.py`.
 - Um `LibVLC` por filme, libertado ao fechar.
 
-## Motor de legendas (por ligar: `MotorLegendas.cs`)
+## Motor de legendas (`MotorLegendas.cs`, `Legendas.cs`, `windows/motor/`)
 
-As classes `android/app/src/main/java/io/github/gabrielxyz404/gabiflix/audiosync/*.java` compilam num JDK sem Android e correm numa JRE reduzida no Windows (`tools/windows/MotorProva.java`, `motor.py`, job do CI). Pesos: `android/app/src/main/assets/silero_v5_16k.bin`.
+As classes Java do Android correm **sem alterações** num processo à parte, por filme: `windows/motor/compilar.py` junta-as com substitutos mínimos de `android.*`/`org.json` e com `app/Motor.java` (faz de leitor do Android) e gera `motor.jar`. Uma correção no motor do Android chega ao Windows na compilação seguinte (o `windows.yml` dispara com esses ficheiros).
 
-Para o ligar:
-
-1. Implementar `IMotorLegendas`: processo auxiliar (JRE `jlink` no instalador), protocolo por stdin/stdout (pedido de janelas de áudio, resposta PCM 16 kHz mono, `Decision`), morto ao fechar o leitor.
-2. Áudio: uma segunda instância do libVLC (callbacks de áudio), sem tocar na do filme. O endereço do vídeo nunca vai para registos.
-3. Ligar no `PlayerForm`: chamar `Analisar` depois do `LoadSub` (as falas estão em `cues`) e aplicar o `Veredito` com `SetDelay`; o botão «Sincronizar pela fala» vai no painel `#sync` do `leitor.html`.
-4. Fora de `audiosync/`, o fluxo do Android depende de classes Android ou de `org.json`: separar as partes puras com o dono do motor, ou reescrever em C#.
-5. Tradução EN→PT: compilar o Bergamot para x64/ARM64 (`tools/traducao/nativo`). Até lá a app não mostra a opção.
+- **Processo:** JRE `jlink` (`java.base`, `jdk.crypto.ec`) por arquitetura em `motor/`, prioridade baixa, memória limitada, dentro de um «job object»: morre ao fechar o leitor e também se a app cair. No episódio seguinte o mesmo processo continua.
+- **Protocolo:** uma linha JSON por mensagem, em stdin/stdout. Para o motor (`c`): `abrir`, `estado` (a cada 500 ms), `usar`, `atraso`, `sincronizar`, `seguinte`, `url`, `cap`. Do motor (`m`): `pronto`, `log`, `legendas`, `atraso`, `usar`, `texto`, `acertadas`, `aviso`, `estado`, `botao`, `abertura`, `cap`, `capparar`, `capfechar`. Os campos estão em `Motor.java` e `DoMotor`.
+- **Som:** uma segunda instância do libVLC (`Captura`) escreve um WAV de 48 kHz mono do troço pedido, sem relógio (90 s de som em ~0,5 s), e só quando o filme tem reserva. Precisa dos plugins `transcode`, `standard`, `mux_wav` e `access_output_file` (`build.ps1`).
+- **Se falhar:** sem resposta em 70 s, ou se o processo morrer, `SemMotor` volta ao caminho simples (primeira legenda, sem acerto).
+- **Segredos:** os endereços só passam pelo stdin; os registos passam pelo `Sanitizer`, e a prova procura endereços no registo.
+- **Provar:** `tools/windows/motor_media.py` cria os vídeos; `tools/windows/motor_sim.py` faz de app em Linux (com VLC); `prova_motor` em `tools/windows/teste.py` corre no Windows x64 e ARM64.

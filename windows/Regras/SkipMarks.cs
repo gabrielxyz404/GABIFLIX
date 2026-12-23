@@ -6,7 +6,7 @@ namespace FramePlay.Regras
 {
     public struct Trecho { public long From, To; }
 
-    /// Porte de mac/Sources/SkipMarks.swift: resumo só pelo capítulo; abertura pelo capítulo, senão a achada pelo som (motor, ainda não há no Windows).
+    /// Porte de mac/Sources/SkipMarks.swift: resumo só pelo capítulo; abertura pelo capítulo, senão a achada pelo som (motor).
     public sealed class SkipMarks
     {
         static readonly Regex IntroRx = new Regex(@"^(intro(duction)?|intro start|opening( (credits|titles?|theme|sequence))?|op|main titles?|title (sequence|credits)|titles|theme( song)?|abertura|introdu[cç][aã]o|vorspann|g[eé]n[eé]rique( de d[eé]but)?|cabecera|sigla)$", RegexOptions.IgnoreCase),
