@@ -223,6 +223,65 @@ final class EmbeddedSubs {
         return out;
     }
 
+    private static final int ID_CHAPTERS = 0x1043A770, ID_EDITION = 0x45B9, ID_ATOM = 0xB6, ID_ATOM_START = 0x91, ID_ATOM_HIDDEN = 0x98, ID_ATOM_DISPLAY = 0x80, ID_ATOM_STRING = 0x85;
+
+    /** os capítulos de um MKV: {String[] nomes, long[] inícios em ms}; null se não há ou não é MKV. O motor da Fire TV (Media3) não os mostra. Lê só o começo do ficheiro. */
+    static Object[] chapters(Src src) {
+        byte[] b0 = src.read(0, 256 * 1024);
+        Head eh = b0 == null ? null : head(b0, 0);
+        if (eh == null || eh.id != ID_EBML) return null;
+        int seg = (int) Math.min(Integer.MAX_VALUE, eh.size + eh.hl);
+        Head sh = head(b0, seg);
+        if (sh == null || sh.id != ID_SEGMENT) return null;
+        final long base = seg + sh.hl;
+        long pos = -1, len = 0, seek = -1, q = base;
+        for (int n = 0; n < 64 && pos < 0; n++) {
+            byte[] hb = readAt(src, b0, q, 16);
+            Head h = hb == null ? null : head(hb, 0);
+            if (h == null || h.id == ID_CLUSTER || h.unknown) break;
+            if (h.id == ID_CHAPTERS) { pos = q + h.hl; len = h.size; }
+            else if (h.id == ID_SEEKHEAD) {
+                byte[] bb = readAt(src, b0, q + h.hl, (int) Math.min(h.size, 64 * 1024));
+                if (bb != null) for (long[] e : children(bb, 0, bb.length)) if (e[0] == ID_SEEK) {
+                    long id = 0, sp = -1;
+                    for (long[] c : children(bb, (int) e[1], (int) (e[1] + e[2]))) {
+                        if (c[0] == ID_SEEK_ID) id = uint(bb, (int) c[1], (int) c[2]);
+                        if (c[0] == ID_SEEK_POS) sp = uint(bb, (int) c[1], (int) c[2]);
+                    }
+                    if (id == ID_CHAPTERS) seek = sp;
+                }
+            }
+            q += h.hl + h.size;
+        }
+        if (pos < 0 && seek >= 0) {
+            byte[] hb = readAt(src, b0, base + seek, 16);
+            Head h = hb == null ? null : head(hb, 0);
+            if (h != null && h.id == ID_CHAPTERS) { pos = base + seek + h.hl; len = h.size; }
+        }
+        byte[] cb = pos < 0 ? null : readAt(src, b0, pos, (int) Math.min(len, 256 * 1024));
+        if (cb == null) return null;
+        ArrayList<String> names = new ArrayList<>();
+        ArrayList<Long> starts = new ArrayList<>();
+        for (long[] ed : children(cb, 0, cb.length)) {
+            if (ed[0] != ID_EDITION) continue;
+            for (long[] at : children(cb, (int) ed[1], (int) (ed[1] + ed[2]))) {
+                if (at[0] != ID_ATOM) continue;
+                long start = 0; boolean hidden = false; String name = "";
+                for (long[] c : children(cb, (int) at[1], (int) (at[1] + at[2]))) {
+                    if (c[0] == ID_ATOM_START) start = uint(cb, (int) c[1], (int) c[2]) / 1_000_000;
+                    else if (c[0] == ID_ATOM_HIDDEN) hidden = uint(cb, (int) c[1], (int) c[2]) != 0;
+                    else if (c[0] == ID_ATOM_DISPLAY && name.isEmpty()) for (long[] d : children(cb, (int) c[1], (int) (c[1] + c[2]))) if (d[0] == ID_ATOM_STRING) name = str(cb, (int) d[1], (int) d[2]);
+                }
+                if (!hidden) { names.add(name); starts.add(start); }
+            }
+            break;   // a primeira edição é a que os leitores mostram
+        }
+        if (names.isEmpty()) return null;
+        long[] st = new long[starts.size()];
+        for (int i = 0; i < st.length; i++) st[i] = starts.get(i);
+        return new Object[]{names.toArray(new String[0]), st};
+    }
+
     private static final class Track {
         int number, type;
         String codec = "", lang = "", name = "";

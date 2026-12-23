@@ -35,7 +35,10 @@ jobs:
       - name: Fontes (agrupar, ordenar) e 4K real
         run: node --test tools/fontes-fixtures/fontes.test.js tools/fontes-fixtures/res4k.test.js tools/versao-fonte/fontes-versao.test.js
       - name: Continuar a ver (os mesmos casos que a JVM)
-        run: node tools/continuar-netflix-test/continuar.test.js | tail -60
+        run: |
+          set -o pipefail
+          node tools/continuar-netflix-test/continuar.test.js | tail -60
+          node tools/continuar-netflix-test/progresso.test.js
       - name: Mapa de géneros
         run: node --test tools/filtro-genero-test/generos.test.mjs
       - name: Filas da Início dos serviços (sem títulos repetidos)
@@ -111,7 +114,7 @@ jobs:
           prova trailers trailers.py   # «Trailers»: entradas, um só iframe, som, «Mais tarde», dados móveis, trailer recusado, teclas no Mac, menu com 5 cartões (YouTube de imitação)
           prova perfis perfis.py   # perfis; «Língua do áudio preferida» grava no perfil
           prova menu menu_test.py
-          node ../continuar-netflix-test/progresso.test.js || echo progresso-regra >> /tmp/falhas.txt
+          node ../continuar-netflix-test/selo.test.js || echo progresso-regra >> /tmp/falhas.txt
           prova progresso progresso.py BASE_OLD=http://localhost:8098   # selo de progresso nas capas (Mais tarde e Continuar a ver)
           prova ronda-dez23 ronda_dez23.py BASE_OLD=http://localhost:8098   # Transferências no menu, pesquisa por ator, «Fundo preto puro», «Marcar temporada como vista»
           prova linguas linguas.py   # interface em pt, en, es, fr e de (telemóvel 412 e Mac 1440): sem chaves por traduzir nem português escondido, sem transbordos, troca em Definições sem recarregar; grava capturas

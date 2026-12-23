@@ -180,6 +180,13 @@ final class PlayerFlow {
         return EpisodeFlow.creditsReached(timeMs, lenMs, credits);
     }
 
+    /** onde começa o genérico (ms), só quando se sabe pelo vídeo ou pela legenda; 0 = palpite pelos últimos segundos, não serve de regra */
+    long creditsKnown(long lenMs) {
+        if (destroyed || lenMs < 4 * 60_000L) return 0;
+        try { refreshCredits(lenMs); } catch (Throwable t) { return 0; }
+        return credits == null || "fim".equals(credits.how) ? 0 : credits.ms;
+    }
+
     // ---------- ficheiro de aviso (v4/B2) ----------
     private boolean noticeChecked;
     private long noticeSeenAt, noticeLen = -1;

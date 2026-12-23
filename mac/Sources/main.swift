@@ -509,8 +509,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKScriptMessageHandler
         let link = url.absoluteString
         let p = PlayerWindowController(url: url, subtitles: subs, type: type, id: id, startMs: start, title: title, flow: extra)
         p.onNot4k = { [weak self] key, h in self?.sendNot4kToSite(key: key, height: h) }
-        p.onProgress = { time, length in AppDelegate.saveLast(time: time, length: length, ended: false, url: link, videoId: id) }
-        p.onFinish = { [weak self] time, length, ended in self?.deliverProgress(time: time, length: length, ended: ended, url: link, videoId: id) }
+        p.onProgress = { [weak p] time, length in AppDelegate.saveLast(time: time, length: length, ended: false, url: link, videoId: id, credits: p?.knownCredits ?? 0) }
+        p.onFinish = { [weak self, weak p] time, length, ended in self?.deliverProgress(time: time, length: length, ended: ended, url: link, videoId: id, credits: p?.knownCredits ?? 0) }
         p.onAdvance = { [weak self, weak p] req, time, length, ended in
             guard let self = self, let p = p else { return }
             self.advance(from: p, req: req, time: time, length: length, ended: ended, oldUrl: link, oldId: id, type: type, subs: subs)
@@ -648,13 +648,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKScriptMessageHandler
     }
 
     /** devolve ao site onde o vídeo parou (o site guarda em Continuar a ver) */
-    func deliverProgress(time: Int64, length: Int64, ended: Bool, url: String, videoId: String = "") {
+    func deliverProgress(time: Int64, length: Int64, ended: Bool, url: String, videoId: String = "", credits: Int64 = 0) {
         player = nil
         window.makeKeyAndOrderFront(nil) // também quando fechou sem tocar nada (tempo 0): a janela do site tem de voltar à frente
         guard time > 0 else { return }
         // guarda antes de entregar: se o app fechar antes do site receber, entrega na próxima abertura
-        AppDelegate.saveLast(time: time, length: length, ended: ended, url: url, videoId: videoId)
-        sendToSite(time: time, length: length, ended: ended, url: url, videoId: videoId)
+        AppDelegate.saveLast(time: time, length: length, ended: ended, url: url, videoId: videoId, credits: credits)
+        sendToSite(time: time, length: length, ended: ended, url: url, videoId: videoId, credits: credits)
         window.makeKeyAndOrderFront(nil)
     }
 
@@ -664,9 +664,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKScriptMessageHandler
         web.evaluateJavaScript("(function(){var a=\(q);function go(n){if(window.gfNot4k){window.gfNot4k(a);}else if(n<40){setTimeout(function(){go(n+1)},500);}}go(0);})()", completionHandler: nil)
     }
 
-    private func sendToSite(time: Int64, length: Int64, ended: Bool, url: String, videoId: String = "") {
+    /** at = quando se viu (s desde 1970; 0 = agora); credits = onde começa o genérico (ms; 0 = não se sabe) */
+    private func sendToSite(time: Int64, length: Int64, ended: Bool, url: String, videoId: String = "", at: Double = 0, credits: Int64 = 0) {
+        let seen = Int64((at > 0 ? at : Date().timeIntervalSince1970) * 1000)
         let quoted = (try? String(data: JSONSerialization.data(withJSONObject: [url, videoId]), encoding: .utf8)) ?? "[\"\",\"\"]"
-        let js = "(function(){var u=\(quoted)[0],v=\(quoted)[1];function go(n){if(window.gfNativeProgress){window.gfNativeProgress(\(time),\(length),\(ended ? "true" : "false"),u,v);}else if(n<40){setTimeout(function(){go(n+1)},500);}}if(window.gfNativeProgress){go(0);return true;}go(0);return false;})()"
+        let js = "(function(){var u=\(quoted)[0],v=\(quoted)[1];function go(n){if(window.gfNativeProgress){window.gfNativeProgress(\(time),\(length),\(ended ? "true" : "false"),u,v,\(seen),\(credits));}else if(n<40){setTimeout(function(){go(n+1)},500);}}if(window.gfNativeProgress){go(0);return true;}go(0);return false;})()"
         web.evaluateJavaScript(js) { result, error in
             // entregue na hora: não precisa guardar mais
             if error == nil, (result as? Bool) == true { AppDelegate.clearLast() }
@@ -675,10 +677,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKScriptMessageHandler
 
     // última sessão do player (como o "gf-last-session" do Android)
     static let lastKey = "gf-last-session"
-    static func saveLast(time: Int64, length: Int64, ended: Bool, url: String, videoId: String = "") {
+    static func saveLast(time: Int64, length: Int64, ended: Bool, url: String, videoId: String = "", credits: Int64 = 0) {
         guard time > 0 else { return }
         let d: [String: Any] = ["time": NSNumber(value: time), "length": NSNumber(value: length), "ended": ended,
-                                "url": url, "videoId": videoId, "at": Date().timeIntervalSince1970]
+                                "url": url, "videoId": videoId, "at": Date().timeIntervalSince1970, "credits": NSNumber(value: credits)]
         UserDefaults.standard.set(d, forKey: lastKey)
     }
     static func clearLast() { UserDefaults.standard.removeObject(forKey: lastKey) }
@@ -688,12 +690,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKScriptMessageHandler
         guard player == nil, let d = UserDefaults.standard.dictionary(forKey: AppDelegate.lastKey),
               let t = (d["time"] as? NSNumber)?.int64Value, t > 0,
               let url = d["url"] as? String,
-              let at = d["at"] as? Double, Date().timeIntervalSince1970 - at < 12 * 3600 else {
+              let at = d["at"] as? Double, Date().timeIntervalSince1970 - at < 30 * 24 * 3600 else {   // o site não passa por cima do que outro aparelho viu depois
             AppDelegate.clearLast(); return
         }
         let len = (d["length"] as? NSNumber)?.int64Value ?? 0
         let ended = d["ended"] as? Bool ?? false
-        sendToSite(time: t, length: len, ended: ended, url: url, videoId: (d["videoId"] as? String) ?? "")
+        sendToSite(time: t, length: len, ended: ended, url: url, videoId: (d["videoId"] as? String) ?? "", at: at, credits: (d["credits"] as? NSNumber)?.int64Value ?? 0)
     }
 
     // ---------- tela de abertura ----------

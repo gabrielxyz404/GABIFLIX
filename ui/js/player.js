@@ -77,10 +77,15 @@
     // expira por idade (12 h) ou é substituída no play seguinte. Uma entrega repetida (mesmo vídeo, tempo e fim) não se grava duas vezes.
     var SESSION_MAX_AGE = 12 * 3600 * 1000, queue = [], saving = false;
     function sig(videoId, q) { return [videoId, Math.round(q.time), Math.round(q.length || 0), q.ended ? 1 : 0].join('|'); }
+    function sameTitle(s, q) {
+        if (q.videoId) return q.videoId === s.videoId || q.videoId === s.id || String(q.videoId).indexOf(s.id + ':') === 0;
+        return !!(q.mediaUrl && s.stream && s.stream.url === q.mediaUrl);
+    }
     function pump() {
         if (saving || !queue.length) return;
         var q = queue.shift(), s = FP.ls.getJSON(SESSION, null);
-        if (s && s.at && Date.now() - s.at > SESSION_MAX_AGE) { FP.ls.del(SESSION); s = null; }
+        // uma sessão antiga só cai se a entrega não for dela: um filme deixado em pausa de um dia para o outro perdia o ponto ao fim de 12 h
+        if (s && s.at && Date.now() - s.at > SESSION_MAX_AGE && !sameTitle(s, q)) { FP.ls.del(SESSION); s = null; }
         if (!s || !s.meta || !(q.time > 0)) { pump(); return; }
         var videoId = s.videoId;
         if (q.videoId && q.videoId !== s.videoId) videoId = q.videoId;                     // o player passou para outro episódio sozinho
@@ -90,8 +95,8 @@
         var sg = sig(videoId, { time: time, length: q.length, ended: q.ended });
         if ((s.done || []).indexOf(sg) >= 0) { pump(); return; }                           // já gravado
         saving = true;
-        if (FP.dl) FP.dl.watched(s.meta, videoId, !!q.ended || (q.length > 0 && FP.continuar.isFinished(time, q.length, s.meta.type === 'movie')));
-        FP.store.saveProgress(s.meta, videoId, time, q.length || 0, !!q.ended).catch(function () {}).then(function () {
+        if (FP.dl) FP.dl.watched(s.meta, videoId, !!q.ended || (q.length > 0 && FP.continuar.isDone({ timeOffset: time, duration: q.length, video_id: videoId, credits: q.credits > 0 ? { v: videoId, ms: q.credits } : null }, s.meta.type === 'movie')));
+        FP.store.saveProgress(s.meta, videoId, time, q.length || 0, !!q.ended, { at: q.at, credits: q.credits }).catch(function () {}).then(function () {
             var cur = FP.ls.getJSON(SESSION, null);
             if (cur && cur.meta && cur.id === s.id) { cur.videoId = videoId; cur.at = Date.now(); cur.done = (cur.done || []).concat(sg).slice(-6); FP.ls.setJSON(SESSION, cur); }
             saving = false;
@@ -99,8 +104,9 @@
             pump();
         });
     }
-    w.gfNativeProgress = function (time, length, ended, mediaUrl, videoId) {
-        queue.push({ time: time, length: length, ended: ended, mediaUrl: mediaUrl, videoId: videoId || '' });
+    // at = quando se viu (ms); credits = onde começa o genérico (ms). Uma app antiga não os manda
+    w.gfNativeProgress = function (time, length, ended, mediaUrl, videoId, at, credits) {
+        queue.push({ time: time, length: length, ended: ended, mediaUrl: mediaUrl, videoId: videoId || '', at: at || 0, credits: credits || 0 });
         pump();
     };
     // o player fechou sem fonte igual no episódio seguinte: abre a janela de fontes dele

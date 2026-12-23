@@ -51,6 +51,14 @@ public class ContinueRulesTest {
         }
     }
 
+    @Test public void savedStateWithCredits() throws Exception {
+        JSONArray l = casos().getJSONArray("guardado");
+        for (int i = 0; i < l.length(); i++) {
+            JSONObject c = l.getJSONObject(i);
+            assertEquals(c.getString("nome"), c.getBoolean("esperado"), ContinueRules.isDone(c.getJSONObject("estado"), c.getBoolean("filme")));
+        }
+    }
+
     @Test public void plans() throws Exception {
         JSONObject all = casos();
         String sid = all.getString("seriesId");

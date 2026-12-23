@@ -68,7 +68,7 @@ final class SeasonMark {
         if (on) seen.addAll(c.changed); else seen.removeAll(c.changed);
         String cur = st.isNull("video_id") ? "" : st.optString("video_id", "");
         if ("null".equals(cur)) cur = "";
-        boolean mid = st.optLong("timeOffset") >= ContinueRules.MIN_RESUME_MS && !ContinueRules.isFinished(st.optLong("timeOffset"), st.optLong("duration"), false);
+        boolean mid = st.optLong("timeOffset") >= ContinueRules.MIN_RESUME_MS && !ContinueRules.isDone(st, false);
         if (on && (list.contains(cur) || cur.isEmpty() || !mid) && !list.isEmpty()) {
             // o seguinte por ver: depois do que se marcou (ou de onde se estava, se já ia mais à frente)
             String last = list.get(list.size() - 1), from = !cur.isEmpty() && ids.indexOf(cur) > ids.indexOf(last) ? cur : last;
