@@ -1,0 +1,40 @@
+APK arm64-v8a: antes 27213416, depois 34918392, diferença 7524 KB
+  arm64-v8a: lib/arm64-v8a/libmlkit_google_ocr_pipeline.so
+  arm64-v8a: assets/mlkit-google-ocr-models/aksara/aksara_page_layout_analysis_rpn_gcn.binarypb
+  arm64-v8a: assets/mlkit-google-ocr-models/aksara/aksara_page_layout_analysis_ti_rpn_gcn.binarypb
+  arm64-v8a: assets/mlkit-google-ocr-models/gocr/gocr_models/line_recognition_legacy_mobile/Latn_ctc/optical/assets.extra/LabelMap.pb
+  arm64-v8a: assets/mlkit-google-ocr-models/gocr/gocr_models/line_recognition_legacy_mobile/Latn_ctc/optical/conv_model.fb
+  arm64-v8a: assets/mlkit-google-ocr-models/gocr/gocr_models/line_recognition_legacy_mobile/Latn_ctc/optical/lstm_model.fb
+  arm64-v8a: assets/mlkit-google-ocr-models/gocr/gocr_models/line_recognition_legacy_mobile/Latn_ctc_cpu.binarypb
+  arm64-v8a: assets/mlkit-google-ocr-models/gocr/gocr_models/line_recognition_legacy_mobile/tflite_langid.tflite
+  arm64-v8a: assets/mlkit-google-ocr-models/gocr/layout/line_clustering_custom_ops/model.tflite
+  arm64-v8a: assets/mlkit-google-ocr-models/gocr/layout/line_splitting_custom_ops/model.tflite
+  arm64-v8a: assets/mlkit-google-ocr-models/taser/detector/region_proposal_text_detector_tflite_vertical_mbv2_v1.bincfg
+  arm64-v8a: assets/mlkit-google-ocr-models/taser/detector/rpn_text_detector_mobile_space_to_depth_quantized_mbv2_v1.tflite
+APK armeabi-v7a: antes 27027277, depois 29045700, diferença 1971 KB
+  armeabi-v7a: play-services-mlkit-text-recognition-common.properties
+  armeabi-v7a: play-services-mlkit-text-recognition.properties
+sdkVersion:'21'
+uses-permission: name='android.permission.INTERNET'
+uses-permission: name='android.permission.ACCESS_NETWORK_STATE'
+uses-permission: name='android.permission.WAKE_LOCK'
+uses-permission: name='android.permission.FOREGROUND_SERVICE'
+uses-permission: name='android.permission.FOREGROUND_SERVICE_DATA_SYNC'
+uses-permission: name='android.permission.POST_NOTIFICATIONS'
+uses-permission: name='android.permission.WRITE_EXTERNAL_STORAGE' maxSdkVersion='28'
+uses-permission: name='android.permission.REQUEST_INSTALL_PACKAGES'
+uses-permission: name='android.permission.RECEIVE_BOOT_COMPLETED'
+uses-permission: name='android.permission.CAMERA'
+uses-permission: name='io.github.gabrielxyz404.gabiflix.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION'
+uses-permission: name='android.permission.READ_EXTERNAL_STORAGE' maxSdkVersion='28'
+  uses-feature-not-required: name='android.hardware.camera'
+  uses-feature-not-required: name='android.hardware.camera.autofocus'
+OK    instalou
+FALHA cartaz 1: esperado «O ÚLTIMO FAROL», lido «»
+OK    a permissão é pedida só ao abrir a câmara
+OK    permissão recusada: mostra a saída para as Definições
+FALHA a câmara abre
+FALHA segundo plano: a câmara fecha
+FALHA ecrã bloqueado: a câmara fecha
+OK    sem título legível desiste sozinho
+OK    sem erro fatal
