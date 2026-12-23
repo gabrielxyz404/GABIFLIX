@@ -14,15 +14,23 @@
     var feeds = {}, soundOn = false;
 
     // ---------- conteúdo ----------
-    // as filas «novos» e «estreias» de cada serviço, à vez entre serviços, filmes e séries intercalados; sem repetidos nem já vistos
+    // as filas «novos» e «estreias» de cada serviço, à vez entre serviços, filmes e séries intercalados; sem repetidos nem já vistos, com os trailers que já passaram no fim
+    var SHOWN = 'fp.trl.shown', SHOWN_MAX = 300;
+    function shownNow() { var o; try { o = JSON.parse(FP.ls.get(SHOWN) || '{}'); } catch (e) {} return o && typeof o === 'object' && !Array.isArray(o) ? o : {}; }
+    function markShown(id) {
+        var o = shownNow(), k; o[id] = Date.now(); k = Object.keys(o);
+        if (k.length > SHOWN_MAX) k.sort(function (a, b) { return o[a] - o[b]; }).slice(0, k.length - SHOWN_MAX).forEach(function (x) { delete o[x]; });
+        FP.ls.set(SHOWN, JSON.stringify(o));
+    }
     function candidates(files, lib) {
-        var seen = {}, q = { movie: [], series: [] }, out = [];
+        var shown = shownNow(), seen = {}, q = { movie: [], series: [] }, out = [];
         Object.keys(lib).forEach(function (id) { if (FP.surpresaRegra.seen(lib[id] && lib[id].state)) seen[id] = 1; });
         var rows = files.map(function (f) {
             var by = {}; ((f && f.filas) || []).forEach(function (r) { by[r.id] = r.metas || []; });
             var a = by.estreias || [], b = by.novos || [], l = [];
             for (var i = 0; i < Math.max(a.length, b.length); i++) { if (a[i]) l.push(a[i]); if (b[i]) l.push(b[i]); }
-            return l;
+            // cada vez que se abre a app a ordem é outra; os trailers que já passaram vão para o fim (o mais antigo primeiro)
+            return l.map(function (m) { return { m: m, k: shown[m.id] || Math.random() }; }).sort(function (x, y) { return x.k - y.k; }).map(function (x) { return x.m; });
         });
         for (var i = 0, more = true; more; i++) {
             more = false;
@@ -32,6 +40,7 @@
                 seen[m.id] = 1; q[m.type].push({ c: m, svc: SERVICES[k] });
             });
         }
+        ['movie', 'series'].forEach(function (t) { q[t] = q[t].filter(function (x) { return !shown[x.c.id]; }).concat(q[t].filter(function (x) { return shown[x.c.id]; }).sort(function (a, b) { return shown[a.c.id] - shown[b.c.id]; })); });
         for (var j = 0; j < Math.max(q.movie.length, q.series.length) && out.length < MAX; j++) { if (q.movie[j]) out.push(q.movie[j]); if (q.series[j]) out.push(q.series[j]); }
         return out;
     }
@@ -241,7 +250,7 @@
         function select(i) {
             if (i < 0 || !rows[i]) return;
             if (cur >= 0 && rows[cur]) rows[cur].el.classList.remove('is-cur', 'is-paused');
-            cur = i; feed.at = i; rows[i].el.classList.add('is-cur');
+            cur = i; feed.at = i; rows[i].el.classList.add('is-cur'); markShown(rows[i].it.id);
             paintSounds(); place(); hydrate(i);
         }
         function settle() {
@@ -302,7 +311,7 @@
                 return;
             }
             if (!col.isConnected) page.replaceChildren(col, arrows);
-            player.keepSound(); feed.at = i; it = feed.items[i];
+            player.keepSound(); feed.at = i; it = feed.items[i]; markShown(it.id);
             head.replaceChildren(newIn(it), count); count.textContent = FP.t('{a} de {b}', { a: i + 1, b: feed.items.length + feed.queue.length });
             video.replaceChildren(thumb(it)); video.appendChild(el('span', 'fp-trl-go')).appendChild(FP.svg(ICO_PLAY, 26, true)); video.setAttribute('aria-label', FP.t('Trailer de {n}', { n: FP.nm(it) }));
             name.replaceChildren(el('span', 'fp-trl-t', FP.nm(it)), el('span', 'fp-trl-m', [it.type === 'series' ? FP.t('Série') : FP.t('Filme'), it.year, it.genre && FP.t(it.genre)].filter(Boolean).join(' · ')));

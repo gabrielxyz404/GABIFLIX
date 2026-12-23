@@ -19,7 +19,7 @@
         if (!homes[svc]) { homes[svc] = get(svc + '-home'); homes[svc].then(function (h) { homeObjs[svc] = h; }, function () { delete homes[svc]; }); }
         return homes[svc];
     }
-    // o primeiro título em alta com imagem (destaque da Início): sai de data/destaques.json (2 kB, gerado com os catálogos); sem ele (ou sem o serviço nele) usa o início do serviço, como antes
+    // o destaque de hoje de cada serviço (muda todos os dias): sai de data/destaques.json (2 kB, gerado com os catálogos); sem ele (ou sem o serviço nele) usa o início do serviço, como antes
     function destaques() {
         if (!destP) destP = get('destaques').then(function (d) { return d && typeof d === 'object' && !Array.isArray(d) ? d : {}; }, function () { return {}; });
         return destP;
@@ -31,7 +31,7 @@
         }).catch(function () { return null; });
     }
     function trend(svc) {
-        if (homeObjs[svc] || svc === 'cinemateca') return trendFromHome(svc);   // o início já cá está: não há nada a poupar
+        if (svc === 'cinemateca') return trendFromHome(svc);
         return destaques().then(function (d) { var m = d[svc]; return m && m.id && m.name ? m : trendFromHome(svc); });
     }
     function ptDesc(id) {

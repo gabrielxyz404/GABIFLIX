@@ -488,9 +488,13 @@ public class TvHomeActivity extends TvBase {
         });
     }
 
-    /** o primeiro título em alta do serviço (o mesmo critério de sempre: o primeiro com imagem larga). Sem nenhum: um Feature sem ficha */
+    /** o destaque de hoje do serviço (data/destaques.json); sem ele, o primeiro título em alta com imagem larga. Sem nenhum: um Feature sem ficha */
     private static Feature loadFeature(Services.Service s) throws Exception {
         boolean cine = s.id.equals("cinemateca");
+        if (!cine) try {   // o destaque de hoje, o mesmo do telemóvel e do Mac (muda todos os dias)
+            Feature d = fromMeta(s, Conta.data("destaques").optJSONObject(s.id));
+            if (d != null) return d;
+        } catch (Exception ignored) {}
         JSONArray arr = cine ? Conta.data("cine-cinemas").optJSONArray("metas") : Conta.data(s.id + "-home").optJSONArray("top10");
         if ((arr == null || arr.length() == 0) && !cine) arr = Conta.data(s.id + "-home").optJSONArray("movie");
         if (arr != null) for (int i = 0; i < arr.length() && i < 10; i++) {
