@@ -1,0 +1,204 @@
+12:59:10.894 arranque <ip> X64
+12:59:12.514 interface à vista ao fim de 1652 ms
+12:59:23.311 vlc main: using audio output module "mmdevice"
+12:59:23.392 vlc main: using access module "access"
+12:59:23.392 vlc main: using stream_filter module "prefetch"
+12:59:23.394 vlc main: using stream_filter module "record"
+12:59:23.412 vlc main: using demux module "mkv"
+12:59:23.415 vlc main: using video decoder module "avcodec"
+12:59:23.418 vlc main: using audio decoder module "avcodec"
+12:59:23.420 vlc avcodec: available hardware decoder output format 116 (d3d11va_vld)
+12:59:23.423 vlc avcodec: available hardware decoder output format 171 (d3d11)
+12:59:23.425 vlc avcodec: trying format d3d11va_vld
+12:59:23.427 vlc main: using packetizer module "copy"
+12:59:23.473 vlc main: using text renderer module "freetype"
+12:59:23.473 vlc main: using video converter module "swscale"
+12:59:23.475 vlc main: using vout window module "drawable"
+12:59:23.475 vlc main: using video converter module "yuvp"
+12:59:23.475 vlc main: using inhibit module "inhibit"
+12:59:23.570 vlc direct3d11: Created the D3D11 device type 1 level b100.
+12:59:23.634 vlc main: using vout display module "direct3d11"
+12:59:23.635 vlc main: Filter 'd3d11_filters' (0000017DBAA52860) appended to chain
+12:59:23.636 vlc main: looking for hw decoder module matching "d3d11va": 2 candidates
+12:59:23.644 vlc main: using text renderer module "freetype"
+12:59:23.644 vlc d3d11va: Could not Query ID3D11VideoDevice Interface. (hr=0x80004002)
+12:59:23.646 vlc main: removing module "d3d11_filters"
+12:59:23.646 vlc direct3d11: D3D11 pool succeed with 1 surfaces (1280x720) context 0x0000017DBAC96DD8
+12:59:23.646 vlc main: using video converter module "d3d11_filters"
+12:59:23.646 vlc d3d11va: Created the D3D11 device type 1 level b100.
+12:59:23.673 vlc direct3d11: Created the D3D11 device type 1 level b100.
+12:59:23.696 vlc main: using vout display module "direct3d11"
+12:59:23.804 vlc main: using video converter module "d3d9_filters"
+12:59:23.804 vlc main: using video converter module "swscale"
+12:59:23.805 vlc main: looking for hw decoder module matching "d3d11va": 2 candidates
+12:59:23.805 vlc main: using video converter module "chain"
+12:59:23.805 vlc direct3d11: D3D11 pool succeed with 5 surfaces (1280x720) context 0x0000017DBAD01878
+12:59:23.829 vlc direct3d11: Created the D3D11 device type 1 level b100.
+12:59:23.853 vlc main: using vout display module "direct3d11"
+12:59:23.853 vlc direct3d11: D3D11 pool succeed with 38 surfaces (1280x738) context 0x0000017DBAC37E08
+12:59:51.117 estado t=26959 len=1500006 a-tocar=True video=h264 1280x720 audio=a52  1c faixaAudio=1 faixasAudio=2 legenda=-1 legendas=0 descodificados=712 mostrados=414 perdidos=0 som=865 buffersSom=0
+12:59:51.434 vlc main: using encoder module "png"
+12:59:51.435 vlc main: using video converter module "swscale"
+12:59:53.240 estado t=27794 len=1500006 a-tocar=False video=h264 1280x720 audio=a52  1c faixaAudio=1 faixasAudio=2 legenda=-1 legendas=0 descodificados=732 mostrados=428 perdidos=0 som=889 buffersSom=0
+12:59:55.431 estado t=27794 len=1500006 a-tocar=False video=h264 1280x720 audio=a52  1c faixaAudio=1 faixasAudio=2 legenda=-1 legendas=0 descodificados=732 mostrados=428 perdidos=0 som=889 buffersSom=0
+13:00:03.557 estado t=299074 len=1500006 a-tocar=True video=h264 1280x720 audio=a52  1c faixaAudio=1 faixasAudio=2 legenda=-1 legendas=0 descodificados=986 mostrados=600 perdidos=0 som=1202 buffersSom=0
+13:00:07.434 progresso entregue: 302 s de 1500
+13:00:15.357 vlc main: using audio output module "mmdevice"
+13:00:15.390 vlc main: using access module "access"
+13:00:15.390 vlc main: using stream_filter module "prefetch"
+13:00:15.390 vlc main: using stream_filter module "record"
+13:00:15.409 vlc main: using demux module "mkv"
+13:00:15.416 vlc main: using video decoder module "avcodec"
+13:00:15.418 vlc main: using audio decoder module "avcodec"
+13:00:15.418 vlc main: using packetizer module "copy"
+13:00:15.430 vlc avcodec: available hardware decoder output format 171 (d3d11)
+13:00:15.435 vlc avcodec: trying format d3d11va_vld
+13:00:15.438 vlc avcodec: available hardware decoder output format 116 (d3d11va_vld)
+13:00:15.438 vlc main: using vout window module "drawable"
+13:00:15.441 vlc main: using inhibit module "inhibit"
+13:00:15.441 vlc main: using video converter module "yuvp"
+13:00:15.443 vlc main: using text renderer module "freetype"
+13:00:15.443 vlc main: using video converter module "swscale"
+13:00:15.458 vlc direct3d11: Created the D3D11 device type 1 level b100.
+13:00:15.489 vlc main: using vout display module "direct3d11"
+13:00:15.491 vlc main: using video converter module "d3d11_filters"
+13:00:15.492 vlc direct3d11: D3D11 pool succeed with 1 surfaces (1280x720) context 0x0000017DBAC4BF58
+13:00:15.494 vlc main: Filter 'd3d11_filters' (0000017DC1E87FE0) appended to chain
+13:00:15.494 vlc main: using text renderer module "freetype"
+13:00:15.496 vlc main: looking for hw decoder module matching "d3d11va": 2 candidates
+13:00:15.497 vlc d3d11va: Created the D3D11 device type 1 level b100.
+13:00:15.499 vlc main: removing module "d3d11_filters"
+13:00:15.499 vlc d3d11va: Could not Query ID3D11VideoDevice Interface. (hr=0x80004002)
+13:00:15.522 vlc direct3d11: Created the D3D11 device type 1 level b100.
+13:00:15.553 vlc main: using vout display module "direct3d11"
+13:00:15.557 vlc main: using video converter module "d3d9_filters"
+13:00:15.558 vlc main: using video converter module "chain"
+13:00:15.558 vlc direct3d11: D3D11 pool succeed with 5 surfaces (1280x720) context 0x0000017DBABE0C78
+13:00:15.558 vlc main: using video converter module "swscale"
+13:00:15.560 vlc main: looking for hw decoder module matching "d3d11va": 2 candidates
+13:00:15.582 vlc direct3d11: Created the D3D11 device type 1 level b100.
+13:00:15.606 vlc main: using vout display module "direct3d11"
+13:00:15.610 vlc direct3d11: D3D11 pool succeed with 38 surfaces (1280x738) context 0x0000017DBABE8C88
+13:00:24.490 estado t=300499 len=1500006 a-tocar=True video=h264 1280x720 audio=a52  1c faixaAudio=1 faixasAudio=2 legenda=-1 legendas=0 descodificados=278 mostrados=135 perdidos=0 som=345 buffersSom=0
+13:00:24.936 progresso entregue: 300 s de 1500
+13:00:31.200 vlc main: using audio output module "mmdevice"
+13:00:31.226 vlc main: Creating an input for '<arquivo>'
+13:00:31.237 vlc main: using access module "access"
+13:00:31.239 vlc main: using stream_filter module "record"
+13:00:31.239 vlc main: using stream_filter module "prefetch"
+13:00:31.269 vlc main: using demux module "mkv"
+13:00:31.277 vlc main: using video decoder module "avcodec"
+13:00:31.279 vlc main: using packetizer module "copy"
+13:00:31.305 vlc main: using audio decoder module "avcodec"
+13:00:31.307 vlc main: using spu decoder module "subsdec"
+13:00:31.308 vlc avcodec: available hardware decoder output format 116 (d3d11va_vld)
+13:00:31.310 vlc direct3d11: Created the D3D11 device type 1 level b100.
+13:00:31.313 vlc avcodec: available hardware decoder output format 171 (d3d11)
+13:00:31.315 vlc avcodec: trying format d3d11va_vld
+13:00:31.316 vlc main: using text renderer module "freetype"
+13:00:31.320 vlc main: using video converter module "swscale"
+13:00:31.322 vlc main: using video converter module "yuvp"
+13:00:31.323 vlc main: using vout window module "drawable"
+13:00:31.325 vlc main: using inhibit module "inhibit"
+13:00:31.347 vlc main: using vout display module "direct3d11"
+13:00:31.348 vlc main: using video converter module "d3d11_filters"
+13:00:31.352 vlc main: using text renderer module "freetype"
+13:00:31.352 vlc main: looking for hw decoder module matching "d3d11va": 2 candidates
+13:00:31.353 vlc d3d11va: Could not Query ID3D11VideoDevice Interface. (hr=0x80004002)
+13:00:31.357 vlc main: removing module "d3d11_filters"
+13:00:31.363 vlc main: Filter 'd3d11_filters' (0000017DC2063BF0) appended to chain
+13:00:31.365 vlc d3d11va: Created the D3D11 device type 1 level b100.
+13:00:31.369 vlc direct3d11: D3D11 pool succeed with 1 surfaces (3840x2160) context 0x0000017DBAD1B288
+13:00:31.381 vlc direct3d11: Created the D3D11 device type 1 level b100.
+13:00:31.419 vlc main: using vout display module "direct3d11"
+13:00:31.423 vlc main: using video converter module "d3d9_filters"
+13:00:31.424 vlc main: using video converter module "chain"
+13:00:31.424 vlc main: using video converter module "swscale"
+13:00:31.424 vlc main: looking for hw decoder module matching "d3d11va": 2 candidates
+13:00:31.426 vlc direct3d11: D3D11 pool succeed with 5 surfaces (3840x2160) context 0x0000017DBADA3128
+13:00:31.428 vlc main: using video converter module "swscale"
+13:00:31.429 vlc main: using video converter module "chain"
+13:00:31.449 vlc direct3d11: Created the D3D11 device type 1 level b100.
+13:00:31.489 vlc main: using vout display module "direct3d11"
+13:00:31.490 vlc direct3d11: D3D11 pool succeed with 38 surfaces (3840x2176) context 0x0000017DBAD1B288
+13:00:38.246 estado t=6361 len=20000 a-tocar=True video=hevc 3840x2160 audio=a52  6c,eac3 6c,dts  6c,trhd 6c faixaAudio=1 faixasAudio=5 legenda=5 legendas=3 descodificados=368 mostrados=126 perdidos=26 som=295 buffersSom=0
+13:00:39.842 vlc main: using video blending module "blend"
+13:00:39.845 vlc main: using encoder module "png"
+13:00:39.847 vlc main: using video converter module "swscale"
+13:00:48.241 estado t=3429 len=20000 a-tocar=True video=hevc 3840x2160 audio=a52  6c,eac3 6c,dts  6c,trhd 6c faixaAudio=1 faixasAudio=5 legenda=5 legendas=3 descodificados=918 mostrados=359 perdidos=33 som=731 buffersSom=0
+13:00:48.576 vlc main: using packetizer module "copy"
+13:00:48.576 vlc main: using audio decoder module "avcodec"
+13:00:51.683 estado t=3414 len=20000 a-tocar=True video=hevc 3840x2160 audio=a52  6c,eac3 6c,dts  6c,trhd 6c faixaAudio=2 faixasAudio=5 legenda=5 legendas=3 descodificados=1148 mostrados=427 perdidos=39 som=955 buffersSom=0
+13:00:51.998 vlc main: using packetizer module "dts"
+13:00:52.000 vlc main: using audio decoder module "avcodec"
+13:00:52.002 vlc main: using audio decoder module "avcodec"
+13:00:55.116 estado t=3334 len=20000 a-tocar=True video=hevc 3840x2160 audio=a52  6c,eac3 6c,dts  6c,trhd 6c faixaAudio=3 faixasAudio=5 legenda=5 legendas=3 descodificados=1373 mostrados=497 perdidos=47 som=1597 buffersSom=0
+13:00:55.456 vlc main: using packetizer module "mlp"
+13:00:55.458 vlc main: using audio decoder module "avcodec"
+13:00:55.460 vlc main: using audio decoder module "avcodec"
+13:00:58.555 estado t=1341 len=20000 a-tocar=True video=hevc 3840x2160 audio=a52  6c,eac3 6c,dts  6c,trhd 6c faixaAudio=4 faixasAudio=5 legenda=5 legendas=3 descodificados=1445 mostrados=557 perdidos=53 som=7317 buffersSom=0
+13:01:02.304 estado t=3000 len=20000 a-tocar=True video=hevc 3840x2160 audio=a52  6c,eac3 6c,dts  6c,trhd 6c faixaAudio=4 faixasAudio=5 legenda=5 legendas=3 descodificados=1489 mostrados=564 perdidos=53 som=14217 buffersSom=0
+13:01:02.681 vlc main: using encoder module "png"
+13:01:02.681 vlc main: using video converter module "swscale"
+13:01:06.234 vlc main: using spu decoder module "libass"
+13:01:09.801 estado t=3000 len=20000 a-tocar=True video=hevc 3840x2160 audio=a52  6c,eac3 6c,dts  6c,trhd 6c faixaAudio=4 faixasAudio=5 legenda=6 legendas=3 descodificados=1765 mostrados=680 perdidos=67 som=25150 buffersSom=0
+13:01:10.169 vlc main: using encoder module "png"
+13:01:10.170 vlc main: using video converter module "swscale"
+13:01:26.677 estado t=19040 len=20000 a-tocar=True video=hevc 3840x2160 audio=a52  6c,eac3 6c,dts  6c,trhd 6c faixaAudio=4 faixasAudio=5 legenda=6 legendas=3 descodificados=2606 mostrados=949 perdidos=223 som=43241 buffersSom=0
+13:01:27.003 vlc main: using access module "access"
+13:01:27.005 vlc main: using stream_filter module "record"
+13:01:27.005 vlc main: using demux module "subtitle"
+13:01:27.006 vlc main: using stream_filter module "prefetch"
+13:01:27.007 vlc main: using spu decoder module "subsdec"
+13:01:37.527 estado t=10062 len=20000 a-tocar=True video=hevc 3840x2160 audio=a52  6c,eac3 6c,dts  6c,trhd 6c faixaAudio=4 faixasAudio=5 legenda=7 legendas=4 descodificados=3083 mostrados=1103 perdidos=319 som=59017 buffersSom=0
+13:01:52.825 vlc main: using audio output module "mmdevice"
+13:01:52.858 vlc main: using access module "access"
+13:01:52.859 vlc main: using stream_filter module "prefetch"
+13:01:52.866 vlc main: using stream_filter module "record"
+13:01:52.876 vlc main: using demux module "mkv"
+13:01:52.879 vlc avcodec: trying format d3d11va_vld
+13:01:52.881 vlc main: using text renderer module "freetype"
+13:01:52.881 vlc main: using video converter module "swscale"
+13:01:52.884 vlc main: using video converter module "yuvp"
+13:01:52.884 vlc main: using inhibit module "inhibit"
+13:01:52.884 vlc main: using vout window module "drawable"
+13:01:52.899 vlc direct3d11: Created the D3D11 device type 1 level b100.
+13:01:52.924 vlc main: using vout display module "direct3d11"
+13:01:52.927 vlc main: Filter 'd3d11_filters' (0000017DB82592E0) appended to chain
+13:01:52.929 vlc main: looking for hw decoder module matching "d3d11va": 2 candidates
+13:01:52.930 vlc d3d11va: Could not Query ID3D11VideoDevice Interface. (hr=0x80004002)
+13:01:52.930 vlc direct3d11: D3D11 pool succeed with 1 surfaces (1920x1080) context 0x0000017DBADDA898
+13:01:52.934 vlc d3d11va: Created the D3D11 device type 1 level b100.
+13:01:52.935 vlc main: using text renderer module "freetype"
+13:01:52.935 vlc main: using video converter module "d3d11_filters"
+13:01:52.935 vlc main: removing module "d3d11_filters"
+13:01:52.950 vlc direct3d11: Created the D3D11 device type 1 level b100.
+13:01:52.981 vlc main: using vout display module "direct3d11"
+13:01:52.985 vlc main: using video converter module "d3d9_filters"
+13:01:52.986 vlc main: using video converter module "chain"
+13:01:52.986 vlc main: using video converter module "swscale"
+13:01:52.986 vlc direct3d11: D3D11 pool succeed with 5 surfaces (1920x1080) context 0x0000017DC499A138
+13:01:52.988 vlc main: using video converter module "chain"
+13:01:52.988 vlc main: looking for hw decoder module matching "d3d11va": 2 candidates
+13:01:52.989 vlc main: using video converter module "swscale"
+13:01:53.008 vlc direct3d11: Created the D3D11 device type 1 level b100.
+13:01:53.035 vlc main: using vout display module "direct3d11"
+13:01:53.049 vlc main: using text renderer module "freetype"
+13:01:53.052 vlc main: using video converter module "swscale"
+13:01:53.052 vlc main: using vout window module "drawable"
+13:01:53.053 vlc main: using video converter module "yuvp"
+13:01:53.054 vlc main: using inhibit module "inhibit"
+13:01:53.070 vlc direct3d11: Created the D3D11 device type 1 level b100.
+13:01:53.101 vlc main: using vout display module "direct3d11"
+13:01:53.114 vlc main: using video decoder module "dav1d"
+13:01:53.114 vlc main: using audio decoder module "opus"
+13:01:53.121 vlc main: using text renderer module "freetype"
+13:01:53.127 vlc main: using video converter module "swscale"
+13:01:53.127 vlc main: using video converter module "yuvp"
+13:01:53.129 vlc main: using vout window module "drawable"
+13:01:53.138 vlc main: using inhibit module "inhibit"
+13:01:53.144 vlc direct3d11: Created the D3D11 device type 1 level b100.
+13:01:53.178 vlc main: using vout display module "direct3d11"
+13:01:53.188 vlc main: using text renderer module "freetype"
+13:01:53.246 vlc direct3d11: D3D11 pool succeed with 22 surfaces (1920x1152) context 0x0000017DC499A138
+13:01:58.867 estado t=5523 len=12008 a-tocar=True video=av01 1920x1080 audio=Opus 1c faixaAudio=1 faixasAudio=2 legenda=-1 legendas=0 descodificados=290 mostrados=131 perdidos=0 som=434 buffersSom=0

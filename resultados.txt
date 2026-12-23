@@ -1,0 +1,72 @@
+OK    instalação silenciosa sem pedir administrador  [(0, 5)]
+OK    atalho no menu Iniciar
+OK    o instalador escolheu a arquitetura certa  [['win-x64']]
+OK    abre o site publicado (primeira abertura)
+OK    abre o site publicado (segunda abertura)
+OK    primeiro arranque: cerca de 80 % do ecrã, centrada  [((192, 103, 1536, 825), (1920, 1032))]
+OK    a UI reconhece a app de Windows e tem a ponte  [{'app': 'mac', 'win': True, 'ponte': 'object', 'v': 5, 'w': 1264, 'h': 792, 'dpr': 1, 'fs': True}]
+OK    entrar com a conta FramePlay (servidor de imitação)  [#/perfis]
+OK    escolher o perfil leva ao Início  [#/]
+OK    página #/servico/netflix desenha
+OK    #/servico/netflix: nada clicável por baixo dos botões do Windows  [[]]
+OK    página #/detail/movie/tt0816692 desenha
+OK    #/detail/movie/tt0816692: nada clicável por baixo dos botões do Windows  [[]]
+OK    folha das fontes: nada clicável por baixo dos botões do Windows  [[]]
+OK    página #/detail/series/tt0944947 desenha
+OK    #/detail/series/tt0944947: nada clicável por baixo dos botões do Windows  [[]]
+OK    página #/search desenha
+OK    #/search: nada clicável por baixo dos botões do Windows  [[]]
+OK    página #/library desenha
+OK    #/library: nada clicável por baixo dos botões do Windows  [[]]
+OK    página #/surpresa desenha
+OK    #/surpresa: nada clicável por baixo dos botões do Windows  [[]]
+OK    página #/settings desenha
+OK    #/settings: nada clicável por baixo dos botões do Windows  [[]]
+OK    página #/addons desenha
+OK    #/addons: nada clicável por baixo dos botões do Windows  [[]]
+OK    Trailers: a página mostra trailers (dados e YouTube de imitação)  [(1, 1)]
+OK    Trailers: nada clicável por baixo dos botões do Windows  [[]]
+OK    Trailers: o leitor do YouTube abre dentro do WebView2, sem navegador  [{'iframe': 'https://www.youtube-nocookie.com/embed/aqz', 'erro': None}]
+OK    Esc fecha o trailer
+OK    «Real-Debrid em uso» noutro aparelho chega a este  [O Real-Debrid está em uso. Escolhe uma fonte TorBox.]
+OK    teclado: Ctrl+2, Ctrl+F (cursor no campo), Ctrl+, e Esc para voltar  [('#/library', ['#/search', 'fp-search-input'], '#/settings', '#/search')]
+OK    as dicas mostram Ctrl em vez de ⌘  [['Ctrl+F', 'Ctrl+F']]
+OK    ecrã inteiro: F11 entra e Esc sai  [janela 1920x1080 dpi 96 cheio=True]
+OK    a janela não fica abaixo do mínimo  [janela 860x560 dpi 96]
+OK    sem barra de título: a página começa no topo da janela  [((0, 0, 1280, 700), (8, 0, 1264, 692))]
+OK    arrastar o cabeçalho da página move a janela  [((0, 0, 1280, 700), (80, 60, 1280, 700))]
+OK    a borda de cima redimensiona  [((80, 60, 1280, 700), (80, 20, 1280, 740))]
+OK    botão maximizar (e a página não fica cortada em cima)  [(True, 0)]
+OK    botão restaurar volta ao mesmo tamanho  [((80, 20, 1280, 740), (80, 20, 1280, 740))]
+OK    duplo clique no cabeçalho maximiza e restaura  [(True, (80, 20, 1280, 740))]
+OK    botão minimizar, e volta com o mesmo tamanho  [(True, (80, 20, 1280, 740), (80, 20, 1280, 740))]
+OK    uma ligação externa vai para o navegador e a app fica onde está
+OK    a janela não sai da app para outro site  [http://127.0.0.1:8099/ui/index.html#/]
+OK    um iframe não recebe a ponte nem consegue mandar comandos  [undefined]
+OK    uma só instância: a segunda sai e a primeira fica
+OK    minimizada: a página é suspensa  [minimizada: página suspensa=True]
+OK    volta a responder depois de restaurar, com a mesma página (sem recarregar)  [(False, 'http://127.0.0.1:8099/ui/index.html#/')]
+OK    sem erros de JavaScript nas páginas  [[]]
+OK    a app continua aberta depois de tudo
+OK    conteúdo a 125 % sem barra horizontal  [[1.25, 1216, 1216]]
+OK    conteúdo a 150 % sem barra horizontal  [[1.5, 1014, 1014]]
+OK    botão fechar fecha a app
+OK    sem internet: ecrã próprio com «Tentar de novo»
+OK    a ponte aceita a fonte (FP.player.play)
+OK    toca o vídeo público por HTTP  [{'t': '26959', 'tocar': 'True', 'video': 'h264 1280x720', 'audio': 'a52  1c', 'faixaAudio': '1', 'faixasAudio': '2', 'legenda': '-1', 'legendas': '0', 'descodificados': '712', 'mostrados': '414', 'perdidos': '0', 'som': '865', 'buffersSom': '0'}]
+OK    pausa  [('27794', '27794')]
+OK    avançar para os 5 minutos  [299074]
+OK    «em uso»: a conta fica a saber que este PC está a ver (Real-Debrid)  [['playingStart']]
+OK    fechar grava o ponto na conta pelas regras da web (datastorePut)  [('progresso entregue: 302 s de 1500', 302569)]
+OK    «em uso»: ao fechar o leitor liberta  [['playingStart', 'playingStop']]
+OK    continua do ponto guardado  [('300499', 302569)]
+OK    4K HEVC 10 bits: abre e descodifica  [{'t': '6361', 'tocar': 'True', 'video': 'hevc 3840x2160', 'audio': 'a52  6c,eac3 6c,dts  6c,trhd 6c', 'faixaAudio': '1', 'faixasAudio': '5', 'legenda': '5', 'legendas': '3', 'descodificados': '368', 'mostrados': '126', 'perdidos': '26', 'som': '295', 'buffersSom': '0'}]
+OK    escolher entre as 4 faixas de áudio (AC3, E-AC3, DTS, TrueHD)  [[('AC3', '1', '731', '0'), ('E-AC3', '2', '955', '0'), ('DTS', '3', '1597', '0'), ('TrueHD', '4', '7317', '0')]]
+OK    escolher legendas embutidas (SRT e ASS)  [['5', '6']]
+OK    carregar uma legenda externa por HTTP  [(3, '4', '7')]
+OK    AV1 10 bits: descodifica  [{'t': '5523', 'tocar': 'True', 'video': 'av01 1920x1080', 'audio': 'Opus 1c', 'faixaAudio': '1', 'faixasAudio': '2', 'legenda': '-1', 'legendas': '0', 'descodificados': '290', 'mostrados': '131', 'perdidos': '0', 'som': '434', 'buffersSom': '0'}]
+OK    a app continua aberta depois do leitor
+OK    os registos não têm endereços de vídeo
+OK    atualização com o ficheiro alterado é recusada
+OK    atualização dentro da app: descarrega, confere, instala e volta a abrir  [('2.6.8.0', '2.6.9.0', 1)]
+OK    desinstalar tira a app e o atalho
