@@ -247,13 +247,14 @@ public class TvHomeActivity extends TvBase {
         logo.setText(ls);
         top.addView(logo, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         final TvTopBar.Acoes acts = new TvTopBar.Acoes() {
+            @Override public void surprise() { startActivity(new Intent(TvHomeActivity.this, TvSurpresaActivity.class)); }
             @Override public void later() { startActivity(new Intent(TvHomeActivity.this, TvSearchActivity.class).putExtra("library", true)); }
             @Override public void search() { startActivity(new Intent(TvHomeActivity.this, TvSearchActivity.class)); }
             @Override public void update() { Updater.run(TvHomeActivity.this); prefetchSoon(); }
             @Override public void account() { onAccount(); }
         };
-        String[][] defs = {{"later", Tr.t("Mais Tarde")}, {"search", Tr.t("Pesquisar")}, {"refresh", Tr.t("Atualizar")}, {"account", Tr.t("Perfil")}};
-        Runnable[] runs = {acts::later, acts::search, acts::update, acts::account};
+        String[][] defs = {{"shuffle", Tr.t("Surpresa")}, {"later", Tr.t("Mais Tarde")}, {"search", Tr.t("Pesquisar")}, {"refresh", Tr.t("Atualizar")}, {"account", Tr.t("Perfil")}};
+        Runnable[] runs = {acts::surprise, acts::later, acts::search, acts::update, acts::account};
         for (int i = 0; i < defs.length; i++) {
             View v = TvTopBar.pill(this, defs[i][0], defs[i][1]);
             final Runnable r = runs[i];

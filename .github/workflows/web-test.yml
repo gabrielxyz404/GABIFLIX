@@ -40,6 +40,8 @@ jobs:
         run: node --test tools/filtro-genero-test/generos.test.mjs
       - name: Filas da Início dos serviços (sem títulos repetidos)
         run: node --test tools/filas-test/filas.test.mjs
+      - name: Regra da «Surpresa» (mesmos casos da TV)
+        run: node --test tools/surpresa-test/surpresa.test.js
 
   web:
     runs-on: ubuntu-latest
@@ -105,6 +107,8 @@ jobs:
           prova fontes fontes_web.py
           prova emuso emuso_web.py   # «em uso» (Real-Debrid 1, TorBox 5): aviso, fontes marcadas, TorBox primeiro, confirmação, «Continuar», início/fim no Mac
           prova offline offline_web.py   # «Transferir» (telemóvel Android): botão, folha, página, estados, apagar, sem rede; ponte antiga, Mac e navegador sem nada disto
+          prova surpresa surpresa.py   # «Surpresa» no Início (telemóvel e Mac): botão, resultado, «Outra» sem repetir nem vistos, Voltar, falha de rede, sem botão offline
+          prova trailers trailers.py   # «Trailers»: entradas, um só iframe, som, «Mais tarde», dados móveis, trailer recusado, teclas no Mac, menu com 5 cartões (YouTube de imitação)
           prova perfis perfis.py   # perfis; «Língua do áudio preferida» grava no perfil
           prova menu menu_test.py
           node ../continuar-netflix-test/progresso.test.js || echo progresso-regra >> /tmp/falhas.txt

@@ -72,7 +72,7 @@
                 var ctl = typeof AbortController === 'function' ? new AbortController() : null, to = setTimeout(function () { if (ctl) ctl.abort(); fin(null); }, REQ_MS), over = false;
                 function fin(v) { if (over) return; over = true; mark('cat-' + g + (v ? '-ok' : '-falhou')); clearTimeout(to); active--; delete inflight[k]; if (v) { var e = { t: Date.now(), v: v }; memCat[k] = e; cats.put(k, e); } resolve(v); pump(); }
                 var opt = { credentials: 'omit' }; if (ctl) opt.signal = ctl.signal;
-                fetch(FP.CINEMETA + '/catalog/' + ty + '/top/genre=' + encodeURIComponent(g) + '.json', opt)
+                fetch(FP.CINEMETA + '/catalog/' + ty + '/top' + (g ? '/genre=' + encodeURIComponent(g) : '') + '.json', opt)
                     .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
                     .then(function (d) { fin(((d && d.metas) || []).map(slim)); }, function () { fin(null); });
             });
@@ -84,6 +84,12 @@
         var k = ty + '/' + g, e = memCat[k] || cats.get(k);
         if (!e || Date.now() - e.t > CAT_STALE) return null;
         memCat[k] = e; return { v: e.v, fresh: Date.now() - e.t < CAT_FRESH };
+    }
+
+    // catálogo «top» (g vazio = sem género) para a «Surpresa»: o guardado se for recente, senão a rede (e, sem ela, o guardado antigo); null se não há nada
+    function catalog(ty, g) {
+        var c = catNow(ty, g);
+        return c && c.fresh ? Promise.resolve(c.v) : fetchCat(ty, g).then(function (v) { return v || (c && c.v) || null; });
     }
 
     // ---------- candidatos já à mão: as fileiras do Início (em português) ----------
@@ -213,5 +219,5 @@
         if (!gens.length) gens = src.genres || src.genre || [];
         idle(function () { ask(src, gens, null); }, 800);
     }
-    FP.similar = { ask: ask, warm: warm };
+    FP.similar = { catalog: catalog, ask: ask, warm: warm };
 })(window);

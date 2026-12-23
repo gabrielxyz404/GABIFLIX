@@ -22,6 +22,7 @@
     function items(close) {
         var l = [];
         if (FP.app === 'mac' || (FP.app === 'android' && !FP.phone())) l.push({ id: 'menu-library', ic: 'clock', t: FP.t('Mais tarde'), k: '\u23182', d: FP.t('A tua lista para ver depois'), fn: function () { FP.router.go('#/library'); } });
+        if (FP.phone() && FP.trailers && !FP.offline) l.push({ id: 'menu-trailers', ic: 'trailers', t: 'Trailers', d: '', fn: function () { FP.router.go('#/trailers'); } });
         l.push({ id: 'menu-settings', ic: 'settings', t: FP.t('Definições'), k: '\u2318,', d: FP.t('Idioma, legendas e leitor'), fn: function () { FP.router.go('#/settings'); } });
         if (FP.dl && FP.dl.supported()) l.push({ id: 'menu-downloads', ic: 'download', t: FP.t('Transferências'), d: '', fn: function () { FP.router.go('#/transferencias'); } });
         l.push({ id: 'menu-addons', ic: 'addons', t: 'Addons', k: '\u23184', d: FP.t('Fontes de filmes e séries'), fn: function () { FP.router.go('#/addons'); } });
@@ -58,7 +59,7 @@
             var grid = el('div', 'fp-mv-tiles' + (list.length === 4 ? ' is-4' : ''));
             list.forEach(function (it) {
                 var t = el('button', 'fp-mv-tile'); t.type = 'button'; t.setAttribute('role', 'menuitem'); t.setAttribute('data-fp', it.id);
-                var ic = el('span', 'fp-mv-tile-ic'); ic.appendChild(FP.line(it.ic)); t.appendChild(ic); t.appendChild(el('span', 'fp-mv-tile-t', it.t));
+                var ic = el('span', 'fp-mv-tile-ic'); ic.appendChild(it.ic === 'trailers' ? FP.svg(FP.trailers.icon, 24, false, 1.8) : FP.line(it.ic)); t.appendChild(ic); t.appendChild(el('span', 'fp-mv-tile-t', it.t));
                 if (FP.app === 'mac' && it.k) { var kb = el('kbd', 'fp-kbd fp-mv-kbd', it.k); kb.setAttribute('aria-hidden', 'true'); t.appendChild(kb); t.setAttribute('aria-keyshortcuts', it.k === '\u2318,' ? 'Meta+,' : 'Meta+' + it.k.slice(1)); }   // Mac: o atalho do menu da barra do macOS, à vista
                 t.addEventListener('click', go(it)); grid.appendChild(t);
             });
