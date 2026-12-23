@@ -1,0 +1,39 @@
+OK    phone: nada de fichas de trailers antes de entrar 
+OK    phone: fichas pedidas aos poucos (<= 12 à entrada) 9
+OK    phone: um só iframe, a tocar o do centro sem som {'created': 1, 'loads': [], 'muted': True, 'state': 1, 'pauses': 0, 'ids': ['yt_tt30460310'], 'id': 'yt_tt30460310'}
+OK    phone: a moldura está sobre a linha atual 
+OK    phone: sem repetidos nem já vistos ['tt33305882', 'tt30460310', 'tt15095848', 'tt21066182', 'tt46077166', 'tt39150288', 'tt32149571', 'tt30825738']
+OK    phone: liga o som 
+OK    phone: rolar muda de trailer no mesmo iframe e mantém o som {'created': 1, 'loads': ['yt_tt15095848'], 'muted': False, 'state': 1, 'pauses': 0, 'ids': ['yt_tt30460310', 'yt_tt15095848'], 'id': 'yt_tt15095848'}
+OK    phone: a lista cresce ao rolar (8, 13)
+OK    phone: «Mais tarde» passa a «Guardado» Guardado
+OK    phone: novo toque tira 
+OK    phone: pausa em segundo plano 
+OK    phone: o nome abre a ficha e o leitor sai http://localhost:8099/ui/index.html#/detail/series/tt32149571
+OK    phone: voltar da ficha regressa ao mesmo sítio (1460, 1460, 'tt32149571', 'tt32149571')
+FALHA phone: sem erros ["console: Error while parsing the 'sandbox' attribute: 'allow-presentation' is an invalid sandbox flag.", "console: Error while parsing the 'sandbox' attribute: 'allow-presentation' is an invalid san
+OK    dados móveis: não toca sozinho 0
+OK    dados móveis: o toque toca 
+OK    trailer recusado: sai da lista sem aviso e toca o seguinte (16, {'created': 3, 'loads': [], 'muted': True, 'state': 1, 'pauses': 0, 'ids': ['yt_tt21066182'], 'id': 'yt_tt21066182', 'destroyed': 1})
+OK    menu: nomes dentro dos cartões em 320x568 100% 
+OK    menu com 5 cartões cabe em 320x568 100% {'n': 6, 'ok': True, 'scroll': False, 'h': 568, 'top': 97, 'bottom': 568}
+OK    trailers sem transbordo em 320x568 100% 
+OK    menu: nomes dentro dos cartões em 360x640 125% 
+OK    menu com 5 cartões cabe em 360x640 125% {'n': 6, 'ok': True, 'scroll': False, 'h': 640, 'top': 51.75, 'bottom': 640}
+OK    trailers sem transbordo em 360x640 125% 
+OK    menu: nomes dentro dos cartões em 412x915 125% 
+OK    menu com 5 cartões cabe em 412x915 125% {'n': 6, 'ok': True, 'scroll': False, 'h': 915, 'top': 326.75, 'bottom': 915}
+OK    trailers sem transbordo em 412x915 125% 
+OK    offline: não há página nem entrada 
+OK    mac: um iframe, a tocar sem som {'created': 1, 'loads': [], 'muted': True, 'state': 1, 'pauses': 0, 'ids': ['yt_tt33305882'], 'id': 'yt_tt33305882'}
+OK    mac: ↓ passa ao seguinte ('Um Grande Despertar', 'Spider-Noir')
+OK    mac: ↑ volta 
+OK    mac: M liga o som 
+OK    mac: o som fica no seguinte 
+OK    mac: G guarda 
+OK    mac: a roda passa ao seguinte 
+OK    mac: o teclado não fica preso no leitor 
+OK    mac: depois disso as setas continuam 
+OK    mac: os botões cabem 
+FALHA mac: sem erros ["console: Error while parsing the 'sandbox' attribute: 'allow-presentation' is an invalid sandbox flag."]
+falhas: ['phone: sem erros', 'mac: sem erros']
