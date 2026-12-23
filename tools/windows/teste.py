@@ -166,6 +166,9 @@ def prova_arranque_real():
 def prova_interface(pw):
     st = mocks.State()
     a = App('ui'); ctx, page = a.connect(pw); erros = []
+    j = Janela(); ar = ctypes.wintypes.RECT(); j.u.SystemParametersInfoW(0x30, 0, ctypes.byref(ar), 0); r = j.rect()
+    aw, ah = ar.right - ar.left, ar.bottom - ar.top
+    check('primeiro arranque: cerca de 80 % do ecrã, centrada', 0.75 <= r[2] / aw <= 0.9 and 0.75 <= r[3] / ah <= 0.9 and abs((r[0] - ar.left) * 2 + r[2] - aw) <= 4, (r, (aw, ah)))
     mocks.install(ctx, st, perfil=None)
     page.on('pageerror', lambda e: erros.append((str(e) + ' | ' + str(e.stack).replace(chr(10), ' '))[:350]))
     page.goto(UI + '#/login'); page.wait_for_selector('[data-fp=login-email]', timeout=30000); page.wait_for_timeout(800)
@@ -177,9 +180,6 @@ def prova_interface(pw):
     page.wait_for_timeout(3000)
     check('entrar com a conta FramePlay (servidor de imitação)', st.logins == 1 and '#/login' not in page.evaluate('location.hash'), page.evaluate('location.hash'))
     foto(page, '03-perfis')
-    j = Janela(); ar = ctypes.wintypes.RECT(); j.u.SystemParametersInfoW(0x30, 0, ctypes.byref(ar), 0); r = j.rect()
-    aw, ah = ar.right - ar.left, ar.bottom - ar.top
-    check('primeiro arranque: cerca de 80 % do ecrã, centrada', 0.75 <= r[2] / aw <= 0.9 and 0.75 <= r[3] / ah <= 0.9 and abs((r[0] - ar.left) * 2 + r[2] - aw) <= 4, (r, (aw, ah)))
     page.goto(UI + '#/perfis'); page.wait_for_timeout(1500)
     page.get_by_text('Teste', exact=True).first.click(); page.wait_for_timeout(6000)
     check('escolher o perfil leva ao Início', page.evaluate("location.hash.replace('#','')") in ('', '/'), page.evaluate('location.hash'))
@@ -333,8 +333,8 @@ def prova_trailers(page):
            ('https://www.youtube-nocookie.com/**', lambda r: r.fulfill(status=200, content_type='text/html', body="<meta charset=utf-8><body style='margin:0;background:#123;color:#fff;font:600 20px sans-serif'>LEITOR DE IMITAÇÃO"))]
     for u, f in pat: page.route(u, f)
     page.evaluate("location.hash='#/trailers'"); page.reload(); page.wait_for_timeout(9000)
-    n = page.locator('[data-fp=trailers-row]').count(); foto(page, '11-trailers'); ecra('11-ecra-trailers')
-    check('Trailers: a página mostra trailers (dados e YouTube de imitação)', n > 0 and page.locator('iframe').count() == 1, (n, page.locator('iframe').count()))
+    n = page.locator('.fp-trl').count(); foto(page, '11-trailers'); ecra('11-ecra-trailers')
+    check('Trailers: a página mostra trailers (dados e YouTube de imitação)', n == 1 and page.locator('iframe.fp-trl-frame').count() == 1, (n, page.locator('iframe').count()))
     check('Trailers: nada clicável por baixo dos botões do Windows', not page.evaluate(SOBREPOSTOS), page.evaluate(SOBREPOSTOS))
     for u, f in pat: page.unroute(u, f)
 
@@ -387,9 +387,8 @@ def prova_leitor(pw):
     st = mocks.State(); a = App('leitor'); ctx, page = a.connect(pw)
     mocks.install(ctx, st)
     ctx.add_init_script("localStorage.setItem('fp.auth2', JSON.stringify({key:'fake-auth-key',email:'tester@example.com'}))")
-    # recarregar (só mudar o # não corre o guião de entrada) e escolher o perfil, para o progresso ir para a conta de imitação
-    page.goto(UI + '#/perfis'); page.reload(); page.wait_for_timeout(5000)
-    page.get_by_text('Teste', exact=True).first.click(); page.wait_for_timeout(5000)
+    # recarregar (só mudar o # não corre os guiões de entrada e de perfil), para o progresso ir para a conta de imitação
+    page.goto(UI + '#/'); page.reload(); page.wait_for_timeout(6000)
     a.cmd('resize 1280 800', page=page)
 
     # 1) filme público por HTTP: tocar, pausar, avançar, gravar na conta, fechar, continuar do ponto
