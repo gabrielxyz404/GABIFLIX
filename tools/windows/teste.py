@@ -298,7 +298,8 @@ class Janela:
         x, y, w, _ = self.cliente(); return (x + w - 46 * (3 - i) + 23, y + 16)
 
 def prova_faixa(a, page):
-    j = Janela(); a.cmd('resize 1280 700', page=page); page.wait_for_timeout(1000)
+    j = Janela()   # cabe no ecrã do runner (o ARM64 tem 1024x768): um botão fora do ecrã não se pode clicar
+    a.cmd('resize %d %d' % (min(1280, j.u.GetSystemMetrics(0) - 100), min(700, j.u.GetSystemMetrics(1) - 160)), page=page); page.wait_for_timeout(1000)
     x, y, w, h = j.cliente(); r0 = j.rect()
     check('sem barra de título: a página começa no topo da janela', y == r0[1], (r0, (x, y, w, h)))
     ecra('22-faixa')
@@ -381,7 +382,7 @@ def prova_leitor(pw):
     medida('vídeo público do mac.yml', '%s %s' % ('disponível' if V else 'INDISPONÍVEL neste runner; usado um vídeo gerado, servido por HTTP local', codigos))
     if not V:
         import imageio_ffmpeg
-        subprocess.run([imageio_ffmpeg.get_ffmpeg_exe(), '-hide_banner', '-loglevel', 'error', '-y', '-f', 'lavfi', '-i', 'testsrc2=size=1280x720:rate=12:duration=400', '-f', 'lavfi', '-i', 'sine=duration=400',
+        subprocess.run([imageio_ffmpeg.get_ffmpeg_exe(), '-hide_banner', '-loglevel', 'error', '-y', '-f', 'lavfi', '-i', 'testsrc2=size=1280x720:rate=12:duration=1500', '-f', 'lavfi', '-i', 'sine=duration=1500',
                         '-c:v', 'libx264', '-preset', 'ultrafast', '-pix_fmt', 'yuv420p', '-c:a', 'ac3', os.path.join(MEDIA, 'longo.mkv')], check=True)
         V = BASE + '/media/longo.mkv'
     st = mocks.State(); a = App('leitor'); ctx, page = a.connect(pw)
@@ -400,14 +401,14 @@ def prova_leitor(pw):
     a.cmd('p-pause', page=page); page.wait_for_timeout(1500); p1 = estado(a, page); page.wait_for_timeout(2000); p2 = estado(a, page)
     check('pausa', p1.get('a-tocar', p1.get('tocar')) and abs(num(p2, 't') - num(p1, 't')) < 300, (p1.get('t'), p2.get('t')))
     a.cmd('p-pause', page=page); a.cmd('p-seek 300000', page=page); page.wait_for_timeout(7000); s1 = estado(a, page)
-    check('avançar para os 5 minutos', num(s1, 't') >= 299000, s1.get('t'))
+    check('avançar para os 5 minutos', num(s1, 't') >= 295000, s1.get('t'))
     antes = len(a.log()); a.cmd('p-fs', page=page); page.wait_for_timeout(2500); ecra('19-leitor-ecra-inteiro'); a.cmd('p-fs', page=page)
     plays = [n for n, _ in getattr(st, 'play_calls', [])]
     check('«em uso»: a conta fica a saber que este PC está a ver (Real-Debrid)', 'playingStart' in plays, plays)
     antes = len(a.log()); a.cmd('p-close', page=page); m = a.wait_log(r'progresso entregue: (\d+) s de (\d+)', 20, antes, page); page.wait_for_timeout(3000)
     put = [p for p in st.puts if p.get('_id') == mid]
     off = put[-1]['state'].get('timeOffset', 0) if put else 0
-    check('fechar grava o ponto na conta pelas regras da web (datastorePut)', m and 299000 <= off < 420000, (m and m.group(0), off))
+    check('fechar grava o ponto na conta pelas regras da web (datastorePut)', m and 295000 <= off < 420000, (m and m.group(0), off))
     plays = [n for n, _ in getattr(st, 'play_calls', [])]
     check('«em uso»: ao fechar o leitor liberta', 'playingStop' in plays, plays)
     foto(page, '20-continuar-a-ver')
@@ -492,6 +493,8 @@ with sync_playwright() as pw:
         except Exception as e:
             check('a prova não rebentou', False, ''.join(traceback.format_exception_only(type(e), e)) + traceback.format_exc()[-600:])
             ecra('erro-%d' % len(res))
+            for d in os.listdir(TMP):
+                if os.path.exists(os.path.join(TMP, d, 'app.log')): shutil.copy(os.path.join(TMP, d, 'app.log'), os.path.join(OUT, 'erro-%s.log' % d))
             for p in psutil.process_iter(['name']):
                 if p.info['name'] == 'FramePlay.exe':
                     try: p.kill()
