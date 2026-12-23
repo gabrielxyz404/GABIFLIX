@@ -8,6 +8,7 @@ using System.Net.Http;
 using System.Threading.Tasks;
 using FramePlay.Regras;
 using LibVLCSharp.Shared;
+using LibVLCSharp.Shared.Structures;
 
 namespace FramePlay
 {
