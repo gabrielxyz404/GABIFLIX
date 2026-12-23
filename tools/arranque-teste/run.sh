@@ -12,11 +12,11 @@ abre() { local n=$1 p=$2; shift 2; if [ "$PRONTO" = 1 ]; then adb shell input ke
   adb logcat -d -v time > $O/log-$n.txt; }
 ms() { grep -aoE "player \+[0-9]+ ms: $2" $O/log-$1.txt | head -1 | grep -oE '[0-9]+' | head -1; }
 mede() { local v=$1 c=$2 p=$3 i; shift 3; for i in $(seq 1 $N); do abre $v-$c-$i $p "$@"; echo "$K $v $c quadro=$(ms $v-$c-$i 'primeiro quadro') andar=$(ms $v-$c-$i 'a andar no ponto certo')" | tee -a $O/r-$K.txt; done; }
-if [ -n "$BASE" ]; then adb install -r "$2" >/dev/null || exit 1; abre aquece1 0; mede base inicio 0; mede base meio 300000; fi
+if [ -n "$BASE" ]; then adb install -r "$2" >/dev/null || exit 1; abre aquece1 0; mede base inicio 0; mede base meio 296000; fi
 adb install -r "$1" >/dev/null || exit 1
-abre aquece2 0; mede novo inicio 0; mede novo meio 300000; mede exato meio 300000 --es gfAbrirNoPonto 0
+abre aquece2 0; mede novo inicio 0; mede novo meio 296000; mede exato meio 296000 --es gfExato 1
 # link já conhecido (o que acontece com «Continuar»: a ficha pede o link antes do toque): a app fica viva entre aberturas
-PRONTO=1; mede pronto inicio 0; mede pronto meio 300000
+PRONTO=1; mede pronto inicio 0; mede pronto meio 296000
 python3 - $O/r-$K.txt <<'PY' | tee -a $O/r-$K.txt
 import re,sys,statistics as s
 d={}

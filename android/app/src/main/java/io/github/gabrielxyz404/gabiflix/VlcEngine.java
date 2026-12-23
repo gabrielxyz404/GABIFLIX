@@ -90,7 +90,7 @@ final class VlcEngine implements Engine {
     @Override public long getTime() { return player.getTime(); }
     @Override public long getLength() { return player.getLength(); }
     @Override public void setTime(long ms) { player.setTime(ms); }
-    @Override public void resumeAt(long ms) { player.setTime(ms, true); }
+    @Override public void resumeAt(long ms) { player.setTime(ms, !ExoEngine.testExact); }
 
     private static Track[] conv(MediaPlayer.TrackDescription[] t) {
         if (t == null) return null;

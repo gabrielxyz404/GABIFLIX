@@ -56,7 +56,7 @@ jobs:
           profile: ${{ matrix.profile }}
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
-          script: timeout 3000 bash tools/arranque-teste/run.sh /tmp/novo.apk /tmp/base.apk ${{ matrix.k }}
+          script: BASE=1 timeout 3000 bash tools/arranque-teste/run.sh /tmp/novo.apk /tmp/base.apk ${{ matrix.k }}
       - name: Resultados
         if: always()
         run: |

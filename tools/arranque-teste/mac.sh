@@ -17,5 +17,5 @@ mede() { local app=$1 v=$2 c=$3 p=$4 i j B; shift 4; B=$(/usr/libexec/PlistBuddy
     echo "mac $v $c $(python3 tools/arranque-teste/mac-ler.py $L $p)" | tee -a $O/r-mac.txt
   done; }
 mede "$2" aquece inicio 0 A=1; mede "$1" aquece inicio 0 A=1
-for x in "inicio 0" "meio 300000"; do set -- "$1" "$2" $x
+for x in "inicio 0" "meio 296000"; do set -- "$1" "$2" $x
   mede "$2" base $3 $4 A=1; mede "$1" novo $3 $4 A=1; mede "$1" pronto $3 $4 FP_TEST_WARM=1; mede "$1" rapido $3 $4 FP_TEST_WARM=1 FP_FAST_SEEK=1; done

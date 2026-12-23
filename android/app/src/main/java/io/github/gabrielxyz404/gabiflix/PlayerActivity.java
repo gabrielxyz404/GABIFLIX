@@ -823,26 +823,6 @@ public class PlayerActivity extends Activity {
     private boolean perfPlaying, perfVout, perfTime, perfPoint;
     private long perfWant = 0;   // o ponto do filme onde se espera começar a andar (retomada); 0 = do início
     private int perfRebuf;
-    /** só nos testes: nos primeiros 20 s escreve onde está a thread da tela sempre que fica presa mais de 250 ms */
-    private void testMainWatch() {
-        final Thread main = Thread.currentThread();
-        new Thread(() -> {
-            for (long end = SystemClock.uptimeMillis() + 20_000; SystemClock.uptimeMillis() < end; ) {
-                final boolean[] ok = {false};
-                ui.post(() -> ok[0] = true);
-                for (int n = 1; n <= 40; n++) {
-                    SystemClock.sleep(50);
-                    if (ok[0]) break;
-                    if (n % 5 == 0) {
-                        StringBuilder b = new StringBuilder("ecrã preso " + n * 50 + " ms:");
-                        int k = 0;
-                        for (StackTraceElement e : main.getStackTrace()) { if (k++ > 24) break; b.append(' ').append(e.getClassName().replaceAll(".*\\.", "")).append('.').append(e.getMethodName()).append(':').append(e.getLineNumber()); }
-                        android.util.Log.i("GFPRESO", b.toString());
-                    }
-                }
-            }
-        }, "gf-vigia").start();
-    }
     private void perf(String step) {
         long ms = SystemClock.elapsedRealtime() - perfT0;
         android.util.Log.i("GFPERF", "player +" + ms + " ms: " + step);
@@ -1081,7 +1061,7 @@ public class PlayerActivity extends Activity {
         long savedPoint = metaId != null ? startMs : prefs().getLong(key(), 0);
         perfWant = PlayerStart.resumeValid(savedPoint, 0) ? savedPoint : 0;
         exoOpenedAt = PlayerStart.exoOpenAt(tv, "exo".equals(player.name()), savedPoint, "0".equals(gx("gfAbrirNoPonto")));   // com o link resolvido uma só vez (LinkCache) abrir já no ponto é o mais rápido
-        if (gx("gfStartMs") != null) testMainWatch();
+        ExoEngine.testExact = gx("gfExato") != null;
         glog("arranque: ponto guardado " + savedPoint + " ms, " + player.name() + (exoOpenedAt > 0 ? " abre já nele" : " abre do início"));
         player.open(url, exoOpenedAt, netCacheMs);
         player.play();

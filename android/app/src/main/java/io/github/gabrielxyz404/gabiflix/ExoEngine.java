@@ -412,8 +412,9 @@ final class ExoEngine implements Engine {
     /** aberto a meio: o motor carrega desde o quadro-chave anterior e descodificava tudo até ao ponto exato antes de mostrar imagem (segundos, em 4K). Assim que se sabe
         o índice, começa logo nesse quadro-chave, que já está carregado: não há pedido novo à fonte */
     private long keyframeAt = 0;
+    static boolean testExact;   // só nos testes (gfExato): retomar no ponto exato, para comparar
     private void snapToKeyframe(androidx.media3.common.Timeline tl) {
-        if (keyframeAt <= 0 || tl.isEmpty() || firstFrame) return;
+        if (testExact || keyframeAt <= 0 || tl.isEmpty() || firstFrame) return;
         androidx.media3.common.Timeline.Window w = tl.getWindow(0, new androidx.media3.common.Timeline.Window());
         if (w.isPlaceholder || !w.isSeekable) return;
         long at = keyframeAt; keyframeAt = 0;
