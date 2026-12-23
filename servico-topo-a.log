@@ -1,0 +1,151 @@
+INFO backdrop-filter desenhado nas capturas deste motor: False
+OK    tel 390 netflix: sem o cubo nem o logótipo da app (a cápsula da app está escondida, ao abrir e depois de rolar) [False, False, 'none']
+OK    tel 390 netflix: topo compacto: seta de voltar (botão) à esquerda, na frente do 1.º separador e na mesma linha; sem botão de pesquisa; nome ao centro [{'top': 48, 'bottom': 92, 'left': 20, 'right': 64, 'w': 44, 'h': 44}, {'top': 48, 'bottom': 92, 'left': 76, 'right': 153.0625, 'w': 77.0625, 'h': 44}, {'top': 0, 'bottom': 0, 'left': 0, 'right': 0, 'w': 0, 'h': 0}, {'top': 4, 'bottom': 40, 'left': 20, 'right': 370, 'w': 350, 'h': 36}]
+OK    tel 390 netflix: logótipo do serviço ao centro do topo, 18 a 32 px de altura, carregado e visível {'h': 23.5, 'w': 81.6875, 'cx': 195, 'loaded': True, 'vis': True, 'sr': True}
+INFO tel 390 netflix: topo com logótipo
+OK    tel 390 netflix: topo compacto e sem espaço vazio (caixa a 0 e com 92 px ou menos de altura; o antigo tinha 96; seta e separadores na mesma linha, abaixo da linha do logótipo) [0, 40, 44]
+OK    tel 390 netflix: topo FIXO ao rolar (sticky; a página rolou 900 px e o topo continua a 0) [900, {'top': 0, 'bottom': 40, 'left': 0, 'right': 390, 'w': 390, 'h': 40}, {'top': 4, 'bottom': 40, 'left': 20, 'right': 370, 'w': 350, 'h': 36}, {'top': 4, 'bottom': 40, 'left': 20, 'right': 370, 'w': 350, 'h': 36}]
+OK    tel 390 netflix: fundo do topo sólido (opacidade 1, sem nada a transparecer), sem backdrop-filter ['color(srgb 0.19702 0.041725 0.062353)', 'none']
+OK    tel 390 netflix: fila «Contorno»: separadores em pílulas de contorno fino branco, fundo transparente; o ativo preenchido a branco com texto escuro (sem sublinhado), sem backdrop-filter ['rgba(0, 0, 0, 0)', 'rgb(20, 20, 28)', 'rgb(255, 255, 255)', 44, 1, 'rgba(0, 0, 0, 0)', 'rgb(255, 255, 255)']
+OK    tel 390 netflix: separadores 3: rolagem horizontal quando não cabem (318 > 318) e todos alcançáveis; sem rolagem lateral da página ['auto', 318, 318, 0]
+OK    tel 390 netflix: barra de baixo quase opaca e sem backdrop-filter; destaque sem caixa de vidro (sem canvas nem desfoque) ['rgba(20, 20, 26, 0.94)', 'none', False, 'none']
+OK    tel 390 disney: sem o cubo nem o logótipo da app (a cápsula da app está escondida, ao abrir e depois de rolar) [False, False, 'none']
+OK    tel 390 disney: topo compacto: seta de voltar (botão) à esquerda, na frente do 1.º separador e na mesma linha; sem botão de pesquisa; nome ao centro [{'top': 48, 'bottom': 92, 'left': 20, 'right': 64, 'w': 44, 'h': 44}, {'top': 48, 'bottom': 92, 'left': 76, 'right': 153.0625, 'w': 77.0625, 'h': 44}, {'top': 0, 'bottom': 0, 'left': 0, 'right': 0, 'w': 0, 'h': 0}, {'top': 4, 'bottom': 40, 'left': 20, 'right': 370, 'w': 350, 'h': 36}]
+OK    tel 390 disney: logótipo do serviço ao centro do topo, 18 a 32 px de altura, carregado e visível {'h': 32, 'w': 74.390625, 'cx': 194.9921875, 'loaded': True, 'vis': True, 'sr': True}
+INFO tel 390 disney: topo com logótipo
+OK    tel 390 disney: topo compacto e sem espaço vazio (caixa a 0 e com 92 px ou menos de altura; o antigo tinha 96; seta e separadores na mesma linha, abaixo da linha do logótipo) [0, 40, 44]
+OK    tel 390 disney: topo FIXO ao rolar (sticky; a página rolou 900 px e o topo continua a 0) [900, {'top': 0, 'bottom': 40, 'left': 0, 'right': 390, 'w': 390, 'h': 40}, {'top': 4, 'bottom': 40, 'left': 20, 'right': 370, 'w': 350, 'h': 36}, {'top': 4, 'bottom': 40, 'left': 20, 'right': 370, 'w': 350, 'h': 36}]
+OK    tel 390 disney: fundo do topo sólido (opacidade 1, sem nada a transparecer), sem backdrop-filter ['color(srgb 0.076314 0.150431 0.228235)', 'none']
+OK    tel 390 disney: fila «Contorno»: separadores em pílulas de contorno fino branco, fundo transparente; o ativo preenchido a branco com texto escuro (sem sublinhado), sem backdrop-filter ['rgba(0, 0, 0, 0)', 'rgb(20, 20, 28)', 'rgb(255, 255, 255)', 44, 1, 'rgba(0, 0, 0, 0)', 'rgb(255, 255, 255)']
+OK    tel 390 disney: separadores 8: rolagem horizontal quando não cabem (784 > 318) e todos alcançáveis; sem rolagem lateral da página ['auto', 784, 318, 0]
+OK    tel 390 disney: o último separador chega ao ecrã ao rolar os separadores 370.296875
+OK    tel 390 disney: barra de baixo quase opaca e sem backdrop-filter; destaque sem caixa de vidro (sem canvas nem desfoque) ['rgba(20, 20, 26, 0.94)', 'none', False, 'none']
+OK    tel 390 hbo: sem o cubo nem o logótipo da app (a cápsula da app está escondida, ao abrir e depois de rolar) [False, False, 'none']
+OK    tel 390 hbo: topo compacto: seta de voltar (botão) à esquerda, na frente do 1.º separador e na mesma linha; sem botão de pesquisa; nome ao centro [{'top': 48, 'bottom': 92, 'left': 20, 'right': 64, 'w': 44, 'h': 44}, {'top': 48, 'bottom': 92, 'left': 76, 'right': 153.0625, 'w': 77.0625, 'h': 44}, {'top': 0, 'bottom': 0, 'left': 0, 'right': 0, 'w': 0, 'h': 0}, {'top': 4, 'bottom': 40, 'left': 20, 'right': 370, 'w': 350, 'h': 36}]
+OK    tel 390 hbo: logótipo do serviço ao centro do topo, 18 a 32 px de altura, carregado e visível {'h': 32, 'w': 50.1875, 'cx': 195, 'loaded': True, 'vis': True, 'sr': True}
+INFO tel 390 hbo: topo com logótipo
+OK    tel 390 hbo: topo compacto e sem espaço vazio (caixa a 0 e com 92 px ou menos de altura; o antigo tinha 96; seta e separadores na mesma linha, abaixo da linha do logótipo) [0, 40, 44]
+OK    tel 390 hbo: topo FIXO ao rolar (sticky; a página rolou 900 px e o topo continua a 0) [900, {'top': 0, 'bottom': 40, 'left': 0, 'right': 390, 'w': 390, 'h': 40}, {'top': 4, 'bottom': 40, 'left': 20, 'right': 370, 'w': 350, 'h': 36}, {'top': 4, 'bottom': 40, 'left': 20, 'right': 370, 'w': 350, 'h': 36}]
+OK    tel 390 hbo: fundo do topo sólido (opacidade 1, sem nada a transparecer), sem backdrop-filter ['color(srgb 0.150431 0.110902 0.228235)', 'none']
+OK    tel 390 hbo: fila «Contorno»: separadores em pílulas de contorno fino branco, fundo transparente; o ativo preenchido a branco com texto escuro (sem sublinhado), sem backdrop-filter ['rgba(0, 0, 0, 0)', 'rgb(20, 20, 28)', 'rgb(255, 255, 255)', 44, 1, 'rgba(0, 0, 0, 0)', 'rgb(255, 255, 255)']
+OK    tel 390 hbo: separadores 3: rolagem horizontal quando não cabem (318 > 318) e todos alcançáveis; sem rolagem lateral da página ['auto', 318, 318, 0]
+OK    tel 390 hbo: barra de baixo quase opaca e sem backdrop-filter; destaque sem caixa de vidro (sem canvas nem desfoque) ['rgba(20, 20, 26, 0.94)', 'none', False, 'none']
+OK    tel: respeita a barra de estado (safe-area 32 px: voltar a 4 -> 36 px, e fica a 36 px depois de rolar) [4, 36, 36]
+OK    tel: sem botão de pesquisa no topo (a pesquisa está na barra de baixo do Início) 
+OK    tel: o botão de voltar sai da página do serviço http://localhost:8099/ui/index.html#/
+OK    tel: ao mudar de separador o preenchimento branco passa para o novo e o topo continua fixo ['sticky', {'top': 0, 'bottom': 40, 'left': 0, 'right': 390, 'w': 390, 'h': 40}, 'rgb(255, 255, 255)', 'none']
+OK    tel: fila visível no topo; escondida depois de deslizar para baixo; volta ao primeiro deslize para cima; escondida de novo; no topo volta [1, 0, 1, 0, 1]
+OK    tel: a fila anima só transform e opacity, 200 ms, sem backdrop-filter; o conteúdo não salta (posição do destaque igual com a fila escondida) ['transform, opacity, visibility', '0.2s, 0.2s, 0s', 'none', 100, 100, 100]
+OK    tel: seta de voltar com alvo de pelo menos 44 px (e aria-label) [44, 44]
+OK    tel: com movimento reduzido a fila não anima 
+OK    tel: Marvel: seletor Tudo | Filmes | Séries (Tudo por defeito) [['Tudo', 'Filmes', 'Séries'], 'Pela ordem da história', ['Pela ordem da história', 'Tudo']]
+OK    tel: Marvel: «Séries» mostra a lista de séries [['Pela ordem da história', 'Séries'], 40]
+OK    tel netflix Filmes: o conteúdo começa abaixo do cabeçalho (nada tapado) {'firstTitle': 116.9, 'edge': 100, 'first': 100, 'firstDoc': 100, 'subTop': None, 'subBottom': None, 'nextTop': None, 'rowTop': 40}
+OK    tel netflix Filmes: sem saltos (CLS) ao esconder/mostrar a fila [100, 100]
+OK    tel netflix Séries: o conteúdo começa abaixo do cabeçalho (nada tapado) {'firstTitle': 116.9, 'edge': 100, 'first': 100, 'firstDoc': 100, 'subTop': None, 'subBottom': None, 'nextTop': None, 'rowTop': 40}
+OK    tel netflix Séries: sem saltos (CLS) ao esconder/mostrar a fila [100, 100]
+OK    tel disney Pixar: o conteúdo começa abaixo do cabeçalho (nada tapado) {'firstTitle': None, 'edge': 100, 'first': 100, 'firstDoc': 100, 'subTop': 108, 'subBottom': 152, 'nextTop': 168, 'rowTop': 40}
+OK    tel disney Pixar: sem saltos (CLS) ao esconder/mostrar a fila [100, 100]
+OK    tel disney Pixar Séries: o conteúdo começa abaixo do cabeçalho (nada tapado) {'firstTitle': None, 'edge': 100, 'first': 100, 'firstDoc': 100, 'subTop': 108, 'subBottom': 152, 'nextTop': 168, 'rowTop': 40}
+OK    tel disney Pixar Séries: sem saltos (CLS) ao esconder/mostrar a fila [100, 100]
+OK    tel disney NatGeo: o conteúdo começa abaixo do cabeçalho (nada tapado) {'firstTitle': None, 'edge': 100, 'first': 100, 'firstDoc': 100, 'subTop': 108, 'subBottom': 152, 'nextTop': 168, 'rowTop': 40}
+OK    tel disney NatGeo: sem saltos (CLS) ao esconder/mostrar a fila [100, 100]
+OK    tel disney NatGeo Séries: o conteúdo começa abaixo do cabeçalho (nada tapado) {'firstTitle': None, 'edge': 100, 'first': 100, 'firstDoc': 100, 'subTop': 108, 'subBottom': 152, 'nextTop': 168, 'rowTop': 40}
+OK    tel disney NatGeo Séries: sem saltos (CLS) ao esconder/mostrar a fila [100, 100]
+OK    tel disney Marvel: o conteúdo começa abaixo do cabeçalho (nada tapado) {'firstTitle': 108, 'edge': 100, 'first': 100, 'firstDoc': 100, 'subTop': 983.7, 'subBottom': 1023.7, 'nextTop': 1043.7, 'rowTop': 40}
+OK    tel disney Marvel: sem saltos (CLS) ao esconder/mostrar a fila [100, 100]
+OK    tel disney Marvel Séries: o conteúdo começa abaixo do cabeçalho (nada tapado) {'firstTitle': 108, 'edge': 100, 'first': 100, 'firstDoc': 100, 'subTop': 983.7, 'subBottom': 1023.7, 'nextTop': 1043.7, 'rowTop': 40}
+OK    tel disney Marvel Séries: sem saltos (CLS) ao esconder/mostrar a fila [100, 100]
+OK    tel 390: 0 erros na consola []
+OK    tel412 412 netflix: sem o cubo nem o logótipo da app (a cápsula da app está escondida, ao abrir e depois de rolar) [False, False, 'none']
+OK    tel412 412 netflix: topo compacto: seta de voltar (botão) à esquerda, na frente do 1.º separador e na mesma linha; sem botão de pesquisa; nome ao centro [{'top': 48, 'bottom': 92, 'left': 20, 'right': 64, 'w': 44, 'h': 44}, {'top': 48, 'bottom': 92, 'left': 76, 'right': 153.0625, 'w': 77.0625, 'h': 44}, {'top': 0, 'bottom': 0, 'left': 0, 'right': 0, 'w': 0, 'h': 0}, {'top': 4, 'bottom': 40, 'left': 20, 'right': 392, 'w': 372, 'h': 36}]
+OK    tel412 412 netflix: logótipo do serviço ao centro do topo, 18 a 32 px de altura, carregado e visível {'h': 23.5, 'w': 81.6875, 'cx': 206, 'loaded': True, 'vis': True, 'sr': True}
+INFO tel412 412 netflix: topo com logótipo
+OK    tel412 412 netflix: topo compacto e sem espaço vazio (caixa a 0 e com 92 px ou menos de altura; o antigo tinha 96; seta e separadores na mesma linha, abaixo da linha do logótipo) [0, 40, 44]
+OK    tel412 412 netflix: topo FIXO ao rolar (sticky; a página rolou 900 px e o topo continua a 0) [900, {'top': 0, 'bottom': 40, 'left': 0, 'right': 412, 'w': 412, 'h': 40}, {'top': 4, 'bottom': 40, 'left': 20, 'right': 392, 'w': 372, 'h': 36}, {'top': 4, 'bottom': 40, 'left': 20, 'right': 392, 'w': 372, 'h': 36}]
+OK    tel412 412 netflix: fundo do topo sólido (opacidade 1, sem nada a transparecer), sem backdrop-filter ['color(srgb 0.19702 0.041725 0.062353)', 'none']
+OK    tel412 412 netflix: fila «Contorno»: separadores em pílulas de contorno fino branco, fundo transparente; o ativo preenchido a branco com texto escuro (sem sublinhado), sem backdrop-filter ['rgba(0, 0, 0, 0)', 'rgb(20, 20, 28)', 'rgb(255, 255, 255)', 44, 1, 'rgba(0, 0, 0, 0)', 'rgb(255, 255, 255)']
+OK    tel412 412 netflix: separadores 3: rolagem horizontal quando não cabem (340 > 340) e todos alcançáveis; sem rolagem lateral da página ['auto', 340, 340, 0]
+OK    tel412 412 netflix: barra de baixo quase opaca e sem backdrop-filter; destaque sem caixa de vidro (sem canvas nem desfoque) ['rgba(20, 20, 26, 0.94)', 'none', False, 'none']
+OK    tel412 netflix Filmes: o conteúdo começa abaixo do cabeçalho (nada tapado) {'firstTitle': 116.9, 'edge': 100, 'first': 100, 'firstDoc': 100, 'subTop': None, 'subBottom': None, 'nextTop': None, 'rowTop': 40}
+OK    tel412 netflix Filmes: sem saltos (CLS) ao esconder/mostrar a fila [100, 100]
+OK    tel412 netflix Séries: o conteúdo começa abaixo do cabeçalho (nada tapado) {'firstTitle': 116.9, 'edge': 100, 'first': 100, 'firstDoc': 100, 'subTop': None, 'subBottom': None, 'nextTop': None, 'rowTop': 40}
+OK    tel412 netflix Séries: sem saltos (CLS) ao esconder/mostrar a fila [100, 100]
+OK    tel412 disney Pixar: o conteúdo começa abaixo do cabeçalho (nada tapado) {'firstTitle': None, 'edge': 100, 'first': 100, 'firstDoc': 100, 'subTop': 108, 'subBottom': 152, 'nextTop': 168, 'rowTop': 40}
+OK    tel412 disney Pixar: sem saltos (CLS) ao esconder/mostrar a fila [100, 100]
+OK    tel412 disney Pixar Séries: o conteúdo começa abaixo do cabeçalho (nada tapado) {'firstTitle': None, 'edge': 100, 'first': 100, 'firstDoc': 100, 'subTop': 108, 'subBottom': 152, 'nextTop': 168, 'rowTop': 40}
+OK    tel412 disney Pixar Séries: sem saltos (CLS) ao esconder/mostrar a fila [100, 100]
+OK    tel412 disney NatGeo: o conteúdo começa abaixo do cabeçalho (nada tapado) {'firstTitle': None, 'edge': 100, 'first': 100, 'firstDoc': 100, 'subTop': 108, 'subBottom': 152, 'nextTop': 168, 'rowTop': 40}
+OK    tel412 disney NatGeo: sem saltos (CLS) ao esconder/mostrar a fila [100, 100]
+OK    tel412 disney NatGeo Séries: o conteúdo começa abaixo do cabeçalho (nada tapado) {'firstTitle': None, 'edge': 100, 'first': 100, 'firstDoc': 100, 'subTop': 108, 'subBottom': 152, 'nextTop': 168, 'rowTop': 40}
+OK    tel412 disney NatGeo Séries: sem saltos (CLS) ao esconder/mostrar a fila [100, 100]
+OK    tel412 disney Marvel: o conteúdo começa abaixo do cabeçalho (nada tapado) {'firstTitle': 108, 'edge': 100, 'first': 100, 'firstDoc': 100, 'subTop': 1054.7, 'subBottom': 1094.7, 'nextTop': 1114.7, 'rowTop': 40}
+OK    tel412 disney Marvel: sem saltos (CLS) ao esconder/mostrar a fila [100, 100]
+OK    tel412 disney Marvel Séries: o conteúdo começa abaixo do cabeçalho (nada tapado) {'firstTitle': 108, 'edge': 100, 'first': 100, 'firstDoc': 100, 'subTop': 1054.7, 'subBottom': 1094.7, 'nextTop': 1114.7, 'rowTop': 40}
+OK    tel412 disney Marvel Séries: sem saltos (CLS) ao esconder/mostrar a fila [100, 100]
+OK    tel412: logótipos das marcas com altura próxima da mediana (20.0 px, tolerância 25 %) e largura <= 80 px (Pixar <= 62 px) [('Disney', 47.1, 20), ('Pixar', 58, 11.1), ('Marvel', 50.4, 20), ('Star Wars', 46.3, 20), ('National Geographic', 66.4, 19.5)]
+OK    tel412 Marvel: tema vermelho só na Marvel (Pixar sem tema: sem marca, cabeçalho não é #7f0c13) [None, 'color(srgb 0.076314 0.150431 0.228235)']
+OK    tel412 Marvel: tema vermelho Marvel: cabeçalho/fila #7f0c13, fundo preto avermelhado, pílula ativa branca ['marvel', 'rgb(127, 12, 19)', 'rgb(19, 6, 10)', 'rgb(255, 255, 255)']
+OK    tel412 Marvel: contraste do texto >= 4,5:1 (pílulas inativas 10.7, ativa 19.8, branco/cabeçalho 10.7) [10.690301257681769, 19.84647823804799, 10.690301257681769]
+OK    tel412 Marvel: o 1.º bloco (Pela ordem da história) começa abaixo do cabeçalho (título a 8 px da borda) {'edge': 100, 'first': 100, 'firstTitle': 108, 'firstTxt': 'Pela ordem da história'}
+OK    tel412 Marvel: linha do tempo com 57 cartões, na ordem de data/marvel-anos.json (nomes e tipos; números 1, 2, 3… contínuos) [57, 57, ['Capitão América: O Primeiro Vingador', 'Marvel - Agente Carter', 'Capitã Marvel', 'Homem de Ferro'], ['Capitão América: O Primeiro Vingador', 'Marvel - Agente Carter', 'Capitã Marvel', 'Homem de Ferro']]
+OK    tel412 Marvel: cada cartão com ponto (vermelho, filmes e séries iguais), número e «Filme»/«Série»; por cima do cartaz o ano de LANÇAMENTO do catálogo; linha por trás [['Filme', 'Série', 'Filme'], ['rgb(226, 59, 59)', 'rgb(226, 59, 59)'], ['2011', '2015', '2019', '2008'], ['2011', '2015', '2019', '2008']]
+OK    tel412 Marvel: seletor segmentado Tudo | Filmes | Séries por baixo da linha do tempo, Tudo ativo, sem a 2.ª fila de pílulas; grelha com 3 colunas [[['Tudo', True, 40], ['Filmes', False, 40], ['Séries', False, 40]], 3, 0]
+OK    tel412 Marvel: «Tudo» mostra filmes e séries ['movie', 'series']
+OK    tel412 Marvel: Marvel sem título «Tudo»/«Filmes»/«Séries» visível por baixo do seletor ['Tudo:false']
+OK    tel412 Marvel: 16 px entre o seletor e a grelha (16) 16
+OK    tel412 Marvel: seletor com cantos 12 px por fora e 8 px nas opções ['12px', '8px'] ['12px', '8px']
+FALHA tel412 Marvel: «Filmes»: a linha do tempo e o seletor são os mesmos nós (sem redesenho) e a rolagem mantém-se, no máximo possível da página (150 -> 618, máx. 4009) [[True, True, 618, 4009], 150]
+OK    tel412 Marvel: seletor «Filmes» filtra a grelha (60 títulos, tipos ['movie']); a linha do tempo mantém-se (57) ['Filmes', 60]
+FALHA tel412 Marvel: «Séries»: a linha do tempo e o seletor são os mesmos nós (sem redesenho) e a rolagem mantém-se, no máximo possível da página (150 -> 618, máx. 2892) [[True, True, 618, 2892], 150]
+OK    tel412 Marvel: seletor «Séries» filtra a grelha (40 títulos, tipos ['series']); a linha do tempo mantém-se (57) ['Séries', 40]
+OK    tel412 412: 0 erros na consola []
+OK    mac1440 1440 netflix: sem o cubo nem o logótipo da app (a cápsula da app está escondida, ao abrir e depois de rolar) [False, False, 'none']
+MEDIDA mac1440 1440 netflix: distância do topo da barra ao topo da janela: ao abrir, separadores 10.0 px, campo de pesquisa 10.0 px, nome 0.0 px; depois de rolar 900 px, separadores -890.0 px
+OK    mac1440 1440 netflix: Mac: topo por cima da imagem (sem caixa nem vidro), campo de pesquisa e destaque sem desfoque (D1) ['absolute', 10, {'top': 10, 'bottom': 46, 'left': 1068, 'right': 1368, 'w': 300, 'h': 36}, True, 'none', False, 'none']
+OK    mac1440 1440 netflix: Mac sem rolagem lateral 
+OK    mac1440 netflix Filmes: o conteúdo começa abaixo do cabeçalho (nada tapado) {'firstTitle': None, 'edge': 56, 'first': 84, 'firstDoc': 84, 'subTop': None, 'subBottom': None, 'nextTop': None, 'rowTop': 0}
+OK    mac1440 netflix Séries: o conteúdo começa abaixo do cabeçalho (nada tapado) {'firstTitle': None, 'edge': 56, 'first': 84, 'firstDoc': 84, 'subTop': None, 'subBottom': None, 'nextTop': None, 'rowTop': 0}
+OK    mac1440 disney Pixar: o conteúdo começa abaixo do cabeçalho (nada tapado) {'firstTitle': None, 'edge': 56, 'first': 88, 'firstDoc': 88, 'subTop': 88, 'subBottom': 128, 'nextTop': 142, 'rowTop': 0}
+OK    mac1440 disney Pixar Séries: o conteúdo começa abaixo do cabeçalho (nada tapado) {'firstTitle': None, 'edge': 56, 'first': 88, 'firstDoc': 88, 'subTop': 88, 'subBottom': 128, 'nextTop': 142, 'rowTop': 0}
+OK    mac1440 disney NatGeo: o conteúdo começa abaixo do cabeçalho (nada tapado) {'firstTitle': None, 'edge': 56, 'first': 88, 'firstDoc': 88, 'subTop': 88, 'subBottom': 128, 'nextTop': 142, 'rowTop': 0}
+OK    mac1440 disney NatGeo Séries: o conteúdo começa abaixo do cabeçalho (nada tapado) {'firstTitle': None, 'edge': 56, 'first': 88, 'firstDoc': 88, 'subTop': 88, 'subBottom': 128, 'nextTop': 142, 'rowTop': 0}
+OK    mac1440 disney Marvel: o conteúdo começa abaixo do cabeçalho (nada tapado) {'firstTitle': None, 'edge': 56, 'first': 84, 'firstDoc': 84, 'subTop': 1031.3, 'subBottom': 1071.3, 'nextTop': 1091.3, 'rowTop': 0}
+OK    mac1440 disney Marvel Séries: o conteúdo começa abaixo do cabeçalho (nada tapado) {'firstTitle': None, 'edge': 56, 'first': 84, 'firstDoc': 84, 'subTop': 1031.3, 'subBottom': 1071.3, 'nextTop': 1091.3, 'rowTop': 0}
+/home/runner/work/GABIFLIX/GABIFLIX/tools/ui-propria-test/servico_topo_a.py:236: DeprecationWarning: Image.Image.getdata is deprecated and will be removed in Pillow 14 (2027-10-15). Use get_flattened_data instead.
+  px = list(Image.open(io.BytesIO(pg.screenshot(clip=rr))).convert("RGB").getdata())
+INFO mac1440: imagem quase branca não avaliada neste motor (sem backdrop-filter nas capturas; fundo cru 5.0)
+OK    mac1440 Marvel: tema vermelho só na Marvel (Pixar sem tema: sem marca, cabeçalho não é #7f0c13) [None, 'rgba(0, 0, 0, 0)']
+OK    mac1440 Marvel: tema vermelho Marvel: cabeçalho/fila #7f0c13, fundo preto avermelhado, pílula ativa branca ['marvel', 'rgb(127, 12, 19)', 'rgb(19, 6, 10)', 'rgba(255, 255, 255, 0.08)']
+OK    mac1440 Marvel: Mac: barra de cima inteira a #7f0c13, de lado a lado (1440 de 1440 px), só na Marvel (Pixar: rgba(0, 0, 0, 0)) ['rgb(127, 12, 19)', 1440, 'rgba(0, 0, 0, 0)']
+OK    mac1440 Marvel: Mac: texto/ícones da barra com contraste >= 4,5:1 ([10.7]) [['rgb(255, 255, 255)'], [10.690301257681769]]
+OK    mac1440 Marvel: contraste do texto >= 4,5:1 (pílulas inativas 10.7, ativa 19.8, branco/cabeçalho 10.7) [10.690301257681769, 19.84647823804799, 10.690301257681769]
+OK    mac1440 Marvel: o 1.º bloco (Pela ordem da história) começa abaixo do cabeçalho (título a 28 px da borda) {'edge': 56, 'first': 84, 'firstTitle': 84, 'firstTxt': 'Pela ordem da história'}
+OK    mac1440 Marvel: linha do tempo com 57 cartões, na ordem de data/marvel-anos.json (nomes e tipos; números 1, 2, 3… contínuos) [57, 57, ['Capitão América: O Primeiro Vingador', 'Marvel - Agente Carter', 'Capitã Marvel', 'Homem de Ferro'], ['Capitão América: O Primeiro Vingador', 'Marvel - Agente Carter', 'Capitã Marvel', 'Homem de Ferro']]
+OK    mac1440 Marvel: cada cartão com ponto (vermelho, filmes e séries iguais), número e «Filme»/«Série»; por cima do cartaz o ano de LANÇAMENTO do catálogo; linha por trás [['Filme', 'Série', 'Filme'], ['rgb(226, 59, 59)', 'rgb(226, 59, 59)'], ['2011', '2015', '2019', '2008'], ['2011', '2015', '2019', '2008']]
+OK    mac1440 Marvel: seletor segmentado Tudo | Filmes | Séries por baixo da linha do tempo, Tudo ativo, sem a 2.ª fila de pílulas; grelha com 8 colunas [[['Tudo', True, 40], ['Filmes', False, 40], ['Séries', False, 40]], 8, 0]
+OK    mac1440 Marvel: «Tudo» mostra filmes e séries ['movie', 'series']
+OK    mac1440 Marvel: Marvel sem título «Tudo»/«Filmes»/«Séries» visível por baixo do seletor ['Tudo:false']
+OK    mac1440 Marvel: 16 px entre o seletor e a grelha (16) 16
+OK    mac1440 Marvel: seletor com cantos 12 px por fora e 8 px nas opções ['12px', '8px'] ['12px', '8px']
+FALHA mac1440 Marvel: «Filmes»: a linha do tempo e o seletor são os mesmos nós (sem redesenho) e a rolagem mantém-se, no máximo possível da página (150 -> 172, máx. 2271) [[True, True, 172, 2271], 150]
+OK    mac1440 Marvel: seletor «Filmes» filtra a grelha (60 títulos, tipos ['movie']); a linha do tempo mantém-se (57) ['Filmes', 60]
+FALHA mac1440 Marvel: «Séries»: a linha do tempo e o seletor são os mesmos nós (sem redesenho) e a rolagem mantém-se, no máximo possível da página (150 -> 172, máx. 1508) [[True, True, 172, 1508], 150]
+OK    mac1440 Marvel: seletor «Séries» filtra a grelha (40 títulos, tipos ['series']); a linha do tempo mantém-se (57) ['Séries', 40]
+OK    mac1440 1440: 0 erros na consola []
+OK    mac1280 1280 netflix: sem o cubo nem o logótipo da app (a cápsula da app está escondida, ao abrir e depois de rolar) [False, False, 'none']
+MEDIDA mac1280 1280 netflix: distância do topo da barra ao topo da janela: ao abrir, separadores 10.0 px, campo de pesquisa 10.0 px, nome 0.0 px; depois de rolar 900 px, separadores -890.0 px
+OK    mac1280 1280 netflix: Mac: topo por cima da imagem (sem caixa nem vidro), campo de pesquisa e destaque sem desfoque (D1) ['absolute', 10, {'top': 10, 'bottom': 46, 'left': 908, 'right': 1208, 'w': 300, 'h': 36}, True, 'none', False, 'none']
+OK    mac1280 1280 netflix: Mac sem rolagem lateral 
+OK    mac1280 netflix Filmes: o conteúdo começa abaixo do cabeçalho (nada tapado) {'firstTitle': None, 'edge': 56, 'first': 84, 'firstDoc': 84, 'subTop': None, 'subBottom': None, 'nextTop': None, 'rowTop': 0}
+OK    mac1280 netflix Séries: o conteúdo começa abaixo do cabeçalho (nada tapado) {'firstTitle': None, 'edge': 56, 'first': 84, 'firstDoc': 84, 'subTop': None, 'subBottom': None, 'nextTop': None, 'rowTop': 0}
+OK    mac1280 disney Pixar: o conteúdo começa abaixo do cabeçalho (nada tapado) {'firstTitle': None, 'edge': 56, 'first': 88, 'firstDoc': 88, 'subTop': 88, 'subBottom': 128, 'nextTop': 142, 'rowTop': 0}
+OK    mac1280 disney Pixar Séries: o conteúdo começa abaixo do cabeçalho (nada tapado) {'firstTitle': None, 'edge': 56, 'first': 88, 'firstDoc': 88, 'subTop': 88, 'subBottom': 128, 'nextTop': 142, 'rowTop': 0}
+OK    mac1280 disney NatGeo: o conteúdo começa abaixo do cabeçalho (nada tapado) {'firstTitle': None, 'edge': 56, 'first': 88, 'firstDoc': 88, 'subTop': 88, 'subBottom': 128, 'nextTop': 142, 'rowTop': 0}
+OK    mac1280 disney NatGeo Séries: o conteúdo começa abaixo do cabeçalho (nada tapado) {'firstTitle': None, 'edge': 56, 'first': 88, 'firstDoc': 88, 'subTop': 88, 'subBottom': 128, 'nextTop': 142, 'rowTop': 0}
+OK    mac1280 disney Marvel: o conteúdo começa abaixo do cabeçalho (nada tapado) {'firstTitle': None, 'edge': 56, 'first': 84, 'firstDoc': 84, 'subTop': 931.3, 'subBottom': 971.3, 'nextTop': 991.3, 'rowTop': 0}
+OK    mac1280 disney Marvel Séries: o conteúdo começa abaixo do cabeçalho (nada tapado) {'firstTitle': None, 'edge': 56, 'first': 84, 'firstDoc': 84, 'subTop': 931.3, 'subBottom': 971.3, 'nextTop': 991.3, 'rowTop': 0}
+OK    mac1280 1280: 0 erros na consola []
+OK    logótipos com o mesmo peso visual (√(l·a) entre 40.1 e 48.8 px, razão <= 1,3) {'netflix': 43.8, 'disney': 48.8, 'hbo': 40.1}
+
+resultado: 135 de 139
