@@ -126,7 +126,7 @@
                     want.first = true;
                     ifr = document.createElement('iframe'); ifr.className = 'fp-tl-frame'; ifr.title = FP.t('Trailer'); ifr.setAttribute('data-fp', 'trailers-frame');
                     ifr.setAttribute('allow', 'autoplay; fullscreen; picture-in-picture; encrypted-media'); ifr.setAttribute('allowfullscreen', ''); ifr.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
-                    ifr.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-presentation');
+                    ifr.setAttribute('sandbox', 'allow-scripts allow-same-origin');
                     var origin = /^https?:/.test(location.protocol) ? '&origin=' + encodeURIComponent(location.origin) : '';
                     ifr.src = EMBED + it.yt + '?autoplay=1&playsinline=1&rel=0&modestbranding=1&iv_load_policy=3&enablejsapi=1' + (soundOn ? '' : '&mute=1') + origin;
                     wrap.appendChild(ifr); api();
