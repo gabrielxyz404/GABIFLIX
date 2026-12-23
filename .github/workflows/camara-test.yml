@@ -23,7 +23,7 @@ jobs:
       - name: Testes JVM
         run: |
           mkdir -p out
-          if ! gradle -p android testReleaseUnitTest --no-daemon -q > jvm.log 2>&1; then tail -80 jvm.log; exit 1; fi
+          if ! gradle -p android testReleaseUnitTest --no-daemon -q > jvm.log 2>&1; then tail -80 jvm.log; grep -E "FAILED|error:|went wrong|Exception" -A4 jvm.log | head -80 > out/jvm.txt; exit 1; fi
       - name: Peso no APK (antes e depois, por processador)
         run: |
           git fetch -q origin progresso
