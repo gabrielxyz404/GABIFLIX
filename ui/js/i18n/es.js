@@ -406,5 +406,16 @@
 "{n} episódios":"{n} episodios",
 "Abrir":"Abrir",
 "Só por Wi-Fi":"Solo con Wi-Fi",
-"Transferir o próximo episódio":"Descargar el siguiente episodio"
+"Transferir o próximo episódio":"Descargar el siguiente episodio",
+"a transferir":"descargando",
+"Vê o que transferiste para ver sem internet.":"Mira lo que has descargado para ver sin internet.",
+"Fundo preto puro":"Fondo negro puro",
+"Fundo totalmente preto: mais contraste e menos bateria nos ecrãs OLED. Só neste aparelho.":"Fondo totalmente negro: más contraste y menos batería en pantallas OLED. Solo en este dispositivo.",
+"Marcar temporada como vista":"Marcar temporada como vista",
+"Desmarcar temporada":"Desmarcar temporada",
+"Temporada marcada como vista":"Temporada marcada como vista",
+"Temporada desmarcada":"Temporada desmarcada",
+"Com {n}":"Con {n}",
+"Realizado por {n}":"Dirigido por {n}",
+"Outros resultados":"Otros resultados"
 };

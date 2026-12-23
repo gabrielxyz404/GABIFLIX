@@ -443,5 +443,16 @@
 "{n} episódios":"{n} episodes",
 "Abrir":"Open",
 "Só por Wi-Fi":"Wi-Fi only",
-"Transferir o próximo episódio":"Download the next episode"
+"Transferir o próximo episódio":"Download the next episode",
+"a transferir":"downloading",
+"Vê o que transferiste para ver sem internet.":"See what you downloaded to watch without internet.",
+"Fundo preto puro":"Pure black background",
+"Fundo totalmente preto: mais contraste e menos bateria nos ecrãs OLED. Só neste aparelho.":"Fully black background: more contrast and less battery on OLED screens. This device only.",
+"Marcar temporada como vista":"Mark season as watched",
+"Desmarcar temporada":"Unmark season",
+"Temporada marcada como vista":"Season marked as watched",
+"Temporada desmarcada":"Season unmarked",
+"Com {n}":"With {n}",
+"Realizado por {n}":"Directed by {n}",
+"Outros resultados":"Other results"
 };

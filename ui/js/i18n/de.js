@@ -450,5 +450,16 @@
 "{n} episódios":"{n} Folgen",
 "Abrir":"Öffnen",
 "Só por Wi-Fi":"Nur über WLAN",
-"Transferir o próximo episódio":"Nächste Folge herunterladen"
+"Transferir o próximo episódio":"Nächste Folge herunterladen",
+"a transferir":"wird geladen",
+"Vê o que transferiste para ver sem internet.":"Sieh dir deine Downloads an, auch ohne Internet.",
+"Fundo preto puro":"Reines Schwarz",
+"Fundo totalmente preto: mais contraste e menos bateria nos ecrãs OLED. Só neste aparelho.":"Komplett schwarzer Hintergrund: mehr Kontrast und weniger Akkuverbrauch auf OLED-Bildschirmen. Nur auf diesem Gerät.",
+"Marcar temporada como vista":"Staffel als gesehen markieren",
+"Desmarcar temporada":"Markierung der Staffel entfernen",
+"Temporada marcada como vista":"Staffel als gesehen markiert",
+"Temporada desmarcada":"Markierung entfernt",
+"Com {n}":"Mit {n}",
+"Realizado por {n}":"Regie: {n}",
+"Outros resultados":"Weitere Ergebnisse"
 };

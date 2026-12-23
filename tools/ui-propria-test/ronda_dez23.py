@@ -51,6 +51,7 @@ def transferencias(b, errs):
             check("barra de baixo com 3 separadores", tabs == 3, tabs)
             check("menu: entrada Transferências e quantas estão a decorrer", pg.locator("[data-fp=menu-downloads]").count() == 1 and "1 a transferir" in " ".join(pg.inner_text(".fp-mv-a:visible").split()), pg.inner_text(".fp-mv-a:visible"))
             pg.click("[data-fp=menu-downloads]"); pg.wait_for_selector("[data-fp=dl-page]"); push(pg)
+            check("Transferências: nome no topo, sem título repetido", pg.inner_text(".fp-top").strip().endswith("Transferências") and pg.locator(".fp-dl-h").count() == 0, pg.inner_text(".fp-top"))
             check("Transferências: seta de voltar e barra de baixo", pg.is_visible(".fp-top-back") and pg.is_visible(".fp-bnav") and pg.locator(".fp-tab.selected").count() == 0)
             shot(pg, "1-transferencias-tel-pagina-depois")
             pg.click(".fp-top-back"); pg.wait_for_timeout(600); check("voltar sai das Transferências", not pg.evaluate("location.hash").startswith("#/transferencias"), pg.evaluate("location.hash"))
@@ -97,7 +98,7 @@ def amoled(b, errs):
         check(tag + ": desliga e a cor de sempre volta", pg.evaluate("getComputedStyle(document.documentElement).getPropertyValue('--fp-bg').trim()") == "#0B0B0F")
         ctx.close()
 
-_meta = mocks.meta
+_meta, _search = mocks.meta, mocks.search_metas
 def meta_futuro(t, i):
     m = _meta(t, i)
     if i == SERIES: m["videos"] = m["videos"] + [{"id": S + "2:4", "season": 2, "episode": 4, "number": 4, "title": "Ainda não estreou", "released": "2099-01-01T00:00:00.000Z"}]
@@ -149,6 +150,7 @@ def ator(b, errs):
         ctx, st = ctx_for(b, prof); tmdb_for(st, FX["movie"] + FX["pascal_titulos"], FX["series"]); pg = page_for(ctx, errs)
         nomes = lambda s: pg.eval_on_selector_all(s + " .fp-s-name", "l=>l.map(e=>e.textContent)")
         y = lambda s: pg.evaluate("s=>{const e=document.querySelector(s);return e&&!e.hidden?e.getBoundingClientRect().top:null}", s)
+        mocks.search_metas = lambda t, q: []   # o Cinemeta de mentira devolve sempre os mesmos títulos, o que não acontece na app real
         busca(pg, BASE, "pedro%20pascal"); shot(pg, "2-ator-%s-depois" % tag)
         sec = nomes(".fp-s-grid-who")
         check(tag + ": secção «Com Pedro Pascal» com filmes e séries", "Com Pedro Pascal" in pg.inner_text("[data-fp=search-person]") and "Gladiador II" in sec and "The Last of Us" in sec and "Biblioteca Pascal" not in sec, sec)
@@ -158,9 +160,12 @@ def ator(b, errs):
         pg.click("[data-fp=search-filter-series]"); pg.wait_for_timeout(500); s2 = nomes(".fp-s-grid-who")
         check(tag + ": o filtro Séries também filtra a secção", "The Last of Us" in s2 and "Gladiador II" not in s2, s2); pg.click("[data-fp=search-filter-series]")
         tmdb_for(st, FX["pascal_titulos"] + FX["movie"], FX["series"]); busca(pg, BASE, "pascal"); shot(pg, "2-ator-%s-apelido" % tag)
+        g = nomes(".fp-s-grid:not(.fp-s-grid-who)")
+        check(tag + ": só o apelido: o que vem pelo ator não se mistura com os títulos", all("Pascal" in x for x in g) and "The Last of Us" in nomes(".fp-s-grid-who"), g)
         check(tag + ": só o apelido: títulos com o nome primeiro, secção depois", "Pascal" in nomes(".fp-s-grid:not(.fp-s-grid-who)")[:2] and y(".fp-s-grid:not(.fp-s-grid-who)") < y("[data-fp=search-person]") and "Com Pedro Pascal" in pg.inner_text("[data-fp=search-person]"), nomes(".fp-s-grid:not(.fp-s-grid-who)"))
         tmdb_for(st, FX["besta"], []); busca(pg, BASE, "a%20besta")
         check(tag + ": termo que não é pessoa: sem secção", y("[data-fp=search-person]") is None and pg.locator(".fp-s-grid-who .fp-s-item").count() == 0)
+        mocks.search_metas = _search
         st.tmdb_fail = True; busca(pg, BASE, "interstellar")
         check(tag + ": addon em erro: pesquisa como antes", pg.locator(".fp-s-item").count() > 0 and y("[data-fp=search-person]") is None); st.tmdb_fail = False
         go(pg, BASE, "#/detail/movie/tt0816692", "[data-fp=play]", 2000)
