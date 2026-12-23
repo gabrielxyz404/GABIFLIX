@@ -450,5 +450,17 @@
 "{n} episódios":"{n} Folgen",
 "Abrir":"Öffnen",
 "Só por Wi-Fi":"Nur über WLAN",
-"Transferir o próximo episódio":"Nächste Folge herunterladen"
+"Transferir o próximo episódio":"Nächste Folge herunterladen",
+"Surpresa":"Überraschung",
+"Escolhemos por ti":"Wir wählen für dich",
+"Trailer":"Trailer",
+"Outra":"Noch eins",
+"Porque viste {a}":"Weil du {a} gesehen hast",
+"Porque guardaste {a}":"Weil du {a} gemerkt hast",
+"e guardaste {a} em Mais tarde.":"und {a} unter „Später ansehen“ gemerkt.",
+"Está no teu Mais tarde":"Steht in „Später ansehen“",
+"Popular agora":"Gerade beliebt",
+"Ainda não há histórico neste perfil.":"Dieses Profil hat noch keinen Verlauf.",
+"Não repete o que já viste":"Nichts, was du schon gesehen hast",
+"Não há nada novo para sugerir.":"Nichts Neues vorzuschlagen."
 };

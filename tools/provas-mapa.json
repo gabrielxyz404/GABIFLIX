@@ -20,9 +20,10 @@
     "tools/android-*", "tools/assinatura*", "tools/audio-integra/*", "tools/bug-sweep/*", "tools/legendas*/*", "tools/legenda-pre/*", "tools/mac-*",
     "tools/modo-verdade/*", "tools/pacote-b-test/*", "tools/player*/*", "tools/publicar/*", "tools/relatorios/*", "tools/silero-java/*", "tools/traducao/*",
     "tools/tv-*", "tools/versao/*", "tools/graphify-mapa.py", "tools/ilustracoes/*", "tools/elenco-fotos/*", "tools/logos-medir.py",
-    "tools/build-*.mjs", "tools/continuar-netflix-test/*", "tools/filtro-genero-test/*", "tools/versao-fonte/*", "tools/ui-versao.py", "tools/fontes-fixtures/gerar.py", "tools/fontes-fixtures/inputs.py", "tools/fontes-fixtures/*.test.js", "tools/fontes-fixtures/res4k.json"
+    "tools/build-*.mjs", "tools/continuar-netflix-test/*", "tools/filtro-genero-test/*", "tools/surpresa-test/*", "tools/versao-fonte/*", "tools/ui-versao.py", "tools/fontes-fixtures/gerar.py", "tools/fontes-fixtures/inputs.py", "tools/fontes-fixtures/*.test.js", "tools/fontes-fixtures/res4k.json"
   ],
   "provas": {
+    "surpresa": ["tools/ui-propria-test/surpresa.py", "ui/js/surpresa.js", "ui/js/surpresa-regra.js", "ui/js/similar.js", "ui/js/v-inicio.js", "ui/css/inicio.css", "ui/js/trailer.js"],
     "filas-repetidos": ["tools/ui-propria-test/filas_repetidos.py", "@servico", "data/*-filas.json", "tools/build-filas.mjs"],
     "linguas": ["tools/ui-propria-test/linguas.py", "ui/js/i18n.js", "ui/js/i18n/*", "ui/js/v-settings.js", "ui/js/v-library.js", "ui/js/v-search.js", "ui/js/v-service.js", "ui/js/v-detail.js", "ui/js/v-inicio.js", "ui/js/v-fontes.js", "ui/js/v-addons.js", "ui/js/v-login.js", "ui/js/v-home.js", "ui/js/trailer.js", "ui/js/continuar.js", "ui/css/settings.css", "ui/css/detail.css"],
     "abertura": ["tools/ui-propria-test/abertura.py", "ui/css/abertura.css", "ui/js/abertura.js", "ui/js/v-home.js", "ui/js/v-inicio.js", "ui/css/inicio.css", "ui/js/v-search.js", "ui/js/v-library.js"],

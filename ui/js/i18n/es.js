@@ -406,5 +406,16 @@
 "{n} episódios":"{n} episodios",
 "Abrir":"Abrir",
 "Só por Wi-Fi":"Solo con Wi-Fi",
-"Transferir o próximo episódio":"Descargar el siguiente episodio"
+"Transferir o próximo episódio":"Descargar el siguiente episodio",
+"Surpresa":"Sorpresa",
+"Escolhemos por ti":"Elegimos por ti",
+"Outra":"Otra",
+"Porque viste {a}":"Porque viste {a}",
+"Porque guardaste {a}":"Porque guardaste {a}",
+"e guardaste {a} em Mais tarde.":"y guardaste {a} en Ver más tarde.",
+"Está no teu Mais tarde":"Está en tu Ver más tarde",
+"Popular agora":"Popular ahora",
+"Ainda não há histórico neste perfil.":"Este perfil aún no tiene historial.",
+"Não repete o que já viste":"No repite lo que ya viste",
+"Não há nada novo para sugerir.":"No hay nada nuevo que sugerir."
 };

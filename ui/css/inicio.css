@@ -281,3 +281,59 @@ html[data-fp-ini="phone"] .fp-ini-track { gap: 12px; padding-top: 12px; }
 .fp-ini-phone .fp-nv-wide .fp-nv-bar { left: 0; right: 0; bottom: 0; height: 3px; border-radius: 0; background: rgba(244, 244, 246, 0.2); }
 .fp-ini-phone .fp-nv-wide .fp-nv-bar > i { border-radius: 0; background: #E50914; }
 @media (prefers-reduced-motion: reduce) { html[data-fp-ini="phone"] .fp-ini-btn, .fp-ini-phone .fp-ini-svc { transition: none; } }
+
+/* «Surpresa»: a entrada (cartão no telemóvel, botão no Mac) e o ecrã do resultado */
+.fp-sur-card { display: flex; align-items: center; gap: 0; width: calc(100% - 32px); height: 92px; margin: 22px 16px 0; padding: 0 16px 0 0; border: 1px solid rgba(244, 244, 246, .1); border-radius: 16px; background: #1A1A21; color: #F4F4F6; font: inherit; text-align: left; cursor: pointer; }
+.fp-sur-fan { position: relative; flex: none; width: 112px; height: 100%; }
+.fp-sur-fan > span { position: absolute; top: 14px; width: 44px; height: 64px; border-radius: 6px; overflow: hidden; background: #2E2E38; box-shadow: 0 4px 10px rgba(0, 0, 0, .45); }
+.fp-sur-fan > span:nth-child(1) { left: 14px; transform: rotate(-9deg); }
+.fp-sur-fan > span:nth-child(2) { left: 58px; transform: rotate(8deg); }
+.fp-sur-fan > span:nth-child(3) { left: 36px; transform: rotate(-1deg); }
+.fp-sur-fan img, .fp-sur-why img, .fp-sur-poster img, .fp-sur-bg img { width: 100%; height: 100%; object-fit: cover; }
+.fp-sur-card-tx { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.fp-sur-card-t { font-size: 19px; font-weight: 600; }
+.fp-sur-card-s { font-size: 13px; color: #A1A1AA; }
+.fp-sur-card-go { flex: none; display: flex; align-items: center; justify-content: center; width: 48px; height: 48px; border-radius: 50%; background: #F4F4F6; color: #0B0B0F; }
+.fp-sur-pill { display: inline-flex; flex: none; align-items: center; gap: 8px; height: 44px; margin-left: auto; margin-right: 10px; padding: 0 16px; border: 0; border-radius: 12px; background: #F4F4F6; color: #0B0B0F; font: 600 14px/1 inherit; cursor: pointer; }
+.fp-sur-pill + .fp-ini-find { margin-left: 0; }
+html[data-fp-surpresa] body { overflow: hidden; }
+.fp-sur { position: fixed; inset: 0; z-index: 9000; display: flex; flex-direction: column; background: var(--fp-bg, #0B0B0F); color: #F4F4F6; overflow: auto; overscroll-behavior: contain; }
+.fp-sur-bg { position: absolute; top: 0; left: 0; right: 0; height: 60%; opacity: .28; pointer-events: none; -webkit-mask-image: linear-gradient(#000 30%, transparent); mask-image: linear-gradient(#000 30%, transparent); }
+.fp-sur-head { position: relative; flex: none; display: flex; align-items: center; justify-content: center; min-height: 48px; margin-top: calc(var(--safe-area-inset-top, 0px) + 12px); }
+.fp-sur-x { position: absolute; left: 16px; top: 2px; display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; border: 0; border-radius: 50%; background: rgba(8, 8, 10, .6); color: #fff; cursor: pointer; }
+html[data-fp-app="mac"]:not([data-fp-fs]) .fp-sur-x { left: 84px; }
+.fp-sur-h { margin: 0; font-size: 17px; font-weight: 600; }
+.fp-sur-body { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 14px; padding: 12px 16px calc(var(--safe-area-inset-bottom, 0px) + 14px); }
+.fp-sur-art { position: relative; flex: 1 1 0; min-height: 120px; }
+.fp-sur-poster { position: absolute; top: 0; bottom: 0; left: 50%; height: 100%; max-height: 520px; margin: auto; aspect-ratio: 2 / 3; transform: translateX(-50%); border-radius: 16px; overflow: hidden; background: #1A1A21; box-shadow: 0 18px 40px rgba(0, 0, 0, .5); }
+.fp-sur-info { flex: none; display: flex; flex-direction: column; gap: 10px; text-align: center; }
+.fp-sur-name { margin: 0; font-size: 28px; line-height: 1.15; font-weight: 700; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.fp-sur-meta { margin: -4px 0 0; font-size: 14px; color: #A1A1AA; }
+.fp-sur-why { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 16px; background: #1A1A21; text-align: left; }
+.fp-sur-why img { flex: none; width: 34px; height: 50px; border-radius: 6px; }
+.fp-sur-why p { margin: 0; }
+.fp-sur-why-t { font-size: 14px; font-weight: 600; }
+.fp-sur-why-s { font-size: 13px; color: #A1A1AA; }
+.fp-sur-acts { display: flex; flex-direction: column; gap: 10px; margin-top: 4px; }
+.fp-sur-row { display: flex; gap: 8px; }
+.fp-sur-btn { display: flex; align-items: center; justify-content: center; gap: 7px; flex: 1 1 0; min-width: 0; min-height: 52px; padding: 6px 8px; border: 0; border-radius: 14px; background: #24242C; color: #F4F4F6; font: inherit; font-size: 14px; font-weight: 600; line-height: 1.15; cursor: pointer; }
+.fp-sur-btn svg { flex: none; }
+.fp-sur-btn.is-main { flex: none; width: 100%; background: #F4F4F6; color: #0B0B0F; font-size: 16px; }
+.fp-sur button:focus-visible, .fp-sur-pill:focus-visible, .fp-sur-card:focus-visible { outline: 2px solid #6FB6FF; outline-offset: 2px; }
+.fp-sur-note { margin: 0; font-size: 12px; color: #A1A1AA; }
+.fp-sur-msg { margin: auto; display: flex; flex-direction: column; align-items: center; gap: 14px; width: min(320px, 100%); text-align: center; }
+.fp-sur .is-skel { background: #1A1A21; animation: fp-sur-skel 1.2s ease-in-out infinite alternate; }
+.fp-sur-skel { border-radius: 14px; }
+.fp-sur-skel.is-title { height: 30px; width: 70%; align-self: center; }
+.fp-sur-skel.is-meta { height: 14px; width: 45%; align-self: center; }
+.fp-sur-skel.is-why { height: 74px; }
+.fp-sur-skel.is-main, .fp-sur-skel.is-row { height: 52px; }
+@keyframes fp-sur-skel { to { opacity: .5; } }
+@media (prefers-reduced-motion: reduce) { .fp-sur .is-skel { animation: none; } }
+@media (min-width: 701px) {
+    .fp-sur-body { flex-direction: row; align-items: center; justify-content: center; gap: 48px; padding: 24px 40px 40px; }
+    .fp-sur-art { flex: none; width: 300px; height: 450px; max-height: 100%; }
+    .fp-sur-info { width: 420px; gap: 14px; text-align: left; }
+    .fp-sur-name { font-size: 40px; }
+    .fp-sur-skel.is-title, .fp-sur-skel.is-meta { align-self: flex-start; }
+}

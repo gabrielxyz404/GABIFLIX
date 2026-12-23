@@ -60,7 +60,7 @@
             find.appendChild(FP.svg(SEARCH, 18, false, 1.8)); find.appendChild(el('span', 'fp-ini-find-t', FP.t('Pesquisar filmes e séries')));
             if (FP.app === 'mac') { var fk = el('kbd', 'fp-kbd fp-ini-find-k', '\u2318F'); fk.setAttribute('aria-hidden', 'true'); find.appendChild(fk); }
             find.addEventListener('click', function (e) { e.preventDefault(); FP.router.go('#/search'); });
-            top.appendChild(lg); top.appendChild(find); top.appendChild(menuBtn); top.appendChild(menuPop);
+            top.appendChild(lg); if (FP.surpresa && !FP.offline) top.appendChild(FP.surpresa.entry(true)); top.appendChild(find); top.appendChild(menuBtn); top.appendChild(menuPop);
         } else { top.appendChild(menuBtn); top.appendChild(menuPop); top.appendChild(lg); }   // o painel logo a seguir ao botão: o Tab entra nele
         // Mac: o cabeçalho arrasta a janela (e o duplo clique faz zoom), como o da app
         var H = w.webkit && w.webkit.messageHandlers && w.webkit.messageHandlers.gfmac;
@@ -111,7 +111,7 @@
         }
         paintContinue(); later(FP.on('library', paintContinue));
 
-        page.appendChild(heroEl); page.appendChild(svcSec); page.appendChild(cwSec);
+        page.appendChild(heroEl); page.appendChild(svcSec); if (!mac && FP.surpresa && !FP.offline) { var sur = FP.surpresa.entry(false); later(sur._off); page.appendChild(sur); } page.appendChild(cwSec);
         if (mac) {   // Mac: ← → ↑ ↓ andam pelo destaque, pelos serviços e pelas capas de Continuar a ver; Enter abre. O mosaico só cresce com o foco do teclado enquanto a última interação foi do teclado
             var svcs = [].slice.call(svcTrack.querySelectorAll('.fp-ini-svc')), gridIndex = 0;
             svcs.forEach(function (b, i) { b.addEventListener('focus', function () { gridIndex = i; }); });
@@ -120,7 +120,7 @@
             var keys = function (e) {
                 if (!page.isConnected || e.metaKey || e.ctrlKey || e.altKey || e.shiftKey || e.key.indexOf('Arrow') !== 0) return;
                 var t = e.target; if (t && (t.tagName === 'INPUT' || t.isContentEditable)) return;
-                if (page.querySelector('.fp-menu:not([hidden])')) return;   // com o menu aberto, as setas são do menu
+                if (page.querySelector('.fp-menu:not([hidden])') || document.querySelector('.fp-sur')) return;   // com o menu aberto, as setas são do menu
                 var rs = [[].slice.call(heroEl.querySelectorAll('.fp-ini-btn:not(:disabled)')).filter(function (b) { return b.offsetParent !== null; }), svcs, [].slice.call(cwSec.querySelectorAll('.fp-nv-wide'))].filter(function (r) { return r.length; });
                 var ae = document.activeElement, r = -1, i = -1, k;
                 for (k = 0; k < rs.length; k++) { i = rs[k].indexOf(ae); if (i >= 0) { r = k; break; } }

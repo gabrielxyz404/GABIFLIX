@@ -443,5 +443,17 @@
 "{n} episódios":"{n} episodes",
 "Abrir":"Open",
 "Só por Wi-Fi":"Wi-Fi only",
-"Transferir o próximo episódio":"Download the next episode"
+"Transferir o próximo episódio":"Download the next episode",
+"Surpresa":"Surprise",
+"Escolhemos por ti":"We pick for you",
+"Trailer":"Trailer",
+"Outra":"Another",
+"Porque viste {a}":"Because you watched {a}",
+"Porque guardaste {a}":"Because you saved {a}",
+"e guardaste {a} em Mais tarde.":"and saved {a} to Watch later.",
+"Está no teu Mais tarde":"It’s in your Watch later",
+"Popular agora":"Popular right now",
+"Ainda não há histórico neste perfil.":"No history in this profile yet.",
+"Não repete o que já viste":"Never repeats what you’ve watched",
+"Não há nada novo para sugerir.":"Nothing new to suggest."
 };
