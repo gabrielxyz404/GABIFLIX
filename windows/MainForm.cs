@@ -14,7 +14,7 @@ using Microsoft.Web.WebView2.WinForms;
 
 namespace FramePlay
 {
-    sealed class MainForm : Form
+    sealed class MainForm : Framed
     {
         static readonly Color Dark = Color.FromArgb(11, 11, 15);
         const string SiteNew = "https://gabrielxyz404.github.io/FramePlay/", SiteOld = "https://gabrielxyz404.github.io/GABIFLIX/";
@@ -23,18 +23,15 @@ namespace FramePlay
 
         readonly WebView2 web = new WebView2 { Dock = DockStyle.Fill, DefaultBackgroundColor = Dark };
         Splash splash;
-        readonly Caption caption = new Caption();
-        readonly TopEdge topEdge = new TopEdge();
         PlayerForm player;
         Uri app;                    // endereço da UI: só esta origem (e esta pasta) fala com a ponte
         string bridgeId;
         DateTime lastOpen = DateTime.MinValue;
         readonly Timer playing = new Timer { Interval = 10000 };
         string playingName = "", playingTitle = "";
-        bool leftoverTried, fullscreen;
+        bool leftoverTried;
         FormWindowState stateBefore;
         Rectangle boundsBefore;
-        Size normalSize, normalClient;   // o último tamanho em janela (nem maximizada nem minimizada)
         int crashes;
         DateTime crashSince;
 
@@ -52,11 +49,7 @@ namespace FramePlay
             AutoScaleMode = AutoScaleMode.Dpi;
             RestoreWindow();
             Controls.Add(web);
-            Controls.Add(caption);
-            Controls.Add(topEdge);
             ShowSplash();
-            Activated += (s, e) => caption.Active = true;
-            Deactivate += (s, e) => caption.Active = false;
             playing.Tick += (s, e) => TellPlaying(true);
             Shown += async (s, e) => await Start();
             Resize += (s, e) => Rest();
@@ -95,50 +88,8 @@ namespace FramePlay
                 if (cmd == CmdDiag) { CopyDiagnostics(); return; }
                 if (cmd == CmdAbout) { MessageBox.Show(this, "FramePlay " + Updater.Shown, "Sobre o FramePlay"); return; }
             }
-            if (m.Msg == Win32.WM_NCCALCSIZE && m.WParam != IntPtr.Zero && !fullscreen) { NoCaption(ref m); return; }
             base.WndProc(ref m);
             if (m.Msg == WM_DPICHANGED && !fullscreen) { SetMinimum(); PlaceOverlays(); }   // outro monitor, outra escala
-        }
-
-        /// tira só a barra de título: as bordas de redimensionar, a sombra, os cantos e as animações do Windows ficam
-        void NoCaption(ref Message m)
-        {
-            var top = ((Win32.RECT)Marshal.PtrToStructure(m.LParam, typeof(Win32.RECT))).Top;
-            base.WndProc(ref m);
-            var r = (Win32.RECT)Marshal.PtrToStructure(m.LParam, typeof(Win32.RECT));
-            // maximizada, o Windows põe a moldura fora do ecrã: a página começa por baixo dela
-            var dpi = (uint)DeviceDpi;
-            r.Top = Win32.IsZoomed(Handle) ? top + Win32.GetSystemMetricsForDpi(33, dpi) + Win32.GetSystemMetricsForDpi(92, dpi) : top;
-            Marshal.StructureToPtr(r, m.LParam, false);
-        }
-
-        // O WinForms guarda o tamanho em janela pela área de cliente e, ao restaurar, volta a somar-lhe uma barra de título que aqui não existe:
-        // a janela crescia 31 px a cada maximizar ou minimizar. Repõe-se o tamanho que ela tinha mesmo.
-        protected override void SetBoundsCore(int x, int y, int width, int height, BoundsSpecified specified)
-        {
-            if (!fullscreen && !normalSize.IsEmpty && new Size(width, height) == SizeFromClientSize(normalClient)) { width = normalSize.Width; height = normalSize.Height; }
-            base.SetBoundsCore(x, y, width, height, specified);
-        }
-
-        protected override void OnResize(EventArgs e)
-        {
-            if (IsHandleCreated && !fullscreen && !Win32.IsZoomed(Handle) && !Win32.IsIconic(Handle)) { normalSize = Size; normalClient = ClientSize; }
-            base.OnResize(e);
-        }
-
-        protected override void OnLayout(LayoutEventArgs e) { base.OnLayout(e); PlaceOverlays(); }
-
-        void PlaceOverlays()
-        {
-            if (caption == null || !IsHandleCreated) return;
-            var size = caption.Wanted;
-            caption.Visible = !fullscreen;
-            topEdge.Visible = !fullscreen && !Win32.IsZoomed(Handle);
-            caption.SetBounds(ClientSize.Width - size.Width, 0, size.Width, size.Height);
-            topEdge.SetBounds(0, 0, Math.Max(0, ClientSize.Width - size.Width), (int)Math.Round(5 * DeviceDpi / 96f));
-            topEdge.BringToFront();
-            caption.BringToFront();
-            caption.Redraw();
         }
 
         void SetMinimum()

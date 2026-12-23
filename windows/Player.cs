@@ -50,7 +50,7 @@ namespace FramePlay
         }
     }
 
-    sealed class PlayerForm : Form
+    sealed class PlayerForm : Framed
     {
         static readonly float[] Rates = { 0.5f, 0.75f, 1f, 1.25f, 1.5f, 2f };
         static readonly KeyValuePair<string, double>[] Sizes = { Kv("Pequeno", .8), Kv("Normal", 1), Kv("Grande", 1.25), Kv("Muito grande", 1.5) };
@@ -74,7 +74,7 @@ namespace FramePlay
         DateTime lastReport = DateTime.MinValue;
         long lastTime, length, delayMs;
         int volume = 100, mutedFrom = -1, size = 1;
-        bool resuming, ended, finished, fullscreen, fill, buffering, ready, chrome = true, volumeSet;
+        bool resuming, ended, finished, fill, buffering, ready, chrome = true, volumeSet;
         volatile bool hardware;    // o libVLC disse que está a descodificar pela placa gráfica
         string lastState = "";
         FormWindowState stateBefore;
@@ -119,6 +119,7 @@ namespace FramePlay
             Controls.Add(video);
             Controls.Add(ui);
             ui.BringToFront();
+            PlaceOverlays();
 
             mp = new MediaPlayer(vlc) { EnableHardwareDecoding = true, EnableMouseInput = false, EnableKeyInput = false, Hwnd = video.Handle };
             media = new Media(vlc, p.Url);
@@ -156,6 +157,7 @@ namespace FramePlay
         }
 
         protected override void OnHandleCreated(EventArgs e) { base.OnHandleCreated(e); MainForm.DarkTitle(Handle); }
+        protected override bool ShowCaption => !fullscreen && chrome;   // como os botões da janela no Mac: somem com os comandos
 
         // ---------- a camada dos comandos ----------
         async Task StartUi()
@@ -172,6 +174,7 @@ namespace FramePlay
                 st.IsZoomControlEnabled = false;
                 st.IsPinchZoomEnabled = false;
                 st.IsSwipeNavigationEnabled = false;
+                st.IsNonClientRegionSupportEnabled = true;   // app-region: arrastar a janela pelo topo
                 ui.CoreWebView2.NewWindowRequested += (s, e) => e.Handled = true;
                 ui.CoreWebView2.WebMessageReceived += (s, e) => { var m = Json.Obj(e.WebMessageAsJson); if (m != null && !finished) OnUi(m.Str("c"), m.Str("v")); };
                 using (var r = new StreamReader(typeof(PlayerForm).Assembly.GetManifestResourceStream("leitor.html"))) ui.NavigateToString(r.ReadToEnd());
@@ -199,7 +202,7 @@ namespace FramePlay
             switch (c)
             {
                 case "ready": ready = true; lastState = ""; ui.Focus(); Data.Log("leitor: comandos à vista"); break;
-                case "chrome": chrome = v == "1"; break;
+                case "chrome": if (chrome != (v == "1")) { chrome = v == "1"; PlaceOverlays(); } break;
                 case "back": Close(); break;
                 case "esc": if (fullscreen) SetFullscreen(false); else Close(); break;
                 case "toggle": Toggle(); break;
@@ -433,6 +436,7 @@ namespace FramePlay
                 WindowState = stateBefore;
                 MainForm.DarkTitle(Handle);
             }
+            PlaceOverlays();
             lastState = "";
         }
 
@@ -467,10 +471,10 @@ namespace FramePlay
                 case "p-state":
                     var tr = media.Tracks ?? new MediaTrack[0];
                     var st = media.Statistics;
-                    Data.Log("estado t=" + mp.Time + " len=" + mp.Length + " a-tocar=" + mp.IsPlaying +
+                    Data.Log("estado t=" + mp.Time + " len=" + mp.Length + " tocar=" + mp.IsPlaying +
                         " video=" + string.Join(",", tr.Where(x => x.TrackType == TrackType.Video).Select(x => Fourcc(x.Codec) + " " + x.Data.Video.Width + "x" + x.Data.Video.Height)) +
                         " audio=" + string.Join(",", tr.Where(x => x.TrackType == TrackType.Audio).Select(x => Fourcc(x.Codec) + " " + x.Data.Audio.Channels + "c")) +
-                        " faixaAudio=" + mp.AudioTrack + " faixasAudio=" + mp.AudioTrackCount + " legenda=" + mp.Spu + " legendas=" + mp.SpuCount + " falas=" + (cues?.Count ?? 0) + " comandos=" + (ready ? (chrome ? "visiveis" : "escondidos") : "nao") + " volume=" + mp.Volume + " rate=" + mp.Rate.ToString(System.Globalization.CultureInfo.InvariantCulture) +
+                        " faixaAudio=" + mp.AudioTrack + " faixasAudio=" + mp.AudioTrackCount + " legenda=" + mp.Spu + " legendas=" + mp.SpuCount + " falas=" + (cues?.Count ?? 0) + " comandos=" + (ready ? (chrome ? "visiveis" : "escondidos") : "nao") + " volume=" + (mutedFrom >= 0 ? 0 : volume) + " rate=" + mp.Rate.ToString(System.Globalization.CultureInfo.InvariantCulture) +
                         " descodificados=" + st.DecodedVideo + " mostrados=" + st.DisplayedPictures + " perdidos=" + st.LostPictures + " som=" + st.DecodedAudio + " buffersSom=" + st.PlayedAudioBuffers);
                     break;
                 case "p-pause": Toggle(); break;

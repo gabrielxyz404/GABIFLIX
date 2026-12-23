@@ -415,9 +415,9 @@ def prova_comandos(a, ctx, page):
     check('teclado: volume e velocidade', x.get('volume') == '105' and x.get('rate') == '1.25', (x.get('volume'), x.get('rate')))
     ui.keyboard.press('ArrowDown'); ui.keyboard.press('\\')
     ui.keyboard.press('Space'); page.wait_for_timeout(1000); x = estado(a, page); ui.keyboard.press('Space'); page.wait_for_timeout(500)
-    check('teclado: espaço pausa', x.get('a-tocar') == 'False', x.get('a-tocar'))
-    t0 = num(estado(a, page), 't'); ui.click('#ff'); page.wait_for_timeout(2500); t1 = num(estado(a, page), 't')
-    check('botão +10 s', t1 - t0 >= 10000, (t0, t1))
+    check('teclado: espaço pausa', x.get('tocar') == 'False', x.get('tocar'))
+    t0 = num(estado(a, page), 't'); ui.click('#ff'); ui.click('#ff'); ui.click('#ff'); page.wait_for_timeout(2500); t1 = num(estado(a, page), 't')
+    check('três toques em +10 s somam um só salto (o seek rápido cai na chave anterior)', t1 - t0 >= 9000, (t0, t1))
     r = ui.evaluate("(function(){var r=document.getElementById('seek').getBoundingClientRect();return [r.left,r.width,r.top+r.height/2]})()")
     ui.mouse.click(r[0] + r[1] * 0.5, r[2]); page.wait_for_timeout(3500); x = estado(a, page)
     check('clicar a meio da barra vai para o meio', abs(num(x, 't') - num(x, 'len') / 2) < num(x, 'len') * 0.06, (x.get('t'), x.get('len')))
@@ -426,6 +426,27 @@ def prova_comandos(a, ctx, page):
     medida('CPU a tocar 720p com os comandos à vista (%)', (a.cmd('p-ui show', page=page), a.cpu(4, page))[1])
     ui.mouse.move(5, 300); page.wait_for_timeout(5000); medida('CPU a tocar 720p sem comandos (%)', a.cpu(4, page))
     ui.mouse.move(400, 300)
+
+def prova_como_mac(a, ctx, page):
+    """o mesmo ecrã das capturas do Mac (mac-app-teste.yml): vídeo liso, as mesmas falas, o mesmo título e a mesma janela de 1024x680"""
+    import imageio_ffmpeg
+    subprocess.run([imageio_ffmpeg.get_ffmpeg_exe(), '-hide_banner', '-loglevel', 'error', '-y', '-f', 'lavfi', '-i', 'color=c=black:size=640x480:rate=25:duration=400', '-f', 'lavfi', '-i', 'sine=duration=400',
+                    '-c:v', 'libx264', '-preset', 'ultrafast', '-g', '25', '-pix_fmt', 'yuv420p', '-c:a', 'ac3', os.path.join(MEDIA, 'preto.mkv')], check=True)
+    falas = ['Não sei o que você quer, mas eu estou aqui.', 'Isso é tudo, então vai embora também.', 'Obrigado, tá bem, já até muito bem.', 'Ele disse: nós temos uma casa. Sim, tudo aqui foi bem.',
+             'Eu não vou com você, porque ela tem uma festa.', 'O que é isso? Você viu o meu carro?', 'Não é bem assim, mas também não é tão mau.', 'Então vamos embora, que já é tarde.']
+    ts = lambda ms: '%02d:%02d:%02d,%03d' % (ms // 3600000, ms // 60000 % 60, ms // 1000 % 60, ms % 1000)
+    open(os.path.join(MEDIA, 'falas.srt'), 'w', encoding='utf-8').write('\n'.join('%d\n%s --> %s\nFala número %d (linha de cima)\n%s\n' % (i + 1, ts(2000 + i * 3500), ts(5000 + i * 3500), i + 1, falas[i % 8]) for i in range(90)))
+    page.wait_for_timeout(4200)
+    page.evaluate("([u])=>FP.player.play({id:'tt9999999',type:'series',name:'Filme de teste'}, 'tt9999999:1:3', {url:u,name:'Prova 720p',description:'prova',behaviorHints:{filename:'prova.mkv',videoSize:1000000}})", [BASE + '/media/preto.mkv'])
+    page.wait_for_timeout(5000)
+    ui = camada(ctx, page)
+    if not ui: check('captura como a do Mac', False, 'sem camada'); return
+    a.cmd('p-resize 1040 688', 'p-slave ' + BASE + '/media/falas.srt', page=page); page.wait_for_timeout(1500)
+    for nome, ms, extra in (('mac-11-controles', 73000, []), ('mac-04-painel-sync', 45000, ['p-ui sync']), ('mac-12-janela-pequena', 116000, ['p-resize 818 488']), ('mac-13-tela-cheia', 133000, ['p-fs'])):
+        a.cmd('p-seek %d' % ms, page=page); page.wait_for_timeout(2500); a.cmd('p-ui show', *extra, page=page); page.wait_for_timeout(1500); ecra(nome)
+        if nome == 'mac-04-painel-sync': ui.keyboard.press('Escape')
+        if nome == 'mac-12-janela-pequena': a.cmd('p-resize 1040 688', page=page)
+    a.cmd('p-close', page=page); page.wait_for_timeout(2000)
 
 def prova_leitor(pw):
     subprocess.run([sys.executable, os.path.join(RAIZ, 'tools', 'windows', 'amostras.py'), MEDIA], check=True, timeout=900)
@@ -455,7 +476,7 @@ def prova_leitor(pw):
     check('toca o vídeo público por HTTP', a.vivo() and num(e1, 't') > 2000 and num(e1, 'descodificados') > 20, e1)
     prova_comandos(a, ctx, page)
     a.cmd('p-pause', page=page); page.wait_for_timeout(1500); p1 = estado(a, page); page.wait_for_timeout(2000); p2 = estado(a, page)
-    check('pausa', p1.get('a-tocar', p1.get('tocar')) and abs(num(p2, 't') - num(p1, 't')) < 300, (p1.get('t'), p2.get('t')))
+    check('pausa', p1.get('tocar') == 'False' and abs(num(p2, 't') - num(p1, 't')) < 300, (p1.get('t'), p2.get('t')))
     a.cmd('p-pause', page=page); a.cmd('p-seek 300000', page=page); page.wait_for_timeout(7000); s1 = estado(a, page)
     check('avançar para os 5 minutos', num(s1, 't') >= 295000, s1.get('t'))
     antes = len(a.log()); a.cmd('p-fs', page=page); page.wait_for_timeout(2500); ecra('19-leitor-ecra-inteiro'); a.cmd('p-fs', page=page)
@@ -503,6 +524,7 @@ def prova_leitor(pw):
         a.cmd('p-close', page=page); page.wait_for_timeout(2000)
     else: medida('AV1', 'não provado (o ffmpeg do CI não tem codificador AV1)')
     check('a app continua aberta depois do leitor', a.vivo())
+    prova_como_mac(a, ctx, page)
     a.cmd('diag', page=page); page.wait_for_timeout(1500); t = transferencia()
     check('informações do PC: dizem o último vídeo e a descodificação, sem título', 'Último vídeo: av01 1920x1080; descodificação por hardware: não' in t and 'Sintel' not in t, t[-200:])
     log = a.log()

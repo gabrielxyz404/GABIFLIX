@@ -36,6 +36,9 @@ body.idle #chrome * { pointer-events: none !important; }
 .opt { pointer-events: auto; min-width: calc(75px * var(--b)); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: rgba(255,255,255,.72); font-size: calc(12.3px * var(--b)); font-weight: 600; white-space: nowrap; text-shadow: 0 1px 4px rgba(0,0,0,.6); }
 .opt:hover { color: #fff; }
 .opt svg { width: calc(28px * var(--b)); height: calc(28px * var(--b)); }
+#drag { position: fixed; top: 0; left: 0; right: 146px; height: 32px; app-region: drag; }
+body.fs #drag { app-region: no-drag; }
+button, .menu, #sync { app-region: no-drag; }
 #cue { position: fixed; left: 4%; right: 4%; bottom: 4.5%; text-align: center; white-space: pre-line; text-wrap: balance; font-weight: 600; line-height: 1.18; paint-order: stroke fill; -webkit-text-stroke: .115em #000; text-shadow: 0 .045em .16em rgba(0,0,0,.55); pointer-events: none; }
 body:not(.idle) #cue.up { bottom: calc(42px * var(--b) + 80px * var(--k)); }
 #spinner { position: fixed; left: 50%; top: 50%; width: 44px; height: 44px; margin: -22px; border-radius: 50%; border: 4px solid rgba(255,255,255,.2); border-top-color: #fff; animation: turn .9s linear infinite; display: none; }
@@ -57,6 +60,7 @@ body:not(.idle) #cue.up { bottom: calc(42px * var(--b) + 80px * var(--k)); }
 #sync .row button.focus { border: 2px solid #fff; padding: 2px 11px; }
 </style></head>
 <body style="--k:1;--b:1.4">
+<div id="drag"></div>
 <div id="cue"></div>
 <div id="chrome">
   <div class="bar" id="top"></div>
@@ -240,7 +244,7 @@ body:not(.idle) #cue.up { bottom: calc(42px * var(--b) + 80px * var(--k)); }
       $('len').textContent = clock(m.len);
       var c = $('cue'); c.textContent = m.cue; c.style.fontSize = Math.max(16, Math.round(innerHeight * 0.046 * m.size)) + 'px'; c.classList.add('up');
       $('spinner').style.display = m.busy ? 'block' : 'none';
-      $('title').textContent = m.title;
+      $('title').textContent = m.title; document.body.classList.toggle('fs', !!m.fs);
       $('scale').textContent = 'Ecrã: ' + (m.fill ? 'Preencher' : 'Normal');
       $('fsl').textContent = m.fs ? 'Sair do ecrã inteiro' : 'Ecrã inteiro';
       var d = $('delay'); if (d) d.textContent = delayText();

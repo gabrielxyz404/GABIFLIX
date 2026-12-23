@@ -136,4 +136,71 @@ namespace FramePlay
             base.WndProc(ref m);
         }
     }
+
+    /// janela sem a barra de título do Windows: os botões ficam por cima do conteúdo (a janela principal e o leitor)
+    class Framed : Form
+    {
+        protected bool fullscreen;
+        protected Size normalSize, normalClient;
+        readonly Caption caption = new Caption();
+        readonly TopEdge topEdge = new TopEdge();
+
+        protected Framed()
+        {
+            Controls.Add(caption);
+            Controls.Add(topEdge);
+            Activated += (s, e) => caption.Active = true;
+            Deactivate += (s, e) => caption.Active = false;
+        }
+
+        /// no leitor os botões somem com os comandos
+        protected virtual bool ShowCaption => !fullscreen;
+
+        protected override void WndProc(ref Message m)
+        {
+            if (m.Msg == Win32.WM_NCCALCSIZE && m.WParam != IntPtr.Zero && !fullscreen) { NoCaption(ref m); return; }
+            base.WndProc(ref m);
+        }
+
+        /// tira só a barra de título: as bordas de redimensionar, a sombra, os cantos e as animações do Windows ficam
+        void NoCaption(ref Message m)
+        {
+            var top = ((Win32.RECT)Marshal.PtrToStructure(m.LParam, typeof(Win32.RECT))).Top;
+            base.WndProc(ref m);
+            var r = (Win32.RECT)Marshal.PtrToStructure(m.LParam, typeof(Win32.RECT));
+            // maximizada, o Windows põe a moldura fora do ecrã: a página começa por baixo dela
+            var dpi = (uint)DeviceDpi;
+            r.Top = Win32.IsZoomed(Handle) ? top + Win32.GetSystemMetricsForDpi(33, dpi) + Win32.GetSystemMetricsForDpi(92, dpi) : top;
+            Marshal.StructureToPtr(r, m.LParam, false);
+        }
+
+        // O WinForms guarda o tamanho em janela pela área de cliente e, ao restaurar, volta a somar-lhe uma barra de título que aqui não existe:
+        // a janela crescia 31 px a cada maximizar ou minimizar. Repõe-se o tamanho que ela tinha mesmo.
+        protected override void SetBoundsCore(int x, int y, int width, int height, BoundsSpecified specified)
+        {
+            if (!fullscreen && !normalSize.IsEmpty && new Size(width, height) == SizeFromClientSize(normalClient)) { width = normalSize.Width; height = normalSize.Height; }
+            base.SetBoundsCore(x, y, width, height, specified);
+        }
+
+        protected override void OnResize(EventArgs e)
+        {
+            if (IsHandleCreated && !fullscreen && !Win32.IsZoomed(Handle) && !Win32.IsIconic(Handle)) { normalSize = Size; normalClient = ClientSize; }
+            base.OnResize(e);
+        }
+
+        protected override void OnLayout(LayoutEventArgs e) { base.OnLayout(e); PlaceOverlays(); }
+
+        protected void PlaceOverlays()
+        {
+            if (caption == null || !IsHandleCreated) return;
+            var size = caption.Wanted;
+            caption.Visible = ShowCaption;
+            topEdge.Visible = !fullscreen && !Win32.IsZoomed(Handle);
+            caption.SetBounds(ClientSize.Width - size.Width, 0, size.Width, size.Height);
+            topEdge.SetBounds(0, 0, Math.Max(0, ClientSize.Width - size.Width), (int)Math.Round(5 * DeviceDpi / 96f));
+            topEdge.BringToFront();
+            caption.BringToFront();
+            caption.Redraw();
+        }
+    }
 }
