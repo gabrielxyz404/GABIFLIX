@@ -1,0 +1,17 @@
+name: Sonda peso do leitor de texto
+on:
+  push:
+    branches: ['probe-ocr-run-**']
+permissions:
+  contents: write
+jobs:
+  sonda:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: mkdir out; python3 tools/probe/ocr.py | tee out/out.log
+      - name: Publicar saída
+        run: |
+          cd out && git init -q && git checkout -q -b out && git add -A && git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm saida
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" "out:probe-ocr-out-${{ github.run_number }}"
