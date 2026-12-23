@@ -1,0 +1,80 @@
+12-23 04:52:36.721  1662  1662 D AndroidRuntime: >>>>>> START com.android.internal.os.ZygoteInit uid 0 <<<<<<
+12-23 04:52:36.755  1568  1568 I hwservicemanager: getTransport: Cannot find entry android.hardware.audio@5.0::IDevicesFactory/default in either framework or device manifest.
+12-23 04:52:36.757  1682  1682 E audiohalservice: Could not get passthrough implementation for android.hardware.audio@5.0::IDevicesFactory/default.
+12-23 04:52:36.760  1682  1682 I ServiceManagement: Registered android.hardware.audio@4.0::IDevicesFactory/default (start delay of 389ms)
+12-23 04:52:36.760  1682  1682 I ServiceManagement: Removing namespace from process name android.hardware.audio@2.0-service to audio@2.0-service.
+12-23 04:52:36.760  1682  1682 I audiohalservice: Registration complete for android.hardware.audio@4.0::IDevicesFactory/default.
+12-23 04:52:36.760  1568  1568 I hwservicemanager: getTransport: Cannot find entry android.hardware.audio.effect@5.0::IEffectsFactory/default in either framework or device manifest.
+12-23 04:52:36.760  1682  1682 E audiohalservice: Could not get passthrough implementation for android.hardware.audio.effect@5.0::IEffectsFactory/default.
+12-23 04:52:36.762  1682  1682 I ServiceManagement: Registered android.hardware.audio.effect@4.0::IEffectsFactory/default (start delay of 391ms)
+12-23 04:52:36.762  1682  1682 I audiohalservice: Registration complete for android.hardware.audio.effect@4.0::IEffectsFactory/default.
+12-23 04:52:36.762  1568  1568 I hwservicemanager: getTransport: Cannot find entry android.hardware.soundtrigger@2.2::ISoundTriggerHw/default in either framework or device manifest.
+12-23 04:52:36.762  1682  1682 E audiohalservice: Could not get passthrough implementation for android.hardware.soundtrigger@2.2::ISoundTriggerHw/default.
+12-23 04:52:36.762  1568  1568 I hwservicemanager: getTransport: Cannot find entry android.hardware.soundtrigger@2.1::ISoundTriggerHw/default in either framework or device manifest.
+12-23 04:52:36.762  1682  1682 E audiohalservice: Could not get passthrough implementation for android.hardware.soundtrigger@2.1::ISoundTriggerHw/default.
+12-23 04:52:36.763  1568  1568 I hwservicemanager: getTransport: Cannot find entry android.hardware.soundtrigger@2.0::ISoundTriggerHw/default in either framework or device manifest.
+--
+12-23 04:52:36.794  1662  1662 I AndroidRuntime: Using default boot image
+12-23 04:52:36.794  1662  1662 I AndroidRuntime: Leaving lock profiling enabled
+12-23 04:52:36.798  1755  1755 I perfetto: probes_producer.cc:136 Disconnected from tracing service
+12-23 04:52:36.802  1751  1762 I adbd    : opening control endpoint /dev/usb-ffs/adb/ep0
+12-23 04:52:36.806  1728  1728 I SurfaceFlinger: Using HWComposer service: 'default'
+12-23 04:52:36.806  1728  1728 I SurfaceFlinger: SurfaceFlinger is starting
+12-23 04:52:36.806  1568  1568 I hwservicemanager: getTransport: Cannot find entry android.hardware.configstore@1.1::ISurfaceFlingerConfigs/default in either framework or device manifest.
+12-23 04:52:36.806  1728  1728 I SurfaceFlinger: Treble testing override: 'false'
+12-23 04:52:36.806  1728  1728 I SurfaceFlinger: SurfaceFlinger's main thread ready to run. Initializing graphics H/W...
+12-23 04:52:36.806  1728  1728 I SurfaceFlinger: Phase offset NS: 1000000
+12-23 04:52:36.806  1728  1771 W SurfaceFlinger: Ignoring VSYNC request while display is disconnected
+12-23 04:52:36.806  1728  1771 W SurfaceFlinger: Ignoring VSYNC request while display is disconnected
+12-23 04:52:36.807  1728  1772 W SurfaceFlinger: Ignoring VSYNC request while display is disconnected
+12-23 04:52:36.807  1728  1772 W SurfaceFlinger: Ignoring VSYNC request while display is disconnected
+12-23 04:52:36.807  1728  1728 D RenderEngine: RenderEngine GLES Backend
+12-23 04:52:36.807  1728  1728 D libEGL  : Emulator has host GPU support, qemu.gles is set to 1.
+--
+12-23 04:52:36.872  1663  1663 D AndroidRuntime: >>>>>> START com.android.internal.os.ZygoteInit uid 0 <<<<<<
+12-23 04:52:36.916  1663  1663 I AndroidRuntime: Using default boot image
+12-23 04:52:36.916  1663  1663 I AndroidRuntime: Leaving lock profiling enabled
+12-23 04:52:36.924  1778  1778 I installd: installd firing up
+12-23 04:52:36.924  1778  1778 E cutils  : Failed to read /data/.layout_version: No such file or directory
+12-23 04:52:36.924  1778  1778 D installd: Assuming that device has multi-user storage layout; upgrade no longer supported
+12-23 04:52:36.924  1778  1778 D installd: Upgrading to /data/misc/user directories
+12-23 04:52:36.933  1663  1663 I zygote  : option[0]=-Xzygote
+12-23 04:52:36.933  1663  1663 I zygote  : option[1]=exit
+12-23 04:52:36.933  1663  1663 I zygote  : option[2]=vfprintf
+12-23 04:52:36.933  1663  1663 I zygote  : option[3]=sensitiveThread
+12-23 04:52:36.933  1663  1663 I zygote  : option[4]=-verbose:gc
+12-23 04:52:36.933  1663  1663 I zygote  : option[5]=-Xms4m
+12-23 04:52:36.933  1663  1663 I zygote  : option[6]=-Xmx512m
+12-23 04:52:36.933  1663  1663 I zygote  : option[7]=-Xusejit:true
+12-23 04:52:36.933  1663  1663 I zygote  : option[8]=-Xjitsaveprofilinginfo
+12-23 04:52:36.933  1663  1663 I zygote  : option[9]=-XjdwpOptions:suspend=n,server=y
+--
+12-23 04:52:42.471  2208  2208 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-23 04:52:42.474  2277  2277 W id.networkstac: Unexpected CPU variant for X86 using defaults: x86_64
+12-23 04:52:42.475  1901  1918 D GnssLocationProvider: Link to death notification successful
+12-23 04:52:42.475  1698  1698 I GnssHAL_GnssInterface: getExtensionXtra: GnssXtra interface not implemented by HAL
+12-23 04:52:42.475  1698  1698 I GnssHAL_GnssInterface: getExtensionAGnssRil: GnssRil interface not implemented by HAL
+12-23 04:52:42.475  1698  1698 E GnssHAL_GnssInterface: getExtensionAGnss: AGnss interface not implemented by HAL
+12-23 04:52:42.475  1698  1698 I GnssHAL_GnssInterface: getExtensionGnssNavigationMessage: GnssNavigationMessage interface not implemented by HAL
+12-23 04:52:42.476  1698  1698 E GnssHAL_GnssInterface: getExtensionGnssMeasurement: GnssMeasurement interface not implemented by HAL
+12-23 04:52:42.476  1698  1698 I GnssHAL_GnssInterface: getExtensionGnssDebug: GnssDebug interface not implemented by HAL
+12-23 04:52:42.476  1698  1698 I GnssHAL_GnssInterface: getExtensionGnssNi: GnssNi interface not implemented by HAL
+12-23 04:52:42.476  1698  1698 E GnssHAL_GnssInterface: getExtensionGnssConfiguration: GnssConfiguration interface not implemented by HAL
+12-23 04:52:42.476  1698  1698 E GnssHAL_GnssInterface: getExtensionGnssGeofencing: GnssGeofencing interface not implemented by HAL
+12-23 04:52:42.476  1698  1698 E GnssHAL_GnssInterface: gnss flp hw_get_module failed: -2
+12-23 04:52:42.476  1698  1698 E GnssHAL_GnssInterface: getExtensionGnssBatching: GnssBatching interface is not implemented by HAL
+12-23 04:52:42.476  1698  1698 E GnssHAL_GnssInterface: calling setCallback
+--
+12-23 04:52:42.496  2214  2214 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-23 04:52:42.497  2295  2295 I WebViewZygoteInit: Starting WebViewZygoteInit
+12-23 04:52:42.499  1662  1662 I Zygote  : Process 2214 exited cleanly (0)
+12-23 04:52:42.499  1792  1859 E OMXNodeInstance: getConfig(0xe913c2a0:google.vorbis.decoder, ConfigAndroidVendorExtension(0x6f100004)) ERROR: Undefined(0x80001001)
+12-23 04:52:42.500  1698  1698 E GnssHAL_GnssInterface: calling setCallback
+12-23 04:52:42.500  1698  1698 W GnssHAL_GnssInterface: setCallback called more than once. Unexpected unless test.
+12-23 04:52:42.500  1901  1918 D GnssLocationProvider: gnssSetSystemInfoCb: yearOfHw=2015
+12-23 04:52:42.501  1901  1918 D GnssLocationProvider: gnssSetCapabilitesCb: 0u
+12-23 04:52:42.501  1901  1918 D GnssLocationProvider: gnssSetSystemInfoCb: yearOfHw=2015
+12-23 04:52:42.501  1901  1918 I GnssLocationProvider: Unable to initialize IGnssXtra interface.
+12-23 04:52:42.501  1901  1918 I GnssLocationProvider: Unable to initialize IAGnss interface.
+12-23 04:52:42.501  1901  1918 I GnssLocationProvider: Unable to initialize IGnssGeofencing interface.
+12-23 04:52:42.501  1901  1918 I GnssLocationProvider: Unable to initialize IGnssNi interface.
