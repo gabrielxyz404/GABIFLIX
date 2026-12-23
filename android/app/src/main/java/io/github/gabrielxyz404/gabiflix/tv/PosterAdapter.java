@@ -35,6 +35,8 @@ class PosterAdapter extends RecyclerView.Adapter<PosterAdapter.H> {
 
     final List<JSONObject> items = new ArrayList<>();
     boolean numbered, progress;
+    boolean seals;           // selo de progresso das séries (os «Continuar a ver» têm-no sempre; o Mais Tarde liga-o)
+    private static final Object SEAL = new Object();   // só o selo se redesenha (nem a capa nem o foco mexem)
     boolean timeline;        // linha do tempo da Marvel: ponto (vermelho filme, azul série) e ano da história por cima do cartão, número no canto (1, 2, 3… pela ordem) e «Filme»/«Série» por baixo
     FocusItem onFocusItem;
     /** se definido, o clique chama isto em vez de abrir a página do título */
@@ -117,6 +119,43 @@ class PosterAdapter extends RecyclerView.Adapter<PosterAdapter.H> {
             @Override public boolean areContentsTheSame(int o, int n) { return sameContent(old.get(o), now.get(n)) && (!progress || (o < oldL.size() && n < newL.size() && oldL.get(o).equals(newL.get(n)))); }
         }, false);
         r.dispatchUpdatesTo(this);
+        if (progress || seals) notifyItemRangeChanged(0, items.size(), SEAL);   // viu-se um episódio: o número muda sem mudar o cartão
+    }
+
+    @Override
+    public void onBindViewHolder(@NonNull H holder, int position, @NonNull List<Object> payloads) {
+        if (payloads.contains(SEAL) && payloads.size() == 1 && holder.a == this && position < items.size()) { bindSeal(holder, items.get(position)); return; }
+        super.onBindViewHolder(holder, position, payloads);
+    }
+
+    /** anel + «4/10», ou «✓ Vista» com a temporada toda vista; filmes e séries sem lista de episódios ficam sem nada */
+    void bindSeal(@NonNull H h, JSONObject m) {
+        final String id = keyOf(m);
+        int[] p = null;
+        if ((progress || seals) && "series".equals(m.optString("type"))) {
+            p = Conta.progressOf(id);
+            if (p == null) Conta.wantEpisodes(id, () -> {
+                for (int i = 0; i < items.size(); i++) if (id.equals(keyOf(items.get(i)))) { notifyItemChanged(i, SEAL); break; }
+            });
+        }
+        if (p == null) { if (h.seal != null) h.seal.setVisibility(View.GONE); return; }
+        Context c = h.poster.getContext();
+        if (h.seal == null) {
+            h.seal = Ui.textPx(c, "", 22, true, Ui.TEXT);
+            h.seal.setFontFeatureSettings("tnum");
+            h.seal.setGravity(Gravity.CENTER_VERTICAL);
+            h.seal.setPadding(Ui.du(c, 10), Ui.du(c, 4), Ui.du(c, 14), Ui.du(c, 4));
+            h.seal.setCompoundDrawablePadding(Ui.du(c, 8));
+            FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP | Gravity.START);
+            lp.setMargins(Ui.dp(c, 6), Ui.dp(c, 6), 0, 0);
+            h.poster.addView(h.seal, Math.min(3, h.poster.getChildCount()), lp);   // por cima da capa, sem tirar lugar ao que vem depois (barra, nome, marca de seleção)
+        }
+        boolean all = p[1] >= p[2];
+        h.seal.setText(all ? "\u2713 " + Tr.t("Vista") : p[1] + "/" + p[2]);
+        h.seal.setTextColor(all ? 0xFF0B0B0F : 0xFFFFFFFF);
+        h.seal.setBackground(Ui.round(all ? 0xFFF4F4F6 : 0xD108080A, Ui.du(c, 30)));
+        h.seal.setCompoundDrawables(all ? null : new SealRing(Ui.du(c, 24), p[1] / (float) p[2]), null, null, null);
+        h.seal.setVisibility(View.VISIBLE);
     }
 
     static final class H extends RecyclerView.ViewHolder {
@@ -131,6 +170,7 @@ class PosterAdapter extends RecyclerView.Adapter<PosterAdapter.H> {
         boolean animating;
         View glowView;
         PosterAdapter a;     // o adaptador a que está ligado AGORA (o pool de vistas é partilhado entre fileiras)
+        TextView seal;
         H(View root, FrameLayout p, TextView n, View b, View f) { super(root); poster = p; num = n; bar = b; fill = f; }
     }
 
@@ -362,6 +402,7 @@ class PosterAdapter extends RecyclerView.Adapter<PosterAdapter.H> {
         if (numbered) { holder.num.setVisibility(View.VISIBLE); holder.num.setText(String.valueOf(position + 1)); }
         else holder.num.setVisibility(View.GONE);
         bindBar(holder, m);
+        bindSeal(holder, m);
         if (timeline && holder.dot != null) {
             boolean sr = "series".equals(m.optString("type"));
             String yr = m.optString("_anoH", ""), kind = sr ? Tr.t("Série") : Tr.t("Filme");

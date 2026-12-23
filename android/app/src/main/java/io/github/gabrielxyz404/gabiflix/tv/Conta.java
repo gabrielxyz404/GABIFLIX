@@ -798,6 +798,51 @@ final class Conta {
         }, (any, e) -> { if (done != null && Boolean.TRUE.equals(any)) done.run(); });
     }
 
+    /** o selo de progresso de uma série ({temporada, vistos, total}), pelo que há em memória; null enquanto a lista de episódios não chegou */
+    static int[] progressOf(String id) {
+        JSONArray videos = EPS.get(id);
+        if (videos == null) return null;
+        JSONObject it = cachedItem(id), st = it == null ? null : it.optJSONObject("state");
+        java.util.Set<String> seen = watchedIds(id, videos);
+        String cur = null;
+        if (st != null && !st.isNull("video_id") && !st.optString("video_id").isEmpty() && !"null".equals(st.optString("video_id"))) {
+            io.github.gabrielxyz404.gabiflix.ContinueRules.Plan p = plan(it, videos);
+            if (p.advancedFrom != null) seen.add(p.advancedFrom);
+            cur = p.videoId;
+        }
+        return SeriesProgress.of(videos, seen, cur, today());
+    }
+
+    private static final java.util.ArrayDeque<String> WANT = new java.util.ArrayDeque<>();
+    private static final Map<String, List<Runnable>> WANTED = new java.util.HashMap<>();   // só na thread da tela
+    private static int wantBusy;
+
+    /** pede a lista de episódios de uma capa que está à vista (duas idas à rede de cada vez); done corre na thread da tela quando chega */
+    static void wantEpisodes(String id, Runnable done) {
+        if (EPS.containsKey(id)) return;
+        List<Runnable> l = WANTED.get(id);
+        if (l == null) { WANTED.put(id, l = new ArrayList<>()); WANT.add(id); }
+        if (l.size() < 4) l.add(done);
+        nextWanted();
+    }
+
+    private static void nextWanted() {
+        while (wantBusy < 2 && !WANT.isEmpty()) {
+            final String id = WANT.poll();
+            wantBusy++;
+            Net.async(() -> {
+                JSONArray v = meta("series", id).optJSONArray("videos");
+                if (v != null && v.length() > 0) { EPS.put(id, v); return true; }
+                return false;
+            }, (ok, e) -> {
+                wantBusy--;
+                List<Runnable> l = WANTED.remove(id);
+                if (l != null && Boolean.TRUE.equals(ok)) for (Runnable r : l) r.run();
+                nextWanted();
+            });
+        }
+    }
+
     /** (fora da thread da tela) a lista de episódios deste item, agora; falha em silêncio */
     static void warmEpisodesNow(Context c, JSONObject it) {
         String id = it.optString("_id");

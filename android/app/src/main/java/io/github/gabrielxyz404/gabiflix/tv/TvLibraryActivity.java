@@ -629,6 +629,7 @@ public class TvLibraryActivity extends TvBase {
     private final class Cells extends PosterAdapter {
         Cells() {
             super(Ui.POSTER_W, Ui.POSTER_H);
+            seals = true;
             focusScale = 1.08f;
             opener = item -> { LibraryModel.Row r = rowById(PosterAdapter.keyOf(item)); if (r != null) onClickRow(r); };
             longPress = (item, pos) -> { LibraryModel.Row r = rowById(PosterAdapter.keyOf(item)); if (r != null) onLong(r); };   // OK longo ou Menu
@@ -658,6 +659,19 @@ public class TvLibraryActivity extends TvBase {
             return h;
         }
 
+        /** o selo de progresso fica em cima à esquerda: substitui o «Série» (já o diz) e desce para baixo do «Novo ep.» */
+        @Override
+        void bindSeal(@NonNull H h, JSONObject m) {
+            super.bindSeal(h, m);
+            if (h.seal == null || h.seal.getVisibility() != View.VISIBLE) return;
+            Context c = h.poster.getContext();
+            boolean nw = h.num.getText().toString().equals(Tr.t("Novo ep."));
+            h.num.setVisibility(nw ? View.VISIBLE : View.GONE);
+            FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) h.seal.getLayoutParams();
+            int top = Ui.dp(c, nw ? 34 : 6);
+            if (lp.topMargin != top) { lp.topMargin = top; h.seal.setLayoutParams(lp); }
+        }
+
         @Override
         public void onBindViewHolder(@NonNull H h, int position) {
             super.onBindViewHolder(h, position);
@@ -669,6 +683,7 @@ public class TvLibraryActivity extends TvBase {
             h.num.setText(r.newEp ? Tr.t("Novo ep.") : ("series".equals(r.type) ? Tr.t("Série") : Tr.t("Filme")));
             h.num.setBackground(Ui.round(r.newEp ? 0xFFD32F2F : 0xCC000000, Ui.dp(c, 6)));
             h.poster.setContentDescription(r.title + ", " + r.meta() + (r.newEp ? ", " + Tr.t("novo episódio") : ""));
+            bindSeal(h, items.get(position));
             View last = h.poster.getChildAt(h.poster.getChildCount() - 1);
             if (last instanceof TextView) {
                 boolean on = selecting && picked.contains(r.id);
