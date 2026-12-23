@@ -114,7 +114,7 @@ class App:
                 try: c = p.cpu_times(); s += c.user + c.system
                 except psutil.Error: pass
             return s
-        a = t(); page.wait_for_timeout(seg * 1000); return round((t() - a) / seg / psutil.cpu_count() * 100, 1)
+        a, t0 = t(), time.time(); page.wait_for_timeout(seg * 1000); return round((t() - a) / (time.time() - t0) / psutil.cpu_count() * 100, 1)
     def vivo(self): return self.p.poll() is None
     def fechar(self):
         for p in self.procs():
@@ -155,8 +155,10 @@ def prova_instalar():
 def prova_arranque_real():
     """contra o site publicado (o que o utilizador abre), sem conta: tempo até a interface aparecer, a frio e de novo"""
     for i, rotulo in enumerate(('primeira abertura', 'segunda abertura')):
+        try: antes = len(open(os.path.join(TMP, 'real', 'app.log'), encoding='utf-8-sig', errors='replace').read())
+        except OSError: antes = 0
         a = App('real', url=None, cdp=None)
-        m = a.wait_log(r'interface à vista ao fim de (\d+) ms', 60)
+        m = a.wait_log(r'interface à vista ao fim de (\d+) ms', 60, antes)
         check('abre o site publicado (%s)' % rotulo, m and a.vivo())
         if m: medida('arranque até a interface, site publicado, %s (ms)' % rotulo, int(m.group(1)))
         time.sleep(2); ecra('01-ecra-site-publicado' if i == 0 else '01b-ecra-segunda'); a.fechar()
@@ -165,7 +167,7 @@ def prova_interface(pw):
     st = mocks.State()
     a = App('ui'); ctx, page = a.connect(pw); erros = []
     mocks.install(ctx, st, perfil=None)
-    page.on('pageerror', lambda e: erros.append(str(e)[:200]))
+    page.on('pageerror', lambda e: erros.append((str(e) + ' | ' + str(e.stack).replace(chr(10), ' '))[:350]))
     page.goto(UI + '#/login'); page.wait_for_selector('[data-fp=login-email]', timeout=30000); page.wait_for_timeout(800)
     a.cmd('resize 1280 800', page=page); page.wait_for_timeout(800)
     ambiente = page.evaluate("({app:FP.app,win:FP.win,ponte:typeof FramePlayNative,v:FramePlayNative.version(),w:innerWidth,h:innerHeight,dpr:devicePixelRatio,fs:document.documentElement.hasAttribute('data-fp-fs')})")
@@ -193,8 +195,15 @@ def prova_interface(pw):
     page.evaluate("location.hash='#/search'"); page.wait_for_timeout(1500)
     page.fill('input.fp-search-input', 'inter'); page.keyboard.press('Enter'); page.wait_for_timeout(3000); foto(page, '14-resultados')
     page.evaluate("location.hash='#/trailers'"); page.wait_for_timeout(8000)
-    frames = [f.url[:60] for f in page.frames if 'youtube' in f.url]
-    check('Trailers: o leitor do YouTube carrega dentro do WebView2', frames, frames); ecra('11b-ecra-trailers')
+    # o botão Trailer da ficha passa pela ponte (playTrailer): leitor do YouTube por cima da página, sem abrir o navegador
+    page.evaluate("location.hash='#/detail/movie/tt0816692'"); page.wait_for_timeout(2500)
+    antes = len(a.log()); page.evaluate("FramePlayNative.playTrailer('aqz-KE-bpKQ','Big Buck Bunny')"); page.wait_for_timeout(12000)
+    tr = page.evaluate("(function(){var f=document.querySelector('.fp-tr iframe'),m=document.querySelector('.fp-tr-msg');return {iframe:f?f.src.slice(0,42):null,erro:m?m.textContent:null}})()")
+    foto(page, '11b-trailer')
+    check('Trailers: o leitor do YouTube abre dentro do WebView2, sem navegador', tr['iframe'] and 'ligação externa' not in a.log()[antes:], tr)
+    medida('trailer no runner (o YouTube pode recusar máquinas de CI; ver 11b-trailer.png)', tr['erro'] or 'sem mensagem de erro')
+    page.keyboard.press('Escape'); page.wait_for_timeout(800)
+    check('Esc fecha o trailer', page.evaluate("!document.querySelector('.fp-tr')"))
 
     # fontes e «Real-Debrid em uso»
     st.playing = [{'deviceId': 'outro', 'provider': 'rd', 'device': 'tv', 'profileId': 'p2', 'profileName': 'Outro', 'title': 'Outro filme'}]
@@ -286,13 +295,17 @@ def tocar(page, url, mid, nome, desc, sub_bases=True):
 
 def prova_leitor(pw):
     subprocess.run([sys.executable, os.path.join(RAIZ, 'tools', 'windows', 'amostras.py'), MEDIA], check=True, timeout=900)
-    V = None
+    V = None; codigos = []
     for u in ('https://download.blender.org/durian/movies/Sintel.2010.720p.mkv', 'https://download.blender.org/peach/bigbuckbunny_movies/BigBuckBunny_320x180.mp4'):
-        try:
-            with urllib.request.urlopen(urllib.request.Request(u, headers={'Range': 'bytes=0-100', 'User-Agent': 'FramePlay-CI'}), timeout=20) as r:
-                if r.status in (200, 206): V = u; break
-        except Exception as e: print('vídeo público indisponível:', e)
-    check('vídeo de teste público (o do mac.yml) disponível', V)
+        r = subprocess.run(['curl.exe', '-s', '-L', '-o', 'NUL', '-w', '%{http_code}', '-r', '0-100', '-m', '30', u], capture_output=True, text=True)
+        codigos.append(r.stdout)
+        if r.stdout in ('200', '206'): V = u; break
+    medida('vídeo público do mac.yml', '%s %s' % ('disponível' if V else 'INDISPONÍVEL neste runner; usado um vídeo gerado, servido por HTTP local', codigos))
+    if not V:
+        import imageio_ffmpeg
+        subprocess.run([imageio_ffmpeg.get_ffmpeg_exe(), '-hide_banner', '-loglevel', 'error', '-y', '-f', 'lavfi', '-i', 'testsrc2=size=1280x720:rate=12:duration=400', '-f', 'lavfi', '-i', 'sine=duration=400',
+                        '-c:v', 'libx264', '-preset', 'ultrafast', '-pix_fmt', 'yuv420p', '-c:a', 'ac3', os.path.join(MEDIA, 'longo.mkv')], check=True)
+        V = BASE + '/media/longo.mkv'
     st = mocks.State(); a = App('leitor'); ctx, page = a.connect(pw)
     mocks.install(ctx, st)
     ctx.add_init_script("localStorage.setItem('fp.auth2', JSON.stringify({key:'fake-auth-key',email:'tester@example.com'}))")
@@ -320,7 +333,7 @@ def prova_leitor(pw):
     check('«em uso»: ao fechar o leitor liberta', 'playingStop' in plays, plays)
     foto(page, '20-continuar-a-ver')
     tocar(page, V, mid, 'Sintel', '720p'); page.wait_for_timeout(9000); r1 = estado(a, page)
-    check('continua do ponto guardado', abs(num(r1, 't') - off) < 45000 and num(r1, 't') >= off - 5000, (r1.get('t'), off))
+    check('continua do ponto guardado', off > 0 and abs(num(r1, 't') - off) < 45000 and num(r1, 't') >= off - 5000, (r1.get('t'), off))
     a.cmd('p-close', page=page); page.wait_for_timeout(2000)
 
     # 2) 4K HEVC 10 bits HDR10 + AC3, E-AC3, DTS, TrueHD + SRT e ASS

@@ -81,7 +81,8 @@ namespace FramePlay
                 lib.Log += (s, e) =>
                 {
                     var m = e.Message ?? "";
-                    if (e.Level >= LogLevel.Error || Regex.IsMatch(m, "using (video output|audio output|hw decoder|audio decoder|video decoder|audio filter|demux|text renderer) module|d3d11|hdr|BT\\.?2020|SMPTE", RegexOptions.IgnoreCase))
+                    // sem as linhas com caminhos ou pedidos de rede
+                    if (m.IndexOf('/') < 0 && m.IndexOf('\\') < 0 && Regex.IsMatch(m, "using .* module|d3d11|\\bhdr|BT\\.?2020|SMPTE", RegexOptions.IgnoreCase))
                         Data.Log("vlc " + e.Module + ": " + (m.Length > 200 ? m.Substring(0, 200) : m));
                 };
             return lib;

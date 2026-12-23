@@ -103,6 +103,8 @@ jobs:
           pip install -q playwright psutil pillow imageio-ffmpeg
           try { Set-DisplayResolution -Width 1920 -Height 1080 -Force } catch { "sem mudar a resolução" }
           (Get-CimInstance Win32_OperatingSystem).Caption
+          # no runner ARM64 o assistente de primeiro arranque do Windows tapa o ecrã (as capturas do ecrã inteiro só mostravam isso)
+          Stop-Process -Name WWAHost, CloudExperienceHostBroker, UserOOBEBroker -Force -ErrorAction SilentlyContinue
       - name: Instalar, abrir, navegar, tocar, atualizar, desinstalar
         env:
           ARQ: ${{ matrix.arq }}
