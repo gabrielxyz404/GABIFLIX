@@ -223,7 +223,7 @@ public class CoverActivity extends Activity implements TextureView.SurfaceTextur
 
     private void startClock() {
         main.postDelayed(weak, WEAK_MS);
-        main.postDelayed(giveUp, GIVE_UP_MS);
+        main.postDelayed(giveUp, testFrame != null ? 6 * GIVE_UP_MS : GIVE_UP_MS);   // imagem de teste: no emulador cada leitura demora segundos
     }
 
     private final Runnable weak = () -> hint.setText(text("weak", "Pouca luz ou capa tremida"));

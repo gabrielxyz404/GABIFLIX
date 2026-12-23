@@ -61,6 +61,7 @@ jobs:
           profile: pixel_5
           cores: 2
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back emulated
+          pre-emulator-launch-script: for f in $HOME/.android/avd/*.avd/config.ini; do echo hw.camera.back=emulated >> $f; done
           script: APK=/tmp/app.apk CARTAZES=/tmp/cartazes bash tools/camara-test/prova.sh out
       - name: Saída para o ramo camara-out-${{ github.run_id }}
         if: always()

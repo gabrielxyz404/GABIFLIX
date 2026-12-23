@@ -7,7 +7,7 @@ res() { echo "$*" | tee -a "$OUT/resultado.txt"; }
 ok() { if [ "$1" = 0 ]; then res "OK    $2"; else res "FALHA $2"; FAIL=1; fi; }
 log() { adb logcat -d -s GFCover:* AndroidRuntime:E; }
 waitlog() { for _ in $(seq 1 "$2"); do log | grep -q "$1" && return 0; sleep 1; done; return 1; }
-open() { adb shell am force-stop $PKG; adb logcat -c; adb shell am start -n $PKG/.CoverActivity "$@" >/dev/null 2>&1; }
+open() { adb shell am force-stop $PKG; sleep 2; adb logcat -c; sleep 1; adb shell am start -n $PKG/.CoverActivity "$@" >/dev/null 2>&1; }
 
 adb install -r "$APK" >/dev/null; ok $? instalou
 DIR=/sdcard/Android/data/$PKG/files
@@ -16,7 +16,7 @@ adb push "$CARTAZES"/*.png $DIR/ >/dev/null
 
 while IFS='|' read -r -u 3 n title; do
   open --es gfFrame $DIR/$n.png
-  waitlog "resultado " 40
+  waitlog "resultado " 100
   got=$(log | sed -n 's/.*resultado title=//p' | tr -d '\r' | head -1)
   [ "${got^^}" = "${title^^}" ]; r=$?; ok $r "cartaz $n: esperado «$title», lido «$got»"
   [ $r = 0 ] || log | grep GFCover | tail -6 | tee -a "$OUT/resultado.txt"
@@ -42,6 +42,7 @@ sleep 1; adb exec-out screencap -p > "$OUT/recusada.png"
 
 # com permissão: a câmara abre e fecha ao sair para o ecrã principal e ao bloquear
 adb shell pm grant $PKG android.permission.CAMERA
+adb shell dumpsys media.camera | head -25 > "$OUT/camaras.txt"
 open; waitlog "câmara aberta" 30; r=$?; ok $r "a câmara abre"
 [ $r = 0 ] || log | grep GFCover | tail -6 | tee -a "$OUT/resultado.txt"
 sleep 2; adb exec-out screencap -p > "$OUT/camara.png"
