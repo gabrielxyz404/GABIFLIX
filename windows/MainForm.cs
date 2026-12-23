@@ -405,14 +405,24 @@ namespace FramePlay
             {
                 player = null;
                 playing.Stop();
+                // próximo episódio ou troca de fonte: entrega este e abre o seguinte, sem passar pela janela principal
+                if (p.NextPlay != null)
+                {
+                    if (t > 0) SendToSite(t, len, ended, play.Url.OriginalString, play.Id, 0, p.Credits);
+                    var next = p.NextPlay;
+                    BeginInvoke(new Action(() => OpenPlayer(next)));
+                    return;
+                }
+                if (p.PickerId != null) Script("(function(){var i=" + Json.Text(new[] { p.PickerId }) + "[0];function go(n){if(window.gfOpenEpisodeSources){window.gfOpenEpisodeSources(i);}else if(n<20){setTimeout(function(){go(n+1)},400);}}go(0);})()");
                 Show();
                 Rest();
                 Activate();
                 TellPlaying(false);
                 if (t <= 0) return;
-                SaveLast(play, t, len, ended);   // antes de entregar: se a app fechar entretanto, entrega na próxima abertura
-                SendToSite(t, len, ended, play.Url.OriginalString, play.Id, 0);
+                SaveLast(play, t, len, ended, p.Credits);   // antes de entregar: se a app fechar entretanto, entrega na próxima abertura
+                SendToSite(t, len, ended, play.Url.OriginalString, play.Id, 0, p.Credits);
             };
+            p.Not4k += (key, height) => Script("(function(){var a=" + Json.Text(new[] { new object[] { key, height } }) + ";function go(n){if(window.gfNot4k){window.gfNot4k(a);}else if(n<40){setTimeout(function(){go(n+1)},500);}}go(0);})()");
             p.Show();
             Hide();
             Rest();
@@ -431,17 +441,17 @@ namespace FramePlay
 
         // ---------- progresso ----------
         const string Last = "last-session.json";
-        static void SaveLast(Play play, long time, long length, bool ended)
+        static void SaveLast(Play play, long time, long length, bool ended, long credits = 0)
         {
-            if (time > 0) Data.Write(Last, new { time, length, ended, url = play.Url.OriginalString, videoId = play.Id, at = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() });
+            if (time > 0) Data.Write(Last, new { time, length, ended, url = play.Url.OriginalString, videoId = play.Id, at = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(), credits });
         }
 
-        async void SendToSite(long time, long length, bool ended, string url, string videoId, long at)
+        async void SendToSite(long time, long length, bool ended, string url, string videoId, long at, long credits)
         {
             if (at <= 0) at = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
             var q = Json.Text(new[] { url, videoId });
             var js = "(function(){var u=" + q + "[0],v=" + q + "[1];function go(n){if(window.gfNativeProgress){window.gfNativeProgress(" + time + "," + length + "," + (ended ? "true" : "false") +
-                     ",u,v," + at + ",0);}else if(n<40){setTimeout(function(){go(n+1)},500);}}var now=!!window.gfNativeProgress;go(0);return now;})()";
+                     ",u,v," + at + "," + credits + ");}else if(n<40){setTimeout(function(){go(n+1)},500);}}var now=!!window.gfNativeProgress;go(0);return now;})()";
             if (web.CoreWebView2 == null || IsDisposed) return;
             try
             {
@@ -456,7 +466,7 @@ namespace FramePlay
             if (d == null || player != null) return;
             var at = d.Num("at");
             if (d.Num("time") <= 0 || DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() - at > 30L * 24 * 3600 * 1000) { Data.Delete(Last); return; }
-            SendToSite(d.Num("time"), d.Num("length"), d.Str("ended") == "True", d.Str("url"), d.Str("videoId"), at);
+            SendToSite(d.Num("time"), d.Num("length"), d.Str("ended") == "True", d.Str("url"), d.Str("videoId"), at, d.Num("credits"));
         }
 
         void ShowShortcuts() => MessageBox.Show(this,
@@ -481,6 +491,11 @@ namespace FramePlay
                     else if (a[0] == "restore") WindowState = FormWindowState.Normal;
                     else if (a[0] == "close") Close();
                     else if (a[0] == "diag") CopyDiagnostics();
+                    else if (a[0] == "play")   // o mesmo pedido da ponte, para provar os addons e as fontes com um servidor local
+                    {
+                        var o = Json.Obj(System.Text.Encoding.UTF8.GetString(Convert.FromBase64String(a[1])));
+                        OpenPlayer(new Play(new Uri(o.Str("url")), o));
+                    }
                     else player?.Command(a);
                 }
             };

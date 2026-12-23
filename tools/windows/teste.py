@@ -27,8 +27,12 @@ def medida(nome, valor):
     open(os.path.join(OUT, 'medidas.txt'), 'a', encoding='utf-8').write('%s: %s\n' % (nome, valor))
 
 # ---------- servidor local: a UI do ramo, os vídeos (com Range) e uma release de imitação ----------
+REPORTES = []
 class H(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *a): pass
+    def do_POST(self):
+        REPORTES.append(self.rfile.read(int(self.headers.get('Content-Length', 0))).decode('utf-8', 'replace'))
+        self.send_response(200); self.send_header('Content-Length', '0'); self.end_headers()
     def translate_path(self, path):
         p = path.split('?')[0]
         if p.startswith('/media/'): return os.path.join(MEDIA, os.path.basename(p))
@@ -450,6 +454,50 @@ def prova_como_mac(a, ctx, page):
         if nome == 'mac-12-janela-pequena': a.cmd('p-resize 1040 688', page=page)
     a.cmd('p-close', page=page); page.wait_for_timeout(2000)
 
+def prova_regras(a, ctx, page):
+    """o que o leitor faz para além de tocar: saltar a abertura, próximo episódio, nomes das faixas, link morto e «Reportar um problema»"""
+    import imageio_ffmpeg, base64
+    meta = os.path.join(TMP, 'capitulos.txt')
+    open(meta, 'w', encoding='utf-8').write(';FFMETADATA1\n' + ''.join('[CHAPTER]\nTIMEBASE=1/1000\nSTART=%d\nEND=%d\ntitle=%s\n' % c for c in ((0, 5000, 'Start'), (5000, 40000, 'Intro'), (40000, 270000, 'Part 1'), (270000, 300000, 'Credits'))))
+    serie = os.path.join(MEDIA, 'Serie.S01E01.720p.mkv')
+    subprocess.run([imageio_ffmpeg.get_ffmpeg_exe(), '-hide_banner', '-loglevel', 'error', '-y', '-f', 'lavfi', '-i', 'testsrc2=size=1280x720:rate=12:duration=300', '-f', 'lavfi', '-i', 'sine=duration=300', '-f', 'lavfi', '-i', 'sine=f=600:duration=300',
+                    '-i', meta, '-map', '0', '-map', '1', '-map', '2', '-map_metadata', '3', '-map_chapters', '3', '-metadata:s:a:0', 'language=por', '-metadata:s:a:1', 'language=eng', '-c:v', 'libx264', '-preset', 'ultrafast', '-g', '12', '-pix_fmt', 'yuv420p', '-c:a', 'ac3', serie], check=True)
+    shutil.copy(serie, os.path.join(MEDIA, 'Serie.S01E02.720p.mkv'))
+    def grava(nome, o): json.dump(o, open(os.path.join(MEDIA, nome), 'w'))
+    def fonte(f): return {'name': 'Prova 720p', 'title': f, 'url': BASE + '/media/' + f, 'behaviorHints': {'filename': f, 'videoSize': os.path.getsize(serie)}}
+    grava('tt5000000.json', {'meta': {'videos': [{'id': 'tt5000000:1:1', 'season': 1, 'episode': 1}, {'id': 'tt5000000:1:2', 'season': 1, 'episode': 2, 'name': 'O segundo'}]}})
+    grava('tt5000000%3A1%3A2.json', {'streams': [fonte('Serie.S01E02.720p.mkv')]})
+    grava('tt5000001.json', {'streams': [fonte('Serie.S01E01.720p.mkv')]})
+    def pedir(url, tipo, mid, titulo, ficheiro, start=0):
+        extra = {'bases': [{'n': 'Prova', 'b': BASE + '/media/addon'}], 'metaBase': BASE + '/media/meta0', 'title': titulo, 'srcAddon': 'Prova', 'srcName': 'Prova 720p', 'srcFile': ficheiro, 'srcSize': os.path.getsize(serie)}
+        o = {'url': url, 'type': tipo, 'id': mid, 'start': start, 'subs': '[]', 'extra': json.dumps(extra)}
+        a.cmd('play ' + base64.b64encode(json.dumps(o).encode()).decode(), page=page); page.wait_for_timeout(6000)
+        return camada(ctx, page)
+    antes = len(a.log())
+    ui = pedir(BASE + '/media/Serie.S01E01.720p.mkv', 'series', 'tt5000000:1:1', 'Série de prova · T1 E1', 'Serie.S01E01.720p.mkv')
+    if not ui: check('regras: o leitor abre pelo pedido da ponte', False, a.log()[antes:][-300:]); return
+    a.cmd('p-seek 8000', 'p-ui show', page=page); page.wait_for_timeout(6000)
+    botao = ui.evaluate("(function(){var b=document.getElementById('skip');return b.hidden?'':b.textContent})()"); ecra('40-saltar-abertura')
+    check('capítulo «Intro»: aparece «Saltar abertura»', 'Saltar abertura' in botao, botao)
+    a.cmd('p-skip', page=page); page.wait_for_timeout(3000); x = estado(a, page)
+    check('saltar leva ao fim da abertura', num(x, 't') >= 39000, x.get('t'))
+    a.cmd('p-ui audio', page=page); page.wait_for_timeout(800); nomes = ui.evaluate("Array.from(document.querySelectorAll('.menu button')).map(b=>b.textContent)"); ecra('41-menu-audio-nomes'); ui.keyboard.press('Escape')
+    check('menu de áudio: língua e formato, sem «Track»', any(n.startswith('Português') for n in nomes) and any(n.startswith('Inglês') for n in nomes) and not any('Track' in n for n in nomes), nomes)
+    a.cmd('p-seek 160000', page=page); m = a.wait_log(r'próximo episódio: T1E2 fontes=(\d+) igual=(\w+)', 20, antes, page)
+    check('a meio do episódio acha o seguinte e a fonte igual', m and m.group(2) == 'sim', m and m.group(0))
+    meio = len(a.log()); a.cmd('p-seek 272000', 'p-ui show', page=page); page.wait_for_timeout(3000)
+    cartao = ui.evaluate("(function(){var c=document.getElementById('card-next');return c.hidden?'':c.textContent})()"); ecra('42-proximo-episodio')
+    check('nos créditos (capítulo): cartão «Próximo episódio em N s»', 'Próximo episódio em' in cartao and 'O segundo' in cartao, cartao)
+    m = a.wait_log('leitor: comandos à vista', 25, meio, page); page.wait_for_timeout(5000); x = estado(a, page)
+    check('a contagem acaba e abre o episódio seguinte', m and 0 < num(x, 't') < 30000 and num(x, 'len') > 290000, (x.get('t'), x.get('len')))
+    a.cmd('p-report', page=page); page.wait_for_timeout(4000); r = ''.join(REPORTES)
+    check('«Reportar um problema» envia sem endereços', 'PEDIDO PELO UTILIZADOR' in r and '127.0.0.1' not in r and 'http' not in r and '/media/' not in r, r[:250])
+    a.cmd('p-close', page=page); page.wait_for_timeout(2500)
+    antes = len(a.log()); pedir(BASE + '/media/nao-existe.mkv', 'movie', 'tt5000001', 'Link morto', 'Filme.morto.720p.mkv')
+    m = a.wait_log('fonte de reserva: troca', 60, antes, page); page.wait_for_timeout(9000); x = estado(a, page); ecra('43-fonte-trocada')
+    check('link morto: passa à fonte de reserva e toca', m and num(x, 't') > 1000, (bool(m), x.get('t'), a.log()[antes:][-200:]))
+    a.cmd('p-close', page=page); page.wait_for_timeout(2500)
+
 def prova_leitor(pw):
     subprocess.run([sys.executable, os.path.join(RAIZ, 'tools', 'windows', 'amostras.py'), MEDIA], check=True, timeout=900)
     V = None; codigos = []
@@ -463,7 +511,7 @@ def prova_leitor(pw):
         subprocess.run([imageio_ffmpeg.get_ffmpeg_exe(), '-hide_banner', '-loglevel', 'error', '-y', '-f', 'lavfi', '-i', 'testsrc2=size=1280x720:rate=12:duration=1500', '-f', 'lavfi', '-i', 'sine=duration=1500',
                         '-c:v', 'libx264', '-preset', 'ultrafast', '-pix_fmt', 'yuv420p', '-c:a', 'ac3', os.path.join(MEDIA, 'longo.mkv')], check=True)
         V = BASE + '/media/longo.mkv'
-    st = mocks.State(); a = App('leitor'); ctx, page = a.connect(pw)
+    st = mocks.State(); a = App('leitor', extra=('--test-report', BASE + '/report')); ctx, page = a.connect(pw)
     mocks.install(ctx, st)
     ctx.add_init_script("localStorage.setItem('fp.auth2', JSON.stringify({key:'fake-auth-key',email:'tester@example.com'}))")
     # recarregar (só mudar o # não corre os guiões de entrada e de perfil), para o progresso ir para a conta de imitação
@@ -530,6 +578,7 @@ def prova_leitor(pw):
     a.cmd('diag', page=page); page.wait_for_timeout(1500); t = transferencia()
     check('informações do PC: dizem o último vídeo e a descodificação, sem título', 'Último vídeo: av01 1920x1080; descodificação por hardware: não' in t and 'Sintel' not in t, t[-200:])
     prova_como_mac(a, ctx, page)
+    prova_regras(a, ctx, page)
     log = a.log()
     check('os registos não têm endereços de vídeo', 'blender.org' not in log and '/media/' not in log and 'http://' not in log and 'https://' not in log)
     shutil.copy(os.path.join(a.dir, 'app.log'), os.path.join(OUT, 'app-leitor.log'))
