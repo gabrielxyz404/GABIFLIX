@@ -1,6 +1,11 @@
-# Leitor do Windows: contrato para o leitor final
+# Leitor do Windows
 
-O `Player.cs` atual é uma prova técnica. O leitor final substitui-o sem mexer na ponte nem na UI.
+## Camadas
+
+- `Player.cs`: janela, libVLC (vídeo) e a lógica dos comandos.
+- `leitor.html` (embutido no exe): os comandos do Mac no estilo «Limpo», num WebView2 transparente por cima do vídeo. Só desenha e envia `{c, v}`; o C# responde com `{type: ...}`.
+- `Regras/`: regras sem janela nem libVLC, ports das do Mac (`SeekCoalescer`, `Legenda`).
+- Legendas descarregadas (SRT/VTT) são desenhadas pelo `leitor.html`; as do vídeo (e outros formatos) pelo libVLC.
 
 ## Entrada (ponte, `bridge.js` → `MainForm.OnMessage`)
 
@@ -18,7 +23,7 @@ Os endereços de `bases`, `subBases`, `subs` e `url` podem levar chaves pessoais
 
 ## Saída (o que o `MainForm` espera do leitor)
 
-- `new PlayerForm(Play play, Rectangle bounds, bool maximized)`, `Show()`, `Close()`.
+- `new PlayerForm(Play play, Rectangle bounds, bool maximized, CoreWebView2Environment env)`, `Show()`, `Close()`.
 - `event Action<long,long> Progress` (tempo, duração em ms), a cada ~5 s: fica em `last-session.json`.
 - `event Action<long,long,bool> Done` (tempo, duração, acabou), uma vez ao fechar: o `MainForm` mostra-se, entrega `gfNativeProgress` e solta o «em uso».
 - `Command(string[])`: comandos `p-*` usados por `tools/windows/teste.py`.
