@@ -1,0 +1,1142 @@
+{
+ "casos": [
+  {
+   "nome": "nunca um já visto nem repetido",
+   "q": {
+    "today": "2026-12-23",
+    "exclude": [
+     "a",
+     "b"
+    ],
+    "r1": 0.9,
+    "r2": 0.0,
+    "seeds": [
+     {
+      "id": "v1",
+      "kind": "seen",
+      "name": "Visto Um",
+      "genres": [
+       "Drama",
+       "Crime"
+      ],
+      "cast": [
+       "Ana",
+       "Bruno"
+      ],
+      "director": [
+       "Rita"
+      ]
+     },
+     {
+      "id": "v2",
+      "kind": "seen",
+      "name": "Visto Dois",
+      "genres": [
+       "Comedy"
+      ],
+      "cast": [],
+      "director": []
+     },
+     {
+      "id": "l1",
+      "kind": "later",
+      "name": "Guardado Um",
+      "genres": [
+       "Drama",
+       "Crime"
+      ],
+      "cast": [],
+      "director": []
+     }
+    ],
+    "cands": [
+     {
+      "id": "a",
+      "name": "Na",
+      "releaseInfo": "2020",
+      "genres": [],
+      "cast": [],
+      "director": []
+     },
+     {
+      "id": "b",
+      "name": "Nb",
+      "releaseInfo": "2020",
+      "genres": [],
+      "cast": [],
+      "director": []
+     },
+     {
+      "id": "c",
+      "name": "Nc",
+      "releaseInfo": "2020",
+      "genres": [],
+      "cast": [],
+      "director": []
+     }
+    ]
+   },
+   "espera": {
+    "id": "c",
+    "from": "history",
+    "seen": null,
+    "later": null
+   }
+  },
+  {
+   "nome": "nada por escolher",
+   "q": {
+    "today": "2026-12-23",
+    "exclude": [
+     "a"
+    ],
+    "r1": 0.9,
+    "r2": 0.0,
+    "seeds": [
+     {
+      "id": "v1",
+      "kind": "seen",
+      "name": "Visto Um",
+      "genres": [
+       "Drama",
+       "Crime"
+      ],
+      "cast": [
+       "Ana",
+       "Bruno"
+      ],
+      "director": [
+       "Rita"
+      ]
+     },
+     {
+      "id": "v2",
+      "kind": "seen",
+      "name": "Visto Dois",
+      "genres": [
+       "Comedy"
+      ],
+      "cast": [],
+      "director": []
+     },
+     {
+      "id": "l1",
+      "kind": "later",
+      "name": "Guardado Um",
+      "genres": [
+       "Drama",
+       "Crime"
+      ],
+      "cast": [],
+      "director": []
+     }
+    ],
+    "cands": [
+     {
+      "id": "a",
+      "name": "Na",
+      "releaseInfo": "2020",
+      "genres": [],
+      "cast": [],
+      "director": []
+     }
+    ]
+   },
+   "espera": null
+  },
+  {
+   "nome": "por estrear: ano futuro",
+   "q": {
+    "today": "2026-12-23",
+    "exclude": [],
+    "r1": 0.9,
+    "r2": 0.0,
+    "seeds": [
+     {
+      "id": "v1",
+      "kind": "seen",
+      "name": "Visto Um",
+      "genres": [
+       "Drama",
+       "Crime"
+      ],
+      "cast": [
+       "Ana",
+       "Bruno"
+      ],
+      "director": [
+       "Rita"
+      ]
+     },
+     {
+      "id": "v2",
+      "kind": "seen",
+      "name": "Visto Dois",
+      "genres": [
+       "Comedy"
+      ],
+      "cast": [],
+      "director": []
+     },
+     {
+      "id": "l1",
+      "kind": "later",
+      "name": "Guardado Um",
+      "genres": [
+       "Drama",
+       "Crime"
+      ],
+      "cast": [],
+      "director": []
+     }
+    ],
+    "cands": [
+     {
+      "id": "a",
+      "name": "Na",
+      "releaseInfo": "2027",
+      "genres": [],
+      "cast": [],
+      "director": [],
+      "imdbRating": "8"
+     },
+     {
+      "id": "b",
+      "name": "Nb",
+      "releaseInfo": "2020",
+      "genres": [],
+      "cast": [],
+      "director": []
+     }
+    ]
+   },
+   "espera": {
+    "id": "b",
+    "from": "history",
+    "seen": null,
+    "later": null
+   }
+  },
+  {
+   "nome": "por estrear: este ano sem nota",
+   "q": {
+    "today": "2026-12-23",
+    "exclude": [],
+    "r1": 0.9,
+    "r2": 0.0,
+    "seeds": [
+     {
+      "id": "v1",
+      "kind": "seen",
+      "name": "Visto Um",
+      "genres": [
+       "Drama",
+       "Crime"
+      ],
+      "cast": [
+       "Ana",
+       "Bruno"
+      ],
+      "director": [
+       "Rita"
+      ]
+     },
+     {
+      "id": "v2",
+      "kind": "seen",
+      "name": "Visto Dois",
+      "genres": [
+       "Comedy"
+      ],
+      "cast": [],
+      "director": []
+     },
+     {
+      "id": "l1",
+      "kind": "later",
+      "name": "Guardado Um",
+      "genres": [
+       "Drama",
+       "Crime"
+      ],
+      "cast": [],
+      "director": []
+     }
+    ],
+    "cands": [
+     {
+      "id": "a",
+      "name": "Na",
+      "releaseInfo": "2026",
+      "genres": [],
+      "cast": [],
+      "director": []
+     },
+     {
+      "id": "b",
+      "name": "Nb",
+      "releaseInfo": "2026",
+      "genres": [],
+      "cast": [],
+      "director": [],
+      "imdbRating": "6.1"
+     }
+    ]
+   },
+   "espera": {
+    "id": "b",
+    "from": "history",
+    "seen": null,
+    "later": null
+   }
+  },
+  {
+   "nome": "por estrear: data futura manda",
+   "q": {
+    "today": "2026-12-23",
+    "exclude": [],
+    "r1": 0.9,
+    "r2": 0.0,
+    "seeds": [
+     {
+      "id": "v1",
+      "kind": "seen",
+      "name": "Visto Um",
+      "genres": [
+       "Drama",
+       "Crime"
+      ],
+      "cast": [
+       "Ana",
+       "Bruno"
+      ],
+      "director": [
+       "Rita"
+      ]
+     },
+     {
+      "id": "v2",
+      "kind": "seen",
+      "name": "Visto Dois",
+      "genres": [
+       "Comedy"
+      ],
+      "cast": [],
+      "director": []
+     },
+     {
+      "id": "l1",
+      "kind": "later",
+      "name": "Guardado Um",
+      "genres": [
+       "Drama",
+       "Crime"
+      ],
+      "cast": [],
+      "director": []
+     }
+    ],
+    "cands": [
+     {
+      "id": "a",
+      "name": "Na",
+      "releaseInfo": "2020",
+      "genres": [],
+      "cast": [],
+      "director": [],
+      "released": "2027-01-02T00:00:00.000Z"
+     },
+     {
+      "id": "b",
+      "name": "Nb",
+      "releaseInfo": "2020",
+      "genres": [],
+      "cast": [],
+      "director": [],
+      "released": "2026-12-23T00:00:00.000Z"
+     }
+    ]
+   },
+   "espera": {
+    "id": "b",
+    "from": "history",
+    "seen": null,
+    "later": null
+   }
+  },
+  {
+   "nome": "porque viste e guardaste (dois géneros)",
+   "q": {
+    "today": "2026-12-23",
+    "exclude": [],
+    "r1": 0.9,
+    "r2": 0.0,
+    "seeds": [
+     {
+      "id": "v1",
+      "kind": "seen",
+      "name": "Visto Um",
+      "genres": [
+       "Drama",
+       "Crime"
+      ],
+      "cast": [
+       "Ana",
+       "Bruno"
+      ],
+      "director": [
+       "Rita"
+      ]
+     },
+     {
+      "id": "v2",
+      "kind": "seen",
+      "name": "Visto Dois",
+      "genres": [
+       "Comedy"
+      ],
+      "cast": [],
+      "director": []
+     },
+     {
+      "id": "l1",
+      "kind": "later",
+      "name": "Guardado Um",
+      "genres": [
+       "Drama",
+       "Crime"
+      ],
+      "cast": [],
+      "director": []
+     }
+    ],
+    "cands": [
+     {
+      "id": "a",
+      "name": "Na",
+      "releaseInfo": "2020",
+      "genres": [
+       "Drama",
+       "Crime"
+      ],
+      "cast": [],
+      "director": []
+     }
+    ]
+   },
+   "espera": {
+    "id": "a",
+    "from": "history",
+    "seen": "Visto Um",
+    "later": "Guardado Um"
+   }
+  },
+  {
+   "nome": "um só género em comum não justifica",
+   "q": {
+    "today": "2026-12-23",
+    "exclude": [],
+    "r1": 0.9,
+    "r2": 0.0,
+    "seeds": [
+     {
+      "id": "v1",
+      "kind": "seen",
+      "name": "Visto Um",
+      "genres": [
+       "Drama",
+       "Crime"
+      ],
+      "cast": [
+       "Ana",
+       "Bruno"
+      ],
+      "director": [
+       "Rita"
+      ]
+     },
+     {
+      "id": "v2",
+      "kind": "seen",
+      "name": "Visto Dois",
+      "genres": [
+       "Comedy"
+      ],
+      "cast": [],
+      "director": []
+     },
+     {
+      "id": "l1",
+      "kind": "later",
+      "name": "Guardado Um",
+      "genres": [
+       "Drama",
+       "Crime"
+      ],
+      "cast": [],
+      "director": []
+     }
+    ],
+    "cands": [
+     {
+      "id": "a",
+      "name": "Na",
+      "releaseInfo": "2020",
+      "genres": [
+       "Comedy",
+       "Romance"
+      ],
+      "cast": [],
+      "director": []
+     }
+    ]
+   },
+   "espera": {
+    "id": "a",
+    "from": "history",
+    "seen": null,
+    "later": null
+   }
+  },
+  {
+   "nome": "elenco em comum justifica",
+   "q": {
+    "today": "2026-12-23",
+    "exclude": [],
+    "r1": 0.9,
+    "r2": 0.0,
+    "seeds": [
+     {
+      "id": "v1",
+      "kind": "seen",
+      "name": "Visto Um",
+      "genres": [
+       "Drama",
+       "Crime"
+      ],
+      "cast": [
+       "Ana",
+       "Bruno"
+      ],
+      "director": [
+       "Rita"
+      ]
+     },
+     {
+      "id": "v2",
+      "kind": "seen",
+      "name": "Visto Dois",
+      "genres": [
+       "Comedy"
+      ],
+      "cast": [],
+      "director": []
+     },
+     {
+      "id": "l1",
+      "kind": "later",
+      "name": "Guardado Um",
+      "genres": [
+       "Drama",
+       "Crime"
+      ],
+      "cast": [],
+      "director": []
+     }
+    ],
+    "cands": [
+     {
+      "id": "a",
+      "name": "Na",
+      "releaseInfo": "2020",
+      "genres": [
+       "Horror"
+      ],
+      "cast": [
+       "ana"
+      ],
+      "director": []
+     }
+    ]
+   },
+   "espera": {
+    "id": "a",
+    "from": "history",
+    "seen": "Visto Um",
+    "later": null
+   }
+  },
+  {
+   "nome": "realizador em comum justifica",
+   "q": {
+    "today": "2026-12-23",
+    "exclude": [],
+    "r1": 0.9,
+    "r2": 0.0,
+    "seeds": [
+     {
+      "id": "v1",
+      "kind": "seen",
+      "name": "Visto Um",
+      "genres": [
+       "Drama",
+       "Crime"
+      ],
+      "cast": [
+       "Ana",
+       "Bruno"
+      ],
+      "director": [
+       "Rita"
+      ]
+     },
+     {
+      "id": "v2",
+      "kind": "seen",
+      "name": "Visto Dois",
+      "genres": [
+       "Comedy"
+      ],
+      "cast": [],
+      "director": []
+     },
+     {
+      "id": "l1",
+      "kind": "later",
+      "name": "Guardado Um",
+      "genres": [
+       "Drama",
+       "Crime"
+      ],
+      "cast": [],
+      "director": []
+     }
+    ],
+    "cands": [
+     {
+      "id": "a",
+      "name": "Na",
+      "releaseInfo": "2020",
+      "genres": [],
+      "cast": [],
+      "director": [
+       "RITA"
+      ]
+     }
+    ]
+   },
+   "espera": {
+    "id": "a",
+    "from": "history",
+    "seen": "Visto Um",
+    "later": null
+   }
+  },
+  {
+   "nome": "o peso puxa para o que tem afinidade",
+   "q": {
+    "today": "2026-12-23",
+    "exclude": [],
+    "r1": 0.9,
+    "r2": 0.05,
+    "seeds": [
+     {
+      "id": "v1",
+      "kind": "seen",
+      "name": "Visto Um",
+      "genres": [
+       "Drama",
+       "Crime"
+      ],
+      "cast": [
+       "Ana",
+       "Bruno"
+      ],
+      "director": [
+       "Rita"
+      ]
+     },
+     {
+      "id": "v2",
+      "kind": "seen",
+      "name": "Visto Dois",
+      "genres": [
+       "Comedy"
+      ],
+      "cast": [],
+      "director": []
+     },
+     {
+      "id": "l1",
+      "kind": "later",
+      "name": "Guardado Um",
+      "genres": [
+       "Drama",
+       "Crime"
+      ],
+      "cast": [],
+      "director": []
+     }
+    ],
+    "cands": [
+     {
+      "id": "a",
+      "name": "Na",
+      "releaseInfo": "2020",
+      "genres": [
+       "Western"
+      ],
+      "cast": [],
+      "director": []
+     },
+     {
+      "id": "b",
+      "name": "Nb",
+      "releaseInfo": "2020",
+      "genres": [
+       "Drama",
+       "Crime"
+      ],
+      "cast": [],
+      "director": [
+       "Rita"
+      ]
+     }
+    ]
+   },
+   "espera": {
+    "id": "b",
+    "from": "history",
+    "seen": "Visto Um",
+    "later": "Guardado Um"
+   }
+  },
+  {
+   "nome": "o peso baixo ainda pode sair",
+   "q": {
+    "today": "2026-12-23",
+    "exclude": [],
+    "r1": 0.9,
+    "r2": 0.0,
+    "seeds": [
+     {
+      "id": "v1",
+      "kind": "seen",
+      "name": "Visto Um",
+      "genres": [
+       "Drama",
+       "Crime"
+      ],
+      "cast": [
+       "Ana",
+       "Bruno"
+      ],
+      "director": [
+       "Rita"
+      ]
+     },
+     {
+      "id": "v2",
+      "kind": "seen",
+      "name": "Visto Dois",
+      "genres": [
+       "Comedy"
+      ],
+      "cast": [],
+      "director": []
+     },
+     {
+      "id": "l1",
+      "kind": "later",
+      "name": "Guardado Um",
+      "genres": [
+       "Drama",
+       "Crime"
+      ],
+      "cast": [],
+      "director": []
+     }
+    ],
+    "cands": [
+     {
+      "id": "a",
+      "name": "Na",
+      "releaseInfo": "2020",
+      "genres": [
+       "Western"
+      ],
+      "cast": [],
+      "director": []
+     },
+     {
+      "id": "b",
+      "name": "Nb",
+      "releaseInfo": "2020",
+      "genres": [
+       "Drama",
+       "Crime"
+      ],
+      "cast": [],
+      "director": [
+       "Rita"
+      ]
+     }
+    ]
+   },
+   "espera": {
+    "id": "a",
+    "from": "history",
+    "seen": null,
+    "later": null
+   }
+  },
+  {
+   "nome": "às vezes do Mais tarde",
+   "q": {
+    "today": "2026-12-23",
+    "exclude": [],
+    "r1": 0.1,
+    "r2": 0.0,
+    "seeds": [
+     {
+      "id": "v1",
+      "kind": "seen",
+      "name": "Visto Um",
+      "genres": [
+       "Drama",
+       "Crime"
+      ],
+      "cast": [
+       "Ana",
+       "Bruno"
+      ],
+      "director": [
+       "Rita"
+      ]
+     },
+     {
+      "id": "v2",
+      "kind": "seen",
+      "name": "Visto Dois",
+      "genres": [
+       "Comedy"
+      ],
+      "cast": [],
+      "director": []
+     },
+     {
+      "id": "l1",
+      "kind": "later",
+      "name": "Guardado Um",
+      "genres": [
+       "Drama",
+       "Crime"
+      ],
+      "cast": [],
+      "director": []
+     }
+    ],
+    "cands": [
+     {
+      "id": "a",
+      "name": "Na",
+      "releaseInfo": "2020",
+      "genres": [],
+      "cast": [],
+      "director": []
+     },
+     {
+      "id": "l1",
+      "name": "Nl1",
+      "releaseInfo": "2020",
+      "genres": [
+       "Drama",
+       "Crime"
+      ],
+      "cast": [],
+      "director": [],
+      "later": true
+     }
+    ]
+   },
+   "espera": {
+    "id": "l1",
+    "from": "later",
+    "seen": "Visto Um",
+    "later": null
+   }
+  },
+  {
+   "nome": "em regra do catálogo",
+   "q": {
+    "today": "2026-12-23",
+    "exclude": [],
+    "r1": 0.2,
+    "r2": 0.0,
+    "seeds": [
+     {
+      "id": "v1",
+      "kind": "seen",
+      "name": "Visto Um",
+      "genres": [
+       "Drama",
+       "Crime"
+      ],
+      "cast": [
+       "Ana",
+       "Bruno"
+      ],
+      "director": [
+       "Rita"
+      ]
+     },
+     {
+      "id": "v2",
+      "kind": "seen",
+      "name": "Visto Dois",
+      "genres": [
+       "Comedy"
+      ],
+      "cast": [],
+      "director": []
+     },
+     {
+      "id": "l1",
+      "kind": "later",
+      "name": "Guardado Um",
+      "genres": [
+       "Drama",
+       "Crime"
+      ],
+      "cast": [],
+      "director": []
+     }
+    ],
+    "cands": [
+     {
+      "id": "a",
+      "name": "Na",
+      "releaseInfo": "2020",
+      "genres": [],
+      "cast": [],
+      "director": []
+     },
+     {
+      "id": "l1",
+      "name": "Nl1",
+      "releaseInfo": "2020",
+      "genres": [
+       "Drama"
+      ],
+      "cast": [],
+      "director": [],
+      "later": true
+     }
+    ]
+   },
+   "espera": {
+    "id": "a",
+    "from": "history",
+    "seen": null,
+    "later": null
+   }
+  },
+  {
+   "nome": "só há Mais tarde",
+   "q": {
+    "today": "2026-12-23",
+    "exclude": [],
+    "r1": 0.9,
+    "r2": 0.0,
+    "seeds": [
+     {
+      "id": "v1",
+      "kind": "seen",
+      "name": "Visto Um",
+      "genres": [
+       "Drama",
+       "Crime"
+      ],
+      "cast": [
+       "Ana",
+       "Bruno"
+      ],
+      "director": [
+       "Rita"
+      ]
+     },
+     {
+      "id": "v2",
+      "kind": "seen",
+      "name": "Visto Dois",
+      "genres": [
+       "Comedy"
+      ],
+      "cast": [],
+      "director": []
+     },
+     {
+      "id": "l1",
+      "kind": "later",
+      "name": "Guardado Um",
+      "genres": [
+       "Drama",
+       "Crime"
+      ],
+      "cast": [],
+      "director": []
+     }
+    ],
+    "cands": [
+     {
+      "id": "l1",
+      "name": "Nl1",
+      "releaseInfo": "2020",
+      "genres": [],
+      "cast": [],
+      "director": [],
+      "later": true
+     }
+    ]
+   },
+   "espera": {
+    "id": "l1",
+    "from": "later",
+    "seen": null,
+    "later": null
+   }
+  },
+  {
+   "nome": "sem histórico: populares",
+   "q": {
+    "today": "2026-12-23",
+    "exclude": [],
+    "r1": 0.9,
+    "r2": 0.6,
+    "seeds": [],
+    "cands": [
+     {
+      "id": "a",
+      "name": "Na",
+      "releaseInfo": "2020",
+      "genres": [],
+      "cast": [],
+      "director": []
+     },
+     {
+      "id": "b",
+      "name": "Nb",
+      "releaseInfo": "2020",
+      "genres": [],
+      "cast": [],
+      "director": []
+     }
+    ]
+   },
+   "espera": {
+    "id": "b",
+    "from": "popular",
+    "seen": null,
+    "later": null
+   }
+  },
+  {
+   "nome": "o mesmo título duas vezes conta uma",
+   "q": {
+    "today": "2026-12-23",
+    "exclude": [],
+    "r1": 0.9,
+    "r2": 0.5,
+    "seeds": [],
+    "cands": [
+     {
+      "id": "a",
+      "name": "Na",
+      "releaseInfo": "2020",
+      "genres": [],
+      "cast": [],
+      "director": []
+     },
+     {
+      "id": "a",
+      "name": "Na",
+      "releaseInfo": "2020",
+      "genres": [],
+      "cast": [],
+      "director": []
+     },
+     {
+      "id": "b",
+      "name": "Nb",
+      "releaseInfo": "2020",
+      "genres": [],
+      "cast": [],
+      "director": []
+     }
+    ]
+   },
+   "espera": {
+    "id": "b",
+    "from": "popular",
+    "seen": null,
+    "later": null
+   }
+  }
+ ],
+ "vistos": [
+  [
+   {},
+   false
+  ],
+  [
+   {
+    "timeOffset": 0,
+    "timesWatched": 0,
+    "watched": null
+   },
+   false
+  ],
+  [
+   {
+    "watched": "null"
+   },
+   false
+  ],
+  [
+   {
+    "timeOffset": 5
+   },
+   true
+  ],
+  [
+   {
+    "timesWatched": 1
+   },
+   true
+  ],
+  [
+   {
+    "flaggedWatched": 1
+   },
+   true
+  ],
+  [
+   {
+    "timeWatched": 100
+   },
+   true
+  ],
+  [
+   {
+    "overallTimeWatched": 9
+   },
+   true
+  ],
+  [
+   {
+    "watched": "tt1:1:1:2:x"
+   },
+   true
+  ]
+ ]
+}
