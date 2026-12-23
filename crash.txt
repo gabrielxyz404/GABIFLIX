@@ -1,0 +1,80 @@
+12-23 02:59:01.440  1663  1663 D AndroidRuntime: >>>>>> START com.android.internal.os.ZygoteInit uid 0 <<<<<<
+12-23 02:59:01.450  1775  1775 I ServiceManagement: Registered android.hardware.radio@1.1::IRadio/slot1 (start delay of 410ms)
+12-23 02:59:01.452  1775  1775 I ServiceManagement: Registered android.hardware.radio.deprecated@1.0::IOemHook/slot1 (start delay of 412ms)
+12-23 02:59:01.462  1773  1773 I media.codec: mediacodecservice starting
+12-23 02:59:01.466  1773  1773 W media.codec: Could not read additional policy file '/vendor/etc/seccomp_policy/mediacodec.policy'
+12-23 02:59:01.466  1773  1773 W media.codec: libminijail[1773]: failed to get path of fd 4: No such file or directory
+12-23 02:59:01.466  1773  1773 W media.codec: libminijail[1773]: allowing syscall: socketcall
+12-23 02:59:01.466  1773  1773 W media.codec: libminijail[1773]: allowing syscall: writev
+12-23 02:59:01.466  1773  1773 W media.codec: libminijail[1773]: allowing syscall: fcntl64
+12-23 02:59:01.466  1773  1773 W media.codec: libminijail[1773]: allowing syscall: clock_gettime
+12-23 02:59:01.466  1773  1773 W media.codec: libminijail[1773]: compile_file: <fd>(34): nonexistent syscall 'newfstatat'
+12-23 02:59:01.469  1773  1773 W media.codec: libminijail[1773]: logging seccomp filter failures
+12-23 02:59:01.473  1773  1773 D GoldfishOMXPlugin: called createOMXPlugin for Goldfish
+12-23 02:59:01.473  1773  1773 D GoldfishOMXPlugin: useAndroidGoldfishComponentInstance 73 found prop ro.kernel.qemu.hwcodec.vpxdec val 2
+12-23 02:59:01.473  1773  1773 D GoldfishOMXPlugin: found and use kComponents[i].name OMX.android.goldfish.vp8.decoder
+--
+12-23 02:59:01.620  1663  1663 I AndroidRuntime: Using default boot image
+12-23 02:59:01.620  1663  1663 I AndroidRuntime: Leaving lock profiling enabled
+12-23 02:59:01.621  1771  1828 I ServiceManager: Waiting for service 'package_native' on '/dev/binder'...
+12-23 02:59:01.625  1754  1754 W BatteryNotifier: batterystats service unavailable!
+12-23 02:59:01.625  1754  1754 W BatteryNotifier: batterystats service unavailable!
+12-23 02:59:01.629  1754  1754 I CameraProviderManager: Connecting to new camera provider: legacy/0, isRemote? 1
+12-23 02:59:01.629  1767  1767 W /system/bin/mediaextractor: Could not read additional policy file '/vendor/etc/seccomp_policy/mediaextractor.policy'
+12-23 02:59:01.630  1767  1767 W /system/bin/mediaextractor: libminijail[1767]: failed to get path of fd 4: No such file or directory
+12-23 02:59:01.630  1767  1767 W /system/bin/mediaextractor: libminijail[1767]: allowing syscall: socket
+12-23 02:59:01.630  1767  1767 W /system/bin/mediaextractor: libminijail[1767]: allowing syscall: connect
+12-23 02:59:01.630  1767  1767 W /system/bin/mediaextractor: libminijail[1767]: allowing syscall: fcntl
+12-23 02:59:01.630  1767  1767 W /system/bin/mediaextractor: libminijail[1767]: allowing syscall: writev
+12-23 02:59:01.630  1754  1754 I CameraProviderManager: Enumerating new camera device: device@3.3/legacy/0
+12-23 02:59:01.630  1754  1754 E CameraProviderManager: DeviceInfo3: Converted ICameraDevice instance to nullptr
+12-23 02:59:01.631  1754  1754 I CameraProviderManager: Camera provider legacy/0 ready with 1 camera devices
+12-23 02:59:01.631  1567  1567 I hwservicemanager: getTransport: Cannot find entry android.hardware.camera.provider@2.4::ICameraProvider/external/0 in either framework or device manifest.
+--
+12-23 02:59:01.661  1664  1664 D AndroidRuntime: >>>>>> START com.android.internal.os.ZygoteInit uid 0 <<<<<<
+12-23 02:59:01.663  1663  1663 I zygote64: Core platform API reporting enabled, enforcing=false
+12-23 02:59:01.722  1771  1828 I ServiceManager: Waiting for service 'package_native' on '/dev/binder'...
+12-23 02:59:01.726  1769  1769 I mediaserver: ServiceManager: 0xf2106ca0
+12-23 02:59:01.742  1664  1664 I AndroidRuntime: Using default boot image
+12-23 02:59:01.742  1664  1664 I AndroidRuntime: Leaving lock profiling enabled
+12-23 02:59:01.754  1664  1664 I zygote  : option[0]=-Xzygote
+12-23 02:59:01.754  1664  1664 I zygote  : option[1]=exit
+12-23 02:59:01.754  1664  1664 I zygote  : option[2]=vfprintf
+12-23 02:59:01.754  1664  1664 I zygote  : option[3]=sensitiveThread
+12-23 02:59:01.755  1664  1664 I zygote  : option[4]=-verbose:gc
+12-23 02:59:01.755  1664  1664 I zygote  : option[5]=-Xms4m
+12-23 02:59:01.755  1664  1664 I zygote  : option[6]=-Xmx512m
+12-23 02:59:01.755  1664  1664 I zygote  : option[7]=-Xusejit:true
+12-23 02:59:01.755  1664  1664 I zygote  : option[8]=-Xjitsaveprofilinginfo
+12-23 02:59:01.755  1664  1664 I zygote  : option[9]=-XjdwpOptions:suspend=n,server=y
+12-23 02:59:01.755  1664  1664 I zygote  : option[10]=-XjdwpProvider:default
+12-23 02:59:01.755  1664  1664 I zygote  : option[11]=-Xlockprofthreshold:500
+12-23 02:59:01.755  1664  1664 I zygote  : option[12]=-Ximage-compiler-option
+12-23 02:59:01.755  1664  1664 I zygote  : option[13]=--runtime-arg
+--
+12-23 02:59:07.571  2241  2241 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-23 02:59:07.573  1917  1934 I GnssLocationProvider: No GNSS Satellite Blacklist interface available
+12-23 02:59:07.574  1664  1664 I Zygote  : Process 2241 exited cleanly (0)
+12-23 02:59:07.526  2058  2058 I chatty  : uid=10117 com.google.android.gms.persistent identical 1 line
+12-23 02:59:07.528  2058  2058 E ActivityThread: Failed to find provider info for com.google.android.gsf.gservices
+12-23 02:59:07.574  1917  1932 I ActivityManager: Process WebViewLoader-x86 (pid 2241) has died: psvc PER 
+12-23 02:59:07.574  1917  1945 I libprocessgroup: Successfully killed process cgroup uid 1037 pid 2241 in 0ms
+12-23 02:59:07.579  1664  1664 D Zygote  : Forked child process 2328
+12-23 02:59:07.580  2212  2212 I ProviderInstaller: Installed default security provider GmsCore_OpenSSL
+12-23 02:59:07.582  2058  2058 E ActivityThread: Failed to find provider info for com.google.android.gsf.gservices
+12-23 02:59:07.587  1917  2230 W ZygoteProcess: Got error connecting to zygote, retrying. msg= Connection refused
+12-23 02:59:07.586  2058  2058 I chatty  : uid=10117 com.google.android.gms.persistent identical 2 lines
+12-23 02:59:07.586  2058  2058 E ActivityThread: Failed to find provider info for com.google.android.gsf.gservices
+12-23 02:59:07.590  2212  2212 E ActivityThread: Failed to find provider info for com.google.android.gsf.gservices
+12-23 02:59:07.595  2248  2248 I WebViewLoader-: System.exit called, status: 0
+12-23 02:59:07.595  2248  2248 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-23 02:59:07.598  1663  1663 I Zygote  : Process 2248 exited cleanly (0)
+12-23 02:59:07.595  2212  2212 E ActivityThread: Failed to find provider info for com.google.android.gsf.gservices
+12-23 02:59:07.598  2058  2058 E ActivityThread: Failed to find provider info for com.google.android.gsf.gservices
+12-23 02:59:07.598  2212  2212 E ActivityThread: Failed to find provider info for com.google.android.gsf.gservices
+12-23 02:59:07.598  2058  2058 E ActivityThread: Failed to find provider info for com.google.android.gsf.gservices
+12-23 02:59:07.599  2212  2212 E ActivityThread: Failed to find provider info for com.google.android.gsf.gservices
+12-23 02:59:07.600  2212  2212 I chatty  : uid=10117(com.google.android.gms) identical 1 line
+12-23 02:59:07.600  2212  2212 E ActivityThread: Failed to find provider info for com.google.android.gsf.gservices
+12-23 02:59:07.600  1574  1579 D vold    : Remounting 1000 as mode full
+12-23 02:59:07.600  2212  2212 E ActivityThread: Failed to find provider info for com.google.android.gsf.gservices
