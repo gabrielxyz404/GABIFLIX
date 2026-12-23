@@ -1,5 +1,6 @@
 // Provas das regras do «Continuar a ver» em JavaScript (ui/js/continuar.js) sobre os casos partilhados com a JVM (casos.json). Uso: node continuar.test.js
 const fs = require('fs'), path = require('path');
+global.FP = { t: (s, v) => s.replace(/\{(\w+)\}/g, (m, k) => v && v[k] !== undefined ? v[k] : m) };   // o tradutor da app, em português
 const C = require('../../ui/js/continuar.js');
 const casos = JSON.parse(fs.readFileSync(path.join(__dirname, 'casos.json'), 'utf8'));
 let falhas = 0, n = 0;
@@ -9,6 +10,7 @@ function videos(spec, sid) {
   if (!spec) return null;
   return spec.map(s => { const [se, rest] = s.split(':'); const [ep, data] = rest.split('@'); return { id: `${sid}:${se}:${ep}`, season: +se, episode: +ep, released: data ? data + 'T00:00:00.000Z' : '2020-01-01T00:00:00.000Z', name: 'Episódio ' + ep }; });
 }
+casos.guardado.forEach(c => ok('guardado: ' + c.nome, C.isDone(c.estado, c.filme) === c.esperado, c));
 casos.acabado.forEach(c => ok('acabado: ' + c.nome, C.isFinished(c.off, c.dur, c.filme) === c.esperado, c));
 casos.planos.forEach(c => {
   const v = videos(c.videos, casos.seriesId), w = c.vistos ? Object.fromEntries(c.vistos.map(s => { const [a, b] = s.split(':'); return [`${casos.seriesId}:${a}:${b}`, 1]; })) : null;

@@ -11,7 +11,7 @@
     function seasonName(sid, n) { var t = seasonNames && seasonNames[sid]; return t && typeof t[n] === 'string' ? t[n] : ''; }
 
     // há onde retomar? (a ficha do telemóvel e a do Mac usam a mesma regra)
-    function resumable(st, isSeries, vid) { return !!(st && st.timeOffset > 5000 && st.duration > 0 && (!isSeries || st.video_id === vid) && !FP.continuar.isFinished(st.timeOffset, st.duration, !isSeries)); }
+    function resumable(st, isSeries, vid) { return !!(st && st.timeOffset > 5000 && st.duration > 0 && (!isSeries || st.video_id === vid) && !FP.continuar.isDone(st, !isSeries)); }
     // identificador do trailer no YouTube (ou nada)
     function trailerId(meta) { var tr = (meta.trailerStreams || [])[0]; return tr && (tr.ytId || tr.yt) || ((meta.trailers || [])[0] || {}).source; }
     // Trailer: no Mac abre dentro da app (sobreposição nativa com o player do YouTube, como na TV); no telemóvel Android abre numa sobreposição da própria página (trailer.js); em qualquer outro sítio (web, Mac antigo sem esta função) abre o YouTube como sempre

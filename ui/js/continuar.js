@@ -14,7 +14,14 @@
         var frac = movie ? 0.07 : 0.05, min = movie ? 8 * 60000 : 2 * 60000;
         return dur - off < Math.max(Math.floor(dur * frac), min);
     };
-    C.stuckMovie = function (st) { return !!st && C.isFinished(st.timeOffset, st.duration, true); };
+    // o estado guardado já acabou? Se o leitor sabia onde começa o genérico deste vídeo (state.credits = {v, ms}), só conta a partir daí; senão, os números
+    C.isDone = function (st, movie) {
+        if (!st) return false;
+        var c = st.credits, dur = st.duration || 0;
+        if (c && c.v && c.v === st.video_id && c.ms >= dur / 2 && c.ms <= dur) return (st.timeOffset || 0) >= c.ms;
+        return C.isFinished(st.timeOffset, dur, movie);
+    };
+    C.stuckMovie = function (st) { return C.isDone(st, true); };
 
     function rel(v) { return String(v.released || v.firstAired || '').slice(0, 10); }
     function epNum(v) { return v.episode != null && v.episode >= 0 ? v.episode : (v.number != null && v.number >= 0 ? v.number : -1); }
@@ -57,9 +64,9 @@
     // videos = lista da ficha (null = não se sabe); watched = {id: 1} dos episódios vistos (null = não se sabe)
     C.plan = function (type, id, st, videos, watched, today) {
         st = st || {};
-        var off = st.timeOffset || 0, dur = st.duration || 0;
+        var off = st.timeOffset || 0;
         if (type === 'movie') {
-            if (C.isFinished(off, dur, true)) return P('NONE', id);
+            if (C.isDone(st, true)) return P('NONE', id);
             return P('RESUME', id, off >= C.MIN_RESUME_MS ? off : 0);
         }
         var vid = normId(st.video_id), known = !!(videos && videos.length);
@@ -73,7 +80,7 @@
             var f = firstUnwatched(videos, watched, today);
             return f == null ? P('NONE') : P('NEXT', f);
         }
-        if (off > 0 && C.isFinished(off, dur, false)) return advance();
+        if (off > 0 && C.isDone(st, false)) return advance();
         if (off >= C.MIN_RESUME_MS) return P('RESUME', vid, off);
         if (watched && watched[vid]) return advance();
         return P('NEXT', vid);

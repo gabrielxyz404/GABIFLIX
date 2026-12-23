@@ -35,7 +35,10 @@ jobs:
       - name: Fontes (agrupar, ordenar) e 4K real
         run: node --test tools/fontes-fixtures/fontes.test.js tools/fontes-fixtures/res4k.test.js tools/versao-fonte/fontes-versao.test.js
       - name: Continuar a ver (os mesmos casos que a JVM)
-        run: node tools/continuar-netflix-test/continuar.test.js | tail -60
+        run: |
+          set -o pipefail
+          node tools/continuar-netflix-test/continuar.test.js | tail -60
+          node tools/continuar-netflix-test/progresso.test.js
       - name: Mapa de géneros
         run: node --test tools/filtro-genero-test/generos.test.mjs
       - name: Filas da Início dos serviços (sem títulos repetidos)

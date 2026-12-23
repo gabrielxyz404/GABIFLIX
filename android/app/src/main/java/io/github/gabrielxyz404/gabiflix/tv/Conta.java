@@ -851,10 +851,11 @@ final class Conta {
         return it != null && !it.optBoolean("removed") && !it.optBoolean("temp");
     }
 
-    private static String now() {
+    private static String now() { return isoOf(System.currentTimeMillis()); }
+    static String isoOf(long ms) {
         SimpleDateFormat f = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'", Locale.ROOT);
         f.setTimeZone(TimeZone.getTimeZone("UTC"));
-        return f.format(new Date());
+        return f.format(new Date(ms));
     }
 
     private static JSONObject itemFor(Context c, JSONObject meta) throws Exception {
@@ -904,7 +905,8 @@ final class Conta {
      * Relê o item da biblioteca na conta antes de gravar: se outro aparelho andou entretanto (visto mais recentemente, outro episódio), parte do que
      * está lá em vez da cópia antiga da memória, e não apaga esse progresso. Sem rede, usa a cópia que há.
      */
-    private static JSONObject freshItem(Context c, JSONObject meta) throws Exception {
+    private static JSONObject freshItem(Context c, JSONObject meta) throws Exception { return freshItem(c, meta, new boolean[1]); }
+    private static JSONObject freshItem(Context c, JSONObject meta, boolean[] offline) throws Exception {
         JSONObject mine = itemFor(c, meta);
         if (fakeLib) return mine;
         try {
@@ -918,7 +920,7 @@ final class Conta {
                 if (!meta.optString("poster", "").isEmpty()) remote.put("poster", meta.optString("poster"));
                 return remote;
             }
-        } catch (Exception e) { /* sem rede: segue com a cópia da memória */ }
+        } catch (Exception e) { offline[0] = true; /* sem rede: segue com a cópia da memória */ }
         return mine;
     }
 
@@ -942,9 +944,26 @@ final class Conta {
     }
 
     /** guarda onde o vídeo parou (vindo do VLC) */
-    static void saveProgress(Context c, JSONObject meta, String videoId, long time, long length, boolean ended) throws Exception {
+    static void saveProgress(Context c, JSONObject meta, String videoId, long time, long length, boolean ended) throws Exception { saveProgress(c, meta, videoId, time, length, ended, 0, 0); }
+
+    /**
+     * at = quando se viu (ms; 0 = agora): a entrega pode vir depois (sem rede, a app fechou) e nunca passa por cima do que outro aparelho viu entretanto.
+     * credits = onde começa o genérico (ms; 0 = não se sabe). Lança se não gravou na conta: quem chama guarda e tenta outra vez.
+     */
+    static void saveProgress(Context c, JSONObject meta, String videoId, long time, long length, boolean ended, long at, long credits) throws Exception {
         if (!loggedIn(c)) return;
-        JSONObject it = freshItem(c, meta);
+        boolean[] offline = {false};
+        JSONObject it = freshItem(c, meta, offline);
+        final String when = at > 0 && at < System.currentTimeMillis() ? isoOf(at) : now();
+        if (!offline[0] && seenLater(it, when)) {
+            if (!ended || "movie".equals(meta.optString("type"))) return;
+            JSONArray vs = meta.optJSONArray("videos");
+            if (vs == null || vs.length() == 0) vs = meta(meta.optString("type", "series"), meta.optString("id")).optJSONArray("videos");
+            JSONObject st = it.getJSONObject("state");
+            String nw = io.github.gabrielxyz404.gabiflix.EpisodeFlow.markWatched(st.isNull("watched") ? null : st.optString("watched", null), episodeIds(vs), videoId);
+            if (nw != null) { st.put("watched", nw); put(c, it); }
+            return;
+        }
         JSONArray videos = null;
         boolean movie = "movie".equals(meta.optString("type"));
         if (!movie) {
@@ -953,8 +972,15 @@ final class Conta {
                 try { videos = meta(meta.optString("type", "series"), meta.optString("id")).optJSONArray("videos"); } catch (Exception ignored) {}
             }
         }
-        applyProgress(it, meta, videos, videoId, time, length, ended, now(), today());
+        applyProgress(it, meta, videos, videoId, time, length, ended, when, today(), credits);
+        if (offline[0]) throw new java.io.IOException("sem ler a conta: o progresso fica guardado para a próxima");   // às cegas podia apagar o ponto de outro aparelho
         put(c, it);
+    }
+
+    /** a conta tem algo visto depois de when (outro aparelho)? Um título ainda sem vídeo (acabado de juntar à lista) não conta */
+    static boolean seenLater(JSONObject it, String when) {
+        JSONObject st = it.optJSONObject("state");
+        return st != null && !st.isNull("video_id") && !st.optString("video_id", "").isEmpty() && st.optString("lastWatched", "").compareTo(when) > 0;
     }
 
     /**
@@ -965,6 +991,9 @@ final class Conta {
      * episódio terminado, sem tempo, e a série sai do Continuar assistindo.
      */
     static void applyProgress(JSONObject it, JSONObject meta, JSONArray videos, String videoId, long time, long length, boolean ended, String now, String today) throws Exception {
+        applyProgress(it, meta, videos, videoId, time, length, ended, now, today, 0);
+    }
+    static void applyProgress(JSONObject it, JSONObject meta, JSONArray videos, String videoId, long time, long length, boolean ended, String now, String today, long credits) throws Exception {
         JSONObject st = it.getJSONObject("state");
         boolean movie = "movie".equals(meta.optString("type"));
         // o que o item tinha para ESTE vídeo (se outro aparelho estava noutro episódio, o tempo antigo não vale)
@@ -978,7 +1007,11 @@ final class Conta {
         st.put("overallTimeWatched", st.optLong("overallTimeWatched") + watched);
         // acabado: o player diz que acabou (fim, ou o genérico final detetado), passou dos 92 %, ou faltam poucos minutos (ContinueRules.isFinished)
         if (it.optBoolean("removed")) it.put("temp", true);   // fora da lista mas a ver: só no Continuar a ver (se acabar, leaveList desfaz)
-        boolean finished = ended || io.github.gabrielxyz404.gabiflix.ContinueRules.isFinished(time, length, movie);
+        st.remove("credits");
+        JSONObject probe = new JSONObject().put("timeOffset", time).put("duration", length).put("video_id", videoId);
+        if (credits > 0) probe.put("credits", new JSONObject().put("v", videoId).put("ms", credits));
+        boolean finished = ended || io.github.gabrielxyz404.gabiflix.ContinueRules.isDone(probe, movie);
+        if (!finished && credits > 0) st.put("credits", probe.getJSONObject("credits"));
         if (!finished) st.put("timeOffset", time);
         else {
             st.put("timesWatched", st.optInt("timesWatched") + 1);
@@ -1121,7 +1154,7 @@ final class Conta {
         if (videoId != null && !v.isEmpty() && !"null".equals(v) && !v.equals(videoId)) return 0;
         long off = st.optLong("timeOffset"), len = st.optLong("duration");
         if (off < MIN_RESUME_MS) return 0;   // 1 ms = "episódio seguinte, ainda não começou"
-        if (len > 0 && (off > len * 0.95 || io.github.gabrielxyz404.gabiflix.ContinueRules.isFinished(off, len, false))) return 0;   // já acabado: do início
+        if (len > 0 && io.github.gabrielxyz404.gabiflix.ContinueRules.isDone(st, it != null && "movie".equals(it.optString("type")))) return 0;   // já acabado: do início
         return off;
     }
 

@@ -1695,25 +1695,56 @@ public class PlayerActivity extends Activity {
     private SkipIntroButton skipIntro;
     private long introLookAt = 0;
 
+    private long[] introHeard;
+    private boolean fileChaptersAsked;
+
     private void introTick(long t) {
-        if (skipIntro.range == null && metaId != null && SystemClock.uptimeMillis() >= introLookAt) {
-            introLookAt = SystemClock.uptimeMillis() + 10_000;
-            skipIntro.range = IntroStore.range(this, metaId);
-            if (skipIntro.range != null) glog("abertura deste episódio: " + skipIntro.range[0] / 1000 + "-" + skipIntro.range[1] / 1000 + " s");
+        if (metaId == null || !"series".equals(metaType) && metaId.indexOf(':') < 0) return;   // só episódios: num filme a abertura faz parte do filme
+        long now = SystemClock.uptimeMillis();
+        if (now >= introLookAt) {
+            introLookAt = now + 5_000;
+            if (introHeard == null) introHeard = IntroStore.range(this, metaId);
+            askFileChapters();
+            long[][] m = SkipMarks.of(flowChapterNames(), flowChapterStarts(), player.getLength(), introHeard);
+            if (!java.util.Arrays.equals(m[0], skipIntro.recap)) { skipIntro.recap = m[0]; if (m[0] != null) glog("resumo deste episódio: " + m[0][0] / 1000 + "-" + m[0][1] / 1000 + " s"); }
+            if (!java.util.Arrays.equals(m[1], skipIntro.intro)) { skipIntro.intro = m[1]; if (m[1] != null) glog("abertura deste episódio: " + m[1][0] / 1000 + "-" + m[1][1] / 1000 + " s (" + (m[1] == introHeard ? "som" : "capítulo") + ")"); }
         }
         boolean want = skipIntro.wanted(t) && (flow == null || !flow.cardShown()) && !subPanelOpen;
         if (want != skipIntro.isUp()) {
             skipIntro.setVisibility(want ? View.VISIBLE : View.GONE);
-            if (want) glog("botão «Saltar abertura» à vista");
+            if (want) glog("botão «" + skipIntro.getText().toString().replace("  ⏭", "") + "» à vista");
         }
     }
 
     private void doSkipIntro() {
-        if (skipIntro == null || skipIntro.range == null || player == null) return;
-        skipIntro.done = true;
+        if (skipIntro == null || skipIntro.now == null || player == null) return;
+        long to = skipIntro.take();
         skipIntro.setVisibility(View.GONE);
-        glog("saltar abertura: " + player.getTime() / 1000 + " s -> " + skipIntro.range[1] / 1000 + " s");
-        userSetTime(skipIntro.range[1]);
+        glog("saltar abertura/resumo: " + player.getTime() / 1000 + " s -> " + to / 1000 + " s");
+        userSetTime(to);
+    }
+
+    /** os capítulos lidos do ficheiro, para o motor que não os dá (Fire TV); uma vez, em segundo plano, com o filme já a andar */
+    private volatile Engine.Chapter[] fileChapters;
+    private void askFileChapters() {
+        if (fileChaptersAsked || !(player instanceof ExoEngine) || buffering || !playing) return;
+        fileChaptersAsked = true;
+        final String u = url;
+        Thread th = new Thread(() -> {
+            EmbeddedSubs.Src s = EmbeddedSubs.source(u);
+            if (s == null) return;
+            try {
+                Object[] r = EmbeddedSubs.chapters(s);
+                if (r == null) return;
+                String[] n = (String[]) r[0]; long[] st = (long[]) r[1];
+                Engine.Chapter[] c = new Engine.Chapter[n.length];
+                for (int i = 0; i < c.length; i++) { c[i] = new Engine.Chapter(); c[i].name = n[i]; c[i].timeOffset = st[i]; }
+                fileChapters = c;
+                ui.post(() -> { flowChaptersAt = -1; introLookAt = 0; glog("capítulos lidos do ficheiro: " + n.length); });
+            } catch (Throwable ignored) {} finally { s.close(); }
+        }, "gf-capitulos");
+        th.setDaemon(true);
+        th.start();
     }
 
     private void recoveryStep() {
@@ -2169,6 +2200,7 @@ public class PlayerActivity extends Activity {
         if (flowChaptersAt >= 0 && now - flowChaptersAt < 4000) return flowChapters;
         flowChaptersAt = now;
         try { flowChapters = player == null ? null : player.getChapters(); } catch (Throwable t) { flowChapters = null; }
+        if ((flowChapters == null || flowChapters.length == 0) && fileChapters != null) flowChapters = fileChapters;
         return flowChapters;
     }
     String[] flowChapterNames() {
@@ -2191,7 +2223,7 @@ public class PlayerActivity extends Activity {
         try {
             SharedPreferences cp = getSharedPreferences(CHAIN_PREFS, MODE_PRIVATE);
             org.json.JSONArray arr = new org.json.JSONArray(cp.getString("list", "[]"));
-            arr.put(new org.json.JSONObject().put("videoId", videoId == null ? "" : videoId).put("time", time).put("length", length).put("ended", fin).put("url", u == null ? "" : u)
+            arr.put(new org.json.JSONObject().put("videoId", videoId == null ? "" : videoId).put("time", time).put("length", length).put("ended", fin).put("at", System.currentTimeMillis()).put("url", u == null ? "" : u)
                     .put("srcAddon", flow == null ? "" : flow.current().addon).put("srcName", flow == null ? "" : flow.current().name).put("srcTitle", flow == null ? "" : flow.current().title));
             cp.edit().putString("list", arr.toString()).apply();
         } catch (Throwable t) { glog("próximo episódio: não guardou o fim do episódio: " + t); }
@@ -2486,7 +2518,7 @@ public class PlayerActivity extends Activity {
         getSharedPreferences(LAST_PREFS, MODE_PRIVATE).edit()
                 .putLong("time", time).putLong("length", length).putBoolean("ended", finished || (flow != null && flow.creditsReached(time, length))).putString("url", url).putString("videoId", metaId)
                 .putString("srcAddon", flow == null ? "" : flow.current().addon).putString("srcName", flow == null ? "" : flow.current().name).putString("srcTitle", flow == null ? "" : flow.current().title)
-                .putLong("at", System.currentTimeMillis()).apply();
+                .putLong("credits", flow == null ? 0 : flow.creditsKnown(length)).putLong("at", System.currentTimeMillis()).apply();
     }
 
     // ---------- controles ----------

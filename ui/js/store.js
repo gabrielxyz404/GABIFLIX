@@ -167,7 +167,7 @@
         if (!st || !(st.timeOffset > 0)) return 0;
         if (st.video_id && videoId && st.video_id !== videoId) return 0;
         if (st.timeOffset < CT.MIN_RESUME_MS) return 0;
-        if (CT.isFinished(st.timeOffset, st.duration, it.type === 'movie')) return 0;
+        if (CT.isDone(st, it.type === 'movie')) return 0;
         return st.timeOffset;
     };
     S.resumeVideo = function (id) { var it = S.item(id), v = it && it.state && it.state.video_id; return v && v !== 'null' ? v : null; };
@@ -370,7 +370,8 @@
 
     // A regra de guardar o progresso (a de serviço de origem.applyProgress da TV). Filme terminado: tempo 0 e visto. Episódio terminado: o item passa para o
     // SEGUINTE (video_id = o próximo, 1 ms para continuar na lista) e o terminado fica nos vistos. Sem seguinte: sem tempo e sai do Continuar a ver.
-    S.applyProgress = function (it, meta, videos, videoId, time, length, ended, now, today) {
+    // credits: onde começa o genérico (ms), se o leitor o soube pelo vídeo ou pela legenda; 0 = não se sabe
+    S.applyProgress = function (it, meta, videos, videoId, time, length, ended, now, today, credits) {
         var st = it.state, movie = meta.type === 'movie';
         var was = st.video_id || '', before = videoId && videoId === was ? (st.timeOffset || 0) : 0;
         st.lastWatched = now; st.video_id = videoId; st.duration = length;
@@ -378,7 +379,10 @@
         st.timeWatched = (st.timeWatched || 0) + watched; st.overallTimeWatched = (st.overallTimeWatched || 0) + watched;
         // acabado: o player diz que acabou (fim, ou o genérico final detetado), passou dos 92 %, ou faltam poucos minutos (continuar.js: isFinished)
         if (it.removed) it.temp = true;   // fora da lista mas a ver: só no Continuar a ver (se acabar, leaveList desfaz)
-        var finished = ended || CT.isFinished(time, length, movie);
+        delete st.credits;
+        if (credits > 0) st.credits = { v: videoId, ms: credits };
+        var finished = ended || CT.isDone({ timeOffset: time, duration: length, video_id: videoId, credits: st.credits }, movie);
+        if (finished) delete st.credits;
         var after = Promise.resolve();
         if (!finished) st.timeOffset = time;
         else {
@@ -398,14 +402,24 @@
     };
 
     // guarda onde o vídeo parou (vindo do player nativo)
-    S.saveProgress = function (meta, videoId, time, length, ended) {
+    // more = { at: quando se viu (ms), credits: onde começa o genérico (ms) }. A entrega pode vir muito depois (a app fechou a meio do filme): vale a hora em que se viu
+    S.saveProgress = function (meta, videoId, time, length, ended, more) {
         if (!api.signedIn()) return Promise.resolve();
+        var at = more && more.at > 0 && more.at < Date.now() ? new Date(more.at).toISOString() : iso(), credits = (more && more.credits) || 0;
         return freshItem(meta).then(function (it) {
-            var movie = meta.type === 'movie', vp = movie ? Promise.resolve(null) : Promise.resolve(meta.videos && meta.videos.length ? meta.videos : null).then(function (v) {
-                if (v || !(ended || CT.isFinished(time, length, false))) return v;
+            var movie = meta.type === 'movie', st = it.state || {};
+            // outro aparelho andou depois disto: o ponto dele fica (um episódio que se acabou de ver aqui continua a contar como visto)
+            if (st.video_id && String(st.lastWatched || '') > at) {
+                if (movie || !ended) return;
+                return Promise.resolve(meta.videos && meta.videos.length ? meta.videos : FP.addons.meta(meta.type || 'series', meta.id).then(function (m) { return m.videos; }))
+                    .then(function (v) { return markWatched(st.watched == null ? null : String(st.watched), episodeIds(v), videoId); })
+                    .then(function (nw) { if (nw) { st.watched = nw; return put(it); } });
+            }
+            var vp = movie ? Promise.resolve(null) : Promise.resolve(meta.videos && meta.videos.length ? meta.videos : null).then(function (v) {
+                if (v || !(ended || CT.isFinished(time, length, false))) return v;   // (com o genérico conhecido pode sobrar um pedido, nunca faltar)
                 return FP.addons.meta(meta.type || 'series', meta.id).then(function (m) { return m.videos; }, function () { return null; });
             });
-            return vp.then(function (videos) { return S.applyProgress(it, meta, videos, videoId, time, length, ended, iso(), FP.today()); }).then(function () { return put(it); });
+            return vp.then(function (videos) { return S.applyProgress(it, meta, videos, videoId, time, length, ended, at, FP.today(), credits); }).then(function () { return put(it); });
         });
     };
 })(window);
