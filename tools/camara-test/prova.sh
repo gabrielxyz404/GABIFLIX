@@ -56,5 +56,7 @@ sleep 1; adb exec-out screencap -p > "$OUT/recusada.png"
 adb shell pm grant $PKG android.permission.CAMERA
 open; waitlog "resultado failed" 40; ok $? "sem título legível desiste sozinho"
 ! adb logcat -d | grep -E "FATAL EXCEPTION" -A8 | grep -q $PKG; ok $? "sem erro fatal"
+adb logcat -d -b crash | tail -60 > "$OUT/crash.txt"
+adb logcat -d | grep -E "FATAL|AndroidRuntime" -A14 | head -80 >> "$OUT/crash.txt"
 adb logcat -d -s GFCover:* TransportRuntime:* MlKit:* | tail -40 > "$OUT/log.txt"
 exit $FAIL
