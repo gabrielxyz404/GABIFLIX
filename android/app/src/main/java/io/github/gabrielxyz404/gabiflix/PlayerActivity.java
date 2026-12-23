@@ -1984,7 +1984,7 @@ public class PlayerActivity extends Activity {
         if (player == null || destroyed || !rebuildKeep) return;
         try {
             long t = player.getTime();
-            if (restoreMs > 1000 && Math.abs(t - restoreMs) > 5000) { glog("recuperação: o Media novo está em " + t + " ms; indo para " + restoreMs + " ms"); player.setTime(restoreMs); }
+            if (restoreMs > 1000 && Math.abs(t - restoreMs) > 15_000) { glog("recuperação: o Media novo está em " + t + " ms; indo para " + restoreMs + " ms"); player.setTime(restoreMs); }
         } catch (Throwable th) { glog("recuperação: posição: " + th); }
     }
 
@@ -1993,7 +1993,7 @@ public class PlayerActivity extends Activity {
         if (player == null || destroyed || !rebuildKeep) return;
         try {
             long t = player.getTime();
-            if (restoreMs > 1000 && Math.abs(t - restoreMs) > 5000) { glog("recuperação: posição " + t + " ms; indo para " + restoreMs + " ms"); player.setTime(restoreMs); }
+            if (restoreMs > 1000 && Math.abs(t - restoreMs) > 15_000) { glog("recuperação: posição " + t + " ms; indo para " + restoreMs + " ms"); player.setTime(restoreMs); }
             if (engineSwitched) {   // os ids das faixas embutidas são os do motor novo: lê-os antes de juntar as legendas baixadas
                 engineSwitched = false;
                 Engine.Track[] t0 = player.getSpuTracks();
