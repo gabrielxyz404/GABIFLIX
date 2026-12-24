@@ -83,3 +83,21 @@ CREATE TABLE IF NOT EXISTS playing (
   beat         INTEGER NOT NULL,           -- ms da última batida
   PRIMARY KEY (user_id, play_id)
 );
+
+-- DONO (aditivo): quem pode criar convites. Preenche-se à mão (ver README); a app e o Worker nunca escrevem aqui.
+CREATE TABLE IF NOT EXISTS admins (
+  user_id    TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE
+);
+
+-- CONVITES (aditivo): um código cria uma conta, uma vez. Só o hash SHA-256 do código; nunca o email de quem o usou.
+CREATE TABLE IF NOT EXISTS invites (
+  id         TEXT PRIMARY KEY,            -- 12 hex (para cancelar)
+  hash       TEXT NOT NULL UNIQUE,        -- SHA-256 do código (12 caracteres, sem hífenes)
+  hint       TEXT NOT NULL,               -- primeiros 4 caracteres, para o reconhecer na lista
+  note       TEXT NOT NULL DEFAULT '',    -- até 40 caracteres
+  created_by TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  created    INTEGER NOT NULL,            -- ms
+  expires    INTEGER NOT NULL,            -- ms (30 dias depois)
+  used       INTEGER,                     -- ms; NULL = por usar
+  cancelled  INTEGER                      -- ms
+);

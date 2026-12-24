@@ -71,6 +71,85 @@
         c.addEventListener('click', function () { FP.router.go('#/transferencias'); }); g.appendChild(c); return g;
     }
 
+    // ---------- Convites (só o dono): criar um código, mostrá-lo uma vez, ver o estado e cancelar ----------
+    function inviteRow(open) {
+        var g = el('div', 'fp-sa-grid'), c = el('button', 'fp-sa-card fp-sa-act'), ic = el('span', 'fp-sa-ic');
+        g.style.marginTop = '14px'; c.type = 'button'; c.setAttribute('data-fp', 'set-convites');
+        ic.appendChild(FP.line('invite')); c.appendChild(ic); c.appendChild(el('span', 'fp-sa-t', FP.t('Convites'))); c.appendChild(el('span', 'fp-sa-d', FP.t('Cria um código para um amigo abrir a conta dele.')));
+        c.addEventListener('click', open); g.appendChild(c); return g;
+    }
+    function copyText(text) {
+        function old() {
+            var t = el('textarea'); t.value = text; t.setAttribute('readonly', ''); t.style.cssText = 'position:fixed;opacity:0;top:0;left:0';
+            document.body.appendChild(t); t.select(); var ok = false; try { ok = document.execCommand('copy'); } catch (e) {} t.remove();
+            return ok ? Promise.resolve() : Promise.reject(new Error('copiar'));
+        }
+        return navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(text).catch(old) : old();
+    }
+    function inviteState(i) {
+        var day = function (d) { return FP.fmtDate(d); };
+        if (i.state === 'used') return FP.t('Usado em {d}', { d: day(i.used) });
+        if (i.state === 'cancelled') return FP.t('Cancelado em {d}', { d: day(i.cancelled) });
+        if (i.state === 'expired') return FP.t('Expirou em {d}', { d: day(i.expires) });
+        return FP.t('Por usar até {d}', { d: day(i.expires) });
+    }
+    function invitesView(body, goBack) {
+        var wrap = el('div', 'fp-sa-grid'), card = el('div', 'fp-sa-card fp-sa-wide'), f = el('div', 'fp-pfs-ed'); wrap.setAttribute('data-fp', 'convites'); wrap.appendChild(card); card.appendChild(f);
+        var back = el('button', 'fp-pfs-back', '‹ ' + FP.t('Conta')); back.type = 'button'; back.setAttribute('data-fp', 'convites-voltar'); back.addEventListener('click', goBack); f.appendChild(back);
+        f.appendChild(el('div', 'fp-sa-t', FP.t('Convites'))); f.appendChild(el('div', 'fp-sa-d', FP.t('Cada código cria uma conta, uma só vez, e vale 30 dias.')));
+        var nl = el('div'), lab = el('label', 'fp-pfs-lab', FP.t('Nota (opcional)')), inp = el('input', 'fp-pf-input'); lab.htmlFor = inp.id = 'fp-inv-note'; lab.style.display = 'block';
+        inp.type = 'text'; inp.maxLength = 40; inp.autocomplete = 'off'; inp.placeholder = FP.t('Para quem é'); inp.setAttribute('data-fp', 'convite-nota'); nl.appendChild(lab); nl.appendChild(inp); f.appendChild(nl);
+        var go = el('button', 'fp-pf-btn is-main', FP.t('Criar código')); go.type = 'button'; go.setAttribute('data-fp', 'convite-criar'); f.appendChild(go);
+        var err = el('div', 'fp-pf-err'); err.setAttribute('role', 'alert'); err.hidden = true; f.appendChild(err);
+        var shown = el('div', 'fp-inv-new'); shown.setAttribute('role', 'status'); shown.hidden = true; f.appendChild(shown);
+        var list = el('div', 'fp-pfs-list'); f.appendChild(list);
+        var fresh = '';   // id do código que está à vista
+        function fail(e) { err.textContent = e && e.api && e.api.code === 15 ? FP.t('Já tens 20 códigos por usar. Cancela um para criar outro.') : FP.t('Sem ligação. Tenta outra vez.'); err.hidden = false; }
+        function show(r) {
+            fresh = r.id; shown.replaceChildren(); shown.hidden = false;
+            var code = el('div', 'fp-inv-code', r.code); code.setAttribute('data-fp', 'convite-codigo'); code.setAttribute('translate', 'no'); shown.appendChild(code);
+            shown.appendChild(el('div', 'fp-sa-d', FP.t('Guarda-o agora: por segurança não volta a aparecer.')));
+            var acts = el('div', 'fp-pfs-acts'), cp = el('button', 'fp-pf-btn', FP.t('Copiar')); cp.type = 'button'; cp.setAttribute('data-fp', 'convite-copiar');
+            cp.addEventListener('click', function () { copyText(r.code).then(function () { cp.textContent = FP.t('Copiado'); }, function () { FP.toast('error', FP.t('Não foi possível copiar')); }); });
+            acts.appendChild(cp);
+            if (navigator.share) {   // partilha do sistema, onde o navegador a tem; senão fica só o «Copiar»
+                var sh = el('button', 'fp-pf-btn', FP.t('Partilhar')); sh.type = 'button'; sh.setAttribute('data-fp', 'convite-partilhar');
+                sh.addEventListener('click', function () { navigator.share({ text: FP.t('Código de convite do FramePlay: {c} (vale 30 dias, serve uma vez).', { c: r.code }) }).catch(function () {}); });
+                acts.appendChild(sh);
+            }
+            shown.appendChild(acts);
+            try { shown.scrollIntoView({ block: 'nearest' }); } catch (e) {}
+        }
+        function paint(r) {
+            list.replaceChildren();
+            var all = (r && r.invites) || [];
+            if (!all.length) list.appendChild(el('div', 'fp-sa-d', FP.t('Ainda não criaste nenhum código.')));
+            all.forEach(function (i) {
+                var row = el('div', 'fp-inv-row'), d = el('div', 'fp-inv-d'); row.setAttribute('data-fp', 'convite-' + i.id); row.setAttribute('data-state', i.state);
+                d.appendChild(el('div', 'fp-pfs-name', i.note || FP.t('Sem nota')));
+                var sub = el('div', 'fp-pfs-r'), hint = el('span', '', i.hint + '-····-····'); hint.setAttribute('translate', 'no'); sub.appendChild(hint); sub.appendChild(el('span', '', inviteState(i))); d.appendChild(sub); row.appendChild(d);
+                if (i.state === 'active') {
+                    var x = el('button', 'fp-pf-btn fp-pfs-del', FP.t('Cancelar')); x.type = 'button'; x.setAttribute('data-fp', 'convite-cancelar-' + i.id);
+                    x.addEventListener('click', function () {
+                        FP.confirmBox(FP.t('Cancelar o convite «{n}»? O código deixa de funcionar.', { n: i.note || i.hint }), FP.t('Cancelar convite'), function () {
+                            err.hidden = true;
+                            FP.api.inviteCancel(i.id).then(function () { if (fresh === i.id) shown.hidden = true; load(); }, function (e) { fail(e); load(); });
+                        }, 'convite-confirmar');
+                    }); row.appendChild(x);
+                }
+                list.appendChild(row);
+            });
+        }
+        function load() { FP.api.inviteList().then(paint, fail); }
+        function make() {
+            if (go.disabled) return;
+            go.disabled = true; err.hidden = true;
+            FP.api.inviteCreate(inp.value.trim()).then(function (r) { go.disabled = false; inp.value = ''; show(r); load(); }, function (e) { go.disabled = false; fail(e); });
+        }
+        go.addEventListener('click', make); inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); make(); } });
+        body.replaceChildren(wrap); load();
+    }
+
     // "Tradução no aparelho" (telemóvel e Mac; a TV nunca traduz): quando não há legenda em português, traduz a inglesa no próprio aparelho, em segundo plano
     function translateCard() {
         var mac = /GabiFlixApp\/mac/.test(navigator.userAgent), g = el('div', 'fp-sa-grid'), c = el('div', 'fp-sa-card'), top = el('div', 'fp-sa-top'), ic = el('span', 'fp-sa-ic'), cw = el('div', 'fp-sa-ctl'), sg = el('div', 'fp-set-seg');
@@ -203,10 +282,18 @@
             if (!list.some(function (x) { return x.id === id; })) id = 'conta';
             [].forEach.call(tabs.children, function (t) { var on = t.dataset.id === id; t.classList.toggle('is-on', on); t.setAttribute('aria-selected', on ? 'true' : 'false'); });
             body.replaceChildren();
-            if (id === 'conta') { var g = el('div', 'fp-sa-grid'), c = el('div', 'fp-sa-card fp-sa-wide'); c.appendChild(account()); g.appendChild(c); body.appendChild(g); if (FP.dl && FP.dl.supported()) body.appendChild(downloadsCard()); body.appendChild(versionLine()); if (FP.win) body.appendChild(diagnosticsLine()); }
+            if (id === 'conta') { var g = el('div', 'fp-sa-grid'), c = el('div', 'fp-sa-card fp-sa-wide'); c.appendChild(account()); g.appendChild(c); body.appendChild(g); invitesSlot(); if (FP.dl && FP.dl.supported()) body.appendChild(downloadsCard()); body.appendChild(versionLine()); if (FP.win) body.appendChild(diagnosticsLine()); }
             else if (id === 'perfis') { profilesCard(body, function (t) { var tb = tabs.querySelector('[data-id=perfis]'); if (tb) tb.textContent = t; }); }
             else if (id === 'interface') { body.appendChild(langCard()); body.appendChild(zoomCard()); body.appendChild(amoledCard()); body.appendChild(audioCard()); }
             else if (id === 'leitor') { if (FP.hasNative()) body.appendChild(translateCard()); if (hasSubtitleTest()) body.appendChild(subtitleTestCard()); }
+        }
+        // «Convites» só para o dono: mostra-se logo pelo que ficou guardado e confirma-se com a conta
+        function invitesSlot() {
+            if (!FP.api.signedIn()) return;
+            var slot = el('div'); body.appendChild(slot);
+            function fill(on) { if (!on) slot.replaceChildren(); else if (!slot.firstChild) slot.appendChild(inviteRow(function () { invitesView(body, function () { show('conta'); }); })); }
+            fill(FP.api.isAdmin());
+            if (!FP.offline) FP.api.refreshAdmin().then(fill, function () {});
         }
         list.forEach(function (s) { var t = el('button', 'fp-sa-tab', s.title); t.type = 'button'; t.setAttribute('role', 'tab'); t.dataset.id = s.id; t.setAttribute('data-fp', 'tab-' + s.id); t.addEventListener('click', function () { show(s.id); }); tabs.appendChild(t); });
         page.appendChild(tabs); page.appendChild(body); show((/[?&]sec=(\w+)/.exec(location.hash) || [])[1] || 'conta');

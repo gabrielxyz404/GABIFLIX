@@ -15,6 +15,8 @@
         if (c === 3) return FP.t('Esta conta não está autorizada no FramePlay.');
         if (c === 4) return FP.t('A palavra-passe tem de ter entre 8 e 200 caracteres.');
         if (c === 5) return FP.t('Já existe uma conta com este e-mail. Usa «Entrar».');
+        if (c === 13) return FP.t('Esse código não serve. Confirma-o ou pede um novo.');
+        if (c === 14) return FP.t('Esse e-mail não parece certo.');
         if (c === 429 || (e && e.status === 429)) return FP.t('Demasiadas tentativas. Tenta daqui a 15 minutos.');
         return FP.t('Sem ligação. Tenta outra vez.');
     }
@@ -55,7 +57,19 @@
         email: function () { return auth ? auth.email : ''; },
         errText: errText,
         login: function (email, password) { return enter('login', { type: 'Login', email: email, password: password, facebook: false }, email); },
-        register: function (email, password) { return enter('register', { type: 'Register', email: email, password: password }, email); },
+        register: function (email, password, invite) { var b = { type: 'Register', email: email, password: password }; if (invite) b.invite = invite; return enter('register', b, email); },
+        // convites: só o dono os vê (o servidor é que manda; isto só decide se a linha aparece). Fica guardado com a sessão para não piscar.
+        isAdmin: function () { return !!(auth && auth.admin); },
+        refreshAdmin: function () {
+            var mine = auth;
+            return api.getUser().then(function (u) {
+                if (auth === mine && u && !!u.admin !== !!auth.admin) { auth.admin = !!u.admin; FP.ls.setJSON(KEY, auth); }
+                return api.isAdmin();
+            });
+        },
+        inviteCreate: function (note) { return call('inviteCreate', { type: 'InviteCreate', note: note }); },
+        inviteList: function () { return call('inviteList', { type: 'InviteList' }); },
+        inviteCancel: function (id) { return call('inviteCancel', { type: 'InviteCancel', id: id }); },
         logout: function () {
             if (FP.emUso) FP.emUso.stop();
             auth = null;

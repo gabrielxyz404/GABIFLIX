@@ -10,6 +10,9 @@ Interface própria do FramePlay: JS e CSS simples, sem build, servidos tal como 
 
 - Ecrãs da UI nova: Início, ficha, Pesquisar, Mais Tarde, Definições (conta, zoom da interface e, na app Android, o Teste de legendas), Addons, login/intro e Página não encontrada.
 
+## Códigos de convite
+No «Criar conta» há o campo «Código de convite» (não é preciso se o e-mail já estiver autorizado no servidor). Em Definições > Conta, a linha «Convites» aparece só ao dono (`admin` em `getUser`): criar com nota, ver o código uma única vez, «Copiar», «Partilhar» (só onde há `navigator.share`), lista com o estado e «Cancelar» com confirmação. A TV não cria contas por convite. Servidor: `cloudflare/contas/README.md`. Prova: `tools/ui-propria-test/convites.py`.
+
 ## Módulos
 `api.js` (conta própria FramePlay, Cloudflare), `addons.js` (manifestos, fontes, Cinemeta), `sources.js` (filtros e ordem iguais aos da TV), `store.js` (biblioteca e progresso), `player.js` (ponte nativa), `scale.js` (zoom da interface e `FP.settings`), `router.js`, `shell.js`, vistas `v-*.js`. Os ícones são de traço próprio (`FP.line`, em `shell.js`).
 

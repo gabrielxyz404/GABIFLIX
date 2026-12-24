@@ -1,12 +1,15 @@
 // FramePlay contas: subconjunto compatível da API api.strem.io (POST /api/<método>, corpo {type, authKey, ...}, resposta {result} ou {error:{message,code}}).
 // Os clientes só trocam o endereço base. Cloudflare Worker + D1 (binding DB). Segredo: ALLOWED_EMAILS (lista separada por vírgulas; registo fechado por omissão).
-// Variável opcional: EXTRA_ORIGINS (origens extra para CORS, separadas por vírgulas). Nada daqui regista emails, palavras-passe, authKeys nem addons.
+// Fora da lista só se cria conta com um código de convite do dono (tabela admins).
+// Variável opcional: EXTRA_ORIGINS (origens extra para CORS, separadas por vírgulas). Nada daqui regista emails, palavras-passe, authKeys, códigos de convite nem addons.
 
 const ORIGINS = ['https://gabrielxyz404.github.io'];
 const ITER = 100000;                 // máximo que o WebCrypto do Workers aceita no PBKDF2
 const FAIL_EMAIL = 5, FAIL_IP = 20, WINDOW_MS = 15 * 60 * 1000;
 const MAX_BODY = 8 * 1024 * 1024, MAX_CHANGES = 5000, MAX_ADDONS = 300, CHUNK = 40;
 const COLLECTIONS = new Set(['libraryItem']);
+// convites: 12 letras/números sem os ambíguos (0 O 1 I) = 60 bits; um código serve uma vez e vale 30 dias
+const INVITE_ABC = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ', INVITE_LEN = 12, INVITE_TTL = 30 * 24 * 3600 * 1000, MAX_INVITES = 20, INVITE_NOTE = 40;
 
 const enc = new TextEncoder();
 const iso = () => new Date().toISOString();
@@ -47,6 +50,13 @@ function reply(body, origin, status = 200) {
 const normEmail = (e) => String(e || '').trim().toLowerCase();
 const userOut = (u) => ({ _id: u.id, email: u.email, fbId: null, avatar: null, gender: null, anonymous: false, dateRegistered: u.created, lastModified: u.created, premium_expire: null });
 
+// dono = quem está na tabela admins. Sem a tabela (schema ainda por aplicar) ninguém é dono e o resto continua a funcionar
+async function isAdmin(env, userId) {
+  try { return !!(await env.DB.prepare('SELECT 1 AS x FROM admins WHERE user_id = ?').bind(userId).first()); } catch (e) { return false; }
+}
+// o campo admin só aparece para o dono (as outras contas recebem o mesmo de sempre)
+const userFull = async (env, u) => ((await isAdmin(env, u.id)) ? { ...userOut(u), admin: true } : userOut(u));
+
 async function newSession(env, userId) {
   const key = hex(rand(32)), t = iso();
   await env.DB.prepare('INSERT INTO sessions (hash, user_id, created, last_used) VALUES (?, ?, ?, ?)').bind(await sha256hex(key), userId, t, t).run();
@@ -84,7 +94,7 @@ async function login(env, body, ip) {
   const ok = await checkPass(pass, u && u.pass);
   if (!u || !ok) { await fail(env, [ke, ki]); throw new ApiError('Invalid user or password', 2); }
   await env.DB.prepare('DELETE FROM login_attempts WHERE k = ?').bind(ke).run();
-  return { authKey: await newSession(env, u.id), user: userOut(u) };
+  return { authKey: await newSession(env, u.id), user: await userFull(env, u) };
 }
 
 async function register(env, body, ip) {
@@ -92,12 +102,77 @@ async function register(env, body, ip) {
   const allowed = String(env.ALLOWED_EMAILS || '').split(',').map(normEmail).filter(Boolean);
   const ki = 'i:' + ip;
   await tooMany(env, [[ki, FAIL_IP]]);
+  // um email autorizado entra como sempre (o código, se vier, é ignorado e não se gasta); os outros precisam de um convite
+  const code = typeof body.invite === 'string' ? body.invite : '';
+  if (email && !allowed.includes(email) && code.trim()) return registerInvite(env, email, pass, code, ki);
   if (!email || !allowed.includes(email)) { await fail(env, [ki]); throw new ApiError('Registration is closed', 3); }
   if (pass.length < 8 || pass.length > 200) throw new ApiError('Password must have 8 to 200 characters', 4);
   if (await env.DB.prepare('SELECT 1 AS x FROM users WHERE email = ?').bind(email).first()) throw new ApiError('Account already exists', 5);
   const id = hex(rand(12)), t = iso();
   await env.DB.prepare('INSERT INTO users (id, email, pass, created) VALUES (?, ?, ?, ?)').bind(id, email, await hashPass(pass), t).run();
   return { authKey: await newSession(env, id), user: userOut({ id, email, created: t }) };
+}
+
+// ---------- convites ----------
+const cleanCode = (v) => String(v).toUpperCase().replace(/[\s\p{Pd}]+/gu, '');   // espaços, hífenes (e travessões) e maiúsculas não contam
+// válido: por usar, não cancelado, dentro do prazo e criado por alguém que ainda é dono
+const INVITE_OK = 'hash = ? AND used IS NULL AND cancelled IS NULL AND expires > ? AND created_by IN (SELECT a.user_id FROM admins a JOIN users o ON o.id = a.user_id)';
+const badInvite = async (env, ki) => { await fail(env, [ki]); return new ApiError('Invalid invite code', 13); };   // igual para errado, gasto, expirado ou cancelado
+
+async function registerInvite(env, email, pass, raw, ki) {
+  if (!/^\S+@\S+\.\S+$/.test(email) || email.length > 254) { await fail(env, [ki]); throw new ApiError('Invalid email', 14); }
+  if (pass.length < 8 || pass.length > 200) throw new ApiError('Password must have 8 to 200 characters', 4);
+  const code = cleanCode(raw), hash = code.length === INVITE_LEN ? await sha256hex(code) : '', now = Date.now();
+  if (!hash || !(await env.DB.prepare(`SELECT 1 AS x FROM invites WHERE ${INVITE_OK}`).bind(hash, now).first())) throw await badInvite(env, ki);
+  const exists = () => env.DB.prepare('SELECT 1 AS x FROM users WHERE email = ?').bind(email).first();
+  const taken = async () => { await fail(env, [ki]); return new ApiError('Account already exists', 5); };   // não gasta o código
+  if (await exists()) throw await taken();
+  const id = hex(rand(12)), t = new Date(now).toISOString(), key = hex(rand(32));
+  const stored = await hashPass(pass), keyHash = await sha256hex(key);
+  // uma só transação: a conta só nasce se o código ainda servir, e o código só se gasta se a conta nasceu. Se algo falhar, nada fica.
+  // Dois pedidos ao mesmo tempo com o mesmo código: o segundo já o encontra usado e não insere nada.
+  let res;
+  try {
+    res = await env.DB.batch([
+      env.DB.prepare(`INSERT INTO users (id, email, pass, created) SELECT ?, ?, ?, ? WHERE EXISTS (SELECT 1 FROM invites WHERE ${INVITE_OK})`).bind(id, email, stored, t, hash, now),
+      env.DB.prepare(`UPDATE invites SET used = ? WHERE ${INVITE_OK} AND EXISTS (SELECT 1 FROM users WHERE id = ?)`).bind(now, hash, now, id),
+      env.DB.prepare('INSERT INTO sessions (hash, user_id, created, last_used) SELECT ?, ?, ?, ? WHERE EXISTS (SELECT 1 FROM users WHERE id = ?)').bind(keyHash, id, t, t, id),
+    ]);
+  } catch (e) { if (await exists()) throw await taken(); throw e; }
+  if (!(res[0].meta.changes > 0 && res[1].meta.changes > 0)) throw await badInvite(env, ki);
+  return { authKey: key, user: userOut({ id, email, created: t }) };
+}
+
+async function owner(env, body) {
+  const u = await authed(env, body);
+  if (!(await isAdmin(env, u.id))) throw new ApiError('Not allowed', 403);
+  return u;
+}
+const isoMs = (ms) => (ms ? new Date(ms).toISOString() : null);
+function inviteOut(r, now) {
+  const state = r.used ? 'used' : r.cancelled ? 'cancelled' : r.expires <= now ? 'expired' : 'active';
+  return { id: r.id, hint: r.hint, note: r.note, state, created: isoMs(r.created), expires: isoMs(r.expires), used: isoMs(r.used), cancelled: isoMs(r.cancelled) };
+}
+async function inviteCreate(env, u, body) {
+  const now = Date.now(), id = hex(rand(6)), note = short(body.note, INVITE_NOTE);
+  const code = [...rand(INVITE_LEN)].map((x) => INVITE_ABC[x & 31]).join('');
+  // o INSERT confirma o limite na própria instrução (dois pedidos em paralelo não passam dos 20)
+  const r = await env.DB.prepare(`INSERT INTO invites (id, hash, hint, note, created_by, created, expires)
+    SELECT ?, ?, ?, ?, ?, ?, ? WHERE (SELECT COUNT(*) FROM invites WHERE used IS NULL AND cancelled IS NULL AND expires > ?) < ${MAX_INVITES}`)
+    .bind(id, await sha256hex(code), code.slice(0, 4), note, u.id, now, now + INVITE_TTL, now).run();
+  if (!r.meta.changes) throw new ApiError('Invite limit reached', 15);
+  // o código em claro só sai nesta resposta; a base guarda o hash
+  return { id, code: code.match(/.{4}/g).join('-'), note, expires: isoMs(now + INVITE_TTL) };
+}
+async function inviteList(env) {
+  const now = Date.now();
+  const rows = (await env.DB.prepare('SELECT id, hint, note, created, expires, used, cancelled FROM invites ORDER BY created DESC, rowid DESC LIMIT 100').all()).results;
+  return { invites: rows.map((r) => inviteOut(r, now)), max: MAX_INVITES };
+}
+async function inviteCancel(env, body) {
+  const r = await env.DB.prepare('UPDATE invites SET cancelled = ? WHERE id = ? AND used IS NULL AND cancelled IS NULL').bind(Date.now(), String(body.id || '')).run();
+  if (!r.meta.changes) throw new ApiError('Invite not found', 16);
+  return { success: true };
 }
 
 async function logout(env, body) {
@@ -254,7 +329,10 @@ const METHODS = {
   login: (env, b, ip) => login(env, b, ip),
   register: (env, b, ip) => register(env, b, ip),
   logout: (env, b) => logout(env, b),
-  getUser: async (env, b) => userOut(await authed(env, b)),
+  getUser: async (env, b) => userFull(env, await authed(env, b)),
+  inviteCreate: async (env, b) => inviteCreate(env, await owner(env, b), b),
+  inviteList: async (env, b) => { await owner(env, b); return inviteList(env); },
+  inviteCancel: async (env, b) => { await owner(env, b); return inviteCancel(env, b); },
   addonCollectionGet: async (env, b) => addonCollectionGet(env, await authed(env, b)),
   addonCollectionSet: async (env, b) => addonCollectionSet(env, await authed(env, b), b),
   datastoreGet: async (env, b) => datastoreGet(env, await authed(env, b), b),

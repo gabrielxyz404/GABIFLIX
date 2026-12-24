@@ -9,15 +9,20 @@ function fakeD1() {
   const db = new DatabaseSync(':memory:');
   db.exec('PRAGMA foreign_keys = ON');
   db.exec(readFileSync(new URL('./schema.sql', import.meta.url), 'utf8'));
-  const stmt = (sql, args = []) => ({
-    bind: (...a) => stmt(sql, a),
-    first: async () => db.prepare(sql).get(...args) ?? null,
-    all: async () => ({ results: db.prepare(sql).all(...args) }),
-    run: async () => { db.prepare(sql).run(...args); return { success: true }; },
-  });
+  const stmt = (sql, args = []) => {
+    const exec = () => ({ success: true, meta: { changes: Number(db.prepare(sql).run(...args).changes) } });
+    return {
+      bind: (...a) => stmt(sql, a),
+      first: async () => db.prepare(sql).get(...args) ?? null,
+      all: async () => ({ results: db.prepare(sql).all(...args) }),
+      run: async () => exec(),
+      exec,
+    };
+  };
   return {
     prepare: (sql) => stmt(sql),
-    batch: async (list) => { db.exec('BEGIN'); try { for (const s of list) await s.run(); db.exec('COMMIT'); } catch (e) { db.exec('ROLLBACK'); throw e; } return []; },
+    // como na D1, o lote é uma transação que corre inteira sem outros pedidos pelo meio
+    batch: async (list) => { db.exec('BEGIN'); try { const r = list.map((s) => s.exec()); db.exec('COMMIT'); return r; } catch (e) { db.exec('ROLLBACK'); throw e; } },
     raw: db,
   };
 }
@@ -316,3 +321,168 @@ test('em uso: isolado por conta, exige sessão e dados válidos', async () => {
   assert.equal((await call(env, 'playingList', { authKey: 'f'.repeat(64), deviceId: 'x' })).error.code, 1);
   for (const bad of [{ provider: 'ad' }, { device: 'carro' }, { deviceId: 'x' }]) assert.equal((await call(env, 'playingStart', play(a, bad))).error.code, 12);
 });
+
+// ---------- convites (só dados inventados) ----------
+const FRIEND = 'amigo@exemplo.pt', PASS = 'palavra-passe-1';
+const count = (env, sql) => env.DB.raw.prepare(sql).get().n;
+const users = (env) => count(env, 'SELECT COUNT(*) n FROM users');
+const usedInvites = (env) => count(env, 'SELECT COUNT(*) n FROM invites WHERE used IS NOT NULL');
+async function mkOwner() {
+  const env = mk(), owner = await reg(env, A);
+  env.DB.raw.prepare('INSERT INTO admins (user_id) SELECT id FROM users WHERE email = ?').run(A);
+  return { env, owner };
+}
+const create = async (env, authKey, note) => (await call(env, 'inviteCreate', { authKey, note })).result;
+const list = async (env, authKey) => (await call(env, 'inviteList', { authKey })).result.invites;
+const join = (env, invite, email = FRIEND, extra = {}, headers) => call(env, 'register', { type: 'Register', email, password: PASS, invite, ...extra }, headers);
+
+test('convites: admin só aparece ao dono (login e getUser)', async () => {
+  const { env, owner } = await mkOwner(), other = await reg(env, B);
+  assert.equal((await call(env, 'getUser', { authKey: owner })).result.admin, true);
+  assert.equal((await call(env, 'login', { email: A, password: PASS })).result.user.admin, true);
+  assert.equal('admin' in (await call(env, 'getUser', { authKey: other })).result, false);
+  assert.equal('admin' in (await call(env, 'login', { email: B, password: PASS })).result.user, false);
+});
+
+test('convites: conta normal e sem sessão não criam, listam nem cancelam', async () => {
+  const { env, owner } = await mkOwner(), other = await reg(env, B);
+  const c = await create(env, owner);
+  for (const m of ['inviteCreate', 'inviteList', 'inviteCancel']) {
+    assert.equal((await call(env, m, { authKey: other, id: c.id })).error.code, 403, m);
+    assert.equal((await call(env, m, { id: c.id })).error.code, 1, m);
+  }
+  assert.equal(count(env, 'SELECT COUNT(*) n FROM invites'), 1);
+  assert.equal((await list(env, owner))[0].state, 'active');
+});
+
+test('convites: código legível, só o hash na base, sem email de quem usou', async () => {
+  const { env, owner } = await mkOwner();
+  const c = await create(env, owner, '  Para   a Maria  ' + 'x'.repeat(60));
+  assert.match(c.code, /^[2-9A-HJ-NP-Z]{4}-[2-9A-HJ-NP-Z]{4}-[2-9A-HJ-NP-Z]{4}$/);
+  assert.equal(c.note.length, 40); assert.ok(c.note.startsWith('Para a Maria'));
+  const days = (Date.parse(c.expires) - Date.now()) / 86400000; assert.ok(days > 29.9 && days <= 30);
+  const codes = new Set([c.code]); for (let i = 0; i < 15; i++) codes.add((await create(env, owner)).code); assert.equal(codes.size, 16);
+  assert.ok((await join(env, c.code)).result.authKey);
+  const dump = JSON.stringify(env.DB.raw.prepare('SELECT * FROM invites').all());
+  assert.ok(!dump.includes(c.code.replaceAll('-', '')) && !dump.includes(c.code) && !dump.includes('@'));
+  const l = await list(env, owner), row = l.find((x) => x.id === c.id);
+  assert.equal(row.hint, c.code.slice(0, 4)); assert.equal(row.state, 'used'); assert.ok(row.used);
+  assert.ok(!JSON.stringify(l).includes('@') && l.every((x) => !('code' in x) && !('hash' in x)));
+});
+
+test('convites: criar conta com o código (espaços, hífenes e minúsculas não contam), que serve uma vez', async () => {
+  const { env, owner } = await mkOwner(), c = await create(env, owner);
+  const r = await join(env, '  ' + c.code.toLowerCase().replaceAll('-', ' – ') + ' ', ' Amigo@Exemplo.pt ');
+  assert.ok(r.result, JSON.stringify(r)); assert.equal(r.result.user.email, FRIEND); assert.equal('admin' in r.result.user, false);
+  assert.equal((await call(env, 'getUser', { authKey: r.result.authKey })).result.email, FRIEND);
+  assert.ok((await call(env, 'login', { email: FRIEND, password: PASS })).result.authKey);
+  assert.equal((await join(env, c.code, 'outro@exemplo.pt')).error.code, 13);
+  assert.equal(users(env), 2);
+});
+
+test('convites: dois registos ao mesmo tempo com o mesmo código, só um passa', async () => {
+  const { env, owner } = await mkOwner(), c = await create(env, owner);
+  const rs = await Promise.all([join(env, c.code, 'um@exemplo.pt'), join(env, c.code, 'dois@exemplo.pt')]);
+  assert.equal(rs.filter((r) => r.result).length, 1, JSON.stringify(rs));
+  assert.equal(rs.find((r) => r.error).error.code, 13);
+  assert.equal(users(env), 2); assert.equal(usedInvites(env), 1);
+  assert.equal(count(env, 'SELECT COUNT(*) n FROM sessions'), 2);
+});
+
+test('convites: dois registos ao mesmo tempo com o mesmo email não gastam dois códigos', async () => {
+  const { env, owner } = await mkOwner(), c1 = await create(env, owner), c2 = await create(env, owner);
+  const rs = await Promise.all([join(env, c1.code), join(env, c2.code)]);
+  assert.equal(rs.filter((r) => r.result).length, 1, JSON.stringify(rs));
+  assert.equal(rs.find((r) => r.error).error.code, 5);
+  assert.equal(usedInvites(env), 1); assert.equal(users(env), 2);
+});
+
+test('convites: a mesma mensagem para errado, gasto, expirado e cancelado', async () => {
+  const { env, owner } = await mkOwner();
+  const used = await create(env, owner), old = await create(env, owner), gone = await create(env, owner);
+  assert.ok((await join(env, used.code, 'u@exemplo.pt')).result);
+  env.DB.raw.prepare('UPDATE invites SET expires = ? WHERE id = ?').run(Date.now() - 1, old.id);
+  assert.equal((await call(env, 'inviteCancel', { authKey: owner, id: gone.id })).result.success, true);
+  const errs = [];
+  for (const code of ['AAAA-AAAA-AAAA', 'curto', used.code, old.code, gone.code]) errs.push((await join(env, code)).error);
+  assert.deepEqual(new Set(errs.map((e) => e.code + ' ' + e.message)), new Set(['13 Invalid invite code']));
+  assert.equal(users(env), 2);
+  assert.deepEqual((await list(env, owner)).map((x) => x.state).sort(), ['cancelled', 'expired', 'used']);
+  for (const id of [used.id, gone.id, 'nao-existe']) assert.equal((await call(env, 'inviteCancel', { authKey: owner, id })).error.code, 16);
+});
+
+test('convites: email já existente, palavra-passe curta ou email mau não gastam o código', async () => {
+  const { env, owner } = await mkOwner(), c = await create(env, owner);
+  const c0 = await create(env, owner); assert.ok((await join(env, c0.code, 'ja@exemplo.pt')).result);
+  assert.equal((await join(env, c.code, 'ja@exemplo.pt')).error.code, 5);
+  assert.equal((await join(env, c.code, FRIEND, { password: 'curta' })).error.code, 4);
+  assert.equal((await join(env, c.code, 'sem-arroba')).error.code, 14);
+  assert.equal(usedInvites(env), 1);
+  assert.ok((await join(env, c.code)).result);
+});
+
+test('convites: se a criação da conta falhar, o código não se perde', async () => {
+  const { env, owner } = await mkOwner(), c = await create(env, owner);
+  env.DB.raw.exec("CREATE TRIGGER avaria BEFORE INSERT ON sessions BEGIN SELECT RAISE(ABORT, 'avaria'); END");
+  assert.equal((await join(env, c.code)).status, 500);
+  assert.equal(users(env), 1); assert.equal(usedInvites(env), 0);
+  env.DB.raw.exec('DROP TRIGGER avaria');
+  assert.ok((await join(env, c.code)).result);
+});
+
+test('convites: email autorizado continua a entrar sem código e não gasta o que mandar', async () => {
+  const { env, owner } = await mkOwner(), c = await create(env, owner);
+  assert.ok((await join(env, c.code, B)).result);
+  assert.equal(usedInvites(env), 0);
+  assert.equal((await join(env, '', 'intruso@exemplo.pt')).error.code, 3);
+  assert.equal((await join(env, '   ', 'intruso@exemplo.pt')).error.code, 3);
+  assert.equal((await call(env, 'register', { email: 'intruso@exemplo.pt', password: PASS, invite: 123 })).error.code, 3);
+});
+
+test('convites: falhas contam para o limite por IP', async () => {
+  const { env, owner } = await mkOwner(), c = await create(env, owner);
+  for (let i = 0; i < 20; i++) assert.equal((await join(env, 'ZZZZ-ZZZZ-ZZZZ')).error.code, 13);
+  assert.equal((await join(env, c.code)).error.code, 429);
+  assert.equal(usedInvites(env), 0);
+  assert.ok((await join(env, c.code, FRIEND, {}, { 'CF-Connecting-IP': '3.3.3.3' })).result);
+});
+
+test('convites: máximo 20 ativos, mesmo em paralelo; cancelar, usar ou expirar liberta', async () => {
+  const { env, owner } = await mkOwner(), ids = [];
+  for (let i = 0; i < 19; i++) ids.push(await create(env, owner));
+  const rs = await Promise.all([1, 2, 3].map(() => call(env, 'inviteCreate', { authKey: owner })));
+  assert.equal(rs.filter((r) => r.result).length, 1);
+  assert.ok(rs.filter((r) => r.error).every((r) => r.error.code === 15));
+  await call(env, 'inviteCancel', { authKey: owner, id: ids[0].id });
+  assert.ok(await create(env, owner));
+  assert.ok((await join(env, ids[1].code)).result);
+  assert.ok(await create(env, owner));
+  env.DB.raw.prepare('UPDATE invites SET expires = 1 WHERE id = ?').run(ids[2].id);
+  assert.ok(await create(env, owner));
+  assert.equal((await call(env, 'inviteCreate', { authKey: owner })).error.code, 15);
+});
+
+test('convites: dono apagado ou retirado de admins não deixa convites a funcionar', async () => {
+  for (const sql of ['DELETE FROM admins', `DELETE FROM users WHERE email = '${A}'`]) {
+    const { env, owner } = await mkOwner(), c = await create(env, owner);
+    env.DB.raw.exec(sql);
+    assert.equal((await join(env, c.code)).error.code, 13, sql);
+  }
+  const { env, owner } = await mkOwner(), c = await create(env, owner);
+  env.DB.raw.exec(`PRAGMA foreign_keys = OFF; DELETE FROM users WHERE email = '${A}'; PRAGMA foreign_keys = ON`);   // mesmo sem a cascata
+  assert.equal((await join(env, c.code)).error.code, 13);
+});
+
+test('convites: sem as tabelas novas (schema por aplicar) o resto continua a funcionar', async () => {
+  const env = mk(); env.DB.raw.exec('DROP TABLE invites; DROP TABLE admins');
+  const key = await reg(env, A);
+  assert.ok((await call(env, 'login', { email: A, password: PASS })).result.authKey);
+  assert.equal((await call(env, 'getUser', { authKey: key })).result.email, A);
+});
+
+test('convites: aplicar o schema de novo não apaga contas, donos nem convites', async () => {
+  const { env, owner } = await mkOwner(); await create(env, owner);
+  env.DB.raw.exec(readFileSync(new URL('./schema.sql', import.meta.url), 'utf8'));
+  assert.equal(users(env), 1); assert.equal((await list(env, owner)).length, 1);
+});
+

@@ -78,3 +78,15 @@
 .fp-mv-o .fp-pf-av { width: 52px; height: 52px; }
 .fp-mv-o span.n { max-width: 64px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .fp-mv-o:focus-visible { outline: 2px solid #fff; }
+/* Definições > Convites (só o dono) */
+.fp-inv-new { display: flex; flex-direction: column; gap: 12px; padding: 16px; border-radius: 14px; background: var(--fp-s2); text-align: center; }
+.fp-inv-new[hidden] { display: none; }
+.fp-inv-new .fp-pfs-acts { justify-content: center; }
+.fp-inv-code { font: 700 clamp(22px, 7.4vw, 36px)/1.2 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; letter-spacing: .02em; color: #fff; white-space: nowrap; user-select: all; -webkit-user-select: all; }
+[data-fp="convites"] .fp-pfs-back { min-height: 44px; align-self: flex-start; }
+.fp-inv-row { display: flex; align-items: center; gap: 12px; padding: 10px 4px; min-height: 48px; }
+.fp-inv-row + .fp-inv-row { border-top: 1px solid var(--fp-line); }
+.fp-inv-d { flex: 1; min-width: 0; }
+.fp-inv-d .fp-pfs-r { display: flex; flex-wrap: wrap; column-gap: 10px; white-space: normal; }
+.fp-inv-row[data-state="active"] .fp-pfs-r span + span { color: #86efac; }
+.fp-inv-row .fp-pf-btn { min-height: 44px; padding: 0 14px; font-size: 14px; flex: none; }

@@ -33,35 +33,43 @@
             i.addEventListener('input', function () { clear(key); });
             wrap.appendChild(lb2); wrap.appendChild(i); wrap.appendChild(er); form.appendChild(wrap); fields[key] = { i: i, er: er }; return i;
         }
-        function clear(key) { var f = fields[key]; f.er.hidden = true; f.er.textContent = ''; f.i.removeAttribute('aria-invalid'); f.i.removeAttribute('aria-describedby'); f.i.classList.remove('is-bad'); formErr.hidden = true; }
+        function clear(key) { var f = fields[key]; f.er.hidden = true; f.er.textContent = ''; f.i.removeAttribute('aria-invalid'); if (key === 'invite') f.i.setAttribute('aria-describedby', 'lg-invite-help'); else f.i.removeAttribute('aria-describedby'); f.i.classList.remove('is-bad'); formErr.hidden = true; }
         function bad(key, msg) { var f = fields[key]; f.er.textContent = msg; f.er.hidden = false; f.i.setAttribute('aria-invalid', 'true'); f.i.setAttribute('aria-describedby', f.er.id); f.i.classList.add('is-bad'); }
         var email = field('email', 'email', FP.t('E-mail'), 'username'), pass = field('pass', 'password', FP.t('Palavra-passe'), 'current-password'), conf = field('conf', 'password', FP.t('Confirmar palavra-passe'), 'new-password');
-        var creating = false; fields.conf.i.parentNode.hidden = true;
+        // código de convite (só ao criar): quem já tem o e-mail autorizado deixa em branco
+        var code = field('invite', 'text', FP.t('Código de convite'), 'off'); code.autocapitalize = 'characters'; code.spellcheck = false; code.maxLength = 24; code.placeholder = 'XXXX-XXXX-XXXX'; code.setAttribute('autocorrect', 'off');
+        var codeHelp = el('div', 'lg-help', FP.t('Se o teu e-mail já estiver autorizado, não precisas de código.')); codeHelp.id = 'lg-invite-help'; code.parentNode.insertBefore(codeHelp, fields.invite.er); code.setAttribute('aria-describedby', codeHelp.id);
+        var creating = false; fields.conf.i.parentNode.hidden = true; code.parentNode.hidden = true;
         var formErr = el('div', 'lg-err lg-err-form'); formErr.setAttribute('role', 'alert'); formErr.setAttribute('data-fp', 'login-error'); formErr.hidden = true; form.appendChild(formErr);
         var btn = el('button', 'fp-intro-btn'); btn.type = 'submit'; btn.setAttribute('data-fp', 'login-submit');
         var spin = el('span', 'lg-spin'); spin.setAttribute('aria-hidden', 'true'); btn.appendChild(spin);
         var label = el('span', 'fp-intro-btn-label', FP.t('Entrar')); btn.appendChild(label);
         form.appendChild(btn);
         var busy = false;
-        function setBusy(on) { busy = on; btn.classList.toggle('is-busy', on); btn.setAttribute('aria-busy', on ? 'true' : 'false'); label.textContent = on ? FP.t(creating ? 'A criar a conta…' : 'A entrar…') : FP.t(creating ? 'Criar conta' : 'Entrar'); email.readOnly = pass.readOnly = conf.readOnly = on; }
+        function setBusy(on) { busy = on; btn.classList.toggle('is-busy', on); btn.setAttribute('aria-busy', on ? 'true' : 'false'); label.textContent = on ? FP.t(creating ? 'A criar a conta…' : 'A entrar…') : FP.t(creating ? 'Criar conta' : 'Entrar'); email.readOnly = pass.readOnly = conf.readOnly = code.readOnly = on; }
         function setMode(c) {
-            creating = c; fields.conf.i.parentNode.hidden = !c; conf.value = ''; clear('email'); clear('pass'); clear('conf');
+            creating = c; fields.conf.i.parentNode.hidden = code.parentNode.hidden = !c; conf.value = ''; clear('email'); clear('pass'); clear('conf'); clear('invite');
             pass.autocomplete = c ? 'new-password' : 'current-password'; label.textContent = FP.t(c ? 'Criar conta' : 'Entrar'); toggle.textContent = FP.t(c ? 'Já tenho conta' : 'Criar conta');
             page.classList.toggle('is-create', c);
         }
         form.addEventListener('submit', function (e) {
             e.preventDefault();
             if (busy) return;
-            var em = email.value.trim(), pw = pass.value, first = null;
-            clear('email'); clear('pass'); clear('conf');
+            var em = email.value.trim(), pw = pass.value, inv = creating ? code.value.trim() : '', first = null;
+            clear('email'); clear('pass'); clear('conf'); clear('invite');
             if (!em) { bad('email', FP.t('Escreve o teu e-mail.')); first = email; } else if (!/^\S+@\S+\.\S+$/.test(em)) { bad('email', FP.t('Esse e-mail não parece certo.')); first = email; }
             if (!pw) { bad('pass', FP.t('Escreve a palavra-passe.')); first = first || pass; }
             if (creating && pw && pw.length < 8) { bad('pass', FP.t('Mínimo de 8 caracteres.')); first = first || pass; }
             if (creating && pw && conf.value !== pw) { bad('conf', FP.t('As palavras-passe não são iguais.')); first = first || conf; }
+            if (inv && inv.replace(/[\s\-\u2010-\u2015]/g, '').length !== 12) { bad('invite', FP.t('O código tem 12 letras e números.')); first = first || code; }
             if (first) { try { first.focus(); } catch (x) {} return; }
             setBusy(true);
-            FP.api[creating ? 'register' : 'login'](em, pw).then(function () { setBusy(false); FP.store.start(); FP.router.go('#/'); }, function (ex) {
-                setBusy(false); formErr.textContent = (ex && ex.message) || FP.t('Sem ligação. Tenta outra vez.'); formErr.hidden = false;
+            (creating ? FP.api.register(em, pw, inv) : FP.api.login(em, pw)).then(function () { setBusy(false); FP.store.start(); FP.router.go('#/'); }, function (ex) {
+                setBusy(false);
+                var c = ex && ex.api && ex.api.code;
+                // o que é do código aparece junto ao campo do código
+                if (creating && (c === 13 || (c === 3 && !inv))) { bad('invite', c === 13 ? ex.message : FP.t('Este e-mail não está autorizado. Escreve um código de convite.')); try { code.focus(); } catch (x) {} return; }
+                formErr.textContent = (ex && ex.message) || FP.t('Sem ligação. Tenta outra vez.'); formErr.hidden = false;
             });
         });
         var toggle = el('button', 'fp-intro-skip', FP.t('Criar conta')); toggle.type = 'button'; toggle.setAttribute('data-fp', 'login-toggle');
