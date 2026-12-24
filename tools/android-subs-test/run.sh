@@ -804,7 +804,7 @@ if [ "$P" = tel ]; then
     sleep 25; pause; show_controls; snap "30-$1-comandos"; texts "$1-comandos"
     click "$2"; sleep 1; snap "31-$1-painel"; texts "$1-painel"
     grep -q "$4" "$OUT/$(printf %02d $N)-$P-$1-painel.txt" || { note "FALHA TEXTOS $1: o painel das legendas não está na língua"; TXFAIL=1; }
-    grep -qE "Legendas|Fechar|Reportar|Sincronizar auto|Ajuste manual|Repor" "$OUT/$(printf %02d $N)-$P-$1-painel.txt" && { note "FALHA TEXTOS $1: ficou português no painel"; TXFAIL=1; }
+    grep -qE "Legendas|Fechar|Reportar|Sincronizar auto|Ajuste manual|Repor$" "$OUT/$(printf %02d $N)-$P-$1-painel.txt" && { note "FALHA TEXTOS $1: ficou português no painel"; TXFAIL=1; }
     click "$4"; click "$5"; sleep 1; snap "32-$1-audio"; texts "$1-audio"; adb shell input keyevent BACK; sleep 1
     adb logcat -d | grep -o "TEXTO SEM TRADUÇÃO: .*" | sort -u | tee "$OUT/textos-$1.txt"
     grep -vE "TRADUÇÃO: (FramePlay|English|Track|embten)" "$OUT/textos-$1.txt" | grep -q . && { note "FALHA TEXTOS $1: há textos por traduzir (textos-$1.txt)"; TXFAIL=1; }

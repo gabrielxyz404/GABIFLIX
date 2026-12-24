@@ -639,7 +639,7 @@ def prova_motor(pw):
 
 def prova_textos(pw):
     """o leitor e os avisos na língua da app (a tabela é a mesma do telemóvel e do Mac)"""
-    PT = r'Legendas|Fechar|Ajuste manual|Reportar|Sincronizar|Ecrã|Atraso|Repor|Tamanho|Desativado'
+    PT = r'Legendas|Fechar|Ajuste manual|Reportar|Sincronizar|Ecrã|Atraso|Repor\b|Tamanho|Desativado'
     LEGENDAS.update({'tt0000015': [('certa.srt', 'por')]})
     for l, menu, painel in (('en', 'Manual adjustment', 'Subtitle delay: 0.0 s'), ('de', 'Manuell anpassen', 'Untertitel-Versatz: 0,0 s')):
         st = mocks.State(); a = App('textos-' + l, extra=['--test-subs', BASE + '/addon', '--test-lang', l]); ctx, page = a.connect(pw); mocks.install(ctx, st)
