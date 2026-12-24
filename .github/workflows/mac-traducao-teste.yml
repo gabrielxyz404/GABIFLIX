@@ -15,7 +15,7 @@ concurrency:
 
 jobs:
   app:
-    runs-on: macos-15
+    runs-on: macos-15-intel
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
@@ -25,6 +25,7 @@ jobs:
         env:
           FRAMEPLAY_VERSION: 0.0.${{ github.run_number }}
           FRAMEPLAY_BUILD: ${{ github.run_number }}
+          FRAMEPLAY_ARCH: x86_64
         run: |
           set -o pipefail
           ./mac/build.sh 2>&1 | tee build.log | tail -5 || { grep -n -E "error:" build.log | sort -u | head -40; exit 1; }
