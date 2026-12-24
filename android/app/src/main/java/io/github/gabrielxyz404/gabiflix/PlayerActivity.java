@@ -4921,10 +4921,6 @@ public class PlayerActivity extends Activity {
             notice("Já estou a sincronizar… " + (SystemClock.uptimeMillis() - autoStartedAt) / 1000 + " s" + autoProgress, 4000);
             return;
         }
-        if (!playing || buffering) { notice("O vídeo ainda está a carregar. Tenta de novo daqui a pouco.", 5000); return; }
-        if (track == -1) { notice("Escolhe uma legenda em português (botão Legendas) e toca em Sincronizar de novo.", 6000); return; }
-        if (!subsAttached) { notice("Ainda estou a preparar as legendas. Tenta de novo daqui a pouco.", 5000); return; }
-        if (trPartial && candForTrack(track, player.getSpuTracks()) == trCand) { notice("Ainda estou a traduzir o resto da legenda. Tenta de novo daqui a pouco.", 5000); return; }
         // o áudio também não as confirmaria: diz logo porquê. Quem insistir (segundo toque) tem a análise completa
         SubtitleSync.Cand pick = candForTrack(track, player.getSpuTracks());
         if (otherVideo && !otherVideoTold && pick != null && pick != trCand) {
@@ -4934,6 +4930,10 @@ public class PlayerActivity extends Activity {
             otherVideoNotice();
             return;
         }
+        if (!playing || buffering) { notice("O vídeo ainda está a carregar. Tenta de novo daqui a pouco.", 5000); return; }
+        if (track == -1) { notice("Escolhe uma legenda em português (botão Legendas) e toca em Sincronizar de novo.", 6000); return; }
+        if (!subsAttached) { notice("Ainda estou a preparar as legendas. Tenta de novo daqui a pouco.", 5000); return; }
+        if (trPartial && candForTrack(track, player.getSpuTracks()) == trCand) { notice("Ainda estou a traduzir o resto da legenda. Tenta de novo daqui a pouco.", 5000); return; }
         autoBudgetMs = 300_000L;
         autoAttempts++;
         autoGen++;
