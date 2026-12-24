@@ -3471,6 +3471,7 @@ public class PlayerActivity extends Activity {
     private void switchSubLang(final String lang, final boolean user) {
         if (player == null || destroyed) return;
         if (lang.equals(subLang)) return;
+        trWaiting = false;
         subLang = lang;
         CrashReporter.subLang = lang;
         if (user) {
@@ -3517,6 +3518,7 @@ public class PlayerActivity extends Activity {
             panelTrack = -1;
             syncDelayToTrack(-1);
             glog("legendas PT: não há para ligar");
+            trWaiting = trComing();
             rebuildPanelForLang();
             return;
         }
@@ -3535,6 +3537,7 @@ public class PlayerActivity extends Activity {
         if (trComing()) {   // não há, mas dá para traduzir: espera-se por ela em vez de voltar ao português
             glog("legendas em " + name + ": não há; a traduzir do inglês");
             notice("Não há legendas em " + name + ". A traduzir do inglês", 4000);
+            trWaiting = true;
             subLangJustSaved = false;
             rebuildPanelForLang();
             return;
@@ -3738,6 +3741,7 @@ public class PlayerActivity extends Activity {
     private TradutorFlow tradutor;
     private String trLang;           // a língua para que se está a traduzir (null = ainda nenhuma)
     private boolean trAuto, trFailed;   // arrancou sozinha / acabou sem legenda
+    private boolean trWaiting;       // a pessoa mudou para esta língua e só falta a tradução: liga-se quando chegar
 
     /** a tradução segue a língua das legendas: uma de cada vez; a que já mostra falas acaba primeiro (fica no menu da língua dela) */
     private void tradutorFor(final String lang) {
@@ -3976,7 +3980,8 @@ public class PlayerActivity extends Activity {
             if (!lang.equals(subLang)) { glog("tradução no aparelho: pronta, mas as legendas estão em " + TrackMemory.langInPt(subLang) + " (fica escondida)"); return; }
             if (r.manual && player.getSpuTrack() == trAskedTrack) { userPickedSub = true; glog("tradução pedida: ligada (faixa " + id + ")"); rememberSubKind(id); }
             else if (r.verified && (userPickedSub || hasPt && !r.sameFile)) { rebuildSubPanel(); return; }
-            else if (userPickedSub || r.manual) { rebuildSubPanel(); notice("Legenda traduzida no aparelho disponível no menu de legendas", 4000); return; }
+            else if ((userPickedSub || r.manual) && !trWaiting) { rebuildSubPanel(); notice("Legenda traduzida no aparelho disponível no menu de legendas", 4000); return; }
+            trWaiting = false;
             player.setSpuTrack(id);
             panelTrack = id;
             syncDelayToTrack(id);
@@ -4746,6 +4751,7 @@ public class PlayerActivity extends Activity {
     private void pickPanelTrack(int id) {
         if (player == null) return;
         userPickedSub = true;
+        trWaiting = false;
         boolean okSet = player.setSpuTrack(id);
         glog("painel: escolheu a faixa " + id + " (setSpuTrack=" + okSet + ", VLC diz agora faixa " + player.getSpuTrack() + ", tempo " + player.getTime() + " ms)");
         ui.postDelayed(() -> { if (player != null) glog("painel: 2 s depois o VLC está na faixa " + player.getSpuTrack() + ", tempo " + player.getTime() + " ms"); }, 2000);

@@ -1832,6 +1832,7 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
 
     private func chooseSubTrack(_ id: Int) {
         userPickedSub = true
+        trWaiting = false
         rememberedId = nil
         player.currentVideoSubTitleIndex = Int32(id)
         syncDelayToTrack(id)
@@ -2328,6 +2329,7 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
 
     private func switchSubLang(_ lang: String, user: Bool) {
         guard !finished, lang != subLang else { return }
+        trWaiting = false
         subLang = lang
         AnalysisReport.subLang = lang
         if user {
@@ -2370,6 +2372,7 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
             player.currentVideoSubTitleIndex = -1   // sem legendas portuguesas: nada ligado (como no arranque)
             syncDelayToTrack(-1)
             log("legendas PT: não há para ligar")
+            trWaiting = trComing()
             return
         }
         if pt { embeddedPtId = findEmbeddedPt(allowForced: true) } else { embeddedOtherId = findEmbeddedOther(lang, allowForced: true) }
@@ -2386,6 +2389,7 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
         if trComing() {   // não há, mas dá para traduzir: espera-se por ela em vez de voltar ao português
             log("legendas em \(name): não há; a traduzir do inglês")
             notice("Não há legendas em \(name). A traduzir do inglês", seconds: 4)
+            trWaiting = true
             subLangJustSaved = false
             return
         }
@@ -2528,6 +2532,7 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
     private var tradutor: MacTradutor?
     private var trLang: String? = nil          // a língua para que se está a traduzir
     private var trAuto = false, trFailed = false   // arrancou sozinha / acabou sem legenda
+    private var trWaiting = false              // a pessoa mudou para esta língua e só falta a tradução: liga-se quando chegar
 
     /// a tradução segue a língua das legendas: uma de cada vez; a que já mostra falas acaba primeiro (fica no menu da língua dela)
     private func tradutorFor(_ lang: String) {
@@ -2675,7 +2680,8 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
             guard let tid = id else { self.log("tradução no aparelho: o VLC não mostrou a faixa nova"); return }
             if self.subLang != lang { self.log("tradução no aparelho: pronta, mas as legendas estão em \(TrackMemory.langInPt(self.subLang)) (fica escondida)"); return }
             if r.manual && Int(self.player.currentVideoSubTitleIndex) == self.trAskedTrack { self.userPickedSub = true; self.log("tradução pedida: ligada (faixa \(tid))") }
-            else if self.userPickedSub || r.manual { self.notice("Legenda traduzida no aparelho disponível no menu de legendas", seconds: 4); return }
+            else if (self.userPickedSub || r.manual) && !self.trWaiting { self.notice("Legenda traduzida no aparelho disponível no menu de legendas", seconds: 4); return }
+            self.trWaiting = false
             self.player.currentVideoSubTitleIndex = Int32(tid)
             self.syncDelayToTrack(tid)
             self.notice("Legenda em \(lang == TrackMemory.langPt ? "português do Brasil" : TrackMemory.langInPt(lang)) (tradução no aparelho) pronta", seconds: 4)

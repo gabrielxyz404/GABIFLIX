@@ -220,6 +220,7 @@ if [ "$P" = tel ]; then
   grep -q 'faixa "Español (tradução no aparelho)" pronta' $OUT/lingua-log.txt || { note "FALHA LINGUA: não traduziu para espanhol"; ENFAIL=1; }
   grep -q 'legenda do app.*Usted no sabe' $OUT/lingua-log.txt || { note "FALHA LINGUA: a espanhola não aparece no filme"; ENFAIL=1; }
   grep -q 'faixa "PT (tradução no aparelho)" pronta' $OUT/lingua-log.txt || { note "FALHA LINGUA: ao mudar para português não traduziu para português"; ENFAIL=1; }
+  grep -q "Legenda em português (tradução no aparelho) pronta" $OUT/lingua-log.txt || { note "FALHA LINGUA: a portuguesa pedida ficou só no menu"; ENFAIL=1; }
   sed -n '/faixa "PT (/,$p' $OUT/lingua-log.txt | grep -q 'ligada a faixa .*(espanhol)' || { note "FALHA LINGUA: ao voltar não reaproveitou a espanhola"; ENFAIL=1; }
 
   # (iii) a fonte está morta ao abrir: o leitor não se fecha sozinho
@@ -675,7 +676,7 @@ POS=$(grep -oE "trocando para .* em [0-9]+ ms" $OUT/lenta-troca.txt | grep -oE "
 note "LENTA A: trocou no ponto ${POS:-?} ms"
 [ -n "$POS" ] && [ "$POS" -ge 3000 ] || lenfail "A: a troca não manteve o ponto (${POS:-?} ms)"
 glog | grep -E "arranque: ponto|retomada|a andar no ponto certo|tempo a andar" | tail -3 >> $LOG
-adb shell dumpsys activity activities | grep -m1 -E "mResumedActivity" | grep -q "PlayerActivity" || lenfail "A: depois de trocar não está no leitor"
+adb shell dumpsys activity activities | grep -m1 -E "mResumedActivity" | grep -q "PlayerActivity" || { lenfail "A: depois de trocar não está no leitor"; adb logcat -d -b crash | tail -80 | cut -c1-220 | tee $OUT/queda-nativa.txt; }
 adb logcat -d | grep -E "FATAL EXCEPTION" | head -5 >> $OUT/crash.txt
 kill $LENADD 2>/dev/null
 # --- caso B
