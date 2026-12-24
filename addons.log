@@ -1,0 +1,40 @@
+OK    telemóvel 412: contadores: 3 Fontes, 1 Legendas, 2 Catálogos e fichas ('3', '1', '2')
+OK    telemóvel 412: 6 cartões, na ordem da conta ['Fontes Alfa', 'Fontes Beta', 'Fontes Gama', 'Legendas PT', 'Catálogos Streaming', 'Cinemeta']
+OK    telemóvel 412: sem «v.0.24.0», «Series, Movie & Other», «Stremio», «Partilhar» []
+OK    telemóvel 412: sem botão Partilhar nem catálogos de addons do Stremio 
+OK    telemóvel 412: frase conhecida traduzida (Fontes Alfa) Procura fontes de vídeo (torrents) para filmes e séries.
+OK    telemóvel 412: frase gerada pelo papel (Fontes Beta, Legendas, Catálogos, Cinemeta) ['Procura fontes de vídeo para filmes, séries e anime.', 'Dá legendas para filmes e séries.', 'Acrescenta listas de títulos para filmes e séries.', 'Acrescenta listas de títulos e dá a informação dos 
+OK    telemóvel 412: papéis em português nos cartões [['Fontes'], ['Legendas'], ['Catálogos', 'Fichas']]
+OK    telemóvel 412: estado inicial «Por testar» e resumo «Ainda não testaste» 
+OK    telemóvel 412: logótipo escuro com mosaico de meio-tom e contorno claro {'img': True, 'cls': 'fp-ap-tile is-logo', 'fundo': 55.666666666666664, 'filtro': 'drop-shadow(rgba(255, 255, 255, 0.75) 0px 0px 1px) drop-shadow(rgba(255, 255, 255, 0.18) 0px 0px 5px)'}
+OK    telemóvel 412: logótipo muito largo e addon sem logótipo passam a iniciais ['fp-ap-tile is-ini', 'fp-ap-tile is-ini', 'fp-ap-tile is-logo']
+OK    telemóvel 412: sem rolagem lateral 0
+OK    telemóvel 412: botões com 38 px ou mais (toque) 38
+OK    telemóvel 412: ações à vista: Configurar, Subir, Descer, Remover [1, 1, 1, 1]
+OK    telemóvel 412: Cinemeta (protegido): cadeado e sem Remover 
+OK    telemóvel 412: informação: cartões inteiros no primeiro ecrã do telemóvel 2
+OK    telemóvel 412: Testar: «A testar…» enquanto corre 
+OK    telemóvel 412: a responder (Alfa, Legendas, Catálogos, Cinemeta) e lento (Beta, 2,4 s) enquanto o outro ainda espera ['ok', 'lento', 'testando', 'ok', 'ok']
+OK    telemóvel 412: «Lento · 2,x s» Lento · 2,4 s
+OK    telemóvel 412: sem resposta ao fim do tempo-limite (6 s) (True, 'sem', 6.0)
+OK    telemóvel 412: «Sem resposta» no cartão 
+OK    telemóvel 412: resumo: 4 a responder, 1 lento, 1 sem resposta 4 a responder, 1 lento, 1 sem resposta
+OK    telemóvel 412: cada addon recebeu um só pedido leve ao manifest {'/fontes-alfa/manifest.json': 1, '/fontes-beta/manifest.json': 1, '/fontes-gama/manifest.json': 1, '/legendas/manifest.json': 1, '/catalogos/manifest.json': 1}
+OK    telemóvel 412: o resultado fica guardado (sessão): recarregar não repete o pedido ('lento', 'sem')
+OK    telemóvel 412: o primeiro não sobe e o último não desce ('true', 'true')
+OK    telemóvel 412: Descer: DOM e conta ficam na nova ordem (['Fontes Beta', 'Fontes Alfa'], ['Fontes Beta', 'Fontes Alfa'])
+OK    telemóvel 412: o foco fica no botão carregado addon-desce
+OK    telemóvel 412: Subir repõe a ordem ['Fontes Alfa', 'Fontes Beta']
+OK    telemóvel 412: filtro por contador: 3 Fontes ['Fontes Alfa', 'Fontes Beta', 'Fontes Gama']
+OK    telemóvel 412: ordenar dentro do filtro troca com o vizinho do filtro e guarda a lista toda ['Fontes Alfa', 'Fontes Gama', 'Fontes Beta', 'Legendas PT', 'Catálogos Streaming', 'Cinemeta']
+OK    telemóvel 412: filtro desliga ao tocar outra vez 
+OK    telemóvel 412: confirmação: «Sai da conta em todos os aparelhos, incluindo a TV.» Remover o Legendas PT?
+
+Sai da conta em todos os aparelhos, incluindo a TV.
+
+Fica em «Removidos recentemente» neste aparelho, para o voltares a adicionar com um
+OK    telemóvel 412: Cancelar não remove nada 
+OK    telemóvel 412: Esc fecha a confirmação sem remover 
+OK    telemóvel 412: Voltar (gfBack) fecha a confirmação primeiro True
+OK    telemóvel 412: Remover confirmado: sai da lista e da conta (['Fontes Alfa', 'Fontes Beta', 'Fontes Gama', 'Catálogos Streaming', 'Cinemeta'], ['Fontes Alfa', 'Fontes Beta', 'Fontes Gama', 'Catálogos Streaming', 'Cinemeta'])
+OK    telemóvel 412: contador de Legendas passa a 0 
