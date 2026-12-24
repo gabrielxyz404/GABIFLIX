@@ -82,9 +82,9 @@ button.fp-df-row:disabled { cursor: default; }
 .fp-df-tab svg { flex: none; color: #a9a9b4; }
 .fp-df-tab.is-on svg { color: #fff; }
 /* telemóvel, numa subpágina: no cabeçalho só a seta e o título dela (sem o «FramePlay») */
-html[data-fp-sub] .fp-top .fp-logo-wm { display: none; }
-html[data-fp-sub] .fp-top .fp-logo-title { border: 0; padding-left: 0; margin-left: 0; }
-html[data-fp-sub] .fp-top .fp-logo-title::before { display: none; }
+html[data-fp-sub] .fp-top .fp-logo .fp-logo-wm { display: none !important; }   /* a regra do topo compacto (aspeto.css) tem mais peso */
+html[data-fp-sub] .fp-top .fp-logo .fp-logo-title { font-size: 20px; overflow: hidden; text-overflow: ellipsis; }
+html[data-fp-sub] .fp-top .fp-logo { min-width: 0; }
 .fp-set .fp-df-col[data-sec] > :first-child { margin-top: 0; }
 /* novidades: marcas à esquerda, como no aviso */
 .fp-set ul.fp-df-news { list-style: none; margin: 8px 4px 0; padding: 0; }
