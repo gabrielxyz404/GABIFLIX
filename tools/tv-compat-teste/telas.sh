@@ -29,7 +29,10 @@ for n in E.fromstring(sys.stdin.read().encode()).iter("node"):
     if n.get("focused") == "true":
         print("|".join(x for m in n.iter("node") for x in (m.get("text"), m.get("content-desc")) if x)); break'
 }
+# os textos das provas são os portugueses: só onde o Android deixa pôr a app em português (API 33+)
+PT=0; [ "$(adb shell getprop ro.build.version.sdk | tr -d '\r')" -ge 33 ] && PT=1
 prova() {   # $1 = texto que o foco tem de ter, $2 = o que se está a provar
+  [ "$PT" = 1 ] || return 0
   local f; f=$(focado)
   case "$f" in *"$1"*) ok "$2";; *) mau "$2 (foco em: $f)";; esac
 }
@@ -41,7 +44,11 @@ key DPAD_UP DPAD_LEFT DPAD_RIGHT; prova "Entrar|" "entrada: cima e lados não sa
 key DPAD_DOWN; prova "Criar conta" "entrada: baixo vai a «Criar conta»"; shot t-entrar-foco2 1
 key DPAD_DOWN DPAD_DOWN; prova "Código de convite" "entrada: baixo pára no código de convite"; shot t-entrar-foco3 1
 key DPAD_UP DPAD_UP DPAD_CENTER; sleep 2; shot t-entrar-email 1
-prova "E-mail" "entrar: o foco começa no e-mail"; fecha_teclado
+prova "E-mail" "entrar: o foco começa no e-mail"
+teclado_aberto() { adb shell dumpsys input_method 2>/dev/null | tr -d '\r' | grep -q "mInputShown=true"; }
+if teclado_aberto; then mau "entrar: o teclado abriu só com o foco"; else ok "entrar: o foco no campo não abre o teclado"; fi
+key DPAD_CENTER; sleep 2; if teclado_aberto; then ok "entrar: o OK no campo abre o teclado"; else mau "entrar: o OK no campo não abre o teclado"; fi
+shot t-entrar-email-teclado 1; fecha_teclado
 key DPAD_DOWN; fecha_teclado; prova "Palavra-passe" "entrar: baixo vai à palavra-passe"
 key DPAD_DOWN; fecha_teclado; prova "Entrar" "entrar: baixo vai ao botão"; key DPAD_CENTER; sleep 1; shot t-entrar-email-vazio 1
 key DPAD_UP; fecha_teclado; prova "Palavra-passe" "entrar: do botão volta à palavra-passe"

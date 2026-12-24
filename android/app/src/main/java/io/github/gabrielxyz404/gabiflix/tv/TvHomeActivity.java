@@ -451,7 +451,7 @@ public class TvHomeActivity extends TvBase {
         // no arranque seguinte. Aqui só se apaga o ficheiro antigo da TV, que ficava à espera de ser mostrado.
         String crash = takeCrash(this);
         if (crash != null) android.util.Log.w("GFCRASH", "o app tinha fechado com um erro (enviado pelo CrashReporter): " + crash.split("\n")[0]);
-        TvTestHooks.play(this, getIntent());
+        if (b == null) TvTestHooks.play(this, getIntent());   // ao desenhar-se de novo (recreate) não repete o pedido dos testes
     }
 
     private static View.OnFocusChangeListener chain(final View.OnFocusChangeListener a, final View.OnFocusChangeListener b) {

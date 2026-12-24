@@ -161,8 +161,8 @@ public class TvLoginActivity extends TvBase {
         TvPecas.em(p, side, 1000, 258, 720, 0);
 
         for (View v : new View[]{email, password, confirm, go}) v.setId(View.generateViewId());
-        email.setOnEditorActionListener((v, id, ev) -> { if (id == EditorInfo.IME_ACTION_NEXT || id == EditorInfo.IME_ACTION_DONE) { password.requestFocus(); return true; } return false; });
-        password.setOnEditorActionListener((v, id, ev) -> { if (id == EditorInfo.IME_ACTION_NEXT || id == EditorInfo.IME_ACTION_DONE) { (mode == CRIAR ? confirm : go).requestFocus(); return true; } return false; });
+        email.setOnEditorActionListener((v, id, ev) -> { if (id == EditorInfo.IME_ACTION_NEXT || id == EditorInfo.IME_ACTION_DONE) { openKeyboard(password); return true; } return false; });
+        password.setOnEditorActionListener((v, id, ev) -> { if (id == EditorInfo.IME_ACTION_NEXT || id == EditorInfo.IME_ACTION_DONE) { if (mode == CRIAR) openKeyboard(confirm); else go.requestFocus(); return true; } return false; });
         confirm.setOnEditorActionListener((v, id, ev) -> { if (id == EditorInfo.IME_ACTION_DONE || id == EditorInfo.IME_ACTION_NEXT) { go.requestFocus(); return true; } return false; });
         return p;
     }
@@ -183,7 +183,23 @@ public class TvLoginActivity extends TvBase {
         bg.addState(new int[]{android.R.attr.state_focused}, on);
         bg.addState(new int[]{}, Ui.round(0xFF1F1F27, Ui.du(this, 16)));
         e.setBackground(bg);
+        e.setShowSoftInputOnFocus(false);   // o teclado só abre com OK: com o foco a passar pelo campo as setas continuam a andar pelo ecrã (como nos perfis)
+        e.setOnKeyListener((v, key, ev) -> {
+            if (key != android.view.KeyEvent.KEYCODE_DPAD_CENTER && key != android.view.KeyEvent.KEYCODE_BUTTON_A) return false;
+            if (ev.getAction() == android.view.KeyEvent.ACTION_UP) openKeyboard(e);
+            return true;
+        });
+        e.setOnClickListener(v -> openKeyboard(e));
+        e.setOnFocusChangeListener((v, has) -> { if (!has) e.setShowSoftInputOnFocus(false); });
         return e;
+    }
+
+    private void openKeyboard(final EditText e) {
+        final InputMethodManager im = (InputMethodManager) getSystemService(INPUT_METHOD_SERVICE);
+        e.requestFocus();
+        e.setShowSoftInputOnFocus(true);
+        e.setSelection(e.length());
+        if (!im.showSoftInput(e, 0)) e.postDelayed(() -> { if (alive() && e.hasFocus()) im.showSoftInput(e, 0); }, 200);
     }
 
     /** o caminho do foco: e-mail ↓ palavra-passe ↓ (repetir) ↓ botão; à direita dos campos está o botão, e a partir dele volta-se ao último campo */
