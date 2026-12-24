@@ -22,12 +22,20 @@ def ctx_for(b, prof, w, h, dpr):
         for host in ("images.metahub.space", "images.justwatch.com"):
             c.route(f"https://{host}/**", lambda r: r.continue_())
     return c
+def fila_cw(pg):
+    """A fila «Continuar a ver» fica abaixo do primeiro ecrã e as capas são lazy (o WebKit só as pede ao chegar perto): desliza até lá, espera por elas e volta ao topo."""
+    pg.wait_for_selector(".fp-nv-cw .fp-nv-wide", state="attached", timeout=25000)
+    pg.evaluate("document.querySelector('.fp-nv-cw').scrollIntoView({block:'center'})")
+    try: pg.wait_for_selector(".fp-nv-wide img.is-ready", timeout=25000)
+    except Exception:
+        print("INFO capas:", pg.evaluate("[scrollY, innerHeight, [].map.call(document.querySelectorAll('.fp-nv-wide'), function(c){var r=c.getBoundingClientRect(), i=c.querySelector('img'); return [Math.round(r.top), Math.round(r.height), i && i.complete, i && i.naturalWidth, i && i.getAttribute('src')]})]"), flush=True); raise
+    pg.evaluate("window.scrollTo(0,0)")
 def lum(c):
     f = lambda v: (v / 255 / 12.92) if v / 255 <= 0.03928 else (((v / 255) + 0.055) / 1.055) ** 2.4
     return 0.2126 * f(c[0]) + 0.7152 * f(c[1]) + 0.0722 * f(c[2])
 M = """function(){var q=function(s){return document.querySelector(s)},cs=getComputedStyle,t=q('.fp-ini-top'),h=q('.fp-ini-hero'),bg=q('.fp-ini-bg'),tb=cs(t,'::before'),
  bf=function(e){var s=cs(e);return s.backdropFilter||s.webkitBackdropFilter||'none'},hr=h.getBoundingClientRect(),br=bg&&bg.getBoundingClientRect();
- var secs=[].slice.call(document.querySelectorAll('.fp-ini > section')).filter(function(s){return !s.hidden}).map(function(s){return [s.getAttribute('aria-label'),Math.round(s.getBoundingClientRect().top),Math.round(s.getBoundingClientRect().height)]});
+ var secs=[].slice.call(document.querySelectorAll('.fp-ini section.fp-ini-hero, .fp-ini section.fp-ini-rail, .fp-ini section.fp-ini-now, .fp-ini > section')).filter(function(s){return !s.hidden}).map(function(s){return [s.getAttribute('aria-label')||((s.querySelector('h2')||{}).textContent),Math.round(s.getBoundingClientRect().top),Math.round(s.getBoundingClientRect().height)]});
  return {sx:document.documentElement.scrollWidth-innerWidth,vh:innerHeight,pos:cs(t).position,y:t.getBoundingClientRect().top,bf:bf(t),topOp:tb.opacity,topBg:tb.backgroundColor,cube:!!q('.fp-ini-cube'),lupa:!!q('.fp-ini-search'),bnavTop:(function(){var b=q('.fp-bnav');return b&&b.getBoundingClientRect().height?Math.round(b.getBoundingClientRect().top):null})(),wm:q('.fp-ini-wm-a').textContent+q('.fp-ini-wm-b').textContent,
  secs:secs,rows:document.querySelectorAll('.fp-ini-row, .fp-ini-top10, .fp-ini-p').length,pg:document.querySelectorAll('.fp-ini-pg').length,heroTop:Math.round(hr.top),heroH:h.clientHeight,heroW:h.clientWidth,
  bgOk:!!bg&&bg.complete&&bg.naturalWidth>0,bgRect:br&&[Math.round(br.left-hr.left-h.clientLeft),Math.round(br.top-hr.top-h.clientTop),Math.round(br.width),Math.round(br.height)],fit:bg&&cs(bg).objectFit,bgSrc:bg&&bg.src,nat:bg&&[bg.naturalWidth,bg.naturalHeight],
@@ -39,31 +47,32 @@ with sync_playwright() as p:
     for N in "a":
         for prof, w, h, dpr, nome in [("phone", 390, 844, 2, "telemovel"), ("phone", 412, 915, 2, "telemovel412"), ("mac", 1440, 900, 1, "mac")]:
             c = ctx_for(b, prof, w, h, dpr); pg = c.new_page(); errs = []; collect_errors(pg, errs); t = f"2{N} {nome}"
-            pg.goto(f"{BASE}/ui/index.html#/"); pg.wait_for_selector(".fp-ini-hero:not(.is-loading) .fp-ini-bg", timeout=30000); pg.wait_for_selector(".fp-ini-svc img.fp-lg", timeout=25000); pg.wait_for_selector(".fp-nv-wide img.is-ready", timeout=25000)
+            pg.goto(f"{BASE}/ui/index.html#/"); pg.wait_for_selector(".fp-ini-hero:not(.is-loading) .fp-ini-bg", timeout=30000); pg.wait_for_selector(".fp-ini-svc img.fp-lg", timeout=25000); fila_cw(pg)
             pg.evaluate("document.querySelector('.fp-ini-hero')._stop()")
             pg.wait_for_function("(function(){var i=document.querySelector('.fp-ini-bg');return i&&i.complete&&i.naturalWidth>0})()", timeout=25000); pg.wait_for_timeout(2000)
             m = pg.evaluate(M); names = [s[0] for s in m["secs"]]
-            want = ["Destaque", "Os teus serviços", "Continuar a ver"]
-            check(f"{t}: só as três secções, pela ordem 2{N}, e nada das filas antigas (Top 10, em alta, por serviço, cinemas)", names == want and m["rows"] == 0, [names, m["rows"]])
+            want = ["Destaque", "Os teus serviços", "Continuar a ver", "Continuar a ver"]   # destaque com os logótipos e o que ficou a meio por cima; por baixo a fila inteira
+            check(f"{t}: destaque, serviços, o que ficou a meio e Continuar a ver, pela ordem 2{N}, e nada das filas antigas (Top 10, em alta, por serviço, cinemas)", names == want and m["rows"] == 0, [names, m["rows"]])
             check(f"{t}: 5 destaques (pontos), 9 serviços com logótipo e Continuar a ver", m["pg"] == 5 and m["svcs"] == 9 and m["logos"] == 9 and m["cw"] >= 1, [m["pg"], m["svcs"], m["logos"], m["cw"]])
             check(f"{t}: a imagem do destaque cobre-o todo (cover, de lado a lado, no Mac ampliada para cortar as faixas laterais da origem, sem fundo a aparecer)", m["bgOk"] and m["fit"] == "cover" and m["bgRect"][0] <= 0 and m["bgRect"][1] == 0 and m["bgRect"][0] + m["bgRect"][2] >= m["heroW"] and m["bgRect"][3] == m["heroH"], [m["bgRect"], m["heroW"], m["heroH"], m["fit"], m["heroBg"]])
             check(f"{t}: sem rolagem lateral, topo fixo colado ao cimo, sem desfoque, só o nome (sem cubo) e sem lupa (a pesquisa está na barra de baixo)", m["sx"] <= 0 and m["pos"] == "fixed" and m["y"] == 0 and m["bf"] == "none" and not m["cube"] and m["wm"] == "FramePlay" and not m["lupa"], [m["sx"], m["pos"], m["bf"], m["wm"]])
             check(f"{t}: topo " + ("transparente sobre a imagem em cima"), float(m["topOp"]) == 0, m["topOp"])
             if prof == "phone":   # «sem ar de IA»: o texto está direto sobre a imagem, com um degradê estático (sem caixa de vidro nem canvas desfocado)
-                pn = pg.evaluate("(function(){var p=document.querySelector('.fp-ini-panel'),c=getComputedStyle(p),b=getComputedStyle(p,'::before');return {bg:c.backgroundColor,bw:c.borderTopWidth,cv:!!p.querySelector('canvas'),grad:b.backgroundImage.indexOf('linear-gradient')>=0,btn:p.querySelectorAll('.fp-ini-btn:not(.is-info)').length,info:getComputedStyle(document.querySelector('.fp-ini-btn.is-info')).display,upper:/[A-ZÁÉÍÓÚ]{4}/.test(document.querySelector('.fp-ini-tag').textContent),tt:getComputedStyle(document.querySelector('.fp-ini-tag')).textTransform,prim:getComputedStyle(document.querySelector('.fp-ini-btn.is-primary')).backgroundColor,pgd:getComputedStyle(document.querySelector('.fp-ini-pager')).display}})()")
+                pn = pg.evaluate("(function(){var p=document.querySelector('.fp-ini-panel'),c=getComputedStyle(p),b=getComputedStyle(p,'::before');return {bg:c.backgroundColor,bw:c.borderTopWidth,cv:!!p.querySelector('canvas'),grad:b.backgroundImage.indexOf('linear-gradient')>=0,btn:p.querySelectorAll('.fp-ini-btn:not(.is-info)').length,info:getComputedStyle(document.querySelector('.fp-ini-btn.is-info')).display,upper:/[A-ZÁÉÍÓÚ]{4}/.test(document.querySelector('.fp-ini-tag').textContent),tt:getComputedStyle(document.querySelector('.fp-ini-tag')).textTransform,prim:getComputedStyle(document.querySelector('.fp-ini-btn.is-primary')).backgroundColor,pgd:Math.max.apply(null,[].map.call(document.querySelectorAll('.fp-ini-pg'),function(e){return e.offsetWidth}))}})()")
                 check(f"{t}: sem caixa de vidro (painel sem fundo, sem contorno, sem canvas) e com degradê escuro por baixo do texto", pn["bg"] == "rgba(0, 0, 0, 0)" and pn["bw"] == "0px" and not pn["cv"] and pn["grad"], pn)
-                check(f"{t}: etiqueta em letra normal, um só botão principal branco, «Mais tarde» secundário e sem botão «i»; sem indicador de pontos no telemóvel", pn["tt"] == "none" and pn["prim"] == "rgb(244, 244, 246)" and pn["info"] == "none" and pn["btn"] == 2 and pn["pgd"] == "none", pn)
+                check(f"{t}: etiqueta em letra normal, um só botão principal branco, «Mais tarde» secundário e sem botão «i»; sem indicador de pontos à vista", pn["tt"] == "none" and pn["prim"] == "rgb(244, 244, 246)" and pn["info"] == "none" and pn["btn"] == 2 and pn["pgd"] <= 1, pn)
             else:   # Mac: o mesmo texto direto sobre a imagem; indicador como fio de 2 px em baixo à esquerda
-                pn = pg.evaluate("(function(){var p=document.querySelector('.fp-ini-panel'),c=getComputedStyle(p),b=getComputedStyle(p,'::before');return {bg:c.backgroundColor,bw:c.borderTopWidth,cv:!!p.querySelector('canvas'),grad:b.backgroundImage.indexOf('linear-gradient')>=0||getComputedStyle(document.querySelector('.fp-ini-hero'),'::after').backgroundImage.indexOf('linear-gradient')>=0,btn:p.querySelectorAll('.fp-ini-btn:not(.is-info)').length,info:getComputedStyle(document.querySelector('.fp-ini-btn.is-info')).display,upper:/[A-ZÁÉÍÓÚ]{4}/.test(document.querySelector('.fp-ini-tag').textContent),tt:getComputedStyle(document.querySelector('.fp-ini-tag')).textTransform,prim:getComputedStyle(document.querySelector('.fp-ini-btn.is-primary')).backgroundColor,pg:getComputedStyle(document.querySelector('.fp-ini-pg')).height}})()")
+                pn = pg.evaluate("(function(){var p=document.querySelector('.fp-ini-panel'),c=getComputedStyle(p),b=getComputedStyle(p,'::before');return {bg:c.backgroundColor,bw:c.borderTopWidth,cv:!!p.querySelector('canvas'),grad:b.backgroundImage.indexOf('linear-gradient')>=0||getComputedStyle(document.querySelector('.fp-ini-hero'),'::after').backgroundImage.indexOf('linear-gradient')>=0,btn:p.querySelectorAll('.fp-ini-btn:not(.is-info)').length,info:getComputedStyle(document.querySelector('.fp-ini-btn.is-info')).display,upper:/[A-ZÁÉÍÓÚ]{4}/.test(document.querySelector('.fp-ini-tag').textContent),tt:getComputedStyle(document.querySelector('.fp-ini-tag')).textTransform,prim:getComputedStyle(document.querySelector('.fp-ini-btn.is-primary')).backgroundColor,pg:Math.max.apply(null,[].map.call(document.querySelectorAll('.fp-ini-pg'),function(e){return e.offsetWidth}))}})()")
                 check(f"{t}: sem caixa de vidro (painel sem fundo, sem contorno, sem canvas) e com degradê escuro por baixo do texto", pn["bg"] == "rgba(0, 0, 0, 0)" and pn["bw"] == "0px" and not pn["cv"] and pn["grad"], pn)
-                check(f"{t}: etiqueta em letra normal, um só botão principal branco, «Mais tarde» secundário e sem botão «i»; indicador como fio de 2 px", pn["tt"] == "none" and pn["prim"] == "rgb(244, 244, 246)" and pn["info"] == "none" and pn["btn"] == 2 and pn["pg"] == "2px", pn)
+                check(f"{t}: etiqueta em letra normal, um só botão principal branco, «Mais tarde» secundário e sem botão «i»; sem indicador de pontos à vista", pn["tt"] == "none" and pn["prim"] == "rgb(244, 244, 246)" and pn["info"] == "none" and pn["btn"] == 2 and pn["pg"] <= 1, pn)
             check(f"{t}: sem backdrop-filter em nenhum sítio da página e sem canvas de vidro", not m["pblur"] and m["allBf"] == 0, [m["pblur"], m["allBf"]])
-            if prof == "phone":
-                sv = [x for x in m["secs"] if x[0] == "Os teus serviços"][0]; hs = [x for x in m["secs"] if x[0] == "Destaque"][0]; cwx = [x for x in m["secs"] if x[0] == "Continuar a ver"][0]
-                check(f"{t}: «Os teus serviços» inteira acima da barra de baixo, sem rolar (fundo da secção {sv[1] + sv[2]} <= barra {m['bnavTop']} - 6)", m["bnavTop"] and sv[1] + sv[2] <= m["bnavTop"] - 6, [sv, m["bnavTop"]])
-                fade = pg.evaluate("parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--ini-fade'))||0")   # a imagem desce --ini-fade por trás dos serviços, a desvanecer
-                check(f"{t}: o destaque cabe inteiro no ecrã ({hs[1]}..{hs[1] + hs[2]}, {m['heroH']} px, {fade:g} px a desvanecer por trás dos serviços)", hs[1] + hs[2] <= m["bnavTop"] and 300 <= m["heroH"] - fade <= 560 and fade > 0, [hs, m["bnavTop"], fade])
-            else: check(f"{t}: o destaque deixa ver o início da secção seguinte sem rolar", m["secs"][1][1] < m["vh"] - 60, [m["heroH"], m["secs"]])
+            # primeiro ecrã: o destaque enche-o e tudo o que assenta por cima cabe nele sem se tapar (logótipos, texto e botões, o que ficou a meio e, no telemóvel, a barra de baixo)
+            bx = pg.evaluate("""(function(){var r=function(s){var e=document.querySelector(s);if(!e)return null;var b=e.getBoundingClientRect();return [b.top,b.bottom,b.left,b.right].map(Math.round)};
+              return {hero:r('.fp-ini-hero'),rail:r('.fp-ini-rail'),tag:r('.fp-ini-badges'),acts:r('.fp-ini-btn.is-primary'),later:r('.fp-ini-btn.is-later'),now:r('.fp-ini-now')}})()""")
+            over = lambda x, y: x and y and x[0] < y[1] and y[0] < x[1] and x[2] < y[3] and y[2] < x[3]
+            pairs = [(k1, k2) for k1, k2 in (("rail", "tag"), ("rail", "acts"), ("rail", "later"), ("rail", "now"), ("now", "tag"), ("now", "acts"), ("now", "later")) if over(bx[k1], bx[k2])]
+            floor = m["bnavTop"] if prof == "phone" and m["bnavTop"] else m["vh"]
+            check(f"{t}: o destaque enche o primeiro ecrã e os logótipos, os botões e o que ficou a meio cabem nele sem se taparem", bx["hero"][0] == 0 and bx["hero"][1] == m["vh"] and all(bx[k] and bx[k][0] >= 0 and bx[k][1] <= floor for k in ("rail", "acts", "now")) and not pairs, [bx, pairs, floor])
             # imagem original (uma vez): a prova de que o que se vê é a imagem do servidor
             if not saved and not os.environ.get("IMG_MOCK") and prof == "mac":
                 try:
@@ -96,8 +105,9 @@ with sync_playwright() as p:
                 act = lambda: pg.evaluate("(function(){var a=document.activeElement;return a?(a.getAttribute('data-service')||a.getAttribute('data-fp')||a.className):''})()")
                 pg.mouse.move(700, 200); pg.keyboard.press("ArrowRight"); pg.wait_for_timeout(150); a1 = act(); pg.keyboard.press("ArrowRight"); pg.wait_for_timeout(100); a2 = act()
                 check(f"{t}: setas: a primeira dá foco a um serviço e → avança na fila ({a1} -> {a2})", bool(a1) and a1 != a2 and pg.evaluate("!!document.activeElement.closest('.fp-ini-svcs')"), [a1, a2])
-                pg.keyboard.press("ArrowDown"); pg.wait_for_timeout(250); inw = pg.evaluate("!!document.activeElement.closest('.fp-nv-cw')")
-                pg.keyboard.press("ArrowUp"); pg.wait_for_timeout(250); ins = pg.evaluate("!!document.activeElement.closest('.fp-ini-svcs')")
+                pg.keyboard.press("ArrowDown"); pg.wait_for_timeout(250); inn = pg.evaluate("!!document.activeElement.closest('.fp-ini-now')")
+                pg.keyboard.press("ArrowDown"); pg.wait_for_timeout(250); inw = inn and pg.evaluate("!!document.activeElement.closest('.fp-nv-cw')")
+                pg.keyboard.press("ArrowUp"); pg.wait_for_timeout(250); pg.keyboard.press("ArrowUp"); pg.wait_for_timeout(250); ins = pg.evaluate("!!document.activeElement.closest('.fp-ini-svcs')")
                 pg.keyboard.press("ArrowUp"); pg.wait_for_timeout(250); inh = pg.evaluate("!!document.activeElement.closest('.fp-ini-hero')")
                 check(f"{t}: setas: ↓ vai a Continuar a ver, ↑ volta aos serviços e depois ao destaque", inw and ins and inh, [inw, ins, inh])
                 pg.evaluate("document.activeElement.blur()"); pg.evaluate("window.scrollTo(0,0)")
@@ -119,7 +129,9 @@ with sync_playwright() as p:
                 pg.click(".fp-ini-menubtn"); pg.wait_for_selector(".fp-ini-top .fp-menu:not([hidden]) [role=menuitem]", timeout=5000)
                 check(f"{t}: o menu abre", "Definições" in pg.inner_text(".fp-ini-top .fp-menu"), ""); pg.keyboard.press("Escape"); pg.wait_for_timeout(300)
                 for sv in ("netflix", "cinemateca"):
-                    pg.evaluate("window.scrollTo(0,0)"); pg.wait_for_timeout(200); pg.click(f".fp-ini-svc[data-service={sv}]"); pg.wait_for_selector(".fp-svcpage .fp-hero", timeout=20000)
+                    pg.evaluate("window.scrollTo(0,0)"); pg.wait_for_timeout(200)
+                    if not pg.is_visible(f".fp-ini-svc[data-service={sv}]"): pg.click("[data-fp=ini-more]")   # no telemóvel os últimos estão no «+4»
+                    pg.click(f".fp-ini-svc[data-service={sv}]"); pg.wait_for_selector(".fp-svcpage .fp-hero", timeout=20000)
                     check(f"{t}: o cartão {sv} abre a página do serviço", pg.evaluate("location.hash") == f"#/servico/{sv}", pg.evaluate("location.hash")); pg.go_back(); pg.wait_for_selector(".fp-ini-svc", timeout=15000)
             check(f"{t}: 0 erros na consola", not errs, errs[:2]); c.close()
     b.close()

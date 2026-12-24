@@ -135,7 +135,12 @@
         function done() { wantBusy--; nextWanted(); }
     }
     S.wantVideos = function (id) { if (!vcache.get(id) && !want.some(function (w) { return w[0] === id; })) { want.push([id]); nextWanted(); } };
-    S.card = function (it) { return CT.card(it.type, it.state, S.plan(it), vcache.get(it._id) || null); };
+    // o que falta, a partir de uma hora, lê-se em horas e minutos («faltam 1 h 49 min»); a regra de continuar.js (a mesma da TV) fica como está
+    S.card = function (it) {
+        var k = CT.card(it.type, it.state, S.plan(it), vcache.get(it._id) || null);
+        if (it.type === 'movie' && k.leftMin >= 60) { var m = k.leftMin % 60; k.line2 = FP.t('faltam {t}', { t: FP.t(m ? '{h} h {m} min' : '{h} h', { h: Math.floor(k.leftMin / 60), m: m }) }); }
+        return k;
+    };
     // a conta ainda tem o episódio acabado como «onde parou»: marca-o visto e passa ao seguinte (relê a conta primeiro, não pisa outro aparelho)
     function heal(it) {
         var p = S.plan(it); if (!p.advancedFrom) return;
