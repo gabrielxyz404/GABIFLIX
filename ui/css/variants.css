@@ -19,7 +19,6 @@
 @keyframes fp-sheet-up { from { transform: translateY(100%); } to { transform: none; } }
 
 /* Definições */
-@media (min-width: 701px) { html[data-fp-app="mac"] .fp-set.fp-sa { margin-left: 14px; } }
 .fp-sa-grid { display: grid; grid-template-columns: 1fr; gap: 14px; }
 @media (min-width: 701px) { .fp-sa-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .fp-sa-wide { grid-column: 1 / -1; } }
 .fp-sa-card { display: flex; flex-direction: column; gap: 6px; padding: 18px; border-radius: 26px; text-align: left; border: 1px solid rgba(255,255,255,.09);
