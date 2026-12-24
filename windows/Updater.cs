@@ -106,7 +106,7 @@ namespace FramePlay
             using (var f = File.OpenRead(file)) got = BitConverter.ToString(h.ComputeHash(f)).Replace("-", "");
             if (got.Equals(release.Sha, StringComparison.OrdinalIgnoreCase) && (release.Size <= 0 || new FileInfo(file).Length == release.Size)) return file;
             File.Delete(file);
-            Data.Log("atualização: o ficheiro transferido não confere; apagado");
+            Data.Log("atualização: SHA-256 não confere (ficheiro alterado ou incompleto); apagado");
             return null;
         }
 
