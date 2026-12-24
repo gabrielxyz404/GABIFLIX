@@ -104,7 +104,7 @@
         acts.appendChild(cp);
         if (navigator.share) {   // partilha do sistema, onde o navegador a tem; senão fica só o «Copiar»
             var sh = el('button', 'fp-pf-btn', FP.t('Partilhar')); sh.type = 'button'; sh.setAttribute('data-fp', 'convite-partilhar');
-            sh.addEventListener('click', function () { navigator.share({ text: FP.t('O teu código do FramePlay: {c}. Na app, toca em «Tenho um código».', { c: value }) }).catch(function () {}); });
+            sh.addEventListener('click', function () { navigator.share({ text: FP.t('O teu código do FramePlay: {c}. Na app, escolhe «Código de convite».', { c: value }) }).catch(function () {}); });
             acts.appendChild(sh);
         }
         box.appendChild(acts);
@@ -117,7 +117,7 @@
         c.appendChild(el('div', 'fp-sa-d', FP.t('É a chave da tua conta: serve para entrar na TV ou noutro aparelho. Guarda-o e não o partilhes.')));
         var box = el('div', 'fp-inv-new'); box.hidden = true; box.style.marginTop = '12px';
         var see = el('button', 'fp-pf-btn', FP.t('Ver código')); see.type = 'button'; see.setAttribute('data-fp', 'meu-codigo-ver'); see.style.marginTop = '12px';
-        see.addEventListener('click', function () { see.hidden = true; codeBox(box, mine, FP.t('Na app, toca em «Tenho um código».')); var sh = box.querySelector('[data-fp=convite-partilhar]'); if (sh) sh.remove(); });
+        see.addEventListener('click', function () { see.hidden = true; codeBox(box, mine, FP.t('Na app, escolhe «Código de convite».')); var sh = box.querySelector('[data-fp=convite-partilhar]'); if (sh) sh.remove(); });
         c.appendChild(see); c.appendChild(box); return g;
     }
     function invitesView(body, goBack) {
