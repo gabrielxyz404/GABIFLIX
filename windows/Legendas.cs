@@ -90,9 +90,11 @@ namespace FramePlay
             var i = doMotor++;
             external.Insert(i, new KeyValuePair<string, string>(nome, ficheiro));
             if (cueIndex >= i) cueIndex++;
-            if (pedida ? CurrentSub() == traduzirEm : !escolheuLegenda && Remembered(Key("sub")) != TrackMemory.SubOff) { Pick("x:" + i, pedida); Notice("Legenda em português (tradução no aparelho) pronta", 4000); }
+            if (pedida ? CurrentSub() == traduzirEm : !escolheuLegenda && Remembered(Key("sub")) != TrackMemory.SubOff) { Pick("x:" + i, pedida); Notice("Legenda em " + NomeDaLingua(SubLanguage).ToLowerInvariant() + " (tradução no aparelho) pronta", 4000); }
             else Notice("Legenda traduzida no aparelho disponível no menu de legendas", 4000);
         }
+
+        static string NomeDaLingua(string l) => l == "en" ? "Inglês" : l == "de" ? "Alemão" : l == "es" ? "Espanhol" : l == "fr" ? "Francês" : l == "it" ? "Italiano" : "Português";
 
         void Traduzir()
         {
@@ -127,7 +129,7 @@ namespace FramePlay
             if (motor == null || Now - motorEstadoEm < 500) return;
             motorEstadoEm = Now;
             motor.Enviar(new { c = "estado", tocar = mp.IsPlaying, carregar, pausa = userPaused, t, dur = length, audio = mp.AudioTrack, perdidos = media.Statistics.LostPictures,
-                faixas = tracksApplied, ptVideo = Embutida("Português"), enVideo = Embutida("Inglês"), livre = Rede.MemoriaLivre() });
+                faixas = tracksApplied, ptVideo = Embutida(NomeDaLingua(SubLanguage)), enVideo = Embutida("Inglês"), livre = Rede.MemoriaLivre() });
         }
 
         /// o episódio seguinte (ou outra fonte) herda o processo, com o que já preparou; senão acaba aqui

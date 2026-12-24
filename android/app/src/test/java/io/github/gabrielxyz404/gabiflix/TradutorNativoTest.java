@@ -14,17 +14,20 @@ import org.junit.Test;
 
 /**
  * A prova a sério, com o Bergamot nativo (só corre onde existem GF_BERGAMOT_SO e GF_FIXTURE: o runner Linux ARM do CI; no resto fica ignorado).
- * Descarrega o modelo da Mozilla pelo MESMO código do app (TradutorModelo), traduz uma legenda inglesa e confirma português + os mesmos tempos;
+ * Descarrega o modelo da Mozilla pelo MESMO código do app (TradutorModelo), traduz uma legenda inglesa e confirma a língua + os mesmos tempos;
  * depois traduz uma legenda do tamanho de um filme (~1500 falas) e regista tempo e RAM de pico em GF_OUT.
  */
 public class TradutorNativoTest {
     private static String env(String k) { String v = System.getenv(k); return v == null || v.isEmpty() ? null : v; }
 
+    /** a língua de destino: um modelo por processo, por isso cada uma corre à parte (GF_LANG) */
+    private static final String LINGUA = env("GF_LANG") == null ? "pt" : env("GF_LANG");
+
     private static NativeBergamot abrir(File md) throws Exception {
-        if (TradutorModelo.version(md) == null) TradutorModelo.download(md, null, null);
+        if (TradutorModelo.version(md) == null) TradutorModelo.download(md, LINGUA, null, null);
         String ver = TradutorModelo.version(md);
         assertTrue("modelo descarregado e verificado", ver != null);
-        return new NativeBergamot(new File(md, TradutorModelo.CONFIG).getPath(), "enpt-" + ver);
+        return new NativeBergamot(new File(md, TradutorModelo.CONFIG).getPath(), "en" + LINGUA + "-" + ver);
     }
 
     @Test public void traduzALegendaDeFixtureParaPortuguesComOsMesmosTempos() throws Exception {
@@ -43,8 +46,8 @@ public class TradutorNativoTest {
             String pt = SubTranslate.toSrt(es);
             System.out.println("GFTR fixture falas=" + st.total + " traduzidas=" + st.translated + " ms=" + st.ms + " carregar_ms=" + loadMs + " pico_kb=" + NativeBergamot.peakRssKb());
             assertEquals(0, st.failedBatches);
-            assertNull("português, os mesmos tempos e quase todas as falas", TradutorRegras.validate(en, pt));
-            assertTrue(SubtitleText.looksPortuguese(pt));
+            assertNull("a língua pedida, os mesmos tempos e quase todas as falas", TradutorRegras.validate(en, pt, LINGUA));
+            assertTrue(TradutorRegras.looks(LINGUA, pt));
             assertTrue(SubTranslate.sameTimes(SubTranslate.parse(en), SubTranslate.parse(pt)));
             // um exemplo visível no registo do CI
             List<SubTranslate.Entry> back = SubTranslate.parse(pt);
@@ -89,7 +92,7 @@ public class TradutorNativoTest {
             String out = env("GF_OUT");
             if (out != null) Files.write(new File(out).toPath(), (line + "\n").getBytes(StandardCharsets.UTF_8));
             assertTrue(st.total >= 1500);
-            assertNull(TradutorRegras.validate(en, pt));
+            assertNull(TradutorRegras.validate(en, pt, LINGUA));
         }
     }
 }

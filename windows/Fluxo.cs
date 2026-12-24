@@ -381,7 +381,7 @@ namespace FramePlay
             var all = SubChoices();
             if (kind == TrackMemory.SubOff) { Pick("s:-1", false); return; }
             var want = kind == TrackMemory.SubEn ? "en" : SubLanguage;
-            var label = want == "en" ? "Inglês" : want == "pt" ? "Português" : want == "de" ? "Alemão" : want == "es" ? "Espanhol" : want == "fr" ? "Francês" : "Italiano";
+            var label = NomeDaLingua(want);
             // a do vídeo primeiro (está certa); senão a primeira descarregada
             var choice = all.Where(c => c.Key.StartsWith("s:") && c.Value.StartsWith(label)).Concat(all.Where(c => c.Key.StartsWith("x:") && c.Value.StartsWith(label))).Select(c => c.Key).FirstOrDefault();
             if (choice != null && choice != CurrentSub()) Pick(choice, false);

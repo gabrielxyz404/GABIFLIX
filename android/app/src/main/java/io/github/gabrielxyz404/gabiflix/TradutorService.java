@@ -60,11 +60,11 @@ public final class TradutorService extends Service {
         try {
             long t0 = SystemClock.elapsedRealtime();
             if (b.getBoolean("fake") && BuildConfig.GF_BENCH) {
-                // só nos APK de teste (emulador x86, sem a biblioteca arm64): motor de mentira que devolve português; prova o fluxo todo menos o Bergamot (provado à parte no ARM)
+                // só nos APK de teste (emulador x86, sem a biblioteca arm64): motor de mentira que devolve uma fala da língua pedida; prova o fluxo todo menos o Bergamot (provado à parte no ARM)
                 eng = new SubTranslate.Engine() {
                     int n = 0;
                     @Override public String id() { return "fake"; }
-                    @Override public String[] translate(String[] src) { String[] o = new String[src.length]; for (int i = 0; i < o.length; i++) o[i] = "Você não sabe o que ela fez para nós, mas também está tudo bem [" + (++n) + "]"; return o; }
+                    @Override public String[] translate(String[] src) { String[] o = new String[src.length]; for (int i = 0; i < o.length; i++) o[i] = TradutorRegras.fakeLine(b.getString("lang")) + " [" + (++n) + "]"; return o; }
                 };
             } else eng = new NativeBergamot(b.getString("cfg"), b.getString("model", "enpt"));
             long loadMs = SystemClock.elapsedRealtime() - t0;

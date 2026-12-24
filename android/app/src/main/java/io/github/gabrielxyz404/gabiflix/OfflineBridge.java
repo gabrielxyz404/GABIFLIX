@@ -59,7 +59,7 @@ final class OfflineBridge {
                     if (!f.isFile()) it.put("state", OfflineStore.ERROR).put("reason", "incompleto");
                     else it.put("url", Uri.fromFile(f).toString()).put("subsLocais", s.subs(it));
                 }
-                it.put("traduz", OfflineService.translatable(it, TradutorFlow.unavailable(c, false, true)) && TradutorModelo.present(TradutorFlow.modelDir(c)));
+                it.put("traduz", OfflineService.translatable(it, TradutorFlow.unavailable(c, false, true)) && TradutorModelo.present(TradutorFlow.modelDir(c, OfflineService.subLang(it))));
                 it.remove("subs");
                 if (s.poster(it.optString("id")).isFile()) it.put("poster", "../" + POSTER_PATH + it.optString("id") + ".jpg");
                 items.put(it);

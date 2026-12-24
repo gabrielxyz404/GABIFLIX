@@ -118,7 +118,7 @@ jobs:
           - { arq: x64, so: windows-2025 }
           - { arq: arm64, so: windows-11-arm }
     runs-on: ${{ matrix.so }}
-    timeout-minutes: 58
+    timeout-minutes: 66
     permissions:
       contents: write
     steps:
@@ -138,7 +138,7 @@ jobs:
         env:
           ARQ: ${{ matrix.arq }}
           PYTHONUTF8: '1'
-        timeout-minutes: 40
+        timeout-minutes: 48
         run: |
           New-Item out -ItemType Directory -Force | Out-Null
           "$((Get-CimInstance Win32_OperatingSystem).Caption) | $env:PROCESSOR_ARCHITECTURE | $((Get-CimInstance Win32_ComputerSystem).TotalPhysicalMemory / 1GB) GB | $((Get-CimInstance Win32_Processor).NumberOfLogicalProcessors) núcleos | gráfica: $((Get-CimInstance Win32_VideoController).Name)" | Out-File out/runner.txt -Encoding utf8

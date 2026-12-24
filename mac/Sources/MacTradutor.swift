@@ -3,7 +3,7 @@ import AppKit
 
 /// "Tradução no aparelho" no Mac (paridade com android/.../TradutorFlow.java): sem nenhuma legenda PT utilizável, traduz EM SEGUNDO PLANO a melhor legenda inglesa com o tradutor
 /// da Apple (macOS 15+; português do Brasil, e o rótulo diz-o) e entrega-a como mais uma faixa. A traduzida tem EXATAMENTE os tempos da inglesa; o motor de sincronização
-/// trata-a como qualquer outra PT. Começa logo que os addons dizem que não há PT, a partir da posição do filme, e entrega as primeiras falas em segundos; o resto junta-se à mesma
+/// trata-a como qualquer outra. O mesmo vale para espanhol, francês, alemão e italiano: onde aqui se lê PT, é a língua das legendas do título (lang). Começa logo que os addons dizem que não há PT, a partir da posição do filme, e entrega as primeiras falas em segundos; o resto junta-se à mesma
 /// faixa. Fonte da inglesa: (1) a do addon que casa com o hash, (2) a embutida no ficheiro (MKV, pelo índice) ou a do addon que bate com esse índice, (3) consenso por tempos.
 /// Guardadas para sempre (storeDir).
 final class MacTradutor {
@@ -14,7 +14,8 @@ final class MacTradutor {
         /// ainda só as primeiras falas: o resto chega em entregas seguintes
         var partial = false
         var firstMs = 0
-        var engineId = "apple-translation-pt-BR"
+        var lang = "pt"
+        var engineId: String { return "apple-translation-" + AppleTranslator.target(lang) }
         var extractMs = 0, translateMs = 0, totalMs = 0
         var translated = 0, total = 0, skipped = 0
         var peakMb = 0
@@ -48,11 +49,13 @@ final class MacTradutor {
 
     private let host: Host
     private let en: [SubtitleSync.Found]
+    /// a língua para que se traduz
+    let lang: String
     private let lock = NSLock()
     private var cancelledFlag = false, running = false, delivered = false, manualFlag = false, shownFlag = false
     private var rejected: [ObjectIdentifier] = []
 
-    init(host: Host, english: [SubtitleSync.Found]) { self.host = host; self.en = english }
+    init(host: Host, english: [SubtitleSync.Found], lang: String) { self.host = host; self.en = english; self.lang = lang }
 
     var cancelled: Bool { lock.lock(); defer { lock.unlock() }; return cancelledFlag }
     func cancel() { lock.lock(); cancelledFlag = true; lock.unlock() }
@@ -165,14 +168,15 @@ final class MacTradutor {
     private func run(forced: Bool) {
         let t0 = Date()
         host.log("tradução no aparelho: arrancou" + (forced ? " (forçada: o sincronizador recusou as PT)" : "") + "; inglesas do addon: \(en.count)")
-        do { var r0 = Result(); r0.forced = forced; host.report(MacTradutor.reportBody(r0, problem: nil, t0: t0), "arrancou") }
+        do { var r0 = Result(); r0.forced = forced; r0.lang = lang; host.report(MacTradutor.reportBody(r0, problem: nil, t0: t0), "arrancou") }
         // não se espera por ninguém: sem PT nos addons começa-se já; se o vídeo afinal trouxer PT (só se sabe quando arranca), pára-se
         if needless(forced) { end("nao_precisa", Result(), "há legenda PT", t0); return }
         var r = Result()
         r.forced = forced
+        r.lang = lang
         let dir = MacTradutor.storeDir()
         TradutorCache.adopt(from: MacTradutor.oldCacheDir(), to: dir)
-        let engineId = AppleTranslator.fakeBatchSeconds != nil ? "teste" : r.engineId
+        let engineId = AppleTranslator.fakeBatchSeconds != nil ? (lang == "pt" ? "teste" : "teste-" + lang) : r.engineId
         let title = host.titleId(), file = host.fileId()
 
         // 1) já traduzida antes? (cada título só uma vez)
@@ -266,11 +270,11 @@ final class MacTradutor {
         // 3) o tradutor da Apple: disponível neste macOS / idioma instalado?
         let statusBox = TrBox<String>("?")
         let sem0 = DispatchSemaphore(value: 0)
-        Task.detached { statusBox.value = await AppleTranslator.status(); sem0.signal() }
+        Task.detached { [lang] in statusBox.value = await AppleTranslator.status(lang); sem0.signal() }
         _ = sem0.wait(timeout: .now() + 20)
         let status = statusBox.value
         r.status = status
-        if let why = AppleTranslator.unavailableReason(status) {
+        if let why = AppleTranslator.unavailableReason(status, lang) {
             if !manual { host.notice("Tradução no aparelho indisponível: \(why)", 5) }
             end("indisponivel", r, why, t0)
             return
@@ -279,7 +283,7 @@ final class MacTradutor {
             awaitAttached()   // não se pede nada antes de saber que faz falta
             if gone() { return }
             if needless(forced) { end("nao_precisa", r, "há legenda PT", t0); return }
-            host.notice("O macOS vai pedir para descarregar o idioma da tradução (português do Brasil)", 8)
+            host.notice("O macOS vai pedir para descarregar o idioma da tradução (\(lang == "pt" ? "português do Brasil" : TrackMemory.langInPt(lang)))", 8)
         }
 
         // 4) traduzir (a tradução corre no serviço do sistema; este processo só espera)
@@ -290,7 +294,7 @@ final class MacTradutor {
         if gone() { ses.close(); return }
         if needless(forced) { ses.close(); end("nao_precisa", r, "há legenda PT no vídeo", t0); return }
         let from = max(0, host.positionMs() - 10_000)
-        host.log("tradução no aparelho: a traduzir em segundo plano (fonte \(r.source.rawValue), tradutor da Apple, português do Brasil, a partir de \(from / 1000) s)")
+        host.log("tradução no aparelho: a traduzir em segundo plano (fonte \(r.source.rawValue), tradutor da Apple, \(AppleTranslator.target(lang)), a partir de \(from / 1000) s)")
         let entries = SubTranslate.parse(text)
         let statsBox = TrBox<SubTranslate.Stats>(SubTranslate.Stats())
         let sem = DispatchSemaphore(value: 0)
@@ -318,7 +322,7 @@ final class MacTradutor {
             if gone() || waited > 9000 { cancel(); break }
             newsLock.lock(); let n = news.value; newsLock.unlock()
             // as falas já traduzidas vão logo para o leitor; enquanto ele não conhece as faixas do ficheiro, a parte fica à espera
-            guard let (part, done, total) = n, host.subsAttached(), !needless(forced), shown || SubtitleText.looksPortuguese(part) else { continue }
+            guard let (part, done, total) = n, host.subsAttached(), !needless(forced), shown || TradutorRegras.looks(lang, part) else { continue }
             newsLock.lock(); if news.value?.1 == done { news.value = nil }; newsLock.unlock()
             if !shown {
                 lock.lock(); shownFlag = true; lock.unlock()
@@ -343,7 +347,7 @@ final class MacTradutor {
             return
         }
         let srt = SubTranslate.toSrt(entries)
-        if let bad = TradutorRegras.validate(text, srt) { end("descartada", r, bad, t0); return }
+        if let bad = TradutorRegras.validate(text, srt, lang) { end("descartada", r, bad, t0); return }
         r.srt = srt
         TradutorCache.put(dir, TradutorCache.key(title: title, file: file, enId: enId, engineId: engineId), srt)
         TradutorCache.put(dir, TradutorCache.key(title: title, file: "", enId: textId, engineId: engineId), srt)
@@ -365,7 +369,7 @@ final class MacTradutor {
     /// linhas do relatório ANALISE: o que se traduziu, com quê, quanto demorou e a memória do app (só números e rótulos; nunca títulos nem endereços)
     static func reportBody(_ r: Result, problem: String?, t0: Date) -> String {
         let total = r.totalMs > 0 ? r.totalMs : Int(Date().timeIntervalSince(t0) * 1000)
-        return "tradutor=Apple Translation (framework do macOS, pt-BR) estado_idioma=\(r.status)\n"
+        return "tradutor=Apple Translation (framework do macOS, \(AppleTranslator.target(r.lang))) estado_idioma=\(r.status)\n"
             + "fonte_en=\(r.source.rawValue) hash_ficheiro=\(r.hashMatch) cache=\(r.cached)\n"
             + "falas=\(r.total) traduzidas=\(r.translated) musica=\(r.skipped)\n"
             + String(format: "tempo_total_s=%.1f tempo_traduzir_s=%.1f ler_inglesa_s=%.1f\n", Double(total) / 1000, Double(r.translateMs) / 1000, Double(r.extractMs) / 1000)

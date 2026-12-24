@@ -381,7 +381,7 @@ public final class OfflineService extends Service {
         return got;
     }
 
-    // ---------- o modelo do tradutor (inglês -> português no aparelho) ----------
+    // ---------- o modelo do tradutor (do inglês para a língua do perfil, no aparelho) ----------
     static boolean hasEnglish(JSONObject it) {
         JSONArray a = it.optJSONArray("subs");
         for (int i = 0; a != null && i < a.length(); i++) {
@@ -391,15 +391,15 @@ public final class OfflineService extends Service {
         return false;
     }
 
-    /** a tradução serve a esta transferência: perfil em português, sem português, com inglês guardado, tradução ligada e o aparelho capaz */
+    /** a tradução serve a esta transferência: sem legendas na língua do perfil, com inglês guardado, tradução ligada e o aparelho capaz */
     static boolean translatable(JSONObject it, String unavailable) {
-        return "pt".equals(subLang(it)) && it.optBoolean("subsNone") && it.optBoolean("traducao", true) && hasEnglish(it) && unavailable == null;
+        return TradutorRegras.target(subLang(it)) && it.optBoolean("subsNone") && it.optBoolean("traducao", true) && hasEnglish(it) && unavailable == null;
     }
 
     static boolean wantsModel(JSONObject it, String unavailable, boolean present) { return !present && translatable(it, unavailable); }
 
     private boolean needsModel(JSONObject it) {
-        return Build.VERSION.SDK_INT >= 24 && wantsModel(it, TradutorFlow.unavailable(this, false, true), TradutorModelo.present(TradutorFlow.modelDir(this)));
+        return Build.VERSION.SDK_INT >= 24 && wantsModel(it, TradutorFlow.unavailable(this, false, true), TradutorModelo.present(TradutorFlow.modelDir(this, subLang(it))));
     }
 
     /** só com o leitor fechado (ele descarrega o mesmo modelo para a mesma pasta) e respeitando «Só por Wi-Fi»; falhar nunca estraga a transferência */
@@ -408,7 +408,7 @@ public final class OfflineService extends Service {
         JSONObject it = s.get(id);
         if (it == null || playerOpen || !needsModel(it) || !online() || wifiOnly(this) && !onWifi()) return;
         try {
-            TradutorModelo.download(TradutorFlow.modelDir(this), (done, total) -> {}, () -> dead || playerOpen || wifiOnly(OfflineService.this) && !onWifi());
+            TradutorModelo.download(TradutorFlow.modelDir(this, subLang(it)), subLang(it), (done, total) -> {}, () -> dead || playerOpen || wifiOnly(OfflineService.this) && !onWifi());
         } catch (Throwable t) {
             CrashReporter.crumb("Transferências: o modelo de tradução não descarregou (" + t.getClass().getSimpleName() + ")");
         }
@@ -429,7 +429,7 @@ public final class OfflineService extends Service {
             if (!OfflineStore.DONE.equals(it.optString("state"))) continue;
             Long at = lastTry.get(it.optString("id"));
             if (at != null && android.os.SystemClock.elapsedRealtime() - at < RETRY_MS) continue;
-            boolean model = Build.VERSION.SDK_INT >= 24 && wantsModel(it, TradutorFlow.unavailable(c, false, true), TradutorModelo.present(TradutorFlow.modelDir(c)));
+            boolean model = Build.VERSION.SDK_INT >= 24 && wantsModel(it, TradutorFlow.unavailable(c, false, true), TradutorModelo.present(TradutorFlow.modelDir(c, subLang(it))));
             if (it.optJSONArray("subs") == null || model) return it.optString("id");
         }
         return null;

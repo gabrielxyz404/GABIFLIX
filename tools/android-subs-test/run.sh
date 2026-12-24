@@ -209,6 +209,19 @@ if [ "$P" = tel ]; then
   grep -q 'tradução pedida: ligada' $OUT/botao-log.txt || { note "FALHA BOTAO: a traduzida não foi ligada"; ENFAIL=1; }
   grep -q "tradução no aparelho" "$OUT/$(printf %02d $N)-$P-traduzida.txt" && grep -q "^.*Português" "$OUT/$(printf %02d $N)-$P-traduzida.txt" || { note "FALHA BOTAO: falta a traduzida ou a PT na lista"; ENFAIL=1; }
 
+  # (ii-c) perfil em espanhol, sem legendas espanholas: traduz para espanhol; mudar para português traduz para português; voltar reaproveita a espanhola
+  adb shell pm clear $PKG >/dev/null; adb logcat -c; mark "LINGUA-ES"
+  adb shell am start -n $PKG/.PlayerActivity --es url "http://10.0.2.2:8000/embten.mkv" --es gfTrFake 1 --es gfSubLang es --es gfTrace 1
+  for t in $(seq 1 30); do sleep 4; glog | grep -q 'faixa "Español (tradução no aparelho)" pronta' && break; done
+  sleep 8; snap 13m-espanhol; pause; show_controls; click "Legendas"; sleep 1; snap 13n-espanhol-menu; texts esmenu
+  click "Português"; for t in $(seq 1 30); do sleep 3; glog | grep -q 'faixa "PT (tradução no aparelho)" pronta' && break; done
+  sleep 3; snap 13o-para-portugues; pause; show_controls; click "Legendas"; sleep 1; click "Español"; sleep 6; snap 13p-volta-espanhol; play; sleep 6
+  glog | sed -n '/=== LINGUA-ES/,$p' | grep -E "tradução|língua das legendas|legendas em|legenda do app|FATAL" | tee -a $LOG > $OUT/lingua-log.txt
+  grep -q 'faixa "Español (tradução no aparelho)" pronta' $OUT/lingua-log.txt || { note "FALHA LINGUA: não traduziu para espanhol"; ENFAIL=1; }
+  grep -q 'legenda do app.*Usted no sabe' $OUT/lingua-log.txt || { note "FALHA LINGUA: a espanhola não aparece no filme"; ENFAIL=1; }
+  grep -q 'faixa "PT (tradução no aparelho)" pronta' $OUT/lingua-log.txt || { note "FALHA LINGUA: ao mudar para português não traduziu para português"; ENFAIL=1; }
+  sed -n '/faixa "PT (/,$p' $OUT/lingua-log.txt | grep -q 'ligada a faixa .*(espanhol)' || { note "FALHA LINGUA: ao voltar não reaproveitou a espanhola"; ENFAIL=1; }
+
   # (iii) a fonte está morta ao abrir: o leitor não se fecha sozinho
   adb shell am force-stop $PKG; sleep 1; adb logcat -c; mark "FONTE-MORTA"
   adb shell am start -n $PKG/.PlayerActivity --es url "http://10.0.2.2:8000/nao-existe.mkv"

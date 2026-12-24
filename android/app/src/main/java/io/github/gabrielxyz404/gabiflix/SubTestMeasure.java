@@ -469,7 +469,7 @@ final class SubTestMeasure implements SubTestEngine.Measurer {
             }
             if (enText == null) { r.fix = "sem_inglesa"; return; }
             ctl.step = "a corrigir: a traduzir";
-            String pt = TradutorFlow.translateNow(ctx, enText, cfg.mockBase != null, () -> ctl.cancel || PlayerActivity.visible);
+            String pt = TradutorFlow.translateNow(ctx, enText, "pt", cfg.mockBase != null, () -> ctl.cancel || PlayerActivity.visible);
             if (pt == null) { if (!ctl.cancel) { r.fix = "erro"; r.fixNote = "o leitor abriu"; } return; }
             ctl.step = "a corrigir: a conferir pelo áudio";
             final int tok = ++runTok;

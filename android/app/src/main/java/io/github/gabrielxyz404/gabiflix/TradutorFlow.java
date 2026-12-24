@@ -31,6 +31,8 @@ import java.util.concurrent.atomic.AtomicReference;
  * e entrega-a ao leitor como mais uma faixa "PT (tradução no aparelho)". O vídeo nunca espera. A traduzida tem EXATAMENTE os tempos da inglesa; o motor de
  * sincronização (que não se toca) trata-a como qualquer outra PT. Último recurso: nunca substitui uma PT utilizável.
  *
+ * O mesmo vale para as outras línguas dos perfis (espanhol, francês, alemão, italiano): onde aqui se lê PT, é a língua das legendas do título ({@link #lang}).
+ *
  * Rapidez: começa logo que os addons dizem que não há PT (não espera pelo vídeo nem pelo addon de IA), a partir da posição do filme, e entrega as primeiras falas em
  * segundos; o resto junta-se à mesma faixa. Se afinal o ficheiro traz PT, pára sem mostrar nada.
  *
@@ -84,7 +86,7 @@ final class TradutorFlow {
     }
 
     static final class Result {
-        String srt, engineId = "", modelVersion = "";
+        String srt, engineId = "", modelVersion = "", lang = "pt";
         SubTranslate.Source source;
         boolean hashMatch, cached, forced, manual;
         /** ainda só as primeiras falas: o resto chega em entregas seguintes */
@@ -99,6 +101,8 @@ final class TradutorFlow {
 
     private final Host h;
     private final List<SubtitleSync.Found> en;
+    /** a língua para que se traduz */
+    final String lang;
     private volatile boolean cancelled = false, running = false, delivered = false;
     private volatile ServiceConnection conn;
     private final HashSet<Object> rejected = new HashSet<>();
@@ -123,12 +127,14 @@ final class TradutorFlow {
     private void end(String result, Result r, String problem, long t0) {
         step("fim: " + result + (problem == null || problem.isEmpty() ? "" : " (" + problem + ")"));
         reported = true;
-        h.report(bodyOf(r == null ? new Result() : r, problem, t0), result);
+        if (r == null) r = new Result();
+        r.lang = lang;
+        h.report(bodyOf(r, problem, t0), result);
         // "não é preciso, há PT" só acontece no arranque automático: se a pessoa pediu entretanto, launch volta a correr
         if (manual && !result.equals("nao_precisa")) { manual = false; h.manualFailed(TradutorRegras.plainReason(result)); }
     }
 
-    TradutorFlow(Host host, List<SubtitleSync.Found> english) { this.h = host; this.en = english == null ? new ArrayList<>() : new ArrayList<>(english); }
+    TradutorFlow(Host host, List<SubtitleSync.Found> english, String lang) { this.h = host; this.lang = lang; this.en = english == null ? new ArrayList<>() : new ArrayList<>(english); }
 
     // ---------- quando se pode traduzir ----------
     static File storeDir(Context c) { return new File(c.getNoBackupFilesDir(), "traducoes"); }
@@ -179,10 +185,10 @@ final class TradutorFlow {
     }
 
     /** traduz uma legenda inteira de uma vez, fora do leitor (o teste de legendas); descarrega o modelo se faltar. null = cancelado */
-    static String translateNow(Context c, String enSrt, boolean fake, java.util.function.BooleanSupplier stop) throws Exception {
-        File md = modelDir(c);
+    static String translateNow(Context c, String enSrt, String lang, boolean fake, java.util.function.BooleanSupplier stop) throws Exception {
+        File md = modelDir(c, lang);
         String ver = fake ? "teste" : TradutorModelo.version(md);
-        if (ver == null) ver = TradutorModelo.download(md, (d, t) -> {}, stop);
+        if (ver == null) ver = TradutorModelo.download(md, lang, (d, t) -> {}, stop);
         if (ver == null || stop.getAsBoolean()) return null;
         File dir = new File(c.getCacheDir(), "traducao");
         dir.mkdirs();
@@ -191,7 +197,7 @@ final class TradutorFlow {
             Files.write(in.toPath(), enSrt.getBytes(StandardCharsets.UTF_8));
             out.delete();
             Bundle b = new Bundle();
-            b.putString("in", in.getPath()); b.putString("out", out.getPath()); b.putString("cfg", new File(md, TradutorModelo.CONFIG).getPath()); b.putString("model", "enpt-" + ver);
+            b.putString("in", in.getPath()); b.putString("out", out.getPath()); b.putString("cfg", new File(md, TradutorModelo.CONFIG).getPath()); b.putString("model", "en" + lang + "-" + ver); b.putString("lang", lang);
             if (fake) b.putBoolean("fake", true);
             final CountDownLatch done = new CountDownLatch(1);
             final AtomicReference<Bundle> res = new AtomicReference<>();
@@ -214,13 +220,15 @@ final class TradutorFlow {
             Bundle r = res.get();
             if (r == null || !r.getBoolean("ok")) throw new Exception(r == null ? "o processo do tradutor parou" : String.valueOf(r.getString("err")));
             String pt = new String(Files.readAllBytes(out.toPath()), StandardCharsets.UTF_8);
-            String bad = TradutorRegras.validate(enSrt, pt);
+            String bad = TradutorRegras.validate(enSrt, pt, lang);
             if (bad != null) throw new Exception("tradução descartada: " + bad);
             return pt;
         } finally { in.delete(); out.delete(); }
     }
 
-    static File modelDir(Context c) { return new File(c.getFilesDir(), "traducao/enpt"); }
+    static File modelDir(Context c, String lang) { return new File(c.getFilesDir(), "traducao/en" + lang); }
+    /** motor + modelo (entra na chave da cache) */
+    static String engineId(String lang, String ver) { return "bergamot-en" + lang + "-" + ver; }
 
     /** só no telemóvel de 64 bits com a biblioteca no APK e RAM que chegue; a TV nunca (nem tenta carregar a biblioteca) */
     static String unavailable(Context c, boolean tv, boolean settingOn) {
@@ -244,6 +252,8 @@ final class TradutorFlow {
     private volatile boolean manual = false;
     void request() { manual = true; step("pedida pela pessoa (botão)"); launch(false); }
     boolean busy() { return manual && running; }
+    /** a trabalhar agora (pedida ou não) */
+    boolean active() { return running; }
 
     /** o motor de sincronização recusou esta candidata PT; se foram TODAS, a tradução da inglesa que prova a versão passa a ser último recurso */
     void ptNotConfirmed(Object cand, int ptCandidates) {
@@ -310,17 +320,17 @@ final class TradutorFlow {
     private void run(boolean forced) {
         final long t0 = SystemClock.elapsedRealtime();
         step("arrancou" + (forced ? " (forçada: o sincronizador recusou as PT)" : "") + "; inglesas do addon: " + en.size());
-        { Result r0 = new Result(); r0.forced = forced; h.report(bodyOf(r0, null, t0), "arrancou"); }
+        { Result r0 = new Result(); r0.forced = forced; r0.lang = lang; h.report(bodyOf(r0, null, t0), "arrancou"); }
         // não se espera por ninguém: sem PT nos addons começa-se já; se o vídeo afinal trouxer PT (só se sabe quando arranca), pára-se
         if (needless(forced)) { end("nao_precisa", null, "há legenda PT", t0); return; }
         final Result r = new Result();
         r.forced = forced;
         File cdir = new File(h.ctx().getCacheDir(), "traducao"), store = storeDir(h.ctx());
         adopt(cdir, store);
-        String ver = TradutorModelo.version(modelDir(h.ctx()));
+        String ver = TradutorModelo.version(modelDir(h.ctx(), lang));
         final boolean fake = h.testFake();
         if (fake && ver == null) ver = "teste";
-        String engineId = fake ? "fake" : "bergamot-enpt-" + (ver == null ? "?" : ver);
+        String engineId = fake ? "pt".equals(lang) ? "fake" : "fake-" + lang : engineId(lang, ver == null ? "?" : ver);
         String title = h.titleId() == null ? "" : h.titleId(), file = h.fileId() == null ? "" : h.fileId();
 
         // 1) já traduzida antes? (cada título só uma vez)
@@ -421,7 +431,7 @@ final class TradutorFlow {
         }
 
         // 3) o modelo (36 MB, só da primeira vez)
-        File md = modelDir(h.ctx());
+        File md = modelDir(h.ctx(), lang);
         long m0 = SystemClock.elapsedRealtime();
         if (ver == null) {
             awaitAttached();   // não se descarrega nem se pergunta nada antes de saber que faz falta
@@ -436,14 +446,14 @@ final class TradutorFlow {
             h.notice("A descarregar o modelo de tradução (" + mb + " MB), só desta vez", 6000);
             final int[] lastPct = {-1};
             try {
-                ver = TradutorModelo.download(md, (done, total) -> {
+                ver = TradutorModelo.download(md, lang, (done, total) -> {
                     int pct = total > 0 ? (int) (done * 100 / total) : 0;
                     if (pct / 20 != lastPct[0] / 20 || lastPct[0] < 0) { lastPct[0] = pct; h.notice("A descarregar o modelo de tradução: " + pct + " %", 2500); }
                 }, () -> gone());
             }
             catch (Throwable t) { step("o modelo não descarregou (" + t.getMessage() + ")"); if (!gone()) end("falhou", r, "modelo: " + t.getMessage(), t0); return; }
             step("modelo " + ver + " descarregado em " + (SystemClock.elapsedRealtime() - m0) + " ms");
-            engineId = "bergamot-enpt-" + ver;
+            engineId = engineId(lang, ver);
         }
         r.modelMs = SystemClock.elapsedRealtime() - m0;
         r.modelVersion = ver; r.engineId = engineId;
@@ -461,9 +471,9 @@ final class TradutorFlow {
             if (gone()) return;
             if (needless(forced)) { end("nao_precisa", null, "o vídeo traz legenda PT", t0); return; }
             final long from = Math.max(0, h.positionMs() - 10_000);
-            step("a traduzir em segundo plano (fonte " + r.source.label + ", modelo " + ver + ", a partir de " + from / 1000 + " s)");
+            step("a traduzir em segundo plano (fonte " + r.source.label + ", modelo " + lang + " " + ver + ", a partir de " + from / 1000 + " s)");
             Bundle b = new Bundle();
-            b.putString("in", in.getPath()); b.putString("out", out.getPath()); b.putString("cfg", new File(md, TradutorModelo.CONFIG).getPath()); b.putString("model", "enpt-" + ver); b.putString("part", part.getPath()); b.putLong("startMs", from); if (fake) { b.putBoolean("fake", true); b.putLong("fakeSlowMs", h.testSlowMs()); }
+            b.putString("in", in.getPath()); b.putString("out", out.getPath()); b.putString("cfg", new File(md, TradutorModelo.CONFIG).getPath()); b.putString("model", "en" + lang + "-" + ver); b.putString("lang", lang); b.putString("part", part.getPath()); b.putLong("startMs", from); if (fake) { b.putBoolean("fake", true); b.putLong("fakeSlowMs", h.testSlowMs()); }
             final String fEn = engineId, fVer = ver;
             Bundle res = runService(b, (done, total) -> first(r, part, done, total, fEn, fVer, t0), () -> stop(forced));
             if (gone()) return;
@@ -476,7 +486,7 @@ final class TradutorFlow {
             }
             fill(r, res);
             String srt = new String(Files.readAllBytes(out.toPath()), StandardCharsets.UTF_8);
-            String bad = TradutorRegras.validate(enText, srt);
+            String bad = TradutorRegras.validate(enText, srt, lang);
             if (bad != null) { end("descartada", r, bad, t0); return; }
             r.srt = srt;
             SubTranslate.cachePut(store, SubTranslate.cacheKey(title, file, enId, engineId), srt, true);
@@ -497,9 +507,9 @@ final class TradutorFlow {
         if (gone() || !h.subsAttached() || needless(base.forced)) return;
         String srt;
         try { srt = new String(Files.readAllBytes(part.toPath()), StandardCharsets.UTF_8); } catch (Throwable t) { return; }
-        if (!shown && !SubtitleText.looksPortuguese(srt)) return;
+        if (!shown && !TradutorRegras.looks(lang, srt)) return;
         Result p = new Result();
-        p.partial = true; p.srt = srt; p.engineId = engineId; p.modelVersion = ver; p.source = base.source; p.hashMatch = base.hashMatch; p.forced = base.forced; p.manual = manual;
+        p.lang = lang; p.partial = true; p.srt = srt; p.engineId = engineId; p.modelVersion = ver; p.source = base.source; p.hashMatch = base.hashMatch; p.forced = base.forced; p.manual = manual;
         p.translated = done; p.total = total;
         if (!shown) { shown = true; base.firstMs = SystemClock.elapsedRealtime() - t0; step("primeiras " + done + " falas prontas em " + String.format(Locale.ROOT, "%.1f", base.firstMs / 1000.0) + " s; o resto vai chegando"); }
         h.deliver(p);
@@ -514,6 +524,7 @@ final class TradutorFlow {
         synchronized (trace) { for (String t : trace) tb.append("  ").append(t).append('\n'); }
         r.trace = tb.toString();
         delivered = true;
+        r.lang = lang;
         r.manual = manual;
         manual = false;
         h.deliver(r);
@@ -591,8 +602,8 @@ final class TradutorFlow {
     /** linhas do relatório ANALISE: o que se traduziu, com quê, quanto demorou e a RAM de pico (só números e rótulos; nunca títulos nem endereços) */
     static String reportBody(Result r, String problem, long t0) {
         long total = r.totalMs > 0 ? r.totalMs : SystemClock.elapsedRealtime() - t0;
-        return String.format(Locale.ROOT, "tradutor=Bergamot en-pt (Firefox) nativo arm64 modelo=%s\nfonte_en=%s hash_ficheiro=%s cache=%s\nfalas=%d traduzidas=%d musica=%d\ntempo_total_s=%.1f tempo_traduzir_s=%.1f carregar_modelo_s=%.1f ler_inglesa_s=%.1f descarregar_modelo_s=%.1f\nram_pico_mb=%d\n%s",
-                r.modelVersion.isEmpty() ? "?" : r.modelVersion, r.source == null ? "nenhuma" : r.source.label, r.hashMatch, r.cached, r.total, r.translated, r.skipped,
+        return String.format(Locale.ROOT, "tradutor=Bergamot (Firefox) nativo arm64 modelo=%s\nfonte_en=%s hash_ficheiro=%s cache=%s\nfalas=%d traduzidas=%d musica=%d\ntempo_total_s=%.1f tempo_traduzir_s=%.1f carregar_modelo_s=%.1f ler_inglesa_s=%.1f descarregar_modelo_s=%.1f\nram_pico_mb=%d\n%s",
+                (r.modelVersion.isEmpty() ? "?" : r.modelVersion) + " lingua=" + r.lang, r.source == null ? "nenhuma" : r.source.label, r.hashMatch, r.cached, r.total, r.translated, r.skipped,
                 total / 1000.0, r.translateMs / 1000.0, r.loadMs / 1000.0, r.extractMs / 1000.0, r.modelMs / 1000.0, r.peakKb / 1024, problem == null ? "" : "problema=" + problem + "\n") + (r.trace == null ? "" : r.trace);
     }
 }

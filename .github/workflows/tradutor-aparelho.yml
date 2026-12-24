@@ -79,9 +79,13 @@ jobs:
           export GF_OUT=$PWD/out/filme.txt
           export GF_HALT=1
           nproc; free -m | head -2; lscpu | grep -E "Model name|Flags" | cut -c1-120
-          java -cp "classes:cp/*" org.junit.runner.JUnitCore io.github.gabrielxyz404.gabiflix.TradutorNativoTest 2>&1 | tee out/junit.txt
-          cat out/filme.txt
-          ls -la out/modelo
+          # um modelo por processo: cada língua corre à parte
+          for l in pt es fr de it; do
+            GF_LANG=$l GF_MODEL_DIR=$PWD/out/modelo-$l GF_OUT=$PWD/out/filme-$l.txt java -cp "classes:cp/*" org.junit.runner.JUnitCore io.github.gabrielxyz404.gabiflix.TradutorNativoTest 2>&1 | tee out/junit-$l.txt
+            grep -q 'GFTR fim ok=true' out/junit-$l.txt || { echo "::error::falhou em $l"; exit 1; }
+            du -cb out/modelo-$l/*.bin out/modelo-$l/*.spm 2>/dev/null | tail -1; ls -la out/modelo-$l
+          done
+          rm -rf out/modelo-*
       - name: Diagnóstico do aborto (config sem quiet, sob gdb)
         if: failure()
         run: |

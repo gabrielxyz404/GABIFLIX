@@ -5,6 +5,24 @@ import CryptoKit
 enum TradutorRegras {
     static let minCues = 40
 
+    /// as línguas para que se traduz (a de partida é sempre a inglesa) -> o código com que os addons a marcam. O português do Mac é o do Brasil
+    private static let codes = ["pt": "pob", "es": "spa", "fr": "fre", "de": "ger", "it": "ita"]
+    static func target(_ lang: String) -> Bool { return codes[lang] != nil }
+    static func code(_ lang: String) -> String { return codes[lang] ?? "pob" }
+    static func looks(_ lang: String, _ t: String) -> Bool { return lang == "pt" ? SubtitleText.looksPortuguese(t) : SubtitleText.looks(lang, t) }
+    /// o nome da faixa traduzida no menu
+    static func label(_ lang: String) -> String { return lang == "pt" ? SubTranslate.label : TrackMemory.langName(lang) + " (tradução no aparelho)" }
+    /// a fala do motor de mentira dos testes, na língua pedida
+    static func fakeLine(_ lang: String) -> String {
+        switch lang {
+        case "es": return "Usted no sabe lo que ella hizo por nosotros, pero también está todo muy bien"
+        case "fr": return "Vous ne savez pas ce qu'elle a fait pour nous, mais tout va très bien avec elle"
+        case "de": return "Sie wissen nicht, was sie für uns getan hat, aber es ist auch alles gut mit ihr"
+        case "it": return "Lei non sa che cosa ha fatto per noi, ma anche questo va molto bene con lei"
+        default: return "Você não sabe o que ela fez para nós, mas também está tudo bem"
+        }
+    }
+
     /// a definição vem do site pelo extra "traducao"; ausente = ligada
     static func settingOn(_ v: Bool?) -> Bool { return v ?? true }
 
@@ -31,7 +49,7 @@ enum TradutorRegras {
     static func plainReason(_ result: String) -> String {
         switch result {
         case "sem_fonte_en": return "Não encontrei uma legenda em inglês que dê para traduzir"
-        case "indisponivel": return "Este Mac não consegue traduzir: precisa do macOS 15 ou mais recente, com português disponível"
+        case "indisponivel": return "Este Mac não consegue traduzir: precisa do macOS 15 ou mais recente, com essa língua disponível"
         default: return "Não consegui traduzir a legenda. Tenta outra vez"
         }
     }
@@ -51,8 +69,8 @@ enum TradutorRegras {
 
     private static func hits(_ a: [Int64], _ b: [Int64]) -> Double { return Double(SubtitleAlign.matchesTol(b, a, 0, 500)) / Double(max(1, min(a.count, b.count))) }
 
-    /// a saída tem de ser português e cada fala dela tem de ter os tempos de uma fala da inglesa, pela mesma ordem (>= 95% das falas); nil = boa
-    static func validate(_ enSrt: String, _ ptSrt: String) -> String? {
+    /// a saída tem de ser da língua pedida e cada fala dela tem de ter os tempos de uma fala da inglesa, pela mesma ordem (>= 95% das falas); nil = boa
+    static func validate(_ enSrt: String, _ ptSrt: String, _ lang: String = "pt") -> String? {
         let a = SubTranslate.parse(enSrt), b = SubTranslate.parse(ptSrt)
         if b.count < minCues || Double(b.count) < 0.95 * Double(a.count) { return "poucas falas (\(b.count) de \(a.count))" }
         var i = 0
@@ -61,7 +79,7 @@ enum TradutorRegras {
             if i >= a.count { return "os tempos não são os da inglesa" }
             i += 1
         }
-        if !SubtitleText.looksPortuguese(ptSrt) { return "o resultado não parece português" }
+        if !looks(lang, ptSrt) { return "o resultado não parece \(TrackMemory.langInPt(lang))" }
         return nil
     }
 }

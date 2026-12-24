@@ -50,7 +50,7 @@ class Motor:
         n = os.path.getsize(o['wav']) if os.path.exists(o['wav']) else 0
         self.manda(c='cap', id=o['id'], ok=n > 44, fim='fim', pcm=max(0, n - 44) / 96000, seg=time.time() - t, faixa='?')
     def abrir(self, id, video='voz.mkv', pos=60000, **k):
-        self.t0 = time.time(); self.pos = pos; self.manda(c='abrir', url='http://127.0.0.1:8123/' + video + '?chave=SEGREDO', tipo='series' if ':' in id else 'movie', id=id, lingua='pt', subs=[], subBases='', **k)
+        self.t0 = time.time(); self.pos = pos; self.manda(c='abrir', url='http://127.0.0.1:8123/' + video + '?chave=SEGREDO', tipo='series' if ':' in id else 'movie', id=id, **{'lingua': 'pt', 'subs': [], 'subBases': '', **k})
         def anda():
             while self.p.poll() is None:
                 self.manda(c='estado', tocar=True, carregar=False, pausa=False, t=int(self.pos + (time.time() - self.t0) * 1000), dur=1200000, audio=-1, perdidos=0, faixas=True, ptVideo=False, enVideo=False, livre=4 << 30); time.sleep(0.5)
@@ -102,6 +102,11 @@ check('no fim o processo do tradutor acaba', not filhos(m), filhos(m)); m.fechar
 m = Motor(T + '/d4', False, jvm=JVM); m.abrir('tt0000004', traduzir=True); j = m.espera(lambda o: o['m'] == 'juntar', 20); check('ao reabrir: já traduzida, sem outro processo', j and not filhos(m), round(time.time() - m.t0, 1)); m.fechar()
 m = Motor(T + '/d5', jvm=JVM); m.abrir('tt0000005', traduzir=True); m.espera(lambda o: o['m'] == 'legendas', 40); time.sleep(6)
 check('com portuguesa não traduz sozinha; oferece no menu', not any(o['m'] == 'juntar' for o in m.msgs) and any(o['m'] == 'traduzir' and o['n'] == 1 for o in m.msgs)); m.manda(c='traduzir'); j = m.espera(lambda o: o['m'] == 'juntar', 60); check('pedida no menu: traduz', j and j['pedida'], j)
+m.fechar()
+for l, fala, nome in (('es', 'Usted no sabe', 'Espanhol'), ('de', 'Sie wissen nicht', 'Alemão')):
+    m = Motor(T + '/d6' + l, jvm=JVM); m.abrir('tt0000004', traduzir=True, lingua=l); j = m.espera(lambda o: o['m'] == 'juntar', 60)
+    check('legendas em ' + l + ', só há inglesas: traduz para ' + l, j and fala in open(j['ficheiro']).read() and j['nome'].startswith(nome + ' (tradu'), j); m.fechar()
+m = Motor(T + '/d7', jvm=JVM); m.abrir('tt0000005', traduzir=True); m.espera(lambda o: o['m'] == 'legendas', 40); time.sleep(3); m.manda(c='traduzir'); m.espera(lambda o: o['m'] == 'juntar', 60)
 ps = filhos(m); m.fechar(); time.sleep(1); check('fechar o leitor mata o tradutor a meio', ps and not any(os.path.exists('/proc/' + p) and ' Z ' not in open('/proc/' + p + '/stat').read() for p in ps), ps)
 if '-v' in sys.argv: print('\n'.join(m.log))
 sys.exit(falhas)

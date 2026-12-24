@@ -137,8 +137,15 @@ func run() async {
     check(TradutorRegras.fitToIndex(srtOf(other), idx) == nil, "índice: outro filme recusado")
 
     // o tradutor da Apple: só estado (num runner sem o idioma instalado não se traduz)
-    let ast = await AppleTranslator.status()
-    print("APPLE en->pt-BR: \(ast) (\(AppleTranslator.unavailableReason(ast) ?? "pode traduzir"))")
+    for l in ["pt", "es", "fr", "de", "it"] {
+        let ast = await AppleTranslator.status(l)
+        print("APPLE en->\(AppleTranslator.target(l)): \(ast) (\(AppleTranslator.unavailableReason(ast, l) ?? "pode traduzir"))")
+        let falas = (0..<60).map { "\($0 + 1)\n00:00:\(String(format: "%02d", $0)),000 --> 00:00:\(String(format: "%02d", $0)),900\n" }
+        let enL = falas.map { $0 + "I do not know what you want to do with that, but it is fine\n" }.joined(separator: "\n"), out = falas.map { $0 + TradutorRegras.fakeLine(l) + "\n" }.joined(separator: "\n")
+        check(TradutorRegras.validate(enL, out, l) == nil, "validação em \(l): \(TradutorRegras.validate(enL, out, l) ?? "")")
+        check(TradutorRegras.validate(enL, enL, l) != nil, "validação em \(l): o inglês por traduzir não passa")
+        for o in ["pt", "es", "fr", "de", "it"] where o != l { check(TradutorRegras.validate(enL, out, o) != nil, "validação: \(l) não passa por \(o)") }
+    }
 
     print(fails == 0 ? "OK" : "FALHAS: \(fails)")
     exit(fails == 0 ? 0 : 1)

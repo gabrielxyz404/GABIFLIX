@@ -4,7 +4,7 @@ name: Mac tradução teste (sem publicar)
 # pedido no menu havendo português. NÃO publica nada; as fotos e registos ficam no ramo mac-traducao-out.
 on:
   push:
-    branches: [run-mac-traducao]
+    branches: [run-mac-traducao, 'mac-trad-run-**']
   workflow_dispatch:
 
 permissions:
@@ -98,6 +98,17 @@ jobs:
           sleep 5; (sleep 3; shot C2-menu-depois) & cmd "menu 6"; sleep 6
           cmd "menudump"; grep "menu: " $LOG | tail -1 | tee /tmp/telas/C-menu.txt | grep -q "Português 1.*Português do Brasil (tradução no aparelho)" && echo "OK    C: as duas na lista" || bad "C: falta uma das legendas na lista"
           fim C
+
+          # D) perfil em alemão, sem legendas alemãs: espera pela tradução em vez de voltar ao português
+          rm -rf "$LOJA"
+          $APP --gf-test-play http://127.0.0.1:8765/embten.mkv - --gf-test-sublang de --gf-test-tradutor 1 > /tmp/telas/D-app.log 2>&1 &
+          espera "Deutsch (tradução no aparelho)\" pronta" 120 || true
+          tem "Deutsch (tradução no aparelho)\" pronta" "D: traduziu para alemão"
+          sleep 8; shot D1-alemao
+          grep -q 'legenda do app: t=.*Sie wissen nicht' $LOG && echo "OK    D: a alemã aparece no filme" || bad "D: a alemã não aparece"
+          (sleep 3; shot D2-menu) & cmd "menu 6"; sleep 6
+          cmd "menudump"; grep "menu: " $LOG | tail -1 | tee /tmp/telas/D-menu.txt | grep -q "Deutsch (tradução no aparelho)" && echo "OK    D: no menu" || bad "D: falta no menu"
+          fim D
           echo "falhas: $FAILS"; [ "$FAILS" = 0 ]
       - name: Guardar fotos e registos
         if: always()

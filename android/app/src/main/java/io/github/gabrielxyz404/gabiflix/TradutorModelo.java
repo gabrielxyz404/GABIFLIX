@@ -10,7 +10,7 @@ import java.security.MessageDigest;
 import java.util.Locale;
 
 /**
- * O modelo en→pt do Firefox Translations (Mozilla; ~36 MB): descarregado da primeira vez que é preciso, do Remote Settings da Mozilla (sem chaves),
+ * Os modelos do inglês para português, espanhol, francês, alemão e italiano do Firefox Translations (Mozilla; ~36 MB): descarregado da primeira vez que é preciso, do Remote Settings da Mozilla (sem chaves),
  * verificado pelo tamanho e pelo SHA-256 que a Mozilla publica, e guardado na pasta de ficheiros da app (não na cache: o sistema podia apagá-lo).
  * Também escreve o config.yml do Marian (caminhos relativos ao ficheiro) e a lista de abreviaturas do separador de frases.
  */
@@ -48,7 +48,7 @@ final class TradutorModelo {
     }
 
     /** descarrega o modelo para d (bloqueante; chamar numa thread de fundo). Lança com a razão se falhar. */
-    static String download(File d, Progress pr, java.util.function.BooleanSupplier cancel) throws Exception {
+    static String download(File d, String lang, Progress pr, java.util.function.BooleanSupplier cancel) throws Exception {
         d.mkdirs();
         String root = new String(get(RS + "/", 1 << 20), StandardCharsets.UTF_8);
         String base = new org.json.JSONObject(root).getJSONObject("capabilities").getJSONObject("attachments").getString("base_url");
@@ -58,7 +58,7 @@ final class TradutorModelo {
         int[][] bestV = new int[TYPES.length][];
         for (int i = 0; i < recs.length(); i++) {
             org.json.JSONObject r = recs.getJSONObject(i);
-            if (!"en".equals(r.optString("fromLang")) || !"pt".equals(r.optString("toLang")) || r.optString("variant", "").length() > 0) continue;
+            if (!"en".equals(r.optString("fromLang")) || !lang.equals(r.optString("toLang")) || r.optString("variant", "").length() > 0) continue;
             for (int t = 0; t < TYPES.length; t++) {
                 if (!TYPES[t].equals(r.optString("fileType"))) continue;
                 int[] v = parseVersion(r.optString("version", "0"));
@@ -67,7 +67,7 @@ final class TradutorModelo {
         }
         long total = 0;
         for (int t = 0; t < TYPES.length; t++) {
-            if (best[t] == null) throw new IllegalStateException("o catálogo da Mozilla não tem o ficheiro '" + TYPES[t] + "' do modelo en→pt");
+            if (best[t] == null) throw new IllegalStateException("o catálogo da Mozilla não tem o ficheiro '" + TYPES[t] + "' do modelo en→" + lang);
             total += best[t].getJSONObject("attachment").optLong("size");
         }
         long done = 0;

@@ -38,7 +38,7 @@ final class NextPrep {
 
     /** começa a preparar (uma vez por fonte); busy = o filme atual está a encher o buffer (espera) ou o leitor fechou (pára) */
     static synchronized void start(Context c, String type, String videoId, String url, String curId, String curUrl, String subsBase, List<SubtitleAddons.Addon> acct,
-                                   Flag busy, Flag gone, boolean translate, Log log) {
+                                   Flag busy, Flag gone, String lang, boolean translate, Log log) {
         if (url == null || videoId == null) return;
         Entry e = cur;
         if (e != null && e.url.equals(url) && e.videoId.equals(videoId)) return;
@@ -54,11 +54,11 @@ final class NextPrep {
                 SubtitleSync.SearchResult sr = null;
                 String extras = SubtitleSync.extras(n.vh, fname);
                 if (!extras.isEmpty()) sr = SubtitleAddons.search(subsBase, type, videoId, extras, fname, acct);
-                if (sr == null || sr.pt.isEmpty()) {
+                if (sr == null || sr.pt.isEmpty() || sr.of(lang).isEmpty()) {
                     SubtitleSync.SearchResult plain = SubtitleAddons.search(subsBase, type, videoId, "", fname, acct);
                     if (sr == null) sr = plain;
                     else {
-                        sr.pt.addAll(plain.pt);
+                        if (sr.pt.isEmpty()) sr.pt.addAll(plain.pt);
                         if (sr.refs.isEmpty()) { sr.refs.addAll(plain.refs); sr.refsAssumed = plain.refsAssumed; }
                         if (sr.en.isEmpty()) sr.en.addAll(plain.en);
                         sr.addOthers(plain);
@@ -66,10 +66,10 @@ final class NextPrep {
                     }
                 }
                 n.sr = sr;
-                // as mesmas que o leitor descarrega: até MAX_PT PT humanas e as referências que contam (não as de palpite), uma de cada vez
+                // as mesmas que o leitor descarrega: até MAX_PT humanas da língua das legendas e as referências que contam (não as de palpite), uma de cada vez
                 ArrayList<String> want = new ArrayList<>();
                 int pt = 0;
-                for (SubtitleSync.Found f : sr.pt) if (!f.ai && pt < SubtitlePre.MAX_PT) { want.add(f.url); pt++; }
+                for (SubtitleSync.Found f : sr.of(lang)) if (!f.ai && pt < ("pt".equals(lang) ? SubtitlePre.MAX_PT : SubtitlePre.MAX_DE)) { want.add(f.url); pt++; }
                 if (!sr.refsAssumed) for (SubtitleSync.Found f : sr.refs) want.add(f.url);
                 for (String u : want) {
                     if (!calm(busy, gone)) return;
@@ -78,11 +78,11 @@ final class NextPrep {
                         if (b != null && b.length <= MAX_BYTES) n.bytes.put(u, b);
                     } catch (Exception ignored) {}
                 }
-                log.on("próximo episódio preparado: hash " + (n.vh.hash != null ? "sim" : "não") + ", PT=" + pt + ", referências=" + sr.refs.size() + ", " + n.bytes.size()
+                log.on("próximo episódio preparado: hash " + (n.vh.hash != null ? "sim" : "não") + ", " + lang.toUpperCase(java.util.Locale.ROOT) + "=" + pt + ", referências=" + sr.refs.size() + ", " + n.bytes.size()
                         + " legendas em memória, " + (SystemClock.elapsedRealtime() - t0) / 1000 + " s");
                 n.done = true;
                 if (calm(busy, gone)) intro(app, n, curId, curUrl, busy, gone, log);
-                if (pt == 0 && translate && !sr.en.isEmpty() && calm(busy, gone)) pretranslate(app, n, sr, busy, gone, log);
+                if (pt == 0 && translate && !sr.en.isEmpty() && calm(busy, gone)) pretranslate(app, n, sr, lang, busy, gone, log);
             } catch (Throwable th) { log.on("próximo episódio: a preparação falhou (" + th.getClass().getSimpleName() + ")"); }
         }, "gf-proximo-prep");
         t.setDaemon(true);
@@ -90,8 +90,8 @@ final class NextPrep {
         t.start();
     }
 
-    /** sem PT para o seguinte: traduz já a inglesa que casa com o ficheiro (só essa: prova a versão), para entrar logo ao abrir */
-    private static void pretranslate(Context c, Entry n, SubtitleSync.SearchResult sr, Flag busy, Flag gone, Log log) {
+    /** sem legenda da língua para o seguinte: traduz já a inglesa que casa com o ficheiro (só essa: prova a versão), para entrar logo ao abrir */
+    private static void pretranslate(Context c, Entry n, SubtitleSync.SearchResult sr, String lang, Flag busy, Flag gone, Log log) {
         String en = null;
         for (SubtitleSync.Found f : sr.en) {
             if (!f.hashMatch) continue;
@@ -100,11 +100,11 @@ final class NextPrep {
         if (en == null) { log.on("próximo episódio: sem inglesa que case com o ficheiro; traduz-se ao abrir"); return; }
         long t0 = SystemClock.elapsedRealtime();
         try {
-            String ver = TradutorModelo.version(TradutorFlow.modelDir(c));
+            String ver = TradutorModelo.version(TradutorFlow.modelDir(c, lang));
             if (ver == null) { log.on("próximo episódio: o tradutor ainda não está descarregado; traduz-se ao abrir"); return; }
-            String pt = TradutorFlow.translateNow(c, en, false, () -> gone.get());
+            String pt = TradutorFlow.translateNow(c, en, lang, false, () -> gone.get());
             if (pt == null) return;
-            TradutorFlow.storeTranslation(c, n.videoId, en, "bergamot-enpt-" + ver, pt);
+            TradutorFlow.storeTranslation(c, n.videoId, en, TradutorFlow.engineId(lang, ver), pt);
             log.on("próximo episódio: legenda traduzida pronta antes de abrir (" + (SystemClock.elapsedRealtime() - t0) / 1000 + " s)");
         } catch (Throwable th) { log.on("próximo episódio: a tradução antecipada falhou (" + th.getClass().getSimpleName() + ")"); }
     }

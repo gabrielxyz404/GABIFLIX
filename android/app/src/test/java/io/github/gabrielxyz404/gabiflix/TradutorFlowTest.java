@@ -139,4 +139,19 @@ public class TradutorFlowTest {
         assertTrue(b, b.contains("tradutor=Bergamot en-pt") && b.contains("fonte_en=embutida") && b.contains("tempo_traduzir_s=41.3") && b.contains("falas=1512 traduzidas=1490") && b.contains("ram_pico_mb=332"));
         assertFalse(b.contains("http"));
     }
+
+    /** espanhol, francês, alemão e italiano: a tradução só passa se for mesmo dessa língua; para inglês não se traduz */
+    @Test public void traduzParaTodasAsLinguasDosPerfis() {
+        String[] ls = {"pt", "es", "fr", "de", "it"};
+        String en = srt(60, 1000, "I do not know what you want to do with that, but it is fine");
+        for (String l : ls) {
+            assertTrue(l, TradutorRegras.target(l));
+            assertEquals(l, SubtitleSync.otherLangOf(TradutorRegras.code(l)));
+            assertNotNull(l, TradutorRegras.validate(en, en, l));
+            for (String o : ls) assertEquals(l + " por " + o, l.equals(o), TradutorRegras.validate(en, srt(60, 1000, TradutorRegras.fakeLine(l)), o) == null);
+        }
+        assertFalse(TradutorRegras.target("en"));
+        assertEquals("PT (tradução no aparelho)", TradutorRegras.label("pt"));
+        assertEquals("Deutsch (tradução no aparelho)", TradutorRegras.label("de"));
+    }
 }

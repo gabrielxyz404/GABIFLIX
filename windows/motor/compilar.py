@@ -3,7 +3,7 @@ import glob, os, re, shutil, subprocess, sys
 AQUI = os.path.dirname(os.path.abspath(__file__)); OUT = os.path.abspath(sys.argv[1])
 APP = os.path.join(AQUI, '..', '..', 'android', 'app', 'src', 'main', 'java', 'io', 'github', 'gabrielxyz404', 'gabiflix')
 CLASSES = '''AudioSyncAuto AudioSyncCore AutoSync SubtitleSync SubtitleAddons SubtitleAlign SubtitleText SubtitlePre LinkCache EmbeddedSubs HttpFetch SourceVersion SourceProbe HeaderDuration
-SourceResolver AiSubs IntroFinder IntroStore NextPrep EpisodeFlow TradutorRegras SubTranslate TradutorFlow TradutorModelo TradutorService NativeBergamot'''.split()
+SourceResolver AiSubs IntroFinder IntroStore NextPrep EpisodeFlow TradutorRegras SubTranslate TrackMemory TradutorFlow TradutorModelo TradutorService NativeBergamot'''.split()
 src = os.path.join(OUT, 'src'); shutil.rmtree(OUT, ignore_errors=True); os.makedirs(src)
 for c in CLASSES: shutil.copy(os.path.join(APP, c + '.java'), src)
 # no Windows o renameTo não substitui um ficheiro que já existe (no Android sim)
