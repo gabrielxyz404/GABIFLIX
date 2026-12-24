@@ -434,7 +434,8 @@ public final class AppUpdate {
             readyApk = null;
             if (!apk.exists()) return;
             say("{\"state\":\"installing\"}");
-            install(a, apk, Texts.phone(), true);
+            // um instante para a página fechar o aviso antes de o instalador a pôr em pausa (senão fica desenhado por trás dele)
+            MAIN.postDelayed(() -> install(a, apk, Texts.phone(), true), 350);
         }, () -> MAIN.postDelayed(() -> installReady(a, inFront), 3000));
     }
 
