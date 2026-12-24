@@ -22,6 +22,9 @@ def ctx_for(b, prof, w, h, dpr):
             c.route(f"https://{host}/**", lambda r: r.continue_())
     return c
 
+# tema de cada serviço (css/servico-a.css): fundo, cor do número do Top 10 e raio das capas
+TEMA = {"netflix": ((11, 4, 5), (255, 90, 98), 8), "disney": ((7, 16, 42), (124, 192, 255), 14), "prime": ((6, 40, 51), (79, 209, 232), 6), "hbo": ((18, 9, 42), (196, 160, 255), 0), "appletv": ((0, 0, 0), (244, 244, 246), 16),
+        "paramount": ((10, 43, 120), (255, 255, 255), 8), "globoplay": ((13, 36, 19), (227, 210, 90), 20), "clarovideo": ((55, 19, 10), (255, 178, 122), 4), "cinemateca": ((29, 22, 12), (231, 192, 122), 2)}
 def rgba(s):
     m = re.match(r"rgba?\(([\d.]+), ([\d.]+), ([\d.]+)(?:, ([\d.]+))?", s or ""); return (float(m[1]), float(m[2]), float(m[3]), float(m[4]) if m[4] else 1.0) if m else None
 def lum(c):
@@ -38,7 +41,7 @@ MEASURE = """function(){
   var bf=function(e){var s=cs(e);return e&&(s.backdropFilter||s.webkitBackdropFilter)};
   return {sx:document.documentElement.scrollWidth-innerWidth,htmlBg:cs(document.documentElement).backgroundColor,pageH:document.documentElement.scrollHeight,
     innerBg:inner&&cs(inner).backgroundColor,innerBf:bf(inner),titleF:t&&cs(t).fontFamily,titleW:t&&cs(t).fontWeight,
-    nf:n&&cs(n).fontFamily,nw:n&&cs(n).fontWeight,nclip:n&&(cs(n).webkitBackgroundClip||cs(n).backgroundClip),nimg:n&&cs(n).backgroundImage,posterShadow:(function(){var q=document.querySelector('.fp-row-track .fp-poster.is-filled');return q?cs(q).boxShadow:null})(),nov:(n&&po)?n.getBoundingClientRect().right-po.getBoundingClientRect().left:null,
+    nf:n&&cs(n).fontFamily,nw:n&&cs(n).fontWeight,nclip:n&&(cs(n).webkitBackgroundClip||cs(n).backgroundClip),nimg:n&&cs(n).backgroundImage,posterShadow:(function(){var q=document.querySelector('.fp-row-track .fp-poster.is-filled');return q?cs(q).boxShadow:null})(),nbelow:(n&&po)?n.getBoundingClientRect().top-po.getBoundingClientRect().bottom:null,ncol:n&&cs(n).color,
     posterR:c&&parseFloat(cs(c).borderTopLeftRadius),
     bnBg:bn&&cs(bn).backgroundColor,bnBf:bn&&bf(bn),tabCol:tab&&cs(tab).color,labOp:lab&&cs(lab).opacity,
     cont:[].some.call(document.querySelectorAll('.fp-row-title'),function(x){return x.textContent==='Continuar a ver'}),appTop:(function(){var e=q('.fp-top');return e?cs(e).display:null})(),
@@ -61,14 +64,14 @@ with sync_playwright() as p:
             t = f"{nome} {w} {sv}"
             pg.goto(BASE + "/ui/index.html#/servico/" + sv); pg.wait_for_selector(".fp-hero-bg.is-ready", timeout=25000); pg.wait_for_selector(".fp-row-track .fp-poster.is-filled.img-ready", timeout=25000); pg.wait_for_timeout(1800)
             m = pg.evaluate(MEASURE); hb = rgba(m["htmlBg"])
-            esp = (11, 11, 15)   # «sem ar de IA» (telemóvel e Mac, D11): fundo neutro (a cor do serviço só no topo, a desvanecer)
-            check(f"{t}: fundo neutro ({m['htmlBg']})", hb and all(abs(hb[i] - e) <= 2 for i, e in enumerate(esp)), [m["htmlBg"], esp])
+            esp = TEMA[sv][0]   # páginas A «Estreia»: o fundo é o do ambiente do serviço
+            check(f"{t}: fundo do serviço ({m['htmlBg']})", hb and all(abs(hb[i] - e) <= 2 for i, e in enumerate(esp)), [m["htmlBg"], esp])
             check(f"{t}: sem manchas fortes (a mancha de baixo desligada; só um brilho suave)", m["blobs"][0] == "none" and m["blobs"][1] == "none", m["blobs"])
             check(f"{t}: topo da B fiel (Mac: nome, separadores em texto e campo de pesquisa por cima da imagem)", m["appTop"] == "none" and ((m["mark"] and not m["field"]) if prof == "phone" else (m["field"])), [m["appTop"], m["mark"], m["bar"], m["field"]])
-            check(f"{t}: título Outfit 600", "Outfit" in (m["titleF"] or "") and m["titleW"] == "600", [m["titleF"], m["titleW"]])
-            if prof == "phone": check(f"{t}: Top 10 no telemóvel (Outfit 800, número liso sem recorte pelo texto, sobreposto à capa, capas sem sombra)", "Outfit" in (m["nf"] or "") and int(m["nw"]) >= 700 and m["nclip"] != "text" and "gradient" not in (m["nimg"] or "") and (m["nov"] or 0) > 4 and m["posterShadow"] == "none", [m["nf"], m["nw"], m["nclip"], m["nimg"], m["nov"], m["posterShadow"]])
-            else: check(f"{t}: Top 10 como na A (Outfit 800, degradê, sobreposto à capa)", "Outfit" in (m["nf"] or "") and int(m["nw"]) >= 700 and m["nclip"] == "text" and "linear-gradient" in (m["nimg"] or "") and (m["nov"] or 0) > 4, [m["nf"], m["nw"], m["nclip"], m["nov"]])
-            check(f"{t}: capas das filas com o raio certo (telemóvel: do cartão, ~16 px, T10; Mac: o antigo, ~11 px)", (15 <= m["posterR"] <= 17) if prof == "phone" else (10 <= m["posterR"] <= 13), m["posterR"])
+            check(f"{t}: título Outfit 800", "Outfit" in (m["titleF"] or "") and m["titleW"] == "800", [m["titleF"], m["titleW"]])
+            check(f"{t}: Top 10 (Outfit 800, número liso na cor do serviço, por baixo da capa)", "Outfit" in (m["nf"] or "") and int(m["nw"]) >= 300 and m["nclip"] != "text" and "gradient" not in (m["nimg"] or "") and (m["nbelow"] is not None and m["nbelow"] >= 0) and rgba(m["ncol"])[:3] == TEMA[sv][1], [m["nf"], m["nw"], m["nclip"], m["nbelow"], m["ncol"]])
+            if prof == "phone": check(f"{t}: capas das filas sem sombra no telemóvel", m["posterShadow"] == "none", m["posterShadow"])
+            check(f"{t}: capas das filas com o raio do serviço", abs(m["posterR"] - TEMA[sv][2]) <= 1, [m["posterR"], TEMA[sv][2]])
             check(f"{t}: sem «Continuar a ver» e sem rolagem lateral", not m["cont"] and m["sx"] <= 0, [m["cont"], m["sx"]])
             if sv == "netflix": glass[prof] = (m["innerBg"], m["innerBf"], m["baked"], m["live"])
             if prof == "phone":
@@ -91,8 +94,8 @@ with sync_playwright() as p:
             pg.wait_for_timeout(900)
             if prof == "mac" and sv == "netflix":
                 pg.hover(".fp-top10-item:nth-child(3) .fp-poster"); pg.wait_for_timeout(500)
-                chk = pg.evaluate("getComputedStyle(document.querySelectorAll('.fp-top10-num')[2]).backgroundImage")
-                check(f"{t}: número em hover neutro (degradê branco a cinzento, M14)", "linear-gradient" in chk and "229, 9, 20" not in chk and "rgb(229" not in chk, chk[:140])
+                chk = pg.evaluate("(function(){var c=getComputedStyle(document.querySelectorAll('.fp-top10-num')[2]);return [c.color,c.backgroundImage]})()")
+                check(f"{t}: número em hover fica na cor do serviço (sem degradê nem vermelho próprio, M14)", rgba(chk[0])[:3] == TEMA[sv][1] and chk[1] == "none", chk)
             pg.screenshot(path=f"{OUT}/{nome}-{sv}-top10.png"); pg.mouse.move(2, 2)
             pg.evaluate("window.scrollTo(0, Math.max(0, (document.documentElement.scrollHeight - innerHeight) / 2))"); pg.wait_for_timeout(1200); pg.screenshot(path=f"{OUT}/{nome}-{sv}-meio.png")
             pg.evaluate("window.scrollTo(0, 0)"); pg.wait_for_timeout(300)

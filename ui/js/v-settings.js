@@ -53,16 +53,6 @@
         c.addEventListener('click', openSubtitleTest); g.appendChild(c); return g;
     }
 
-    // «Fundo preto puro»: é do ecrã deste aparelho (não do perfil); vale já (css/base.css) e o index.html aplica-o antes do primeiro desenho
-    function amoledCard() {
-        var g = el('div', 'fp-sa-grid'), c = el('div', 'fp-sa-card'), top = el('div', 'fp-sa-top'), ic = el('span', 'fp-sa-ic'), cw = el('div', 'fp-sa-ctl'), sg = el('div', 'fp-set-seg'), root = document.documentElement;
-        g.style.marginTop = '14px'; sg.setAttribute('role', 'radiogroup'); sg.setAttribute('data-fp', 'set-amoled');
-        ic.appendChild(FP.line('eye')); top.appendChild(ic); c.appendChild(top); c.appendChild(el('div', 'fp-sa-t', FP.t('Fundo preto puro'))); c.appendChild(el('div', 'fp-sa-d', FP.t('Fundo totalmente preto: mais contraste e menos bateria nos ecrãs OLED. Só neste aparelho.')));
-        function paint() { var on = root.hasAttribute('data-fp-amoled'); [].forEach.call(sg.children, function (b) { var is = (b.dataset.v === '1') === on; b.classList.toggle('is-on', is); b.setAttribute('aria-checked', is ? 'true' : 'false'); }); }
-        [['1', FP.t('Ligado')], ['0', FP.t('Desligado')]].forEach(function (o) { var b = el('button', 'fp-set-seg-b', o[1]); b.type = 'button'; b.setAttribute('role', 'radio'); b.dataset.v = o[0]; b.setAttribute('data-fp', 'amoled-' + o[0]); b.addEventListener('click', function () { FP.ls.set('fp.amoled', o[0]); root.toggleAttribute('data-fp-amoled', o[0] === '1'); paint(); }); sg.appendChild(b); });
-        paint(); cw.appendChild(sg); c.appendChild(cw); g.appendChild(c); return g;
-    }
-
     // as Transferências já não têm separador em baixo: entram pelo menu ☰ e por aqui (só onde há transferências)
     function downloadsCard() {
         var g = el('div', 'fp-sa-grid'), c = el('button', 'fp-sa-card fp-sa-act'), ic = el('span', 'fp-sa-ic');
@@ -316,7 +306,7 @@
             body.replaceChildren();
             if (id === 'conta') { var g = el('div', 'fp-sa-grid'), c = el('div', 'fp-sa-card fp-sa-wide'); c.appendChild(account()); g.appendChild(c); body.appendChild(g); accountSlot(); if (FP.dl && FP.dl.supported()) body.appendChild(downloadsCard()); body.appendChild(versionLine()); if (FP.win) body.appendChild(diagnosticsLine()); }
             else if (id === 'perfis') { profilesCard(body, function (t) { var tb = tabs.querySelector('[data-id=perfis]'); if (tb) tb.textContent = t; }); }
-            else if (id === 'interface') { body.appendChild(langCard()); body.appendChild(zoomCard()); body.appendChild(amoledCard()); body.appendChild(audioCard()); }
+            else if (id === 'interface') { body.appendChild(langCard()); body.appendChild(zoomCard()); body.appendChild(audioCard()); }
             else if (id === 'leitor') { if (FP.hasNative()) body.appendChild(translateCard()); if (hasSubtitleTest()) body.appendChild(subtitleTestCard()); }
         }
         // «Convites» (só o dono) ou «O meu código» (contas por código): mostra-se logo pelo que ficou guardado e confirma-se com a conta
