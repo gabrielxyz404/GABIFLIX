@@ -102,6 +102,7 @@ final class TvTestHooks {
             } catch (Exception e) { android.util.Log.e("GFTest", "gfTestPlayed: " + e); }
             return;
         }
+        if (i != null && i.getStringExtra("gfTestHeroTitle") != null) a.testTitle = i.getStringExtra("gfTestHeroTitle");
         String screen = i != null ? i.getStringExtra("gfTestScreen") : null;   // só nos testes de capturas (tools/tv-compat-teste/telas.sh): abre um ecrã da TV
         if (screen != null) { screen(a, screen); return; }
         if (i != null && i.getBooleanExtra("gfTestPicker", false)) {
@@ -174,13 +175,13 @@ final class TvTestHooks {
                 for (Conta.Source s : l) if ("TorrentsDB".equals(s.addon)) { second.add(s); third.add(s); }
                 Conta.Source extra = new Conta.Source(); extra.addon = "Outro"; extra.name = "[RD+] Outro 1080p"; extra.title = "Filme 2024 1080p\n💾 1 GB"; extra.url = "http://x/9";
                 third.add(extra);
-                a.list.postDelayed(() -> p.update(first, false), 500);
-                a.list.postDelayed(() -> p.update(second, false), 5000);
-                a.list.postDelayed(() -> p.update(third, true), 9000);
+                a.rail.postDelayed(() -> p.update(first, false), 500);
+                a.rail.postDelayed(() -> p.update(second, false), 5000);
+                a.rail.postDelayed(() -> p.update(third, true), 9000);
                 return;
             }
             if (i.getBooleanExtra("gfTestPickerEmpty", false)) l.clear();   // só nos testes: nenhuma fonte (o aviso de «sem fontes»)
-            a.list.postDelayed(() -> p.update(l, true), 500);
+            a.rail.postDelayed(() -> p.update(l, true), 500);
             return;
         }
         if (i != null && i.getBooleanExtra("gfTestContinue", false)) {
