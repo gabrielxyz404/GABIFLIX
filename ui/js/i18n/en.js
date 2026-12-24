@@ -329,6 +329,8 @@
 "Mais serviços":"More services",
 "Menos serviços":"Fewer services",
 "Destaque {i} de {n}: {s}":"Featured {i} of {n}: {s}",
+"{h} h {m} min":"{h} h {m} min",
+"{h} h":"{h} h",
 "faltam {n} min":"{n} min left",
 "faltam {t}":"{t} left",
 "filmes":"movies",

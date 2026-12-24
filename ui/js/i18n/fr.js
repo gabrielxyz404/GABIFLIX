@@ -329,6 +329,8 @@
 "Mais serviços":"Plus de services",
 "Menos serviços":"Moins de services",
 "Destaque {i} de {n}: {s}":"À la une {i} sur {n} : {s}",
+"{h} h {m} min":"{h} h {m} min",
+"{h} h":"{h} h",
 "faltam {n} min":"{n} min restantes",
 "faltam {t}":"{t} restantes",
 "filmes":"films",

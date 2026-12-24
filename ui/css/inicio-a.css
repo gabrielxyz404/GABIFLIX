@@ -3,7 +3,7 @@
 .fp-ini-first { position: relative; height: max(520px, calc(100 * var(--vh))); }
 html[data-fp-ini] .fp-ini-first .fp-ini-hero { position: absolute; inset: 0; height: 100%; margin: 0; border-radius: 0; background: var(--fp-bg); }
 /* véu de cima: os logótipos e o nome, a branco, leem-se sobre um céu claro */
-html[data-fp-ini] .fp-ini-first .fp-ini-hero::before { height: 240px; background: linear-gradient(180deg, rgba(var(--fp-bg-rgb), 0.8) 0, rgba(var(--fp-bg-rgb), 0.62) 130px, rgba(var(--fp-bg-rgb), 0) 100%); }
+html[data-fp-ini] .fp-ini-first .fp-ini-hero::before { height: 340px; background: linear-gradient(180deg, rgba(var(--fp-bg-rgb), 0.62) 0, rgba(var(--fp-bg-rgb), 0.56) 50px, rgba(var(--fp-bg-rgb), 0.47) 100px, rgba(var(--fp-bg-rgb), 0.34) 145px, rgba(var(--fp-bg-rgb), 0.22) 190px, rgba(var(--fp-bg-rgb), 0.11) 245px, rgba(var(--fp-bg-rgb), 0.04) 295px, rgba(var(--fp-bg-rgb), 0) 100%); }
 
 /* ---------- serviços: só o logótipo, sem mosaico ---------- */
 html[data-fp-ini] .fp-ini-first .fp-ini-rail { position: absolute; z-index: 4; margin: 0; contain: none; content-visibility: visible; }
@@ -54,7 +54,7 @@ html[data-fp-ini="phone"] .fp-ini-rail .fp-ini-svc:nth-child(n+6) { display: non
 html[data-fp-ini="phone"] .fp-ini-rail.is-open .fp-ini-svc:nth-child(n+6) { display: flex; }
 html[data-fp-ini="phone"] .fp-ini .fp-ini-rail.is-open .fp-ini-svcs > * { flex: 0 0 20%; }
 html[data-fp-ini="phone"] .fp-ini-first .fp-ini-panel { left: 0; right: 0; bottom: var(--ini-low); padding: 130px 20px 0; overflow: visible; border: 0; border-radius: 0; background: none; }
-html[data-fp-ini="phone"] .fp-ini-first .fp-ini-panel::before { inset: 0; bottom: calc(-1 * var(--ini-low)); background: linear-gradient(180deg, rgba(var(--fp-bg-rgb), 0) 0, rgba(var(--fp-bg-rgb), 0.62) 130px, rgba(var(--fp-bg-rgb), 0.86) 66%, var(--fp-bg) 100%); }
+html[data-fp-ini="phone"] .fp-ini-first .fp-ini-panel::before { inset: 0; bottom: calc(-1 * var(--ini-low)); background: linear-gradient(180deg, rgba(var(--fp-bg-rgb), 0) 0, rgba(var(--fp-bg-rgb), 0.07) 45px, rgba(var(--fp-bg-rgb), 0.2) 90px, rgba(var(--fp-bg-rgb), 0.38) 135px, rgba(var(--fp-bg-rgb), 0.55) 185px, rgba(var(--fp-bg-rgb), 0.7) 250px, rgba(var(--fp-bg-rgb), 0.82) 62%, rgba(var(--fp-bg-rgb), 0.92) 80%, rgba(var(--fp-bg-rgb), 1) 100%); }
 html[data-fp-ini="phone"] .fp-ini-first .fp-ini-title { font-size: 40px; font-weight: 700; }
 html[data-fp-ini="phone"] .fp-ini-first .fp-ini-title.is-long { font-size: 32px; }
 html[data-fp-ini="phone"] .fp-ini-first .fp-ini-title.is-xl { font-size: 26px; }
@@ -66,7 +66,7 @@ html[data-fp-ini="phone"] .fp-ini-round.fp-ini-shuffle { flex: none; }
 /* ---------- tablet, Mac e Windows: texto e logótipos em baixo à esquerda, «Continuar a ver» numa coluna à direita ---------- */
 html[data-fp-ini="mac"] .fp-ini-first .fp-ini-hero::after {
     content: ""; position: absolute; z-index: 1; inset: 0; pointer-events: none;
-    background: linear-gradient(90deg, rgba(var(--fp-bg-rgb), 0.66) 0, rgba(var(--fp-bg-rgb), 0.5) 30%, rgba(var(--fp-bg-rgb), 0) 56%), linear-gradient(0deg, var(--fp-bg) 0, rgba(var(--fp-bg-rgb), 0.82) 130px, rgba(var(--fp-bg-rgb), 0.45) 320px, rgba(var(--fp-bg-rgb), 0) 480px);
+    background: linear-gradient(90deg, rgba(var(--fp-bg-rgb), 0.6) 0, rgba(var(--fp-bg-rgb), 0.54) 14%, rgba(var(--fp-bg-rgb), 0.42) 28%, rgba(var(--fp-bg-rgb), 0.26) 40%, rgba(var(--fp-bg-rgb), 0.12) 52%, rgba(var(--fp-bg-rgb), 0.04) 62%, rgba(var(--fp-bg-rgb), 0) 74%), linear-gradient(0deg, rgba(var(--fp-bg-rgb), 1) 0, rgba(var(--fp-bg-rgb), 0.93) 60px, rgba(var(--fp-bg-rgb), 0.8) 130px, rgba(var(--fp-bg-rgb), 0.64) 200px, rgba(var(--fp-bg-rgb), 0.45) 290px, rgba(var(--fp-bg-rgb), 0.27) 380px, rgba(var(--fp-bg-rgb), 0.12) 470px, rgba(var(--fp-bg-rgb), 0.04) 540px, rgba(var(--fp-bg-rgb), 0) 620px);
 }
 html[data-fp-ini="mac"] .fp-ini-first .fp-ini-rail { left: calc(var(--ini-gut) - 8px); right: var(--ini-gut); bottom: 30px; }
 html[data-fp-ini="mac"] .fp-ini .fp-ini-svcs { gap: clamp(4px, 1.3vw, 20px); }
@@ -89,7 +89,7 @@ html[data-fp-ini="mac"] .fp-ini-pager { top: calc(var(--ini-top-h) + var(--safe-
     html[data-fp-ini="mac"] .fp-ini-mac .fp-ini-first .fp-ini-now { left: var(--ini-gut); right: var(--ini-gut); bottom: 24px; width: auto; }
     html[data-fp-ini="mac"] .fp-ini-mac .fp-ini-first .fp-ini-rail { right: var(--ini-gut); bottom: calc(var(--ini-now-h, 0px) + 30px); }
     html[data-fp-ini="mac"] .fp-ini-first .fp-ini-panel { width: min(640px, 80%); bottom: calc(var(--ini-now-h, 0px) + 108px); }
-    html[data-fp-ini="mac"] .fp-ini-first .fp-ini-hero::after { background: linear-gradient(0deg, var(--fp-bg) 0, rgba(var(--fp-bg-rgb), 0.86) 340px, rgba(var(--fp-bg-rgb), 0.5) 560px, rgba(var(--fp-bg-rgb), 0) 760px); }
+    html[data-fp-ini="mac"] .fp-ini-first .fp-ini-hero::after { background: linear-gradient(0deg, rgba(var(--fp-bg-rgb), 1) 0, rgba(var(--fp-bg-rgb), 0.96) 110px, rgba(var(--fp-bg-rgb), 0.88) 270px, rgba(var(--fp-bg-rgb), 0.76) 360px, rgba(var(--fp-bg-rgb), 0.6) 460px, rgba(var(--fp-bg-rgb), 0.41) 560px, rgba(var(--fp-bg-rgb), 0.23) 660px, rgba(var(--fp-bg-rgb), 0.1) 750px, rgba(var(--fp-bg-rgb), 0.03) 820px, rgba(var(--fp-bg-rgb), 0) 900px); }
 }
 /* pouca altura (deitado, janela baixa): o que ficou a meio fica só na fila de baixo */
 @media (min-width: 701px) and (max-height: 600px) {

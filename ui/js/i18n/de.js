@@ -334,6 +334,8 @@
 "Mais serviços":"Mehr Dienste",
 "Menos serviços":"Weniger Dienste",
 "Destaque {i} de {n}: {s}":"Highlight {i} von {n}: {s}",
+"{h} h {m} min":"{h} Std. {m} Min.",
+"{h} h":"{h} Std.",
 "faltam {n} min":"noch {n} Min.",
 "faltam {t}":"noch {t}",
 "filmes":"Filme",

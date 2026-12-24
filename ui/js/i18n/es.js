@@ -298,6 +298,8 @@
 "Mais serviços":"Más servicios",
 "Menos serviços":"Menos servicios",
 "Destaque {i} de {n}: {s}":"Destacado {i} de {n}: {s}",
+"{h} h {m} min":"{h} h {m} min",
+"{h} h":"{h} h",
 "faltam {n} min":"faltan {n} min",
 "faltam {t}":"faltan {t}",
 "filmes":"películas",
