@@ -51,7 +51,7 @@ public class UpdateFileTest {
     private File destino() throws IOException { return new File(pasta.newFolder(), "FramePlay.apk"); }
 
     private static String digest() throws Exception {
-        File f = File.createTempFile("gf", "bin");
+        File f = File.createTempFile("gfa", "bin");
         Files.write(f.toPath(), CORPO);
         String d = "sha256:" + UpdateFile.sha256(f);
         f.delete();
