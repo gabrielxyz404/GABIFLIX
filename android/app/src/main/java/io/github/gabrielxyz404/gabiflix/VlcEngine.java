@@ -63,7 +63,16 @@ final class VlcEngine implements Engine {
 
     @Override public FrameLayout createVideoLayout(Context c) { return newLayout(c); }
     @Override public void attachViews(FrameLayout layout, boolean texture) { player.attachViews((VLCVideoLayout) layout, null, true, texture); }
-    @Override public void detachViews() { player.detachViews(); }
+    /**
+     * Sempre na thread da tela: a libVLC ajusta a imagem nessa thread (VideoHelper.onNewVideoLayout) e, desligada a meio por outra, a app caía com um NullPointerException
+     * ao trocar de fonte ou de episódio. Quem chama de fora espera (no máximo 2 s) para só depois soltar o leitor.
+     */
+    @Override public void detachViews() {
+        if (android.os.Looper.myLooper() == android.os.Looper.getMainLooper()) { player.detachViews(); return; }
+        final java.util.concurrent.CountDownLatch done = new java.util.concurrent.CountDownLatch(1);
+        new android.os.Handler(android.os.Looper.getMainLooper()).post(() -> { try { player.detachViews(); } catch (Throwable ignored) {} finally { done.countDown(); } });
+        try { done.await(2, java.util.concurrent.TimeUnit.SECONDS); } catch (InterruptedException e) { Thread.currentThread().interrupt(); }
+    }
     @Override public boolean viewsAttached() { return player.getVLCVout().areViewsAttached(); }
     @Override public void resetFit() {
         player.setVideoScale(MediaPlayer.ScaleType.SURFACE_BEST_FIT);

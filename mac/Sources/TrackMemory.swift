@@ -24,12 +24,11 @@ enum TrackMemory {
         return audioKey == "l:de" ? langDe : langPt
     }
 
-    /// as línguas dos itens «Língua»: português, a do perfil (se não é português; senão alemão) e, se for ainda outra, a que o título está a usar
+    /// as línguas dos itens «Língua»: a do perfil (sem ela, português), inglês como segunda opção e, se for ainda outra, a que o título está a usar
     static func langChoices(profileLang: String?, current: String?) -> [String] {
-        let p = normSubLang(profileLang)
-        let second = p == nil || p == langPt ? langDe : p!
-        guard let c = normSubLang(current), c != langPt, c != second else { return [langPt, second] }
-        return [langPt, second, c]
+        var l = [normSubLang(profileLang) ?? langPt]
+        for c in ["en", normSubLang(current)] { if let c = c, !l.contains(c) { l.append(c) } }
+        return l
     }
 
     /// o nome da língua nela própria (menus)

@@ -105,3 +105,14 @@ CREATE TABLE IF NOT EXISTS invites (
   ver        INTEGER NOT NULL DEFAULT 1   -- sobe em cada «Novo código»
 );
 CREATE UNIQUE INDEX IF NOT EXISTS invites_user ON invites(user_id);
+
+-- LEGENDAS TRADUZIDAS (aditivo): uma por título e língua, só da própria conta. file = o ficheiro de vídeo para que foi feita (hash ou nome)
+CREATE TABLE IF NOT EXISTS subtitles (
+  user_id    TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  title      TEXT NOT NULL,               -- tt0111161 ou tt0903747:1:2
+  lang       TEXT NOT NULL,
+  file       TEXT NOT NULL DEFAULT '',
+  srt        TEXT NOT NULL,
+  updated    INTEGER NOT NULL,            -- ms
+  PRIMARY KEY (user_id, title, lang)
+);

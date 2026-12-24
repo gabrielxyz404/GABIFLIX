@@ -353,7 +353,33 @@ async function playingList(env, u, body) {
   return { playing: rows.map((r) => ({ provider: r.provider, profileId: r.profile_id, profileName: r.profile_name, device: r.device, title: r.title })) };
 }
 
+// ---------- legendas traduzidas (o telemóvel, o Mac ou o PC traduz; os outros aparelhos da conta, como a TV, vão buscá-la) ----------
+const MAX_SRT = 400000, MAX_SUBS = 500;
+function subKey(body) {
+  if (typeof body.title !== 'string' || !/^[A-Za-z0-9_-]{1,40}(:\d{1,4}){0,2}$/.test(body.title)) throw new ApiError('Invalid title', 17);
+  if (!body.lang) throw new ApiError('Invalid language', 9);
+  return [body.title, cleanLang(body.lang, MEDIA_LANGS)];
+}
+async function subtitlePut(env, u, body) {
+  const [title, lang] = subKey(body), srt = body.srt, now = Date.now();
+  if (typeof srt !== 'string' || srt.length > MAX_SRT || !/\d\d:\d\d:\d\d,\d{3} --> \d\d:\d\d:\d\d,\d{3}/.test(srt)) throw new ApiError('Invalid subtitle', 17);
+  await env.DB.batch([
+    env.DB.prepare('INSERT INTO subtitles (user_id, title, lang, file, srt, updated) VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT(user_id, title, lang) DO UPDATE SET file = excluded.file, srt = excluded.srt, updated = excluded.updated')
+      .bind(u.id, title, lang, short(body.file, 200), srt, now),
+    // as mais antigas saem quando a conta passa do limite
+    env.DB.prepare(`DELETE FROM subtitles WHERE user_id = ? AND rowid NOT IN (SELECT rowid FROM subtitles WHERE user_id = ? ORDER BY updated DESC LIMIT ${MAX_SUBS})`).bind(u.id, u.id),
+  ]);
+  return { success: true };
+}
+// srt null = esta conta ainda não tem tradução deste título
+async function subtitleGet(env, u, body) {
+  const r = await env.DB.prepare('SELECT srt, file FROM subtitles WHERE user_id = ? AND title = ? AND lang = ?').bind(u.id, ...subKey(body)).first();
+  return r ? { srt: r.srt, file: r.file } : { srt: null };
+}
+
 const METHODS = {
+  subtitlePut: async (env, b) => subtitlePut(env, await authed(env, b), b),
+  subtitleGet: async (env, b) => subtitleGet(env, await authed(env, b), b),
   login: (env, b, ip) => login(env, b, ip),
   register: (env, b, ip) => register(env, b, ip),
   codeLogin: (env, b, ip) => codeLogin(env, b, ip),

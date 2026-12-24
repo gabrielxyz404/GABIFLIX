@@ -137,10 +137,11 @@ public class TrackMemoryTest {
     }
 
     @Test public void linhaLingua() {
-        assertArrayEquals(new String[]{"pt", "de"}, TrackMemory.langChoices(null, "pt"));
-        assertArrayEquals(new String[]{"pt", "de"}, TrackMemory.langChoices("pt", "pt"));
-        assertArrayEquals(new String[]{"pt", "en"}, TrackMemory.langChoices("en", "en"));
-        assertArrayEquals(new String[]{"pt", "en", "de"}, TrackMemory.langChoices("en", "de"));
+        assertArrayEquals(new String[]{"pt", "en"}, TrackMemory.langChoices(null, "pt"));
+        assertArrayEquals(new String[]{"pt", "en"}, TrackMemory.langChoices("pt", "pt"));
+        assertArrayEquals(new String[]{"en"}, TrackMemory.langChoices("en", "en"));
+        assertArrayEquals(new String[]{"de", "en"}, TrackMemory.langChoices("de", "de"));
+        assertArrayEquals(new String[]{"pt", "en", "de"}, TrackMemory.langChoices("pt", "de"));
         assertEquals("English", TrackMemory.langName("en"));
         assertEquals("francês", TrackMemory.langInPt("fr"));
     }

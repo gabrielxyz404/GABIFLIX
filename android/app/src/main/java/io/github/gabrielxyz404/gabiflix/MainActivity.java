@@ -1047,7 +1047,7 @@ public class MainActivity extends Activity {
                         if (x.optJSONArray("subBases") != null) i.putExtra("gfSubBases", x.optJSONArray("subBases").toString());   // addons de legendas da conta
                         if (x.optString("perfil", "").length() > 0) i.putExtra("gfPerfil", x.optString("perfil"));   // o perfil em uso no site e as línguas dele
                         guardarLingua(x.optString("uiLang", ""));
-                        i.putExtra("gfUiLang", x.optString("uiLang", "")).putExtra("gfSubLang", x.optString("subLang", "")).putExtra("gfAudioLang", x.optString("audioLang", ""));
+                        i.putExtra("gfConta", x.optString("conta", "")).putExtra("gfUiLang", x.optString("uiLang", "")).putExtra("gfSubLang", x.optString("subLang", "")).putExtra("gfAudioLang", x.optString("audioLang", ""));
                         if (x.has("traducao")) i.putExtra("gfTraducao", x.optBoolean("traducao", true) ? "1" : "0");   // definição "Tradução no aparelho" (ligada por omissão)
                         i.putExtra("gfSrcAddon", x.optString("srcAddon", "")).putExtra("gfSrcName", x.optString("srcName", ""))
                                 .putExtra("gfSrcTitle", x.optString("srcTitle", "")).putExtra("gfSrcFile", x.optString("srcFile", ""))

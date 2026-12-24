@@ -42,6 +42,8 @@ jobs:
           ffmpeg -loglevel error -i teste.mkv -i en.srt -map 0 -map 1 -c copy -c:s srt -metadata:s:s:0 language=eng -metadata:s:s:0 title="English [CC]" -disposition:s:0 0 embten.mkv
           nohup npx --yes http-server -p 8765 -s /tmp/srv >/dev/null 2>&1 &
           sleep 10; curl -sI http://127.0.0.1:8765/embten.mkv | head -1
+          nohup npx --yes node@22 --no-warnings "$GITHUB_WORKSPACE/cloudflare/contas/local.mjs" 8766 $(printf 'a%.0s' $(seq 1 64)) >/tmp/nuvem.txt 2>&1 &
+          sleep 12
       - name: Cenários
         run: |
           xattr -cr mac/build/FramePlay.app
@@ -101,13 +103,14 @@ jobs:
 
           # D) perfil em alemão, sem legendas alemãs: espera pela tradução em vez de voltar ao português
           rm -rf "$LOJA"
-          $APP --gf-test-play http://127.0.0.1:8765/embten.mkv - --gf-test-sublang de --gf-test-tradutor 1 > /tmp/telas/D-app.log 2>&1 &
+          $APP --gf-test-play http://127.0.0.1:8765/embten.mkv tt0000003 --gf-test-sublang de --gf-test-tradutor 1 --gf-test-nuvem http://127.0.0.1:8766/api/ --gf-test-nuvem-chave $(printf 'a%.0s' $(seq 1 64)) > /tmp/telas/D-app.log 2>&1 &
           espera "Deutsch (tradução no aparelho)\" pronta" 120 || true
           tem "Deutsch (tradução no aparelho)\" pronta" "D: traduziu para alemão"
           sleep 8; shot D1-alemao
           grep -q 'legenda do app: t=.*Sie wissen nicht' $LOG && echo "OK    D: a alemã aparece no filme" || bad "D: a alemã não aparece"
           (sleep 3; shot D2-menu) & cmd "menu 6"; sleep 6
           cmd "menudump"; grep "menu: " $LOG | tail -1 | tee /tmp/telas/D-menu.txt | grep -q "Deutsch (tradução no aparelho)" && echo "OK    D: no menu" || bad "D: falta no menu"
+          sleep 8; cp /tmp/nuvem.txt /tmp/telas/; grep -q 'subtitlePut tt0000003 {"result"' /tmp/nuvem.txt && echo "OK    D: a tradução ficou na conta" || bad "D: a tradução não foi para a conta"
           fim D
 
           # E) os textos do leitor na língua da app
