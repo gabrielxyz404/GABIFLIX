@@ -786,6 +786,7 @@ public class TvHomeActivity extends TvBase {
     /** setas: destaque ↓ serviços ↓ Continuar a ver (↑ volta ao mesmo serviço, ↑ outra vez ao destaque); nas pontas das filas o foco não salta */
     @Override
     public boolean dispatchKeyEvent(KeyEvent e) {
+        if (e.getAction() == KeyEvent.ACTION_DOWN) touched = true;
         if (abertura != null && abertura.ativa()) {   // qualquer tecla (OK, Voltar...) salta a abertura e não chega à Início
             if (e.getAction() == KeyEvent.ACTION_DOWN) abertura.salta();
             return true;
@@ -848,6 +849,11 @@ public class TvHomeActivity extends TvBase {
         // ao voltar de um título o Continuar a ver pode ter mudado. Se acabou de se ver um vídeo, o progresso está a ser entregue à conta: a fila refaz-se
         // UMA vez, quando ele estiver gravado (onProgressSaved); pedir já a biblioteca era pedir tudo duas vezes (e a primeira trazia o estado de antes da gravação)
         if (!progressPending()) loadContinue();
+        front = true;
+        touched = false;
+        avisoHandler.removeCallbacks(avisoCheck);
+        avisoCheck.run();
+        avisoHandler.postDelayed(avisoShow, 1500);
     }
 
     @Override
@@ -881,6 +887,9 @@ public class TvHomeActivity extends TvBase {
     @Override
     protected void onPause() {
         super.onPause();
+        front = false;
+        avisoHandler.removeCallbacks(avisoCheck);
+        avisoHandler.removeCallbacks(avisoShow);
         if (abertura != null) { abertura.limpar(); abertura = null; }
         list.removeCallbacks(rotate);
         list.removeCallbacks(warmNext);
@@ -996,6 +1005,32 @@ public class TvHomeActivity extends TvBase {
     private String builtSig;      // fundo e serviços com que foi desenhada (as Definições podem mudá-los)
     private java.util.List<Services.Service> services;   // os do perfil, na ordem dele (HomeServices)
     private long prefetchedAt;
+
+    // o aviso de versão nova: só depois do perfil escolhido, com o Início à frente e antes de a pessoa carregar em algo (senão fica para a próxima vez)
+    private boolean front, touched;
+    private final android.os.Handler avisoHandler = new android.os.Handler(android.os.Looper.getMainLooper());
+    private final Runnable avisoShow = this::tryNotice;
+    private final Runnable avisoCheck = new Runnable() {
+        @Override public void run() {
+            AvisoTv.check(getApplicationContext(), avisoShow);
+            avisoHandler.postDelayed(this, 30 * 60 * 1000L);   // a regra das 6 horas está no AvisoTv
+        }
+    };
+
+    private void tryNotice() {
+        avisoHandler.removeCallbacks(avisoShow);
+        if (!front || touched || !alive()) return;
+        if (Conta.loggedIn(this) && !Conta.isTestLogin(this) && !Perfis.has()) return;
+        if (abertura != null && abertura.ativa()) { avisoHandler.postDelayed(avisoShow, 1000); return; }
+        if (!hasWindowFocus() || AvisoTv.pending(this) == null) return;   // com uma janela por cima, não
+        startActivity(new Intent(this, TvUpdateActivity.class));
+    }
+
+    @Override
+    public void onUserInteraction() {
+        super.onUserInteraction();
+        touched = true;
+    }
 
     private String signature() { return Ui.amoled(this) + "|" + HomeServices.load(this).visible(); }
 

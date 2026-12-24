@@ -290,6 +290,47 @@ kill $CPID 2>/dev/null
 adb shell pm clear $PKG >/dev/null 2>&1; sleep 2
 adb shell cmd locale set-app-locales $PKG --locales "" >/dev/null 2>&1
 
+# aviso de versão nova, com uma publicação de mentira: nova, igual, sem rede, cortada, ficheiro errado, cancelar, permissão, instalador e «Mais tarde»
+REL="$OUT/rel"; mkdir -p "$REL"
+python3 -I "$(dirname "$0")/aviso_mock.py" 8003 "$REL" "$APK" & APID=$!
+TAM=$(stat -c %s "$APK"); SOMA=$(sha256sum "$APK" | cut -d' ' -f1)
+publica() {   # $1 = build  $2 = ficheiro
+  printf '{"body":"Versão 2.6\\n<!-- build 1.0.%s -->\\n<!-- novidades\\npt: Entrada nova: entrar, criar conta ou código de convite.\\npt: Definições num ecrã inteiro.\\n-->","assets":[{"name":"FramePlay.apk","browser_download_url":"http://10.0.2.2:8003/%s","size":%s,"digest":"sha256:%s"}]}' "$1" "$2" "$TAM" "$SOMA" > "$REL/tv.json"
+}
+aviso_abre() {   # começa de app limpa
+  adb shell pm clear $PKG >/dev/null 2>&1; sleep 2
+  adb shell cmd locale set-app-locales $PKG --locales pt-PT >/dev/null 2>&1
+  tela_abre --es gfTestRelease "${1:-http://10.0.2.2:8003/}"
+}
+sem_aviso() { espera TvHomeActivity 45; sleep 12; if foco | grep -q TvUpdateActivity; then mau "aviso: apareceu $1"; else ok "aviso: calado $1"; fi; }
+publica 999 app.apk; aviso_abre; if espera TvUpdateActivity 60; then ok "aviso: versão nova aparece no Início"; else mau "aviso: versão nova não apareceu ($(foco))"; fi
+shot t-aviso 3; prova "Atualizar agora" "aviso: o foco começa em «Atualizar agora»"
+key DPAD_RIGHT; prova "Mais tarde" "aviso: direita vai a «Mais tarde»"; key DPAD_RIGHT DPAD_DOWN DPAD_UP; prova "Mais tarde" "aviso: o foco não sai dos botões"
+key BACK; sleep 2; if foco | grep -q TvHomeActivity; then ok "aviso: Voltar é «Mais tarde»"; else mau "aviso: Voltar não voltou ao Início ($(foco))"; fi
+tela_abre --es gfTestRelease http://10.0.2.2:8003/; sem_aviso "depois de «Mais tarde»"
+publica 1000 app.apk; tela_abre --es gfTestRelease http://10.0.2.2:8003/; if espera TvUpdateActivity 60; then ok "aviso: uma versão mais nova volta a avisar"; else mau "aviso: a versão mais nova não avisou"; fi
+publica 1 app.apk; aviso_abre; sem_aviso "com a mesma versão"
+aviso_abre http://10.0.2.2:9/; sem_aviso "sem rede"
+publica 999 cortado.apk; aviso_abre; espera TvUpdateActivity 60; key DPAD_CENTER; sleep 8; shot t-aviso-cortada 1
+prova "Tentar de novo" "aviso: transferência cortada deixa tentar de novo"
+publica 999 errado.apk; aviso_abre; espera TvUpdateActivity 60; key DPAD_CENTER; sleep 10; shot t-aviso-errado 1
+prova "Tentar de novo" "aviso: ficheiro errado é recusado"
+publica 999 lento.apk; aviso_abre; espera TvUpdateActivity 60; key DPAD_CENTER; sleep 6; shot t-aviso-transferir 0
+prova "Cancelar" "aviso: durante a transferência o foco está em «Cancelar»"; key DPAD_CENTER; sleep 2; prova "Atualizar agora" "aviso: Cancelar volta à oferta"
+publica 999 app.apk; aviso_abre; espera TvUpdateActivity 60; key DPAD_CENTER; sleep 10; shot t-aviso-permissao 1
+prova "Abrir a definição" "aviso: sem permissão diz o que fazer"
+adb shell pm clear $PKG >/dev/null 2>&1; sleep 2
+adb shell appops set $PKG REQUEST_INSTALL_PACKAGES allow >/dev/null 2>&1
+adb shell cmd locale set-app-locales $PKG --locales pt-PT >/dev/null 2>&1
+tela_abre --es gfTestRelease http://10.0.2.2:8003/; espera TvUpdateActivity 60; key DPAD_CENTER; sleep 12; shot t-aviso-instalador 1
+if foco | grep -qv TvUpdateActivity; then ok "aviso: abre o instalador do Android"; else mau "aviso: o instalador não abriu ($(foco))"; fi
+key BACK; sleep 3; shot t-aviso-por-instalar 1; prova "Instalar" "aviso: recusada a instalação, fica o aviso calmo"
+key BACK; sleep 2; tela_abre --es gfTestRelease http://10.0.2.2:8003/; sem_aviso "depois de recusar instalar"
+adb shell appops set $PKG REQUEST_INSTALL_PACKAGES default >/dev/null 2>&1
+kill $APID 2>/dev/null
+adb shell pm clear $PKG >/dev/null 2>&1; sleep 2
+adb shell cmd locale set-app-locales $PKG --locales "" >/dev/null 2>&1
+
 # erros: sem rede (o site de teste aponta para uma porta fechada da máquina do emulador)
 SEMREDE="--es gfTestSite http://10.0.2.2:9/"
 tela_abre $SEMREDE; espera TvHomeActivity 45; shot t-erro-inicio-semrede 14
