@@ -1,0 +1,37 @@
+OK    tel: página nova (html[data-fp-mtn]) 
+OK    tel: nenhuma etiqueta Filme/Série em cima das capas 
+OK    tel: cada título traz «Tipo · ano» por baixo (o ano vem do índice, quando existe) ['Série · T1', 'Filme', 'Série · T1']
+OK    tel: uma só grelha contínua com os 7 títulos, sem cabeçalhos de data [0, 1]
+OK    tel: a contagem «7 títulos» já não se vê (só leitor de ecrã, sem ocupar espaço) 
+OK    tel: o fio vermelho do separador ativo está por baixo de «Tudo» ['Tudo7', '46px', '0px', '2px', 48]
+OK    tel: separadores Tudo 7, Filmes 4, Séries 3 
+OK    tel: sem desfoque nem rolagem lateral []
+OK    tel: o filtro Séries deixa só as 3 séries, na mesma grelha [3, 1]
+OK    tel: ordem A–Z: uma só grelha, sem cabeçalhos de data ['Alfa', 'Beta', 'Delta', 'Epsilon', 'Eta', 'Gama', 'Zeta']
+OK    tel: voltar a «Adicionados há pouco»: continua sem cabeçalhos de data 
+OK    tel: tocar numa capa abre a ficha 
+OK    tel: 0 erros na consola []
+OK    tel: vazio: «Ainda não guardaste nada», texto curto e botão para ver o que está em alta Ainda não guardaste nada
+
+Abre um filme ou uma série e toca em «Mais tarde». Fica aqui à tua espera.
+
+Ver o que está em alta
+OK    tel: vazio: o botão leva à Pesquisa e a dica de premir não aparece 
+OK    tel: vazio: «Sem títulos» e sem separadores 
+OK    tel: vazio: 0 erros na consola []
+OK    mac: página nova (html[data-fp-mtnm]) e não a do telemóvel (data-fp-mtn) 
+OK    mac: nenhuma etiqueta Filme/Série em cima das capas; «Tipo · ano» por baixo 
+OK    mac: sem grupos por data (nenhum título «Esta semana», «Este mês», «Anteriores» visível) e todas as capas numa só grelha 
+OK    mac: sem a linha «N títulos» por cima dos separadores (os números dos separadores ficam) False
+OK    mac: separadores como texto, o ativo com o fio vermelho de 2 px {'bg': 'rgba(0, 0, 0, 0)', 'line': 'rgb(229, 9, 20)', 'h': '2px', 'off': 'rgba(0, 0, 0, 0)'}
+OK    mac: grelha em várias colunas (ecrã largo) 7
+OK    mac: sem rolagem lateral e sem backdrop-filter na lista []
+OK    mac: passar o rato mostra as ações rápidas (visto, remover) 
+OK    mac: o filtro Séries deixa só as 3 séries, na mesma grelha 
+OK    mac: 0 erros na consola []
+OK    mac: vazio: «Ainda não guardaste nada», texto curto e botão «Ver o que está em alta» para a Pesquisa Ainda não guardaste nada
+
+Abre um filme ou uma série e toca em «Mais tarde». Fic
+OK    mac: vazio: 0 erros na consola []
+
+resultado: 29 de 29
