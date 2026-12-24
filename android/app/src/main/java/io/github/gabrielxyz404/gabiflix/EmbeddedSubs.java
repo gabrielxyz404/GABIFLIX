@@ -624,7 +624,7 @@ final class EmbeddedSubs {
         if (cancel.is()) return fail(out, t0, "cancelado");
         if (refused[0]) return fail(out, t0, "o servidor do vídeo recusou a leitura (" + src.failure() + "); parou logo para não prejudicar o filme");
         if (timedOut[0]) return fail(out, t0, "a leitura da legenda do vídeo demorou demais (" + (android.os.SystemClock.uptimeMillis() - t0) / 1000 + " s)");
-        if (bad.get() > 30 && bad.get() * 4 > count) return fail(out, t0, "o índice do MKV não bate com o conteúdo (" + bad.get() + " de " + count + " falas ilegíveis)");
+        if (bad.get() > 30 && bad.get() * 4 > count) return fail(out, t0, "o índice do MKV não bate com o conteúdo (" + bad.get() + " de " + count + " falas ilegíveis, " + src.failure() + ")");
 
         // ---- texto -> SRT
         ArrayList<Object[]> items = new ArrayList<>();

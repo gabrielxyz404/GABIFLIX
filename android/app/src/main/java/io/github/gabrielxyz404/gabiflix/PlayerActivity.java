@@ -2177,6 +2177,16 @@ public class PlayerActivity extends Activity {
     }
 
     private long versionPromptUntil;
+    /** as legendas deste título não batem com a que o próprio vídeo traz: o vídeo parece ser outro */
+    private volatile boolean otherVideo = false;
+    private boolean otherVideoTold = false;
+
+    private void otherVideoNotice() {
+        glog("VIDEO_OUTRO: nenhuma legenda do título bate com a do próprio vídeo; aviso na tela");
+        versionPromptUntil = SystemClock.uptimeMillis() + 15_000;
+        noticeQuiet(SourceVersion.OTHER + (tv ? " (OK)" : " (toca aqui)"), 15_000);
+        if (noticeLabel != null) noticeLabel.setOnClickListener(v -> { if (SystemClock.uptimeMillis() < versionPromptUntil) openSamePicker(); });
+    }
 
     /** a fonte é outra versão e não há outra para onde passar: mensagem curta e discreta; na TV, OK abre a janela de fontes (o toque no aviso, no telemóvel); nunca bloqueia a reprodução */
     void flowVersionNotice() {
@@ -3347,6 +3357,7 @@ public class PlayerActivity extends Activity {
             for (int i = 0; i < preEnds.length; i++) { preEnds[i] = endsL.get(i); preFps[i] = fpsL.get(i); }
             final boolean fAnyHashPre = anyHashPre;
 
+            final boolean other = SubtitleSync.otherVideo(ok, fEmbRef, ar);
             if (ar.pieced > 0) refLine += "; " + ar.pieced + " por partes (cortes)";
             if (ar.freeScaled > 0) refLine += "; " + ar.freeScaled + " com escala livre";
             refTrusted = (ar.refKind.equals("outro idioma") && (fEmbRef || sr != null && !sr.refsAssumed)) || ar.refKind.equals("PT do hash");
@@ -3361,7 +3372,9 @@ public class PlayerActivity extends Activity {
                     // com 0 candidatas PT e 0 referências também se chega aqui: a decisão da tradução não depende de haver legendas baixadas
                     try { offerEnglish(enForTr); } catch (Throwable th) { glog("legenda em inglês: " + th); }
                     trEnglish = enForTr == null ? new ArrayList<SubtitleSync.Found>() : enForTr;
+                    otherVideo = other;
                     tradutorFor(subLang);
+                    if (other) otherVideoNotice();
                 }
                 if (flow != null && fPreMs >= SourceVersion.MIN_REAL_MS) flow.preVersion(fPreMs, preEnds, preFps, fAnyHashPre);   // fonte de outra versão ANTES de tocar (só com prova)
             });
@@ -3851,14 +3864,16 @@ public class PlayerActivity extends Activity {
                 String m;
                 try {
                     final String[] a = NuvemLegendas.get(base, key, title, lang);
-                    if (a != null) {
+                    final String mineId = srcHash != null ? srcHash : String.valueOf(srcName);
+                    if (a != null && a[1].startsWith("!") && !a[1].substring(1).equals(mineId)) m = "a que há é de outro vídeo";
+                    else if (a != null) {
                         final TradutorFlow.Result r = new TradutorFlow.Result();
                         r.verified = true; r.lang = lang; r.srt = a[0]; r.engineId = "conta"; r.source = SubTranslate.Source.CONSENSUS;
-                        r.sameFile = !a[1].isEmpty() && a[1].equals(srcHash != null ? srcHash : String.valueOf(srcName)); r.hashMatch = r.sameFile;
+                        r.sameFile = a[1].equals(mineId) || a[1].equals("!" + mineId); r.hashMatch = r.sameFile;
                         ui.post(() -> { glog("legenda da conta: recebida" + (r.sameFile ? " (mesmo ficheiro)" : "")); lateAttachTr(r); });
                         return;
                     }
-                    m = "ainda não há para este título";
+                    else m = "ainda não há para este título";
                 } catch (NuvemLegendas.Recusa e) { ui.post(() -> glog("legenda da conta: " + e.getMessage())); return; }
                 catch (Exception e) { m = "sem ligação (" + e.getClass().getSimpleName() + ")"; }
                 if (!m.equals(said)) { final String fm = said = m; ui.post(() -> glog("legenda da conta: " + fm)); }
@@ -3873,7 +3888,9 @@ public class PlayerActivity extends Activity {
 
     /** a tradução completa vai para a conta, para a TV a ter. Se falhar, tenta outra vez da próxima vez que o título abrir */
     private void cloudSend(final TradutorFlow.Result r) {
-        final String title = metaId, key = cloudKey(), base = cloudBase(), what = r.lang + "|" + title, file = srcHash != null ? srcHash : String.valueOf(srcName);
+        final String title = metaId, key = cloudKey(), base = cloudBase(), what = r.lang + "|" + title;
+        // «!»: só serve a quem abrir este mesmo ficheiro (o vídeo parece ser outro, a tradução dele não é a do título)
+        final String file = (otherVideo ? "!" : "") + (srcHash != null ? srcHash : String.valueOf(srcName));
         if (tv || r.partial || r.srt == null || key == null || !NuvemLegendas.okTitle(title)) return;
         final android.content.Context app = getApplicationContext();
         Thread t = new Thread(() -> {
@@ -3935,6 +3952,7 @@ public class PlayerActivity extends Activity {
             @Override public boolean videoBusy() { return buffering; }
             @Override public boolean subsAttached() { return subsAttached; }
             @Override public boolean aiStarted() { return aiSubStarted; }
+            @Override public boolean videoIsOther() { return otherVideo; }
             @Override public boolean aiPending() { return aiSubPending; }
             @Override public boolean ptAvailable() { for (SubtitleSync.Cand c : new ArrayList<>(mine)) if (c != trCand) return true; return false; }
             @Override public boolean embeddedPtFull() { return !TrackMemory.LANG_PT.equals(lang) ? player != null && findEmbeddedOther(lang, player.getSpuTracks(), false) != NO_TRACK : embeddedPtId != NO_TRACK && player != null && findEmbeddedPt(player.getSpuTracks(), false) != NO_TRACK; }
@@ -3983,7 +4001,7 @@ public class PlayerActivity extends Activity {
                 if (tradutor != null && ac != null && ac != trCand && ac != enCand) tradutor.ptNotConfirmed(ac, n);
             });
         };
-        if (off == null) tradutor.start();
+        if (off == null) { if (otherVideo) tradutor.otherVideo(); else tradutor.start(); }
         rebuildSubPanel();
     }
 
@@ -4907,6 +4925,15 @@ public class PlayerActivity extends Activity {
         if (track == -1) { notice("Escolhe uma legenda em português (botão Legendas) e toca em Sincronizar de novo.", 6000); return; }
         if (!subsAttached) { notice("Ainda estou a preparar as legendas. Tenta de novo daqui a pouco.", 5000); return; }
         if (trPartial && candForTrack(track, player.getSpuTracks()) == trCand) { notice("Ainda estou a traduzir o resto da legenda. Tenta de novo daqui a pouco.", 5000); return; }
+        // o áudio também não as confirmaria: diz logo porquê. Quem insistir (segundo toque) tem a análise completa
+        SubtitleSync.Cand pick = candForTrack(track, player.getSpuTracks());
+        if (otherVideo && !otherVideoTold && pick != null && pick != trCand) {
+            otherVideoTold = true;
+            glog("sincronização: não analisa, o vídeo parece ser outro");
+            if (subPanelOpen) closeSubPanel();
+            otherVideoNotice();
+            return;
+        }
         autoBudgetMs = 300_000L;
         autoAttempts++;
         autoGen++;

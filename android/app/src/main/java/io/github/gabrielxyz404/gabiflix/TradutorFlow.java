@@ -58,6 +58,8 @@ final class TradutorFlow {
         boolean aiPending();
         /** há PT candidata a tocar (humana ou de IA) */
         boolean ptAvailable();
+        /** as legendas do título não batem com a do próprio vídeo: só a inglesa do ficheiro serve */
+        boolean videoIsOther();
         boolean embeddedPtFull();
         String titleId();
         String fileId();
@@ -263,6 +265,9 @@ final class TradutorFlow {
         }
     }
 
+    /** as PT do título são de outro vídeo: traduz já a inglesa que vem no ficheiro (forçada = só aceita a do próprio vídeo ou a do hash) */
+    void otherVideo() { h.log("tradução no aparelho: as PT não batem com o vídeo"); launch(true); }
+
     void cancel() {
         cancelled = true;
         ServiceConnection c = conn;
@@ -391,6 +396,7 @@ final class TradutorFlow {
         if (enText == null) step("sem inglesa embutida (" + why1 + ")");
         if (gone()) return;
         if (needless(forced)) { end("nao_precisa", null, "há legenda PT", t0); return; }
+        if (enText == null && h.videoIsOther()) { if (!gone()) end("outro_video", r, "as legendas do título não são deste vídeo e a inglesa do ficheiro não se lê (" + why1 + ")", t0); return; }
         if (enText == null && !forced) {
             ArrayList<String[]> texts = new ArrayList<>();   // {url, texto}
             ArrayList<long[]> starts = new ArrayList<>();

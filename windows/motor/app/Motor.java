@@ -139,7 +139,7 @@ public final class Motor {
         final boolean traduz, limite;
         List<SubtitleSync.Found> inglesas = new ArrayList<>();
         volatile SubtitleSync.Cand traduzida;
-        volatile boolean traduzidaMeia, pediu, faixas, ptVideo;
+        volatile boolean outroVideo, traduzidaMeia, pediu, faixas, ptVideo;
         boolean enVideo;
         int trFalas, trEstado;
 
@@ -237,12 +237,14 @@ public final class Motor {
             refInicios = inicios;
             StringBuilder lg = new StringBuilder("alinhamento com " + inicios.size() + " referência(s):");
             SubtitleSync.AlignReport ar = SubtitleSync.alignAll(ok, inicios, lg);
+            outroVideo = SubtitleSync.otherVideo(ok, emb, ar);
             for (SubtitleSync.Cand c : ok) c.refEmb = emb && ar.refKind.equals("outro idioma");
             for (int i = 0; i < 100 && dur <= 0 && !fechada; i++) Thread.sleep(200);   // a ordem final usa a duração do filme
             ArrayList<SubtitleSync.Cand> fim = SubtitleSync.rank(ok, Math.max(0, dur), nome, lg);
             registo(lg.toString().replace('\n', ' '));
             if (inglesa != null) fim.add(inglesa);
             UI.post(() -> entregar(fim));
+            if (outroVideo) { registo("VIDEO_OUTRO: nenhuma legenda do título bate com a do próprio vídeo"); enviar("m", "aviso", "t", SourceVersion.OTHER.replace(". Outra fonte", ". Escolhe outra fonte")); }
         }
 
         private static SubtitleSync.Cand candidata(SubtitleSync.Found f, int n) {
@@ -291,6 +293,7 @@ public final class Motor {
                 @Override public boolean videoBusy() { return carregando; }
                 @Override public boolean subsAttached() { return faixas; }
                 @Override public boolean aiStarted() { return false; }
+                @Override public boolean videoIsOther() { return outroVideo; }
                 @Override public boolean aiPending() { return false; }
                 @Override public boolean ptAvailable() { for (SubtitleSync.Cand c : legendas) if (humana(c)) return true; return false; }
                 @Override public boolean embeddedPtFull() { return ptVideo; }
@@ -320,7 +323,7 @@ public final class Motor {
                     if (!fechada && traduz && ativa != null && humana(ativa)) tradutor.ptNotConfirmed(ativa, n);
                 });
             };
-            if (traduz) tradutor.start(); else registo("tradução: desligada nas definições (só a pedido)");
+            if (traduz) { if (outroVideo) tradutor.otherVideo(); else tradutor.start(); } else registo("tradução: desligada nas definições (só a pedido)");
             dizerTraduzir();
         }
         private boolean humana(SubtitleSync.Cand c) { return c != traduzida && lingua.equals(SubtitleSync.otherLangOf(c.lang)); }

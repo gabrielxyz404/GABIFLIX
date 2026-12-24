@@ -33,6 +33,7 @@ final class TradutorRegras {
         switch (result) {
             case "sem_fonte_en": return "Não encontrei uma legenda em inglês que dê para traduzir";
             case "modelo_recusado": return "Tradução cancelada: falta descarregar o tradutor";
+            case "outro_video": return "Este vídeo parece ser outro episódio ou outra série: não há legenda certa para traduzir";
             case "adiada": return "O telemóvel está com pouca memória livre. Tenta mais tarde";
             default: return "Não consegui traduzir a legenda. Tenta outra vez";
         }

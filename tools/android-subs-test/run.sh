@@ -61,6 +61,14 @@ click() { # texto
 texts() { dump | python3 tools/android-subs-test/ui.py texts > "$OUT/$(printf %02d $N)-$P-$1.txt"; }
 wait_ready() { sleep ${1:-35}; }
 
+# ramos android-subs-run-so-<secção>-*: só essa secção (ex.: 8a-2), para provar uma mudança em minutos; antes de publicar corre-se tudo
+if [ -n "${SO_SECAO:-}" ]; then
+  adb logcat -c; [ "$P" = tel ] && { adb root; sleep 3; }
+  S=$SO_SECAO; unset SO_SECAO
+  sed -n "/^# =* $S\\. /,/^note \".* falhas=/p" "$0" > /tmp/secao.sh; [ -s /tmp/secao.sh ] || { note "FALHA: não há a secção $S"; exit 1; }
+  source /tmp/secao.sh; glog > $OUT/player-full.txt; ! grep -q FALHA $LOG; exit $?
+fi
+
 # ================= 1. escolha da legenda (consenso: a1+a2 iguais, b deslocada) =================
 adb logcat -c
 if [ "$P" = tel ]; then adb root; sleep 3; fi
@@ -841,6 +849,24 @@ adb logcat -d | grep -q "$TK" && adb logcat -d -s GabiFlixPlayer | grep -q "$TK"
 kill $NUV 2>/dev/null
 note "NUVEM falhas=$NVFAIL"
 
+# ================= 8a-2. o vídeo é outro (outra série com o nome desta): avisa, não perde minutos a sincronizar e só traduz a inglesa do próprio vídeo =================
+OVFAIL=0
+launch outro.mkv outro-pt1.srt outro-pt2.srt outro-pt3.srt; mark "OUTRO"
+for t in $(seq 1 25); do sleep 2; glog | grep -q VIDEO_OUTRO && break; done
+snap 44-outro-aviso; texts outro
+glog | grep -q VIDEO_OUTRO || { note "FALHA OUTRO: não deu pelo vídeo errado"; OVFAIL=1; }
+grep -q "não batem com este vídeo" "$OUT/$(printf %02d $N)-$P-outro.txt" || { note "FALHA OUTRO: o aviso não está no ecrã"; OVFAIL=1; }
+sleep 14; show_controls; click "Legendas"; sleep 1; click "Sincronizar automaticamente"; sleep 2; snap 45-outro-sincronizar
+glog | grep -q 'não analisa, o vídeo parece ser outro' || { note "FALHA OUTRO: foi sincronizar em vez de avisar"; OVFAIL=1; }
+if [ "$P" = tel ]; then
+  adb shell am force-stop $PKG; sleep 1; adb logcat -c
+  adb shell am start -n $PKG/.PlayerActivity --es url "http://10.0.2.2:8000/outro.mkv" --esa subs "http://10.0.2.2:8000/outro-pt1.srt,http://10.0.2.2:8000/outro-pt2.srt,http://10.0.2.2:8000/outro-pt3.srt" --es gfTrFake 1
+  for t in $(seq 1 40); do sleep 3; glog | grep -qE 'tradução no aparelho: (faixa .* pronta|fim:)' && break; done
+  sleep 3; snap 46-outro-traduzida; glog | grep -E 'tradução' | tail -12 | tee -a $LOG
+  glog | grep -q 'pronta (fonte embutida' || { note "FALHA OUTRO: não traduziu a inglesa do próprio vídeo"; OVFAIL=1; }
+fi
+note "OUTRO falhas=$OVFAIL"
+
 # ================= 8b. os textos do leitor na língua da app (só no telemóvel: na TV é o mesmo leitor) =================
 TXFAIL=0
 if [ "$P" = tel ]; then
@@ -876,4 +902,4 @@ if [ "$P" = tel ]; then
   adb shell dumpsys activity activities | grep -m2 mResumedActivity >> $LOG
   adb logcat -d | grep -E "FATAL EXCEPTION" | head >> $OUT/crash.txt
 fi
-exit $(( ${NVFAIL:-0} + ${TXFAIL:-0} + ${TRFAIL:-0} + ${ENFAIL:-0} + ${VFFAIL:-0} + ${NXFAIL:-0} + ${ABFAIL:-0} + ${MEMFAIL:-0} + ${ALFAIL:-0} + ${MOTFAIL:-0} + ${SOLFAIL:-0} + ${ARRFAIL:-0} + ${LENFAIL:-0} + ${BUFFAIL:-0} + ${PFFAIL:-0} ))
+exit $(( ${OVFAIL:-0} + ${NVFAIL:-0} + ${TXFAIL:-0} + ${TRFAIL:-0} + ${ENFAIL:-0} + ${VFFAIL:-0} + ${NXFAIL:-0} + ${ABFAIL:-0} + ${MEMFAIL:-0} + ${ALFAIL:-0} + ${MOTFAIL:-0} + ${SOLFAIL:-0} + ${ARRFAIL:-0} + ${LENFAIL:-0} + ${BUFFAIL:-0} + ${PFFAIL:-0} ))

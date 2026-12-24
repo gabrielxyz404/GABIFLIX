@@ -500,6 +500,21 @@ final class SubtitleSync {
     private static final long AGREE_TOL_MS = 2000;
     private static final double AGREE_MIN = 0.90;
 
+    /**
+     * O vídeo parece ser OUTRO (outro episódio, outra série, outra montagem): traz uma legenda própria noutra língua (o relógio certo deste ficheiro) e nenhuma das legendas do título, em pelo menos
+     * três completas, se parece com ela em nenhum deslocamento. Uma legenda só atrasada, ou com cortes, passa bem acima deste valor; ao acaso dá 0,15 a 0,20.
+     */
+    static boolean otherVideo(List<Cand> all, boolean embeddedRef, AlignReport rep) {
+        if (!embeddedRef || !"outro idioma".equals(rep.refKind) || rep.aligned > 0 || rep.pieced > 0) return false;
+        int full = 0;
+        for (Cand c : all) {
+            if (c.text == null || SubtitleAlign.alignStarts(c.text).length < 100) continue;
+            if (c.alignScore >= 0.25) return false;
+            full++;
+        }
+        return full >= 3;
+    }
+
     static AlignReport alignAll(List<Cand> all, List<long[]> refs, StringBuilder lg) {
         AlignReport rep = new AlignReport();
         markSparse(all, lg);

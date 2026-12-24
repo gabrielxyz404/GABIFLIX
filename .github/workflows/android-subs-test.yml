@@ -17,6 +17,8 @@ jobs:
   teste:
     runs-on: ubuntu-latest
     timeout-minutes: 100
+    env:
+      SO_SECAO: ${{ startsWith(github.ref_name, 'android-subs-run-so-outro') && '8a-2' || '' }}
     strategy:
       fail-fast: false
       matrix:
@@ -67,6 +69,19 @@ jobs:
           open("en.srt","w").write("\n".join("%d\n%s --> %s\nI do not know what she did for us, but I am here and it is all right [EN %02d]\nand this is a second line that must stay whole\n"%(i+1,ts(i*5000),ts(i*5000+4000),i+1) for i in range(50)))
           PY
           ffmpeg -loglevel error -i teste.mkv -i en.srt -map 0 -map 1 -c copy -c:s srt -metadata:s:s:0 language=eng -metadata:s:s:0 title="English [CC]" -disposition:s:0 default embten.mkv
+          # OUTRO VIDEO: 25 min com inglesa própria, e três PT de outra série (falas noutros sítios)
+          python3 - <<'PY'
+          import random
+          def ts(ms): return "%02d:%02d:%02d,%03d"%(ms//3600000,ms//60000%60,ms//1000%60,ms%1000)
+          def times(seed):
+              r=random.Random(seed); t=5000; l=[]
+              while t<1480000: l.append(t); t+=int(1500+r.expovariate(1/5500))
+              return l
+          def wr(n,st,txt): open(n,"w").write("\n".join("%d\n%s --> %s\n%s\n"%(i+1,ts(t),ts(t+1400),txt%(i+1)) for i,t in enumerate(st)))
+          wr("outro-en.srt",times(1),"I do not know what she did for us, but it is all right [EN %03d]")
+          for k,tag in ((1,"UM"),(2,"DOIS"),(3,"TRES")): wr("outro-pt%d.srt"%k,[t+k*300 for t in times(9)],"Você não sabe o que ela fez para nós, mas também está tudo bem ["+tag+" %03d]")
+          PY
+          ffmpeg -loglevel error -f lavfi -i testsrc2=size=320x180:rate=10 -f lavfi -i sine=frequency=440:sample_rate=48000 -i outro-en.srt -t 1500 -map 0 -map 1 -map 2 -c:v libx264 -preset ultrafast -pix_fmt yuv420p -c:a aac -c:s srt -metadata:s:s:0 language=eng -disposition:s:0 0 outro.mkv
           ffmpeg -loglevel error -i teste.mkv -i emb.srt -map 0 -map 1 -c copy -c:s srt -metadata:s:s:0 language=por -disposition:s:0 default emb.mkv
           # «Saltar abertura»: dois episódios com a MESMA música de abertura (40 s) em sítios diferentes (aos 60 s e aos 20 s), o resto diferente
           python3 - <<'PY'

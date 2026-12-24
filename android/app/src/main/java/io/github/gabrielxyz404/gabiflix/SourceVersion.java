@@ -190,4 +190,6 @@ public final class SourceVersion {
     }
 
     public static final String MESSAGE = "Esta fonte parece ser outra versão do filme; as legendas podem não acertar. Outra fonte";
+    /** nenhuma legenda do título bate com a do próprio vídeo (SubtitleSync.otherVideo) */
+    public static final String OTHER = "As legendas não batem com este vídeo: pode ser outro episódio ou outra série. Outra fonte";
 }
