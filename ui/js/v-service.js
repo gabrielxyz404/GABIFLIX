@@ -180,7 +180,9 @@
         var img = el('img'); img.alt = ''; img.loading = ahead ? 'eager' : 'lazy'; img.decoding = 'async';
         img.onload = function () { b.classList.add('img-ready'); if (ctx.vis) ctx.vis.unwatch(b); if (ahead && img.decode) img.decode().catch(function () {}); };   // descodificada antes de entrar no ecrã: a rolagem não paga a descodificação
         img.onerror = function () { img.remove(); b.classList.add('no-img'); if (ctx.vis) ctx.vis.unwatch(b); };
-        if (m.poster) { if (ahead) img.setAttribute('data-src', m.poster); else img.src = m.poster; if (ctx.vis) ctx.vis.watch(b); } else b.classList.add('no-img');
+        var src = m.poster;
+        if (ctx.wide) { var fundo = m.background || FP.backdrop(m.id, 'small'); if (fundo && fundo !== src) { src = fundo; if (m.poster) { var fail = img.onerror; img.onerror = function () { img.onerror = fail; img.src = m.poster; }; } } }
+        if (src) { if (ahead) img.setAttribute('data-src', src); else img.src = src; if (ctx.vis) ctx.vis.watch(b); } else b.classList.add('no-img');
         b.appendChild(img);
         b.appendChild(el('span', 'fp-poster-name', m.name || ''));
         if (numbered && m.order) b.appendChild(el('span', 'fp-order', String(m.order)));
@@ -223,7 +225,9 @@
         // ao entrar, a cor assenta de uma vez: animar propriedades herdadas na raiz refazia o estilo da página inteira a cada quadro durante 0,6 s, quando as filas aparecem
         if (r.getAttribute('data-amb') !== 'servico') { r.style.transition = 'none'; requestAnimationFrame(function () { requestAnimationFrame(function () { r.style.transition = ''; }); }); }
         r.style.setProperty('--vd-base', base); var sc = mv ? '#7f0c13' : s.color; r.style.setProperty('--vd-svc', sc); r.style.setProperty('--vd-img', sc); r.setAttribute('data-amb', 'servico');
+        r.setAttribute('data-fp-svc', s.id);
     }
+    // tema da página (css/servico-a.css): o atributo no documento escolhe o ambiente; na Marvel fica o tema vermelho de sempre
     var ICO_PLUS = 'M12 5v14M5 12h14', ICO_CHECK = 'M5 12.5l4.5 4.5L19 7.5', ICO_INFO = 'M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17zM12 11v5M12 8h.01';
     // "Mais tarde": põe o título na lista (ou tira, se já lá está): o mesmo gesto e os mesmos rótulos da ficha; no telemóvel só o ícone, no Mac ícone e texto
     function laterBtn(m, ctx) {
@@ -280,6 +284,7 @@
     function fillHero(hero, m, ctx, label) {
         hero.innerHTML = '';
         var flat = flatUi();
+        var motif = el('div', 'fp-hero-motif'); motif.setAttribute('aria-hidden', 'true'); hero.appendChild(motif);
         var inner = null;
         if (m) {
             var bg = el('img', 'fp-hero-bg'); bg.alt = ''; bg.draggable = false;
@@ -506,9 +511,11 @@
             if (sec.grid) { var gr = fillGrid(track, list, sec, ctx); if (head) genrePicker(head, titleEl, track, row, list, sec, gr, ctx); }
             else {
                 var frag = document.createDocumentFragment();
+                var pctx = ctx.s.id === 'prime' && !sec.top10 && !sec.numbered ? Object.assign({}, ctx, { wide: true }) : ctx;
+                if (pctx.wide) track.classList.add('is-wide');
                 list.slice(0, sec.top10 ? 10 : (sec.numbered ? 100 : ROW_MAX)).forEach(function (m, i) {
                     if ((sec.numbered || sec.top10) && (sec.timeline || !m.order)) m = Object.assign({}, m, { order: i + 1 });   // linha do tempo: 1, 2, 3… pelo que aparece (o «order» dos dados tem saltos)
-                    var p = posterEl(m, sec.numbered || sec.top10, ctx, true);
+                    var p = posterEl(m, sec.numbered || sec.top10, pctx, true);
                     if (sec.top10) { var wrap = el('div', 'fp-top10-item'); wrap.appendChild(el('span', 'fp-top10-num' + (i === 0 ? ' is-one' : ''), String(i + 1))); wrap.appendChild(p); frag.appendChild(wrap); }
                     else if (sec.timeline) {   // linha do tempo: ponto (vermelho filme, azul série) e ano da história por cima do cartaz, «Filme»/«Série» por baixo
                         var tl = el('div', 'fp-tl-item'), sr = m.type === 'series';
@@ -617,6 +624,7 @@
         function step() {
             tick = 0;
             var y = w.scrollY, d = y - lastY; lastY = y;
+            if (curTop) curTop.classList.toggle('is-solid', y > 24);
             if (pendingY) { acc = 0; return; }   // a repor a posição: nada a esconder
             var max = document.documentElement.scrollHeight - w.innerHeight;
             if (y < 0 || y > max - 1) return;   // elasticidade do iOS nas pontas: não conta
@@ -653,6 +661,25 @@
             sectionsFor(s, tab, sub).forEach(function (sec) { if (!sec.numbered) host.body.appendChild(renderSection(sec, c2)); });
             if (Math.abs(window.scrollY - keepY) > 1) window.scrollTo(0, keepY);
             setTimeout(function () { if (sg === subGen) host.body.style.minHeight = ''; }, 1200);   // a grelha nova já tem altura; a página pode voltar a encolher
+        }
+
+        function brandTiles(bar) {
+            var g = el('div', 'fp-marcas'); g.setAttribute('role', 'group'); g.setAttribute('aria-label', 'Disney+');
+            DISNEY_BRANDS.forEach(function (br) {
+                var name = br[0], bid = br[1], c = el('button', 'fp-marca', name); c.type = 'button'; c.setAttribute('data-fp', 'marca'); c.setAttribute('data-marca', bid);
+                c.addEventListener('click', function () {
+                    var t = [].filter.call(bar.children, function (x) { return x.getAttribute('data-tab') === name; })[0];
+                    if (t) { t.click(); w.scrollTo(0, 0); }
+                });
+                var my = gen;
+                FP.logos.brand(bid, function (lg) {
+                    if (!lg || !alive || my !== gen) return;
+                    var im = FP.logos.img(lg, function () { c.textContent = name; c.removeAttribute('aria-label'); });
+                    im.style.setProperty('--a', String(lg.a || 1)); c.textContent = ''; c.setAttribute('aria-label', name); c.appendChild(im);
+                });
+                g.appendChild(c);
+            });
+            return g;
         }
 
         function render(tabSwitch) {
@@ -699,9 +726,9 @@
             });
             var vs = el('a', 'fp-vd-search'); vs.href = '#/search'; vs.setAttribute('aria-label', FP.t('Pesquisar')); vs.appendChild(FP.svg('M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-3.5-3.5', 19, false, 1.8));
             vh.appendChild(vb); vh.appendChild(vt); vh.appendChild(vs); topBox.insertBefore(vh, head);
-            var bar = el('div', 'fp-ctabs'); bar.setAttribute('role', 'tablist');
+            var bar = el('div', 'fp-ctabs' + (s.id === 'disney' && !brandId(tab) ? ' is-curta' : '')); bar.setAttribute('role', 'tablist');
             tabs.forEach(function (t) {
-                var b = el('button', 'fp-ctab' + (t === tab ? ' is-active' : ''), FP.t(t)); b.type = 'button'; b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', t === tab ? 'true' : 'false'); b.setAttribute('data-fp', 'tab');
+                var b = el('button', 'fp-ctab' + (t === tab ? ' is-active' : ''), FP.t(t)); b.type = 'button'; b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', t === tab ? 'true' : 'false'); b.setAttribute('data-fp', 'tab'); b.setAttribute('data-tab', t);
                 b.addEventListener('click', function () {
                     if (t === tab) return;
                     var kb = document.activeElement === b && b.matches(':focus-visible');   // com teclado, o foco volta ao separador novo (a página refaz-se por inteiro)
@@ -718,14 +745,16 @@
                     im.style.height = z.h.toFixed(1) + 'px'; im.style.width = z.w.toFixed(1) + 'px';
                     b.textContent = ''; b.classList.add('has-logo'); b.setAttribute('aria-label', t); b.appendChild(im);
                 });
+                if (bid) b.classList.add('is-marca');
                 bar.appendChild(b);
             });
             // Mac: o nome do serviço dentro do controlo de vidro, antes dos separadores; e o campo de pesquisa à direita
             var bn = el('span', 'fp-vd-bar-name', s.name); bn.style.color = s.color; bar.insertBefore(bn, bar.firstChild);
             // telemóvel: a seta de voltar e os separadores formam a fila de pílulas por baixo do cabeçalho com o logótipo; a fila esconde-se ao deslizar para baixo (ver onScroll); no Mac e no navegador largo a caixa não conta (display: contents)
             var chips = el('div', 'fp-vd-chips'), chipsRow = el('div', 'fp-vd-chips-row');
-            vb.setAttribute('aria-label', FP.t('Voltar')); chipsRow.appendChild(vb); chipsRow.appendChild(bar); chips.appendChild(chipsRow); topBox.appendChild(chips);
-            curTop = topBox; hid = false; acc = 0; lastY = w.scrollY;
+            chipsRow.appendChild(bar); chips.appendChild(chipsRow); topBox.appendChild(chips);
+            curTop = topBox; hid = false; acc = 0; lastY = w.scrollY; topBox.classList.toggle('is-solid', lastY > 24);
+            box.classList.toggle('has-hero', tab === 'Início');
             fadeEnds(bar);
             var sl = el('label', 'fp-vd-field'); sl.appendChild(FP.svg('M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-3.5-3.5', 15, false, 1.8));
             var si = el('input'); si.type = 'search'; si.name = 'q'; si.placeholder = FP.t('Pesquisar…'); si.setAttribute('aria-label', FP.t('Pesquisar')); si.setAttribute('enterkeyhint', 'search'); si.setAttribute('autocomplete', 'off'); si.spellcheck = false;
@@ -739,7 +768,7 @@
                 setFade(bar);
             });
             var body = el('div', 'fp-ctab-body'), hero = null;
-            if (tab === 'Início') { hero = el('div', 'fp-hero'); fillHero(hero, null, ctx); body.appendChild(hero); }   // o «Continuar a ver» fica só no Início da app, não nas páginas de serviço
+            if (tab === 'Início') { hero = el('div', 'fp-hero'); fillHero(hero, null, ctx); body.appendChild(hero); if (s.id === 'disney') body.appendChild(brandTiles(bar)); }   // o «Continuar a ver» fica só no Início da app, não nas páginas de serviço
             var heroDone = false;
             var isBrand = s.id === 'disney' && !!brandId(tab), subDone = false;
             function showHero(m, label) { if (heroDone) return; if (m) heroDone = true; fillHero(hero, m, ctx, label || ''); }
@@ -755,7 +784,7 @@
         ['wheel', 'touchstart', 'keydown', 'mousedown'].forEach(function (ev) { w.addEventListener(ev, stopRestore, { passive: true, once: true }); });
         return {
             el: page,
-            destroy: function () { alive = false; curSub = null; document.documentElement.removeAttribute('data-fp-marca'); w.removeEventListener('scroll', onScroll); if (tick) cancelAnimationFrame(tick); curTop = null; if (curSel === sel) curSel = null; if (FP.topSvc) FP.topSvc(null); ['wheel', 'touchstart', 'keydown', 'mousedown'].forEach(function (ev) { w.removeEventListener(ev, stopRestore); }); if (library) library(); cleanups.splice(0).forEach(function (f) { f(); }); rs.removeProperty('--svc-bg0'); rs.removeProperty('--svc-bg1'); rs.removeProperty('--vd-img'); rs.removeProperty('--vd-svc'); rs.removeProperty('--vd-base'); document.documentElement.removeAttribute('data-amb'); }
+            destroy: function () { alive = false; curSub = null; document.documentElement.removeAttribute('data-fp-marca'); w.removeEventListener('scroll', onScroll); if (tick) cancelAnimationFrame(tick); curTop = null; if (curSel === sel) curSel = null; if (FP.topSvc) FP.topSvc(null); ['wheel', 'touchstart', 'keydown', 'mousedown'].forEach(function (ev) { w.removeEventListener(ev, stopRestore); }); if (library) library(); cleanups.splice(0).forEach(function (f) { f(); }); rs.removeProperty('--svc-bg0'); rs.removeProperty('--svc-bg1'); rs.removeProperty('--vd-img'); rs.removeProperty('--vd-svc'); rs.removeProperty('--vd-base'); document.documentElement.removeAttribute('data-amb'); document.documentElement.removeAttribute('data-fp-svc'); }
         };
     });
 })(window);
