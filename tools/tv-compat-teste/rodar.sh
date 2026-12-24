@@ -36,6 +36,18 @@ dump_ui() {
 adb logcat -c
 if adb install -r -t "$APK" 2>&1 | tee "$OUT/install.txt" | grep -q Success; then ok "instalou"; else mau "instalação: $(tail -2 "$OUT/install.txt" | tr '\n' ' ')"; exit 1; fi
 
+# diagnóstico (ramo descartável): porque é que o foco se lê vazio no Android 5.1
+adb shell monkey -p $PKG -c android.intent.category.LEANBACK_LAUNCHER 1 >/dev/null 2>&1; espera TvHomeActivity 45; sleep 10
+for n in 1 2 3; do
+  res "dump $n: $(adb shell uiautomator dump /sdcard/ui.xml 2>&1 | tr -d '\r' | head -5 | tr '\n' ' ')"
+  res "ls: $(adb shell ls -l /sdcard/ui.xml 2>&1 | tr -d '\r')"
+  adb shell cat /sdcard/ui.xml > "$OUT/ui$n.xml" 2>/dev/null; cp "$OUT/ui$n.xml" "$OUT/$ROT-ui$n.png"
+  res "bytes=$(stat -c %s "$OUT/ui$n.xml") focused=$(grep -o 'focused="true"' "$OUT/ui$n.xml" | wc -l)"
+  adb shell input keyevent DPAD_LEFT; sleep 2
+done
+shot diag 1
+adb shell dumpsys activity top | tr -d '\r' > "$OUT/$ROT-top.png"
+exit 0
 # 1. página inicial (o ícone da TV)
 adb shell monkey -p $PKG -c android.intent.category.LEANBACK_LAUNCHER 1 >/dev/null 2>&1
 if espera "TvHomeActivity" 45; then ok "abre a página inicial da TV"; else mau "a página inicial não ficou em primeiro plano em 45 s ($(foco))"; fi
