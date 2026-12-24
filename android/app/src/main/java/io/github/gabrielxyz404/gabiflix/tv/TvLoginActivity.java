@@ -10,13 +10,18 @@ import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
-/** Entrar com a mesma conta usada no telemóvel (os addons e o Continuar a ver vêm dela). */
+/** Entrar com a mesma conta usada no telemóvel (os addons e o Continuar a ver vêm dela): e-mail e palavra-passe, ou o código de convite com um teclado só de 32 teclas. */
 public class TvLoginActivity extends TvBase {
 
     private EditText email, password, confirm;
     private TextView status, go, toggle, head, subtitle;
     private boolean creating;
     private View confirmGap2;
+    // «Tenho um código»
+    private LinearLayout mailPane, codePane;
+    private TextView codeMode, codeView, firstKey, codeGo;
+    private boolean byCode;
+    private String code = "";
 
     @Override
     protected void onCreate(Bundle b) {
@@ -43,37 +48,50 @@ public class TvLoginActivity extends TvBase {
         box.addView(subtitle);
         final View subGap = Ui.space(this, 1, 12);
         box.addView(subGap);
+        final LinearLayout outer = box;
+        mailPane = new LinearLayout(this);
+        mailPane.setOrientation(LinearLayout.VERTICAL);
+        outer.addView(mailPane, fieldLp());
         email = field(Tr.t("E-mail"), InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS);
         email.setImeOptions(EditorInfo.IME_ACTION_NEXT);
-        box.addView(email, fieldLp());
-        box.addView(Ui.space(this, 1, 10));
+        mailPane.addView(email, fieldLp());
+        mailPane.addView(Ui.space(this, 1, 10));
         password = field(Tr.t("Palavra-passe"), InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
         password.setTypeface(Ui.inter(this, false));   // o tipo «palavra-passe» troca a letra por monoespaçada: volta à letra do app
         password.setImeOptions(EditorInfo.IME_ACTION_NEXT);
         password.setOnEditorActionListener((v, id, ev) -> { if (id == EditorInfo.IME_ACTION_NEXT || id == EditorInfo.IME_ACTION_DONE) { (creating ? confirm : go).requestFocus(); return true; } return false; });
-        box.addView(password, fieldLp());
-        box.addView(Ui.space(this, 1, 10));
+        mailPane.addView(password, fieldLp());
+        mailPane.addView(Ui.space(this, 1, 10));
         confirm = field(Tr.t("Confirmar palavra-passe"), InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
         confirm.setTypeface(Ui.inter(this, false));
         confirm.setImeOptions(EditorInfo.IME_ACTION_DONE);
         confirm.setOnEditorActionListener((v, id, ev) -> { if (id == EditorInfo.IME_ACTION_DONE) { go.requestFocus(); return true; } return false; });
-        box.addView(confirm, fieldLp());
-        final View confirmGap = (View) confirm.getParent() == box ? box.getChildAt(box.indexOfChild(confirm) - 1) : null;
-        box.addView(Ui.space(this, 1, 14));
+        mailPane.addView(confirm, fieldLp());
+        final View confirmGap = (View) confirm.getParent() == mailPane ? mailPane.getChildAt(mailPane.indexOfChild(confirm) - 1) : null;
+        mailPane.addView(Ui.space(this, 1, 14));
         go = Ui.button(this, Tr.t("Entrar"), 0xFFFFFFFF, 0xFF000000);
         go.setOnClickListener(v -> login());
-        box.addView(go);
+        mailPane.addView(go);
         final View goGap = Ui.space(this, 1, 6);
-        box.addView(goGap);
+        mailPane.addView(goGap);
+        codeMode = Ui.button(this, Tr.t("Tenho um código"), 0xFF26262B, Ui.TEXT);
+        codeMode.setOnClickListener(v -> setByCode(true));
+        mailPane.addView(codeMode);
+        final View codeGap = Ui.space(this, 1, 6);
+        mailPane.addView(codeGap);
         toggle = Ui.button(this, Tr.t("Criar conta"), 0xFF26262B, Ui.TEXT);
         toggle.setOnClickListener(v -> setCreating(!creating));
-        box.addView(toggle);
+        mailPane.addView(toggle);
         final View toggleGap = Ui.space(this, 1, 6);
-        box.addView(toggleGap);
+        mailPane.addView(toggleGap);
         confirmGap2 = confirmGap;
+        codePane = codeKeyboard();
+        outer.addView(codePane, fieldLp());
+        outer.addView(Ui.space(this, 1, 4));
         status = Ui.text(this, "", 14, false, 0xFFFF8A80);
         box.addView(status);
         setCreating(getIntent().getBooleanExtra("gfTestCreate", false));
+        codePane.setVisibility(View.GONE);
 
         root.addView(box, new LinearLayout.LayoutParams(Ui.dp(this, 520), ViewGroup.LayoutParams.WRAP_CONTENT));
         scroll.addView(root, new android.widget.FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
@@ -98,6 +116,8 @@ public class TvLoginActivity extends TvBase {
             // com o teclado aberto o cartão tem de caber todo acima dele: margens menores, sem o botão secundário (volta ao sair do campo), sem aviso vazio e (a criar conta, com 3 campos) sem o título
             toggle.setVisibility(up ? View.GONE : View.VISIBLE);
             toggleGap.setVisibility(up ? View.GONE : View.VISIBLE);
+            codeMode.setVisibility(up || creating ? View.GONE : View.VISIBLE);
+            codeGap.setVisibility(up || creating ? View.GONE : View.VISIBLE);
             status.setVisibility(up && status.getText().length() == 0 ? View.GONE : View.VISIBLE);
             head.setVisibility(up && creating ? View.GONE : View.VISIBLE);
             box.setPadding(Ui.dp(this, 26), Ui.dp(this, up ? 12 : 20), Ui.dp(this, 26), Ui.dp(this, up ? 10 : 18));
@@ -116,7 +136,109 @@ public class TvLoginActivity extends TvBase {
         scroll.requestApplyInsets();
         String saved = Conta.email(this);
         if (saved != null) email.setText(saved);
-        focusLater(email);
+        // o foco começa em «Tenho um código»: num campo, o teclado do sistema abre logo e escondia o botão a quem só tem o código
+        if (getIntent().getBooleanExtra("gfTestCodeMode", false)) setByCode(true);
+        else focusLater(creating ? email : codeMode);
+    }
+
+    /** o código (XXXX-XXXX-XXXX), as 32 teclas e «Apagar», «Entrar», «Entrar com e-mail» */
+    private LinearLayout codeKeyboard() {
+        LinearLayout pane = new LinearLayout(this);
+        pane.setOrientation(LinearLayout.VERTICAL);
+        codeView = Ui.text(this, CodigoConvite.mostrar(""), 30, true, Ui.TEXT);
+        codeView.setTypeface(android.graphics.Typeface.MONOSPACE, android.graphics.Typeface.BOLD);
+        codeView.setGravity(Gravity.CENTER);
+        pane.addView(codeView, fieldLp());
+        pane.addView(Ui.space(this, 1, 10));
+        final int perRow = 8;
+        for (int r = 0; r * perRow < CodigoConvite.ALFABETO.length(); r++) {
+            LinearLayout row = new LinearLayout(this);
+            for (int i = r * perRow; i < (r + 1) * perRow; i++) {
+                final char ch = CodigoConvite.ALFABETO.charAt(i);
+                TextView k = key(String.valueOf(ch), v -> type(CodigoConvite.juntar(code, ch)));
+                if (i == 0) firstKey = k;
+                row.addView(k, keyLp(1));
+            }
+            pane.addView(row, fieldLp());
+        }
+        pane.addView(Ui.space(this, 1, 8));
+        LinearLayout acts = new LinearLayout(this);
+        acts.addView(key(Tr.t("Apagar"), v -> type(CodigoConvite.apagar(code))), keyLp(2));
+        codeGo = key(Tr.t("Entrar"), v -> enterCode());
+        acts.addView(codeGo, keyLp(2));
+        acts.addView(key(Tr.t("Entrar com e-mail"), v -> setByCode(false)), keyLp(3));
+        pane.addView(acts, fieldLp());
+        return pane;
+    }
+
+    private TextView key(String label, View.OnClickListener click) {
+        TextView k = Ui.button(this, label, 0xFF26262B, Ui.TEXT);
+        k.setPadding(Ui.dp(this, 4), Ui.dp(this, 9), Ui.dp(this, 4), Ui.dp(this, 9));
+        k.setSingleLine(true);
+        k.setOnClickListener(click);
+        return k;
+    }
+
+    private LinearLayout.LayoutParams keyLp(float weight) {
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, weight);
+        lp.setMargins(Ui.dp(this, 2), Ui.dp(this, 2), Ui.dp(this, 2), Ui.dp(this, 2));
+        return lp;
+    }
+
+    private void type(String now) {
+        boolean completed = now.length() == CodigoConvite.TAMANHO && code.length() < CodigoConvite.TAMANHO;
+        code = now;
+        codeView.setText(CodigoConvite.mostrar(code));
+        status.setText("");
+        if (completed) codeGo.requestFocus();   // com os 12 escritos, o OK seguinte entra
+    }
+
+    private void setByCode(boolean on) {
+        byCode = on;
+        View f = getCurrentFocus();
+        if (on && f != null) ((android.view.inputmethod.InputMethodManager) getSystemService(INPUT_METHOD_SERVICE)).hideSoftInputFromWindow(f.getWindowToken(), 0);
+        codePane.setVisibility(on ? View.VISIBLE : View.GONE);
+        mailPane.setVisibility(on ? View.GONE : View.VISIBLE);
+        head.setText(Tr.t(on ? "Entrar com código" : "Entrar na tua conta"));
+        subtitle.setText(Tr.t(on ? "Escreve o código que te deram." : "Usa a mesma conta do telemóvel."));
+        status.setText("");
+        focusLater(on ? firstKey : codeMode);
+    }
+
+    /** um teclado físico (ou os números do comando) também escreve o código */
+    @Override
+    public boolean dispatchKeyEvent(android.view.KeyEvent e) {
+        if (byCode && e.getAction() == android.view.KeyEvent.ACTION_DOWN) {
+            if (e.getKeyCode() == android.view.KeyEvent.KEYCODE_DEL) { type(CodigoConvite.apagar(code)); return true; }
+            char ch = (char) e.getUnicodeChar();
+            if (CodigoConvite.ALFABETO.indexOf(Character.toUpperCase(ch)) >= 0) { type(CodigoConvite.juntar(code, ch)); return true; }
+        }
+        return super.dispatchKeyEvent(e);
+    }
+
+    @Override
+    public void onBackPressed() {
+        if (byCode) { setByCode(false); return; }
+        super.onBackPressed();
+    }
+
+    private void enterCode() {
+        status.setTextColor(0xFFFF8A80);
+        if (code.length() != CodigoConvite.TAMANHO) { status.setText(Tr.t("O código tem 12 letras e números.")); return; }
+        status.setTextColor(Ui.MUTED);
+        status.setText(Tr.t("A entrar…"));
+        codeGo.setEnabled(false);
+        final android.content.Context c = getApplicationContext();
+        final String typed = code;
+        Net.async(() -> { Conta.codeLogin(c, typed); return true; }, (ok, err) -> {
+            codeGo.setEnabled(true);
+            if (err != null) {
+                status.setTextColor(0xFFFF8A80);
+                status.setText(TvMsg.login(err));
+                return;
+            }
+            finish();
+        });
     }
 
     private EditText field(String hint, int type) {

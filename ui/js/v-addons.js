@@ -161,7 +161,7 @@
     function classe(r) { return !r ? 'novo' : !r.ok ? 'sem' : r.ms >= LENTO ? 'lento' : 'ok'; }
 
     // ---------- os últimos 10 removidos (só neste aparelho, ligados à conta que os removeu) ----------
-    function dono() { return hash(String(FP.api.email ? FP.api.email() : '')); }
+    function dono() { return hash(String(FP.api.owner ? FP.api.owner() : '')); }
     function lerRem() { var d = FP.ls.getJSON(RKEY, null); return d && d.u === dono() && Array.isArray(d.l) ? d.l.filter(function (x) { return x && x.a && x.a.transportUrl && x.a.manifest; }) : []; }
     function gravarRem(l) { if (l.length) FP.ls.setJSON(RKEY, { u: dono(), l: l.slice(0, 10) }); else FP.ls.del(RKEY); }
 

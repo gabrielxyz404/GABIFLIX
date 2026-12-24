@@ -14,6 +14,7 @@ final class ContaErro extends Exception {
             case 3: return new ContaErro(3, "Esta conta não está autorizada no FramePlay.");
             case 5: return new ContaErro(5, "Já existe uma conta com este e-mail. Usa «Entrar».");
             case 4: return new ContaErro(4, "A palavra-passe tem de ter entre 8 e 200 caracteres.");
+            case 13: return new ContaErro(13, "Esse código não serve. Confirma-o ou pede um novo.");
             case 429: return new ContaErro(429, "Demasiadas tentativas. Tenta daqui a 15 minutos.");
             default: return new ContaErro(code, serverMsg == null || serverMsg.isEmpty() ? "Algo correu mal. Tenta de novo." : serverMsg);
         }

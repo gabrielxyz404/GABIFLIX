@@ -322,11 +322,11 @@ test('em uso: isolado por conta, exige sessão e dados válidos', async () => {
   for (const bad of [{ provider: 'ad' }, { device: 'carro' }, { deviceId: 'x' }]) assert.equal((await call(env, 'playingStart', play(a, bad))).error.code, 12);
 });
 
-// ---------- convites (só dados inventados) ----------
-const FRIEND = 'amigo@exemplo.pt', PASS = 'palavra-passe-1';
+// ---------- convites: contas por código (só dados inventados) ----------
+const PASS = 'palavra-passe-1';
 const count = (env, sql) => env.DB.raw.prepare(sql).get().n;
 const users = (env) => count(env, 'SELECT COUNT(*) n FROM users');
-const usedInvites = (env) => count(env, 'SELECT COUNT(*) n FROM invites WHERE used IS NOT NULL');
+const sessions = (env) => count(env, 'SELECT COUNT(*) n FROM sessions');
 async function mkOwner() {
   const env = mk(), owner = await reg(env, A);
   env.DB.raw.prepare('INSERT INTO admins (user_id) SELECT id FROM users WHERE email = ?').run(A);
@@ -334,150 +334,200 @@ async function mkOwner() {
 }
 const create = async (env, authKey, note) => (await call(env, 'inviteCreate', { authKey, note })).result;
 const list = async (env, authKey) => (await call(env, 'inviteList', { authKey })).result.invites;
-const join = (env, invite, email = FRIEND, extra = {}, headers) => call(env, 'register', { type: 'Register', email, password: PASS, invite, ...extra }, headers);
+const enter = (env, code, headers) => call(env, 'codeLogin', { type: 'CodeLogin', code }, headers);
+const who = (env, authKey) => call(env, 'getUser', { authKey });
+const owned = (env, owner, m, extra) => call(env, m, { authKey: owner, ...extra });
 
 test('convites: admin só aparece ao dono (login e getUser)', async () => {
   const { env, owner } = await mkOwner(), other = await reg(env, B);
-  assert.equal((await call(env, 'getUser', { authKey: owner })).result.admin, true);
+  assert.equal((await who(env, owner)).result.admin, true);
   assert.equal((await call(env, 'login', { email: A, password: PASS })).result.user.admin, true);
-  assert.equal('admin' in (await call(env, 'getUser', { authKey: other })).result, false);
+  assert.equal('admin' in (await who(env, other)).result, false);
   assert.equal('admin' in (await call(env, 'login', { email: B, password: PASS })).result.user, false);
 });
 
-test('convites: conta normal e sem sessão não criam, listam nem cancelam', async () => {
+test('convites: conta normal, convidado e sem sessão não gerem convites', async () => {
   const { env, owner } = await mkOwner(), other = await reg(env, B);
-  const c = await create(env, owner);
-  for (const m of ['inviteCreate', 'inviteList', 'inviteCancel']) {
-    assert.equal((await call(env, m, { authKey: other, id: c.id })).error.code, 403, m);
+  const c = await create(env, owner), g = (await enter(env, (await create(env, owner)).code)).result.authKey;
+  for (const m of ['inviteCreate', 'inviteList', 'inviteCancel', 'inviteRename', 'inviteRenew', 'inviteBlock']) {
+    for (const k of [other, g]) assert.equal((await owned(env, k, m, { id: c.id, note: 'x' })).error.code, 403, m);
     assert.equal((await call(env, m, { id: c.id })).error.code, 1, m);
   }
-  assert.equal(count(env, 'SELECT COUNT(*) n FROM invites'), 1);
-  assert.equal((await list(env, owner))[0].state, 'active');
+  assert.equal(count(env, 'SELECT COUNT(*) n FROM invites'), 2);
+  assert.equal((await list(env, owner)).find((x) => x.id === c.id).state, 'active');
 });
 
-test('convites: código legível, só o hash na base, sem email de quem usou', async () => {
+test('convites: código legível; só o hash e 2 caracteres na base', async () => {
   const { env, owner } = await mkOwner();
   const c = await create(env, owner, '  Para   a Maria  ' + 'x'.repeat(60));
   assert.match(c.code, /^[2-9A-HJ-NP-Z]{4}-[2-9A-HJ-NP-Z]{4}-[2-9A-HJ-NP-Z]{4}$/);
   assert.equal(c.note.length, 40); assert.ok(c.note.startsWith('Para a Maria'));
   const days = (Date.parse(c.expires) - Date.now()) / 86400000; assert.ok(days > 29.9 && days <= 30);
   const codes = new Set([c.code]); for (let i = 0; i < 15; i++) codes.add((await create(env, owner)).code); assert.equal(codes.size, 16);
-  assert.ok((await join(env, c.code)).result.authKey);
-  const dump = JSON.stringify(env.DB.raw.prepare('SELECT * FROM invites').all());
-  assert.ok(!dump.includes(c.code.replaceAll('-', '')) && !dump.includes(c.code) && !dump.includes('@'));
+  assert.ok((await enter(env, c.code)).result);
+  const dump = JSON.stringify([env.DB.raw.prepare('SELECT * FROM invites').all(), env.DB.raw.prepare('SELECT * FROM users').all()]);
+  assert.ok(!dump.includes(c.code.replaceAll('-', '')) && !dump.includes(c.code));
   const l = await list(env, owner), row = l.find((x) => x.id === c.id);
-  assert.equal(row.hint, c.code.slice(0, 4)); assert.equal(row.state, 'used'); assert.ok(row.used);
-  assert.ok(!JSON.stringify(l).includes('@') && l.every((x) => !('code' in x) && !('hash' in x)));
+  assert.equal(row.hint, c.code.slice(0, 2)); assert.equal(row.state, 'inuse'); assert.ok(row.used);
+  assert.ok(!JSON.stringify(l).includes('@') && !JSON.stringify(l).includes('convite:') && l.every((x) => !('code' in x) && !('hash' in x) && !('user_id' in x)));
 });
 
-test('convites: criar conta com o código (espaços, hífenes e minúsculas não contam), que serve uma vez', async () => {
-  const { env, owner } = await mkOwner(), c = await create(env, owner);
-  const r = await join(env, '  ' + c.code.toLowerCase().replaceAll('-', ' – ') + ' ', ' Amigo@Exemplo.pt ');
-  assert.ok(r.result, JSON.stringify(r)); assert.equal(r.result.user.email, FRIEND); assert.equal('admin' in r.result.user, false);
-  assert.equal((await call(env, 'getUser', { authKey: r.result.authKey })).result.email, FRIEND);
-  assert.ok((await call(env, 'login', { email: FRIEND, password: PASS })).result.authKey);
-  assert.equal((await join(env, c.code, 'outro@exemplo.pt')).error.code, 13);
+test('convites: o código cria a conta na 1.ª vez e depois entra na mesma, sem prazo, sem e-mail', async () => {
+  const { env, owner } = await mkOwner(), c = await create(env, owner, 'Rita');
+  const r = await enter(env, '  ' + c.code.toLowerCase().replaceAll('-', ' – ') + ' ');
+  assert.ok(r.result, JSON.stringify(r));
+  assert.deepEqual([r.result.user.email, r.result.user.name, r.result.user.guest, r.result.user.codeVer], ['', 'Rita', true, 1]);
+  assert.equal('admin' in r.result.user, false);
+  env.DB.raw.prepare('UPDATE invites SET expires = 1').run();   // passado o prazo do 1.º uso, o código continua a entrar
+  const again = await enter(env, c.code.replaceAll('-', ''), { 'CF-Connecting-IP': '9.9.9.9' });
+  assert.equal(again.result.user._id, r.result.user._id); assert.notEqual(again.result.authKey, r.result.authKey);
   assert.equal(users(env), 2);
+  const g = (await who(env, again.result.authKey)).result;
+  assert.equal(g.email, ''); assert.equal(g.name, 'Rita'); assert.ok(!JSON.stringify([r, again, g]).includes('convite:'));
+  // a conta é uma conta a sério: perfis, biblioteca e addons
+  const k = r.result.authKey, p = (await call(env, 'profileCreate', { authKey: k, name: 'Eu', avatar: 'a1' })).result;
+  await call(env, 'datastorePut', { authKey: k, collection: 'libraryItem', profileId: p.id, changes: [item('tt1')] });
+  assert.equal((await call(env, 'datastoreGet', { authKey: again.result.authKey, collection: 'libraryItem', profileId: p.id, all: true })).result.length, 1);
+  assert.deepEqual((await call(env, 'addonCollectionGet', { authKey: k })).result.addons, []);
 });
 
-test('convites: dois registos ao mesmo tempo com o mesmo código, só um passa', async () => {
+test('convites: o valor interno da conta não serve para login nem register', async () => {
+  const { env, owner } = await mkOwner(); await enter(env, (await create(env, owner)).code);
+  const internal = env.DB.raw.prepare("SELECT email, pass FROM users WHERE email NOT LIKE '%@%'").get();
+  assert.match(internal.email, /^convite:[0-9a-f]{24}$/);
+  for (const password of ['!', '', PASS, internal.pass]) assert.equal((await call(env, 'login', { email: internal.email, password })).error.code, 2);
+  assert.equal((await call(env, 'register', { email: internal.email, password: PASS })).error.code, 3);
+});
+
+test('convites: dois primeiros usos ao mesmo tempo dão UMA conta e os dois entram nela', async () => {
   const { env, owner } = await mkOwner(), c = await create(env, owner);
-  const rs = await Promise.all([join(env, c.code, 'um@exemplo.pt'), join(env, c.code, 'dois@exemplo.pt')]);
-  assert.equal(rs.filter((r) => r.result).length, 1, JSON.stringify(rs));
-  assert.equal(rs.find((r) => r.error).error.code, 13);
-  assert.equal(users(env), 2); assert.equal(usedInvites(env), 1);
-  assert.equal(count(env, 'SELECT COUNT(*) n FROM sessions'), 2);
+  const rs = await Promise.all([enter(env, c.code), enter(env, c.code), enter(env, c.code)]);
+  assert.ok(rs.every((r) => r.result), JSON.stringify(rs));
+  assert.equal(new Set(rs.map((r) => r.result.user._id)).size, 1);
+  assert.equal(new Set(rs.map((r) => r.result.authKey)).size, 3);
+  assert.equal(users(env), 2); assert.equal(sessions(env), 4);
 });
 
-test('convites: dois registos ao mesmo tempo com o mesmo email não gastam dois códigos', async () => {
-  const { env, owner } = await mkOwner(), c1 = await create(env, owner), c2 = await create(env, owner);
-  const rs = await Promise.all([join(env, c1.code), join(env, c2.code)]);
-  assert.equal(rs.filter((r) => r.result).length, 1, JSON.stringify(rs));
-  assert.equal(rs.find((r) => r.error).error.code, 5);
-  assert.equal(usedInvites(env), 1); assert.equal(users(env), 2);
-});
-
-test('convites: a mesma mensagem para errado, gasto, expirado e cancelado', async () => {
-  const { env, owner } = await mkOwner();
-  const used = await create(env, owner), old = await create(env, owner), gone = await create(env, owner);
-  assert.ok((await join(env, used.code, 'u@exemplo.pt')).result);
-  env.DB.raw.prepare('UPDATE invites SET expires = ? WHERE id = ?').run(Date.now() - 1, old.id);
-  assert.equal((await call(env, 'inviteCancel', { authKey: owner, id: gone.id })).result.success, true);
-  const errs = [];
-  for (const code of ['AAAA-AAAA-AAAA', 'curto', used.code, old.code, gone.code]) errs.push((await join(env, code)).error);
-  assert.deepEqual(new Set(errs.map((e) => e.code + ' ' + e.message)), new Set(['13 Invalid invite code']));
-  assert.equal(users(env), 2);
-  assert.deepEqual((await list(env, owner)).map((x) => x.state).sort(), ['cancelled', 'expired', 'used']);
-  for (const id of [used.id, gone.id, 'nao-existe']) assert.equal((await call(env, 'inviteCancel', { authKey: owner, id })).error.code, 16);
-});
-
-test('convites: email já existente, palavra-passe curta ou email mau não gastam o código', async () => {
-  const { env, owner } = await mkOwner(), c = await create(env, owner);
-  const c0 = await create(env, owner); assert.ok((await join(env, c0.code, 'ja@exemplo.pt')).result);
-  assert.equal((await join(env, c.code, 'ja@exemplo.pt')).error.code, 5);
-  assert.equal((await join(env, c.code, FRIEND, { password: 'curta' })).error.code, 4);
-  assert.equal((await join(env, c.code, 'sem-arroba')).error.code, 14);
-  assert.equal(usedInvites(env), 1);
-  assert.ok((await join(env, c.code)).result);
-});
-
-test('convites: se a criação da conta falhar, o código não se perde', async () => {
+test('convites: se a criação falhar, o código não se perde nem fica conta a meio', async () => {
   const { env, owner } = await mkOwner(), c = await create(env, owner);
   env.DB.raw.exec("CREATE TRIGGER avaria BEFORE INSERT ON sessions BEGIN SELECT RAISE(ABORT, 'avaria'); END");
-  assert.equal((await join(env, c.code)).status, 500);
-  assert.equal(users(env), 1); assert.equal(usedInvites(env), 0);
+  assert.equal((await enter(env, c.code)).status, 500);
+  assert.equal(users(env), 1); assert.equal((await list(env, owner))[0].state, 'active');
   env.DB.raw.exec('DROP TRIGGER avaria');
-  assert.ok((await join(env, c.code)).result);
+  assert.ok((await enter(env, c.code)).result);
 });
 
-test('convites: email autorizado continua a entrar sem código e não gasta o que mandar', async () => {
+test('convites: a mesma mensagem para errado, cancelado, expirado e bloqueado', async () => {
+  const { env, owner } = await mkOwner();
+  const old = await create(env, owner), gone = await create(env, owner), blocked = await create(env, owner);
+  env.DB.raw.prepare('UPDATE invites SET expires = ? WHERE id = ?').run(Date.now() - 1, old.id);
+  assert.equal((await owned(env, owner, 'inviteCancel', { id: gone.id })).result.success, true);
+  assert.ok((await enter(env, blocked.code)).result);
+  assert.equal((await owned(env, owner, 'inviteBlock', { id: blocked.id })).result.success, true);
+  const errs = [];
+  for (const code of ['AAAA-AAAA-AAAA', 'curto', undefined, 123, old.code, gone.code, blocked.code]) errs.push((await enter(env, code)).error);
+  assert.deepEqual(new Set(errs.map((e) => e.code + ' ' + e.message)), new Set(['13 Invalid invite code']));
+  assert.equal(users(env), 2);
+  assert.deepEqual((await list(env, owner)).map((x) => x.state).sort(), ['blocked', 'cancelled', 'expired']);
+  for (const [m, id] of [['inviteCancel', blocked.id], ['inviteCancel', gone.id], ['inviteRenew', old.id], ['inviteBlock', old.id], ['inviteBlock', blocked.id], ['inviteRename', 'nao-existe']]) assert.equal((await owned(env, owner, m, { id })).error.code, 16, m);
+});
+
+test('convites: bloquear termina as sessões sem apagar dados; «Novo código» devolve o acesso à mesma conta', async () => {
+  const { env, owner } = await mkOwner(), c = await create(env, owner, 'Rui');
+  const k = (await enter(env, c.code)).result.authKey, uid = (await who(env, k)).result._id;
+  await call(env, 'addonCollectionSet', { authKey: k, addons: [{ transportUrl: 'https://exemplo.test/m' }] });
+  await call(env, 'playingStart', play(k));
+  await owned(env, owner, 'inviteBlock', { id: c.id });
+  assert.equal((await who(env, k)).error.code, 1);
+  assert.equal(count(env, 'SELECT COUNT(*) n FROM playing'), 0);
+  assert.equal(count(env, 'SELECT COUNT(*) n FROM addons'), 1);
+  assert.equal((await who(env, owner)).result.admin, true);   // o dono não é afetado
+  const n = (await owned(env, owner, 'inviteRenew', { id: c.id })).result;
+  assert.match(n.code, /^[2-9A-HJ-NP-Z]{4}(-[2-9A-HJ-NP-Z]{4}){2}$/); assert.notEqual(n.code, c.code);
+  assert.equal((await enter(env, c.code)).error.code, 13);
+  const r = (await enter(env, n.code)).result;
+  assert.equal(r.user._id, uid); assert.equal(r.user.codeVer, 2);
+  assert.equal((await call(env, 'addonCollectionGet', { authKey: r.authKey })).result.addons.length, 1);
+  assert.equal((await list(env, owner))[0].state, 'inuse');
+});
+
+test('convites: «Novo código» mantém ou termina as sessões, como se pedir', async () => {
   const { env, owner } = await mkOwner(), c = await create(env, owner);
-  assert.ok((await join(env, c.code, B)).result);
-  assert.equal(usedInvites(env), 0);
-  assert.equal((await join(env, '', 'intruso@exemplo.pt')).error.code, 3);
-  assert.equal((await join(env, '   ', 'intruso@exemplo.pt')).error.code, 3);
-  assert.equal((await call(env, 'register', { email: 'intruso@exemplo.pt', password: PASS, invite: 123 })).error.code, 3);
+  const k = (await enter(env, c.code)).result.authKey;
+  const n1 = (await owned(env, owner, 'inviteRenew', { id: c.id, endSessions: false })).result;
+  assert.ok((await who(env, k)).result); assert.equal((await who(env, k)).result.codeVer, 2);
+  assert.equal((await enter(env, c.code)).error.code, 13);
+  await owned(env, owner, 'inviteRenew', { id: c.id, endSessions: true });
+  assert.equal((await who(env, k)).error.code, 1);
+  assert.equal((await enter(env, n1.code)).error.code, 13);
+  assert.equal(sessions(env), 1);
 });
 
-test('convites: falhas contam para o limite por IP', async () => {
+test('convites: mudar o nome muda o nome da conta', async () => {
+  const { env, owner } = await mkOwner(), c = await create(env, owner, 'Antes');
+  const k = (await enter(env, c.code)).result.authKey;
+  assert.equal((await owned(env, owner, 'inviteRename', { id: c.id, note: '  Depois  ' })).result.note, 'Depois');
+  assert.equal((await who(env, k)).result.name, 'Depois');
+  assert.equal((await list(env, owner))[0].note, 'Depois');
+});
+
+test('convites: limite de falhas por IP (o mesmo do login)', async () => {
   const { env, owner } = await mkOwner(), c = await create(env, owner);
-  for (let i = 0; i < 20; i++) assert.equal((await join(env, 'ZZZZ-ZZZZ-ZZZZ')).error.code, 13);
-  assert.equal((await join(env, c.code)).error.code, 429);
-  assert.equal(usedInvites(env), 0);
-  assert.ok((await join(env, c.code, FRIEND, {}, { 'CF-Connecting-IP': '3.3.3.3' })).result);
+  for (let i = 0; i < 20; i++) assert.equal((await enter(env, 'ZZZZ-ZZZZ-ZZZZ')).error.code, 13);
+  assert.equal((await enter(env, c.code)).error.code, 429);
+  assert.equal((await call(env, 'login', { email: B, password: 'x' })).error.code, 429);
+  assert.equal(users(env), 1);
+  assert.ok((await enter(env, c.code, { 'CF-Connecting-IP': '3.3.3.3' })).result);
 });
 
-test('convites: máximo 20 ativos, mesmo em paralelo; cancelar, usar ou expirar liberta', async () => {
+test('convites: limite global contra tentativas em massa; as sessões e o login por e-mail continuam', async () => {
+  const { env, owner } = await mkOwner(), c = await create(env, owner);
+  for (let i = 0; i < 300; i++) assert.equal((await enter(env, 'ZZZZ-ZZZZ-ZZZZ', { 'CF-Connecting-IP': `10.0.${i >> 4}.${i & 15}` })).error.code, 13);
+  const clean = { 'CF-Connecting-IP': '4.4.4.4' };
+  assert.equal((await enter(env, c.code, clean)).error.code, 429);
+  assert.ok((await call(env, 'login', { email: A, password: PASS }, clean)).result);
+  assert.ok((await who(env, owner)).result);
+  env.DB.raw.prepare('UPDATE login_attempts SET ts = ts - 16*60*1000').run();
+  assert.ok((await enter(env, c.code, clean)).result);
+});
+
+test('convites: máximo 20 por usar, mesmo em paralelo; cancelar, usar ou expirar liberta', async () => {
   const { env, owner } = await mkOwner(), ids = [];
   for (let i = 0; i < 19; i++) ids.push(await create(env, owner));
   const rs = await Promise.all([1, 2, 3].map(() => call(env, 'inviteCreate', { authKey: owner })));
   assert.equal(rs.filter((r) => r.result).length, 1);
   assert.ok(rs.filter((r) => r.error).every((r) => r.error.code === 15));
-  await call(env, 'inviteCancel', { authKey: owner, id: ids[0].id });
+  await owned(env, owner, 'inviteCancel', { id: ids[0].id });
   assert.ok(await create(env, owner));
-  assert.ok((await join(env, ids[1].code)).result);
+  assert.ok((await enter(env, ids[1].code)).result);
   assert.ok(await create(env, owner));
   env.DB.raw.prepare('UPDATE invites SET expires = 1 WHERE id = ?').run(ids[2].id);
   assert.ok(await create(env, owner));
   assert.equal((await call(env, 'inviteCreate', { authKey: owner })).error.code, 15);
 });
 
-test('convites: dono apagado ou retirado de admins não deixa convites a funcionar', async () => {
+test('convites: sem dono, os códigos por usar não criam contas; as contas já criadas continuam', async () => {
   for (const sql of ['DELETE FROM admins', `DELETE FROM users WHERE email = '${A}'`]) {
-    const { env, owner } = await mkOwner(), c = await create(env, owner);
+    const { env, owner } = await mkOwner(), c = await create(env, owner), used = await create(env, owner);
+    assert.ok((await enter(env, used.code)).result);
     env.DB.raw.exec(sql);
-    assert.equal((await join(env, c.code)).error.code, 13, sql);
+    assert.equal((await enter(env, c.code)).error.code, 13, sql);
+    assert.ok((await enter(env, used.code)).result, sql);
   }
+});
+
+test('convites: register só com ALLOWED_EMAILS (um código no pedido não abre nada)', async () => {
   const { env, owner } = await mkOwner(), c = await create(env, owner);
-  env.DB.raw.exec(`PRAGMA foreign_keys = OFF; DELETE FROM users WHERE email = '${A}'; PRAGMA foreign_keys = ON`);   // mesmo sem a cascata
-  assert.equal((await join(env, c.code)).error.code, 13);
+  assert.equal((await call(env, 'register', { email: 'intruso@exemplo.pt', password: PASS, invite: c.code })).error.code, 3);
+  assert.ok((await call(env, 'register', { email: B, password: PASS })).result);
+  assert.equal((await list(env, owner))[0].state, 'active');
 });
 
 test('convites: sem as tabelas novas (schema por aplicar) o resto continua a funcionar', async () => {
   const env = mk(); env.DB.raw.exec('DROP TABLE invites; DROP TABLE admins');
   const key = await reg(env, A);
   assert.ok((await call(env, 'login', { email: A, password: PASS })).result.authKey);
-  assert.equal((await call(env, 'getUser', { authKey: key })).result.email, A);
+  assert.equal((await who(env, key)).result.email, A);
 });
 
 test('convites: aplicar o schema de novo não apaga contas, donos nem convites', async () => {
@@ -485,4 +535,3 @@ test('convites: aplicar o schema de novo não apaga contas, donos nem convites',
   env.DB.raw.exec(readFileSync(new URL('./schema.sql', import.meta.url), 'utf8'));
   assert.equal(users(env), 1); assert.equal((await list(env, owner)).length, 1);
 });
-

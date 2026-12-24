@@ -992,8 +992,8 @@ public class TvHomeActivity extends TvBase {
         // O perfil em uso (avatar e nome) vem em cima; «Trocar de perfil» e «Perfis (N de 5)» (Definições dos perfis) logo a seguir.
         final org.json.JSONObject pr = Perfis.current();
         if (pr != null) sheetAvatar = pr.optString("avatar", "a1");
-        final String title = pr != null ? pr.optString("name") : Conta.email(this);
-        final String sub = pr != null ? Conta.email(this) : "";
+        final String title = pr != null ? pr.optString("name") : Conta.label(this);
+        final String sub = pr != null ? Conta.label(this) : "";
         sheet(title, sub, new String[]{Tr.t("Ajustar a TV ao filme"), Tr.t("Trocar de perfil"), Tr.f("Perfis (%d de %d)", Perfis.list().size(), Perfis.MAX), Tr.t("Língua do áudio") + ": " + AudioPref.label(AudioPref.current(this)), Tr.t("Fundo preto puro") + ": " + (Ui.amoled(this) ? Tr.t("Ligado") : Tr.t("Desligado")), Tr.t("Sair da conta"), Tr.t("Fechar")},
                 new Runnable[]{null, () -> startActivity(new Intent(this, TvProfilesActivity.class).putExtra("switching", true)), () -> startActivity(new Intent(this, TvProfilesActivity.class).putExtra("manage", true)), this::chooseAudioLang, () -> { Ui.setAmoled(this, !Ui.amoled(this)); recreate(); }, this::confirmLogout, null}, 0, rateOn);
         sheetAvatar = null;

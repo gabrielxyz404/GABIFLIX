@@ -89,15 +89,19 @@ CREATE TABLE IF NOT EXISTS admins (
   user_id    TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE
 );
 
--- CONVITES (aditivo): um código cria uma conta, uma vez. Só o hash SHA-256 do código; nunca o email de quem o usou.
+-- CONVITES (aditivo): cada código é a chave de uma conta sem e-mail nem palavra-passe. Só o hash SHA-256 do código.
 CREATE TABLE IF NOT EXISTS invites (
-  id         TEXT PRIMARY KEY,            -- 12 hex (para cancelar)
-  hash       TEXT NOT NULL UNIQUE,        -- SHA-256 do código (12 caracteres, sem hífenes)
-  hint       TEXT NOT NULL,               -- primeiros 4 caracteres, para o reconhecer na lista
-  note       TEXT NOT NULL DEFAULT '',    -- até 40 caracteres
-  created_by TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  id         TEXT PRIMARY KEY,            -- 12 hex
+  hash       TEXT NOT NULL UNIQUE,        -- SHA-256 do código em uso (12 caracteres, sem hífenes)
+  hint       TEXT NOT NULL,               -- primeiros 2 caracteres, para o reconhecer na lista
+  note       TEXT NOT NULL DEFAULT '',    -- nome da conta (até 40 caracteres)
+  created_by TEXT NOT NULL,               -- id do dono (sem cascata: apagar o dono não apaga as contas já criadas)
   created    INTEGER NOT NULL,            -- ms
-  expires    INTEGER NOT NULL,            -- ms (30 dias depois)
-  used       INTEGER,                     -- ms; NULL = por usar
-  cancelled  INTEGER                      -- ms
+  expires    INTEGER NOT NULL,            -- ms: prazo do PRIMEIRO uso (30 dias)
+  user_id    TEXT REFERENCES users(id) ON DELETE CASCADE,   -- a conta; NULL = por usar
+  used       INTEGER,                     -- ms do primeiro uso
+  cancelled  INTEGER,                     -- ms (só antes do primeiro uso)
+  blocked    INTEGER,                     -- ms; NULL = o código entra
+  ver        INTEGER NOT NULL DEFAULT 1   -- sobe em cada «Novo código»
 );
+CREATE UNIQUE INDEX IF NOT EXISTS invites_user ON invites(user_id);

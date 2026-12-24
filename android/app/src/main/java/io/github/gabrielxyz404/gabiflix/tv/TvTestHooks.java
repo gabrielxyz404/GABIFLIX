@@ -311,6 +311,7 @@ final class TvTestHooks {
         String[] p = screen.split(":");
         switch (p[0]) {
             case "login": a.startActivity(new Intent(a, TvLoginActivity.class)); break;
+            case "codigo": a.startActivity(new Intent(a, TvLoginActivity.class).putExtra("gfTestCodeMode", true)); break;   // só testes: o ecrã já em «Tenho um código»
             case "criar": a.startActivity(new Intent(a, TvLoginActivity.class).putExtra("gfTestCreate", true)); break;   // só testes: o ecrã já em «Criar conta»
             case "account": Conta.fakeLibrary(c, new java.util.concurrent.ConcurrentHashMap<>()); a.onAccount(); break;
             // só testes: «Quem está a ver?» com 3 perfis (o 1.º com o foco), «Cria o primeiro perfil» e Definições > Perfis (N de 5); sem rede
