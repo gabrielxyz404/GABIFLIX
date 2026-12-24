@@ -97,7 +97,7 @@
     var WEB = { netflix: ['#e50914'], disney: ['#3aa3ff'], prime: ['#1ba8e0'], hbo: ['#a36bff'], appletv: ['#f5f5f7'], paramount: ['#2f7dff'], globoplay: ['#c8d23a', ['#f5c518', '#3ecf6b']], clarovideo: ['#ff2a2a'], cinemateca: ['#e9c46a'] };
     function webHome() {
         var page = el('main', 'fp-svcpage fp-homeweb'), grid = el('div', 'fp-grid');
-        FP.SERVICES.forEach(function (s) {
+        FP.homeServices.visible().forEach(function (s) {
             var w = WEB[s.id], color = w[0], g = w[1], wide = s.id === 'cinemateca';
             var b = el('button', 'fp-card' + (wide ? ' is-wide' : '')); b.type = 'button'; b.setAttribute('data-service', s.id);
             b.style.setProperty('--gf-brand', color);

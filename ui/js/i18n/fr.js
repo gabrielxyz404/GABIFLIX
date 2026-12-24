@@ -542,5 +542,21 @@
 "Mantém o dedo no campo e escolhe «Colar».":"Appuie longuement sur le champ puis choisis « Coller ».",
 "Carrega em {k} para colar.":"Appuie sur {k} pour coller.",
 "O teu código do FramePlay: {c}. Na app, escolhe «Código de convite».":"Ton code FramePlay : {c}. Dans l’application, choisis « Code d’invitation ».",
-"Na app, escolhe «Código de convite».":"Dans l’application, choisis « Code d’invitation »."
+"Na app, escolhe «Código de convite».":"Dans l’application, choisis « Code d’invitation ».",
+"A enviar…":"Envoi…",
+"Ajuda":"Aide",
+"Aspeto":"Apparence",
+"Envia o registo da app, sem dados da conta.":"Envoie le journal de l’app, sans données du compte.",
+"Enviado":"Envoyé",
+"Escolhe o que aparece no Início. Arrasta para mudar a ordem.":"Choisis ce qui s’affiche sur l’accueil. Fais glisser pour changer l’ordre.",
+"Fica pelo menos um serviço no Início.":"Au moins un service reste sur l’accueil.",
+"Mover {s}: setas para cima e para baixo":"Déplacer {s} : flèches haut et bas",
+"Novidades desta versão":"Nouveautés de cette version",
+"Não enviado":"Non envoyé",
+"Procurar atualização":"Rechercher une mise à jour",
+"Reportar um problema":"Signaler un problème",
+"Serviços no Início":"Services sur l’accueil",
+"Tamanho da interface":"Taille de l’interface",
+"Tradução":"Traduction",
+"{n} de {m}":"{n} sur {m}"
 };
