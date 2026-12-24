@@ -120,11 +120,14 @@ public class TvSettingsActivity extends TvBase {
         r.addView(n, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         TextView v = TvPecas.dentro(this, on != null ? (on ? Tr.t("Ligado") : Tr.t("Desligado")) : value, 28, false, TvPecas.SEC, 0xFF44444C);
         v.setMaxWidth(du(420));
+        v.setTag("valor");
         r.addView(v);
         if (on != null) {
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(du(96), du(52));
             lp.leftMargin = du(20);
-            r.addView(new Ui.Toggle(this, on), lp);
+            Ui.Toggle t = new Ui.Toggle(this, on);
+            t.setTag("interruptor");
+            r.addView(t, lp);
         } else if (click != null) {
             TextView arrow = TvPecas.dentro(this, "›", 36, false, TvPecas.SEC, 0xFF44444C);
             arrow.setPadding(du(18), 0, 0, 0);
@@ -134,11 +137,30 @@ public class TvSettingsActivity extends TvBase {
         return r;
     }
 
-    private static void setValue(LinearLayout row, String value) { ((TextView) row.getChildAt(1)).setText(value); }
+    /** o ícone pequeno à esquerda (só na lista principal); muda de cor com o foco, como o texto */
+    private LinearLayout icon(LinearLayout row, final String simbolo) {
+        ServiceIcon i = new ServiceIcon(this) {
+            @Override
+            protected void drawableStateChanged() {
+                super.drawableStateChanged();
+                boolean on = false;
+                for (int st : getDrawableState()) on |= st == android.R.attr.state_focused;
+                set(simbolo, on ? TvPecas.ESCURO : 0xFFFFFFFF);
+            }
+        };
+        i.set(simbolo, 0xFFFFFFFF);
+        i.setDuplicateParentStateEnabled(true);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(du(36), du(36));
+        lp.rightMargin = du(26);
+        row.addView(i, 0, lp);
+        return row;
+    }
+
+    private static void setValue(LinearLayout row, String value) { ((TextView) row.findViewWithTag("valor")).setText(value); }
 
     private static void setOn(LinearLayout row, boolean on) {
         setValue(row, on ? Tr.t("Ligado") : Tr.t("Desligado"));
-        ((Ui.Toggle) row.getChildAt(2)).set(on);
+        ((Ui.Toggle) row.findViewWithTag("interruptor")).set(on);
     }
 
     /** linhas umas por baixo das outras; o foco volta a {@code focus} */
@@ -176,15 +198,15 @@ public class TvSettingsActivity extends TvBase {
         final List<String> ids = new ArrayList<>();
         final List<View> l = new ArrayList<>();
         HomeServices hs = HomeServices.load(this);
-        ids.add("conta"); l.add(line(Tr.t("Conta e perfis"), Perfis.list().isEmpty() ? "" : Tr.f("%d de %d perfis", Perfis.list().size(), Perfis.MAX), null, () -> open("conta")));
-        ids.add("ver"); l.add(line(Tr.t("Ver"), Tr.t("Áudio") + ": " + AudioPref.label(AudioPref.current(this)), null, () -> open("ver")));
-        if (pr != null) { ids.add("lingua"); l.add(line(Tr.t("Língua da app"), Perfis.appLangLabel(pr.optString("appLang", "auto")), null, this::chooseAppLang)); }
-        ids.add("servicos"); l.add(line(Tr.t("Serviços do Início"), Tr.f("%d de %d", hs.visible().size(), hs.order.size()), null, () -> open("servicos")));
-        final LinearLayout add = line(Tr.t("Addons"), "", null, () -> open("addons"));
+        ids.add("conta"); l.add(icon(line(Tr.t("Conta e perfis"), Perfis.list().isEmpty() ? "" : Tr.f("%d de %d perfis", Perfis.list().size(), Perfis.MAX), null, () -> open("conta")), "account"));
+        ids.add("ver"); l.add(icon(line(Tr.t("Ver"), Tr.t("Áudio") + ": " + AudioPref.label(AudioPref.current(this)), null, () -> open("ver")), "ecra"));
+        if (pr != null) { ids.add("lingua"); l.add(icon(line(Tr.t("Língua da app"), Perfis.appLangLabel(pr.optString("appLang", "auto")), null, this::chooseAppLang), "globoplay")); }
+        ids.add("servicos"); l.add(icon(line(Tr.t("Serviços do Início"), Tr.f("%d de %d", hs.visible().size(), hs.order.size()), null, () -> open("servicos")), "grelha"));
+        final LinearLayout add = icon(line(Tr.t("Addons"), "", null, () -> open("addons")), "puzzle");
         ids.add("addons"); l.add(add);
-        ids.add("ajuda"); l.add(line(Tr.t("Ajuda"), "", null, () -> open("ajuda")));
-        ids.add("sobre"); l.add(line(Tr.t("Sobre"), Tr.f("Versão %s", version()), null, () -> open("sobre")));
-        LinearLayout out = line(Tr.t("Terminar sessão"), "", null, this::confirmLogout);
+        ids.add("ajuda"); l.add(icon(line(Tr.t("Ajuda"), "", null, () -> open("ajuda")), "ajuda"));
+        ids.add("sobre"); l.add(icon(line(Tr.t("Sobre"), Tr.f("Versão %s", version()), null, () -> open("sobre")), "info"));
+        LinearLayout out = icon(line(Tr.t("Terminar sessão"), "", null, this::confirmLogout), "sair");
         l.add(out);
         ids.add("sair");
         for (int i = 0; i < l.size(); i++) TvPecas.em(f, l.get(i), 800, i == l.size() - 1 ? 900 : 88 + i * 90, 1024, 84);
@@ -196,7 +218,10 @@ public class TvSettingsActivity extends TvBase {
     }
 
     private void confirmLogout() {
-        TvPecas.escolha(this, Tr.t("Sair da conta?"), Tr.t("Vai ser preciso o e-mail e a palavra-passe para voltar a entrar."), new String[]{Tr.t("Cancelar"), Tr.t("Sair")},
+        String mail = Conta.email(this);
+        String volta = mail != null && mail.isEmpty() ? Tr.t("Vais precisar do teu código de convite para voltar a entrar.")   // entrou por código
+                : Tr.t("Vai ser preciso o e-mail e a palavra-passe para voltar a entrar.");
+        TvPecas.escolha(this, Tr.t("Sair da conta?"), volta, new String[]{Tr.t("Cancelar"), Tr.t("Sair")},
                 new Runnable[]{null, () -> { Conta.logout(this); finish(); }}, 0);
     }
 
@@ -352,6 +377,7 @@ public class TvSettingsActivity extends TvBase {
                 h.save(this);
                 services(f, index, 0);
             });
+            if (!h.hidden.contains(id) && h.visible().size() == 1) row.findViewWithTag("interruptor").setAlpha(0.35f);   // é o único: não se desliga
             TvPecas.em(f, row, 800, 120 + i * 92, 792, 84);
             grid[i][0] = row;
             for (int k = 1; k <= 2; k++) {
@@ -363,6 +389,8 @@ public class TvSettingsActivity extends TvBase {
                     h.save(this);
                     services(f, index + dir, col);
                 });
+                // na ponta a seta fica apagada (continua a receber o foco, para o caminho do comando não mudar)
+                if (i + dir < 0 || i + dir >= h.order.size()) arrow.setTextColor(TvPecas.cor(0x45FFFFFF, 0x450B0B0F));
                 TvPecas.em(f, arrow, k == 1 ? 1612 : 1720, 120 + i * 92, 100, 84);
                 grid[i][k] = arrow;
             }

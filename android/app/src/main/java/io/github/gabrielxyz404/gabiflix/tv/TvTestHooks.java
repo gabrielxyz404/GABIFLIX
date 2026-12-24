@@ -333,6 +333,7 @@ final class TvTestHooks {
                 l.add(Perfis.make("p1", "Gabriel", "a1", "auto", "", "pt")); l.add(Perfis.make("p2", "Namorada", "a2", "de", "de", "pt")); l.add(Perfis.make("p3", "Convidado", "a3", "auto", "", ""));
                 Perfis.fake(l); Perfis.select(c, l.get(0));
                 Conta.fakeLibrary(c, new java.util.concurrent.ConcurrentHashMap<>());
+                if (a.getIntent().getBooleanExtra("gfTestGuest", false)) Conta.testGuest(c);
                 a.onAccount();
                 break;
             }

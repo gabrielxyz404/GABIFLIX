@@ -405,7 +405,7 @@ public class TvDetailActivity extends TvBase {
     }
 
     private Act act(String label, String path) {
-        Act x = new Act(this, S, path, 0xFFE50914);
+        Act x = new Act(this, S, path, TvTopBar.RED);
         x.setText(label);
         x.setTextSize(TypedValue.COMPLEX_UNIT_PX, 23 * S);
         TvHomeActivity.outfit(x, 700);
@@ -1400,7 +1400,7 @@ public class TvDetailActivity extends TvBase {
             bar.setBackgroundColor(0x99000000);
             thumb.addView(bar, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, Math.max(3, u(5)), Gravity.BOTTOM));
             View fill = new View(c);
-            fill.setBackgroundColor(0xFFE50914);
+            fill.setBackgroundColor(TvTopBar.RED);
             thumb.addView(fill, new FrameLayout.LayoutParams(0, Math.max(3, u(5)), Gravity.BOTTOM | Gravity.START));
             card.addView(thumb, new LinearLayout.LayoutParams(u(Act.EP_W), u(Act.EP_H)));
 
@@ -1410,7 +1410,7 @@ public class TvDetailActivity extends TvBase {
             LinearLayout.LayoutParams nl = new LinearLayout.LayoutParams(u(Act.EP_W), ViewGroup.LayoutParams.WRAP_CONTENT);
             nl.topMargin = u(10);
             card.addView(n, nl);
-            TextView m = tx(Tr.t("Parou aqui"), 24, 0xFFFF5A62, 700);   // mais claro: o E50914 sobre o fundo escuro dava 4,1:1 (abaixo de 4,5)
+            TextView m = tx(Tr.t("Parou aqui"), 24, 0xFFFF5A62, 700);   // mais claro: o vermelho antigo sobre o fundo escuro dava 4,1:1 (abaixo de 4,5)
             card.addView(m, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
             TextView o = tx("", 16, 0xB3FFFFFF, 400);
             o.setMaxLines(2);

@@ -255,7 +255,7 @@ tela_abre --es gfTestScreen libraryempty; espera TvLibraryActivity 20; sleep 6; 
 # Definições (ecrã inteiro), com conta, perfis e addons de mentira na API desta máquina: cada página, os caminhos do comando e o que fica guardado
 python3 -I "$(dirname "$0")/emuso_mock.py" 8002 "$OUT/codigo.log" & CPID=$!
 adb shell cmd locale set-app-locales $PKG --locales pt-PT >/dev/null 2>&1
-defs_abre() { tela_abre --es gfTestApi http://10.0.2.2:8002/ --es gfTestScreen perfis-conta; espera TvSettingsActivity 45; sleep 3; }
+defs_abre() { tela_abre --es gfTestApi http://10.0.2.2:8002/ --es gfTestScreen perfis-conta "$@"; espera TvSettingsActivity 45; sleep 3; }
 defs_abre; shot t-definicoes 2
 prova "Conta e perfis" "definições: o foco começa em «Conta e perfis»"
 key DPAD_UP DPAD_LEFT DPAD_RIGHT; prova "Conta e perfis" "definições: cima e lados não saem da 1.ª linha"
@@ -286,6 +286,22 @@ key DPAD_CENTER; sleep 1; prova "Terminar sessão" "terminar sessão: cancelar n
 key BACK; sleep 3; if foco | grep -q TvHomeActivity; then ok "definições: Voltar fecha e volta ao Início"; else mau "definições: não voltou ao Início ($(foco))"; fi
 shot t-definicoes-inicio-depois 8
 defs_abre; key DPAD_DOWN DPAD_DOWN DPAD_DOWN DPAD_CENTER; sleep 1; prova "Desligado" "serviços: o escondido ficou guardado"; key DPAD_DOWN DPAD_DOWN; prova "Disney" "serviços: a ordem ficou guardada"; shot t-definicoes-servicos-guardado 1
+# desligar tudo: o último fica ligado (e o interruptor dele aparece apagado)
+if [ "$PT" = 1 ]; then
+  for i in 1 2 3 4 5 6 7 8; do key DPAD_UP; done
+  for i in 1 2 3 4 5 6 7 8 9; do case "$(focado)" in *Ligado*) key DPAD_CENTER; sleep 1;; esac; [ $i = 9 ] || key DPAD_DOWN; done
+  prova "Ligado" "serviços: o único ligado não se desliga"; shot t-definicoes-servicos-um 2
+fi
+# convidado (entrou por código): a confirmação de sair fala do código, não do e-mail
+tem() {   # $1 = texto que tem de estar no ecrã, $2 = o que se prova
+  [ "$PT" = 1 ] || return 0
+  adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
+  if adb shell cat /sdcard/ui.xml | grep -q "$1"; then ok "$2"; else mau "$2"; fi
+}
+adb shell pm clear $PKG >/dev/null 2>&1; sleep 2; adb shell cmd locale set-app-locales $PKG --locales pt-PT >/dev/null 2>&1
+defs_abre --ez gfTestGuest true; shot t-definicoes-convidado 1
+for i in 1 2 3 4 5 6 7 8; do key DPAD_DOWN; done; key DPAD_CENTER; sleep 1
+tem "código de convite para voltar" "convidado: sair diz que vai ser preciso o código"; shot t-definicoes-sair-convidado 1
 kill $CPID 2>/dev/null
 adb shell pm clear $PKG >/dev/null 2>&1; sleep 2
 adb shell cmd locale set-app-locales $PKG --locales "" >/dev/null 2>&1
@@ -302,28 +318,29 @@ aviso_abre() {   # começa de app limpa
   adb shell cmd locale set-app-locales $PKG --locales pt-PT >/dev/null 2>&1
   tela_abre --es gfTestRelease "${1:-http://10.0.2.2:8003/}"
 }
+aviso_vem() { if espera TvUpdateActivity 60; then ok "aviso: aparece $1"; sleep 2; else mau "aviso: não apareceu $1 ($(foco))"; fi; }
 sem_aviso() { espera TvHomeActivity 45; sleep 12; if foco | grep -q TvUpdateActivity; then mau "aviso: apareceu $1"; else ok "aviso: calado $1"; fi; }
-publica 999 app.apk; aviso_abre; if espera TvUpdateActivity 60; then ok "aviso: versão nova aparece no Início"; else mau "aviso: versão nova não apareceu ($(foco))"; fi
+publica 999 app.apk; aviso_abre; aviso_vem "com uma versão nova"
 shot t-aviso 3; prova "Atualizar agora" "aviso: o foco começa em «Atualizar agora»"
 key DPAD_RIGHT; prova "Mais tarde" "aviso: direita vai a «Mais tarde»"; key DPAD_RIGHT DPAD_DOWN DPAD_UP; prova "Mais tarde" "aviso: o foco não sai dos botões"
 key BACK; sleep 2; if foco | grep -q TvHomeActivity; then ok "aviso: Voltar é «Mais tarde»"; else mau "aviso: Voltar não voltou ao Início ($(foco))"; fi
 tela_abre --es gfTestRelease http://10.0.2.2:8003/; sem_aviso "depois de «Mais tarde»"
-publica 1000 app.apk; tela_abre --es gfTestRelease http://10.0.2.2:8003/; if espera TvUpdateActivity 60; then ok "aviso: uma versão mais nova volta a avisar"; else mau "aviso: a versão mais nova não avisou"; fi
+publica 1000 app.apk; tela_abre --es gfTestRelease http://10.0.2.2:8003/; aviso_vem "com uma versão ainda mais nova"
 publica 1 app.apk; aviso_abre; sem_aviso "com a mesma versão"
 aviso_abre http://10.0.2.2:9/; sem_aviso "sem rede"
-publica 999 cortado.apk; aviso_abre; espera TvUpdateActivity 60; key DPAD_CENTER; sleep 8; shot t-aviso-cortada 1
+publica 999 cortado.apk; aviso_abre; aviso_vem "(cortado.apk)"; key DPAD_CENTER; sleep 8; shot t-aviso-cortada 1
 prova "Tentar de novo" "aviso: transferência cortada deixa tentar de novo"
-publica 999 errado.apk; aviso_abre; espera TvUpdateActivity 60; key DPAD_CENTER; sleep 10; shot t-aviso-errado 1
+publica 999 errado.apk; aviso_abre; aviso_vem "(errado.apk)"; key DPAD_CENTER; sleep 10; shot t-aviso-errado 1
 prova "Tentar de novo" "aviso: ficheiro errado é recusado"
-publica 999 lento.apk; aviso_abre; espera TvUpdateActivity 60; key DPAD_CENTER; sleep 6; shot t-aviso-transferir 0
+publica 999 lento.apk; aviso_abre; aviso_vem "(lento.apk)"; key DPAD_CENTER; sleep 6; shot t-aviso-transferir 0
 prova "Cancelar" "aviso: durante a transferência o foco está em «Cancelar»"; key DPAD_CENTER; sleep 2; prova "Atualizar agora" "aviso: Cancelar volta à oferta"
-publica 999 app.apk; aviso_abre; espera TvUpdateActivity 60; key DPAD_CENTER; sleep 10; shot t-aviso-permissao 1
+publica 999 app.apk; aviso_abre; aviso_vem "(app.apk)"; key DPAD_CENTER; sleep 10; shot t-aviso-permissao 1
 prova "Abrir a definição" "aviso: sem permissão diz o que fazer"
 adb shell pm clear $PKG >/dev/null 2>&1; sleep 2
 adb shell appops set $PKG REQUEST_INSTALL_PACKAGES allow >/dev/null 2>&1
 adb shell cmd locale set-app-locales $PKG --locales pt-PT >/dev/null 2>&1
-tela_abre --es gfTestRelease http://10.0.2.2:8003/; espera TvUpdateActivity 60; key DPAD_CENTER; sleep 12; shot t-aviso-instalador 1
-if foco | grep -qv TvUpdateActivity; then ok "aviso: abre o instalador do Android"; else mau "aviso: o instalador não abriu ($(foco))"; fi
+tela_abre --es gfTestRelease http://10.0.2.2:8003/; aviso_vem "já com a permissão"; key DPAD_CENTER; sleep 12; shot t-aviso-instalador 1
+if foco | grep -qi packageinstaller; then ok "aviso: abre o instalador do Android"; else mau "aviso: o instalador não abriu ($(foco))"; fi
 key BACK; sleep 3; shot t-aviso-por-instalar 1; prova "Instalar" "aviso: recusada a instalação, fica o aviso calmo"
 key BACK; sleep 2; tela_abre --es gfTestRelease http://10.0.2.2:8003/; sem_aviso "depois de recusar instalar"
 adb shell appops set $PKG REQUEST_INSTALL_PACKAGES default >/dev/null 2>&1

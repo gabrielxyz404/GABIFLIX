@@ -197,7 +197,7 @@ class PosterAdapter extends RecyclerView.Adapter<PosterAdapter.H> {
         bl.setMargins(barM, 0, barM, barM);
         p.addView(bar, bl);
         View fill = new View(c);
-        fill.setBackgroundColor(textBase ? 0xFFF2434D : 0xFFE50914);
+        fill.setBackgroundColor(TvTopBar.RED);
         FrameLayout.LayoutParams fl = new FrameLayout.LayoutParams(0, barH, Gravity.BOTTOM | Gravity.START);
         fl.setMargins(barM, 0, 0, barM);
         p.addView(fill, fl);

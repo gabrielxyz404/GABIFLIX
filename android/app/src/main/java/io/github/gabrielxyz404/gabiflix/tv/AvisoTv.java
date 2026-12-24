@@ -16,9 +16,11 @@ final class AvisoTv {
     static volatile AppUpdate.Release found;
     private static long last;
     private static boolean running;
+    private static Runnable aoLer;   // o último Início que pediu (se o ecrã for recriado a meio da procura, avisa-se o novo)
 
     /** ao abrir e depois no máximo de 6 em 6 horas; {@code done} corre na thread principal quando há publicação lida */
-    static void check(Context c, final Runnable done) {
+    static void check(Context c, Runnable done) {
+        aoLer = done;
         // nos APK de teste (versão 1) a publicação verdadeira seria sempre «nova»: só se procura com uma de mentira montada
         if (BuildConfig.GF_BENCH && !AppUpdate.testing()) return;
         long now = System.currentTimeMillis();
@@ -30,7 +32,7 @@ final class AvisoTv {
             android.util.Log.i("GFUpdate", "TV aviso: " + (r == null ? "sem resposta" : "build " + r.latest));
             if (r == null || r.url == null) { last = 0; return; }   // falhou: tenta na próxima vez que o Início abrir
             found = r;
-            done.run();
+            aoLer.run();
         });
     }
 

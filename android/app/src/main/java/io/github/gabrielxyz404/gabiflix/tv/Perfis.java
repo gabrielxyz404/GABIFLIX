@@ -131,7 +131,7 @@ final class Perfis {
             case "fr": return Tr.t("Francês");
             case "de": return Tr.t("Alemão");
             case "it": return Tr.t("Italiano");
-            default: return Tr.t("Nenhuma");
+            default: return Tr.t("Qualquer");   // sem preferência (há sempre som e legendas)
         }
     }
 

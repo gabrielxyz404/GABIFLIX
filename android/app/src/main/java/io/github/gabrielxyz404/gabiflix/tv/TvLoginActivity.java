@@ -284,7 +284,7 @@ public class TvLoginActivity extends TvBase {
             boolean filled = i < code.length();
             slots[i].setText(filled ? String.valueOf(code.charAt(i)) : "");
             android.graphics.drawable.LayerDrawable d = new android.graphics.drawable.LayerDrawable(new android.graphics.drawable.Drawable[]{
-                    Ui.round(i == code.length() ? 0xFFFFFFFF : filled ? 0xFFF2434D : 0x30FFFFFF, Ui.du(this, 12)), Ui.round(0xFF17171D, Ui.du(this, 12))});
+                    Ui.round(i == code.length() ? 0xFFFFFFFF : filled ? TvTopBar.RED : 0x30FFFFFF, Ui.du(this, 12)), Ui.round(0xFF17171D, Ui.du(this, 12))});
             d.setLayerInset(1, 0, 0, 0, Math.max(3, Ui.du(this, 5)));
             slots[i].setBackground(d);
         }

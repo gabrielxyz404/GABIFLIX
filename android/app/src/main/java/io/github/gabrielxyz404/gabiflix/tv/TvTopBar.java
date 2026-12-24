@@ -18,7 +18,7 @@ import android.widget.TextView;
 final class TvTopBar {
     private TvTopBar() {}
 
-    static final int RED = 0xFFE50914;
+    static final int RED = 0xFFF2434D;   // o vermelho da marca: o único da TV
 
     interface Acoes { void surprise(); void later(); void search(); void update(); void account(); }
 

@@ -46,7 +46,7 @@ public class TvTrailerActivity extends Activity {
     private static final String BASE = "https://" + io.github.gabrielxyz404.gabiflix.Site.HOST + "/";
     private static final Pattern YT_ID = Pattern.compile("^[A-Za-z0-9_-]{6,20}$");
     private static final long START_TIMEOUT_MS = 8000, START_TIMEOUT_BUFFERING_MS = 15000, BAR_MS = 3000, SEEK_MS = 10000;
-    private static final int RED = 0xFFE50914;
+    private static final int RED = TvTopBar.RED;
 
     private final Handler h = new Handler(Looper.getMainLooper());
     private WebView web;

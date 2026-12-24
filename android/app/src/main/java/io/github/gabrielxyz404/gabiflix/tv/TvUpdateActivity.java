@@ -118,6 +118,7 @@ public class TvUpdateActivity extends TvBase {
     private TextView title(String s, float px) {
         TextView t = TvPecas.titulo(this, s, px);
         t.setLineSpacing(0, 0.98f);
+        t.setMaxWidth(Ui.du(this, 800));   // não passa por cima do desenho do fundo
         column.addView(t);
         return t;
     }
@@ -167,7 +168,7 @@ public class TvUpdateActivity extends TvBase {
                 FrameLayout track = new FrameLayout(this);
                 track.setBackground(Ui.round(0x24FFFFFF, Ui.du(this, 9)));
                 bar = new View(this);
-                bar.setBackground(Ui.round(0xFFF2434D, Ui.du(this, 9)));
+                bar.setBackground(Ui.round(TvTopBar.RED, Ui.du(this, 9)));
                 track.addView(bar, new FrameLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT));
                 LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(Ui.du(this, 760), Ui.du(this, 18));
                 lp.topMargin = Ui.du(this, 24);

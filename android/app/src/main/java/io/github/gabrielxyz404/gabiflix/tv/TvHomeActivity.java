@@ -36,7 +36,7 @@ public class TvHomeActivity extends TvBase {
 
     private static final int BG = 0xFF07070A;
     private int fundo = BG;   // o BG, ou preto com «Fundo preto puro» (lido ao abrir)
-    private static final int RED = 0xFFF2434D;   // «Play» do logo e o toque de vermelho do fundo
+    private static final int RED = TvTopBar.RED;   // «Play» do logo e o toque de vermelho do fundo
     private static final int UPDATE_PILL = 3;
     private int N;
     private static final int MAX_RECS = 5;
@@ -853,7 +853,7 @@ public class TvHomeActivity extends TvBase {
         touched = false;
         avisoHandler.removeCallbacks(avisoCheck);
         avisoCheck.run();
-        avisoHandler.postDelayed(avisoShow, 1500);
+        avisoMarcar.run();
     }
 
     @Override
@@ -1010,9 +1010,20 @@ public class TvHomeActivity extends TvBase {
     private boolean front, touched;
     private final android.os.Handler avisoHandler = new android.os.Handler(android.os.Looper.getMainLooper());
     private final Runnable avisoShow = this::tryNotice;
+    /** (re)marca o aviso para daqui a 1,5 s: ao chegar ao Início, quando a publicação acaba de ser lida e quando a janela ganha o foco */
+    private final Runnable avisoMarcar = () -> {
+        avisoHandler.removeCallbacks(avisoShow);
+        if (front) avisoHandler.postDelayed(avisoShow, 1500);
+    };
+
+    @Override
+    public void onWindowFocusChanged(boolean has) {
+        super.onWindowFocusChanged(has);
+        if (has) avisoMarcar.run();
+    }
     private final Runnable avisoCheck = new Runnable() {
         @Override public void run() {
-            AvisoTv.check(getApplicationContext(), avisoShow);
+            AvisoTv.check(getApplicationContext(), avisoMarcar);
             avisoHandler.postDelayed(this, 30 * 60 * 1000L);   // a regra das 6 horas está no AvisoTv
         }
     };
