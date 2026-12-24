@@ -62,7 +62,7 @@ def topo_livre(pg, nome, mac):
         pg.wait_for_timeout(350); pg.evaluate("window.scrollTo(0,0)"); pg.wait_for_timeout(300); m2 = pg.evaluate(TOPO, mac)
         check(f"{nome}: sem saltos (CLS) ao esconder/mostrar a fila", abs(m2["firstDoc"] - m["firstDoc"]) < 0.5, [m["firstDoc"], m2["firstDoc"]])
 def clica(pg, txt):
-    pg.click(f".fp-ctab[aria-label='{txt}'], .fp-ctab:has-text('{txt}')"); pg.wait_for_timeout(1500)
+    marca(pg, txt); pg.wait_for_timeout(1500)
 
 def lum(c):
     f = lambda v: (v / 255 / 12.92) if v / 255 <= 0.03928 else (((v / 255) + 0.055) / 1.055) ** 2.4
