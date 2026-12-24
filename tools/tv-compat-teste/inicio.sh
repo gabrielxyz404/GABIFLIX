@@ -1,7 +1,7 @@
 # Provas do Início («Trilho»): foco inicial no «Ver», trilho à esquerda com memória, botões do topo, Continuar a ver. Corre em todos os emuladores (é lido pelo rodar.sh);
 # os nomes dos serviços são iguais em todas as línguas, por isso as provas não dependem da língua do aparelho.
 ini_foco() {   # textos e descrições do que tem o foco
-  adb shell rm -f /sdcard/ui.xml; adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
+  dump_ui
   adb shell cat /sdcard/ui.xml 2>/dev/null | python3 -I -c 'import sys, xml.etree.ElementTree as E
 for n in E.fromstring(sys.stdin.read().encode()).iter("node"):
     if n.get("focused") == "true":

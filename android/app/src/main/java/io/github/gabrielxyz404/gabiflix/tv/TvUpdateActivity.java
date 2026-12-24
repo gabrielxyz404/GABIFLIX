@@ -196,10 +196,10 @@ public class TvUpdateActivity extends TvBase {
                 buttons(56, Tr.t("Instalar"), this::start, Tr.t("Mais tarde"), this::later);
                 break;
             default:
-                title(Tr.t("Há uma versão nova"), 104).setMaxWidth(Ui.du(this, 640));
+                title(Tr.t("Há uma versão nova"), 104).setMaxWidth(Ui.du(this, 620));   // em duas linhas, antes do poste do desenho (~800 de 1920)
                 int top = 36;
                 for (String line : ReleaseNotes.parse(release.body, Tr.lang())) {
-                    text("•   " + line, 34, false, 0xFFFFFFFF, top).setMaxWidth(Ui.du(this, 860));
+                    text("•   " + line, 34, false, 0xFFFFFFFF, top).setMaxWidth(Ui.du(this, 700));
                     top = 14;
                 }
                 buttons(56, Tr.t("Atualizar agora"), this::start, Tr.t("Mais tarde"), this::later);

@@ -27,6 +27,11 @@ foco() { adb shell dumpsys window 2>/dev/null | grep -E "mCurrentFocus|mFocusedA
 espera() { for i in $(seq 1 "${2:-30}"); do foco | grep -q "$1" && return 0; sleep 1; done; return 1; }
 viva() { adb shell pidof $PKG >/dev/null 2>&1 && [ -n "$(adb shell pidof $PKG | tr -d '\r')" ]; }
 key() { for k in "$@"; do adb shell input keyevent "$k"; sleep 0.7; done; }
+# lê o ecrã para /sdcard/ui.xml: apaga o anterior (o dump falha com o ecrã a mexer e ficava o velho a ser lido) e tenta até 5 vezes
+dump_ui() {
+  adb shell rm -f /sdcard/ui.xml
+  for t in 1 2 3 4 5; do adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb shell ls /sdcard/ui.xml >/dev/null 2>&1 && return 0; sleep 1; done
+}
 
 adb logcat -c
 if adb install -r -t "$APK" 2>&1 | tee "$OUT/install.txt" | grep -q Success; then ok "instalou"; else mau "instalação: $(tail -2 "$OUT/install.txt" | tr '\n' ' ')"; exit 1; fi

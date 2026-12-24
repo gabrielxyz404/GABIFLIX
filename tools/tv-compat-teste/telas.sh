@@ -23,7 +23,7 @@ adb shell pm clear $PKG >/dev/null 2>&1; sleep 2
 adb shell cmd locale set-app-locales $PKG --locales pt-PT >/dev/null 2>&1
 # o que está selecionado (textos da vista com o foco), para provar os caminhos do comando
 focado() {
-  adb shell rm -f /sdcard/ui.xml; adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1   # se o dump falhar não se lê o anterior
+  dump_ui
   adb shell cat /sdcard/ui.xml 2>/dev/null | python3 -I -c 'import sys, xml.etree.ElementTree as E
 for n in E.fromstring(sys.stdin.read().encode()).iter("node"):
     if n.get("focused") == "true":
@@ -309,7 +309,7 @@ fi
 # convidado (entrou por código): a confirmação de sair fala do código, não do e-mail
 tem() {   # $1 = texto que tem de estar no ecrã, $2 = o que se prova
   [ "$PT" = 1 ] || return 0
-  adb shell rm -f /sdcard/ui.xml; adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
+  dump_ui
   if adb shell cat /sdcard/ui.xml | grep -q "$1"; then ok "$2"; else mau "$2"; fi
 }
 adb shell pm clear $PKG >/dev/null 2>&1; sleep 2; adb shell cmd locale set-app-locales $PKG --locales pt-PT >/dev/null 2>&1
