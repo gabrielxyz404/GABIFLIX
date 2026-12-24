@@ -188,7 +188,7 @@ public class TvProfilesActivity extends TvBase {
     /** OK no campo abre o teclado da app; «Concluir» leva o foco a {@code depois}. As teclas de um teclado físico continuam a escrever no campo. */
     private void keyboard(final EditText e, final View depois) {
         e.setOnKeyListener((v, code, ev) -> {
-            if (code != KeyEvent.KEYCODE_DPAD_CENTER && code != KeyEvent.KEYCODE_BUTTON_A) return false;
+            if (code != KeyEvent.KEYCODE_DPAD_CENTER && code != KeyEvent.KEYCODE_BUTTON_A) return TvTeclado.sairDoCampo(v, code, ev);
             if (ev.getAction() == KeyEvent.ACTION_UP) openKeyboard(e, depois);
             return true;
         });

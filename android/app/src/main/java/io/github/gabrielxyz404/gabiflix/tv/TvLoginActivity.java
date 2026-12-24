@@ -185,7 +185,7 @@ public class TvLoginActivity extends TvBase {
         e.setBackground(bg);
         e.setShowSoftInputOnFocus(false);   // o teclado do sistema não se usa: no Fire TV há campos em que nunca aparece
         e.setOnKeyListener((v, key, ev) -> {
-            if (key != android.view.KeyEvent.KEYCODE_DPAD_CENTER && key != android.view.KeyEvent.KEYCODE_BUTTON_A) return false;
+            if (key != android.view.KeyEvent.KEYCODE_DPAD_CENTER && key != android.view.KeyEvent.KEYCODE_BUTTON_A) return TvTeclado.sairDoCampo(v, key, ev);
             if (ev.getAction() == android.view.KeyEvent.ACTION_UP) openKeyboard(e);
             return true;
         });

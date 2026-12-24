@@ -144,6 +144,8 @@ tela_abre --es gfTestScreen login; espera TvLoginActivity 30; sleep 3; key DPAD_
 key DPAD_CENTER DPAD_DOWN DPAD_DOWN DPAD_DOWN DPAD_DOWN; shot t-teclado-email 1
 key BACK; sleep 1; key DPAD_DOWN DPAD_CENTER; sleep 2; key DPAD_CENTER DPAD_RIGHT DPAD_CENTER; shot t-teclado-passe 1
 key BACK; sleep 1; prova "Palavra-passe" "teclado: na palavra-passe o Voltar fica no campo"
+# em todos os Android (no 9 o campo com texto ficava com a seta): baixo saiu do e-mail e o que se escreveu foi para a palavra-passe
+dump_ui; if adb shell cat $UI | grep -q '••'; then ok "teclado: baixo sai do e-mail com texto e escreve-se a palavra-passe"; else mau "teclado: baixo não saiu do campo do e-mail"; fi
 kill $PPID_MOCK 2>/dev/null
 for i in $IMES; do adb shell ime enable "$i" >/dev/null 2>&1; done
 adb shell ime set "$IME_ANTES" >/dev/null 2>&1
@@ -154,6 +156,7 @@ key DPAD_CENTER; shot t-perfis-editar-avatares 2
 key BACK; sleep 1
 key DPAD_DOWN DPAD_CENTER; sleep 2; prova "a" "editar: o OK no nome abre o teclado da app"; shot t-perfis-editar-teclado 1; key BACK; sleep 1
 key DPAD_DOWN DPAD_CENTER; shot t-perfis-editar-lingua-app 2
+dump_ui; if adb shell cat $UI | grep -q 'text="7/20"'; then mau "editar: baixo não saiu do campo do nome"; else ok "editar: baixo sai do nome para a língua da app"; fi
 key BACK; sleep 1
 key DPAD_DOWN DPAD_DOWN DPAD_DOWN DPAD_RIGHT DPAD_RIGHT; shot t-perfis-editar-botoes 1
 key DPAD_CENTER; shot t-perfis-apagar-confirmar 2
@@ -382,6 +385,10 @@ adb shell pm clear $PKG >/dev/null 2>&1; sleep 2; adb shell cmd locale set-app-l
 : > "$REL/pedidos.log"
 tela_abre --es gfTestRelease http://10.0.2.2:8003/ --ei gfTestAvisoCada 20000; sem_aviso "com a app aberta e nada de novo"
 PID_ANTES=$(adb shell pidof $PKG | tr -d '\r')
+# primeiro volta-se sem nada de novo: procura outra vez, com pedido condicional
+key HOME; sleep 25
+adb shell monkey -p $PKG -c android.intent.category.LEANBACK_LAUNCHER 1 >/dev/null 2>&1
+sem_aviso "ao voltar sem nada de novo"
 key HOME; sleep 25
 publica 999 app.apk
 adb shell monkey -p $PKG -c android.intent.category.LEANBACK_LAUNCHER 1 >/dev/null 2>&1

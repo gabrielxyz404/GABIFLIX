@@ -25,8 +25,9 @@ final class TvTeclado extends Dialog {
 
     static final int NOME = 0, EMAIL = 1, PASSE = 2;
 
-    private static final String[][] LETRAS = {{"abcdefghijklm", "nopqrstuvwxyz", "0123456789-'."}};
-    private static final String[] LETRAS_EMAIL = {"abcdefghijklm", "nopqrstuvwxyz", "0123456789@._", "-+"};
+    private static final String[] LETRAS = {"abcdefghijklm", "nopqrstuvwxyz", "0123456789-'."};
+    /** e-mail e palavra-passe: com @ . _ - à vista */
+    private static final String[] LETRAS_CONTA = {"abcdefghijklm", "nopqrstuvwxyz", "0123456789@._", "-+"};
     private static final String[] ACENTOS = {"áàâãäæçéèêëíì", "îïñóòôõöœúùûü", "ÿß¿¡"};
     private static final String[] SINAIS = {"!\"#$%&'()*+,-", "./:;<=>?@[\\]^", "_`{|}~"};
 
@@ -46,6 +47,17 @@ final class TvTeclado extends Dialog {
         TvTeclado t = new TvTeclado(a, campo, titulo, tipo, limite, feito);
         t.show();
         return t;
+    }
+
+    /** cima e baixo a partir de um campo de texto: passa sempre à peça vizinha. Sem isto, no Android 9 (Fire OS 7) o campo com texto guarda a seta para o
+     *  cursor e o foco não sai dele. */
+    static boolean sairDoCampo(View campo, int tecla, KeyEvent e) {
+        if (tecla != KeyEvent.KEYCODE_DPAD_UP && tecla != KeyEvent.KEYCODE_DPAD_DOWN) return false;
+        if (e.getAction() == KeyEvent.ACTION_DOWN) {
+            View vizinho = campo.focusSearch(tecla == KeyEvent.KEYCODE_DPAD_UP ? View.FOCUS_UP : View.FOCUS_DOWN);
+            if (vizinho != null && vizinho != campo) vizinho.requestFocus();
+        }
+        return true;
     }
 
     private TvTeclado(Activity a, EditText campo, String titulo, int tipo, int limite, Runnable feito) {
@@ -74,7 +86,7 @@ final class TvTeclado extends Dialog {
         montar(null);
     }
 
-    private String[] letras() { return tipo == EMAIL ? LETRAS_EMAIL : LETRAS[0]; }
+    private String[] letras() { return tipo == NOME ? LETRAS : LETRAS_CONTA; }
 
     private boolean maiuscula() {
         if (maiusculas != null) return maiusculas;
