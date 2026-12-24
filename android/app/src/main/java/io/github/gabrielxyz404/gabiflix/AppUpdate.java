@@ -50,7 +50,14 @@ public final class AppUpdate {
         public final long latest;
         public final String version;
         public final String url;
-        Release(long latest, String version, String url) { this.latest = latest; this.version = version; this.url = url; }
+        /** tamanho e "sha256:…" do APK escolhido (0 e "" se a release não os diz) e o corpo da release (novidades) */
+        public final long size;
+        public final String digest;
+        public final String body;
+        Release(long latest, String version, String url) { this(latest, version, url, 0, "", ""); }
+        Release(long latest, String version, String url, long size, String digest, String body) {
+            this.latest = latest; this.version = version; this.url = url; this.size = size; this.digest = digest; this.body = body;
+        }
         /** "Nova atualização disponível." se a versão mostrada é a instalada, senão "Versão 1.0 disponível." (o build fica interno) */
         public String offerText(Context c) { return ReleaseVersion.offerText(version, BuildConfigHelper.versionName(c)); }
     }
@@ -135,8 +142,19 @@ public final class AppUpdate {
         java.util.List<String> abis = Build.SUPPORTED_ABIS == null ? null : java.util.Arrays.asList(Build.SUPPORTED_ABIS);
         String url = ApkChoice.pick(names, urls, abis);
         android.util.Log.i("GFUpdate", "apks da release: " + names + " processadores: " + abis + " -> " + (url == null ? "nenhum" : url.substring(url.lastIndexOf('/') + 1)));
-        return new Release(latest, version, url);
+        long size = 0;
+        String digest = "";
+        if (assets != null && url != null) for (int i = 0; i < assets.length(); i++) {
+            JSONObject as = assets.getJSONObject(i);
+            if (!url.equals(as.optString("browser_download_url"))) continue;
+            size = as.optLong("size", 0);
+            digest = as.isNull("digest") ? "" : as.optString("digest", "");
+        }
+        return new Release(latest, version, url, size, digest, rel.optString("body"));
     }
+
+    /** só para os testes: há uma release de mentira montada? */
+    public static boolean testing() { return testBase != null; }
 
     public static long versionCode(Context c) {
         try {
@@ -150,7 +168,7 @@ public final class AppUpdate {
     /** baixa o APK com o progresso numa janela e, quando acaba, abre o instalador. */
     public static void download(Activity a, String url, Texts t, boolean continueAfterPermission) {
         AlertDialog progress = new AlertDialog.Builder(a, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                .setTitle(t.progressTitle).setMessage("0%").setCancelable(false).show();
+                .setTitle(Textos.t(t.progressTitle)).setMessage("0%").setCancelable(false).show();
         File out = new File(a.getCacheDir(), "update/FramePlay.apk");
         IO.execute(() -> {
             try {
@@ -182,7 +200,7 @@ public final class AppUpdate {
                 MAIN.post(() -> { dismiss(progress); install(a, out, t, continueAfterPermission); });
             } catch (Exception e) {
                 out.delete();
-                MAIN.post(() -> { dismiss(progress); Toast.makeText(a, t.downloadFail, Toast.LENGTH_LONG).show(); });
+                MAIN.post(() -> { dismiss(progress); Toast.makeText(a, Textos.t(t.downloadFail), Toast.LENGTH_LONG).show(); });
             }
         });
     }
@@ -198,7 +216,7 @@ public final class AppUpdate {
     /** abre o instalador do sistema. Sem a permissão (Android 8+), abre a definição do app; com continueAfterPermission, {@link #resumeWaiting} continua depois. */
     public static void install(Activity a, File apk, Texts t, boolean continueAfterPermission) {
         if (Build.VERSION.SDK_INT >= 26 && !a.getPackageManager().canRequestPackageInstalls()) {
-            Toast.makeText(a, t.needPermission, Toast.LENGTH_LONG).show();
+            Toast.makeText(a, Textos.t(t.needPermission), Toast.LENGTH_LONG).show();
             try {
                 a.startActivity(new Intent(android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + a.getPackageName())));
                 if (continueAfterPermission) { waitingApk = apk; waitingTexts = t; }
@@ -210,7 +228,7 @@ public final class AppUpdate {
         i.setDataAndType(uri, "application/vnd.android.package-archive");
         i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
         try { a.startActivity(i); }
-        catch (Exception e) { Toast.makeText(a, t.installFail, Toast.LENGTH_LONG).show(); }
+        catch (Exception e) { Toast.makeText(a, Textos.t(t.installFail), Toast.LENGTH_LONG).show(); }
     }
 
     /** ao voltar da definição de permissão: se foi dada, continua a instalação; se não, desiste. */
@@ -220,7 +238,7 @@ public final class AppUpdate {
         Texts t = waitingTexts;
         waitingApk = null; waitingTexts = null;
         if (Build.VERSION.SDK_INT >= 26 && !a.getPackageManager().canRequestPackageInstalls()) {
-            Toast.makeText(a, "Sem essa permissão não é possível instalar a atualização.", Toast.LENGTH_LONG).show();
+            Toast.makeText(a, Textos.t("Sem essa permissão não é possível instalar a atualização."), Toast.LENGTH_LONG).show();
             return;
         }
         if (apk.exists()) install(a, apk, t, false);
@@ -249,7 +267,7 @@ public final class AppUpdate {
 
     /** botão "Atualizar" do site (ponte JS): procura já e responde sempre, com diálogo ou aviso. */
     public static void checkManual(Activity a, Front inFront) {
-        Toast.makeText(a, "A procurar atualização…", Toast.LENGTH_SHORT).show();
+        Toast.makeText(a, Textos.t("A procurar atualização…"), Toast.LENGTH_SHORT).show();
         check(a, inFront, true);
     }
 
@@ -265,11 +283,11 @@ public final class AppUpdate {
                 boolean gone = a.isFinishing() || a.isDestroyed();
                 android.util.Log.i("GFUpdate", "release=" + (r == null ? "null" : r.latest + " " + r.url) + " minha=" + mine + " manual=" + manual + " frente=" + inFront.get());
                 if (r == null || r.url == null) {
-                    if (manual && !gone) Toast.makeText(a, "Sem acesso às versões agora. Tente mais tarde.", Toast.LENGTH_LONG).show();
+                    if (manual && !gone) Toast.makeText(a, Textos.t("Sem acesso às versões agora. Tente mais tarde."), Toast.LENGTH_LONG).show();
                     return;
                 }
                 if (r.latest <= mine) {
-                    if (manual && !gone) Toast.makeText(a, "O app já está na versão mais recente.", Toast.LENGTH_LONG).show();
+                    if (manual && !gone) Toast.makeText(a, Textos.t("O app já está na versão mais recente."), Toast.LENGTH_LONG).show();
                     return;
                 }
                 offer = r; offerMine = mine;
@@ -292,14 +310,14 @@ public final class AppUpdate {
         if (offerDialog != null && offerDialog.isShowing()) return;
         android.util.Log.i("GFUpdate", "showOffer " + r.latest);
         offerDialog = new AlertDialog.Builder(a, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                .setTitle("Nova versão do FramePlay")
-                .setMessage(r.offerText(a) + " Instalar agora?")
-                .setPositiveButton("Instalar", (d, w) -> {
+                .setTitle(Textos.t("Nova versão do FramePlay"))
+                .setMessage(Textos.t(r.offerText(a) + " Instalar agora?"))
+                .setPositiveButton(Textos.t("Instalar"), (d, w) -> {
                     offer = null;
-                    Toast.makeText(a, "A transferir…", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(a, Textos.t("A transferir…"), Toast.LENGTH_SHORT).show();
                     download(a, r.url, Texts.phone(), true);
                 })
-                .setNegativeButton("Depois", (d, w) -> offer = null)
+                .setNegativeButton(Textos.t("Depois"), (d, w) -> offer = null)
                 .setOnCancelListener(d -> offer = null)
                 .setOnDismissListener(d -> { android.util.Log.i("GFUpdate", "diálogo fechado (resposta=" + (offer == null) + ")"); offerDialog = null; })
                 .show();

@@ -30,7 +30,7 @@ jobs:
           ./mac/build.sh 2>&1 | tee build.log | tail -5 || { grep -n -E "error:" build.log | sort -u | head -40; exit 1; }
       - name: Vídeos e legendas
         run: |
-          command -v ffmpeg >/dev/null || brew install ffmpeg >/dev/null 2>&1
+          command -v ffmpeg >/dev/null || { python3 -m venv /tmp/ve && /tmp/ve/bin/pip -q install imageio-ffmpeg && mkdir -p /tmp/bin && ln -sf "$(/tmp/ve/bin/python -c 'import imageio_ffmpeg as f; print(f.get_ffmpeg_exe())')" /tmp/bin/ffmpeg; export PATH="/tmp/bin:$PATH"; }
           mkdir -p /tmp/srv && cd /tmp/srv
           python3 - <<'PY'
           def ts(ms): return "%02d:%02d:%02d,%03d"%(ms//3600000,ms//60000%60,ms//1000%60,ms%1000)
@@ -109,6 +109,22 @@ jobs:
           (sleep 3; shot D2-menu) & cmd "menu 6"; sleep 6
           cmd "menudump"; grep "menu: " $LOG | tail -1 | tee /tmp/telas/D-menu.txt | grep -q "Deutsch (tradução no aparelho)" && echo "OK    D: no menu" || bad "D: falta no menu"
           fim D
+
+          # E) os textos do leitor na língua da app
+          for l in en de; do
+            rm -rf "$LOJA"
+            $APP --gf-test-play http://127.0.0.1:8765/embten.mkv - --gf-test-sub http://127.0.0.1:8765/pt.srt --gf-test-lang $l > /tmp/telas/E-$l-app.log 2>&1 &
+            espera "legenda do app: t=" 60 || true
+            sleep 4; shot E1-$l-comandos
+            (sleep 3; shot E2-$l-menu) & cmd "menu 6"; sleep 6
+            cmd "menudump"; grep "menu: " $LOG | tail -1 > /tmp/telas/E-$l-menu.txt; cat /tmp/telas/E-$l-menu.txt
+            [ $l = en ] && q="Sync automatically.*Manual adjustment.*Report a problem" || q="Automatisch abgleichen.*Manuell anpassen.*Problem melden"
+            grep -q "$q" /tmp/telas/E-$l-menu.txt && echo "OK    E: menu em $l" || bad "E: o menu não está em $l"
+            cmd "sync"; sleep 2; shot E3-$l-painel
+            grep -o "TEXTO SEM TRADUÇÃO: .*" /tmp/telas/E-$l-app.log | sort -u | tee /tmp/telas/E-$l-textos.txt
+            grep -vE "TRADUÇÃO: (FramePlay|English|embten|Track)" /tmp/telas/E-$l-textos.txt | grep -q . && bad "E: textos por traduzir em $l"
+            fim E
+          done
           echo "falhas: $FAILS"; [ "$FAILS" = 0 ]
       - name: Guardar fotos e registos
         if: always()

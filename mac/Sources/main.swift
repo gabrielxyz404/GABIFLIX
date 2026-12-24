@@ -294,36 +294,36 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKScriptMessageHandler
 
         let appItem = NSMenuItem()
         let appMenu = NSMenu()
-        appMenu.addItem(withTitle: "Sobre o FramePlay", action: #selector(AppDelegate.showAbout), keyEquivalent: "")
-        appMenu.addItem(withTitle: "Procurar atualizações…", action: #selector(checkUpdatesMenu), keyEquivalent: "")
+        appMenu.addItem(withTitle: Textos.t("Sobre o FramePlay"), action: #selector(AppDelegate.showAbout), keyEquivalent: "")
+        appMenu.addItem(withTitle: Textos.t("Procurar atualizações…"), action: #selector(checkUpdatesMenu), keyEquivalent: "")
         appMenu.addItem(.separator())
         appMenu.addItem(menuItem("Definições…", #selector(goSettings), ","))
         appMenu.addItem(.separator())
-        appMenu.addItem(withTitle: "Ocultar FramePlay", action: #selector(NSApplication.hide(_:)), keyEquivalent: "h")
-        let hideOthers = NSMenuItem(title: "Ocultar Outros", action: #selector(NSApplication.hideOtherApplications(_:)), keyEquivalent: "h")
+        appMenu.addItem(withTitle: Textos.t("Ocultar FramePlay"), action: #selector(NSApplication.hide(_:)), keyEquivalent: "h")
+        let hideOthers = NSMenuItem(title: Textos.t("Ocultar Outros"), action: #selector(NSApplication.hideOtherApplications(_:)), keyEquivalent: "h")
         hideOthers.keyEquivalentModifierMask = [.command, .option]
         appMenu.addItem(hideOthers)
-        appMenu.addItem(withTitle: "Mostrar Tudo", action: #selector(NSApplication.unhideAllApplications(_:)), keyEquivalent: "")
+        appMenu.addItem(withTitle: Textos.t("Mostrar Tudo"), action: #selector(NSApplication.unhideAllApplications(_:)), keyEquivalent: "")
         appMenu.addItem(.separator())
-        appMenu.addItem(withTitle: "Sair do FramePlay", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+        appMenu.addItem(withTitle: Textos.t("Sair do FramePlay"), action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
         appItem.submenu = appMenu
         main.addItem(appItem)
 
         let editItem = NSMenuItem()
-        let edit = NSMenu(title: "Editar")
-        edit.addItem(withTitle: "Desfazer", action: Selector(("undo:")), keyEquivalent: "z")
-        edit.addItem(withTitle: "Refazer", action: Selector(("redo:")), keyEquivalent: "Z")
+        let edit = NSMenu(title: Textos.t("Editar"))
+        edit.addItem(withTitle: Textos.t("Desfazer"), action: Selector(("undo:")), keyEquivalent: "z")
+        edit.addItem(withTitle: Textos.t("Refazer"), action: Selector(("redo:")), keyEquivalent: "Z")
         edit.addItem(.separator())
-        edit.addItem(withTitle: "Recortar", action: #selector(NSText.cut(_:)), keyEquivalent: "x")
-        edit.addItem(withTitle: "Copiar", action: #selector(NSText.copy(_:)), keyEquivalent: "c")
-        edit.addItem(withTitle: "Colar", action: #selector(NSText.paste(_:)), keyEquivalent: "v")
-        edit.addItem(withTitle: "Selecionar Tudo", action: #selector(NSText.selectAll(_:)), keyEquivalent: "a")
+        edit.addItem(withTitle: Textos.t("Recortar"), action: #selector(NSText.cut(_:)), keyEquivalent: "x")
+        edit.addItem(withTitle: Textos.t("Copiar"), action: #selector(NSText.copy(_:)), keyEquivalent: "c")
+        edit.addItem(withTitle: Textos.t("Colar"), action: #selector(NSText.paste(_:)), keyEquivalent: "v")
+        edit.addItem(withTitle: Textos.t("Selecionar Tudo"), action: #selector(NSText.selectAll(_:)), keyEquivalent: "a")
         editItem.submenu = edit
         main.addItem(editItem)
 
         // Navegar: as telas do site e voltar/avançar
         let navItem = NSMenuItem()
-        let nav = NSMenu(title: "Navegar")
+        let nav = NSMenu(title: Textos.t("Navegar"))
         nav.addItem(menuItem("Início", #selector(goHome), "1"))
         nav.addItem(menuItem("Mais Tarde", #selector(goLibrary), "2"))
         nav.addItem(menuItem("Addons", #selector(goAddons), "4"))
@@ -336,28 +336,28 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKScriptMessageHandler
         main.addItem(navItem)
 
         let viewItem = NSMenuItem()
-        let view = NSMenu(title: "Visualizar")
+        let view = NSMenu(title: Textos.t("Visualizar"))
         view.addItem(menuItem("Atualizar", #selector(reloadSite), "r"))
         view.addItem(.separator())
-        let fs = NSMenuItem(title: "Ecrã Inteiro", action: #selector(NSWindow.toggleFullScreen(_:)), keyEquivalent: "f")
+        let fs = NSMenuItem(title: Textos.t("Ecrã Inteiro"), action: #selector(NSWindow.toggleFullScreen(_:)), keyEquivalent: "f")
         fs.keyEquivalentModifierMask = [.command, .control]
         view.addItem(fs)
         viewItem.submenu = view
         main.addItem(viewItem)
 
         let winItem = NSMenuItem()
-        let win = NSMenu(title: "Janela")
-        win.addItem(withTitle: "Minimizar", action: #selector(NSWindow.performMiniaturize(_:)), keyEquivalent: "m")
-        win.addItem(withTitle: "Ampliar", action: #selector(NSWindow.performZoom(_:)), keyEquivalent: "")
-        win.addItem(withTitle: "Fechar", action: #selector(NSWindow.performClose(_:)), keyEquivalent: "w")
+        let win = NSMenu(title: Textos.t("Janela"))
+        win.addItem(withTitle: Textos.t("Minimizar"), action: #selector(NSWindow.performMiniaturize(_:)), keyEquivalent: "m")
+        win.addItem(withTitle: Textos.t("Ampliar"), action: #selector(NSWindow.performZoom(_:)), keyEquivalent: "")
+        win.addItem(withTitle: Textos.t("Fechar"), action: #selector(NSWindow.performClose(_:)), keyEquivalent: "w")
         win.addItem(.separator())
-        win.addItem(withTitle: "Trazer Tudo para a Frente", action: #selector(NSApplication.arrangeInFront(_:)), keyEquivalent: "")
+        win.addItem(withTitle: Textos.t("Trazer Tudo para a Frente"), action: #selector(NSApplication.arrangeInFront(_:)), keyEquivalent: "")
         winItem.submenu = win
         main.addItem(winItem)
         NSApp.windowsMenu = win
 
         let helpItem = NSMenuItem()
-        let help = NSMenu(title: "Ajuda")
+        let help = NSMenu(title: Textos.t("Ajuda"))
         help.addItem(menuItem("Atalhos do teclado", #selector(showShortcuts), ""))
         helpItem.submenu = help
         main.addItem(helpItem)
@@ -367,7 +367,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKScriptMessageHandler
     }
 
     private func menuItem(_ title: String, _ action: Selector, _ key: String) -> NSMenuItem {
-        let it = NSMenuItem(title: title, action: action, keyEquivalent: key)
+        let it = NSMenuItem(title: Textos.t(title), action: action, keyEquivalent: key)
         it.target = self
         return it
     }
@@ -413,7 +413,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKScriptMessageHandler
         let w = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 780, height: 680),
                          styleMask: [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView],
                          backing: .buffered, defer: false)
-        w.title = "Definições"
+        w.title = Textos.t("Definições")
         w.titlebarAppearsTransparent = true
         w.titleVisibility = .hidden
         if #available(macOS 11.0, *) { w.titlebarSeparatorStyle = .none }
@@ -460,8 +460,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKScriptMessageHandler
 
     @objc func showShortcuts() {
         let a = NSAlert()
-        a.messageText = "Atalhos do FramePlay"
-        a.informativeText = """
+        a.messageText = Textos.t("Atalhos do FramePlay")
+        a.informativeText = Textos.t("""
         No site
         ⌘1  Início     ⌘2  Mais Tarde     ⌘4  Addons
         ⌘F  Pesquisar     ⌘,  Definições
@@ -471,8 +471,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKScriptMessageHandler
         Espaço  Pausar/continuar     ←  →  10 s para trás/frente
         ↑  ↓  Volume     M  Silenciar     F  Ecrã inteiro
         S  Legendas     A  Áudio     L  Sincronizar legenda
-        Esc  Fechar o painel ou sair da ecrã inteiro/do player
-        """
+        Esc  Fechar o painel ou sair do ecrã inteiro/do player
+        """)
         a.addButton(withTitle: "OK")
         a.runModal()
     }
@@ -498,6 +498,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKScriptMessageHandler
         player?.close()
         trailer?.close()
         let extra = FlowExtras(json: body["extra"] as? String, url: link)
+        if Textos.usar(extra.uiLang) { buildMenu() }   // antes de se desenhar o leitor
         // o título que está na tela do site (a página do filme/série) vai para o topo do player
         let js = "(function(){var t=document.querySelector('.gf-d-title');return t?String(t.textContent||'').trim():'';})()"
         web.evaluateJavaScript(js) { [weak self] result, _ in
@@ -714,6 +715,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKScriptMessageHandler
     }
 
     private func revealSite() {
+        web.evaluateJavaScript("FP.lang()") { [weak self] r, _ in if Textos.usar(r as? String) { self?.buildMenu() } }   // os menus na língua da app
         guard let ov = overlay else { return }
         overlay = nil
         NSAnimationContext.runAnimationGroup({ ctx in
@@ -853,8 +855,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKScriptMessageHandler
         if latest < 0 || zip == nil {
             if !silent {
                 let a = NSAlert()
-                a.messageText = "Não foi possível procurar atualizações agora"
-                a.informativeText = "Verifica a ligação à internet e tenta de novo."
+                a.messageText = Textos.t("Não foi possível procurar atualizações agora")
+                a.informativeText = Textos.t("Verifica a ligação à internet e tenta de novo.")
                 a.addButton(withTitle: "OK")
                 a.runModal()
             }
@@ -862,15 +864,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKScriptMessageHandler
         }
         if latest > mine, let zip = zip {
             let a = NSAlert()
-            a.messageText = "Nova versão do FramePlay"
-            a.informativeText = UpdateParse.offerSentence(marketing: marketing, installed: AnalysisReport.displayVersion()) + " O FramePlay descarrega, instala e abre sozinho."
-            a.addButton(withTitle: "Atualizar agora")
-            a.addButton(withTitle: "Agora não")
+            a.messageText = Textos.t("Nova versão do FramePlay")
+            a.informativeText = Textos.t(UpdateParse.offerSentence(marketing: marketing, installed: AnalysisReport.displayVersion()) + " O FramePlay descarrega, instala e abre sozinho.")
+            a.addButton(withTitle: Textos.t("Atualizar agora"))
+            a.addButton(withTitle: Textos.t("Agora não"))
             if a.runModal() == .alertFirstButtonReturn { installUpdate(zip: zip) }
         } else if !silent {
             let a = NSAlert()
-            a.messageText = "Já tens a versão mais recente"
-            a.informativeText = "O FramePlay está atualizado (versão \(AnalysisReport.displayVersion()))."
+            a.messageText = Textos.t("Já tens a versão mais recente")
+            a.informativeText = Textos.t("O FramePlay está atualizado (versão \(AnalysisReport.displayVersion())).")
             a.addButton(withTitle: "OK")
             a.runModal()
         }
@@ -892,8 +894,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKScriptMessageHandler
         AppDelegate.updateLog("falhou: " + text)
         if AppDelegate.TEST_UPDATE { return }
         let a = NSAlert()
-        a.messageText = "Não foi possível atualizar"
-        a.informativeText = text
+        a.messageText = Textos.t("Não foi possível atualizar")
+        a.informativeText = Textos.t(text)
         a.addButton(withTitle: "OK")
         a.runModal()
     }
@@ -907,7 +909,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKScriptMessageHandler
         }
         let panel = NSPanel(contentRect: NSRect(x: 0, y: 0, width: 320, height: 90), styleMask: [.titled], backing: .buffered, defer: false)
         panel.title = "FramePlay"
-        let label = NSTextField(labelWithString: "A descarregar a atualização…")
+        let label = NSTextField(labelWithString: Textos.t("A descarregar a atualização…"))
         label.frame = NSRect(x: 20, y: 50, width: 280, height: 20)
         let bar = NSProgressIndicator(frame: NSRect(x: 20, y: 22, width: 280, height: 16))
         bar.style = .bar
@@ -1087,7 +1089,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKScriptMessageHandler
         let a = NSAlert()
         a.messageText = message
         a.addButton(withTitle: "OK")
-        a.addButton(withTitle: "Cancelar")
+        a.addButton(withTitle: Textos.t("Cancelar"))
         completionHandler(a.runModal() == .alertFirstButtonReturn)
     }
 
@@ -1132,7 +1134,7 @@ final class LoadingOverlay: NSView {
         label.alignment = .center
         label.maximumNumberOfLines = 0
         label.isHidden = true
-        retry.title = "Tentar de novo"
+        retry.title = Textos.t("Tentar de novo")
         retry.bezelStyle = .rounded
         retry.target = self
         retry.action = #selector(retryTapped)
@@ -1156,7 +1158,7 @@ final class LoadingOverlay: NSView {
     func showError(_ text: String) {
         spinner.stopAnimation(nil)
         spinner.isHidden = true
-        label.stringValue = text
+        label.stringValue = Textos.t(text)
         label.isHidden = false
         retry.isHidden = false
     }

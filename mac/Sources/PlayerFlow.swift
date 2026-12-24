@@ -21,7 +21,7 @@ struct FlowExtras {
     /// definição "Tradução no aparelho" que o site manda com cada vídeo (nil = o site não disse: ligada)
     var traducao: Bool? = nil
     /// o perfil em uso no site: id ("" = sem perfil: chaves antigas) e as línguas dele ("" = não pede)
-    var profileId = "", subLang = "", audioLang = ""
+    var profileId = "", subLang = "", audioLang = "", uiLang = ""
     /// só nos testes: duração mínima para o cartão aparecer (ms)
     var minLenMs: Int64 = 4 * 60_000
 
@@ -54,6 +54,7 @@ struct FlowExtras {
         if let t = o["traducao"] as? NSNumber { traducao = t.boolValue }
         profileId = ((o["perfil"] as? String) ?? "").filter { $0.isASCII && ($0.isLetter || $0.isNumber || $0 == "-" || $0 == "_") }
         subLang = (o["subLang"] as? String) ?? ""
+        uiLang = (o["uiLang"] as? String) ?? ""
         audioLang = (o["audioLang"] as? String) ?? ""
         srcKey = (o["srcKey"] as? String) ?? ""
         srcClaim4k = ((o["srcClaim4k"] as? NSNumber)?.intValue ?? 0) == 1
@@ -153,8 +154,8 @@ final class NextUpCard: NSView {
     var onCancel: (() -> Void)?
     private let head = NSTextField(labelWithString: "")
     private let episode = NSTextField(labelWithString: "")
-    private let cancelBtn = NSButton(title: "Cancelar", target: nil, action: nil)
-    private let nowBtn = NSButton(title: "▶  Ver agora", target: nil, action: nil)
+    private let cancelBtn = NSButton(title: Textos.t("Cancelar"), target: nil, action: nil)
+    private let nowBtn = NSButton(title: Textos.t("▶  Ver agora"), target: nil, action: nil)
 
     override init(frame: NSRect) {
         super.init(frame: frame)
@@ -206,8 +207,8 @@ final class NextUpCard: NSView {
 
     required init?(coder: NSCoder) { fatalError("não usado") }
 
-    func set(head h: String, episode e: String) { head.stringValue = h; episode.stringValue = e }
-    func setHead(_ h: String) { head.stringValue = h }
+    func set(head h: String, episode e: String) { head.stringValue = Textos.t(h); episode.stringValue = e }
+    func setHead(_ h: String) { head.stringValue = Textos.t(h) }
     @objc private func cancelTapped() { onCancel?() }
     @objc private func nowTapped() { onWatchNow?() }
 }

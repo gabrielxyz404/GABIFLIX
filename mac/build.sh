@@ -91,6 +91,7 @@ APP="$WORK/FramePlay.app"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Frameworks" "$APP/Contents/Resources"
 cp "$WORK/FramePlay" "$APP/Contents/MacOS/FramePlay"
 cp -R "$FW" "$APP/Contents/Frameworks/"
+cp ../android/app/src/main/assets/leitor-textos.json "$APP/Contents/Resources/"   # os textos na língua da app (tools/textos)
 if [ "$ORT_OK" = "1" ]; then
   cp -R "$ORT_FW" "$APP/Contents/Frameworks/"
   cp ../android/app/src/main/assets/silero_vad.onnx "$APP/Contents/Resources/silero_vad.onnx"

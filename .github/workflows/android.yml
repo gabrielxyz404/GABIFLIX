@@ -79,7 +79,7 @@ jobs:
           cp tools/traducao/nativo/saida/android-arm64/libgfbergamot.so android/app/src/main/jniLibs/arm64-v8a/
           ls -la android/app/src/main/jniLibs/arm64-v8a
       - name: Testes JVM (classificação dos avisos de erro)
-        run: gradle -p android testReleaseUnitTest --no-daemon
+        run: python3 tools/textos/gerar.py --conferir && gradle -p android testReleaseUnitTest --no-daemon
       - name: Que releases publicar (pelos ficheiros mudados desde o que cada uma já publicou)
         id: decidir
         env:
@@ -111,6 +111,9 @@ jobs:
           v=$(python3 tools/versao/versao.py)
           echo "::notice::versão mostrada: $v (build ${{ github.run_number }})"
           echo "FRAMEPLAY_VERSION_NAME=$v" >> "$GITHUB_ENV"
+          # as novidades que o aviso da TV mostra (novidades/tv/<versão>.txt; sem ficheiro, fica vazio)
+          python3 tools/publicar/test_novidades.py
+          { echo "NOVIDADES_TV<<FIM_NOVIDADES"; python3 tools/publicar/novidades.py tv "$v"; echo "FIM_NOVIDADES"; } >> "$GITHUB_ENV"
       - name: Gerar os APK (universal + um leve por processador; sem assinatura, que vem a seguir com a chave dos segredos)
         if: steps.decidir.outputs.algum == '1'
         env:
@@ -173,6 +176,7 @@ jobs:
             Versão ${{ env.FRAMEPLAY_VERSION_NAME }}
             <!-- build 1.0.${{ github.run_number }} -->
             <!-- src ${{ github.sha }} -->
+            ${{ env.NOVIDADES_TV }}
             App da TV (Fire TV). Instale pelo Downloader: gabrielxyz404.github.io/${{ github.event.repository.name }}/tv
           files: |
             out/FramePlay.apk

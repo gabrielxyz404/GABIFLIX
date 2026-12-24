@@ -43,7 +43,7 @@ final class AudioPref {
             case "es": return Tr.t("Espanhol");
             case "fr": return Tr.t("Francês");
             case "it": return Tr.t("Italiano");
-            default: return Tr.t("Nenhuma");
+            default: return Tr.t("Qualquer");   // sem preferência (há sempre som e legendas)
         }
     }
 }

@@ -90,11 +90,11 @@ final class TrailerOverlayView: NSView, WKNavigationDelegate, WKUIDelegate {
     private let proxy = TrailerMessageProxy()
 
     private let loadingView = NSView()
-    private let loadingMsg = NSTextField(labelWithString: "A carregar o trailer…")
+    private let loadingMsg = NSTextField(labelWithString: Textos.t("A carregar o trailer…"))
     private let spinner = NSProgressIndicator()
     private let messageView = NSView()
-    private let messageTitle = NSTextField(labelWithString: TrailerLogic.unavailableTitle)
-    private let messageDetail = NSTextField(labelWithString: TrailerLogic.unavailableDetail)
+    private let messageTitle = NSTextField(labelWithString: Textos.t(TrailerLogic.unavailableTitle))
+    private let messageDetail = NSTextField(labelWithString: Textos.t(TrailerLogic.unavailableDetail))
     private let topBar = TrailerTopBar()
     private let bottomBar = NSView()
     private let stateLabel = NSTextField(labelWithString: "▶")
@@ -156,7 +156,8 @@ final class TrailerOverlayView: NSView, WKNavigationDelegate, WKUIDelegate {
         return t
     }
 
-    private func button(_ title: String, _ action: Selector) -> NSButton {
+    private func button(_ pt: String, _ action: Selector) -> NSButton {
+        let title = Textos.t(pt)
         let b = NSButton(title: title, target: self, action: action)
         b.bezelStyle = .rounded
         b.controlSize = .large
@@ -236,8 +237,8 @@ final class TrailerOverlayView: NSView, WKNavigationDelegate, WKUIDelegate {
         fs.controlSize = .regular
         let close = button("Fechar", #selector(closeTapped))
         close.controlSize = .regular
-        close.toolTip = "Fechar o trailer (Esc)"
-        fs.toolTip = "Ecrã inteiro (F)"
+        close.toolTip = Textos.t("Fechar o trailer (Esc)")
+        fs.toolTip = Textos.t("Ecrã inteiro (F)")
         close.sizeToFit(); fs.sizeToFit()
         close.autoresizingMask = [.minXMargin]
         fs.autoresizingMask = [.minXMargin]
@@ -257,7 +258,7 @@ final class TrailerOverlayView: NSView, WKNavigationDelegate, WKUIDelegate {
         stateLabel.textColor = .white
         stateLabel.backgroundColor = .clear
         bottomBar.addSubview(stateLabel)
-        titleLabel.stringValue = titleText.isEmpty ? "Trailer" : titleText + "  ·  Trailer"
+        titleLabel.stringValue = titleText.isEmpty ? Textos.t("Trailer") : titleText + "  ·  " + Textos.t("Trailer")
         titleLabel.font = .systemFont(ofSize: 18, weight: .semibold)
         titleLabel.textColor = .white
         titleLabel.lineBreakMode = .byTruncatingTail

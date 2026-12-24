@@ -36,9 +36,11 @@ public class TvHomeActivity extends TvBase {
 
     private static final int BG = 0xFF07070A;
     private int fundo = BG;   // o BG, ou preto com «Fundo preto puro» (lido ao abrir)
-    private static final int RED = 0xFFF2434D;   // «Play» do logo e o toque de vermelho do fundo
-    private static final int N = Services.ALL.size();
-    private static final int RECS = 5;           // destaques: os cinco primeiros serviços
+    private static final int RED = TvTopBar.RED;   // «Play» do logo e o toque de vermelho do fundo
+    private static final int UPDATE_PILL = 3;
+    private int N;
+    private static final int MAX_RECS = 5;
+    private int RECS = MAX_RECS;           // destaques: os cinco primeiros serviços
 
     private Abertura abertura;   // só no arranque a frio
     RecyclerView list;   // pacote: TvTestHooks (a fila de serviços)
@@ -48,7 +50,7 @@ public class TvHomeActivity extends TvBase {
     private Ui.IconBtn heroPlay, heroLater;
     private int heroPanelW;
     private FrameLayout.LayoutParams heroArtLp;   // a caixa da imagem do destaque: altura do destaque + a cauda que desvanece por trás dos serviços
-    private final View[] dotViews = new View[RECS];
+    private final View[] dotViews = new View[MAX_RECS];
     private final java.util.List<View> topBtns = new java.util.ArrayList<>();
     private View topLast;                 // o botão do topo onde o foco esteve por último
     private int lastFocused = 0;          // serviço selecionado por último (o foco volta a ele depois do destaque)
@@ -70,7 +72,7 @@ public class TvHomeActivity extends TvBase {
     private final Runnable warmNext = () -> {   // a imagem do destaque seguinte vai para o disco enquanto o foco descansa no destaque (nada novo no arranque)
         if (!alive() || !onHero()) return;
         int n = nextRec(recPos, 1);
-        Feature f = n >= 0 ? this.features.get(Services.ALL.get(n).id) : null;
+        Feature f = n >= 0 ? this.features.get(this.services.get(n).id) : null;
         if (f != null && !f.image.equals(heroImageUrl)) {
             try { com.bumptech.glide.Glide.with(TvImages.safe(getApplicationContext())).downloadOnly().load(f.image).submit(); } catch (Throwable ignored) {}
         }
@@ -106,7 +108,7 @@ public class TvHomeActivity extends TvBase {
         try {
             android.content.SharedPreferences p = getApplicationContext().getSharedPreferences(HERO_PREFS, MODE_PRIVATE);
             for (int i = 0; i < RECS; i++) {
-                Services.Service s = Services.ALL.get(i);
+                Services.Service s = services.get(i);
                 String j = p.getString("rec-" + s.id, null);
                 if (j == null) continue;
                 Feature f = fromMeta(s, new JSONObject(j));
@@ -206,6 +208,10 @@ public class TvHomeActivity extends TvBase {
         abertura = Abertura.preparar(this, b);   // arranque a frio: lê as imagens da abertura em paralelo com a construção da Início (montar() no fim do onCreate)
         TvTestHooks.init(this);   // só em builds de teste (GF_BENCH): site, API e biblioteca de mentira
         fundo = Ui.bg(this, BG);
+        services = HomeServices.shown(this);
+        N = services.size();
+        RECS = Math.min(MAX_RECS, N);
+        builtSig = signature();
         new Thread(io.github.gabrielxyz404.gabiflix.Site::resolve).start(); // descobre já qual endereço do site responde
         getWindow().setBackgroundDrawable(null);   // sem fundo da janela: o destaque (imagem opaca) e a parte de baixo (fundo opaco) cobrem tudo, e não se pinta o ecrã inteiro duas vezes
         LinearLayout root = new LinearLayout(this);
@@ -445,7 +451,7 @@ public class TvHomeActivity extends TvBase {
         // no arranque seguinte. Aqui só se apaga o ficheiro antigo da TV, que ficava à espera de ser mostrado.
         String crash = takeCrash(this);
         if (crash != null) android.util.Log.w("GFCRASH", "o app tinha fechado com um erro (enviado pelo CrashReporter): " + crash.split("\n")[0]);
-        TvTestHooks.play(this, getIntent());
+        if (b == null) TvTestHooks.play(this, getIntent());   // ao desenhar-se de novo (recreate) não repete o pedido dos testes
     }
 
     private static View.OnFocusChangeListener chain(final View.OnFocusChangeListener a, final View.OnFocusChangeListener b) {
@@ -456,7 +462,8 @@ public class TvHomeActivity extends TvBase {
 
     /** baixa já os dados do Início de cada catálogo (ao entrar, abre na hora) e o título em destaque de cada serviço */
     private void prefetch() {
-        for (Services.Service s : new java.util.ArrayList<>(Services.ALL)) prefetchOne(s);
+        prefetchedAt = android.os.SystemClock.elapsedRealtime();
+        for (Services.Service s : new java.util.ArrayList<>(services)) prefetchOne(s);
     }
 
     /**
@@ -465,7 +472,7 @@ public class TvHomeActivity extends TvBase {
      */
     private void prefetchOne(Services.Service s) {
         if (!loading.add(s.id)) return;      // já está a ser pedido
-        final int idx = Services.ALL.indexOf(s);
+        final int idx = services.indexOf(s);
         Net.async(() -> {
             Feature f = loadFeature(s);      // os dados do serviço (o erro sobe: é ele que dispara a nova tentativa)
             try {                            // o resto do Início do serviço fica já em memória; se isto falhar o destaque vale na mesma
@@ -510,7 +517,7 @@ public class TvHomeActivity extends TvBase {
     private int nextRec(int from, int dir) {
         for (int k = 1; k <= RECS; k++) {
             int p = ((from + dir * k) % RECS + RECS) % RECS;
-            Feature f = features.get(Services.ALL.get(p).id);
+            Feature f = features.get(services.get(p).id);
             if (f != null && f.meta != null) return p;
         }
         return -1;
@@ -536,7 +543,7 @@ public class TvHomeActivity extends TvBase {
         recPos = pos;
         paintDots();
         final int seq = ++heroSeq;
-        Services.Service s = Services.ALL.get(pos);
+        Services.Service s = services.get(pos);
         final Feature f = features.get(s.id);
         list.removeCallbacks(warmNext);
         if (f == null || f.meta == null) {   // ainda sem título deste serviço: o aviso, e o «Ver» abre o catálogo
@@ -584,7 +591,7 @@ public class TvHomeActivity extends TvBase {
 
     private void paintDots() {
         for (int i = 0; i < RECS; i++) {
-            Feature f = features.get(Services.ALL.get(i).id);
+            Feature f = features.get(services.get(i).id);
             dotViews[i].setVisibility(f != null && f.meta != null || i == recPos ? View.VISIBLE : View.GONE);
             ((GradientDrawable) dotViews[i].getBackground()).setColor(i == recPos ? 0xFFFFFFFF : 0x66FFFFFF);
         }
@@ -622,13 +629,13 @@ public class TvHomeActivity extends TvBase {
 
     private void paintLater(boolean in) { heroLater.setLabel(in ? Tr.t("Na lista") : Tr.t("Mais Tarde")); heroLater.setIcon(in ? "check" : "plus"); }
 
-    private Feature current() { return recPos < 0 ? null : features.get(Services.ALL.get(recPos).id); }
+    private Feature current() { return recPos < 0 ? null : features.get(services.get(recPos).id); }
 
     /** «Ver»: abre o título e começa a ver (como na página de serviço); sem título, abre o catálogo do serviço */
     private void openRec() {
         if (recPos < 0) return;
         Feature f = current();
-        Services.Service s = Services.ALL.get(recPos);
+        Services.Service s = services.get(recPos);
         if (f == null || f.meta == null) { openService(s.id); return; }
         Intent i = new Intent(this, TvDetailActivity.class);
         i.putExtra("meta", f.meta.toString());
@@ -779,6 +786,7 @@ public class TvHomeActivity extends TvBase {
     /** setas: destaque ↓ serviços ↓ Continuar a ver (↑ volta ao mesmo serviço, ↑ outra vez ao destaque); nas pontas das filas o foco não salta */
     @Override
     public boolean dispatchKeyEvent(KeyEvent e) {
+        if (e.getAction() == KeyEvent.ACTION_DOWN) touched = true;
         if (abertura != null && abertura.ativa()) {   // qualquer tecla (OK, Voltar...) salta a abertura e não chega à Início
             if (e.getAction() == KeyEvent.ACTION_DOWN) abertura.salta();
             return true;
@@ -829,15 +837,23 @@ public class TvHomeActivity extends TvBase {
     @Override
     protected void onResume() {
         super.onResume();
+        updatePill();
         // «Quem está a ver?» sempre ao abrir (e depois de entrar na conta): sem perfil escolhido nada se lê da biblioteca
         if (Conta.loggedIn(this) && !Conta.isTestLogin(this) && !Perfis.has()) { startActivity(new Intent(this, TvProfilesActivity.class)); return; }
         if (builtLang != null && !builtLang.equals(Tr.lang())) { recreate(); return; }   // o perfil escolhido tem outra língua da app: a Início desenha-se de novo
+        if (builtSig != null && !builtSig.equals(signature())) { recreate(); return; }   // outros serviços, outra ordem ou outro fundo
+        if (android.os.SystemClock.elapsedRealtime() - prefetchedAt > Net.TTL_MS) prefetch();   // os catálogos recarregam-se sozinhos (a app fica dias aberta no Fire TV)
         list.removeCallbacks(rotate);
         list.postDelayed(rotate, ROTATE_MS);
         if (recReal) { Feature f = current(); if (f != null && f.meta != null) paintLater(Conta.inLibrary(this, TvImages.idOf(f.meta))); }   // a ficha pode ter posto ou tirado o título da lista
         // ao voltar de um título o Continuar a ver pode ter mudado. Se acabou de se ver um vídeo, o progresso está a ser entregue à conta: a fila refaz-se
         // UMA vez, quando ele estiver gravado (onProgressSaved); pedir já a biblioteca era pedir tudo duas vezes (e a primeira trazia o estado de antes da gravação)
         if (!progressPending()) loadContinue();
+        front = true;
+        touched = false;
+        avisoHandler.removeCallbacks(avisoCheck);
+        avisoCheck.run();
+        avisoMarcar.run();
     }
 
     @Override
@@ -871,6 +887,9 @@ public class TvHomeActivity extends TvBase {
     @Override
     protected void onPause() {
         super.onPause();
+        front = false;
+        avisoHandler.removeCallbacks(avisoCheck);
+        avisoHandler.removeCallbacks(avisoShow);
         if (abertura != null) { abertura.limpar(); abertura = null; }
         list.removeCallbacks(rotate);
         list.removeCallbacks(warmNext);
@@ -935,14 +954,14 @@ public class TvHomeActivity extends TvBase {
             });
             f.setOnClickListener(v -> {
                 int p = h.getBindingAdapterPosition();
-                if (p >= 0) openService(Services.ALL.get(p).id);
+                if (p >= 0) openService(services.get(p).id);
             });
             return h;
         }
 
         @Override
         public void onBindViewHolder(@NonNull CH h, int position) {
-            Services.Service s = Services.ALL.get(position);
+            Services.Service s = services.get(position);
             int[] look = look(s.id);
             Context c = h.itemView.getContext();
             // cartão liso numa só cor do serviço (sem degradês nem reflexos: uma só cor é quase de graça a cada quadro) com o aro claro do foco por cima
@@ -982,138 +1001,62 @@ public class TvHomeActivity extends TvBase {
         return weight >= 800 ? Ui.interXBold(c) : Ui.inter(c, weight >= 600);
     }
 
-    private String sheetAvatar;   // só enquanto a folha da conta se desenha
     private String builtLang;     // língua em que esta Início desenhou os textos
+    private String builtSig;      // fundo e serviços com que foi desenhada (as Definições podem mudá-los)
+    private java.util.List<Services.Service> services;   // os do perfil, na ordem dele (HomeServices)
+    private long prefetchedAt;
 
-    void onAccount() {
+    // o aviso de versão nova: só depois do perfil escolhido, com o Início à frente e antes de a pessoa carregar em algo (senão fica para a próxima vez)
+    private boolean front, touched;
+    private final android.os.Handler avisoHandler = new android.os.Handler(android.os.Looper.getMainLooper());
+    private final Runnable avisoShow = this::tryNotice;
+    /** (re)marca o aviso para daqui a 1,5 s: ao chegar ao Início, quando a publicação acaba de ser lida e quando a janela ganha o foco */
+    private final Runnable avisoMarcar = () -> {
+        avisoHandler.removeCallbacks(avisoShow);
+        if (front) avisoHandler.postDelayed(avisoShow, 1500);
+    };
+
+    @Override
+    public void onWindowFocusChanged(boolean has) {
+        super.onWindowFocusChanged(has);
+        if (has) avisoMarcar.run();
+    }
+    private final Runnable avisoCheck = new Runnable() {
+        @Override public void run() {
+            AvisoTv.check(getApplicationContext(), avisoMarcar);
+            avisoHandler.postDelayed(this, 30 * 60 * 1000L);   // a regra das 6 horas está no AvisoTv
+        }
+    };
+
+    private void tryNotice() {
+        avisoHandler.removeCallbacks(avisoShow);
+        if (!front || touched || !alive()) return;
+        if (Conta.loggedIn(this) && !Conta.isTestLogin(this) && !Perfis.has()) return;
+        if (abertura != null && abertura.ativa()) { avisoHandler.postDelayed(avisoShow, 1000); return; }
+        if (!hasWindowFocus() || AvisoTv.pending(this) == null) return;   // com uma janela por cima, não
+        startActivity(new Intent(this, TvUpdateActivity.class));
+    }
+
+    @Override
+    public void onUserInteraction() {
+        super.onUserInteraction();
+        touched = true;
+    }
+
+    private String signature() { return Ui.amoled(this) + "|" + HomeServices.load(this).visible(); }
+
+    /** «Perfil»: com conta abre as Definições; sem conta, a entrada */
+    void onAccount() { onAccount(null); }
+
+    void onAccount(String page) {
         if (!Conta.loggedIn(this)) { startActivity(new Intent(this, TvLoginActivity.class)); return; }
-        final boolean rateOn = io.github.gabrielxyz404.gabiflix.PlayerActivity.readMatchRate(this);
-        // o interruptor da cadência (a TV passa para os 24 Hz do filme enquanto ele carrega); ligado por omissão. É um interruptor desenhado (ligado/desligado à vista) e não fecha a folha.
-        // O perfil em uso (avatar e nome) vem em cima; «Trocar de perfil» e «Perfis (N de 5)» (Definições dos perfis) logo a seguir.
-        final org.json.JSONObject pr = Perfis.current();
-        if (pr != null) sheetAvatar = pr.optString("avatar", "a1");
-        final String title = pr != null ? pr.optString("name") : Conta.label(this);
-        final String sub = pr != null ? Conta.label(this) : "";
-        sheet(title, sub, new String[]{Tr.t("Ajustar a TV ao filme"), Tr.t("Trocar de perfil"), Tr.f("Perfis (%d de %d)", Perfis.list().size(), Perfis.MAX), Tr.t("Língua do áudio") + ": " + AudioPref.label(AudioPref.current(this)), Tr.t("Fundo preto puro") + ": " + (Ui.amoled(this) ? Tr.t("Ligado") : Tr.t("Desligado")), Tr.t("Sair da conta"), Tr.t("Fechar")},
-                new Runnable[]{null, () -> startActivity(new Intent(this, TvProfilesActivity.class).putExtra("switching", true)), () -> startActivity(new Intent(this, TvProfilesActivity.class).putExtra("manage", true)), this::chooseAudioLang, () -> { Ui.setAmoled(this, !Ui.amoled(this)); recreate(); }, this::confirmLogout, null}, 0, rateOn);
-        sheetAvatar = null;
+        startActivity(new Intent(this, TvSettingsActivity.class).putExtra("page", page));
     }
 
-    /** «Língua do áudio preferida»: as fontes com esta língua aparecem primeiro e «Tocar a melhor» prefere-as. É a do perfil em uso, gravada na conta (o leitor usa a mesma). A atual leva «✓». */
-    private void chooseAudioLang() {
-        if (!alive()) return;
-        final String cur = AudioPref.current(this);
-        final int n = AudioPref.CODES.length;
-        String[] labels = new String[n + 1];
-        Runnable[] acts = new Runnable[n + 1];
-        int focus = 0;
-        for (int i = 0; i < n; i++) {
-            final String code = AudioPref.CODES[i];
-            labels[i] = (code.equals(cur) ? "✓   " : "") + AudioPref.label(code);
-            acts[i] = () -> { saveAudioLang(code); onAccount(); };
-            if (code.equals(cur)) focus = i;
-        }
-        labels[n] = Tr.t("Cancelar");
-        sheet(Tr.t("Língua do áudio preferida"), Tr.t("As fontes com esta língua aparecem primeiro."), labels, acts, focus);
-    }
-
-    /** vale já (fontes e leitor) e grava no perfil em uso; se a gravação falhar volta o valor antigo e diz porquê. Só vai o id e o áudio: o resto do perfil fica como está. */
-    private void saveAudioLang(final String code) {
-        final android.content.Context c = getApplicationContext();
-        final String id = Perfis.id();
-        final String old = id == null ? null : Perfis.putAudio(id, code, null);
-        AudioPref.set(c, code);
-        if (old == null || old.equals(code)) return;
-        Net.async(() -> Conta.profileUpdate(c, new org.json.JSONObject().put("id", id).put("audioLang", code)), (res, e) -> {
-            if (e == null && res != null) return;
-            if (Perfis.putAudio(id, old, code) != null && id.equals(Perfis.id())) AudioPref.set(c, old);
-            android.widget.Toast.makeText(c, Tr.t("Sem ligação. Tenta outra vez."), android.widget.Toast.LENGTH_LONG).show();
-        });
-    }
-
-    /**
-     * Sem conta não há fontes nem "Continuar a ver", e voltar a entrar exige escrever o e-mail e a palavra-passe com o comando: um OK sem querer não pode acabar a
-     * sessão. Segunda folha, com o foco em "Cancelar".
-     */
-    private void confirmLogout() {
-        if (!alive()) return;
-        sheet(Tr.t("Sair da conta?"), Tr.t("Vai ser preciso o e-mail e a palavra-passe para voltar a entrar."), new String[]{Tr.t("Cancelar"), Tr.t("Sair")},
-                new Runnable[]{null, () -> { Conta.logout(this); loadContinue(); }}, 0);
-    }
-
-    /**
-     * Folha de opções sem pôster, com o mesmo desenho do TvSheet (fundo escurecido, cartão arredondado, botões em pílula, entrada com um pequeno zoom), no lugar
-     * da caixa cinzenta do sistema. Voltar fecha. {@code focus} é o botão que fica selecionado.
-     */
-    private void sheet(String title, String subtitle, String[] labels, Runnable[] actions, int focus) { sheet(title, subtitle, labels, actions, focus, null); }
-
-    /** {@code toggle != null}: a primeira linha é um interruptor com esse estado (carregar OK troca, grava e a folha fica aberta) */
-    private void sheet(String title, String subtitle, String[] labels, Runnable[] actions, int focus, final Boolean toggle) {
-        if (!alive()) return;
-        final android.app.Dialog d = new android.app.Dialog(this, android.R.style.Theme_Translucent_NoTitleBar_Fullscreen);
-        FrameLayout dim = new FrameLayout(this);
-        dim.setBackgroundColor(0xCC000000);
-        LinearLayout card = new LinearLayout(this);
-        card.setOrientation(LinearLayout.VERTICAL);
-        card.setPadding(Ui.dp(this, 30), Ui.dp(this, 28), Ui.dp(this, 30), Ui.dp(this, 20));
-        card.setBackground(Ui.round(0xFF16161A, Ui.dp(this, 22)));
-        TextView t = Ui.text(this, title, 24, false, Ui.TEXT);
-        outfit(t, 600);
-        t.setMaxLines(2);
-        t.setEllipsize(TextUtils.TruncateAt.END);
-        LinearLayout titles = new LinearLayout(this);
-        titles.setOrientation(LinearLayout.VERTICAL);
-        titles.addView(t);
-        if (subtitle != null && !subtitle.isEmpty()) {
-            TextView st = Ui.text(this, subtitle, 15, false, Ui.MUTED);
-            outfit(st, 400);
-            st.setPadding(0, Ui.dp(this, 6), 0, 0);
-            titles.addView(st);
-        }
-        if (sheetAvatar != null) {   // o avatar do perfil em uso ao lado do nome
-            LinearLayout head = new LinearLayout(this);
-            head.setOrientation(LinearLayout.HORIZONTAL);
-            head.setGravity(Gravity.CENTER_VERTICAL);
-            head.addView(new Avatars.AvatarView(this, sheetAvatar), new LinearLayout.LayoutParams(Ui.dp(this, 64), Ui.dp(this, 64)));
-            LinearLayout.LayoutParams tl = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
-            tl.leftMargin = Ui.dp(this, 16);
-            head.addView(titles, tl);
-            card.addView(head);
-        } else card.addView(titles);
-        card.addView(Ui.space(this, 1, 18));
-        final View[] btn = new View[labels.length];
-        for (int i = 0; i < labels.length; i++) {
-            final Runnable act = actions[i];
-            final View b;
-            if (i == 0 && toggle != null) {
-                final LinearLayout row = Ui.switchRow(this, labels[i], toggle);
-                row.setOnClickListener(v -> {
-                    boolean now = !io.github.gabrielxyz404.gabiflix.PlayerActivity.readMatchRate(this);
-                    io.github.gabrielxyz404.gabiflix.PlayerActivity.storeMatchRate(this, now);
-                    Ui.setSwitchRow(row, now);
-                });
-                b = row;
-            } else {
-                TextView pb = Ui.pill(this, labels[i]);
-                outfit(pb, 600);
-                pb.setOnClickListener(v -> { d.dismiss(); if (act != null) act.run(); });
-                b = pb;
-            }
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-            lp.bottomMargin = Ui.dp(this, 10);
-            card.addView(b, lp);
-            btn[i] = b;
-        }
-        dim.addView(card, new FrameLayout.LayoutParams(Ui.dp(this, 440), ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER));
-        d.setContentView(dim);
-        dim.setAlpha(0f);
-        card.setScaleX(0.94f);
-        card.setScaleY(0.94f);
-        d.setOnShowListener(x -> {
-            dim.animate().alpha(1f).setDuration(160).start();
-            card.animate().scaleX(1f).scaleY(1f).setDuration(200).setInterpolator(new android.view.animation.DecelerateInterpolator()).start();
-            btn[Math.max(0, Math.min(focus, btn.length - 1))].requestFocus();
-        });
-        d.show();
+    /** com conta, «Procurar atualização» vive em Definições > Sobre; sem conta continua no topo (é o único sítio onde se chega) */
+    private void updatePill() {
+        View v = topBtns.get(UPDATE_PILL);
+        v.setVisibility(Conta.loggedIn(this) ? View.GONE : View.VISIBLE);
+        if (topLast == v && v.getVisibility() != View.VISIBLE) topLast = topBtns.get(0);
     }
 }
