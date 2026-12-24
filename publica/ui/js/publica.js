@@ -36,7 +36,11 @@
         'Este addon já está neste aparelho.': { en: 'This addon is already on this device.', es: 'Este addon ya está en este dispositivo.', fr: 'Cet addon est déjà sur cet appareil.', de: 'Dieses Addon ist bereits auf diesem Gerät.' },
         'Protegido: não se pode remover': { en: 'Protected: it cannot be removed', es: 'Protegido: no se puede quitar', fr: 'Protégé : impossible à supprimer', de: 'Geschützt: kann nicht entfernt werden' },
         'Sai deste aparelho.': { en: 'It is removed from this device.', es: 'Se quita de este dispositivo.', fr: 'Il est retiré de cet appareil.', de: 'Es wird von diesem Gerät entfernt.' },
-        'Voltou a este aparelho': { en: 'Back on this device', es: 'Vuelve a estar en este dispositivo', fr: 'De retour sur cet appareil', de: 'Wieder auf diesem Gerät' }
+        'Voltou a este aparelho': { en: 'Back on this device', es: 'Vuelve a estar en este dispositivo', fr: 'De retour sur cet appareil', de: 'Wieder auf diesem Gerät' },
+        'Entrar com código': { en: 'Sign in with a code', es: 'Entrar con código', fr: 'Se connecter avec un code', de: 'Mit Code anmelden' },
+        'Escreve ou cola o código que te deram.': { en: 'Type or paste the code you were given.', es: 'Escribe o pega el código que te dieron.', fr: 'Saisissez ou collez le code reçu.', de: 'Gib den erhaltenen Code ein oder füge ihn ein.' },
+        'Código': { en: 'Code', es: 'Código', fr: 'Code', de: 'Code' },
+        'O código tem 12 letras e números.': { en: 'The code has 12 letters and numbers.', es: 'El código tiene 12 letras y números.', fr: 'Le code comporte 12 lettres et chiffres.', de: 'Der Code hat 12 Buchstaben und Zahlen.' }
     };
     FP.t = function (k, v) {
         if (FP.api.local && FP.api.local() && APARELHO[k]) { var a = APARELHO[k]; return (APT[a] || {})[FP.lang()] || a; }

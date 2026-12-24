@@ -58,3 +58,16 @@ html[data-fp-ini="phone"] .fp-pub-chips { margin-top: 12px; }
 .fp-sur-pill:not([hidden]) ~ .fp-sur-pill { margin-left: 0; }
 /* Mac: o foco do campo de endereço é o contorno arredondado da caixa; sem o retângulo reto por dentro (mac.css força-o com !important) */
 html[data-fp-app="mac"] .fp-ap-field input:focus-visible { outline: none !important; }
+/* aviso: faixa em baixo, acima da barra de navegação */
+.fp-av { position: fixed; z-index: 20000; left: 50%; bottom: calc(var(--safe-area-inset-bottom, 0px) + 92px); transform: translateX(-50%); display: flex; align-items: center; gap: 14px; width: max-content; max-width: min(460px, calc(100vw - 32px)); padding: 12px 10px 12px 18px; border-radius: 14px; background: #F4F4F6; color: #0B0B0F; box-shadow: 0 12px 32px rgba(0, 0, 0, .5); }
+.fp-av.is-error { background: #3A1216; color: #fff; }
+.fp-av-txt { display: flex; flex-direction: column; gap: 2px; min-width: 0; font-size: 14px; line-height: 1.35; }
+.fp-av-x { flex: none; display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; border: 0; border-radius: 10px; background: none; color: inherit; cursor: pointer; }
+.fp-av-x:focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }
+@media (min-width: 701px) { .fp-av { bottom: 32px; } }
+/* entrada só com código */
+.fp-en-form { display: flex; flex-direction: column; gap: 10px; width: min(360px, 100%); }
+.fp-en-campo { height: 56px; border: 1px solid rgba(255, 255, 255, .24); border-radius: 12px; background: rgba(255, 255, 255, .05); color: #fff; font: 600 20px/1 ui-monospace, monospace; letter-spacing: 2px; text-align: center; }
+.fp-en-campo:focus { outline: 2px solid #fff; outline-offset: 2px; }
+.fp-en-erro { min-height: 20px; margin: 0; color: #F87171; font-size: 14px; text-align: center; }
+.fp-en-sem { min-height: 44px; border: 0; background: none; color: rgba(255, 255, 255, .7); font: 600 14px/1 inherit; cursor: pointer; }

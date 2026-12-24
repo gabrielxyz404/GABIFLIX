@@ -174,6 +174,13 @@ def sem_conta(b, forma):
     certo(forma + ': a licença abre', len(pg.locator('.fp-sobre-txt').first.inner_text()) > 5000)
     vai(pg, 'pub', '#/login', 1500)
     certo(forma + ': sem servidor, «entrar» diz que as contas não estão abertas', pg.locator('[data-fp=pub-contas]').count() == 1)
+    # o que vinha do Stremio não vai na pública
+    css = pg.evaluate("fetch('css/base.css').then(function(r){return r.text()}).then(function(a){return fetch('css/addons.css').then(function(r){return r.text()}).then(function(b){return a+b})})")
+    certo(forma + ': sem as regras antigas do diálogo, dos avisos e da entrada', not re.search(r'\.fp-(intro|toast|md)(?![a-z])', css))
+    raiz = pg.evaluate("fetch('../index.html').then(function(r){return r.text()})") + pg.evaluate("fetch('../manifest.json').then(function(r){return r.text()})")
+    certo(forma + ': index e manifest próprios', 'apple-mobile-web-app-status-bar-style' not in raiz and 'launch_handler' not in raiz)
+    pg.evaluate("FP.toast('error', 'Aviso de prova', 'Texto do aviso')")
+    certo(forma + ': o aviso novo aparece em baixo', pg.locator('.fp-av').bounding_box()['y'] > pg.viewport_size['height'] / 2)
     vai(pg, 'pub', '#/addons', 1500)
     legendas = pg.evaluate("""FP.addons.subtitleBases([{transportUrl:'https://opensubtitles-v3.strem.io/manifest.json',manifest:{name:'OpenSubtitles',types:['movie'],resources:['subtitles'],idPrefixes:['tt']}}],'movie','tt1').length""")
     certo(forma + ': o OpenSubtitles que a pessoa juntar conta para as legendas', legendas == 1, legendas)
@@ -183,6 +190,16 @@ def sem_conta(b, forma):
 
 def sobe_para_a_conta(b):
     ctx, pg, st = abre(b, 'phone', local=[addon()])
+    vai(pg, 'pubc')
+    vai(pg, 'pubc', '#/login', 1500)
+    certo('conta: a entrada pede só o código', pg.locator('[data-fp=login-code]').count() == 1 and pg.locator('input[type=password], input[type=email]').count() == 0, pg.url)
+    pg.fill('[data-fp=login-code]', 'abcd efgh')
+    pg.click('.fp-en-form button')
+    certo('conta: código curto dá erro', '12' in pg.locator('.fp-en-erro').inner_text() and pg.locator('[data-fp=login-code]').input_value() == 'ABCD-EFGH')
+    pg.screenshot(path='/tmp/pub-entrar.png')
+    pg.evaluate("FP.toast('success', 'Addon adicionado', 'O meu addon')")
+    pg.wait_for_timeout(300)
+    pg.screenshot(path='/tmp/pub-aviso.png')
     vai(pg, 'pubc')
     pg.evaluate("""localStorage.setItem('fp.local.lib.l1', JSON.stringify({tt0816692:{_id:'tt0816692',name:'Interstellar',type:'movie',removed:false,temp:false,_mtime:'2026-12-20T00:00:00.000Z',state:{timeOffset:60000,duration:600000}}}))""")
     st.lib = []

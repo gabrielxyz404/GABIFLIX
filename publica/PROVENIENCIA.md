@@ -32,6 +32,15 @@ Limites: a comparação apanha cópia de texto e de ficheiros, não apanha códi
 
 `fonts/TwemojiFlags.woff2` é igual ao do Stremio, mas é uma letra de terceiros (bandeiras Twemoji, CC BY 4.0), não código deles. Fica creditada no «Sobre».
 
+**Estado (24/12): tratado na pública.** A tabela acima descreve a árvore do repositório, de onde a privada continua a sair. Na edição pública montada:
+
+- `manifest.json` e `index.html` da raiz são próprios (`publica/raiz/`);
+- o diálogo `.fp-md-*` não tinha quem o chamasse: o código e o CSS saem;
+- os avisos são outros (`publica/ui/js/toast.js`, faixa em baixo, `.fp-av`);
+- a entrada é outra, só com código (`publica/ui/js/v-login.js`); `css/login.css` e as regras `.fp-intro-*` saem.
+
+`tools/publica/provar_web.py` falha se as regras antigas, o `manifest` ou o `index` antigos voltarem à montagem.
+
 ## 2. Dúvida: escrito para ficar igual à app de então
 
 Entre 1 e 7/12 a interface própria (`ui/`) foi escrita para ficar igual, píxel a píxel, à app de então, que era o Stremio Web compilado com camadas próprias (`gabiflix/*.js`, `*.css`). Cerca de 1470 linhas dos commits dessa fase («paridade», «idênticos») ainda existem. Não há texto igual ao do Stremio, mas o histórico não separa o que imitava o Stremio do que imitava as camadas próprias.
@@ -69,7 +78,6 @@ Sem coincidências além das genéricas e sem commit de origem no Stremio: leito
 
 ## Trabalho que falta, por ordem
 
-1. Reescrever `manifest.json` e o `index.html` da raiz na montagem da pública (pequeno).
-2. Desenhar de novo a janela de diálogo, os avisos e a base da entrada (pequeno, cerca de 80 linhas).
-3. Decisão do dono sobre a secção 2: aceitar como próprio ou reescrever de raiz sem olhar para o actual (médio a grande: ficha, barra, menu e armazenamento).
-4. O texto «deriva do Stremio Web» do «Sobre» e o `README.md` ficam até haver essa decisão.
+1. Secção 1: feito na pública (ver acima).
+2. Secção 2 (decisão do dono, 24/12: não é aceite como está): reescrever tudo a partir de uma especificação do comportamento (`publica/especificacao/`), por quem não viu o código antigo. Primeiro os ecrãs que eram do Stremio (barra, menu, addons, lista) e o armazenamento.
+3. O texto «deriva do Stremio Web» do «Sobre» e o `README.md` ficam até isso acabar.

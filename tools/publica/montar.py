@@ -11,7 +11,7 @@ O Android usa isto com FRAMEPLAY_EDICAO=publica (android/app/build.gradle).
 import hashlib, json, os, re, shutil, sys
 
 RAIZ = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
-FORA = ['js/v-service.js', 'js/logos.js', 'js/similar.js', 'js/offline.js', 'css/trailers.css', 'css/offline.css', 'LEIA-ME.md']
+FORA = ['js/v-service.js', 'js/logos.js', 'js/similar.js', 'js/offline.js', 'css/trailers.css', 'css/offline.css', 'css/login.css', 'LEIA-ME.md']
 # os dois valores próprios da edição: o servidor de contas da pública (noutra conta; vazio = «as contas ainda não estão abertas») e o nosso servidor
 # das fichas do TMDB (é ele que guarda a chave; vazio = desligado)
 CONTAS = os.environ.get('FRAMEPLAY_CONTAS_URL', '').rstrip('/')
@@ -40,7 +40,6 @@ REMENDOS = {
                  (r"\.replace\(/\(images\\\.justwatch.*?'\$1s718\$2'\)", '')],
     'js/v-home.js': [(r'var WEB = \{.*?(?=FP\.continueCard = continueCard)', ''),
                      (r'return FP\.app \? FP\.inicio\(\) : webHome\(\);', 'return FP.inicio();')],
-    'js/v-login.js': [(r"\['netflix', 'disney', 'hbo', 'prime'\]", '[]')],
     'js/v-search.js': [(r'tmSearch\(splitYear\(term\)\.name, tctl\)', 'Promise.resolve({ items: [], lists: [], person: null })'),
                        (r"if \(/\^tt\\d\+\$/\.test\(m\.id \|\| ''\)\) add\('https://images\.metahub[^\n]*", '')],
     'js/v-detail.js': [(r"else if \(whereDone\) \{ var cn = el\('span', null, 'CineTime'\);[^\n]*?ph\.svc\.appendChild\(cn\); \}", ''),
@@ -49,7 +48,8 @@ REMENDOS = {
                        (r'Torrent: só toca com Real-Debrid no addon', 'Torrent: sem ligação direta, não toca')],
     'js/addons.js': [(r" \|\| /\^https\?:\\/\\/opensubtitles-v3[^\n]*?\.test\(b\)\) return;", ') return;'),
                      (r"meta\(type, id\)\.then\(function \(m\) \{\n            var src", "FP.addons.meta(type, id).then(function (m) {\n            var src")],
-    'js/v-addons.js': [(r"        \[/\^opensubtitles v3 addon/i, FP\.t\('Dá legendas do OpenSubtitles em muitas línguas\.'\)\]\n", '')],
+    'js/v-addons.js': [(r'(?s)    // \{ cls, title, body \(nó\).*?    FP\.modal = modal;\n', ''),
+                       (r"querySelectorAll\('\.fp-toast'\)", "querySelectorAll('.fp-av')"),(r"        \[/\^opensubtitles v3 addon/i, FP\.t\('Dá legendas do OpenSubtitles em muitas línguas\.'\)\]\n", '')],
     # trailer: o leitor do YouTube à vista e inteiro (sem a capa de «A carregar»), com as ligações dele a funcionar e a ligação aos termos
     'js/trailer.js': [(r"stage\.appendChild\(load\);", "var tos = el('a', 'fp-tr-tos', FP.t('Termos de Serviço do YouTube')); tos.href = 'https://www.youtube.com/t/terms'; tos.target = '_blank'; tos.rel = 'noopener noreferrer';"),
                       (r"'allow-scripts allow-same-origin'", "'allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox'"),
@@ -144,12 +144,28 @@ def versoes(ui):
     escrever(p, t)
 
 
+# Regras de desenho que vinham do Stremio (diálogo, avisos, base da entrada): não vão na pública, que tem as suas (publica.css)
+VELHAS = re.compile(r'\.fp-(?:intro|toast|md)(?![a-z])')
+
+
+def sem_regras(t):
+    t = re.sub(r'@keyframes fp-intro-in\s*\{(?:[^{}]*\{[^{}]*\})*[^{}]*\}', '', t)
+
+    def regra(m):
+        if not VELHAS.search(m.group(1)):
+            return m.group()
+        fica = [x for x in m.group(1).split(',') if not VELHAS.search(x)]
+        return ','.join(fica) + m.group(2) if fica else ''
+    return re.sub(r'([^{}]+)(\{[^{}]*\})', regra, t)
+
+
 def web(destino):
     shutil.rmtree(destino, ignore_errors=True)
     for d in ('fonts', 'images', 'favicons', 'ui'):
         shutil.copytree(os.path.join(RAIZ, d), os.path.join(destino, d))
-    for f in ('index.html', 'manifest.json', 'service-worker.js'):
-        shutil.copy(os.path.join(RAIZ, f), destino)
+    shutil.copy(os.path.join(RAIZ, 'service-worker.js'), destino)
+    for f in ('index.html', 'manifest.json'):   # os da pública são próprios (publica/PROVENIENCIA.md)
+        shutil.copy(os.path.join(RAIZ, 'publica', 'raiz', f), destino)
     ui = os.path.join(destino, 'ui')
     for f in FORA:
         os.remove(os.path.join(ui, f))
@@ -176,7 +192,7 @@ def web(destino):
             if n.endswith('.js'):
                 escrever(p, sem_comentarios_js(ler(p)))
             elif n.endswith('.css'):
-                t = re.sub(r'/\*.*?\*/', '', ler(p), flags=re.S)
+                t = sem_regras(re.sub(r'/\*.*?\*/', '', ler(p), flags=re.S))
                 t = re.sub(r'(?m)^[^\n{}]*\[data-fp-marca[^\n{}]*\{[^\n{}]*\}[^\n]*\n', '', t)
                 escrever(p, re.sub(r'\n\s*\n+', '\n', t))
     escrever(os.path.join(ui, 'index.html'), indice(ler(os.path.join(ui, 'index.html'))))
