@@ -1,7 +1,7 @@
 // Rotas por # (#/ , #/login , #/servico/<id> , #/detail/<tipo>/<id>[/<episódio>]). Cada vista devolve { el, destroy }. A rolagem volta ao sítio ao regressar.
 (function (w) {
     'use strict';
-    var FP = w.FP, routes = [], cur = null, mount = null, scrolls = {}, lastKey = '', token = 0, OLD = { metadetails: 1, intro: 1, continuewatching: 1, discover: 1 };
+    var FP = w.FP, routes = [], cur = null, mount = null, scrolls = {}, lastKey = '', token = 0, hadSession = false, wanted = '', OLD = { metadetails: 1, intro: 1, continuewatching: 1, discover: 1 };
 
     function parse() {
         var h = location.hash.replace(/^#/, '') || '/';
@@ -19,6 +19,15 @@
     function render() {
         addonLink();
         var r = parse(), key = r.path;
+        // sem sessão só há a Entrada: qualquer outro endereço passa a ser o dela, já (sem desenhar nada antes). O pedido numa ligação direta fica para depois de entrar;
+        // depois de uma sessão terminada não se guarda nada (quem entrar a seguir pode ser outra pessoa).
+        if (FP.api.signedIn()) hadSession = true;
+        else if ((r.parts[0] || '') !== 'login') {
+            if (!hadSession && r.path !== '/' && !OLD[r.parts[0]] && r.parts[0] !== 'perfis') wanted = location.hash;
+            history.replaceState(history.state, '', location.pathname + location.search + '#/login');
+            if (cur && lastKey === '/login') return;   // já lá está: não se deita fora o que se escreveu
+            r = parse(); key = r.path;
+        }
         // mesma página, só mudou o que vem depois do ? : a vista atualiza-se sem se reconstruir
         if (cur && cur.update && key === lastKey && cur.update()) return;
         if (lastKey) scrolls[lastKey] = w.scrollY;
@@ -29,7 +38,6 @@
         var name = r.parts[0] || ''; if (OLD[name]) name = '';
         if (FP.api.signedIn() && name === 'login') { location.replace('#/'); return; }
         // «Quem está a ver?»: com sessão e sem perfil escolhido nesta janela, tudo passa primeiro pelo ecrã dos perfis (a ligação pedida fica para depois)
-        if (name === 'perfis' && !FP.api.signedIn()) { location.replace('#/login'); return; }
         if (FP.api.signedIn() && FP.profiles && !FP.profiles.id() && name !== 'perfis' && name !== 'login') { FP.profiles.after = location.hash; location.replace('#/perfis'); return; }
         // sem rede (cópia da app): escolhido o perfil, o que há para ver são as transferências
         if (FP.offline && FP.api.signedIn() && FP.profiles.id() && name !== 'transferencias' && name !== 'perfis') { location.replace('#/transferencias'); return; }
@@ -51,6 +59,8 @@
         start: function (el) { mount = el; w.addEventListener('hashchange', render); render(); },
         go: function (hash) { if (location.hash === hash) render(); else location.hash = hash; },
         back: function () { if (history.length > 1 && lastKey !== '/') history.back(); else FP.router.go('#/'); },
-        refresh: render
+        refresh: render,
+        /** para onde ir depois de entrar: o endereço pedido antes da Entrada, ou o Início */
+        entered: function () { var h = wanted || '#/'; wanted = ''; return h; }
     };
 })(window);

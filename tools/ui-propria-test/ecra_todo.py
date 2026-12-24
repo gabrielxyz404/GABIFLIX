@@ -12,7 +12,7 @@ import common
 from trailer_tel import prep as trailer_prep
 os.makedirs(OUT, exist_ok=True)
 INJ = "(function(){function a(){var d=document.documentElement;if(!d)return false;d.style.setProperty('--gf-inset-top','%dpx');d.style.setProperty('--gf-inset-bottom','24px');return true}if(!a()){var o=new MutationObserver(function(){if(a())o.disconnect()});o.observe(document,{childList:true})}})();"
-HEADS = ".fp-top, .fp-ini-top, .fp-vd-top, .fp-tr-head, .fp-fs-head, .lg .fp-intro-head"
+HEADS = ".fp-top, .fp-ini-top, .fp-vd-top, .fp-tr-head, .fp-fs-head, .lg .lg-brand"
 PROBE = """(inset) => {
   var p = document.createElement('div'); p.style.cssText = 'position:absolute;visibility:hidden;height:var(--safe-area-inset-top,0px)'; document.body.appendChild(p);
   var h = p.getBoundingClientRect().height; p.remove();
