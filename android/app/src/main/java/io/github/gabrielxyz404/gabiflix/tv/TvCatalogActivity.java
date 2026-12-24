@@ -50,7 +50,7 @@ public class TvCatalogActivity extends TvBase {
     private static final int MARVEL_BG = 0xFF13060A, MARVEL_RED = 0xFF7F0C13;
     private View stageView;
     private TvPalco.Tema tema;                  // as cores e o recorte deste serviço
-    private int cardH, artRgb, artVeu;          // altura do destaque (px) e a cor do fundo/véu desenhados na imagem
+    private int cardH, artRgb;                  // altura do destaque (px) e a cor do fundo desenhado na imagem
     private LinearLayout brands;                // Disney+: as marcas em cartões no fundo do destaque (são separadores, fora do topo)
     private int lastBrand = 3;                  // a marca que teve o foco por último (índice do separador)
     private int ambientColor;
@@ -99,9 +99,8 @@ public class TvCatalogActivity extends TvBase {
         accent = color;
         accent2 = Ui.accent2(service.id, color);
         tema = TvPalco.tema(service.id);
-        final int ambient = Ui.bg(this, tema.fundo);   // o tom do serviço, escuro, o mesmo em toda a página
+        final int ambient = tema.fundo;   // o tom do serviço, escuro, o mesmo em toda a página
         cardH = Ui.du(this, service.id.equals("disney") ? 716 : 680);   // a Disney+ leva as marcas por cima da 1.ª fila
-        artVeu = ambient == tema.fundo ? tema.veu : ambient;   // com «Fundo preto puro» o véu também é preto
         ambientRgb = ambient & 0xFFFFFF;
         ambientColor = ambient;
         artRgb = ambient;
@@ -307,7 +306,7 @@ public class TvCatalogActivity extends TvBase {
         featured = null; spotPending = null; gridView = null; outer = null; genreBar = null; tlView = null; segViews.clear();
         marvelCol = null; marvelCollapsed = false; content.setClipChildren(true); brandSeg.clear();
         boolean marvel = service.id.equals("disney") && service.tabs[idx].equals("Marvel");   // tema vermelho só na Marvel
-        final int marvelBg = Ui.bg(this, MARVEL_BG);
+        final int marvelBg = MARVEL_BG;
         stageView.setBackgroundColor(marvel ? marvelBg : ambientColor); getWindow().getDecorView().setBackgroundColor(marvel ? marvelBg : ambientColor);
         final int rgb = marvel ? marvelBg : ambientColor;
         if (rgb != artRgb) { artRgb = rgb; spotUrl = ""; }   // o véu vai desenhado na imagem: com outro fundo, refaz-se
@@ -697,7 +696,7 @@ public class TvCatalogActivity extends TvBase {
         final ImageView front = spotCur, back = front == spotBg ? spotBg2 : spotBg;
         int[] sz = spotSize();
         final boolean marvel = artRgb != ambientColor;
-        TvImages.banner(this, url, sz[0], sz[1], new TvScrims.Spot(artRgb, marvel ? artRgb : artVeu, tema.motivo == TvPalco.MONTANHAS || tema.motivo == TvPalco.CUNHA || tema.motivo == TvPalco.COR)).dontAnimate()
+        TvImages.banner(this, url, sz[0], sz[1], new TvScrims.Spot(artRgb, marvel ? artRgb : tema.veu, tema.motivo == TvPalco.MONTANHAS || tema.motivo == TvPalco.CUNHA || tema.motivo == TvPalco.COR)).dontAnimate()
                 .listener(new com.bumptech.glide.request.RequestListener<android.graphics.drawable.Drawable>() {
                     @Override public boolean onLoadFailed(com.bumptech.glide.load.engine.GlideException e, Object model, com.bumptech.glide.request.target.Target<android.graphics.drawable.Drawable> t, boolean first) { return true; }
                     @Override public boolean onResourceReady(android.graphics.drawable.Drawable r, Object model, com.bumptech.glide.request.target.Target<android.graphics.drawable.Drawable> t, com.bumptech.glide.load.DataSource ds, boolean first) {
