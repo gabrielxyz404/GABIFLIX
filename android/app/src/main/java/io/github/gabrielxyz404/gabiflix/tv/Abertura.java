@@ -84,7 +84,7 @@ final class Abertura {
             int altEcra = a.getResources().getDisplayMetrics().heightPixels;
             float s = TAMANHO * altEcra / (float) CUBO_H;
             raiz = new Camada(a);
-            raiz.setBackgroundColor(Ui.bg(raiz.getContext(), BG));
+            raiz.setBackgroundColor(BG);
             raiz.setClickable(true);                 // toques e cliques do rato ficam aqui (e saltam)
             raiz.setOnClickListener(v -> salta());
             raiz.setFocusable(false);

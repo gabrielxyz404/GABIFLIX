@@ -39,7 +39,7 @@ public class TvSettingsActivity extends TvBase {
     protected void onCreate(Bundle b) {
         super.onCreate(b);
         root = new FrameLayout(this);
-        root.setBackgroundColor(Ui.bg(this, TvPecas.NOITE));
+        root.setBackgroundColor(TvPecas.NOITE);
         setContentView(root);
         String start = b != null ? b.getString("page", "") : getIntent().getStringExtra("page");
         if (b != null) { lastFromMain = b.getString("from", "conta"); focusIndex = b.getInt("focus", 0); }
@@ -244,19 +244,13 @@ public class TvSettingsActivity extends TvBase {
         l.add(line(Tr.t("Língua do áudio"), AudioPref.label(AudioPref.current(this)), null, this::chooseAudioLang));
         JSONObject pr = Perfis.current();
         if (pr != null) l.add(line(Tr.t("Língua das legendas"), Perfis.langLabel(pr.optString("subLang", "")), null, this::chooseSubLang));
-        final LinearLayout[] rate = new LinearLayout[1], black = new LinearLayout[1];
+        final LinearLayout[] rate = new LinearLayout[1];
         rate[0] = line(Tr.t("Combinar a TV com o filme"), null, PlayerActivity.readMatchRate(this), () -> {
             boolean on = !PlayerActivity.readMatchRate(this);
             PlayerActivity.storeMatchRate(this, on);
             setOn(rate[0], on);
         });
-        black[0] = line(Tr.t("Fundo preto puro"), null, Ui.amoled(this), () -> {
-            Ui.setAmoled(this, !Ui.amoled(this));
-            root.setBackgroundColor(Ui.bg(this, TvPecas.NOITE));
-            setOn(black[0], Ui.amoled(this));
-        });
         l.add(rate[0]);
-        l.add(black[0]);
         rows(f, l, 800, 248, 1024, 96, focusIndex);
     }
 

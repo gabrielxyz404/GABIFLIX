@@ -48,6 +48,7 @@ class PosterAdapter extends RecyclerView.Adapter<PosterAdapter.H> {
     int accent;              // cor do anel de seleção (0 = branco)
     float focusScale;        // 0 = o de sempre
     boolean bigNum;          // numeral grande (Top 10)
+    TvPalco.Tema palco;      // página de serviço: cantos, moldura e o número do Top 10 numa etiqueta pequena na cor do serviço (em vez do numeral grande)
     boolean textBase;        // Continuar a ver do Início: o texto numa base lisa por baixo da imagem (letra grande, 28 px de desenho), sem degradê
     boolean numGradient;     // numeral cheio com degradê vertical na cor do serviço
     int numColor1, numColor2;
@@ -97,8 +98,9 @@ class PosterAdapter extends RecyclerView.Adapter<PosterAdapter.H> {
      * reaproveitada por outras listas: se o modo mudou, os cartões que já estão na tela têm de ser refeitos mesmo que o título seja o mesmo.
      */
     void mode(boolean numbered, boolean progress) {
-        if (this.numbered != numbered || this.bigNum != numbered || this.progress != progress) modeDirty = true;
-        this.numbered = numbered; this.bigNum = numbered; this.progress = progress;
+        final boolean big = numbered && palco == null;
+        if (this.numbered != numbered || this.bigNum != big || this.progress != progress) modeDirty = true;
+        this.numbered = numbered; this.bigNum = big; this.progress = progress;
     }
 
     void set(List<JSONObject> list) {
@@ -179,7 +181,7 @@ class PosterAdapter extends RecyclerView.Adapter<PosterAdapter.H> {
         Context c = parent.getContext();
         FrameLayout p = Ui.poster(c, w, h);
         RecyclerView.LayoutParams lp = new RecyclerView.LayoutParams(Ui.dp(c, w), Ui.dp(c, h));
-        int m = Ui.dp(c, 7);
+        int m = Ui.dp(c, palco != null ? 5 : 7);
         lp.setMargins(m, m, m, m);
         p.setLayoutParams(lp);
         TextView num = bigNum ? (numGradient ? new GradientText(c, numColor1, numColor2) : Ui.text(c, "", 15, true, Ui.TEXT)) : Ui.text(c, "", 15, true, Ui.TEXT);
@@ -216,6 +218,7 @@ class PosterAdapter extends RecyclerView.Adapter<PosterAdapter.H> {
         p.addView(lab, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM));
         if (cinema) { p.setBackground(Ui.round(Ui.CARD, Ui.dp(c, 10))); p.setForeground(Ui.focusRingSolid(c, 10, 3, Ui.INK)); }
         else if (accent != 0) p.setForeground(Ui.focusRing(c, 8, accent));
+        if (palco != null) palco(c, p, num);
         View glowView = p;
         if (bigNum) { // numeral grande ao lado (contornado) ou por trás do pôster (degradê, o pôster cobre parte dele)
             int side = numGradient ? (cinema ? (viewType == 3 ? 122 : 64) : 44) : 62;
@@ -383,6 +386,23 @@ class PosterAdapter extends RecyclerView.Adapter<PosterAdapter.H> {
             return false;
         });
         return holder;
+    }
+
+    /** cartão da página de serviço: os cantos do serviço, a moldura clara do CineTime e a etiqueta do número */
+    private void palco(Context c, FrameLayout p, TextView num) {
+        final int r = Ui.du(c, palco.raio);
+        p.setBackground(Ui.round(palco.moldura ? 0xFFE8DCC0 : Ui.CARD, r));
+        if (palco.moldura) { int m = Ui.du(c, 5); p.setPadding(m, m, m, m); }
+        p.setForeground(Ui.focusRingSolid(c, palco.raio / 2f, 3, palco.moldura ? palco.numero : Ui.INK));
+        if (bigNum) return;
+        num.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, 32 * Ui.scale(c));
+        num.setTypeface(Ui.inter(c, true));
+        num.setTextColor(palco.numero);
+        num.setBackground(Ui.round(0xDD000000, Ui.du(c, Math.min(palco.raio, 12))));
+        num.setMinWidth(Ui.du(c, 48)); num.setMinHeight(Ui.du(c, 48));
+        num.setPadding(Ui.du(c, 8), 0, Ui.du(c, 8), 0);
+        FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) num.getLayoutParams();
+        lp.setMargins(Ui.du(c, 10), Ui.du(c, 10), 0, 0);
     }
 
     @Override

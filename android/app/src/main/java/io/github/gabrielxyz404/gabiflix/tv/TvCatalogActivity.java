@@ -48,9 +48,11 @@ public class TvCatalogActivity extends TvBase {
     private int pending;         // seções que ainda não responderam
     // Marvel (linha do tempo + abas Tudo | Filmes | Séries + grade)
     private static final int MARVEL_BG = 0xFF13060A, MARVEL_RED = 0xFF7F0C13;
-    private View stageView, headerView;
-    private TextView nameView;
-    private int nameColor;
+    private View stageView;
+    private TvPalco.Tema tema;                  // as cores e o recorte deste serviço
+    private int cardH, artRgb;                  // altura do destaque (px) e a cor do fundo desenhado na imagem
+    private LinearLayout brands;                // Disney+: as marcas em cartões no fundo do destaque (são separadores, fora do topo)
+    private int lastBrand = 3;                  // a marca que teve o foco por último (índice do separador)
     private int ambientColor;
     private RecyclerView tlView;                 // a linha do tempo (1.ª fila focável)
     private final List<TextView> segViews = new ArrayList<>();
@@ -77,11 +79,12 @@ public class TvCatalogActivity extends TvBase {
 
     /** altura (dp) da lista de uma fileira */
     private int listDp() { return Ui.POSTER_H + 14; }
-    private static final int SPOT_EXT_DP = 120;    // quanto a imagem do destaque desce por trás da 1.ª fila da página inicial
-    private View spotFade, spotFadeLong, spotCover;
-    private static final int SPOT_FULL_DP = 261;   // 522 px de desenho (1080p), mais o cabeçalho
-    private static final int TITLE_SP = 30, TITLE_LONG_SP = 23;
-    private static final int CARD_MARGIN_DP = 28, PANEL_W_DP = 600;
+    private static final int HEADER_TABS = 3;      // Disney+: Início, Filmes e Séries ficam no topo; o resto são as marcas
+        private static final int CARD_MARGIN_DP = 28, PANEL_W_DP = 600;
+
+    /** capas das filas em dp (99 x 143; na Disney+, com as marcas por cima, 87 x 125) */
+    private int rowW() { return service.id.equals("disney") ? 87 : 99; }
+    private int rowH() { return service.id.equals("disney") ? 125 : 143; }
 
     static final class RecycledViewPool extends RecyclerView.RecycledViewPool {
         RecycledViewPool() { setMaxRecycledViews(0, 40); setMaxRecycledViews(1, 40); setMaxRecycledViews(2, 24); }
@@ -95,45 +98,59 @@ public class TvCatalogActivity extends TvBase {
         color = Ui.parseColor(service.color, 0xFFFFFFFF);
         accent = color;
         accent2 = Ui.accent2(service.id, color);
-        final int ambient = Ui.bg(this, Ui.ambient(service.id, color));   // o tom do serviço, muito escuro, o mesmo em toda a página (nunca preto)
+        tema = TvPalco.tema(service.id);
+        final int ambient = tema.fundo;   // o tom do serviço, escuro, o mesmo em toda a página
+        cardH = Ui.du(this, service.id.equals("disney") ? 716 : 680);   // a Disney+ leva as marcas por cima da 1.ª fila
         ambientRgb = ambient & 0xFFFFFF;
         ambientColor = ambient;
+        artRgb = ambient;
         getWindow().getDecorView().setBackgroundColor(ambient);
 
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
 
-        // topo: o nome do serviço na cor do serviço e os separadores como texto; o ativo leva uma linha de 4 px por baixo (sem cápsula nem vidro)
-        TextView name = Ui.textPx(this, service.name, 36, true, color);
-        nameView = name; nameColor = color;
-        name.setSingleLine(true);
-        name.setShadowLayer(10f, 0f, 2f, 0x99000000);
-        name.setPadding(0, 0, Ui.du(this, 28), 0);
-
+        // topo: o logótipo do serviço (sem ele, o nome) e os separadores em pílulas; o ativo é a pílula cheia
+        View logo = logoView();
         LinearLayout tabs = new LinearLayout(this);
         tabs.setOrientation(LinearLayout.HORIZONTAL);
         tabs.setGravity(Gravity.CENTER_VERTICAL);
+        tabs.setClipChildren(false);
+        final boolean disney = service.id.equals("disney");
+        if (disney) { brands = new LinearLayout(this); brands.setOrientation(LinearLayout.HORIZONTAL); brands.setClipChildren(false); }
         for (int i = 0; i < service.tabs.length; i++) {
             final int idx = i;
-            TextView t = Ui.textPx(this, Tr.t(service.tabs[i]), 32, false, Ui.TEXT);
-            t.setShadowLayer(0f, 0f, 0f, 0);   // pílulas de contorno: sem sombra
+            final boolean brand = disney && i >= HEADER_TABS;
+            TextView t = Ui.textPx(this, Tr.t(service.tabs[i]), 28, true, Ui.TEXT);
             t.setFocusable(true);
             t.setClickable(true);
             t.setGravity(Gravity.CENTER);
             t.setOnClickListener(v -> selectTab(idx));
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-            lp.setMargins(Ui.du(this, 6), 0, Ui.du(this, 6), 0);
-            tabs.addView(t, lp);
+            t.setOnFocusChangeListener((v, has) -> {
+                if (has && brand) lastBrand = idx;
+                v.animate().scaleX(has ? 1.08f : 1f).scaleY(has ? 1.08f : 1f).setDuration(110).start();
+            });
+            LinearLayout.LayoutParams lp = brand ? new LinearLayout.LayoutParams(Ui.du(this, 210), Ui.du(this, 92))
+                    : new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, Ui.du(this, 64));
+            lp.rightMargin = Ui.du(this, brand ? 18 : 12);
+            (brand ? brands : tabs).addView(t, lp);
             tabViews.add(t);
+            if (brand) t.setOnKeyListener((v, code, ev) -> brandKey(v, idx, code, ev));
+            else t.setOnKeyListener((v, code, ev) -> {   // do topo desce-se sempre para o «Ver» (a procura do sistema caía no «Mais Tarde»)
+                if (code != android.view.KeyEvent.KEYCODE_DPAD_DOWN || ev.getAction() != android.view.KeyEvent.ACTION_DOWN) return false;
+                spotPlay.requestFocus();
+                return true;
+            });
         }
 
         LinearLayout header = new LinearLayout(this);
         header.setOrientation(LinearLayout.HORIZONTAL);
         header.setGravity(Gravity.CENTER_VERTICAL);
-        headerView = header;
-        header.setPadding(Ui.safeX(this), Ui.safeY(this), Ui.safeX(this), Ui.du(this, 8));   // zona segura (5 %)
-        header.addView(name, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-        header.addView(tabs, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        header.setClipChildren(false);
+        header.setPadding(Ui.safeX(this), Ui.du(this, 56), Ui.safeX(this), Ui.du(this, 8));
+        LinearLayout.LayoutParams ll = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        ll.rightMargin = Ui.du(this, 48);
+        header.addView(logo, ll);
+        header.addView(tabs, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, Ui.du(this, 88)));
         // o destaque ocupa o ecrã de lado a lado e desde o topo; o logo do serviço e os separadores ficam por cima da imagem (sombra suave em cima, dentro do bitmap)
         paintTabs();   // as pílulas já com o tamanho final antes de medir o cabeçalho
         header.measure(View.MeasureSpec.makeMeasureSpec(getResources().getDisplayMetrics().widthPixels, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
@@ -153,7 +170,7 @@ public class TvCatalogActivity extends TvBase {
         pageRoot = root;
         // altura EXATA (destaque + ecrã inteiro) e sem recorte: com WRAP_CONTENT a coluna ficava limitada à altura do ecrã e o que passava dela (as filas de baixo) não se desenhava depois de subir
         root.setClipChildren(false);
-        stage.addView(root, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(this, SPOT_FULL_DP) + spotExtra + getResources().getDisplayMetrics().heightPixels, Gravity.TOP));
+        stage.addView(root, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, cardH + getResources().getDisplayMetrics().heightPixels, Gravity.TOP));
         setContentView(stage);
         // o destaque é a primeira secção da página: com o foco nas filas (ou na grade) a página sobe e ele sai do ecrã; com o foco nos botões ou nos separadores volta (um só ouvinte)
         stage.getViewTreeObserver().addOnGlobalFocusChangeListener((oldF, newF) -> {
@@ -166,46 +183,102 @@ public class TvCatalogActivity extends TvBase {
         focusLater(spotPlay); // entra com o foco no "Ver"
     }
 
-    /** separadores em pílulas de contorno fino branco, fundo transparente; o ativo e o que tem o foco ficam preenchidos a branco com texto escuro, e o foco leva ainda um anel na cor do serviço (visível ao longe, sem animação). Disney+: nas marcas, o logótipo (se existir) no lugar do texto */
+    /** o logótipo do serviço; o do Paramount+ (azul sobre azul) e o do Claro video (vermelho sobre castanho) levam uma placa escura atrás. Sem logótipo, o nome */
+    private View logoView() {
+        android.graphics.Bitmap bm = ServiceLogos.bitmap(this, service.id);
+        if (bm == null) {
+            TextView t = Ui.textPx(this, service.name, 40, true, 0xFFFFFFFF);
+            t.setSingleLine(true);
+            return t;
+        }
+        int hPx = Ui.du(this, service.id.equals("netflix") ? 64 : service.id.equals("cinemateca") ? 56 : 80);
+        float asp = ServiceLogos.aspect(bm);
+        int wPx = Math.min(Math.round(hPx * asp), Ui.du(this, 260));
+        ImageView v = new ImageView(this);
+        v.setImageBitmap(bm);
+        v.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        v.setContentDescription(service.name);
+        FrameLayout box = new FrameLayout(this);
+        if (service.id.equals("paramount") || service.id.equals("clarovideo")) {
+            box.setBackground(Ui.round(0xCC000000, Ui.du(this, 16)));
+            box.setPadding(Ui.du(this, 16), Ui.du(this, 4), Ui.du(this, 16), Ui.du(this, 4));
+        }
+        box.addView(v, new FrameLayout.LayoutParams(wPx, Math.round(wPx / asp)));
+        return box;
+    }
+
+    /**
+     * separadores em pílulas cheias: o ativo na cor do serviço, os outros escuros; o que tem o foco fica branco com um anel (e cresce um pouco, visível ao longe).
+     * Disney+: as marcas são cartões com o logótipo (se existir) no lugar do texto
+     */
     private void paintTabs() {
-        int padX = Ui.du(this, 28), padY = Ui.du(this, 12), stroke = Math.max(2, Ui.du(this, 2)), ring = Math.max(3, Ui.du(this, 4)), r = Ui.du(this, 60), logoH = Ui.du(this, 34);
+        final int claro = 0xFFF4F4F6, escuro = 0xFF14141C;
+        final int anel = service.id.equals("appletv") ? 0xFF8E8E96 : color;
         for (int i = 0; i < tabViews.size(); i++) {
             TextView t = tabViews.get(i);
-            boolean on = i == tab;
-            android.graphics.drawable.GradientDrawable focused = Ui.round(0xFFFFFFFF, r); focused.setStroke(ring, color);
-            android.graphics.drawable.GradientDrawable active = Ui.round(0xFFFFFFFF, r); active.setStroke(stroke, 0xFFFFFFFF);
-            android.graphics.drawable.GradientDrawable idle = Ui.round(0, r); idle.setStroke(stroke, 0x8CFFFFFF);
+            final boolean on = i == tab, brand = brands != null && i >= HEADER_TABS;
+            android.graphics.drawable.Drawable focused, idle;
+            if (brand) {
+                float r = Ui.du(this, 14);
+                android.graphics.drawable.GradientDrawable f = Ui.round(claro, r); f.setStroke(Math.max(3, Ui.du(this, 4)), anel);
+                focused = f;
+                idle = Ui.round(on ? claro : 0xE6141C30, r);
+            } else {
+                focused = TvPalco.pilula(this, tema, claro, claro, anel);
+                idle = on ? TvPalco.pilula(this, tema, tema.aba, tema.aba2, 0) : TvPalco.pilula(this, tema, 0x73000000, 0x73000000, 0);
+            }
             android.graphics.drawable.StateListDrawable sd = new android.graphics.drawable.StateListDrawable();
             sd.addState(new int[]{android.R.attr.state_focused}, focused);
-            sd.addState(new int[]{}, on ? active : idle);
-            t.setTypeface(Ui.inter(this, true));
-            t.setPadding(padX, padY, padX, padY);
-            t.setMinHeight(Ui.du(this, 64));
-            t.setTextColor(new android.content.res.ColorStateList(new int[][]{{android.R.attr.state_focused}, {}}, new int[]{0xFF14141C, on ? 0xFF14141C : 0xFFFFFFFF}));
+            sd.addState(new int[]{}, idle);
+            final int texto = !on ? 0xFFFFFFFF : brand ? escuro : tema.abaTexto;
+            t.setTextColor(new android.content.res.ColorStateList(new int[][]{{android.R.attr.state_focused}, {}}, new int[]{escuro, texto}));
             t.setBackground(sd);
-            String bid = service.id.equals("disney") ? brandId(service.tabs[i]) : "";
-            if (!bid.isEmpty()) {
-                android.graphics.Bitmap bm = ServiceLogos.brand(this, bid, logoH);
-                if (bm != null) {
-                    // mesma altura para todos deixava o wordmark largo (Pixar, ~5:1) muito maior que os outros: peso ótico igual (área ~ h·√a constante) e largura máxima
-                    float asp = ServiceLogos.aspect(bm);
-                    int hFit = Math.min(logoH, Math.min(Math.round(logoH * 1.8f / (float) Math.sqrt(asp)), Math.round(Ui.du(this, bid.equals("pixar") ? 100 : 150) / asp)));   // Pixar: ~70 % da largura máxima dos outros (wordmark largo e pesado)
-                    if (hFit < logoH) { android.graphics.Bitmap sm = ServiceLogos.brand(this, bid, Math.max(1, hFit)); if (sm != null) bm = sm; }
-                    // o desenho é claro para o fundo escuro; sobre o branco (ativo ou foco) vira silhueta escura
-                    android.graphics.drawable.BitmapDrawable light = new android.graphics.drawable.BitmapDrawable(getResources(), bm);
-                    android.graphics.drawable.BitmapDrawable dark = new android.graphics.drawable.BitmapDrawable(getResources(), bm);
-                    dark.setColorFilter(0xFF14141C, android.graphics.PorterDuff.Mode.SRC_IN);
-                    android.graphics.drawable.StateListDrawable ls = new android.graphics.drawable.StateListDrawable();
-                    ls.addState(new int[]{android.R.attr.state_focused}, dark);
-                    ls.addState(new int[]{}, on ? dark : light);
-                    ls.setBounds(0, 0, bm.getWidth(), bm.getHeight());
-                    t.setText("");
-                    t.setCompoundDrawables(ls, null, null, null);
-                    t.setContentDescription(Tr.t(service.tabs[i]));
-                }
-            }
+            t.setPadding(brand ? 0 : Ui.du(this, 30), 0, brand ? 0 : Ui.du(this, 30), 0);
+            String bid = brand ? brandId(service.tabs[i]) : "";
+            if (bid.isEmpty()) continue;
+            int logoH = Ui.du(this, 52), maxW = Ui.du(this, 150);
+            android.graphics.Bitmap bm = ServiceLogos.brand(this, bid, logoH);
+            if (bm == null) continue;
+            // peso ótico igual: um wordmark largo (Pixar, National Geographic) fica mais baixo
+            float asp = ServiceLogos.aspect(bm);
+            int hFit = Math.min(logoH, Math.min(Math.round(logoH * 1.8f / (float) Math.sqrt(asp)), Math.round(maxW / asp)));
+            if (hFit < logoH) { android.graphics.Bitmap sm = ServiceLogos.brand(this, bid, Math.max(1, hFit)); if (sm != null) bm = sm; }
+            // o desenho é claro para o fundo escuro; sobre o branco (ativo ou foco) vira silhueta escura
+            android.graphics.drawable.BitmapDrawable light = new android.graphics.drawable.BitmapDrawable(getResources(), bm);
+            android.graphics.drawable.BitmapDrawable dark = new android.graphics.drawable.BitmapDrawable(getResources(), bm);
+            dark.setColorFilter(escuro, android.graphics.PorterDuff.Mode.SRC_IN);
+            android.graphics.drawable.StateListDrawable ls = new android.graphics.drawable.StateListDrawable();
+            ls.addState(new int[]{android.R.attr.state_focused}, dark);
+            ls.addState(new int[]{}, on ? dark : light);
+            ls.setBounds(0, 0, bm.getWidth(), bm.getHeight());
+            t.setText("");
+            t.setGravity(Gravity.CENTER_VERTICAL);
+            t.setPadding(Math.max(0, (Ui.du(this, 210) - bm.getWidth()) / 2), 0, 0, 0);
+            t.setCompoundDrawables(ls, null, null, null);
+            t.setContentDescription(Tr.t(service.tabs[i]));
         }
     }
+
+    /** cartões das marcas (Disney+): cima volta ao «Ver», baixo entra no conteúdo, nas pontas não sai */
+    private boolean brandKey(View v, int idx, int code, android.view.KeyEvent ev) {
+        if (ev.getAction() != android.view.KeyEvent.ACTION_DOWN) return false;
+        if (code == android.view.KeyEvent.KEYCODE_DPAD_LEFT) return idx == HEADER_TABS;
+        if (code == android.view.KeyEvent.KEYCODE_DPAD_RIGHT) return idx == tabViews.size() - 1;
+        if (code == android.view.KeyEvent.KEYCODE_DPAD_UP) { spotPlay.requestFocus(); return true; }
+        if (code == android.view.KeyEvent.KEYCODE_DPAD_DOWN) { intoContent(v); return true; }
+        return false;
+    }
+
+    private void intoContent(View from) {
+        if (errorBtn != null) errorBtn.requestFocus();
+        else if (outer != null) { int[] loc = new int[2]; from.getLocationOnScreen(loc); focusRow(0, loc[0], 0); }
+        else if (!brandSeg.isEmpty()) brandSeg.get(brandSel).requestFocus();
+        else if (tlView != null) PosterAdapter.focusAt(tlView, 0);
+        else if (gridView != null && gridView.getAdapter() != null && gridView.getAdapter().getItemCount() > 0) PosterAdapter.focusAt(gridView, 0);
+    }
+
+    /** o separador do topo que está ativo (numa marca da Disney+, o «Início») */
+    private View headerTab() { return tabViews.get(brands != null && tab >= HEADER_TABS ? 0 : tab); }
 
     private static String brandId(String name) {
         switch (name) {
@@ -233,17 +306,12 @@ public class TvCatalogActivity extends TvBase {
         featured = null; spotPending = null; gridView = null; outer = null; genreBar = null; tlView = null; segViews.clear();
         marvelCol = null; marvelCollapsed = false; content.setClipChildren(true); brandSeg.clear();
         boolean marvel = service.id.equals("disney") && service.tabs[idx].equals("Marvel");   // tema vermelho só na Marvel
-        final int marvelBg = Ui.bg(this, MARVEL_BG);
-        stageView.setBackgroundColor(marvel ? marvelBg : ambientColor); getWindow().getDecorView().setBackgroundColor(marvel ? marvelBg : ambientColor); int tint = marvel ? MARVEL_RED : (0xFF << 24) | ((((color >> 16) & 0xFF) / 2) << 16) | ((((color >> 8) & 0xFF) / 2) << 8) | ((color & 0xFF) / 2);   // a cor do serviço, escurecida
-        headerView.setBackground(new android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM, new int[]{tint, tint & 0xFFFFFF}));   // faixa que desvanece para baixo (sem aresta dura), em todos os serviços
-        nameView.setTextColor(0xFFFFFFFF);   // o nome do serviço a branco: o azul/roxo/vermelho do serviço não se lia sobre a faixa
+        final int marvelBg = MARVEL_BG;
+        stageView.setBackgroundColor(marvel ? marvelBg : ambientColor); getWindow().getDecorView().setBackgroundColor(marvel ? marvelBg : ambientColor);
+        final int rgb = marvel ? marvelBg : ambientColor;
+        if (rgb != artRgb) { artRgb = rgb; spotUrl = ""; }   // o véu vai desenhado na imagem: com outro fundo, refaz-se
         spotBox.removeCallbacks(spotApply);
         String name = service.tabs[idx];
-        boolean home = name.equals("Início");   // só a página inicial prolonga a imagem por trás da 1.ª fila
-        if (spotFade != null) {
-            spotFade.setVisibility(home ? View.GONE : View.VISIBLE); spotFadeLong.setVisibility(home ? View.VISIBLE : View.GONE); spotCover.setVisibility(home ? View.GONE : View.VISIBLE);
-            spotCover.setBackgroundColor(marvel ? marvelBg : 0xFF << 24 | ambientRgb);
-        }
         List<Services.Section> secs = Services.sections(service, name);
         if (secs.size() == 2 && secs.get(0).timeline) showMarvel(secs.get(0), secs.get(1));
         else if (secs.size() == 2 && secs.get(0).grid && secs.get(1).grid) showBrand(secs.get(0), secs.get(1));
@@ -307,7 +375,7 @@ public class TvCatalogActivity extends TvBase {
             // Marvel: abas de cima -> linha do tempo -> Tudo | Filmes | Séries -> grade (e ao contrário)
             View f = getCurrentFocus();
             boolean up = k == android.view.KeyEvent.KEYCODE_DPAD_UP;
-            if (f != null && tabViews.contains(f)) { if (!up) { PosterAdapter.focusAt(tlView, 0); return true; } }
+            if (f != null && tabViews.contains(f) && f.getParent() == brands) { if (!up) { PosterAdapter.focusAt(tlView, 0); return true; } }
             else if (f != null && tlView.findContainingItemView(f) != null) { if (up) tabViews.get(tab).requestFocus(); else segViews.get(segSel).requestFocus(); return true; }
             else if (f != null && segViews.contains(f)) { if (up) PosterAdapter.focusAt(tlView, 0); else if (gridView != null && gridView.getAdapter() != null && gridView.getAdapter().getItemCount() > 0) PosterAdapter.focusAt(gridView, 0); return true; }
             else if (f != null && gridView != null && up && gridView.findContainingItemView(f) != null) {
@@ -372,7 +440,7 @@ public class TvCatalogActivity extends TvBase {
             if (cell != null) cur.focus = h.list.getChildAdapterPosition(cell);
         }
         int target = rowPos + (up ? -1 : 1);
-        if (target < 0) { (spotPlay != null ? spotPlay : tabViews.get(tab)).requestFocus(); return true; }
+        if (target < 0) { (brands != null && tab < HEADER_TABS ? tabViews.get(lastBrand) : spotPlay).requestFocus(); return true; }
         if (target >= rows.shown.size()) return true;
         int[] loc = new int[2];
         f.getLocationOnScreen(loc);
@@ -436,32 +504,10 @@ public class TvCatalogActivity extends TvBase {
         spotBg2.setScaleType(ImageView.ScaleType.CENTER_CROP);
         spotBg2.setAlpha(0f);
         artBox.addView(spotBg2, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
-        // página inicial: a imagem prolonga-se SPOT_EXT_DP por trás da 1.ª fila (como no telefone); o cartão e a página mantêm a altura de antes, as filas desenham-se por cima
-        spotCard.setClipChildren(false); artBox.setClipChildren(false); root.setClipChildren(false);
-        spotCard.addView(artBox, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(this, SPOT_FULL_DP) + spotExtra + Ui.dp(this, SPOT_EXT_DP), Gravity.TOP));   // sempre do tamanho cheio, preso ao topo
-        // transição para as filas: um degradê estático (uma vista, sem desfoque) do tom do serviço, opaco no fundo do cartão
-        View fade = new View(this);
-        android.graphics.drawable.GradientDrawable fg = new android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM,
-                new int[]{ambientRgb, 0x66 << 24 | ambientRgb, 0xFF << 24 | ambientRgb});
-        fade.setBackground(fg);
-        fade.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-        spotCard.addView(fade, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, Ui.du(this, 90), Gravity.BOTTOM));
-        spotFade = fade;
-        // as outras abas ficam como antes: a parte da imagem que passa do cartão é tapada com o fundo; na inicial, em vez disso, um degradê longo do fim do cartão até ao fim do prolongamento
-        int cardPx = Ui.dp(this, SPOT_FULL_DP) + spotExtra, extPx = Ui.dp(this, SPOT_EXT_DP);
-        spotCover = new View(this);
-        spotCover.setBackgroundColor(0xFF << 24 | ambientRgb);
-        FrameLayout.LayoutParams cvl = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, extPx, Gravity.TOP);
-        cvl.topMargin = cardPx;
-        spotCard.addView(spotCover, cvl);
-        spotFadeLong = new View(this);
-        spotFadeLong.setBackground(new android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM,
-                new int[]{ambientRgb, 0x40 << 24 | ambientRgb, 0xB0 << 24 | ambientRgb, 0xFF << 24 | ambientRgb}));
-        spotFadeLong.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-        FrameLayout.LayoutParams fll = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, Ui.du(this, 90) + extPx, Gravity.TOP);
-        fll.topMargin = cardPx - Ui.du(this, 90);
-        spotCard.addView(spotFadeLong, fll);
-        spotFadeLong.setVisibility(View.GONE);
+        spotCard.setClipChildren(false); root.setClipChildren(false);
+        spotCard.addView(artBox, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, cardH, Gravity.TOP));
+        // o recorte do serviço, por cima do fim da imagem (o esbatimento até ao fundo vai desenhado na própria imagem)
+        if (tema.motivo != TvPalco.LISO) spotCard.addView(new TvPalco.Motivo(this, tema, ambientColor), new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, Ui.du(this, TvPalco.Motivo.ALTURA), Gravity.BOTTOM));
 
         spotBox = new LinearLayout(this);
         spotBox.setOrientation(LinearLayout.VERTICAL);
@@ -470,22 +516,26 @@ public class TvCatalogActivity extends TvBase {
         int bp = Ui.du(this, 12);
         spotBox.setPadding(bp, bp, bp, bp);   // sem caixa nem vidro: o texto assenta direto na imagem (véu desenhado no bitmap)
 
-        // em cima o tipo, o ano e o género; por baixo o título grande (96 px, ou 72 px se for comprido)
-        spotMeta = Ui.textPx(this, "", 32, false, 0xFFFFFFFF);
-        spotMeta.setSingleLine(true);
-        spotMeta.setShadowLayer(8f, 0f, 2f, 0x99000000);   // sombra suave: lê-se também sobre imagens claras
-        spotBox.addView(spotMeta, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-
-        spotTitle = Ui.textPx(this, "", 96, true, 0xFFFFFFFF);
+        // o título grande; por baixo o tipo, o ano e o género, e a sinopse (2 linhas; 1 se o título ocupar 2)
+        spotTitle = Ui.textPx(this, "", 96, !service.id.equals("appletv"), 0xFFFFFFFF);
         spotTitle.setMaxLines(2);
         spotTitle.setLineSpacing(0, 0.98f);
         spotTitle.setEllipsize(TextUtils.TruncateAt.END);
         spotTitle.setShadowLayer(14f, 0f, 3f, 0x99000000);
-        LinearLayout.LayoutParams tl = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        tl.topMargin = Ui.du(this, 6);
-        spotBox.addView(spotTitle, tl);
-        // a sinopse não aparece no cartão; o texto continua a ser pedido para o género
-        spotDesc = Ui.text(this, "", 14, false, 0xBFFFFFFF);
+        spotBox.addView(spotTitle, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        spotMeta = Ui.textPx(this, "", 26, false, 0xFFFFFFFF);
+        spotMeta.setSingleLine(true);
+        spotMeta.setShadowLayer(8f, 0f, 2f, 0x99000000);   // sombra suave: lê-se também sobre imagens claras
+        LinearLayout.LayoutParams ml = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        ml.topMargin = Ui.du(this, 8);
+        spotBox.addView(spotMeta, ml);
+        spotDesc = Ui.textPx(this, "", 26, false, 0xFFDCDCE2);
+        spotDesc.setMaxLines(2);
+        spotDesc.setEllipsize(TextUtils.TruncateAt.END);
+        spotDesc.setShadowLayer(8f, 0f, 2f, 0x99000000);
+        LinearLayout.LayoutParams dl = new LinearLayout.LayoutParams(Ui.du(this, 800), ViewGroup.LayoutParams.WRAP_CONTENT);
+        dl.topMargin = Ui.du(this, 10);
+        spotBox.addView(spotDesc, dl);
 
         spotBtns = new LinearLayout(this);
         spotBtns.setOrientation(LinearLayout.HORIZONTAL);
@@ -496,21 +546,27 @@ public class TvCatalogActivity extends TvBase {
         spotBtns.addView(Ui.space(this, 8, 1));
         spotBtns.addView(spotMore);
         LinearLayout.LayoutParams bl = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        bl.topMargin = Ui.du(this, 28);
+        bl.topMargin = Ui.du(this, 24);
         spotBox.addView(spotBtns, bl);
         spotPlay.setOnClickListener(v -> { if (featured != null) openTitle(featured, true); });
         spotMore.setOnClickListener(v -> toggleLater());
         for (View b : new View[]{spotPlay, spotMore}) b.setOnKeyListener((v, code, ev) -> {
             if (ev.getAction() != android.view.KeyEvent.ACTION_DOWN) return false;
+            if (code == android.view.KeyEvent.KEYCODE_DPAD_DOWN && brands != null) { tabViews.get(tab >= HEADER_TABS ? tab : lastBrand).requestFocus(); return true; }
             if (code == android.view.KeyEvent.KEYCODE_DPAD_DOWN && errorBtn != null) { errorBtn.requestFocus(); return true; }
-            if (code == android.view.KeyEvent.KEYCODE_DPAD_DOWN && outer != null) { int[] loc = new int[2]; v.getLocationOnScreen(loc); focusRow(0, loc[0], 0); return true; }
-            if (code == android.view.KeyEvent.KEYCODE_DPAD_UP) { tabViews.get(tab).requestFocus(); return true; }
+            if (code == android.view.KeyEvent.KEYCODE_DPAD_DOWN && outer != null) { intoContent(v); return true; }
+            if (code == android.view.KeyEvent.KEYCODE_DPAD_UP) { headerTab().requestFocus(); return true; }
             return false;
         });
         FrameLayout.LayoutParams pl = new FrameLayout.LayoutParams(Ui.du(this, 1100), ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.START | Gravity.TOP);   // ancorado em cima: mudar de uma para duas linhas só mexe no que está por baixo
-        pl.leftMargin = Math.max(0, Ui.safeX(this) - bp); pl.topMargin = spotExtra + Ui.du(this, 64);
+        pl.leftMargin = Math.max(0, Ui.safeX(this) - bp); pl.topMargin = Math.max(spotExtra, Ui.du(this, brands != null ? 184 : 214) - bp);
         spotCard.addView(spotBox, pl);
-        root.addView(spotCard, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(this, SPOT_FULL_DP) + spotExtra));
+        if (brands != null) {
+            FrameLayout.LayoutParams br = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM | Gravity.START);
+            br.leftMargin = Ui.safeX(this); br.bottomMargin = Ui.du(this, 16);
+            spotCard.addView(brands, br);
+        }
+        root.addView(spotCard, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, cardH));
     }
 
     /** "Mais tarde" do destaque: põe o título recomendado na lista (ou tira, se já lá está), com os mesmos rótulos e a mesma gravação da ficha */
@@ -570,13 +626,14 @@ public class TvCatalogActivity extends TvBase {
         spotMeta.setText(TextUtils.join("  ·  ", parts));
     }
 
-    /** o título a 96 px de desenho; se não couber em duas linhas (ou for muito comprido), desce para 72 px */
+    /** o título a 96 px de desenho (80 na Disney+); se não couber numa linha, desce para 72 px, e com 2 linhas a sinopse fica numa */
     private void setSpotTitle(String name) {
         float one = Ui.du(this, 1100 - 24);
         float sc = Ui.scale(this);
-        spotTitle.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, 96 * sc);
+        spotTitle.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, (brands != null ? 80 : 96) * sc);
         spotTitle.setText(name);
         if (spotTitle.getPaint().measureText(name) > one) spotTitle.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, 72 * sc);
+        spotDesc.setMaxLines(brands != null || spotTitle.getPaint().measureText(name) > one ? 1 : 2);
     }
 
     private final Runnable spotApply = new Runnable() {
@@ -621,7 +678,7 @@ public class TvCatalogActivity extends TvBase {
     /** tamanho (px) em que a imagem do cartão é decodificada: o do cartão (no máximo 1600 de largura) */
     private int[] spotSize() {
         android.util.DisplayMetrics dm = getResources().getDisplayMetrics();
-        int cw = dm.widthPixels, ch = Ui.dp(this, SPOT_FULL_DP) + spotExtra + Ui.dp(this, SPOT_EXT_DP);
+        int cw = dm.widthPixels, ch = cardH;
         int w = Math.min(cw, 1600);
         return new int[]{w, Math.round(w * (float) ch / cw)};
     }
@@ -638,7 +695,8 @@ public class TvCatalogActivity extends TvBase {
         spotUrl = url;
         final ImageView front = spotCur, back = front == spotBg ? spotBg2 : spotBg;
         int[] sz = spotSize();
-        TvImages.banner(this, url, sz[0], sz[1], ambientRgb).dontAnimate()
+        final boolean marvel = artRgb != ambientColor;
+        TvImages.banner(this, url, sz[0], sz[1], new TvScrims.Spot(artRgb, marvel ? artRgb : tema.veu, tema.motivo == TvPalco.MONTANHAS || tema.motivo == TvPalco.CUNHA || tema.motivo == TvPalco.COR)).dontAnimate()
                 .listener(new com.bumptech.glide.request.RequestListener<android.graphics.drawable.Drawable>() {
                     @Override public boolean onLoadFailed(com.bumptech.glide.load.engine.GlideException e, Object model, com.bumptech.glide.request.target.Target<android.graphics.drawable.Drawable> t, boolean first) { return true; }
                     @Override public boolean onResourceReady(android.graphics.drawable.Drawable r, Object model, com.bumptech.glide.request.target.Target<android.graphics.drawable.Drawable> t, com.bumptech.glide.load.DataSource ds, boolean first) {
@@ -670,7 +728,8 @@ public class TvCatalogActivity extends TvBase {
         PosterAdapter.armExtra(grid, gm, Ui.dp(this, 175));
         PosterAdapter a = new PosterAdapter(Ui.POSTER_W, Ui.POSTER_H);
         a.accent = accent;
-        a.cinema = true;   // desenho "Cinema": cantos de 10 dp, contorno claro e o selecionado sobe 6 dp (sem crescer)
+        a.cinema = true;   // desenho "Cinema": contorno claro e o selecionado sobe 6 dp (sem crescer)
+        a.palco = tema;
         
         grid.setItemViewCacheSize(PosterAdapter.span(this, Ui.POSTER_W, pad) * 2);
         grid.getRecycledViewPool().setMaxRecycledViews(0, 40);
@@ -733,7 +792,7 @@ public class TvCatalogActivity extends TvBase {
     private FrameLayout brandBody;
     private Services.Section brandFilms, brandSeries;
 
-    private View upTarget() { return brandSeg.isEmpty() ? tabViews.get(tab) : brandSeg.get(brandSel); }
+    private View upTarget() { return !brandSeg.isEmpty() ? brandSeg.get(brandSel) : brands != null && tab < HEADER_TABS ? tabViews.get(lastBrand) : tabViews.get(tab); }
 
     private void showBrand(Services.Section films, Services.Section series) {
         brandFilms = films; brandSeries = series; brandSel = 0;
@@ -854,7 +913,7 @@ public class TvCatalogActivity extends TvBase {
         grid.setLayoutManager(gm);
         PosterAdapter.armExtra(grid, gm, Ui.dp(this, 175));
         PosterAdapter a = new PosterAdapter(Ui.POSTER_W, Ui.POSTER_H);
-        a.accent = accent; a.cinema = true;
+        a.accent = accent; a.cinema = true; a.palco = tema;
         grid.setItemViewCacheSize(PosterAdapter.span(this, Ui.POSTER_W, pad) * 2);
         grid.getRecycledViewPool().setMaxRecycledViews(0, 40);
         grid.setAdapter(a);
@@ -1322,25 +1381,23 @@ public class TvCatalogActivity extends TvBase {
             LinearLayout v = new LinearLayout(c);
             v.setOrientation(LinearLayout.VERTICAL);
             v.setLayoutParams(new RecyclerView.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-            TextView t = Ui.text(c, "", 20, true, 0xFFFFFFFF);
-            t.setTypeface(Ui.inter(c, true));   // títulos das fileiras em Inter
-            t.setPadding(Ui.safeX(c), Ui.dp(c, 12), Ui.safeX(c), Ui.dp(c, 2));
+            TextView t = Ui.textPx(c, "", 32, true, 0xFFFFFFFF);
+            t.setPadding(Ui.safeX(c), Ui.du(c, 24), Ui.safeX(c), Ui.du(c, 4));
             v.addView(t);
             RecyclerView l = PosterAdapter.list(c);
-            l.setPadding(Ui.safeX(c) - Ui.dp(c, 7), 0, Ui.safeX(c), 0);
+            l.setPadding(Ui.safeX(c) - Ui.dp(c, 5), 0, Ui.safeX(c), 0);
             PosterAdapter.Linear llm = new PosterAdapter.Linear(c, RecyclerView.HORIZONTAL);
             llm.smooth = true; // o pôster selecionado desliza em vez de saltar
             PosterAdapter.armExtra(l, llm, Ui.dp(c, 220)); // dois cartões a mais já montados para lá das pontas (só depois da primeira imagem, para não atrasar a abertura)
             l.setLayoutManager(llm);
             l.setItemViewCacheSize(4);
             l.setRecycledViewPool(pool);
-            PosterAdapter a = new PosterAdapter(Ui.POSTER_W, Ui.POSTER_H);
+            PosterAdapter a = new PosterAdapter(rowW(), rowH());
             a.accent = accent;
-            a.cinema = true; a.numGradient = true;   // o Top 10 usa números grandes e sólidos, em degradê (sem sombra ao vivo: só o aro e a subida)
-            a.numColor1 = 0xFFFFF4E2; a.numColor2 = 0xFF77726D;
+            a.cinema = true; a.palco = tema;   // Top 10: o número numa etiqueta pequena na cor do serviço
             l.setClipChildren(false); v.setClipChildren(false);
             l.setAdapter(a);
-            v.addView(l, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(c, listDp())));
+            v.addView(l, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(c, rowH() + 14)));
             RH rh = new RH(v, t, l, a);
             a.onFocusItem = (item, pos, has) -> rowFocus(rh, item, pos, has);
             return rh;
@@ -1354,7 +1411,7 @@ public class TvCatalogActivity extends TvBase {
             if (next.prefetched || next.metas == null) return;
             next.prefetched = true;
             Context c = h.list.getContext();
-            for (int i = 0; i < next.metas.size() && i < 8; i++) Ui.preloadPoster(c, next.metas.get(i));
+            for (int i = 0; i < next.metas.size() && i < 8; i++) Ui.preloadPoster(c, next.metas.get(i), rowW(), rowH());
         }
 
         /** o foco entrou num título da fileira: a área de cima passa a mostrar esse título */

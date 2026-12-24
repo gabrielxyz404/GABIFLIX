@@ -27,11 +27,6 @@ final class Ui {
     private Ui() {}
 
     static final int BG = 0xFF000000;
-    /** «Fundo preto puro» (Início, folha da conta): é do ecrã desta TV, não do perfil */
-    static boolean amoled(android.content.Context c) { return c.getSharedPreferences("gf-tv-ui", android.content.Context.MODE_PRIVATE).getBoolean("amoled", false); }
-    static void setAmoled(android.content.Context c, boolean on) { c.getSharedPreferences("gf-tv-ui", android.content.Context.MODE_PRIVATE).edit().putBoolean("amoled", on).apply(); }
-    /** a cor de fundo de um ecrã: preto se a opção está ligada */
-    static int bg(android.content.Context c, int normal) { return amoled(c) ? 0xFF000000 : normal; }
     static final int CARD = 0xFF17171A;
     static final int TEXT = 0xFFFFFFFF;
     static final int MUTED = 0xB3FFFFFF;
@@ -374,13 +369,18 @@ final class Ui {
      * quando o controle desce, as capas já estão lá em vez de aparecerem uma a uma. Mesmas opções do bindPoster, para a memória reconhecer a imagem.
      */
     static void preloadPoster(Context c, JSONObject meta) {
+        preloadPoster(c, meta, POSTER_W, POSTER_H);
+    }
+
+    /** a mesma, para capas de outro tamanho (as filas da página de serviço) */
+    static void preloadPoster(Context c, JSONObject meta, int wDp, int hDp) {
         String url = meta.optString("poster", "");
         if (url.isEmpty()) {
             String id = PosterAdapter.keyOf(meta);
             if (id.isEmpty()) return;
             url = "https://images.metahub.space/poster/medium/" + id + "/img";
         }
-        int w = dp(c, POSTER_W), h = dp(c, POSTER_H);
+        int w = dp(c, wDp), h = dp(c, hDp);
         url = TvImages.sized(url, w, false);   // a mesma variante que o cartão pede (mesma chave na memória)
         Glide.with(TvImages.safe(c)).load(url).diskCacheStrategy(DiskCacheStrategy.ALL)
                 .format(DecodeFormat.PREFER_RGB_565).override(w, h).centerCrop()
