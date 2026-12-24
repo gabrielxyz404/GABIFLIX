@@ -21,6 +21,8 @@
         signedIn: function () { return true; },
         email: function () { return FP.t('Neste aparelho'); },
         authKey: function () { return ''; },
+        label: function () { return FP.t('Neste aparelho'); },
+        owner: function () { return ''; },
         logout: function () {},
         getUser: function () { return ok({}); },
         addonCollection: function () { return ok(get(A, [])); },
@@ -84,9 +86,11 @@
     }
     api.sync = sobe;
     function esquece() { if (FP.profiles) FP.profiles.reset(); if (FP.store) { FP.store.addons = null; FP.store.lib = null; } FP.ls.del('fp.addons'); }
-    ['login', 'register'].forEach(function (k) {
-        api[k] = function (email, password) {
-            return orig[k](email, password).then(function (auth) {
+    // codeLogin é a entrada só com código (sem e-mail), que chega com o ramo dos convites
+    ['login', 'register', 'codeLogin'].forEach(function (k) {
+        if (!orig[k]) return;
+        api[k] = function () {
+            return orig[k].apply(api, arguments).then(function (auth) {
                 esquece();
                 return sobe().catch(function () {}).then(function () { if (FP.store) FP.store.refreshAddons().catch(function () {}); return auth; });
             });

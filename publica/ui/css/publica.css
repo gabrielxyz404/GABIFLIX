@@ -51,3 +51,10 @@ html[data-fp-ini="phone"] .fp-pub-hero .fp-ini-panel { bottom: 0; }
 html[data-fp-ini="mac"] .fp-ini-hero.fp-pub-hero { margin-bottom: -70px; }
 .fp-pub-chips { position: relative; z-index: 3; }
 html[data-fp-ini="phone"] .fp-pub-chips { margin-top: 12px; }
+/* Mac: os botões Surpresa/Trailers escondidos não podem deixar um buraco; a pesquisa fica sempre encostada à direita */
+.fp-sur-pill[hidden] { display: none; }
+.fp-sur-pill[hidden] + .fp-ini-find, .fp-sur-pill[hidden] + .fp-sur-pill { margin-left: auto; }
+.fp-sur-pill:not([hidden]) ~ .fp-ini-find, .fp-sur-pill:not([hidden]) ~ .fp-sur-pill[hidden] ~ .fp-ini-find { margin-left: 0; }
+.fp-sur-pill:not([hidden]) ~ .fp-sur-pill { margin-left: 0; }
+/* Mac: o foco do campo de endereço é o contorno arredondado da caixa; sem o retângulo reto por dentro (mac.css força-o com !important) */
+html[data-fp-app="mac"] .fp-ap-field input:focus-visible { outline: none !important; }

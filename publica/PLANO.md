@@ -13,7 +13,7 @@ Feito sobre o `main` em `5f7db2cd` (24/12/2026). Os `ficheiro:linha` são desse 
 4. **RGPD antes de abrir a desconhecidos:** política de privacidade, apagar conta, exportar dados, contacto do responsável. Sem isto não se deve abrir o registo. *Média.*
 5. **Endereço e distribuição.** A pública não tem hoje sítio próprio nem forma de se atualizar (o atualizador lê as releases do repositório privado; na pública fica desligado). Onde se descarrega? Loja ou fora de loja? *Média.*
 6. **Nome e ícone.** «FramePlay» e o ícone atual servem na pública? (Não verifiquei registos de marca: por confirmar.) Na base técnica a pública chama-se «FramePlay Público». *Pequena.*
-7. **Confirmação de email e recuperação da palavra-passe:** exigem um serviço de envio de email (ver ponto 5). *Média.*
+7. **Confirmação de email e recuperação da palavra-passe:** já não se aplica (decisão do dono, 24/12: entra-se só com código de convite, sem email nem palavra-passe).
 8. **Transferências na pública.** Desligadas por omissão (`FRAMEPLAY_TRANSFERENCIAS`). Ligar ou não. *Pequena.*
 9. **Legendas incluídas.** O leitor pergunta sempre ao OpenSubtitles v3, mesmo sem a pessoa o pôr. Na pública: manter como função da app, ou só se a pessoa o instalar como addon. *Pequena (mas é do chat do leitor).*
 10. **TV, Mac e Windows públicos.** A base técnica trata do telemóvel Android e da interface web. A TV tem interface própria nativa toda organizada por serviços: fazer uma pública é trabalho *grande*. Mac e Windows: *média* cada. iPhone: depois.
@@ -103,6 +103,8 @@ A lista que a prova automática usa está em `publica/marcas.json`.
 
 ## 5. Contas abertas
 
+> Actualização 24/12: a entrada é só por código de convite (ramo `convites`). Os pontos abaixo sobre email e palavra-passe descrevem o servidor de hoje e deixam de se aplicar à pública; não é preciso serviço de envio.
+
 - **Confirmação de email:** não há (`worker.js:90`). Precisa de envio de email (Cloudflare Email Service ou outro) e de um domínio.
 - **Recuperar a palavra-passe:** não há. Depende do email. Sem isso, quem a perde perde a conta.
 - **Abuso:** há limites por email (5) e IP (20) em 15 min só em **falhas** (`worker.js:7`); registos válidos não têm limite. Os códigos de convite (ramo `convites`) travam o registo livre. Sem convites faltaria Turnstile ou limite por IP. Cada conta pode guardar 2 MB de addons e 5000 alterações por pedido.
@@ -152,7 +154,8 @@ Os [termos da API](https://www.themoviedb.org/api-terms-of-use) não foram lidos
 - Cinemeta e Metahub: as fichas vêm dos addons da pessoa que dão fichas; sem nenhum, a ficha mostra só o que o catálogo trouxe.
 - Semelhantes, fotos de pessoas, a fila de trailers da privada, páginas de serviços, transferências. A «Surpresa» e os «Trailers» existem, alimentados pelos addons da pessoa.
 - Legendas incluídas (OpenSubtitles, TugaSubs, OpenSubtitles PRO): na APK os endereços são trocados na montagem; ficam as dos addons da pessoa.
-- Contas: a app usa-se sem elas (addons, perfis, lista e progresso no aparelho; `publica/ui/js/local.js`). A conta serve só para sincronizar: ao entrar, o que está no aparelho sobe. Sem endereço (`FRAMEPLAY_CONTAS_URL`), «entrar» diz que ainda não estão abertas. O servidor novo tem de exigir convite, aceitar a origem da app e, para o RGPD, saber apagar e exportar.
+- Contas: a app usa-se sem elas (addons, perfis, lista e progresso no aparelho; `publica/ui/js/local.js`). A conta serve só para sincronizar: ao entrar, o que está no aparelho sobe. Sem endereço (`FRAMEPLAY_CONTAS_URL`), «entrar» diz que ainda não estão abertas. O modelo é o do ramo `convites` (decisão do dono, 24/12): a conta entra só com o código de convite, sem e-mail nem palavra-passe (`codeLogin`). O servidor novo dá os códigos, não regista por e-mail, aceita a origem da app e, para o RGPD, sabe apagar e exportar. Sem e-mail não é preciso serviço de envio. O código é a chave da conta: quem o perder só a recupera se o dono lhe der outro ligado à mesma conta, e isso tem de existir no servidor.
+- Quando o ramo `convites` entrar no main: a pública tem de abrir logo no campo do código (sem e-mail/palavra-passe nem «Criar conta») e os remendos de `montar.py` sobre `v-login.js`/`v-settings.js` têm de ser revistos.
 - Sem conta, desinstalar a app apaga tudo (`allowBackup=false`).
 
 ## Por confirmar antes de publicar
@@ -186,7 +189,7 @@ Os [termos da API](https://www.themoviedb.org/api-terms-of-use) não foram lidos
 | Medir o CPU do registo/entrada no Worker | pequena |
 
 ### Precisa de decisão
-Servidor de contas e de fichas (conta Cloudflare a criar pelo dono), email, RGPD, assinatura e distribuição, nome do pacote, iPhone (depois).
+Servidor de contas e de fichas (conta Cloudflare a criar pelo dono), RGPD, assinatura e distribuição, nome do pacote, iPhone (depois).
 
 ## Mensagem pronta para o chat do leitor
 
