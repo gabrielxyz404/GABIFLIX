@@ -124,12 +124,17 @@
         if (!txt) return {};
         var m = /^(.+):([1-9]\d{0,5}):([^:]+)$/.exec(txt);
         if (!m) return null;
-        var ids = ordem(videos), n = +m[2];
-        if (ids[n - 1] !== m[1]) return null;
+        var ids = ordem(videos), n = +m[2], desvio = 0;
+        if (ids[n - 1] !== m[1]) {
+            // a lista mudou antes da âncora (p. ex. entrou um especial): os bits andam o mesmo que ela andou
+            var onde = ids.indexOf(m[1]);
+            if (onde < 0) return null;
+            desvio = onde - (n - 1);
+        }
         var b = lerBytes(m[3]);
         if (!b || b.length * 8 < n) return null;
         var out = {}, i;
-        for (i = 0; i < n; i++) if (b[i >> 3] & (1 << (i & 7))) out[ids[i]] = 1;
+        for (i = 0; i < n; i++) if (ids[i + desvio] !== undefined && b[i >> 3] & (1 << (i & 7))) out[ids[i + desvio]] = 1;
         return out;
     }
     function escreverVistos(mapa, videos) {
@@ -373,12 +378,33 @@
 
     // ====================== addons ======================
 
+    // o conjunto fixo de campos que a conta e a TV guardam (armazenamento.md)
     FP.normManifest = function (m) {
-        var o = Object.assign({}, m);
-        ['resources', 'types', 'catalogs'].forEach(function (k) { if (!Array.isArray(o[k])) o[k] = []; });
-        o.behaviorHints = Object.assign({}, o.behaviorHints);
-        o.name = String(o.name || o.id || ''); o.version = String(o.version || '');
-        return o;
+        m = m || {};
+        var ou = function (v) { return v === undefined || v === '' ? null : v; };
+        var lista = function (v) { return Array.isArray(v) ? v : []; };
+        var texto = function (v) { return String(v == null ? '' : v); };
+        var objetos = function (v) { return lista(v).filter(function (x) { return x && typeof x === 'object'; }); };
+        function extras(c) {
+            // forma curta antiga (extraSupported/extraRequired): passa para «extra», senão perdia-se a pesquisa do catálogo
+            var l = objetos(c.extra);
+            if (!Array.isArray(c.extra)) {
+                var obrigatorios = lista(c.extraRequired), nomes = lista(c.extraSupported);
+                l = nomes.concat(obrigatorios.filter(function (n) { return nomes.indexOf(n) < 0; })).map(function (n) {
+                    return { name: n, isRequired: obrigatorios.indexOf(n) >= 0, options: n === 'genre' ? c.genres : [] };
+                });
+            }
+            return l.map(function (e) { return { name: texto(e.name), isRequired: !!e.isRequired, options: lista(e.options), optionsLimit: e.optionsLimit > 0 ? e.optionsLimit : 1 }; });
+        }
+        var h = m.behaviorHints || {};
+        return {
+            id: texto(m.id), version: texto(m.version), name: texto(m.name || m.id),
+            contactEmail: ou(m.contactEmail), description: ou(m.description), logo: ou(m.logo), background: ou(m.background),
+            types: lista(m.types), resources: lista(m.resources), idPrefixes: Array.isArray(m.idPrefixes) ? m.idPrefixes : null,
+            catalogs: objetos(m.catalogs).map(function (c) { return { id: c.id, type: c.type, name: ou(c.name), extra: extras(c) }; }),
+            addonCatalogs: objetos(m.addonCatalogs).map(function (c) { return { id: c.id, type: c.type, name: ou(c.name), extraRequired: [], extraSupported: [] }; }),
+            behaviorHints: { adult: !!h.adult, p2p: !!h.p2p, configurable: !!h.configurable, configurationRequired: !!h.configurationRequired, epgProvider: !!h.epgProvider }
+        };
     };
     function norm(a) {
         var f = a.flags || {};

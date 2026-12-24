@@ -4,7 +4,7 @@
 const test = require('node:test'), assert = require('node:assert/strict'), fs = require('fs'), path = require('path'), vm = require('vm');
 const root = path.join(__dirname, '..', '..');
 const win = { FP: {} };
-for (const f of ['sources.js', 'fontes.js']) vm.runInNewContext(fs.readFileSync(path.join(root, 'ui/js', f), 'utf8'), { window: win }, { filename: f });
+for (const f of ['sources.js', 'fontes.js']) vm.runInNewContext(fs.readFileSync([path.join(root, process.env.FP_EDICAO === 'publica' ? 'publica/ui/js' : 'ui/js', f), path.join(root, 'ui/js', f)].find((p) => fs.existsSync(p)), 'utf8'), { window: win }, { filename: f });
 const F = win.FP.fontes;
 const stream = (name, desc) => ({ name, description: desc, url: 'https://x.test/' + name, addon: { name: 'A' } });
 

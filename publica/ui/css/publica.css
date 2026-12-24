@@ -3,7 +3,7 @@
 .fp-pub-sub { margin-left: 8px; font-size: 12px; font-weight: 500; color: rgba(255, 255, 255, 0.45); }
 .fp-pub-chips { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding: 6px var(--ini-gut) 2px; }
 .fp-pub-chips[hidden] { display: none; }
-.fp-pub-chip { flex: none; min-height: 36px; padding: 0 14px; border-radius: 999px; font-size: 13px; font-weight: 600; color: #fff; background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.12); }
+.fp-pub-chip { flex: none; min-height: 44px; padding: 0 14px; border-radius: 999px; font-size: 13px; font-weight: 600; color: #fff; background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.12); }
 .fp-pub-chip.is-on { color: #000; background: #fff; }
 .fp-ini .fp-pub-track { display: flex; gap: 12px; overflow-x: auto; scrollbar-width: none; padding: 2px var(--ini-gut) 6px; }
 .fp-pub-card { flex: none; display: flex; flex-direction: column; gap: 6px; width: 112px; text-align: left; color: #fff; background: none; }
@@ -51,6 +51,8 @@ html[data-fp-ini="phone"] .fp-pub-hero .fp-ini-panel { bottom: 0; }
 html[data-fp-ini="mac"] .fp-ini-hero.fp-pub-hero { margin-bottom: -70px; }
 .fp-pub-chips { position: relative; z-index: 3; }
 html[data-fp-ini="phone"] .fp-pub-chips { margin-top: 12px; }
+/* Definições no telemóvel: os separadores começam logo abaixo da barra (na privada há mais coisas em cima) */
+@media (max-width: 700px) { .fp-set.fp-sa { padding-top: 10px; } }
 /* Mac: os botões Surpresa/Trailers escondidos não podem deixar um buraco; a pesquisa fica sempre encostada à direita */
 .fp-sur-pill[hidden] { display: none; }
 .fp-sur-pill[hidden] + .fp-ini-find, .fp-sur-pill[hidden] + .fp-sur-pill { margin-left: auto; }
@@ -71,3 +73,22 @@ html[data-fp-app="mac"] .fp-ap-field input:focus-visible { outline: none !import
 .fp-en-campo:focus { outline: 2px solid #fff; outline-offset: 2px; }
 .fp-en-erro { min-height: 20px; margin: 0; color: #F87171; font-size: 14px; text-align: center; }
 .fp-en-sem { min-height: 44px; border: 0; background: none; color: rgba(255, 255, 255, .7); font: 600 14px/1 inherit; cursor: pointer; }
+
+/* sobreposição do trailer (trailer.js) */
+.fp-tr { position: fixed; inset: 0; padding-bottom: var(--safe-area-inset-bottom, 0px); box-sizing: border-box; z-index: 9500; display: flex; flex-direction: column; background: #000; color: #fff; overscroll-behavior: contain; }
+.fp-tr-head { flex: 0 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: calc(var(--safe-area-inset-top, 0px) + 10px) calc(env(safe-area-inset-right, 0px) + 12px) 10px calc(env(safe-area-inset-left, 0px) + 18px); }
+.fp-tr-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; font-size: 16px; color: rgba(255,255,255,.92); }
+.fp-tr-close { flex: 0 0 auto; width: 44px; height: 44px; display: inline-flex; align-items: center; justify-content: center; border: 0; border-radius: 50%; background: rgba(255,255,255,.14); color: #fff; cursor: pointer; }
+.fp-tr-close:focus-visible, .fp-tr-open:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.fp-tr-close svg { width: 22px; height: 22px; }
+.fp-tr-end { position: absolute; width: 1px; height: 1px; overflow: hidden; opacity: 0; pointer-events: none; }
+.fp-tr-stage { position: relative; flex: 1 1 auto; display: flex; align-items: center; justify-content: center; min-height: 0; }
+.fp-tr-frame { width: 100%; height: auto; aspect-ratio: 16 / 9; max-height: 100%; border: 0; background: #000; }
+.fp-tr-load { position: absolute; inset: 0; z-index: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; background: #000; color: rgba(255,255,255,.75); font-size: 15px; font-weight: 600; pointer-events: none; }
+.fp-tr-spin { width: 28px; height: 28px; border-radius: 50%; border: 3px solid rgba(255,255,255,.22); border-top-color: #fff; animation: fp-sh-spin 0.8s linear infinite; }
+@media (orientation: landscape) { .fp-tr { flex-direction: row; } .fp-tr-head { position: absolute; z-index: 2; top: 0; right: 0; padding: 8px calc(env(safe-area-inset-right, 0px) + 10px) 8px 10px; } .fp-tr-title { display: none; } .fp-tr-stage { width: 100%; } .fp-tr-frame { width: auto; height: 100%; max-width: 100%; } }
+.fp-tr-msg { max-width: 22rem; padding: 0 24px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 18px; }
+.fp-tr-msg-t { margin: 0; font-size: 17px; line-height: 1.4; color: rgba(255,255,255,.92); }
+.fp-tr-open { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 22px; border: 1px solid rgba(255,255,255,.28); border-radius: 14px; background: transparent; color: #fff; font: inherit; font-weight: 600; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+@media (prefers-reduced-motion: reduce) { .fp-tr-spin { animation: none; } }
+@keyframes fp-sh-spin { to { transform: rotate(360deg); } }

@@ -31,23 +31,6 @@ def troca(texto, padrao, novo, onde):
 
 # ficheiro -> [(expressão, texto novo)]
 REMENDOS = {
-    'js/fp.js': [(r'FP\.SERVICES = \[.*?\n    \];', 'FP.SERVICES = [];'),
-                 (r"FP\.API_BASE = 'https://[^']*';", "FP.API_BASE = '%s'; FP.TMDB_URL = '%s';" % (CONTAS + '/api/' if CONTAS else '', TMDB)),
-                 # as fichas vêm dos addons da pessoa: o «CINEMETA» (que o leitor também recebe) passa a ser o primeiro addon dela que dá fichas
-                 (r"FP\.CINEMETA = 'https://[^']*';", "(function (v) { Object.defineProperty(FP, 'CINEMETA', { get: function () { return v !== null ? v : FP.metaBase ? FP.metaBase() : ''; }, set: function (x) { v = x; } }); })(null);"),
-                 (r"\.replace\(/\(images\\\.metahub.*?'\$1large\$3'\)", ''),
-                 (r"FP\.backdrop = function \(id, size\) \{[^\n]*\};", "FP.backdrop = function () { return ''; };"),
-                 (r"\.replace\(/\(images\\\.justwatch.*?'\$1s718\$2'\)", '')],
-    'js/v-home.js': [(r'var WEB = \{.*?(?=FP\.continueCard = continueCard)', ''),
-                     (r'return FP\.app \? FP\.inicio\(\) : webHome\(\);', 'return FP.inicio();')],
-    'js/v-search.js': [(r'tmSearch\(splitYear\(term\)\.name, tctl\)', 'Promise.resolve({ items: [], lists: [], person: null })'),
-                       (r"if \(/\^tt\\d\+\$/\.test\(m\.id \|\| ''\)\) add\('https://images\.metahub[^\n]*", '')],
-    'js/v-detail.js': [(r"else if \(whereDone\) \{ var cn = el\('span', null, 'CineTime'\);[^\n]*?ph\.svc\.appendChild\(cn\); \}", ''),
-                       (r"FP\.service\('cinemateca'\)", 'null'),
-                       (r"return /\^tt\\d\+\$/\.test\(i\) \? 'https://images\.metahub[^\n]*", "return '';"),
-                       (r'Torrent: só toca com Real-Debrid no addon', 'Torrent: sem ligação direta, não toca')],
-    'js/addons.js': [(r" \|\| /\^https\?:\\/\\/opensubtitles-v3[^\n]*?\.test\(b\)\) return;", ') return;'),
-                     (r"meta\(type, id\)\.then\(function \(m\) \{\n            var src", "FP.addons.meta(type, id).then(function (m) {\n            var src")],
     # trailer: o leitor do YouTube à vista e inteiro (sem a capa de «A carregar»), com as ligações dele a funcionar e a ligação aos termos
     'js/trailer.js': [(r"stage\.appendChild\(load\);", "var tos = el('a', 'fp-tr-tos', FP.t('Termos de Serviço do YouTube')); tos.href = 'https://www.youtube.com/t/terms'; tos.target = '_blank'; tos.rel = 'noopener noreferrer';"),
                       (r"'allow-scripts allow-same-origin'", "'allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox'"),
@@ -55,11 +38,8 @@ REMENDOS = {
                       (r"box\.appendChild\(head\); box\.appendChild\(stage\);", "box.appendChild(head); box.appendChild(stage); box.appendChild(tos);")],
     # «Surpresa»: a mesma regra e o mesmo ecrã, com os títulos dos catálogos da pessoa
     'js/surpresa.js': [(r'FP\.similar\.catalog\(ty, g\)', 'FP.pub.byGenre(ty, g)')],
-    # sem conta usa-se tudo: «entrar» continua acessível e «terminar sessão» só existe com conta
-    'js/router.js': [(r"FP\.api\.signedIn\(\) && name === 'login'", "FP.api.signedIn() && !FP.api.local() && name === 'login'")],
     'js/v-settings.js': [(r"si \? FP\.t\('Terminar sessão'\) : FP\.t\('Iniciar sessão'\)", "FP.api.local() ? FP.t('Sincronizar com uma conta') : FP.t('Terminar sessão')"),
                          (r"if \(FP\.api\.signedIn\(\)\) \{ FP\.api\.logout\(\);", "if (!FP.api.local()) { FP.api.logout();")],
-    'js/v-fontes.js': [(r'Verifica o Real-Debrid/TorBox nos addons\.', 'Verifica os teus addons.')],
 }
 
 
@@ -155,9 +135,9 @@ def sem_regras(t):
     return re.sub(r'([^{}]+)(\{[^{}]*\})', regra, t)
 
 
-# CSS antigo dos ecrãs reescritos (barra, menu, addons, Mais tarde): não se lê, sai por seletor. Vai tudo o que aponta para uma classe
+# CSS antigo dos ecrãs reescritos (barra, menu, addons, Mais tarde, ficha, fontes, pesquisa, não encontrada): não se lê, sai por seletor. Vai tudo o que aponta para uma classe
 # «fp-…» que já nenhum código da pública usa, mais os nomes que o código novo ou o que fica continuam a usar mas que agora têm desenho próprio
-REESCRITOS = re.compile(r'\.fp-(?:menu|mv|mt|logo|search-input)(?![a-z])')
+REESCRITOS = re.compile(r'\.fp-(?:menu|mv|mt|logo|search-input|d|dp|dm|fs|sheet|detail|search|nf|s)(?![a-z0-9])|\[data-fp-d[wp]|data-fp-route="(?:detail|notfound|search)"')
 
 
 def nomes_usados(ui):
@@ -170,6 +150,7 @@ def nomes_usados(ui):
 
 
 def sem_ecras(t, nomes, prefixos):
+    t = re.sub(r'@keyframes fp-sheet-up\s*\{(?:[^{}]*\{[^{}]*\})*[^{}]*\}', '', t)
     def morto(sel):
         limpo = re.sub(r':not\([^()]*\)', '', sel)
         return bool(REESCRITOS.search(limpo)) or any(c not in nomes and not c.startswith(prefixos) for c in re.findall(r'\.(fp-[A-Za-z0-9_-]+)', limpo))
@@ -180,7 +161,8 @@ def sem_ecras(t, nomes, prefixos):
         if len(fica) == len(partes):
             return m.group()
         return ','.join(fica) + m.group(2) if fica else ''
-    return re.sub(r'([^{}]+)(\{[^{}]*\})', regra, t)
+    t = re.sub(r'([^{}]+)(\{[^{}]*\})', regra, t)
+    return re.sub(r'@(?:media|supports)[^{}]*\{\s*\}', '', t)
 
 
 def web(destino):
@@ -204,6 +186,14 @@ def web(destino):
     for n in ('Inter', 'Outfit', 'Poppins'):
         shutil.copy(os.path.join(RAIZ, 'FONT-LICENSE-%s.txt' % n), os.path.join(ui, 'licencas', 'OFL-%s.txt' % n))
     shutil.copy(os.path.join(RAIZ, 'LICENSE.md'), os.path.join(ui, 'licencas', 'GPL-2.0.txt'))
+    # os dois endereços da edição entram no js/fp.js próprio
+    fp = os.path.join(ui, 'js', 'fp.js')
+    t = ler(fp)
+    for marca, valor in (('__FP_CONTAS_API__', CONTAS + '/api/' if CONTAS else ''), ('__FP_TMDB__', TMDB)):
+        if marca not in t:
+            sys.exit('montar: falta «%s» no js/fp.js' % marca)
+        t = t.replace(marca, valor)
+    escrever(fp, t)
     for f, lista in REMENDOS.items():
         p = os.path.join(ui, f)
         t = ler(p)

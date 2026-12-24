@@ -137,6 +137,8 @@ def sem_conta(b, forma):
     certo(forma + ': destaque com Ver e Mais tarde', pg.locator('[data-fp=hero-play]').count() == 1 and pg.locator('[data-fp=hero-later]').count() == 1, texto(pg)[:200])
     chips = pg.locator('.fp-pub-chip').all_inner_texts()
     certo(forma + ': géneros traduzidos', 'Ação' in chips and 'Comédia' in chips and 'Action' not in chips, chips)
+    alturas = pg.evaluate("[...document.querySelectorAll('.fp-pub-chip')].map(c=>Math.round(c.getBoundingClientRect().height))")
+    certo(forma + ': chips de género com 44 px', alturas and min(alturas) >= 44, alturas)
     certo(forma + ': Surpresa à vista', pg.locator('[data-fp=ini-surpresa]').count() == 1)
     f['inicio'] = foto(pg, 'inicio-' + forma)
     d1 = pg.locator('.fp-ini-title').first.inner_text()
@@ -163,8 +165,16 @@ def sem_conta(b, forma):
     pg.keyboard.press('Escape')
     vai(pg, 'pub', '#/library', 2500)
     certo(forma + ': Mais tarde mostra o guardado', d1.split()[0] in texto(pg), texto(pg)[:300])
-    vai(pg, 'pub', '#/search', 1500)
+    vai(pg, 'pub', '#/search?search=mare', 2500)
+    certo(forma + ': sem addon que pesquise, di-lo e não fica em esqueletos', 'Os teus addons não têm pesquisa' in texto(pg) and pg.locator('[data-fp=search-loading]').count() == 0, texto(pg)[:300])
+    f['pesquisa'] = foto(pg, 'pesquisa-' + forma)
+    pg.click('[data-fp=search-addons]')
+    pg.wait_for_timeout(700)
+    certo(forma + ': o botão leva aos Addons', '#/addons' in pg.url, pg.url)
     vai(pg, 'pub', '#/settings', 1500)
+    if forma == 'phone':
+        folga = pg.evaluate("Math.round(document.querySelector('.fp-sa-tabs').getBoundingClientRect().top - document.querySelector('.fx-topo').getBoundingClientRect().bottom)")
+        certo(forma + ': as abas das Definições começam logo abaixo da barra', 0 <= folga <= 24, folga)
     certo(forma + ': Definições sem «Terminar sessão»', 'Terminar sessão' not in texto(pg) and 'Neste aparelho' in texto(pg), texto(pg)[:300])
     f['definicoes'] = foto(pg, 'definicoes-' + forma)
     vai(pg, 'pub', '#/sobre', 2000)
@@ -246,7 +256,7 @@ with sync_playwright() as p:
     for forma, sufixo in (('phone', 'telefone-412'), ('mac', 'mac-1280')):
         f = sem_conta(b, forma)
         for chave, rota, titulo, rotulo in (('inicio', '#/', 'Início', 'PRIVADA'), ('vazio', '#/', 'Sem addons', 'PRIVADA'), ('juntar', '#/addons?addon=' + ENDERECO, 'Juntar addon', 'PRIVADA (com conta)'),
-                                             ('definicoes', '#/settings', 'Definições', 'PRIVADA'), ('sobre', '#/sobre', 'Sobre e licenças', 'PRIVADA (não existe)')):
+                                             ('definicoes', '#/settings', 'Definições', 'PRIVADA'), ('sobre', '#/sobre', 'Sobre e licenças', 'PRIVADA (não existe)'), ('pesquisa', '#/search?search=mare', 'Pesquisa sem addon que pesquise', 'PRIVADA')):
             lado(privada(b, forma, rota, chave == 'vazio', chave), f[chave], chave + '-' + sufixo, titulo, (rotulo, 'PÚBLICA'))
     sobe_para_a_conta(b)
     b.close()

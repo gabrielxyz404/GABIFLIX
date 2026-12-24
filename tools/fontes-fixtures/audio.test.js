@@ -4,7 +4,7 @@
 const test = require('node:test'), assert = require('node:assert/strict'), fs = require('fs'), path = require('path'), vm = require('vm');
 const root = path.join(__dirname, '..', '..');
 const win = { FP: {} };
-for (const f of ['sources.js', 'fontes.js']) vm.runInNewContext(fs.readFileSync(path.join(root, 'ui/js', f), 'utf8'), { window: win }, { filename: f });
+for (const f of ['sources.js', 'fontes.js']) vm.runInNewContext(fs.readFileSync([path.join(root, process.env.FP_EDICAO === 'publica' ? 'publica/ui/js' : 'ui/js', f), path.join(root, 'ui/js', f)].find((p) => fs.existsSync(p)), 'utf8'), { window: win }, { filename: f });
 const F = win.FP.fontes, S = win.FP.sources, fx = JSON.parse(fs.readFileSync(path.join(__dirname, 'audio.json'), 'utf8'));
 const stream = (s) => ({ name: s.name, description: s.title, url: 'https://x.test/' + s.id, addon: { name: 'A' }, behaviorHints: (s.file || s.videoSize) ? { filename: s.file || undefined, videoSize: s.videoSize || undefined } : undefined });
 const J = (x) => JSON.parse(JSON.stringify(x));   // ids/listas de outro contexto do vm

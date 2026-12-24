@@ -1,0 +1,69 @@
+/* Base de toda a app: letras, variáveis, reposição, a área das vistas, o selo das séries e a página não encontrada. */
+@font-face { font-family: Inter; src: url('../../fonts/Inter-Regular.woff') format('woff'); font-weight: 400; font-display: swap; }
+@font-face { font-family: Inter; src: url('../../fonts/Inter-Medium.woff') format('woff'); font-weight: 500; font-display: swap; }
+@font-face { font-family: Inter; src: url('../../fonts/Inter-SemiBold.woff') format('woff'); font-weight: 600 700; font-display: swap; }
+@font-face { font-family: Inter; src: url('../../fonts/Inter-ExtraBold.woff') format('woff'); font-weight: 800 900; font-display: swap; }
+@font-face { font-family: Poppins; src: url('../../fonts/Poppins-Bold.woff') format('woff'); font-weight: 700; font-display: swap; }
+@font-face { font-family: Outfit; src: url('../../fonts/Outfit.woff2') format('woff2'); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: PlusJakartaSans; src: url('../../fonts/PlusJakartaSans.woff2') format('woff2'); font-weight: 200 800; font-display: swap; }
+@font-face { font-family: 'Plus Jakarta Sans'; src: url('../../fonts/PlusJakartaSans.woff2') format('woff2'); font-weight: 200 800; font-display: swap; }
+@font-face { font-family: 'Twemoji Flags'; src: url('../../fonts/TwemojiFlags.woff2') format('woff2'); unicode-range: U+1F1E6-1F1FF, U+1F3F4, U+E0062-E007F; font-display: swap; }
+
+:root {
+    --fp-bg: #0B0B0F; --fp-bg-rgb: 11, 11, 15; --fp-s1: #121217; --fp-s2: #1A1A21; --fp-s3: #24242C;
+    --fp-t1: #F4F4F6; --fp-t2: #A1A1AA; --fp-t3: #9a9aa6; --fp-red: #F2434D; --fp-line: rgba(244, 244, 246, .08);
+    --fp-r-card: 16px; --fp-r-ctl: 12px; --fp-r-hero: 20px; --fp-abertura: #0B0B0F;
+    --interface-scale: 1;
+    --vw: calc(1vw / var(--interface-scale)); --vh: calc(1vh / var(--interface-scale)); --dvh: calc(1vh / var(--interface-scale));
+    --safe-area-inset-top: calc(var(--gf-inset-top, env(safe-area-inset-top, 0px)) / var(--interface-scale));
+    --safe-area-inset-bottom: calc(var(--gf-inset-bottom, env(safe-area-inset-bottom, 0px)) / var(--interface-scale));
+    --vertical-nav-bar-size: 0px; --horizontal-nav-bar-size: 0px;
+    --ini-base: #0B0B0F; --ini-base-rgb: 11, 11, 15; --ini-tint: 0; --vd-base: #0B0B0F;
+}
+@supports (height: 1dvh) { :root { --dvh: calc(1dvh / var(--interface-scale)); } }
+@media (max-width: 700px) { :root { --vertical-nav-bar-size: 64px; } }
+html[data-fp-amoled], html[data-fp-amoled][data-fp-ini] { --fp-bg: #000; --fp-bg-rgb: 0, 0, 0; --ini-base: #000; --ini-base-rgb: 0, 0, 0; --vd-base: #000; --fp-abertura: #000; }
+html[data-fp-amoled], html[data-fp-amoled][data-fp-ini] { background-color: #000; }
+html[data-fp-amoled][data-fp-ini] body::after { content: none; }
+
+*, *::before, *::after { box-sizing: border-box; }
+html { background: var(--fp-bg); color: var(--fp-t1); -webkit-text-size-adjust: 100%; text-size-adjust: 100%; color-scheme: dark; }
+body { margin: 0; min-height: calc(100 * var(--vh)); font-family: 'Twemoji Flags', Inter, PlusJakartaSans, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; font-size: 16px; line-height: 1.45; -webkit-font-smoothing: antialiased; }
+h1, h2, h3, h4, p, figure, ul, ol { margin: 0; }
+ul, ol { padding: 0; list-style: none; }
+button, input, select, textarea { margin: 0; font: inherit; color: inherit; letter-spacing: inherit; }
+button { padding: 0; border: 0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+button:disabled { cursor: default; }
+a { color: inherit; text-decoration: none; }
+img { max-width: 100%; border: 0; }
+svg { flex: none; }
+:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+:focus:not(:focus-visible) { outline: none; }
+[hidden] { display: none !important; }
+
+/* um só vermelho da marca, o do «Play» do Início: o CSS partilhado traz outro fixo em alguns sítios */
+html[data-fp-app][data-fp-ini] { --ini-brand: var(--fp-red); }
+html[data-fp-app][data-fp-ini] .fp-ini-pg.is-on, html[data-fp-app] .fp-ini .fp-nv-wide .fp-nv-bar > i, html[data-fp-app][data-fp-app] .fp-sa-tab.is-on::after { background: var(--fp-red); }
+
+/* as vistas entram aqui, com folga para a barra (em cima; em baixo no telemóvel; ao lado, ver barra.css) */
+#view { min-width: 0; min-height: calc(100 * var(--vh)); padding-top: calc(var(--fp-topbar-h, 56px) + var(--safe-area-inset-top, 0px)); padding-bottom: calc(var(--vertical-nav-bar-size) + var(--safe-area-inset-bottom, 0px)); }
+html[data-fp-barra="home"] #view, html[data-fp-barra="detail"] #view, html[data-fp-ini] #view { padding-top: 0; padding-bottom: 0; }
+html:not([data-fp-barra]) #view { padding: 0; }
+/* estas vistas já contam com a barra nas suas próprias margens */
+html[data-fp-barra="trailers"] #view, html[data-fp-barra="sobre"] #view { padding-top: 0; padding-bottom: 0; }
+
+/* selo das séries no canto das capas */
+.fp-prog { position: absolute; top: 6px; right: 6px; z-index: 2; display: inline-flex; align-items: center; gap: 5px; padding: 3px 8px 3px 4px; border-radius: 999px; background: rgba(11, 11, 15, .84); color: #fff; font-size: 11px; font-weight: 700; line-height: 16px; font-variant-numeric: tabular-nums; pointer-events: none; }
+.fp-prog > i { width: 14px; height: 14px; border-radius: 50%; background: conic-gradient(var(--fp-red) calc(var(--p, 0) * 1%), rgba(255, 255, 255, .28) 0); -webkit-mask: radial-gradient(circle, transparent 3.5px, #000 4px); mask: radial-gradient(circle, transparent 3.5px, #000 4px); }
+.fp-prog.is-done > i { position: relative; background: #fff; -webkit-mask: none; mask: none; }
+.fp-prog.is-done > i::after { content: ""; position: absolute; left: 5px; top: 2.5px; width: 3px; height: 7px; border: solid #0B0B0F; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+
+/* página não encontrada */
+.fp-nf { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; min-height: calc(60 * var(--vh)); padding: 24px; text-align: center; }
+.fp-nf img { width: min(220px, 60%); height: auto; opacity: .8; }
+.fp-nf-label { font-size: 18px; font-weight: 600; color: var(--fp-t2); }
+
+/* menu do botão direito numa capa (Mac) */
+.fp-ctx { position: fixed; z-index: 15000; display: flex; flex-direction: column; min-width: 200px; padding: 6px; border-radius: 12px; border: 1px solid rgba(255, 255, 255, .14); background: var(--fp-s2); box-shadow: 0 14px 36px rgba(0, 0, 0, .55); }
+.fp-ctx-i { min-height: 36px; padding: 0 12px; border-radius: 8px; text-align: left; font-size: 14px; color: var(--fp-t1); }
+.fp-ctx-i:hover, .fp-ctx-i:focus-visible { background: var(--fp-s3); }

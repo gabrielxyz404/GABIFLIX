@@ -66,9 +66,13 @@ const vetores = (temJava ? CASOS : gravados).map(c => {
         ver(c.nome + ' (TV continua o da web)', tv('ler', seguinte, lista).split(',').filter(Boolean), porOrdem(Object.assign({ [mais]: 1 }, mapa), lista));
         ver(c.nome + ' (web continua o da TV)', lerWeb(W.write(Object.assign({ [mais]: 1 }, W.read(textoTv, lista)), lista), lista), porOrdem(Object.assign({ [mais]: 1 }, mapa), lista));
     }
-    // diferença conhecida, só quando a lista mudou ANTES da âncora: a TV lê por posição (mostra os episódios ao lado); a web não lê nada
-    ver(c.nome + ' (web lê a TV)', lerWeb(textoTv, depois), c.difere ? 'não lê' : vistosTv);
-    ver(c.nome + ' (web lê a web)', lerWeb(textoWeb, depois), c.difere ? 'não lê' : vistosWeb);
+    // diferença conhecida, só quando a lista mudou ANTES da âncora: a TV lê por posição (mostra os episódios ao lado); a web desloca os bits
+    // lista mudada ANTES da âncora: a web segue o id da âncora e desloca os bits (continuam os mesmos episódios vistos)
+    ver(c.nome + ' (web lê a TV)', lerWeb(textoTv, depois), c.difere ? porOrdem(mapa, depois) : vistosTv);
+    ver(c.nome + ' (web lê a web)', lerWeb(textoWeb, depois), c.difere ? porOrdem(mapa, depois) : vistosWeb);
+    // se o episódio da âncora deixou de existir, não mostra nada
+    const ancora = textoWeb.replace(/:\d+:[^:]+$/, '');
+    ver(c.nome + ' (sem o episódio da âncora)', lerWeb(textoWeb, depois.filter(v => v.id !== ancora)), 'não lê');
     const meu = W.write(mapa, lista), m = /^(.+):(\d+):([^:]+)$/.exec(meu), ult = ids(lista).reduce((u, i, n) => mapa[i] ? n : u, -1);
     ver(c.nome + ' (âncora = último visto)', [m[1], +m[2]], [ids(lista)[ult], ult + 1]);
     ver(c.nome + ' (zlib verdadeiro)', zlib.inflateSync(Buffer.from(m[3], 'base64')).length, (ult >> 3) + 1);

@@ -1,0 +1,48 @@
+/* Pesquisa: filtros, pesquisas recentes, géneros e a grelha de resultados. */
+.fq { box-sizing: border-box; width: 100%; max-width: 1400px; margin: 0 auto; padding: 8px 16px 32px; }
+.fq-filtros { display: flex; gap: 8px; margin-bottom: 14px; }
+.fq-filtro { min-height: 44px; padding: 0 22px; border-radius: 999px; border: 1px solid var(--fp-line); background: var(--fp-s1); font-size: 14px; font-weight: 600; color: var(--fp-t1); }
+.fq-filtro[aria-pressed="true"] { background: #F4F4F6; border-color: #F4F4F6; color: #0B0B0F; }
+
+.fq-inicio { display: flex; flex-direction: column; gap: 28px; max-width: 640px; margin: 0 auto; }
+.fq-cab { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.fq-h { margin: 0; font: 600 17px/1.3 Outfit, PlusJakartaSans, system-ui, sans-serif; }
+.fq-sec { display: flex; flex-direction: column; gap: 8px; }
+.fq-limpar { min-height: 44px; padding: 0 12px; margin-right: -12px; border-radius: 10px; font-size: 14px; color: var(--fp-t2); }
+.fq-recentes { display: flex; flex-direction: column; }
+.fq-recentes li { display: flex; align-items: center; gap: 4px; border-bottom: 1px solid var(--fp-line); }
+.fq-recente { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; min-height: 48px; border-radius: 10px; text-align: left; font-size: 15px; }
+.fq-recente svg { color: var(--fp-t2); }
+.fq-recente span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fq-tirar { flex: none; width: 44px; height: 44px; display: inline-flex; align-items: center; justify-content: center; border-radius: 12px; color: var(--fp-t2); }
+.fq-fichas { display: flex; flex-wrap: wrap; gap: 8px; }
+.fq-ficha { min-height: 44px; padding: 0 18px; border-radius: 12px; background: var(--fp-s2); font-size: 14px; font-weight: 500; }
+.fq-convite { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 40px 0 8px; color: var(--fp-t2); text-align: center; font-size: 16px; }
+
+.fq-grelha { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px 10px; }
+.fp-s-item { display: flex; flex-direction: column; gap: 8px; min-width: 0; border-radius: 12px; }
+.fq-capa { position: relative; display: block; aspect-ratio: 2 / 3; border-radius: 12px; overflow: hidden; background: var(--fp-s2); }
+.fq-capa img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.fq-sem { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: 10px; text-align: center; font-size: 13px; font-weight: 600; line-height: 1.35; color: var(--fp-t2); overflow: hidden; overflow-wrap: anywhere; }
+.fq-nome { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font-size: 13px; font-weight: 500; line-height: 1.35; overflow-wrap: anywhere; }
+.fq-osso { aspect-ratio: 2 / 3; border-radius: 12px; background: var(--fp-s1); }
+.fq-estado { margin: 0; }
+.fq-estado.is-nada { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 56px 16px; text-align: center; }
+.fq-estado.is-nada strong { font: 600 19px/1.35 Outfit, PlusJakartaSans, system-ui, sans-serif; }
+.fq-estado.is-nada span { color: var(--fp-t2); font-size: 14px; max-width: 32ch; }
+.fq-ir { min-height: 48px; margin-top: 8px; padding: 0 22px; border-radius: 12px; background: #F4F4F6; color: #0B0B0F; font-size: 15px; font-weight: 600; }
+.fq-so-leitor { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+@media (min-width: 701px) {
+    .fq { padding: 16px 32px 48px; }
+    .fq-grelha { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 24px 14px; }
+}
+@media (hover: hover) {
+    .fq-filtro:not([aria-pressed="true"]):hover, .fq-ficha:hover { background: var(--fp-s3); }
+    .fq-tirar:hover, .fq-recente:hover, .fq-limpar:hover { background: rgba(244, 244, 246, .08); color: var(--fp-t1); }
+    .fp-s-item:hover .fq-capa { box-shadow: 0 0 0 2px rgba(244, 244, 246, .7); }
+}
+@media (prefers-reduced-motion: no-preference) {
+    .fq-osso { animation: fq-brilho 1.2s ease-in-out infinite alternate; }
+    @keyframes fq-brilho { from { opacity: .5; } to { opacity: 1; } }
+}
