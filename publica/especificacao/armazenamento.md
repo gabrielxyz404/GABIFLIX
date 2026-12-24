@@ -43,3 +43,14 @@ Guarda em memória os addons e a biblioteca do perfil, com cópia no aparelho pa
 ## Provas que o cobrem
 
 `node tools/continuar-netflix-test/progresso.test.js` (corre o `store.js` com conta de mentira: apontar também para o novo), `selo.test.js`, `continuar.test.js`; na web `tools/ui-propria-test/progresso.py`; na pública `provar_web.py` (guardar, sobrevive a recarregar, sobe para a conta).
+
+## Respostas às dúvidas do primeiro lote (24/12)
+
+**Mapa de vistos: a âncora é o último episódio visto** (`id:posição+1`), como o `store.js` novo já escreve. A TV escreve o último episódio da lista (`id:total`, bits completos). Quem lê aceita qualquer âncora cuja posição confere, por isso os dois se lêem e continuam um ao outro. Ordem: (temporada, episódio), especiais (temporada 0) primeiro, falta = 0. Prova cruzada: `node tools/publica/provar_vistos.js` (corre o `EpisodeFlow.java` da TV e o `store.js`; exemplos em `vistos-vetores.json`).
+Uma diferença conhecida, que a prova fixa e que o dono pode querer mudar: se a lista de episódios mudou **antes** da âncora (ex.: apareceu um especial), a TV (e a web privada) lêem por posição e mostram como vistos os episódios ao lado; a pública não lê nada. Gravar não grava em nenhum dos dois.
+
+**`FP.normManifest`.** A conta guardava um conjunto fixo de campos; o novo guarda o manifesto inteiro e só completa o que falta. Para a app serve; a diferença é o que vai para o servidor e para a TV. Para ficar igual: `id, version, name, contactEmail|null, description|null, logo|null, background|null, types[], resources[], idPrefixes|null, catalogs[{ id, type, name|null, extra[{ name, isRequired, options[], optionsLimit (1) }] }], addonCatalogs[{ id, type, name|null, extraRequired: [], extraSupported: [] }], behaviorHints { adult, p2p, configurable, configurationRequired, epgProvider }` (booleanos).
+
+**`FP.store.episodeWatched(id, vídeo, lista)`** responde logo `true`/`false` (antes respondia `false` na primeira vez e emitia `library` depois). `vídeo` é o id (aceitar também o objecto não faz mal). Está certo assim; quem chama não precisa do evento.
+
+**`FP.openExternal(url)`** abre só `http(s)` num separador novo, sem acesso à página de origem; o resto ignora-se (antes abria um separador em branco). Fica como está.

@@ -1,0 +1,16 @@
+# Pesquisa (`js/v-search.js`, `css/search.css`): rota `search`, `#/search?search=<termo>`
+
+Na pública só há os catálogos de pesquisa dos addons da pessoa (não há índice próprio nem pesquisa por pessoa).
+
+- `FP.searchGo(q)` vai à rota com o termo. `FP.searchWarm()` existe (chama `FP.data.index`). A barra (`FP.searchInput`) é da `shell.js`: ao mostrar, se o campo difere do termo, põe o termo; foca-o se não há termo ou o ponteiro não é grosso.
+- **Sem termo:** com histórico, «Pesquisas recentes» + «Limpar» (`search-clear`) e as fichas (`search-recent`); sem, «Pesquise filmes e séries». Em ambos, «Géneros»: Ação, Comédia, Drama, Terror, Ficção científica, Animação (`search-genre`), cada um leva a pesquisar esse nome (o endereço leva o nome em português; o texto mostrado é traduzido).
+- **Histórico:** `localStorage search_history` `{ uid, items: { termo: dataISO } }`; mostra os 10 mais recentes; guarda até 200. `uid` = `profile.auth.user._id` (chave `profile`) ou `fp.uid`; se o guardado tem outro `uid`, começa vazio. Com sessão e sem `uid`, ao carregar pede `FP.api.getUser()` e guarda `fp.uid`.
+- **Catálogos:** addons (`FP.store.addonsNow()`) com base http(s) e recurso `catalog`; catálogos com `id` e `type` (não `channel` nem `tv`) que aceitam `search` (em `extra` ou `extraSupported`) e não exigem outro extra. Pede `base/catalog/<tipo>/<id>/search=<termo>.json` (10 s); se o catálogo aceita `skip` e a 1.ª página trouxe 15 ou mais, pede `&skip=<n>` e junta até 40. Sair ou mudar cancela.
+- **Junção:** os resultados de cada catálogo intercalados (1.º de cada, depois 2.º…), sem repetir `id`; `type` do catálogo se o item não tiver. Fora: nomes com reaction(s), react(s), blind wave, abridged, fan film, fan edit, trailer(s), teaser(s), making of, behind the scenes (sobre o nome normalizado), e os sem ano **e** sem capa. Mesmo nome e ano: se só um tem capa fica esse; se nenhum, o primeiro; se ambos, ficam os dois. Nomes iguais que restem levam o ano: «Nome (2022)».
+- **Ano no termo** («nome 2022» ou «2022 nome»): os catálogos recebem o termo inteiro; a ordem usa nome e ano separados.
+- **Ordem:** (0) nome igual ao termo (e do ano, se pedido), (1) do ano pedido, (2) nome igual, (3) resto; capa que falhou no fim. Dentro do grupo, mais popular primeiro (soma de 1/(posição+1) nas listas), depois chegada. «Igual» ignora acentos, maiúsculas, pontuação e o artigo inicial (a, o, as, os, um, uma, the, an, el, la, le, les, los, las, l, der, die, das).
+- **Filtro** Filmes / Séries (`search-filter-movie|series`, `aria-pressed`), alterna, lembrado em `sessionStorage gf-search-filter`; mudar volta ao topo.
+- **Grelha:** `a.fp…[data-fp=search-item]` para `#/detail/<tipo>/<id>`, `aria-label` = nome; capa (`poster`) preguiçosa; sem capa ou a falhar, mostra o nome no lugar, e 500 ms depois a lista reordena-se; nome por baixo (`FP.nm`). Cresce a cada resposta sem recriar os cartões que já lá estão. Sem resultados e a carregar (ou sem catálogos): 9 esqueletos (`search-loading`); acabou: «Nenhum resultado encontrado.» / «Nenhum filme encontrado.» / «Nenhuma série encontrada.».
+- A rota devolve `{ el, destroy, shown }`.
+
+Nota: sem nenhum catálogo de pesquisa o ecrã fica nos esqueletos (é o comportamento actual; manter).

@@ -19,7 +19,21 @@ Serve para reescrever de raiz, na edição pública, os módulos da secção 2 d
 4. `addons.md` (`v-addons.js`)
 5. `lista.md` (`v-library.js`, «Mais tarde»)
 
-Por especificar (entrega seguinte): ficha, pesquisa, janela de fontes, ponte do leitor, rotas, API, utilitários e protocolo dos addons.
+## Segunda entrega (pasta limpa: não há código antigo à mão, nem se deve ir buscá-lo)
+
+| Ordem | Especificação | A escrever |
+|---|---|---|
+| 1 | `utilitarios.md` | `publica/ui/js/fp.js`, `publica/ui/css/base.css` |
+| 2 | `api.md` | `publica/ui/js/api.js` |
+| 3 | `protocolo.md` | `publica/ui/js/addons.js` |
+| 4 | `fontes.md` | `publica/ui/js/sources.js`, `v-fontes.js`, `publica/ui/css/fontes.css` |
+| 5 | `leitor.md` | `publica/ui/js/player.js` |
+| 6 | `rotas.md` | `publica/ui/js/router.js`, `app.js`, `v-misc.js` |
+| 7 | `dados-e-abrir.md` | `publica/ui/js/data.js`, `v-home.js` |
+| 8 | `ficha.md` | `publica/ui/js/v-detail.js`, `publica/ui/css/detail.css` |
+| 9 | `pesquisa.md` | `publica/ui/js/v-search.js`, `publica/ui/css/search.css` |
+
+Não mudar comportamento. Os `data-fp`, os nomes `FP.*`, as chaves guardadas e os textos são contrato. O CSS que já existe em `ui/css/` e `publica/ui/css/` fica; o que diz respeito à ficha, pesquisa, fontes e página não encontrada foi tirado e escreve-se de novo (inclui os ajustes do tema Aspecto e do Mac a esses ecrãs). Juntar também o último ponto de `armazenamento.md` (respostas às dúvidas).
 
 ## Provas
 
