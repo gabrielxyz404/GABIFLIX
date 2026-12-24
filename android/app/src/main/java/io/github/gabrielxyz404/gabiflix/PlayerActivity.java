@@ -4372,6 +4372,7 @@ public class PlayerActivity extends Activity {
         @Override public String url() { return url; }
         @Override public SubtitleSync.Cand activeCand() {
             SubtitleSync.Cand c = player == null ? null : candForTrack(player.getSpuTrack(), player.getSpuTracks());
+            if (otherVideo && c != trCand) return null;   // legenda de outro vídeo: não gasta rede a ouvir o que nunca vai bater
             return c != null && c == trCand && trPartial ? null : c;   // com a tradução a meio não se analisa: espera pelo texto completo
         }
         @Override public String delayKey() { return player == null ? null : delayKeyFor(player.getSpuTrack(), player.getSpuTracks()); }

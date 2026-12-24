@@ -449,7 +449,7 @@ public final class Motor {
         @Override public long timeMs() { return playing() ? t + Math.min(700, SystemClock.uptimeMillis() - tEm) : t; }
         @Override public long durationMs() { return dur; }
         @Override public String url() { return url; }
-        @Override public SubtitleSync.Cand activeCand() { return ativa != null && ativa == traduzida && traduzidaMeia ? null : ativa; }   // com a tradução a meio não se analisa
+        @Override public SubtitleSync.Cand activeCand() { return outroVideo && ativa != traduzida || ativa != null && ativa == traduzida && traduzidaMeia ? null : ativa; }   // com a tradução a meio não se analisa
         @Override public String delayKey() { return keyOfCand(ativa); }
         @Override public int delayMs() { return atraso; }
         @Override public int savedDelay(String k) { return k == null ? 0 : ACT.getSharedPreferences(ATRASOS, 0).getInt(k, 0); }
