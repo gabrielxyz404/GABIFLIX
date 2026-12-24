@@ -39,6 +39,10 @@ M = """() => {
     inactiveCol: (function () { var e = q('.fp-ctab:not(.is-active)'); return e && cs(e).color })(), tabsTop: tabs && tabs.getBoundingClientRect().top, firstTab: r(all[0]), topH: top && top.getBoundingClientRect().height, barName: r(q('.fp-vd-bar-name')), field: r(q('.fp-vd-field')),
     bnBf: bf(q('.fp-bnav')), bnBg: cs(q('.fp-bnav')).backgroundColor, heroBf: bf(q('.fp-hero-inner')), glass: !!q('.fp-hero-glass') && cs(q('.fp-hero-glass')).display !== 'none', capTop: r(q('.fp-top')), cube: [].some.call(document.querySelectorAll('img[src*="symbol"], .fp-logo, .fp-logo-img, .fp-top-home, .fp-top-home-img, .fp-top-svc'), function (e) { var b = e.getBoundingClientRect(); return b.width > 0 && b.height > 0 && getComputedStyle(e).visibility !== 'hidden' }), capDisp: cs(q('.fp-top')).display } }"""
 
+TEMA = {"netflix": {"sb": (11, 4, 5), "tb": (229, 9, 20), "tf": (255, 255, 255)}, "disney": {"sb": (7, 16, 42), "tb": (111, 182, 255), "tf": (6, 16, 31)}, "hbo": {"sb": (18, 9, 42), "tb": (185, 140, 255), "tf": (18, 7, 38)}}
+def marca(pg, nome):
+    """No Início do Disney+ as marcas são blocos; noutro separador de marca continuam em pastilhas."""
+    pg.locator(f".fp-marca[aria-label='{nome}'], .fp-marca:has-text('{nome}'), .fp-ctab[aria-label='{nome}']:visible, .fp-ctab:has-text('{nome}'):visible").first.click()
 def abrir(pg, sv):
     pg.goto(BASE + "/ui/index.html#/servico/" + sv); pg.wait_for_selector(".fp-hero-bg.is-ready", timeout=25000); pg.wait_for_selector(".fp-row-track .fp-poster.is-filled.img-ready", timeout=25000); pg.wait_for_timeout(1500)
     pg.evaluate("window.scrollTo(0,0)"); pg.wait_for_timeout(250)
@@ -58,7 +62,7 @@ def topo_livre(pg, nome, mac):
         pg.wait_for_timeout(350); pg.evaluate("window.scrollTo(0,0)"); pg.wait_for_timeout(300); m2 = pg.evaluate(TOPO, mac)
         check(f"{nome}: sem saltos (CLS) ao esconder/mostrar a fila", abs(m2["firstDoc"] - m["firstDoc"]) < 0.5, [m["firstDoc"], m2["firstDoc"]])
 def clica(pg, txt):
-    pg.click(f".fp-ctab[aria-label='{txt}'], .fp-ctab:has-text('{txt}')"); pg.wait_for_timeout(1500)
+    marca(pg, txt); pg.wait_for_timeout(1500)
 
 def lum(c):
     f = lambda v: (v / 255 / 12.92) if v / 255 <= 0.03928 else (((v / 255) + 0.055) / 1.055) ** 2.4
@@ -80,10 +84,10 @@ MV = r"""() => {
 def marvel(pg, tag, w, mac, nome):
     """Marvel (A · Linha do tempo): tema vermelho só na Marvel, 1.º bloco abaixo do cabeçalho, linha do tempo com os dados e a ordem de data/disney-marvel-cronologia.json, seletor Tudo|Filmes|Séries filtra a grelha."""
     abrir(pg, "disney"); pg.wait_for_timeout(500)
-    pg.click(".fp-ctab[aria-label='Pixar'], .fp-ctab:has-text('Pixar')"); pg.wait_for_timeout(1000)
+    marca(pg, "Pixar"); pg.wait_for_timeout(1000)
     px = pg.evaluate(MV)
     check(f"{nome}: tema vermelho só na Marvel (Pixar sem tema: sem marca, cabeçalho não é #7f0c13)", px["marca"] is None and not close(rgba(px["hdrBg"]), (127, 12, 19)), [px["marca"], px["hdrBg"]])
-    pg.click(".fp-ctab[aria-label='Marvel'], .fp-ctab:has-text('Marvel')"); pg.wait_for_selector(".fp-tl .fp-tl-item .fp-poster.img-ready", timeout=25000); pg.wait_for_selector(".fp-poster-grid .fp-poster.is-filled", timeout=25000); pg.wait_for_timeout(800)
+    marca(pg, "Marvel"); pg.wait_for_selector(".fp-tl .fp-tl-item .fp-poster.img-ready", timeout=25000); pg.wait_for_selector(".fp-poster-grid .fp-poster.is-filled", timeout=25000); pg.wait_for_timeout(800)
     pg.evaluate("window.scrollTo(0,0)"); pg.wait_for_timeout(300); m = pg.evaluate(MV)
     bgc = rgba(m["pageBg"]); hd = rgba(m["hdrBg"]); ina = rgba(m["inaCol"]); ac = rgba(m["actCol"]); ab = rgba(m["actBg"])
     check(f"{nome}: tema vermelho Marvel: cabeçalho/fila #7f0c13, fundo preto avermelhado, pílula ativa branca", m["marca"] == "marvel" and close(hd, (127, 12, 19)) and bgc[0] > bgc[2] and bgc[0] < 40 and close(ab, (255, 255, 255)), [m["marca"], m["hdrBg"], m["pageBg"], m["actBg"]])
@@ -140,19 +144,19 @@ with sync_playwright() as p:
             if prof == "phone":
                 # topo compacto: sem o botão de pesquisa (a pesquisa está na barra de baixo do Início); a seta de voltar vem NA FRENTE do separador «Início», na mesma linha; o nome/logótipo ao centro, sozinho numa linha
                 bk, ft = m0["back"], m0["firstTab"]
-                check(f"{t}: topo compacto: seta de voltar (botão) à esquerda, na frente do 1.º separador e na mesma linha; sem botão de pesquisa; nome ao centro", m0["backTag"] == "BUTTON" and bk["w"] >= 40 and bk["h"] >= 44 and bk["right"] <= ft["left"] + 1 and abs((bk["top"] + bk["bottom"]) / 2 - (ft["top"] + ft["bottom"]) / 2) < 3 and m0["ser"]["w"] == 0 and abs((m0["ttl"]["left"] + m0["ttl"]["right"]) / 2 - w / 2) < 3 and m0["ttl"]["bottom"] <= bk["top"] + 1, [bk, ft, m0["ser"], m0["ttl"]])
+                check(f"{t}: topo: seta de voltar à esquerda e pesquisa à direita, na linha do logótipo (ao centro); separadores por baixo", m0["backTag"] == "BUTTON" and bk["w"] >= 44 and bk["h"] >= 44 and m0["ser"]["w"] >= 44 and abs((bk["top"] + bk["bottom"]) / 2 - (m0["ttl"]["top"] + m0["ttl"]["bottom"]) / 2) < 3 and bk["right"] <= m0["ttl"]["left"] + 1 and m0["ser"]["left"] >= m0["ttl"]["right"] - 1 and abs((m0["ttl"]["left"] + m0["ttl"]["right"]) / 2 - w / 2) < 3 and m0["ttl"]["bottom"] <= ft["top"] + 1, [bk, ft, m0["ser"], m0["ttl"]])
                 lg = m0["logo"]
                 if lg:   # o logótipo real do serviço ao centro (até 32 px de altura, todos com o mesmo peso ótico), com o nome para leitores de ecrã
                     check(f"{t}: logótipo do serviço ao centro do topo, 18 a 32 px de altura, carregado e visível", 18 <= lg["h"] <= 32.5 and lg["loaded"] and lg["vis"] and lg["sr"] and abs(lg["cx"] - w / 2) < 3 and lg["w"] <= w * 0.5, lg)
                 else:   # sem logótipo: o nome em maiúsculas espaçadas na cor do serviço
                     check(f"{t}: sem logótipo, nome em maiúsculas espaçadas na cor do serviço", m0["ttlCase"] == "uppercase" and m0["ttlLs"] >= 3 and close(rgba(m0["ttlCol"]), col), [m0["ttlCase"], m0["ttlLs"], m0["ttlCol"], col])
                 print(f"INFO {t}: topo com {'logótipo' if lg else 'texto'}", flush=True)
-                check(f"{t}: topo compacto e sem espaço vazio (caixa a 0 e com 92 px ou menos de altura; o antigo tinha 96; seta e separadores na mesma linha, abaixo da linha do logótipo)", abs(m0["top"]["top"]) < 0.5 and m0["topH"] <= 92 and m0["tabsTop"] < 100, [m0["top"]["top"], m0["topH"], m0["tabsTop"]])
+                check(f"{t}: topo sem espaço vazio (caixa a 0, com 120 px ou menos: linha do logótipo e linha dos separadores)", abs(m0["top"]["top"]) < 0.5 and m0["topH"] <= 120 and m0["tabsTop"] < 80, [m0["top"]["top"], m0["topH"], m0["tabsTop"]])
                 lgs.setdefault(w, {})[sv] = lg
                 check(f"{t}: topo FIXO ao rolar (sticky; a página rolou {m1['sy']:.0f} px e o topo continua a 0)", m0["pos"] == "sticky" and m1["sy"] > 800 and abs(m1["top"]["top"]) < 0.5 and abs(m1["ttl"]["top"] - m0["ttl"]["top"]) < 0.5, [m1["sy"], m1["top"], m1["ttl"], m0["ttl"]])   # o cabeçalho com o logótipo fica; a fila de pílulas esconde-se (ver a prova própria mais abaixo)
-                tb = rgba(m0["topBg"])
-                check(f"{t}: fundo do topo sólido (opacidade 1, sem nada a transparecer), sem backdrop-filter", tb and tb[3] >= 0.999 and m0["topBf"] in ("none", None), [m0["topBg"], m0["topBf"]])
-                check(f"{t}: fila «Contorno»: separadores em pílulas de contorno fino branco, fundo transparente; o ativo preenchido a branco com texto escuro (sem sublinhado), sem backdrop-filter", rgba(m0["tabsBg"])[3] == 0 and m0["tabsBf"] in ("none", None) and close(rgba(m0["actCol"]), (20, 20, 28, 1), 2) and rgba(m0["actBg"])[:3] == (255, 255, 255) and rgba(m0["actBg"])[3] == 1 and m0["ulDisp"] == "none" and m0["ctabH"] >= 44 and m0["ctabBrd"] >= 1 and rgba(m0["inactiveBg"])[3] == 0 and close(rgba(m0["inactiveCol"]), (255, 255, 255, 1), 2), [m0["tabsBg"], m0["actCol"], m0["actBg"], m0["ctabH"], m0["ctabBrd"], m0["inactiveBg"], m0["inactiveCol"]])
+                tb = rgba(m0["topBg"]); tb1 = rgba(m1["topBg"]); th = TEMA[sv]
+                check(f"{t}: topo transparente sobre a imagem ao abrir e sólido, na cor do serviço, depois de rolar; sem backdrop-filter", tb and tb[3] == 0 and tb1[3] >= 0.999 and close(tb1, th["sb"]) and m0["topBf"] in ("none", None), [m0["topBg"], m1["topBg"], m0["topBf"]])
+                check(f"{t}: separadores sem caixa; o ativo numa pastilha na cor do serviço (sem sublinhado), sem backdrop-filter", rgba(m0["tabsBg"])[3] == 0 and m0["tabsBf"] in ("none", None) and close(rgba(m0["actBg"]), th["tb"]) and rgba(m0["actBg"])[3] == 1 and close(rgba(m0["actCol"]), th["tf"]) and m0["ulDisp"] == "none" and m0["ctabH"] >= 44 and rgba(m0["inactiveBg"])[3] == 0, [m0["tabsBg"], m0["actCol"], m0["actBg"], m0["ctabH"], m0["inactiveBg"]])
                 check(f"{t}: separadores {m0['n']}: rolagem horizontal quando não cabem ({m0['tabsSw']} > {m0['tabsCw']}) e todos alcançáveis; sem rolagem lateral da página", m0["tabsOx"] == "auto" and (m0["tabsSw"] > m0["tabsCw"] or m0["lastR"] <= w) and m0["sx"] <= 0, [m0["tabsOx"], m0["tabsSw"], m0["tabsCw"], m0["sx"]])
                 if m0["tabsSw"] > m0["tabsCw"]:
                     pg.evaluate("document.querySelector('.fp-ctabs').scrollLeft = 99999"); pg.wait_for_timeout(250); mm = pg.evaluate(M)
@@ -176,12 +180,13 @@ with sync_playwright() as p:
             pg.evaluate("document.documentElement.style.removeProperty('--safe-area-inset-top')")
             # navegação: voltar e pesquisa
             pg.evaluate("location.hash='#/'"); pg.wait_for_timeout(500); pg.evaluate("location.hash='#/servico/netflix'"); pg.wait_for_timeout(1200)
-            check(f"{tag}: sem botão de pesquisa no topo (a pesquisa está na barra de baixo do Início)", pg.evaluate("(function(){var e=document.querySelector('.fp-vd-search');return !e || e.getBoundingClientRect().width === 0 && getComputedStyle(e).display === 'none'})()"))
+            pg.evaluate("window.scrollTo(0,0)"); pg.wait_for_selector(".fp-vd-search", state="visible", timeout=5000); pg.click(".fp-vd-search"); pg.wait_for_timeout(700); check(f"{tag}: o botão de pesquisa do topo abre a Pesquisa", "#/search" in pg.url, pg.url)
+            pg.evaluate("location.hash='#/servico/netflix'"); pg.wait_for_timeout(1200)
             pg.evaluate("window.scrollTo(0,0)"); pg.wait_for_selector(".fp-vd-back", state="visible", timeout=5000)   # os botões escondem-se ao deslizar para baixo: sobe ao topo e espera que o voltar fique visível
             pg.click(".fp-vd-back"); pg.wait_for_timeout(700); check(f"{tag}: o botão de voltar sai da página do serviço", "/servico/" not in pg.url, pg.url)
             # troca de separador mantém o topo fixo e o sublinhado no separador novo
             abrir(pg, "disney"); pg.click(".fp-ctab:nth-of-type(2)"); pg.wait_for_timeout(1000); mt = pg.evaluate(M)
-            check(f"{tag}: ao mudar de separador o preenchimento branco passa para o novo e o topo continua fixo", mt["pos"] == "sticky" and abs(mt["top"]["top"]) < 0.5 and rgba(mt["actBg"])[:3] == (255, 255, 255) and mt["ulDisp"] == "none", [mt["pos"], mt["top"], mt["actBg"], mt["ulDisp"]])
+            check(f"{tag}: ao mudar de separador a pastilha passa para o novo e o topo continua fixo", mt["pos"] == "sticky" and abs(mt["top"]["top"]) < 0.5 and close(rgba(mt["actBg"]), TEMA["disney"]["tb"]) and mt["ulDisp"] == "none", [mt["pos"], mt["top"], mt["actBg"], mt["ulDisp"]])
             # fila de pílulas: esconde-se depois de ~24 px de deslize para baixo, volta ao primeiro deslize para cima e no topo; o conteúdo não salta; só opacity/transform
             abrir(pg, "netflix"); pg.wait_for_timeout(800)
             ST = "() => { var r = document.querySelector('.fp-vd-chips-row'), c = getComputedStyle(r), h = document.querySelector('.fp-hero, .fp-ctab-body > *'); return { op: parseFloat(c.opacity), vis: c.visibility, tr: c.transform, dur: c.transitionDuration, prop: c.transitionProperty, hero: h.getBoundingClientRect().top + scrollY, wc: c.willChange, bf: c.backdropFilter || c.webkitBackdropFilter || 'none' } }"
@@ -200,7 +205,7 @@ with sync_playwright() as p:
             check(f"{tag}: com movimento reduzido a fila não anima", pg.evaluate("getComputedStyle(document.querySelector('.fp-vd-chips-row')).transitionDuration") in ("0s", "0s, 0s", "0s, 0s, 0s"))
             pg.emulate_media(reduced_motion="no-preference")
             # Disney+: seletor Filmes | Séries nas marcas (a marca mostra o logótipo se o ficheiro existir em privado/servicos/marcas/, senão o texto: o seletor é o mesmo)
-            abrir(pg, "disney"); pg.click(".fp-ctab[aria-label='Marvel'], .fp-ctab:has-text('Marvel')"); pg.wait_for_timeout(1500)
+            abrir(pg, "disney"); marca(pg, "Marvel"); pg.wait_for_timeout(1500)
             sb = pg.evaluate("(function(){var b=[].map.call(document.querySelectorAll('.fp-sub-b'),function(e){return e.textContent});var t=document.querySelector('.fp-row-title');return [b,t&&t.textContent,[].map.call(document.querySelectorAll('.fp-row-title'),function(e){return e.textContent})]})()")
             check(f"{tag}: Marvel: seletor Tudo | Filmes | Séries (Tudo por defeito)", sb[0] == ["Tudo", "Filmes", "Séries"] and pg.evaluate("document.querySelector('.fp-sub-b.is-active').textContent") == "Tudo", sb)
             pg.click(".fp-sub-b:has-text('Filmes')"); pg.wait_for_timeout(1200)
@@ -219,12 +224,10 @@ with sync_playwright() as p:
                 if sv == "disney":
                     pg.click(".fp-sub-b:has-text('Séries')"); pg.wait_for_timeout(1500); topo_livre(pg, f"{tag} {sv} {tb} Séries", mac)
         if not mac and tag == "tel412":
-            # (b) logótipos das marcas nas pílulas com o mesmo tamanho ótico: altura visível a <= 25 % da mediana (~20 %: o Pixar é um wordmark largo) e largura <= 80 px
+            # (b) no Início do Disney+ as marcas são blocos: cada logótipo visível, dentro do bloco, até 34 px de altura
             pg.evaluate("location.hash='#/'"); pg.wait_for_timeout(600); abrir(pg, "disney"); pg.wait_for_timeout(1000)
-            lg = pg.evaluate("[].map.call(document.querySelectorAll('.fp-ctabs .fp-ctab .fp-lg'), function(i){ var r = i.getBoundingClientRect(); return [i.closest('.fp-ctab').getAttribute('aria-label'), r.width, r.height] })")
-            if len(lg) >= 3:
-                hs = sorted(x[2] for x in lg); med = hs[len(hs) // 2]
-                check(f"{tag}: logótipos das marcas com altura próxima da mediana ({med:.1f} px, tolerância 25 %) e largura <= 80 px (Pixar <= 62 px)", all((x[1] <= 62 and x[2] >= 8 if x[0] == 'Pixar' else x[1] <= 80.5 and abs(x[2] - med) <= 0.25 * med) for x in lg), [(x[0], round(x[1], 1), round(x[2], 1)) for x in lg])
+            lg = pg.evaluate("[].map.call(document.querySelectorAll('.fp-marca .fp-lg'), function(i){ var r = i.getBoundingClientRect(), t = i.closest('.fp-marca').getBoundingClientRect(); return [i.closest('.fp-marca').getAttribute('aria-label'), r.width, r.height, t.width] })")
+            if lg: check(f"{tag}: logótipos das marcas nos blocos visíveis, até 34 px de altura e dentro do bloco", all(8 <= x[2] <= 34.5 and 8 <= x[1] <= x[3] for x in lg), lg)
             else: print("INFO logótipos das marcas ausentes (privado/servicos/marcas/ não existe): (b) não avaliado", lg, flush=True)
         if prof == "mac" and tag == "mac1440":
             # pior caso de legibilidade: imagem do destaque muito clara (quase branca); o vidro do Mac (película 0,21, mesma transparência) tem de dar >= 4,5:1 ao texto branco

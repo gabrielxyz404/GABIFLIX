@@ -55,8 +55,6 @@ html[data-fp-ini="phone"] .fp-ini-rail.is-open .fp-ini-svc:nth-child(n+6) { disp
 html[data-fp-ini="phone"] .fp-ini .fp-ini-rail.is-open .fp-ini-svcs > * { flex: 0 0 20%; }
 html[data-fp-ini="phone"] .fp-ini-first .fp-ini-panel { left: 0; right: 0; bottom: var(--ini-low); padding: 130px 20px 0; overflow: visible; border: 0; border-radius: 0; background: none; }
 html[data-fp-ini="phone"] .fp-ini-first .fp-ini-panel::before { inset: 0; bottom: calc(-1 * var(--ini-low)); background: linear-gradient(180deg, rgba(var(--fp-bg-rgb), 0) 0, rgba(var(--fp-bg-rgb), 0.07) 45px, rgba(var(--fp-bg-rgb), 0.2) 90px, rgba(var(--fp-bg-rgb), 0.38) 135px, rgba(var(--fp-bg-rgb), 0.55) 185px, rgba(var(--fp-bg-rgb), 0.7) 250px, rgba(var(--fp-bg-rgb), 0.82) 62%, rgba(var(--fp-bg-rgb), 0.92) 80%, rgba(var(--fp-bg-rgb), 1) 100%); }
-/* Preto puro (AMOLED): por trás do Continuar a ver e da barra de baixo o fundo é preto a sério, não a imagem a transparecer. */
-html[data-fp-amoled][data-fp-ini="phone"] .fp-ini-first .fp-ini-hero::after { content: ""; position: absolute; z-index: 2; pointer-events: none; left: 0; right: 0; top: auto; bottom: 0; height: calc(var(--ini-low) + 80px); background: linear-gradient(0deg, #000 var(--ini-low), rgba(0, 0, 0, 0) 100%); }
 html[data-fp-ini="phone"] .fp-ini-first .fp-ini-title { font-size: 40px; font-weight: 700; }
 html[data-fp-ini="phone"] .fp-ini-first .fp-ini-title.is-long { font-size: 32px; }
 html[data-fp-ini="phone"] .fp-ini-first .fp-ini-title.is-xl { font-size: 26px; }
