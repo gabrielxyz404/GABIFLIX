@@ -211,7 +211,7 @@ if [ "$P" = tel ]; then
 
   # (ii-c) perfil em espanhol, sem legendas espanholas: traduz para espanhol; mudar para português traduz para português; voltar reaproveita a espanhola
   adb shell pm clear $PKG >/dev/null; adb logcat -c; mark "LINGUA-ES"
-  adb shell am start -n $PKG/.PlayerActivity --es url "http://10.0.2.2:8000/embten.mkv" --es gfTrFake 1 --es gfSubLang es --es gfTrace 1
+  adb shell am start -n $PKG/.PlayerActivity --es url "http://10.0.2.2:8000/embten.mkv" --es gfTrFake 1 --es gfSubLang es --es gfLinguas pt --es gfTrace 1
   for t in $(seq 1 30); do sleep 4; glog | grep -q 'faixa "Español (tradução no aparelho)" pronta' && break; done
   sleep 8; snap 13m-espanhol; pause; show_controls; click "Legendas"; sleep 1; snap 13n-espanhol-menu; texts esmenu
   click "Português"; for t in $(seq 1 30); do sleep 3; glog | grep -q 'faixa "PT (tradução no aparelho)" pronta' && break; done
@@ -365,8 +365,8 @@ ALFAIL=0
 python3 tools/android-subs-test/addon-falso.py 8004 http://10.0.2.2:8000/en.srt http://10.0.2.2:8000/a2.srt http://10.0.2.2:8000/de.srt > $OUT/alemao-addon.txt 2>&1 & ALA=$!; sleep 1
 abre_al() {   # tipo, id
   adb shell am force-stop $PKG; sleep 1; adb logcat -c; mark "ALEMAO $2"
-  if [ "$P" = tv ]; then adb shell am start --activity-clear-task -n $PKG/.tv.TvHomeActivity --es gfTestUrl "http://10.0.2.2:8000/teste.mkv" --es gfTestSubs "''" --es gfTestType $1 --es gfTestId "$2" --es gfSubsBase http://10.0.2.2:8004 --es gfTrace 1
-  else adb shell am start -n $PKG/.PlayerActivity --es url "http://10.0.2.2:8000/teste.mkv" --es type $1 --es id "$2" --es gfSubsBase http://10.0.2.2:8004 --es gfTrace 1; fi
+  if [ "$P" = tv ]; then adb shell am start --activity-clear-task -n $PKG/.tv.TvHomeActivity --es gfTestUrl "http://10.0.2.2:8000/teste.mkv" --es gfTestSubs "''" --es gfTestType $1 --es gfTestId "$2" --es gfSubsBase http://10.0.2.2:8004 --es gfLinguas de --es gfTrace 1
+  else adb shell am start -n $PKG/.PlayerActivity --es url "http://10.0.2.2:8000/teste.mkv" --es type $1 --es id "$2" --es gfSubsBase http://10.0.2.2:8004 --es gfLinguas de --es gfTrace 1; fi
 }
 adb shell pm clear $PKG >/dev/null
 abre_al series tt0000011:1:1; sleep 40
@@ -409,10 +409,10 @@ abre_pf() {   # perfil (pt|de|en), ficheiro, id, marca, língua do áudio do per
   aud=""
   if [ "$P" = tv ]; then
     [ -n "${5:-}" ] && aud="--es gfTestPerfilAudio $5"
-    adb shell am start --activity-clear-task -n $PKG/.tv.TvHomeActivity --es gfTestPerfil $1 $aud --es gfTestUrl "http://10.0.2.2:8000/$2" --es gfTestSubs "''" --es gfTestType movie --es gfTestId $3 --es gfSubsBase http://10.0.2.2:8005 --es gfTrace 1 --es gfRx 1
+    adb shell am start --activity-clear-task -n $PKG/.tv.TvHomeActivity --es gfTestPerfil $1 $aud --es gfTestUrl "http://10.0.2.2:8000/$2" --es gfTestSubs "''" --es gfTestType movie --es gfTestId $3 --es gfSubsBase http://10.0.2.2:8005 --es gfLinguas pt,de --es gfTrace 1 --es gfRx 1
   else
     [ -n "${5:-}" ] && aud="--es gfAudioLang $5"
-    adb shell am start -n $PKG/.PlayerActivity --es url "http://10.0.2.2:8000/$2" --es type movie --es id $3 --es gfPerfil ${1}0001 --es gfSubLang $1 $aud --es gfSubsBase http://10.0.2.2:8005 --es gfTrace 1 --es gfRx 1
+    adb shell am start -n $PKG/.PlayerActivity --es url "http://10.0.2.2:8000/$2" --es type movie --es id $3 --es gfPerfil ${1}0001 --es gfSubLang $1 $aud --es gfSubsBase http://10.0.2.2:8005 --es gfLinguas pt,de --es gfTrace 1 --es gfRx 1
   fi
 }
 pflog() { glog | sed -n "/=== PERFIL $1 ===/,\$p" > $OUT/perfil-$1.txt; }
@@ -824,6 +824,8 @@ else
   sleep 45; snap 41-nuvem-volta
   glog | grep 'legenda do app: tempo' | tail -1 | grep -q CONTA || { note "FALHA NUVEM: ao voltar a entrar a legenda desapareceu"; NVFAIL=1; }
   pause; show_controls; click "Legendas"; sleep 1; snap 42-nuvem-menu; texts nvmenu
+  grep -q "Deutsch" "$OUT/$(printf %02d $N)-$P-nvmenu.txt" && { note "FALHA NUVEM: o menu mostra alemão sem ninguém o pedir"; NVFAIL=1; }
+  grep -q "English" "$OUT/$(printf %02d $N)-$P-nvmenu.txt" || { note "FALHA NUVEM: falta o inglês como segunda língua"; NVFAIL=1; }
   grep -q "Legenda traduzida" "$OUT/$(printf %02d $N)-$P-nvmenu.txt" || { note "FALHA NUVEM: não está no menu"; NVFAIL=1; }
   # com PT de um addon: não mexe na escolhida, fica só no menu
   tvnv NUVEM-COM-PT --es gfTestSubs http://10.0.2.2:8000/a2.srt --es gfTestId tt0000003 --es gfTrace 1 $NV

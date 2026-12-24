@@ -94,12 +94,15 @@ public final class TrackMemory {
 
     public static String decideSubLang(String remembered, String audioKey) { return decideSubLang(remembered, null, audioKey); }
 
-    /** as línguas da linha «Língua»: português, a do perfil (se não é português; senão alemão) e, se for ainda outra, a que o título está a usar */
+    /** as línguas da linha «Língua»: a do perfil (sem ela, português), inglês como segunda opção e, se for ainda outra, a que o título está a usar */
     public static String[] langChoices(String profileLang, String current) {
         String p = normSubLang(profileLang);
-        String second = p == null || LANG_PT.equals(p) ? LANG_DE : p;
+        java.util.LinkedHashSet<String> l = new java.util.LinkedHashSet<>();
+        l.add(p == null ? LANG_PT : p);
+        l.add(LANG_EN);
         String c = normSubLang(current);
-        return c == null || LANG_PT.equals(c) || second.equals(c) ? new String[]{LANG_PT, second} : new String[]{LANG_PT, second, c};
+        if (c != null) l.add(c);
+        return l.toArray(new String[0]);
     }
 
     /** o nome da língua nela própria (menus) */

@@ -206,7 +206,7 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
     private var cands: [SubtitleSync.Cand] = []
     // língua das legendas do título: português (omissão) ou alemão. Lembrada por série/filme; as alemãs só se descarregam quando a língua passa a «de»
     private var subLang = TrackMemory.langPt
-    private var langChoices = [TrackMemory.langPt, TrackMemory.langDe]
+    private var langChoices = [TrackMemory.langPt, "en"]
     // o perfil em uso (vem com cada vídeo): id e línguas (nil = não pede)
     private var profileId: String { return flow.x.profileId }
     private var profileSub: String? { return TrackMemory.normSubLang(gfTestArg("--gf-test-sublang") ?? flow.x.subLang) }
@@ -2887,13 +2887,14 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
         menu.autoenablesItems = false
         log("menu de legendas: \(diagId) · hash \(diagHash) · referência \(diagRef.isEmpty ? "…" : diagRef)" + (diagEmb.isEmpty ? "" : " · " + diagEmb))
         // 0) língua das legendas (português é a omissão)
-        for (i, lang) in langChoices.enumerated() {
+        if !langChoices.contains(subLang) { langChoices.append(subLang) }   // o áudio alemão pode ter mudado a língua depois de abrir
+        for (i, lang) in langChoices.enumerated() where langChoices.count > 1 {
             let it = menuAction("Língua: " + TrackMemory.langName(lang), #selector(pickSubLang(_:)), tag: i)
             it.title = Textos.t("Língua:") + " " + TrackMemory.langName(lang)   // cada língua com o próprio nome, como no telemóvel
             it.state = subLang == lang ? .on : .off
             menu.addItem(it)
         }
-        menu.addItem(NSMenuItem.separator())
+        if langChoices.count > 1 { menu.addItem(NSMenuItem.separator()) }
         // 1) lista de faixas
         if rows.count <= 1 {
             for (title, id) in rows {

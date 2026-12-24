@@ -75,9 +75,9 @@ check("áudio: série antes do perfil", TrackMemory.decideAudio(seriesKey: "l:de
 check("áudio: série inexistente cai no perfil", TrackMemory.decideAudio(seriesKey: "l:fr", profileLang: "en", globalKey: nil, names: tres, cur: 0), 1)
 check("áudio: perfil inexistente cai na global", TrackMemory.decideAudio(seriesKey: nil, profileLang: "fr", globalKey: "l:de", names: tres, cur: 0), 2)
 check("áudio: sem perfil como antes", TrackMemory.decideAudio(seriesKey: "l:fr", profileLang: "", globalKey: "l:de", names: tres, cur: 0), nil as Int?)
-check("menu: perfil pt", TrackMemory.langChoices(profileLang: "pt", current: "pt"), ["pt", "de"])
-check("menu: perfil en", TrackMemory.langChoices(profileLang: "en", current: "en"), ["pt", "en"])
-check("menu: perfil en com «de» lembrado", TrackMemory.langChoices(profileLang: "en", current: "de"), ["pt", "en", "de"])
+check("menu: perfil pt", TrackMemory.langChoices(profileLang: "pt", current: "pt"), ["pt", "en"])
+check("menu: perfil en", TrackMemory.langChoices(profileLang: "en", current: "en"), ["en"])
+check("menu: perfil en com «de» lembrado", TrackMemory.langChoices(profileLang: "en", current: "de"), ["en", "de"])
 
 if fails > 0 { print("\(fails) falhas"); exit(1) }
 print("todos ok")

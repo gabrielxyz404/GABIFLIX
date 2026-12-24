@@ -3371,7 +3371,7 @@ public class PlayerActivity extends Activity {
     // ---------- o perfil em uso ----------
     /** id do perfil ("" = sem perfil: chaves antigas); profileSub/profileAudio = as línguas dele (null = não pede) */
     private String profileId = "", profileSub = null, profileAudio = null;
-    private String[] langChoices = {TrackMemory.LANG_PT, TrackMemory.LANG_DE};
+    private String[] langChoices = {TrackMemory.LANG_PT, TrackMemory.LANG_EN};
 
     private void initProfile() {
         String id = getIntent().getStringExtra("gfPerfil");
@@ -3434,6 +3434,11 @@ public class PlayerActivity extends Activity {
         subLangExplicit = r != null || profileSub != null;
         mainLang = subLang;
         langChoices = TrackMemory.langChoices(profileSub, subLang);
+        if (gx("gfLinguas") != null) {   // só nos testes: mais línguas na linha
+            java.util.LinkedHashSet<String> l = new java.util.LinkedHashSet<>(java.util.Arrays.asList(langChoices));
+            l.addAll(java.util.Arrays.asList(gx("gfLinguas").split(",")));
+            langChoices = l.toArray(new String[0]);
+        }
         CrashReporter.subLang = subLang;
         glog("língua das legendas: " + subLang + (r != null ? " (lembrada)" : profileSub != null ? " (do perfil)" : " (omissão)"));
     }
@@ -3636,9 +3641,12 @@ public class PlayerActivity extends Activity {
         v.setTypeface(sel ? Typeface.DEFAULT_BOLD : Typeface.DEFAULT);
     }
 
-    /** a linha «Língua: Português · <a do perfil, ou Deutsch>» no topo da lista do painel (mesmo estilo das linhas; a escolhida destacada) */
+    /** a linha «Língua: Português · English» no topo da lista do painel (mesmo estilo das linhas; a escolhida destacada) */
     private void addLangRow() {
         panelLangViews.clear();
+        // o áudio alemão pode ter mudado a língua depois de abrir: a que está em uso aparece sempre
+        if (!java.util.Arrays.asList(langChoices).contains(subLang)) { langChoices = java.util.Arrays.copyOf(langChoices, langChoices.length + 1); langChoices[langChoices.length - 1] = subLang; }
+        if (langChoices.length < 2) return;   // só há uma: não há nada para escolher
         LinearLayout row = new LinearLayout(this);
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setGravity(Gravity.CENTER_VERTICAL);
@@ -4683,7 +4691,7 @@ public class PlayerActivity extends Activity {
         sv.addView(panelList, new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         body.addView(sv, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 0.9f));
 
-        addLangRow();   // «Língua: Português · Deutsch» no topo
+        addLangRow();   // «Língua: <a do perfil> · English» no topo
         ArrayList<Object[]> entries = subEntries();
         panelRows.clear();
         for (Object[] en : entries) {
