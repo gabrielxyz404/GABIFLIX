@@ -186,6 +186,8 @@ jobs:
         run: |
           echo "V=$(tr -d '[:space:]' < VERSAO)" >> "$GITHUB_ENV"
           echo "SOMA=$(sha256sum inst/FramePlay-Setup.exe | cut -d' ' -f1)" >> "$GITHUB_ENV"
+          # as novidades que o aviso de versão nova mostra (novidades/windows/<versão>.txt; sem ficheiro, fica vazio)
+          { echo "NOVIDADES<<FIM_NOVIDADES"; python3 tools/publicar/novidades.py windows "$(tr -d '[:space:]' < VERSAO)"; echo "FIM_NOVIDADES"; } >> "$GITHUB_ENV"
       - uses: softprops/action-gh-release@v2
         with:
           tag_name: windows
@@ -194,6 +196,7 @@ jobs:
             Versão ${{ env.V }} — Windows 11 (Intel, AMD e ARM64).
             <!-- build 1.0.${{ github.run_number }} -->
             sha256: ${{ env.SOMA }}
+            ${{ env.NOVIDADES }}
 
             Descarrega o FramePlay-Setup.exe e abre-o. A app ainda não está assinada: se o Windows mostrar «O Windows protegeu o seu PC», carrega em «Mais informações» e depois em «Executar mesmo assim».
           files: inst/FramePlay-Setup.exe
