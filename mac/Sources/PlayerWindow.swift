@@ -1210,8 +1210,8 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
 
     private func showFatal() {
         spinner.isHidden = true
-        message.stringValue = Textos.t(noticeShown ? "Esta fonte é um vídeo de aviso, não o filme.\nVolte e escolha outra fonte." : startedPlaying ? "A ligação ao vídeo perdeu-se.\nVolte e escolha outra fonte.")
-                                             : "Não foi possível reproduzir este vídeo.\nVolte e escolha outra fonte."
+        message.stringValue = Textos.t(noticeShown ? "Esta fonte é um vídeo de aviso, não o filme.\nVolte e escolha outra fonte." : startedPlaying ? "A ligação ao vídeo perdeu-se.\nVolte e escolha outra fonte."
+                                             : "Não foi possível reproduzir este vídeo.\nVolte e escolha outra fonte.")
         message.isHidden = false
         showControls()
     }

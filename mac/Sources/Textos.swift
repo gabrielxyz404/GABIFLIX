@@ -76,11 +76,11 @@ enum Textos {
             // várias linhas, ou colunas separadas por espaços (a lista de atalhos): bocado a bocado
             if r == nil { r = aosBocados(c, c.contains("\n") ? "\n" : "  ", fundo) }
             // o tempo que se junta ao fim ("A ouvir o filme… 12 s") e a frase a meio de outra, com a primeira letra pequena
-            if r == nil, let f = c.range(of: " \\d+ s$", options: .regularExpression) { r = traduzir(String(c[..<f.lowerBound]), fundo + 1).map { $0 + c[f] } }
-            if r == nil, let p = c.first, p.isLowercase, let g = traduzir(p.uppercased() + c.dropFirst(), fundo + 1) { r = carregada == "de" ? g : g.prefix(1).lowercased() + g.dropFirst() }
+            if r == nil, let f = c.range(of: " \\d+ s$", options: .regularExpression) { r = traduzir(String(c[..<f.lowerBound]), fundo + 1).map { $0 + String(c[f]) } }
+            if r == nil, let p = c.first, p.isLowercase, let g = traduzir(p.uppercased() + String(c.dropFirst()), fundo + 1) { r = carregada == "de" ? g : g.prefix(1).lowercased() + String(g.dropFirst()) }
         }
         guard let x = r, let i = s.range(of: c) else { return nil }
-        return s[..<i.lowerBound] + x + s[i.upperBound...]
+        return String(s[..<i.lowerBound]) + x + String(s[i.upperBound...])
     }
 
     private static func aosBocados(_ s: String, _ sep: String, _ fundo: Int) -> String? {
