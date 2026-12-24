@@ -138,7 +138,7 @@ Os codecs de vídeo e áudio (H.265, AC-3, DTS…) podem ter patentes: dúvida a
 
 ## Decisões do dono (24/12, 01:34)
 - Nome «FramePlay» nas duas edições; o id do pacote é diferente e a pública diz «Edição pública de teste» em «Sobre».
-- Tudo o que é do Stremio sai. Inventário em `publica/PROVENIENCIA.md` (entrega seguinte); o que for derivado reescreve-se de raiz.
+- Tudo o que é do Stremio sai. Inventário feito em `publica/PROVENIENCIA.md`; o que for derivado reescreve-se de raiz.
 - Na pública sai tudo o que possa dar problemas; o que estiver «por confirmar» fica desligado.
 - Fichas e capas pelo TMDB oficial, através de um servidor nosso que guarda a chave.
 - Contas num servidor separado, noutra conta Cloudflare; entrada só por convite no início.
