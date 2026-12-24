@@ -180,6 +180,7 @@ cat_tela paramount 0 paramount-inicio
 cat_tela globoplay 0 globoplay-inicio
 cat_tela clarovideo 0 clarovideo-inicio
 cat_tela cinemateca 1 cinetime-cinemas
+cat_tela cinemateca 0 cinetime-inicio "DPAD_DOWN"
 
 # fichas
 tela_meta '{"id":"tt0133093","type":"movie","name":"The Matrix"}' netflix; espera TvDetailActivity 30; shot t-ficha-filme 12
@@ -282,7 +283,7 @@ key DPAD_DOWN DPAD_CENTER; sleep 1; prova "Língua do áudio" "ver: o foco come�
 key DPAD_CENTER; sleep 1; shot t-definicoes-ver-audio 1; key BACK; sleep 1; prova "Língua do áudio" "ver: Voltar fecha a escolha do áudio"
 key DPAD_DOWN DPAD_CENTER; sleep 1; shot t-definicoes-ver-legendas 1; key DPAD_DOWN DPAD_CENTER; sleep 2; prova "Língua das legendas" "ver: escolher a língua das legendas"
 key DPAD_DOWN DPAD_CENTER; sleep 1; prova "Combinar" "ver: o interruptor da cadência troca e fica com o foco"; shot t-definicoes-ver-cadencia 1; key DPAD_CENTER
-key DPAD_DOWN DPAD_DOWN DPAD_CENTER; sleep 1; prova "Ligado" "ver: fundo preto ligado"; shot t-definicoes-fundo-preto 1
+key DPAD_DOWN; prova "Combinar" "ver: a cadência é a última linha"
 key BACK; sleep 1; prova "Ver" "ver: Voltar leva à linha «Ver»"
 key DPAD_DOWN DPAD_CENTER; sleep 1; shot t-definicoes-lingua-app 1; key BACK; sleep 1; prova "Língua da app" "língua da app: Voltar fecha a escolha"
 key DPAD_DOWN DPAD_CENTER; sleep 1; prova "Netflix" "serviços: o foco começa no 1.º"; shot t-definicoes-servicos 1

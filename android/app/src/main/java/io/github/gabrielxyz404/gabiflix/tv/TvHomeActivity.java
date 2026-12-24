@@ -36,7 +36,6 @@ import java.util.concurrent.ConcurrentHashMap;
 public class TvHomeActivity extends TvBase {
 
     private static final int BG = 0xFF07070A;
-    private int fundo = BG;   // o BG, ou preto com «Fundo preto puro» (lido ao abrir)
     private static final int RED = TvTopBar.RED;   // «Play» do logo e o toque de vermelho do fundo
     private static final int RAIL_PX = 312;   // largura do trilho (px do desenho de 1080p)
     private int N;
@@ -176,7 +175,7 @@ public class TvHomeActivity extends TvBase {
      */
     private static final class HeroScrim extends com.bumptech.glide.load.resource.bitmap.BitmapTransformation {
         private static final String ID = "io.github.gabrielxyz404.gabiflix.tv.HeroScrim.v6";
-        private final int rgb;   // a cor do fundo (muda com «Fundo preto puro»): entra na chave da cache
+        private final int rgb;   // a cor do fundo: entra na chave da cache
         HeroScrim(int rgb) { this.rgb = rgb; }
         @Override protected android.graphics.Bitmap transform(@NonNull com.bumptech.glide.load.engine.bitmap_recycle.BitmapPool pool, @NonNull android.graphics.Bitmap src, int ow, int oh) {
             android.graphics.Bitmap out = pool.get(src.getWidth(), src.getHeight(), android.graphics.Bitmap.Config.RGB_565);   // metade da memória (e da textura) de um ARGB_8888; o degradê leva dither
@@ -211,7 +210,7 @@ public class TvHomeActivity extends TvBase {
         if (io.github.gabrielxyz404.gabiflix.MainActivity.duplicateLauncher(this)) { finish(); return; }   // ícone tocado com o app (e o filme) já abertos: não cobre a tarefa
         abertura = Abertura.preparar(this, b);   // arranque a frio: lê as imagens da abertura em paralelo com a construção da Início (montar() no fim do onCreate)
         TvTestHooks.init(this);   // só em builds de teste (GF_BENCH): site, API e biblioteca de mentira
-        fundo = Ui.bg(this, BG);
+        getSharedPreferences("gf-tv-ui", MODE_PRIVATE).edit().remove("amoled").apply();   // o modo «fundo preto puro» saiu
         services = HomeServices.shown(this);
         N = services.size();
         RECS = Math.min(MAX_RECS, N);
@@ -232,7 +231,7 @@ public class TvHomeActivity extends TvBase {
             iv.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
             artBox.addView(iv, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         }
-        artBox.setBackgroundColor(fundo);   // só até chegar a primeira imagem (depois sai: a imagem é opaca e cobre tudo)
+        artBox.setBackgroundColor(BG);   // só até chegar a primeira imagem (depois sai: a imagem é opaca e cobre tudo)
         // a imagem fica FORA do destaque, por trás da página inteira: tem a altura do destaque + FADE, e desce por trás de «Os teus serviços» a desvanecer (o véu de baixo leva-a ao fundo)
         final int fade = Ui.du(this, 170);
         final FrameLayout.LayoutParams artLp = heroArtLp = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, Math.round(getResources().getDisplayMetrics().heightPixels * 0.6f) + fade, Gravity.TOP);
@@ -349,7 +348,7 @@ public class TvHomeActivity extends TvBase {
         // o destaque é a primeira secção da página: com o foco nos serviços ou no Continuar a ver, a página sobe e ele sai do ecrã; com o foco nos botões (ou no topo) volta.
         // Só uma translação da coluna (sem novo desenho nem carregamentos); o fundo liso cobre o que fica a descoberto em baixo.
         FrameLayout stage = new FrameLayout(this);
-        stage.setBackgroundColor(fundo);
+        stage.setBackgroundColor(BG);
         final FrameLayout page = new FrameLayout(this);   // a imagem (atrás) e a coluna (à frente) sobem juntas
         page.setClipChildren(false);
         final int railW = Ui.du(this, RAIL_PX);
@@ -501,7 +500,7 @@ public class TvHomeActivity extends TvBase {
             int h = Math.max(1, Math.round(w * (float) vh / vw));
             com.bumptech.glide.Glide.with(TvImages.safe(back.getContext())).load(url)
                     .diskCacheStrategy(com.bumptech.glide.load.engine.DiskCacheStrategy.ALL).skipMemoryCache(true)
-                    .format(com.bumptech.glide.load.DecodeFormat.PREFER_RGB_565).override(w, h).transform(new TvScrims.TopCrop(0.1f), new HeroScrim(fundo & 0xFFFFFF)).dontAnimate()
+                    .format(com.bumptech.glide.load.DecodeFormat.PREFER_RGB_565).override(w, h).transform(new TvScrims.TopCrop(0.1f), new HeroScrim(BG & 0xFFFFFF)).dontAnimate()
                     .listener(new com.bumptech.glide.request.RequestListener<android.graphics.drawable.Drawable>() {
                         @Override public boolean onLoadFailed(com.bumptech.glide.load.engine.GlideException e, Object model, com.bumptech.glide.request.target.Target<android.graphics.drawable.Drawable> t, boolean first) {
                             if (alive() && seq == heroSeq) { recReal = true; paintPanel(s, f); }   // sem a imagem nova: fica a anterior
@@ -812,7 +811,7 @@ public class TvHomeActivity extends TvBase {
         // «Quem está a ver?» sempre ao abrir (e depois de entrar na conta): sem perfil escolhido nada se lê da biblioteca
         if (Conta.loggedIn(this) && !Conta.isTestLogin(this) && !Perfis.has()) { startActivity(new Intent(this, TvProfilesActivity.class)); return; }
         if (builtLang != null && !builtLang.equals(Tr.lang())) { recreate(); return; }   // o perfil escolhido tem outra língua da app: a Início desenha-se de novo
-        if (builtSig != null && !builtSig.equals(signature())) { recreate(); return; }   // outros serviços, outra ordem ou outro fundo
+        if (builtSig != null && !builtSig.equals(signature())) { recreate(); return; }   // outros serviços ou outra ordem
         if (android.os.SystemClock.elapsedRealtime() - prefetchedAt > Net.TTL_MS) prefetch();   // os catálogos recarregam-se sozinhos (a app fica dias aberta no Fire TV)
         rail.removeCallbacks(rotate);
         rail.postDelayed(rotate, ROTATE_MS);
@@ -846,7 +845,7 @@ public class TvHomeActivity extends TvBase {
             iv.setImageDrawable(null);
         }
         heroImageUrl = "";
-        ((View) heroA.getParent()).setBackgroundColor(fundo);
+        ((View) heroA.getParent()).setBackgroundColor(BG);
     }
 
     @Override
@@ -944,7 +943,7 @@ public class TvHomeActivity extends TvBase {
     }
 
     private String builtLang;     // língua em que esta Início desenhou os textos
-    private String builtSig;      // fundo e serviços com que foi desenhada (as Definições podem mudá-los)
+    private String builtSig;      // serviços com que foi desenhada (as Definições podem mudá-los)
     private java.util.List<Services.Service> services;   // os do perfil, na ordem dele (HomeServices)
     private long prefetchedAt;
 
@@ -987,7 +986,7 @@ public class TvHomeActivity extends TvBase {
 
     private String signature() {
         JSONObject p = Perfis.current();
-        return Ui.amoled(this) + "|" + HomeServices.load(this).visible() + "|" + Conta.loggedIn(this) + "|" + (p == null ? "" : p.optString("name"));   // o nome do perfil está no topo
+        return HomeServices.load(this).visible() + "|" + Conta.loggedIn(this) + "|" + (p == null ? "" : p.optString("name"));   // o nome do perfil está no topo
     }
 
     /** «Perfil»: com conta abre as Definições; sem conta, a entrada */

@@ -83,6 +83,7 @@ if viva; then ok "medições feitas com a app viva"; else mau "a app morreu dura
 
 # 2c. o Início «Trilho»: os caminhos do comando (em todos os emuladores, Android 5 incluído)
 source "$(dirname "$0")/inicio.sh"
+source "$(dirname "$0")/servico.sh"
 
 # 2b. a abertura sai sempre e nunca volta: arranque a frio com a abertura, ~3 s depois não há vista dela; abre-se e fecha-se outra atividade e continua sem haver
 adb shell settings put global animator_duration_scale 1
