@@ -3,13 +3,13 @@
 
 Uso: provar_privada.py APK_MAIN APK_RAMO DEXDUMP
 Ficheiros (manifesto, recursos, assets, bibliotecas): têm de ser os mesmos, byte a byte. Código (dex): compara-se classe a classe as instruções, sem
-endereços, índices nem números de linha; só o BuildConfig pode diferir (o campo novo PUBLICA = false)."""
+endereços, índices nem números de linha (assets/dexopt/ guarda somas do dex e muda com ele); só o BuildConfig pode diferir (o campo novo PUBLICA = false)."""
 import hashlib, re, subprocess, sys, zipfile
 
 
 def entradas(apk):
     with zipfile.ZipFile(apk) as z:
-        return {n: hashlib.sha256(z.read(n)).hexdigest() for n in z.namelist() if not re.match(r'classes\d*\.dex$|META-INF/', n)}
+        return {n: hashlib.sha256(z.read(n)).hexdigest() for n in z.namelist() if not re.match(r'classes\d*\.dex$|META-INF/|assets/dexopt/', n)}
 
 
 def classes(apk, dexdump):

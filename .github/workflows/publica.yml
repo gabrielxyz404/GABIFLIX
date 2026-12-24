@@ -53,7 +53,7 @@ jobs:
           B=$(ls "$ANDROID_HOME"/build-tools/*/aapt2 | sort -V | tail -1)
           for a in privada-ramo FramePlay-publica-teste; do "$B" dump badging "$RUNNER_TEMP/$a.apk" > "$RUNNER_TEMP/$a.txt"; grep -E "^package|application-label:|launchable" "$RUNNER_TEMP/$a.txt"; done
           grep -q "name='io.github.gabrielxyz404.gabiflix.publica'" "$RUNNER_TEMP/FramePlay-publica-teste.txt"
-          grep -q "application-label:'FramePlay Público'" "$RUNNER_TEMP/FramePlay-publica-teste.txt"
+          grep -q "application-label:'FramePlay'" "$RUNNER_TEMP/FramePlay-publica-teste.txt"
           ! grep -q "REQUEST_INSTALL_PACKAGES\|leanback-launchable" "$RUNNER_TEMP/FramePlay-publica-teste.txt"
       - uses: actions/upload-artifact@v4
         with:

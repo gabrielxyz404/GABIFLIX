@@ -13,6 +13,7 @@ from playwright.sync_api import sync_playwright
 OUT = sys.argv[1]
 os.makedirs(OUT, exist_ok=True)
 tmp = tempfile.mkdtemp()
+os.environ['FRAMEPLAY_CONTAS_URL'] = 'https://frameplay-contas.frameplay-casa.workers.dev'   # nas fotos, a conta de mentira dos mocks responde neste endereço
 subprocess.check_call([sys.executable, os.path.join(RAIZ, 'tools', 'publica', 'montar.py'), '--web', os.path.join(tmp, 'pub')])
 os.symlink(RAIZ, os.path.join(tmp, 'priv'))
 

@@ -25,3 +25,6 @@
 .fp-sobre-item b { display: block; font-size: 14px; }
 .fp-sobre-item span { display: block; margin-top: 2px; font-size: 12px; color: rgba(255, 255, 255, 0.55); }
 .fp-sobre-txt { margin: 0 0 10px; padding: 12px; max-height: 50vh; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; font: 11px/1.45 ui-monospace, Menlo, monospace; color: rgba(255, 255, 255, 0.7); background: #0B0B0C; border-radius: 12px; }
+/* trailer: o leitor do YouTube inteiro, sem nada por cima (deitado, o ✕ fica numa faixa própria em vez de flutuar sobre o vídeo) */
+.fp-tr-tos { flex: none; align-self: center; padding: 12px; min-height: 44px; font-size: 13px; color: rgba(255, 255, 255, 0.7); text-decoration: underline; }
+@media (orientation: landscape) { html:not([data-fp-app="mac"]) .fp-tr { flex-direction: column; } html:not([data-fp-app="mac"]) .fp-tr-head { position: static; justify-content: flex-end; padding-top: 6px; padding-bottom: 6px; } html:not([data-fp-app="mac"]) .fp-tr-tos { padding: 4px; min-height: 28px; } }

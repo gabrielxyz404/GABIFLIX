@@ -8,7 +8,7 @@ plugins {
 def signExternal = System.getenv('FRAMEPLAY_SIGN_EXTERNAL') == '1'
 // só os workflows de bancada/teste ligam isto (FRAMEPLAY_BENCH=1): exporta a atividade do teste de legendas e aceita os extras gf*; o APK público fica sempre false
 def bench = System.getenv('FRAMEPLAY_BENCH') == '1'
-// interruptor único da edição (publica/PLANO.md): privada por omissão. FRAMEPLAY_EDICAO=publica dá o leitor neutro, com outro id e nome (as duas instalam-se
+// interruptor único da edição (publica/PLANO.md): privada por omissão. FRAMEPLAY_EDICAO=publica dá o leitor neutro, com o mesmo nome e outro id (as duas instalam-se
 // ao mesmo tempo), sem transferências, sem atualizador, sem relatórios e com a interface montada por tools/publica/montar.py dentro da APK
 def publica = System.getenv('FRAMEPLAY_EDICAO') == 'publica'
 def montada = new File(buildDir, 'generated/publica')
@@ -29,8 +29,8 @@ android {
         buildConfigField 'boolean', 'GF_BENCH', bench ? 'true' : 'false'
         // interruptor único das transferências (ver sem internet, só telemóvel): ligado por omissão; FRAMEPLAY_TRANSFERENCIAS=0 compila sem botão,
         // separador nem serviço (abrir sem internet continua a funcionar)
-        buildConfigField 'boolean', 'TRANSFERENCIAS', (publica ? System.getenv('FRAMEPLAY_TRANSFERENCIAS') == '1' : System.getenv('FRAMEPLAY_TRANSFERENCIAS') != '0') ? 'true' : 'false'
-        manifestPlaceholders = [subTestExported: bench ? 'true' : 'false', appLabel: publica ? 'FramePlay Público' : 'FramePlay']
+        buildConfigField 'boolean', 'TRANSFERENCIAS', !publica && System.getenv('FRAMEPLAY_TRANSFERENCIAS') != '0' ? 'true' : 'false'
+        manifestPlaceholders = [subTestExported: bench ? 'true' : 'false']
         versionCode Integer.parseInt(System.getenv('FRAMEPLAY_VERSION_CODE') ?: '1')
         versionName System.getenv('FRAMEPLAY_VERSION_NAME') ?: '1.0'
         // por omissão os dois processadores (64 bits e 32 bits): é o APK universal. O android.yml gera também um leve por processador com FRAMEPLAY_ABIS

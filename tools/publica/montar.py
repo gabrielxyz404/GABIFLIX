@@ -11,7 +11,14 @@ O Android usa isto com FRAMEPLAY_EDICAO=publica (android/app/build.gradle).
 import hashlib, json, os, re, shutil, sys
 
 RAIZ = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
-FORA = ['js/v-service.js', 'js/trailers.js', 'js/surpresa.js', 'js/surpresa-regra.js', 'js/logos.js', 'css/trailers.css', 'LEIA-ME.md']
+FORA = ['js/v-service.js', 'js/trailers.js', 'js/surpresa.js', 'js/surpresa-regra.js', 'js/logos.js', 'js/similar.js', 'js/offline.js', 'css/trailers.css', 'css/offline.css', 'LEIA-ME.md']
+# os dois valores próprios da edição: o servidor de contas da pública (noutra conta; vazio = «as contas ainda não estão abertas») e o nosso servidor
+# das fichas do TMDB (é ele que guarda a chave; vazio = desligado)
+CONTAS = os.environ.get('FRAMEPLAY_CONTAS_URL', '').rstrip('/')
+TMDB = os.environ.get('FRAMEPLAY_TMDB_URL', '').rstrip('/')
+for _u in (CONTAS, TMDB):
+    if _u and not re.match(r'https://[A-Za-z0-9._/-]+$', _u):
+        sys.exit('montar: endereço inválido (só https, sem «?» nem aspas)')
 MARCAS = json.load(open(os.path.join(RAIZ, 'publica', 'marcas.json'), encoding='utf-8'))
 
 
@@ -25,15 +32,29 @@ def troca(texto, padrao, novo, onde):
 # ficheiro -> [(expressão, texto novo)]
 REMENDOS = {
     'js/fp.js': [(r'FP\.SERVICES = \[.*?\n    \];', 'FP.SERVICES = [];'),
+                 (r"FP\.API_BASE = 'https://[^']*';", "FP.API_BASE = '%s'; FP.TMDB_URL = '%s';" % (CONTAS + '/api/' if CONTAS else '', TMDB)),
+                 # as fichas vêm dos addons da pessoa: o «CINEMETA» (que o leitor também recebe) passa a ser o primeiro addon dela que dá fichas
+                 (r"FP\.CINEMETA = 'https://[^']*';", "(function (v) { Object.defineProperty(FP, 'CINEMETA', { get: function () { return v !== null ? v : FP.metaBase ? FP.metaBase() : ''; }, set: function (x) { v = x; } }); })(null);"),
+                 (r"\.replace\(/\(images\\\.metahub.*?'\$1large\$3'\)", ''),
+                 (r"FP\.backdrop = function \(id, size\) \{[^\n]*\};", "FP.backdrop = function () { return ''; };"),
                  (r"\.replace\(/\(images\\\.justwatch.*?'\$1s718\$2'\)", '')],
     'js/v-home.js': [(r'var WEB = \{.*?(?=FP\.continueCard = continueCard)', ''),
                      (r'return FP\.app \? FP\.inicio\(\) : webHome\(\);', 'return FP.inicio();')],
     'js/v-login.js': [(r"\['netflix', 'disney', 'hbo', 'prime'\]", '[]')],
-    'js/similar.js': [(r"\['netflix', 'prime'\]", '[]')],
-    'js/v-search.js': [(r'tmSearch\(splitYear\(term\)\.name, tctl\)', 'Promise.resolve({ items: [], lists: [], person: null })')],
+    'js/v-search.js': [(r'tmSearch\(splitYear\(term\)\.name, tctl\)', 'Promise.resolve({ items: [], lists: [], person: null })'),
+                       (r"if \(/\^tt\\d\+\$/\.test\(m\.id \|\| ''\)\) add\('https://images\.metahub[^\n]*", '')],
     'js/v-detail.js': [(r"else if \(whereDone\) \{ var cn = el\('span', null, 'CineTime'\);[^\n]*?ph\.svc\.appendChild\(cn\); \}", ''),
                        (r"FP\.service\('cinemateca'\)", 'null'),
+                       (r"return /\^tt\\d\+\$/\.test\(i\) \? 'https://images\.metahub[^\n]*", "return '';"),
                        (r'Torrent: só toca com Real-Debrid no addon', 'Torrent: sem ligação direta, não toca')],
+    'js/addons.js': [(r" \|\| /\^https\?:\\/\\/opensubtitles-v3[^\n]*?\.test\(b\)\) return;", ') return;'),
+                     (r"meta\(type, id\)\.then\(function \(m\) \{\n            var src", "FP.addons.meta(type, id).then(function (m) {\n            var src")],
+    'js/v-addons.js': [(r"        \[/\^opensubtitles v3 addon/i, FP\.t\('Dá legendas do OpenSubtitles em muitas línguas\.'\)\]\n", '')],
+    # trailer: o leitor do YouTube à vista e inteiro (sem a capa de «A carregar»), com as ligações dele a funcionar e a ligação aos termos
+    'js/trailer.js': [(r"stage\.appendChild\(load\);", "var tos = el('a', 'fp-tr-tos', FP.t('Termos de Serviço do YouTube')); tos.href = 'https://www.youtube.com/t/terms'; tos.target = '_blank'; tos.rel = 'noopener noreferrer';"),
+                      (r"'allow-scripts allow-same-origin'", "'allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox'"),
+                      (r"load: load, opener", "load: null, opener"),
+                      (r"box\.appendChild\(head\); box\.appendChild\(stage\);", "box.appendChild(head); box.appendChild(stage); box.appendChild(tos);")],
     'js/v-fontes.js': [(r'Verifica o Real-Debrid/TorBox nos addons\.', 'Verifica os teus addons.')],
     'js/menu-v.js': [(r"l\.push\(\{ id: 'menu-update'[^\n]*", '')],
 }
@@ -90,6 +111,8 @@ def escrever(p, t):
 
 def indice(t):
     t = troca(t, r'<link rel="preconnect" href="https://images\.justwatch\.com">\n', '', 'index.html')
+    t = troca(t, r'<link rel="preconnect" href="https://frameplay-contas[^\n]*\n', '', 'index.html')
+    t = troca(t, r'<link rel="dns-prefetch" href="https://images\.metahub\.space">\n', '', 'index.html')
     t = troca(t, r'<script>/\* nas apps, com sessão e a abrir no Início.*?</script>\n', '', 'index.html')
     for f in FORA:
         if f.endswith(('.js', '.css')):
@@ -152,7 +175,7 @@ def web(destino):
 
 # ---------- Java: os textos entre aspas e os nomes (campos, métodos) com nomes de terceiros, que ficariam no dex. A TV pública ainda não existe:
 # estas classes vão na APK sem se usarem ----------
-ENDERECOS_JAVA = re.compile(r'frameplay-relatorios\.|api\.github\.com/repos/gabrielxyz404|/releases/tags/|images\.justwatch\.com|privado/servicos', re.I)
+ENDERECOS_JAVA = re.compile(r'tugasubs\.|opensubtitlesv3-pro|opensubtitles-v3\.strem|v3-cinemeta\.strem|images\.metahub\.space|frameplay-relatorios\.|api\.github\.com/repos/gabrielxyz404|/releases/tags/|images\.justwatch\.com|privado/servicos', re.I)
 PALAVRAS = [re.compile(p, re.I) for p in MARCAS['palavras']]
 PEDACOS = re.compile(r'//[^\n]*|/\*.*?\*/|"(?:\\.|[^"\\\n])*"|\'(?:\\.|[^\'\\\n])*\'|[A-Za-z_$][\w$]*', re.S)
 
@@ -167,6 +190,8 @@ def pedaco(m):
     t = m.group()
     if t[0] == '/' or t[0] == "'":
         return t
+    if t[0] == '"' and 'frameplay-contas.' in t:
+        return '"%s"' % (CONTAS + '/api/' if CONTAS else 'http://0.invalid/')
     if t[0] == '"' and ENDERECOS_JAVA.search(t):
         return '"http://0.invalid/"'
     return neutro(t)

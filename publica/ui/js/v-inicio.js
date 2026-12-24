@@ -129,6 +129,7 @@
         var sig = null;
         function paint() {
             var addons = FP.store.addons;
+            if (!FP.api.signedIn() && !FP.API_BASE) { chips.hidden = true; note(FP.t('As contas ainda não estão abertas'), FP.t('A app não traz filmes, séries nem fontes. Junta os teus addons para começares.'), FP.t('Sobre e licenças'), '#/sobre'); return; }
             if (!FP.api.signedIn()) { chips.hidden = true; note(FP.t('Ainda não tens addons'), FP.t('Inicia sessão e junta os teus addons. A app não traz filmes, séries nem fontes.'), FP.t('Iniciar sessão'), '#/login'); return; }
             if (!addons) return;
             var key = addons.map(function (a) { return a.transportUrl; }).join('\n');

@@ -55,7 +55,7 @@ A lista que a prova automática usa está em `publica/marcas.json`.
 | Cinemeta (`ui/js/fp.js:16`) e Metahub (`ui/js/fp.js:168`, `v-detail.js:68`, `v-search.js:227`, `similar.js:101`) | ficha, fundos, capas, **logótipos dos títulos** | termos: por confirmar. As imagens são material dos estúdios |
 | TMDB via `tmdb.elfhosted.com` (`ui/js/data.js:55`, `v-search.js:91`, `J/tv/Conta.java:60`) | nomes e sinopses noutras línguas, pesquisa | a API do TMDB pede atribuição e logótipo, e acordo para uso comercial ([FAQ](https://developer.themoviedb.org/docs/faq)); o que vale para um intermediário: por confirmar |
 | Wikipédia (`ui/js/pessoas.js:7`, `J/tv/CastPhotos.java:34`) | fotos do elenco | cada imagem tem a sua licença; hoje não se mostra o crédito (por confirmar o que é preciso) |
-| YouTube (`ui/js/trailer.js`, `trailers.js:8,168`) | trailers e miniaturas | as políticas pedem, entre outras, a ligação aos termos do YouTube e não tapar nem alterar o leitor ([Developer Policies](https://developers.google.com/youtube/terms/developer-policies), [RMF](https://developers.google.com/youtube/terms/required-minimum-functionality)). Há código que tapa o título e o logótipo do YouTube no trailer: rever antes de publicar |
+| YouTube (`ui/js/trailer.js`, `trailers.js:8,168`) | trailers e miniaturas | as políticas pedem, entre outras, a ligação aos termos do YouTube e não tapar nem alterar o leitor ([Developer Policies](https://developers.google.com/youtube/terms/developer-policies), [RMF](https://developers.google.com/youtube/terms/required-minimum-functionality)). O código pede o leitor com `modestbranding=1` (`trailer.js:91`, `trailers.js:142`), no toque usa `controls=0` e a fila de trailers da privada tira os toques ao leitor (`trailers.css:46`); não encontrei nada que desenhe por cima do título ou do logótipo. A fila de trailers não vai na pública; o trailer da ficha vai |
 
 ## 2. Serviços externos
 
@@ -134,32 +134,63 @@ Os codecs de vídeo e áudio (H.265, AC-3, DTS…) podem ter patentes: dúvida a
 
 ## Plano
 
-### Já feito ou em curso (sem decisões) — ramo `publica`
-| Parte | Tamanho |
+## Decisões do dono (24/12, 01:34)
+- Nome «FramePlay» nas duas edições; o id do pacote é diferente e a pública diz «Edição pública de teste» em «Sobre».
+- Tudo o que é do Stremio sai. Inventário em `publica/PROVENIENCIA.md` (entrega seguinte); o que for derivado reescreve-se de raiz.
+- Na pública sai tudo o que possa dar problemas; o que estiver «por confirmar» fica desligado.
+- Fichas e capas pelo TMDB oficial, através de um servidor nosso que guarda a chave.
+- Contas num servidor separado, noutra conta Cloudflare; entrada só por convite no início.
+- Sem transferências.
+- Telemóvel, TV, Mac e PC são essenciais. Ordem: web e telemóvel, TV (maquetas primeiro), Windows e Mac.
+
+## TMDB (fichas e capas)
+A camada está na app (`FRAMEPLAY_TMDB_URL`, vazio = desligado). O servidor responde a `GET /meta/{tipo}/{id}.json?lang=xx` com `{"meta": ...}` no formato dos addons, e a chave fica só nele.
+Pelo [FAQ oficial](https://developer.themoviedb.org/docs/faq): usar um logótipo aprovado do TMDB, menos destacado que o da app, e o aviso «This product uses the TMDB API but is not endorsed or certified by TMDB.» numa secção «Sobre» ou «Créditos»; o uso é gratuito se não for comercial, e é comercial se o fim principal for dar receita ao dono. Se a app der dinheiro, é preciso pedir licença comercial ao TMDB antes.
+Os [termos da API](https://www.themoviedb.org/api-terms-of-use) não foram lidos (o site não deixa a ferramenta abri-los): o dono ou alguém tem de os ler antes de ligar o servidor, incluindo regras de cache. Falta juntar o logótipo oficial (é uma imagem de marca que o próprio TMDB exige).
+
+## O que a pública deixa de ter por agora
+- Cinemeta e Metahub: as fichas vêm dos addons da pessoa que dão fichas; sem nenhum, a ficha mostra só o que o catálogo trouxe.
+- Semelhantes, fotos de pessoas, fila de trailers, Surpresa, páginas de serviços, transferências.
+- Legendas incluídas (OpenSubtitles, TugaSubs, OpenSubtitles PRO): na APK os endereços são trocados na montagem; ficam as dos addons da pessoa.
+- Contas: sem endereço, a app diz que ainda não estão abertas (`FRAMEPLAY_CONTAS_URL`). O servidor novo tem de exigir convite e aceitar a origem da app.
+
+## Por confirmar antes de publicar
+- Módulos GPL dentro do `libvlc-all` e patentes de codecs.
+- O `applicationId` e a origem interna da página levam o nome de utilizador do GitHub do dono: convém trocar antes de distribuir.
+
+### Feito no ramo `publica` (sem decisões)
+| Parte | Onde |
 |---|---|
-| Interruptor único de edição (web: `tools/publica/montar.py`; Android: `FRAMEPLAY_EDICAO=publica`) | média |
-| Android: id `.publica`, nome próprio, sem transferências, sem atualizador, sem relatórios, interface só da APK | média |
-| Início neutro, estado vazio, sem páginas de serviços; «Sobre e licenças» | média |
-| Prova automática das marcas e prova de que a privada fica igual | pequena |
-| Workflow que só compila a pública e guarda como artefacto | pequena |
+| Interruptor único de edição; a privada é a árvore tal como está | web: `tools/publica/montar.py`; Android: `FRAMEPLAY_EDICAO=publica` (`BuildConfig.PUBLICA`) |
+| Android: id `.publica`, sem transferências, atualizador nem relatórios, interface só da APK | `android/app/build.gradle`, `android/app/src/publica/` |
+| Início neutro, estado vazio, sem páginas de serviços | `publica/ui/` |
+| «Sobre e licenças» com os textos (só o que vai no Android e na web) | `publica/ui/js/publica.js`, `publica/ui/licencas/` |
+| Prova das marcas e prova de que a APK privada fica igual | `tools/publica/provar_marcas.py`, `provar_privada.py` |
+| Workflow que só compila e guarda como artefacto | `.github/workflows/publica.yml` |
+| Fotos privada/pública | `tools/publica/fotos.py` |
+
+### Não feito
+- TV pública (na APK pública o ícone de TV não existe e a TV veria a interface web). As classes da TV continuam na APK, com os nomes de marcas trocados.
+- Mac e Windows públicos. iPhone.
+- A APK de teste sai com o ícone e a chave de depuração, sem o tradutor nativo.
+- Próximo episódio automático no leitor: sem addon de fichas não há de onde o tirar (ver a mensagem para o chat do leitor).
 
 ### Pode fazer-se já, a seguir
 | Parte | Tamanho |
 |---|---|
-| Juntar ao ecrã «Sobre» os textos completos das licenças | pequena |
-| Ficheiros de licença de Plus Jakarta Sans e Twemoji | pequena |
+| Licenças do Windows e do Mac quando essas edições existirem | pequena |
 | `accountDelete` e exportar no Worker e nas Definições (depois do ramo `convites` entrar) | média |
 | Expirar sessões antigas | pequena |
 | Medir o CPU do registo/entrada no Worker | pequena |
 
 ### Precisa de decisão
-TV pública (grande), Mac e Windows públicos (média cada), fonte de metadados (média), servidor separado (média), email (média), RGPD (média), assinatura e distribuição (média), iPhone (grande, depois).
+Servidor de contas e de fichas (conta Cloudflare a criar pelo dono), email, RGPD, assinatura e distribuição, nome do pacote, iPhone (depois).
 
 ## Mensagem pronta para o chat do leitor
 
 > Preparamos uma edição **pública** do FramePlay (ramo `publica`; o interruptor no Android é `BuildConfig.PUBLICA`, `false` na privada). Não mexemos no leitor, legendas nem motor. Quando puderes, com a privada igual ao de hoje:
-> 1. OpenSubtitles v3 fixo (`SubtitleSync.SUBS_BASE`, `SubtitleAddons.OS_V3`/`active()`, e no Mac `SubtitleAddons.swift:29`): o dono decide se a pública o mantém; se não, com `PUBLICA` só os addons da conta.
-> 2. TugaSubs e OpenSubtitles PRO (`SubtitleAddons.java:53,55`) nunca devem ligar-se na pública.
+> 1. Na APK pública os endereços do OpenSubtitles v3, TugaSubs e OpenSubtitles PRO são trocados por `http://0.invalid/` na montagem. Seria melhor não os pedir nem os mostrar no menu quando `BuildConfig.PUBLICA`.
+> 2. O próximo episódio usa `metaBase`/`SourceResolver.CINEMETA`: na pública vem vazio quando a pessoa não tem addon de fichas; tratar sem erro.
 > 3. «Reportar um problema»: na pública o envio está desligado em `CrashReporter.send`; esconder o botão ou dizer que não se envia.
 > 4. Textos com nomes de serviços (Real-Debrid, TorBox) em avisos do leitor: na pública, neutros.
 > 5. User-Agent «GabiFlix» (`SubtitleSync.java:256,301`): na pública, «FramePlay».
