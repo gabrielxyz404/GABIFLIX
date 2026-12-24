@@ -166,12 +166,6 @@ html[data-fp-route="notfound"] #view { margin: 0 !important; }
 .fp-top.is-nf .fp-top-back svg { display: none; }
 .fp-top.is-nf .fp-top-back svg.fp-nf-back { display: block; }
 
-/* «Fundo preto puro» (Definições, AMOLED): o fundo e tudo o que desvanece nele passam a #000; cartões e folhas ficam com os seus tons (--fp-s1..s3) */
-html[data-fp-amoled] { --fp-bg: #000; --fp-bg-rgb: 0, 0, 0; --fp-abertura: #000; }
-html[data-fp-amoled][data-fp-ini] { --ini-base: #000; --ini-base-rgb: 0, 0, 0; --ini-tint: 0; }
-html[data-fp-amoled][data-fp-route="servico"] { --vd-base: #000 !important; background-color: #000; }
-html[data-fp-amoled][data-fp-route="servico"] body::after, html[data-fp-amoled][data-fp-ini] body::after { display: none; }
-html[data-fp-amoled] .fp-vd-top { --vd-topbg: #000 !important; }
 
 /* selo de progresso das séries nas capas (Mais tarde e Continuar a ver): branco é episódios (o vermelho continua a ser o minuto) */
 .fp-prog { position: absolute; z-index: 1; left: 6px; top: 6px; display: inline-flex; align-items: center; gap: 4px; height: 22px; padding: 0 7px 0 5px; border-radius: 99px; background: rgba(8, 8, 10, 0.82); color: #fff; font: 700 11px/1 PlusJakartaSans, system-ui, sans-serif; font-variant-numeric: tabular-nums; letter-spacing: 0; text-transform: none; pointer-events: none; white-space: nowrap; }

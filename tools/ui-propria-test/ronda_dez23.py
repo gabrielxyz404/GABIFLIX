@@ -1,4 +1,4 @@
-"""Ronda 23/dez: Transferências no menu (não na barra), «Fundo preto puro», «Marcar temporada como vista» e pesquisa por ator. Ponte, conta e addons de mentira.
+"""Ronda 23/dez: Transferências no menu (não na barra), saída do «Fundo preto puro», «Marcar temporada como vista» e pesquisa por ator. Ponte, conta e addons de mentira.
 Uso: ENGINE=chromium|webkit OUT=/tmp/out BASE=http://localhost:8099 [BASE_OLD=http://localhost:8098] python3 ronda_dez23.py"""
 import json, os, sys
 sys.path.insert(0, os.path.dirname(__file__))
@@ -71,31 +71,14 @@ def transferencias(b, errs):
         check(prof + " sem transferências: nem menu nem definições", n == 0 and pg.locator("[data-fp=menu-downloads]").count() == 0)
         ctx.close()
 
-BG = "()=>{const c=e=>getComputedStyle(e).backgroundColor;return[c(document.documentElement),c(document.body)]}"
-def pixel(pg, x, y):
-    import io
-    from PIL import Image
-    return Image.open(io.BytesIO(pg.screenshot(scale="css"))).convert("RGB").getpixel((x, y))
-
-def amoled(b, errs):
-    pages = [("inicio", "#/", ".fp-ini-hero", 2500), ("ficha", "#/detail/series/" + SERIES, "[data-fp=play]", 2000), ("servico", "#/servico/netflix", ".fp-svcpage", 3000),
-             ("maistarde", "#/library", ".fp-mt-head", 1500), ("pesquisa", "#/search", ".fp-s", 1000), ("definicoes", "#/settings?sec=interface", "[data-fp=set-lingua]", 800)]
+def sem_preto(b, errs):
+    """O «Fundo preto puro» saiu: quem o tinha ligado volta ao aspeto de sempre e a opção já não existe."""
     for prof in ("phone", "mac"):
         tag = "tel" if prof == "phone" else "mac"
-        ctx, st = ctx_for(b, prof); pg = page_for(ctx, errs)
-        go(pg, BASE, "#/settings?sec=interface", "[data-fp=set-amoled]")
-        check(tag + ": desligado de origem", not pg.evaluate("document.documentElement.hasAttribute('data-fp-amoled')") and pg.get_attribute("[data-fp=amoled-0]", "aria-checked") == "true")
-        for n, h, sel, w in pages: go(pg, BASE, h, sel, w); shot(pg, "3-amoled-%s-%s-antes" % (tag, n))
-        go(pg, BASE, "#/settings?sec=interface", "[data-fp=set-amoled]"); pg.click("[data-fp=amoled-1]")
-        check(tag + ": liga sem recarregar", pg.evaluate(BG)[1] == "rgb(0, 0, 0)" or pg.evaluate(BG)[0] == "rgb(0, 0, 0)", pg.evaluate(BG))
-        pg.add_init_script("new MutationObserver(function(m,o){if(document.body){window.__early=document.documentElement.hasAttribute('data-fp-amoled');o.disconnect()}}).observe(document,{childList:true,subtree:true})")
-        for n, h, sel, w in pages:
-            go(pg, BASE, h, sel, w); pg.reload(); pg.wait_for_selector(sel, timeout=20000); pg.wait_for_timeout(w); shot(pg, "3-amoled-%s-%s-depois" % (tag, n))
-            vw = pg.viewport_size["width"]; px = pixel(pg, 2, pg.viewport_size["height"] - 130 if prof == "phone" else pg.viewport_size["height"] - 4)
-            check("%s %s: fundo preto puro" % (tag, n), max(px) <= (6 if n == "ficha" else 0), (px, pg.evaluate(BG)))   # na ficha a imagem transparece um nada no degradê
-        check(tag + ": aplicado antes do primeiro desenho", pg.evaluate("window.__early") is True)
-        go(pg, BASE, "#/settings?sec=interface", "[data-fp=set-amoled]"); pg.click("[data-fp=amoled-0]")
-        check(tag + ": desliga e a cor de sempre volta", pg.evaluate("getComputedStyle(document.documentElement).getPropertyValue('--fp-bg').trim()") == "#0B0B0F")
+        ctx, st = ctx_for(b, prof); ctx.add_init_script("if(!sessionStorage.getItem('t.am')){localStorage.setItem('fp.amoled','1');sessionStorage.setItem('t.am','1')}"); pg = page_for(ctx, errs)
+        go(pg, BASE, "#/settings?sec=interface", "[data-fp=set-lingua]")
+        v = pg.evaluate("[localStorage.getItem('fp.amoled'), document.documentElement.hasAttribute('data-fp-amoled'), getComputedStyle(document.documentElement).getPropertyValue('--fp-bg').trim(), !!document.querySelector('[data-fp=set-amoled]')]")
+        check(tag + ": preto puro retirado (preferência apagada, fundo de sempre, sem a opção)", v == [None, False, "#0B0B0F", False], v)
         ctx.close()
 
 _meta, _search = mocks.meta, mocks.search_metas
@@ -175,7 +158,7 @@ def ator(b, errs):
         check(tag + ": tocar num ator do Elenco abre a pesquisa pelo nome", pg.evaluate("location.hash") == "#/search?search=Matthew+McConaughey", pg.evaluate("location.hash"))
         ctx.close()
 
-PARTES = {"transferencias": transferencias, "ator": ator, "amoled": amoled, "temporada": temporada}
+PARTES = {"transferencias": transferencias, "ator": ator, "sem-preto": sem_preto, "temporada": temporada}
 
 def run():
     with sync_playwright() as p:
