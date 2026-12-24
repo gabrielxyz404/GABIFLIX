@@ -72,6 +72,7 @@ final class TvTestHooks {
         // só nos testes: os dois endereços do site (novo,antigo) a testar, em vez dos do GitHub Pages
         String testHosts = in.getStringExtra("gfTestSiteHosts");
         if (testHosts != null && testHosts.contains(",")) io.github.gabrielxyz404.gabiflix.Site.useTestHosts(testHosts.split(",")[0], testHosts.split(",")[1]);
+        io.github.gabrielxyz404.gabiflix.AppUpdate.testRelease(in.getStringExtra("gfTestRelease"));   // só testes: a publicação lida de uma pasta do computador
         if (in.getStringExtra("gfTestApi") != null) {   // só nos testes (gfTestLib: biblioteca de mentira, {"codigo": {item}})
             Conta.useTestApi(in.getStringExtra("gfTestApi"));
             if (in.getBooleanExtra("gfTestApiLive", false)) Conta.testLogin(a.getApplicationContext());   // conta de mentira, mas a biblioteca vem da API de teste (caminho de verdade)
@@ -311,9 +312,10 @@ final class TvTestHooks {
         String[] p = screen.split(":");
         switch (p[0]) {
             case "login": a.startActivity(new Intent(a, TvLoginActivity.class)); break;
+            case "email": a.startActivity(new Intent(a, TvLoginActivity.class).putExtra("gfTestEmail", true)); break;   // só testes: o ecrã já em «Entrar»
             case "codigo": a.startActivity(new Intent(a, TvLoginActivity.class).putExtra("gfTestCodeMode", true)); break;   // só testes: o ecrã já em «Tenho um código»
             case "criar": a.startActivity(new Intent(a, TvLoginActivity.class).putExtra("gfTestCreate", true)); break;   // só testes: o ecrã já em «Criar conta»
-            case "account": Conta.fakeLibrary(c, new java.util.concurrent.ConcurrentHashMap<>()); a.onAccount(); break;
+            case "account": Conta.fakeLibrary(c, new java.util.concurrent.ConcurrentHashMap<>()); a.onAccount(p.length > 1 ? p[1] : null); break;   // só testes: Definições (account) ou uma página (account:ver)
             // só testes: «Quem está a ver?» com 3 perfis (o 1.º com o foco), «Cria o primeiro perfil» e Definições > Perfis (N de 5); sem rede
             case "perfis": case "perfis-criar": case "perfis-definicoes": {
                 java.util.List<JSONObject> l = new java.util.ArrayList<>();
@@ -331,6 +333,7 @@ final class TvTestHooks {
                 l.add(Perfis.make("p1", "Gabriel", "a1", "auto", "", "pt")); l.add(Perfis.make("p2", "Namorada", "a2", "de", "de", "pt")); l.add(Perfis.make("p3", "Convidado", "a3", "auto", "", ""));
                 Perfis.fake(l); Perfis.select(c, l.get(0));
                 Conta.fakeLibrary(c, new java.util.concurrent.ConcurrentHashMap<>());
+                if (a.getIntent().getBooleanExtra("gfTestGuest", false)) Conta.testGuest(c);
                 a.onAccount();
                 break;
             }

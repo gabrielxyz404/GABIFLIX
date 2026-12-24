@@ -115,4 +115,17 @@ public class PerfisTest {
         assertEquals("pt", Tr.lang());
         assertFalse(Tr.setLang("auto"));
     }
+
+    @Test public void mudarSoUmaLinguaEDesfazerSemPisarAEscolhaNova() {
+        List<JSONObject> l = new ArrayList<>();
+        l.add(p("p1", "Gabriel"));
+        Perfis.fake(l);
+        Perfis.setCurrentForTest(Perfis.find("p1"));
+        assertEquals("pt", Perfis.put("p1", "subLang", "de", null));
+        assertEquals("de", Perfis.current().optString("subLang"));
+        assertEquals("auto", Perfis.current().optString("appLang"));
+        assertNull(Perfis.put("p1", "subLang", "pt", "en"));   // já não está «en»: não mexe
+        assertEquals("de", Perfis.find("p1").optString("subLang"));
+        assertNull(Perfis.put("outro", "subLang", "pt", null));
+    }
 }

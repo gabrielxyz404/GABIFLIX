@@ -36,6 +36,41 @@ class ServiceIcon extends View {
         invalidate();
     }
 
+    private void definicoes(Canvas c) {
+        line.setStrokeWidth(2);
+        switch (id) {
+            case "ecra":
+                c.drawRoundRect(new RectF(3, 5, 21, 18), 2, 2, line);
+                c.drawLine(8, 21, 16, 21, line);
+                break;
+            case "grelha":
+                for (int x = 4; x <= 13; x += 9) for (int y = 4; y <= 13; y += 9) c.drawRect(x, y, x + 7, y + 7, line);
+                break;
+            case "puzzle":
+                p.moveTo(9, 4); p.lineTo(14, 4); p.lineTo(14, 7); p.arcTo(new RectF(14, 5, 18, 9), 180, -180, false); p.lineTo(20, 7); p.lineTo(20, 12);
+                p.lineTo(18, 12); p.arcTo(new RectF(15.5f, 12, 20.5f, 17), 270, -180, false); p.lineTo(20, 17); p.lineTo(20, 20); p.lineTo(9, 20);
+                p.lineTo(9, 16); p.lineTo(6, 16); p.arcTo(new RectF(4, 12, 8, 16), 90, 180, false); p.lineTo(9, 12); p.close();
+                c.drawPath(p, line);
+                break;
+            case "ajuda":
+                c.drawCircle(12, 12, 8.5f, line);
+                p.moveTo(9.5f, 9.5f); p.cubicTo(9.5f, 6.2f, 14.5f, 6.2f, 14.5f, 9.5f); p.cubicTo(14.5f, 11.8f, 12, 11.2f, 12, 13.8f);
+                c.drawPath(p, line);
+                c.drawPoint(12, 17, line);
+                break;
+            case "info":
+                c.drawCircle(12, 12, 8.5f, line);
+                c.drawLine(12, 11, 12, 17, line);
+                c.drawPoint(12, 7.5f, line);
+                break;
+            default: // sair: porta aberta e seta
+                p.moveTo(14, 4); p.lineTo(5, 4); p.lineTo(5, 20); p.lineTo(14, 20);
+                p.moveTo(10, 12); p.lineTo(21, 12); p.moveTo(17, 8); p.lineTo(21, 12); p.lineTo(17, 16);
+                c.drawPath(p, line);
+                break;
+        }
+    }
+
     @Override
     protected void onDraw(Canvas c) {
         float s = Math.min(getWidth(), getHeight()) / 100f;
@@ -112,6 +147,11 @@ class ServiceIcon extends View {
                 c.drawLine(58, 58, 90, 58, line);
                 c.drawLine(58, 73, 90, 76, line);
                 break;
+            // ---------- linhas das Definições (traço único, desenhado em 24 x 24) ----------
+            case "ecra": case "grelha": case "puzzle": case "ajuda": case "info": case "sair":
+                c.scale(100 / 24f, 100 / 24f);
+                definicoes(c);
+                break;
             // ---------- ícones do topo ----------
             case "search":
                 line.setStrokeWidth(9);
@@ -128,6 +168,12 @@ class ServiceIcon extends View {
                 c.drawCircle(50, 34, 18, fill);
                 p.addRoundRect(new RectF(18, 58, 82, 92), new float[]{30, 30, 30, 30, 6, 6, 6, 6}, Path.Direction.CW);
                 c.drawPath(p, fill);
+                break;
+            case "key": // chave (código de convite)
+                line.setStrokeWidth(10);
+                c.drawCircle(32, 50, 20, line);
+                p.moveTo(52, 50); p.lineTo(90, 50); p.moveTo(76, 50); p.lineTo(76, 68); p.moveTo(90, 50); p.lineTo(90, 64);
+                c.drawPath(p, line);
                 break;
             case "play": // triângulo cheio (centro de massa no centro da caixa)
                 p.moveTo(26, 12); p.lineTo(86, 50); p.lineTo(26, 88); p.close();

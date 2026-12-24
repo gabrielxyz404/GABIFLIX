@@ -50,7 +50,14 @@ public final class AppUpdate {
         public final long latest;
         public final String version;
         public final String url;
-        Release(long latest, String version, String url) { this.latest = latest; this.version = version; this.url = url; }
+        /** tamanho e "sha256:…" do APK escolhido (0 e "" se a release não os diz) e o corpo da release (novidades) */
+        public final long size;
+        public final String digest;
+        public final String body;
+        Release(long latest, String version, String url) { this(latest, version, url, 0, "", ""); }
+        Release(long latest, String version, String url, long size, String digest, String body) {
+            this.latest = latest; this.version = version; this.url = url; this.size = size; this.digest = digest; this.body = body;
+        }
         /** "Nova atualização disponível." se a versão mostrada é a instalada, senão "Versão 1.0 disponível." (o build fica interno) */
         public String offerText(Context c) { return ReleaseVersion.offerText(version, BuildConfigHelper.versionName(c)); }
     }
@@ -135,8 +142,19 @@ public final class AppUpdate {
         java.util.List<String> abis = Build.SUPPORTED_ABIS == null ? null : java.util.Arrays.asList(Build.SUPPORTED_ABIS);
         String url = ApkChoice.pick(names, urls, abis);
         android.util.Log.i("GFUpdate", "apks da release: " + names + " processadores: " + abis + " -> " + (url == null ? "nenhum" : url.substring(url.lastIndexOf('/') + 1)));
-        return new Release(latest, version, url);
+        long size = 0;
+        String digest = "";
+        if (assets != null && url != null) for (int i = 0; i < assets.length(); i++) {
+            JSONObject as = assets.getJSONObject(i);
+            if (!url.equals(as.optString("browser_download_url"))) continue;
+            size = as.optLong("size", 0);
+            digest = as.isNull("digest") ? "" : as.optString("digest", "");
+        }
+        return new Release(latest, version, url, size, digest, rel.optString("body"));
     }
+
+    /** só para os testes: há uma release de mentira montada? */
+    public static boolean testing() { return testBase != null; }
 
     public static long versionCode(Context c) {
         try {

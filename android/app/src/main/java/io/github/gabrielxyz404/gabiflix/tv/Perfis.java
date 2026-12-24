@@ -89,18 +89,18 @@ final class Perfis {
     }
 
     /**
-     * Muda só a língua do áudio de um perfil na memória (nome, avatar e as outras línguas ficam; a biblioteca não se mexe). Devolve o valor que lá estava, ou null se o perfil
+     * Muda só um campo (uma das línguas) de um perfil na memória (o resto fica; a biblioteca não se mexe). Devolve o valor que lá estava, ou null se o perfil
      * já não existe. Com {@code only != null} só muda se o valor atual ainda for esse (desfazer uma gravação que falhou sem pisar uma escolha mais nova).
      */
-    static String putAudio(String id, String code, String only) {
+    static String put(String id, String field, String value, String only) {
         List<JSONObject> l = new ArrayList<>(list);
         for (int i = 0; i < l.size(); i++) {
             JSONObject p = l.get(i);
             if (!p.optString("id").equals(id)) continue;
-            String old = p.optString("audioLang", "");
+            String old = p.optString(field, "");
             if (only != null && !only.equals(old)) return null;
             JSONObject now;
-            try { now = new JSONObject(p.toString()).put("audioLang", code); }
+            try { now = new JSONObject(p.toString()).put(field, value); }
             catch (JSONException e) { throw new IllegalStateException(e); }
             l.set(i, now);
             list = l;
@@ -109,6 +109,8 @@ final class Perfis {
         }
         return null;
     }
+
+    static String putAudio(String id, String code, String only) { return put(id, "audioLang", code, only); }
 
     static void added(JSONObject p) { List<JSONObject> l = new ArrayList<>(list); l.add(p); list = l; loaded = true; }
 
@@ -129,7 +131,7 @@ final class Perfis {
             case "fr": return Tr.t("Francês");
             case "de": return Tr.t("Alemão");
             case "it": return Tr.t("Italiano");
-            default: return Tr.t("Nenhuma");
+            default: return Tr.t("Qualquer");   // sem preferência (há sempre som e legendas)
         }
     }
 

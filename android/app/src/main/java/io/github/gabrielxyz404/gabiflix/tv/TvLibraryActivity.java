@@ -687,7 +687,7 @@ public class TvLibraryActivity extends TvBase {
             View last = h.poster.getChildAt(h.poster.getChildCount() - 1);
             if (last instanceof TextView) {
                 boolean on = selecting && picked.contains(r.id);
-                GradientDrawable g = Ui.round(on ? 0xFFE53935 : 0x99000000, Ui.dp(c, 13));
+                GradientDrawable g = Ui.round(on ? TvTopBar.RED : 0x99000000, Ui.dp(c, 13));
                 if (!on) g.setStroke(Ui.dp(c, 2), 0x99FFFFFF);
                 last.setBackground(g);
                 ((TextView) last).setText(on ? "✓" : "");

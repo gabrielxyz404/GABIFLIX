@@ -49,6 +49,9 @@ final class Conta {
         if (authKey(c) == null) prefs(c).edit().putString("authKey2", "teste").putString("email2", "teste@frameplay.test").apply();
     }
 
+    /** só nos testes: a conta de mentira passa a parecer a de um convidado (entrou por código: sem e-mail, com o nome que o dono lhe deu) */
+    static void testGuest(Context c) { if (isTestLogin(c)) prefs(c).edit().putString("email2", "").putString("name2", "Marta").apply(); }
+
     /** só nos testes: avança o relógio dos endereços com hora/dia (para simular "abrir uma hora depois" sem mexer no relógio do aparelho) */
     private static volatile long shiftMs;
     static void testShiftHours(int h) { if (testApi()) shiftMs = h * 3600_000L; }

@@ -1,7 +1,6 @@
 package io.github.gabrielxyz404.gabiflix.tv;
 
 import android.app.Activity;
-import android.app.AlertDialog;
 import android.content.Context;
 import android.widget.Toast;
 
@@ -25,12 +24,8 @@ final class Updater {
             String url = res != null ? res.url : null;
             if (res == null || url == null) { Toast.makeText(a, Tr.t("Catálogos atualizados. (Sem acesso às versões agora.)"), Toast.LENGTH_LONG).show(); return; }
             if (latest <= mine) { Toast.makeText(a, Tr.t("Catálogos atualizados. O app já está na versão mais recente."), Toast.LENGTH_LONG).show(); return; }
-            new AlertDialog.Builder(a, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                    .setTitle(Tr.t("Nova versão do FramePlay"))
-                    .setMessage(res.offerText(a) + " " + Tr.t("Instalar agora?"))
-                    .setPositiveButton(Tr.t("Instalar"), (d, w) -> AppUpdate.download(a, url, AppUpdate.Texts.tv(), false))
-                    .setNegativeButton(Tr.t("Depois"), null)
-                    .show();
+            AvisoTv.found = res;
+            a.startActivity(new android.content.Intent(a, TvUpdateActivity.class));
         });
     }
 
