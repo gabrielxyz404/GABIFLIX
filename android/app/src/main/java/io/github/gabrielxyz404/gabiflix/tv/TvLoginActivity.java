@@ -199,8 +199,8 @@ public class TvLoginActivity extends TvBase {
         if (on && f != null) ((android.view.inputmethod.InputMethodManager) getSystemService(INPUT_METHOD_SERVICE)).hideSoftInputFromWindow(f.getWindowToken(), 0);
         codePane.setVisibility(on ? View.VISIBLE : View.GONE);
         mailPane.setVisibility(on ? View.GONE : View.VISIBLE);
-        head.setText(Tr.t(on ? "Entrar com código" : "Entrar na tua conta"));
-        subtitle.setText(Tr.t(on ? "Escreve o código que te deram." : "Usa a mesma conta do telemóvel."));
+        head.setText(on ? Tr.t("Entrar com código") : Tr.t("Entrar na tua conta"));
+        subtitle.setText(on ? Tr.t("Escreve o código que te deram.") : Tr.t("Usa a mesma conta do telemóvel."));
         status.setText("");
         focusLater(on ? firstKey : codeMode);
     }
@@ -269,10 +269,10 @@ public class TvLoginActivity extends TvBase {
         int vis = on ? View.VISIBLE : View.GONE;
         confirm.setVisibility(vis);
         if (confirmGap2 != null) confirmGap2.setVisibility(vis);
-        head.setText(Tr.t(on ? "Criar conta" : "Entrar na tua conta"));
-        subtitle.setText(Tr.t(on ? "Só para os e-mails autorizados." : "Usa a mesma conta do telemóvel."));
-        go.setText(Tr.t(on ? "Criar conta" : "Entrar"));
-        toggle.setText(Tr.t(on ? "Já tenho conta" : "Criar conta"));
+        head.setText(on ? Tr.t("Criar conta") : Tr.t("Entrar na tua conta"));
+        subtitle.setText(on ? Tr.t("Só para os e-mails autorizados.") : Tr.t("Usa a mesma conta do telemóvel."));
+        go.setText(on ? Tr.t("Criar conta") : Tr.t("Entrar"));
+        toggle.setText(on ? Tr.t("Já tenho conta") : Tr.t("Criar conta"));
         confirm.setText("");
         status.setText("");
     }
@@ -285,7 +285,7 @@ public class TvLoginActivity extends TvBase {
             if (!p.equals(confirm.getText().toString())) { status.setTextColor(0xFFFF8A80); status.setText(Tr.t("As palavras-passe não são iguais.")); return; }
         }
         status.setTextColor(Ui.MUTED);
-        status.setText(Tr.t(creating ? "A criar a conta…" : "A entrar…"));
+        status.setText(creating ? Tr.t("A criar a conta…") : Tr.t("A entrar…"));
         go.setEnabled(false);
         android.content.Context c = getApplicationContext();
         final boolean mk = creating;
