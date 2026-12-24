@@ -183,23 +183,22 @@ public class TvLoginActivity extends TvBase {
         bg.addState(new int[]{android.R.attr.state_focused}, on);
         bg.addState(new int[]{}, Ui.round(0xFF1F1F27, Ui.du(this, 16)));
         e.setBackground(bg);
-        e.setShowSoftInputOnFocus(false);   // o teclado só abre com OK: com o foco a passar pelo campo as setas continuam a andar pelo ecrã (como nos perfis)
+        e.setShowSoftInputOnFocus(false);   // o teclado do sistema não se usa: no Fire TV há campos em que nunca aparece
         e.setOnKeyListener((v, key, ev) -> {
             if (key != android.view.KeyEvent.KEYCODE_DPAD_CENTER && key != android.view.KeyEvent.KEYCODE_BUTTON_A) return false;
             if (ev.getAction() == android.view.KeyEvent.ACTION_UP) openKeyboard(e);
             return true;
         });
         e.setOnClickListener(v -> openKeyboard(e));
-        e.setOnFocusChangeListener((v, has) -> { if (!has) e.setShowSoftInputOnFocus(false); });
         return e;
     }
 
+    /** o teclado da app; «Concluir» segue a ordem do formulário (e-mail, palavra-passe, repetir, botão) */
     private void openKeyboard(final EditText e) {
-        final InputMethodManager im = (InputMethodManager) getSystemService(INPUT_METHOD_SERVICE);
         e.requestFocus();
-        e.setShowSoftInputOnFocus(true);
-        e.setSelection(e.length());
-        if (!im.showSoftInput(e, 0)) e.postDelayed(() -> { if (alive() && e.hasFocus()) im.showSoftInput(e, 0); }, 200);
+        if (e == email) TvTeclado.abrir(this, e, Tr.t("E-mail"), TvTeclado.EMAIL, 0, () -> openKeyboard(password));
+        else if (e == password) TvTeclado.abrir(this, e, Tr.t("Palavra-passe"), TvTeclado.PASSE, 0, () -> { if (mode == CRIAR) openKeyboard(confirm); else go.requestFocus(); });
+        else TvTeclado.abrir(this, e, Tr.t("Repete a palavra-passe"), TvTeclado.PASSE, 0, go::requestFocus);
     }
 
     /** o caminho do foco: e-mail ↓ palavra-passe ↓ (repetir) ↓ botão; à direita dos campos está o botão, e a partir dele volta-se ao último campo */

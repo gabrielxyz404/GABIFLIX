@@ -15,16 +15,18 @@ final class AvisoTv {
     /** a última publicação lida (null: ainda nenhuma) */
     static volatile AppUpdate.Release found;
     private static long last;
+    /** de quanto em quanto tempo se procura (os testes encurtam-no para não esperar meia hora) */
+    static long cada = AvisoRegra.DE_QUANTO_EM_QUANTO;
     private static boolean running;
     private static Runnable aoLer;   // o último Início que pediu (se o ecrã for recriado a meio da procura, avisa-se o novo)
 
-    /** ao abrir e depois no máximo de 6 em 6 horas; {@code done} corre na thread principal quando há publicação lida */
+    /** ao abrir, ao voltar à app e com ela aberta, no máximo de 30 em 30 minutos; {@code done} corre na thread principal quando há publicação lida */
     static void check(Context c, Runnable done) {
         aoLer = done;
         // nos APK de teste (versão 1) a publicação verdadeira seria sempre «nova»: só se procura com uma de mentira montada
         if (BuildConfig.GF_BENCH && !AppUpdate.testing()) return;
         long now = System.currentTimeMillis();
-        if (running || !AvisoRegra.procurar(last, now)) return;
+        if (running || !AvisoRegra.procurar(last, now, cada)) return;
         running = true;
         last = now;
         Net.async(() -> AppUpdate.fetch(AppUpdate.TAG_TV), (r, e) -> {
