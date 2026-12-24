@@ -704,6 +704,8 @@ public class MainActivity extends Activity {
             + "playSession:function(a,b,c,d,e){send('playSession',[a,b,c,d,e])},"
             + "playSessionX:function(a,b,c,d,e,f){send('playSessionX',[a,b,c,d,e,f])},"
             + "checkUpdate:function(){send('checkUpdate',[])},"
+            + "updateCheck:function(l){send('updateCheck',[l])},"
+            + "updateStart:function(){send('updateStart',[])},"
             + "progressAck:function(a){send('progressAck',[a])},"
             + "warm:function(u){send('warm',[u])},"
             + "openSubtitleTest:function(a){send('openSubtitleTest',[a])},"
@@ -978,6 +980,7 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onDestroy() {
+        AppUpdate.webGone();
         android.util.Log.i("GFUpdate", "MainActivity.onDestroy finishing=" + isFinishing());
         AppUpdate.screenGone();
         uiH.removeCallbacksAndMessages(null);
@@ -990,6 +993,10 @@ public class MainActivity extends Activity {
             web = null;
         }
         super.onDestroy();
+    }
+
+    private void sayUpdate(String json) {
+        if (web != null) web.evaluateJavascript("window.gfUpdate&&window.gfUpdate(" + json + ")", null);
     }
 
     /** Ponte chamada pelo site: abre o vídeo no player embutido. */
@@ -1071,6 +1078,21 @@ public class MainActivity extends Activity {
             runOnUiThread(() -> AppUpdate.checkManual(MainActivity.this, () -> resumed && focused));
         }
 
+        /** o aviso de versão nova desenhado pela página (ui/js/aviso.js): procurar e, se a pessoa carregar, transferir e instalar */
+        @JavascriptInterface
+        public void updateCheck(String lang) {
+            runOnUiThread(() -> {
+                // testes do emulador com uma publicação de mentira e o site verdadeiro: ficam com o diálogo nativo de sempre
+                if (BuildConfig.GF_BENCH && getIntent().getStringExtra("gfTestRelease") != null && getIntent().getStringExtra("gfTestWeb") == null) return;
+                AppUpdate.webCheck(MainActivity.this, lang == null ? "pt" : lang, MainActivity.this::sayUpdate);
+            });
+        }
+
+        @JavascriptInterface
+        public void updateStart() {
+            runOnUiThread(() -> AppUpdate.webStart(MainActivity.this, () -> resumed, MainActivity.this::sayUpdate));
+        }
+
         /** modo escondido das Definições (7 toques na versão): abre o teste de legendas; a chave da conta vem do site (só para pedir os addons) */
         @JavascriptInterface
         public void openSubtitleTest(String authKey) {
@@ -1106,6 +1128,8 @@ public class MainActivity extends Activity {
                     case "playSession": playSession(arg(a, 0), arg(a, 1), arg(a, 2), arg(a, 3), arg(a, 4)); break;
                     case "playSessionX": playSessionX(arg(a, 0), arg(a, 1), arg(a, 2), arg(a, 3), arg(a, 4), arg(a, 5)); break;
                     case "checkUpdate": checkUpdate(); break;
+                    case "updateCheck": updateCheck(arg(a, 0)); break;
+                    case "updateStart": updateStart(); break;
                     case "warm": warm(arg(a, 0)); break;
                     case "progressAck": progressAck(arg(a, 0)); break;
                     case "openSubtitleTest": openSubtitleTest(arg(a, 0)); break;

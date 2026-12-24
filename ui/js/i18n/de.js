@@ -1,5 +1,14 @@
 // Interface em alemão: texto em português -> tradução (FP.t em js/i18n.js). Só a interface; títulos, sinopses, legendas e addons não passam por aqui.
 (self.FPL = self.FPL || {}).de = {
+"Nova versão":"Neue Version",
+"A transferir":"Wird geladen",
+"{a} de {b} MB":"{a} von {b} MB",
+"Continuar em segundo plano":"Im Hintergrund fortfahren",
+"aviso.depois":"Nicht jetzt",
+"aviso.atualizar":"Aktualisieren",
+"Não foi possível transferir a atualização.":"Das Update konnte nicht geladen werden.",
+"O FramePlay já está na versão mais recente.":"FramePlay ist bereits aktuell.",
+"Sem acesso às versões agora. Tente mais tarde.":"Versionen können gerade nicht geprüft werden. Versuch es später noch einmal.",
 "Top 10 hoje":"Top 10 heute",
 "Adicionados recentemente":"Neu hinzugefügt",
 "Estreias de {a}":"Neuheiten {a}",

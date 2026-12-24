@@ -9,6 +9,7 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.SystemClock;
 import android.widget.Toast;
 
 import androidx.core.content.FileProvider;
@@ -167,42 +168,71 @@ public final class AppUpdate {
 
     /** baixa o APK com o progresso numa janela e, quando acaba, abre o instalador. */
     public static void download(Activity a, String url, Texts t, boolean continueAfterPermission) {
+        download(a, url, t, continueAfterPermission, 0, "");
+    }
+
+    /** o mesmo, a conferir também o tamanho e a soma que a release diz (0 e "" quando não os diz) */
+    private static void download(Activity a, String url, Texts t, boolean continueAfterPermission, long size, String digest) {
         AlertDialog progress = new AlertDialog.Builder(a, android.R.style.Theme_DeviceDefault_Dialog_Alert)
                 .setTitle(Textos.t(t.progressTitle)).setMessage("0%").setCancelable(false).show();
         File out = new File(a.getCacheDir(), "update/FramePlay.apk");
         IO.execute(() -> {
             try {
-                out.getParentFile().mkdirs();
-                HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
-                c.setInstanceFollowRedirects(true);
-                c.setConnectTimeout(20000);
-                c.setReadTimeout(30000);
-                int code = c.getResponseCode();
-                if (code >= 300 && code < 400) { // o GitHub manda para outro endereço
-                    String loc = c.getHeaderField("Location");
-                    c.disconnect();
-                    c = (HttpURLConnection) new URL(loc).openConnection();
-                }
-                long total = Build.VERSION.SDK_INT >= 24 ? c.getContentLengthLong() : c.getContentLength(), got = 0;
-                int last = -1;
-                try (InputStream in = c.getInputStream(); FileOutputStream fo = new FileOutputStream(out)) {
-                    byte[] b = new byte[65536];
-                    int r;
-                    while ((r = in.read(b)) > 0) {
-                        fo.write(b, 0, r);
-                        got += r;
-                        int pct = total > 0 ? (int) (got * 100 / total) : -1;
-                        if (pct != last) { last = pct; int p = pct; MAIN.post(() -> progress.setMessage(p >= 0 ? p + "%" : "…")); }
-                    }
-                }
-                c.disconnect();
-                if (total > 0 && got != total) throw new IOException("download incompleto: " + got + " de " + total);
+                int[] last = {-1};
+                transfer(url, out, (got, total) -> {
+                    int pct = total > 0 ? (int) (got * 100 / total) : -1;
+                    if (pct != last[0]) { last[0] = pct; MAIN.post(() -> progress.setMessage(pct >= 0 ? pct + "%" : "…")); }
+                });
+                verify(out, size, digest);
                 MAIN.post(() -> { dismiss(progress); install(a, out, t, continueAfterPermission); });
             } catch (Exception e) {
                 out.delete();
                 MAIN.post(() -> { dismiss(progress); Toast.makeText(a, Textos.t(t.downloadFail), Toast.LENGTH_LONG).show(); });
             }
         });
+    }
+
+    private interface Progress { void at(long got, long total); }
+
+    private static void transfer(String url, File out, Progress progress) throws IOException {
+        out.getParentFile().mkdirs();
+        HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
+        c.setInstanceFollowRedirects(true);
+        c.setConnectTimeout(20000);
+        c.setReadTimeout(30000);
+        int code = c.getResponseCode();
+        if (code >= 300 && code < 400) { // o GitHub manda para outro endereço
+            String loc = c.getHeaderField("Location");
+            c.disconnect();
+            c = (HttpURLConnection) new URL(loc).openConnection();
+        }
+        long total = Build.VERSION.SDK_INT >= 24 ? c.getContentLengthLong() : c.getContentLength(), got = 0;
+        try (InputStream in = c.getInputStream(); FileOutputStream fo = new FileOutputStream(out)) {
+            byte[] b = new byte[65536];
+            int r;
+            while ((r = in.read(b)) > 0) {
+                fo.write(b, 0, r);
+                got += r;
+                progress.at(got, total);
+            }
+        }
+        c.disconnect();
+        if (total > 0 && got != total) throw new IOException("download incompleto: " + got + " de " + total);
+    }
+
+    /** o ficheiro transferido tem o tamanho e a soma ("sha256:…") da publicação */
+    private static void verify(File f, long size, String digest) throws Exception {
+        if (size > 0 && f.length() != size) throw new IOException("tamanho errado: " + f.length() + " de " + size);
+        if (digest == null || !digest.startsWith("sha256:")) return;
+        java.security.MessageDigest md = java.security.MessageDigest.getInstance("SHA-256");
+        try (InputStream in = new java.io.FileInputStream(f)) {
+            byte[] b = new byte[65536];
+            int r;
+            while ((r = in.read(b)) > 0) md.update(b, 0, r);
+        }
+        StringBuilder hex = new StringBuilder();
+        for (byte x : md.digest()) hex.append(String.format(java.util.Locale.ROOT, "%02x", x & 0xff));
+        if (!digest.substring(7).equalsIgnoreCase(hex.toString())) throw new IOException("soma errada");
     }
 
     private static void dismiss(AlertDialog d) {
@@ -233,6 +263,12 @@ public final class AppUpdate {
 
     /** ao voltar da definição de permissão: se foi dada, continua a instalação; se não, desiste. */
     public static void resumeWaiting(Activity a) {
+        File ready = readyApk;
+        if (ready != null) { // o aviso da página: a transferência acabou com outra coisa à frente (o leitor); instala agora
+            readyApk = null;
+            if (ready.exists()) { say("{\"state\":\"installing\"}"); install(a, ready, Texts.phone(), true); }
+            return;
+        }
         File apk = waitingApk;
         if (apk == null) return;
         Texts t = waitingTexts;
@@ -257,6 +293,7 @@ public final class AppUpdate {
     public interface Front { boolean get(); }
 
     public static void checkAuto(Activity a, Front inFront) {
+        webOwns = false; // tela nova: a página volta a dizer que é ela que mostra o aviso
         SharedPreferences sp = a.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
         long now = System.currentTimeMillis(), last = sp.getLong(KEY_LAST, 0);
         boolean cedo = last <= now && now - last < AUTO_EVERY_MS; // (relógio atrasado: last > now conta como vencido)
@@ -267,6 +304,7 @@ public final class AppUpdate {
 
     /** botão "Atualizar" do site (ponte JS): procura já e responde sempre, com diálogo ou aviso. */
     public static void checkManual(Activity a, Front inFront) {
+        webOwns = false; // botão de uma página antiga: a resposta é o diálogo nativo
         Toast.makeText(a, Textos.t("A procurar atualização…"), Toast.LENGTH_SHORT).show();
         check(a, inFront, true);
     }
@@ -291,7 +329,10 @@ public final class AppUpdate {
                     return;
                 }
                 offer = r; offerMine = mine;
-                if (!gone && inFront.get()) showPendingOffer(a);
+                // o diálogo nativo é o recurso: dá à página uns segundos para dizer que é ela que avisa
+                if (manual) { offerAfter = 0; if (!gone && inFront.get()) showPendingOffer(a); return; }
+                offerAfter = SystemClock.elapsedRealtime() + WEB_WAIT_MS;
+                MAIN.postDelayed(() -> { if (inFront.get()) showPendingOffer(a); }, WEB_WAIT_MS);
             });
         });
     }
@@ -303,10 +344,95 @@ public final class AppUpdate {
         if (d != null) { try { d.dismiss(); } catch (Exception ignored) {} }
     }
 
+    // ------------------------------------------------------------------ celular: o aviso desenhado pela página (ui/js/aviso.js)
+
+    /** para onde vão as respostas: window.gfUpdate(json) da página que está aberta */
+    public interface Web { void send(String json); }
+
+    private static final long WEB_WAIT_MS = 8000;
+    private static boolean webOwns;
+    private static long offerAfter;
+    private static Web web;
+    private static Release webRelease;   // só o que a própria app leu: a página nunca passa endereços
+    private static boolean webBusy;
+    private static long webDone, webTotal;
+    private static File readyApk;
+
+    /** a tela vai ser destruída: nada de lhe mandar mais respostas */
+    public static void webGone() { web = null; }
+
+    private static void say(String json) {
+        if (web == null) return;
+        try { web.send(json); } catch (Exception ignored) {}
+    }
+
+    private static String progressJson() {
+        return "{\"state\":\"progress\",\"build\":" + (webRelease == null ? 0 : webRelease.latest) + ",\"done\":" + webDone + ",\"total\":" + webTotal + "}";
+    }
+
+    /** a página pergunta se há versão nova (e passa a ser ela a avisar). Sempre na thread principal. */
+    public static void webCheck(Activity a, String lang, Web to) {
+        web = to;
+        webOwns = true;
+        offer = null;
+        screenGone();
+        if (webBusy) { say(progressJson()); return; }
+        long mine = versionCode(a);
+        IO.execute(() -> {
+            Release rel = null;
+            try { rel = fetch(TAG_PHONE); } catch (Exception e) { android.util.Log.w("GFUpdate", "falhou a busca: " + e); }
+            final Release r = rel;
+            MAIN.post(() -> {
+                if (webBusy) return;
+                android.util.Log.i("GFUpdate", "página: release=" + (r == null ? "null" : r.latest + " " + r.url) + " minha=" + mine);
+                if (r == null || r.url == null) { say("{\"state\":\"nocheck\"}"); return; }
+                if (r.latest <= mine) { webRelease = null; say("{\"state\":\"none\"}"); return; }
+                webRelease = r;
+                try {
+                    say(new JSONObject().put("state", "offer").put("build", r.latest).put("version", r.version == null ? "" : r.version)
+                            .put("size", r.size).put("notes", new JSONArray(ReleaseNotes.parse(r.body, lang))).toString());
+                } catch (Exception ignored) {}
+            });
+        });
+    }
+
+    /** a pessoa carregou em «Atualizar» na página: transfere, confere e abre o instalador. Sempre na thread principal. */
+    public static void webStart(Activity a, Front inFront, Web to) {
+        web = to;
+        Release r = webRelease;
+        if (webBusy) { say(progressJson()); return; }
+        if (r == null) { say("{\"state\":\"error\"}"); return; }
+        webBusy = true; webDone = 0; webTotal = r.size;
+        File out = new File(a.getCacheDir(), "update/FramePlay.apk");
+        IO.execute(() -> {
+            try {
+                long[] last = {0};
+                transfer(r.url, out, (got, total) -> {
+                    long now = SystemClock.elapsedRealtime();
+                    if (now - last[0] < 200 && got != total) return;
+                    last[0] = now;
+                    MAIN.post(() -> { if (!webBusy) return; webDone = got; webTotal = total > 0 ? total : r.size; say(progressJson()); });
+                });
+                verify(out, r.size, r.digest);
+                MAIN.post(() -> {
+                    webBusy = false;
+                    if (a.isDestroyed() || !inFront.get()) { readyApk = out; return; } // nunca por cima de um vídeo
+                    say("{\"state\":\"installing\"}");
+                    install(a, out, Texts.phone(), true);
+                });
+            } catch (Exception e) {
+                android.util.Log.w("GFUpdate", "falhou a transferência: " + e);
+                out.delete();
+                MAIN.post(() -> { webBusy = false; say("{\"state\":\"error\"}"); });
+            }
+        });
+    }
+
     /** MainActivity com a janela à frente e com foco: mostra a versão nova ainda por responder (achada com o ecrã atrás, por exemplo durante um filme). */
     public static void showPendingOffer(Activity a) {
         Release r = offer;
         if (r == null || a.isFinishing() || a.isDestroyed()) return;
+        if (webOwns || SystemClock.elapsedRealtime() < offerAfter) return;
         if (offerDialog != null && offerDialog.isShowing()) return;
         android.util.Log.i("GFUpdate", "showOffer " + r.latest);
         offerDialog = new AlertDialog.Builder(a, android.R.style.Theme_DeviceDefault_Dialog_Alert)
@@ -315,7 +441,7 @@ public final class AppUpdate {
                 .setPositiveButton(Textos.t("Instalar"), (d, w) -> {
                     offer = null;
                     Toast.makeText(a, Textos.t("A transferir…"), Toast.LENGTH_SHORT).show();
-                    download(a, r.url, Texts.phone(), true);
+                    download(a, r.url, Texts.phone(), true, r.size, r.digest);
                 })
                 .setNegativeButton(Textos.t("Depois"), (d, w) -> offer = null)
                 .setOnCancelListener(d -> offer = null)
