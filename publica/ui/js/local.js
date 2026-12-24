@@ -24,7 +24,8 @@
         label: function () { return FP.t('Neste aparelho'); },
         owner: function () { return ''; },
         logout: function () {},
-        getUser: function () { return ok({}); },
+        getUser: function () { return ok(null); },
+        refreshUser: function () { return ok(); },   // (ramo convites) sem isto gravava-se uma sessão vazia e a app julgava-se com conta
         addonCollection: function () { return ok(get(A, [])); },
         addonCollectionSet: function (list) { set(A, list); return ok({ success: true }); },
         library: function () { return ler().then(function (m) { return Object.keys(m).map(function (k) { return m[k]; }); }); },
