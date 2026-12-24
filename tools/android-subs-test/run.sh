@@ -856,7 +856,10 @@ for t in $(seq 1 25); do sleep 2; glog | grep -q VIDEO_OUTRO && break; done
 snap 44-outro-aviso; texts outro
 glog | grep -q VIDEO_OUTRO || { note "FALHA OUTRO: não deu pelo vídeo errado"; OVFAIL=1; }
 grep -q "não batem com este vídeo" "$OUT/$(printf %02d $N)-$P-outro.txt" || { note "FALHA OUTRO: o aviso não está no ecrã"; OVFAIL=1; }
-sleep 14; pause; show_controls; click "Legendas"; sleep 1; click "Sincronizar automaticamente"; sleep 2; snap 45-outro-sincronizar
+sleep 14; pause; show_controls; click "Legendas"; sleep 1
+# na TV vai-se à coluna da direita e sobe-se até ao botão (a ajuda do click anda às voltas entre a lista e o ajuste manual)
+[ "$P" = tv ] && { key DPAD_RIGHT; for t in 1 2 3 4; do [ "$(dump | python3 tools/android-subs-test/ui.py nav "Sincronizar automaticamente")" = HERE ] && break; key DPAD_UP; done; }
+click "Sincronizar automaticamente"; sleep 2; snap 45-outro-sincronizar
 glog | grep -q 'não analisa, o vídeo parece ser outro' || { note "FALHA OUTRO: foi sincronizar em vez de avisar"; OVFAIL=1; }
 glog | grep -q 'decisão=análise' && { note "FALHA OUTRO: analisou o áudio sozinho"; OVFAIL=1; }
 if [ "$P" = tel ]; then
