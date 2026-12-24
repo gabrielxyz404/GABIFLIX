@@ -1,0 +1,237 @@
+OK    tel412: nome e linha de apresentação 
+OK    tel412: três separadores, só o escolhido no Tab, cada um com o seu painel [['Entrar', 0, 'tabpanel', True], ['Criar conta', -1, 'tabpanel', True], ['Código de convite', -1, 'tabpanel', True]]
+OK    tel412: um botão principal à vista 
+OK    tel412: só três caminhos (sem «Continuar sem conta» nem «Voltar») 
+OK    tel412: campos com etiqueta ligada 
+OK    tel412: preenchimento automático (username, current-password, new-password) em formulários separados [['email', 'username', True, True], ['password', 'current-password', True, True], ['email', 'username', True, True], ['password', 'new-password', True, True], ['password', 'new-password', True, True]]
+OK    tel412: sem foco automático 
+OK    tel412: sem desfoque e sem rolagem lateral 
+OK    tel412: campos vazios dão erros junto a cada campo, foco no primeiro ['Escreve o teu e-mail.', 'Escreve a palavra-passe.']
+OK    tel412: o erro some ao escrever 
+OK    tel412: mostrar e esconder a palavra-passe [['text', 'Esconder palavra-passe', 'true'], 'password']
+OK    tel412: erro de início de sessão em português por cima do botão 
+OK    tel412: setas, Home e End mudam de separador e levam o foco ['criar', 'convite', 'entrar', 'convite', 'entrar', 'convite']
+OK    tel412: Tab sai do separador para o primeiro campo 
+OK    tel412: criar conta diz a regra e passa o e-mail já escrito 
+OK    tel412: palavra-passe curta avisa junto ao campo 
+OK    tel412: o olho mostra as duas palavras-passe 
+OK    tel412: confirmação diferente avisa 
+OK    tel412: de «Criar conta» vai-se para o código de convite 
+OK    tel412 colar com hífenes: reparte pelos 3 grupos [['DEMA', '2345', 'ABCD'], 'DEMA2345ABCD']
+OK    tel412 colar sem hífenes, minúsculas e espaços: reparte pelos 3 grupos [['DEMA', '2345', 'ABCD'], 'DEMA2345ABCD']
+OK    tel412 colar frase de partilha inteira: reparte pelos 3 grupos [['DEMA', '2345', 'ABCD'], 'DEMA2345ABCD']
+OK    tel412 colar travessões: reparte pelos 3 grupos [['DEMA', '2345', 'ABCD'], 'DEMA2345ABCD']
+OK    tel412 escrever: maiúsculas, hífenes e espaços ignorados, segue de grupo em grupo ['DEMA', '2345', 'A']
+OK    tel412 apagar volta ao grupo anterior ['DEMA', '234', '']
+OK    tel412 corrigir a meio sem o cursor saltar para o fim DXMA234
+OK    tel412 nunca passa dos 12 DXYYYYYYYYYY
+OK    tel412 o campo do código é um só, com nome e ajuda para o leitor de ecrã 
+OK    tel412 «Colar» com permissão preenche os grupos ['DEMA', '2345', 'ABCD']
+OK    tel412 «Colar» recusado: o campo fica com o foco e diz como colar Mantém o dedo no campo e escolhe «Colar».
+OK    tel412 «Colar» recusado: o colar normal funciona a seguir 
+OK    tel412 «Colar» sem a função: o campo fica com o foco e diz como colar Mantém o dedo no campo e escolhe «Colar».
+OK    tel412 «Colar» sem a função: o colar normal funciona a seguir 
+OK    tel412: 0 erros na consola []
+OK    mac1440: nome e linha de apresentação 
+OK    mac1440: três separadores, só o escolhido no Tab, cada um com o seu painel [['Entrar', 0, 'tabpanel', True], ['Criar conta', -1, 'tabpanel', True], ['Código de convite', -1, 'tabpanel', True]]
+OK    mac1440: um botão principal à vista 
+OK    mac1440: só três caminhos (sem «Continuar sem conta» nem «Voltar») 
+OK    mac1440: campos com etiqueta ligada 
+OK    mac1440: preenchimento automático (username, current-password, new-password) em formulários separados [['email', 'username', True, True], ['password', 'current-password', True, True], ['email', 'username', True, True], ['password', 'new-password', True, True], ['password', 'new-password', True, True]]
+OK    mac1440: sem foco automático 
+OK    mac1440: sem desfoque e sem rolagem lateral 
+OK    mac1440: campos vazios dão erros junto a cada campo, foco no primeiro ['Escreve o teu e-mail.', 'Escreve a palavra-passe.']
+OK    mac1440: o erro some ao escrever 
+OK    mac1440: mostrar e esconder a palavra-passe [['text', 'Esconder palavra-passe', 'true'], 'password']
+OK    mac1440: erro de início de sessão em português por cima do botão 
+OK    mac1440: setas, Home e End mudam de separador e levam o foco ['criar', 'convite', 'entrar', 'convite', 'entrar', 'convite']
+OK    mac1440: Tab sai do separador para o primeiro campo 
+OK    mac1440: criar conta diz a regra e passa o e-mail já escrito 
+OK    mac1440: palavra-passe curta avisa junto ao campo 
+OK    mac1440: o olho mostra as duas palavras-passe 
+OK    mac1440: confirmação diferente avisa 
+OK    mac1440: de «Criar conta» vai-se para o código de convite 
+OK    mac1440 colar com hífenes: reparte pelos 3 grupos [['DEMA', '2345', 'ABCD'], 'DEMA2345ABCD']
+OK    mac1440 colar sem hífenes, minúsculas e espaços: reparte pelos 3 grupos [['DEMA', '2345', 'ABCD'], 'DEMA2345ABCD']
+OK    mac1440 colar frase de partilha inteira: reparte pelos 3 grupos [['DEMA', '2345', 'ABCD'], 'DEMA2345ABCD']
+OK    mac1440 colar travessões: reparte pelos 3 grupos [['DEMA', '2345', 'ABCD'], 'DEMA2345ABCD']
+OK    mac1440 escrever: maiúsculas, hífenes e espaços ignorados, segue de grupo em grupo ['DEMA', '2345', 'A']
+OK    mac1440 apagar volta ao grupo anterior ['DEMA', '234', '']
+OK    mac1440 corrigir a meio sem o cursor saltar para o fim DXMA234
+OK    mac1440 nunca passa dos 12 DXYYYYYYYYYY
+OK    mac1440 o campo do código é um só, com nome e ajuda para o leitor de ecrã 
+OK    mac1440 «Colar» com permissão preenche os grupos ['DEMA', '2345', 'ABCD']
+OK    mac1440 «Colar» recusado: o campo fica com o foco e diz como colar Carrega em ⌘V para colar.
+OK    mac1440 «Colar» recusado: o colar normal funciona a seguir 
+OK    mac1440 «Colar» sem a função: o campo fica com o foco e diz como colar Carrega em ⌘V para colar.
+OK    mac1440 «Colar» sem a função: o colar normal funciona a seguir 
+OK    mac1440: 0 erros na consola []
+OK    a entrar…: botão ocupado, campos só de leitura, separadores parados 
+OK    phone sem sessão #/: abre na Entrada, sem mostrar nada da app antes [['#/login', True, []], []]
+OK    phone sem sessão #/settings: abre na Entrada, sem mostrar nada da app antes [['#/login', True, []], []]
+OK    phone sem sessão #/library: abre na Entrada, sem mostrar nada da app antes [['#/login', True, []], []]
+OK    phone sem sessão #/search?search=x: abre na Entrada, sem mostrar nada da app antes [['#/login', True, []], []]
+OK    phone sem sessão #/servico/netflix: abre na Entrada, sem mostrar nada da app antes [['#/login', True, []], []]
+OK    phone sem sessão #/detail/movie/tt0133093: abre na Entrada, sem mostrar nada da app antes [['#/login', True, []], []]
+OK    phone sem sessão #/addons: abre na Entrada, sem mostrar nada da app antes [['#/login', True, []], []]
+OK    phone sem sessão #/perfis: abre na Entrada, sem mostrar nada da app antes [['#/login', True, []], []]
+OK    phone sem sessão #/transferencias: abre na Entrada, sem mostrar nada da app antes [['#/login', True, []], []]
+OK    phone sem sessão #/trailers: abre na Entrada, sem mostrar nada da app antes [['#/login', True, []], []]
+OK    phone sem sessão #/nao-existe: abre na Entrada, sem mostrar nada da app antes [['#/login', True, []], []]
+OK    phone: depois de entrar volta ao endereço pedido #/settings
+OK    phone: depois de sair, o Voltar não mostra a app e não apaga o que se escreveu #/login
+FALHA phone: «Voltar» da app na Entrada (devolve ao Android) 
+OK    phone: depois de uma sessão terminada entra-se pelo princípio (perfis e Início), não pelo ecrã de antes #/perfis
+OK    phone com sessão, ligação direta: não vai à Entrada #/settings
+OK    phone com sessão, sem rede (cópia da app): não vai à Entrada #/transferencias
+OK    mac sem sessão #/: abre na Entrada, sem mostrar nada da app antes [['#/login', True, []], []]
+OK    mac sem sessão #/settings: abre na Entrada, sem mostrar nada da app antes [['#/login', True, []], []]
+OK    mac sem sessão #/library: abre na Entrada, sem mostrar nada da app antes [['#/login', True, []], []]
+OK    mac sem sessão #/search?search=x: abre na Entrada, sem mostrar nada da app antes [['#/login', True, []], []]
+OK    mac sem sessão #/servico/netflix: abre na Entrada, sem mostrar nada da app antes [['#/login', True, []], []]
+OK    mac sem sessão #/detail/movie/tt0133093: abre na Entrada, sem mostrar nada da app antes [['#/login', True, []], []]
+OK    mac sem sessão #/addons: abre na Entrada, sem mostrar nada da app antes [['#/login', True, []], []]
+OK    mac sem sessão #/perfis: abre na Entrada, sem mostrar nada da app antes [['#/login', True, []], []]
+OK    mac sem sessão #/transferencias: abre na Entrada, sem mostrar nada da app antes [['#/login', True, []], []]
+OK    mac sem sessão #/trailers: abre na Entrada, sem mostrar nada da app antes [['#/login', True, []], []]
+OK    mac sem sessão #/nao-existe: abre na Entrada, sem mostrar nada da app antes [['#/login', True, []], []]
+OK    mac: depois de entrar volta ao endereço pedido #/settings
+OK    mac: depois de sair, o Voltar não mostra a app e não apaga o que se escreveu #/login
+OK    mac: «Voltar» da app na Entrada (não faz nada) 
+OK    mac: depois de uma sessão terminada entra-se pelo princípio (perfis e Início), não pelo ecrã de antes #/perfis
+OK    mac com sessão, ligação direta: não vai à Entrada #/settings
+OK    mac com sessão, sem rede (cópia da app): não vai à Entrada #/transferencias
+OK    sem sessão e sem rede: Entrada 
+OK    sessão recusada: vai para a Entrada e a sessão guardada é apagada 
+OK    tel360: forma «col» lg
+OK    tel360 entrar: sem rolagem lateral, nada cortado, alvos >= 44 {'sx': 0, 'fora': 0, 'peq': []}
+OK    tel360 entrar: nenhuma palavra dos separadores partida ao meio []
+OK    tel360 criar: sem rolagem lateral, nada cortado, alvos >= 44 {'sx': 0, 'fora': 0, 'peq': []}
+OK    tel360 criar: nenhuma palavra dos separadores partida ao meio []
+OK    tel360 convite: sem rolagem lateral, nada cortado, alvos >= 44 {'sx': 0, 'fora': 0, 'peq': []}
+OK    tel360 convite: nenhuma palavra dos separadores partida ao meio []
+OK    tel360: 0 erros na consola []
+OK    tel412: forma «col» lg
+OK    tel412 entrar: sem rolagem lateral, nada cortado, alvos >= 44 {'sx': 0, 'fora': 0, 'peq': []}
+OK    tel412 entrar: nenhuma palavra dos separadores partida ao meio []
+OK    tel412 criar: sem rolagem lateral, nada cortado, alvos >= 44 {'sx': 0, 'fora': 0, 'peq': []}
+OK    tel412 criar: nenhuma palavra dos separadores partida ao meio []
+OK    tel412 convite: sem rolagem lateral, nada cortado, alvos >= 44 {'sx': 0, 'fora': 0, 'peq': []}
+OK    tel412 convite: nenhuma palavra dos separadores partida ao meio []
+OK    tel412: 0 erros na consola []
+OK    tel-deitado: forma «split» lg is-split
+OK    tel-deitado entrar: sem rolagem lateral, nada cortado, alvos >= 44 {'sx': 0, 'fora': 0, 'peq': []}
+OK    tel-deitado entrar: nenhuma palavra dos separadores partida ao meio []
+OK    tel-deitado criar: sem rolagem lateral, nada cortado, alvos >= 44 {'sx': 0, 'fora': 0, 'peq': []}
+OK    tel-deitado criar: nenhuma palavra dos separadores partida ao meio []
+OK    tel-deitado convite: sem rolagem lateral, nada cortado, alvos >= 44 {'sx': 0, 'fora': 0, 'peq': []}
+OK    tel-deitado convite: nenhuma palavra dos separadores partida ao meio []
+OK    tel-deitado: 0 erros na consola []
+OK    tablet: forma «tall» lg is-tall
+OK    tablet entrar: sem rolagem lateral, nada cortado, alvos >= 44 {'sx': 0, 'fora': 0, 'peq': []}
+OK    tablet entrar: nenhuma palavra dos separadores partida ao meio []
+OK    tablet criar: sem rolagem lateral, nada cortado, alvos >= 44 {'sx': 0, 'fora': 0, 'peq': []}
+OK    tablet criar: nenhuma palavra dos separadores partida ao meio []
+OK    tablet convite: sem rolagem lateral, nada cortado, alvos >= 44 {'sx': 0, 'fora': 0, 'peq': []}
+OK    tablet convite: nenhuma palavra dos separadores partida ao meio []
+OK    tablet: 0 erros na consola []
+OK    tablet-deitado: forma «split» lg is-split
+OK    tablet-deitado entrar: sem rolagem lateral, nada cortado, alvos >= 44 {'sx': 0, 'fora': 0, 'peq': []}
+OK    tablet-deitado entrar: nenhuma palavra dos separadores partida ao meio []
+OK    tablet-deitado criar: sem rolagem lateral, nada cortado, alvos >= 44 {'sx': 0, 'fora': 0, 'peq': []}
+OK    tablet-deitado criar: nenhuma palavra dos separadores partida ao meio []
+OK    tablet-deitado convite: sem rolagem lateral, nada cortado, alvos >= 44 {'sx': 0, 'fora': 0, 'peq': []}
+OK    tablet-deitado convite: nenhuma palavra dos separadores partida ao meio []
+OK    tablet-deitado: 0 erros na consola []
+OK    mac1280: forma «split» lg is-split
+OK    mac1280 entrar: sem rolagem lateral, nada cortado {'sx': 0, 'fora': 0, 'peq': []}
+OK    mac1280 entrar: nenhuma palavra dos separadores partida ao meio []
+OK    mac1280 criar: sem rolagem lateral, nada cortado {'sx': 0, 'fora': 0, 'peq': []}
+OK    mac1280 criar: nenhuma palavra dos separadores partida ao meio []
+OK    mac1280 convite: sem rolagem lateral, nada cortado {'sx': 0, 'fora': 0, 'peq': []}
+OK    mac1280 convite: nenhuma palavra dos separadores partida ao meio []
+OK    mac1280: 0 erros na consola []
+OK    mac1440: forma «split» lg is-split
+OK    mac1440 entrar: sem rolagem lateral, nada cortado {'sx': 0, 'fora': 0, 'peq': []}
+OK    mac1440 entrar: nenhuma palavra dos separadores partida ao meio []
+OK    mac1440 criar: sem rolagem lateral, nada cortado {'sx': 0, 'fora': 0, 'peq': []}
+OK    mac1440 criar: nenhuma palavra dos separadores partida ao meio []
+OK    mac1440 convite: sem rolagem lateral, nada cortado {'sx': 0, 'fora': 0, 'peq': []}
+OK    mac1440 convite: nenhuma palavra dos separadores partida ao meio []
+OK    mac1440: 0 erros na consola []
+OK    windows-min: forma «split» lg is-split
+OK    windows-min entrar: sem rolagem lateral, nada cortado {'sx': 0, 'fora': 0, 'peq': []}
+OK    windows-min entrar: nenhuma palavra dos separadores partida ao meio []
+OK    windows-min criar: sem rolagem lateral, nada cortado {'sx': 0, 'fora': 0, 'peq': []}
+OK    windows-min criar: nenhuma palavra dos separadores partida ao meio []
+OK    windows-min convite: sem rolagem lateral, nada cortado {'sx': 0, 'fora': 0, 'peq': []}
+OK    windows-min convite: nenhuma palavra dos separadores partida ao meio []
+OK    windows-min: 0 erros na consola []
+OK    tel360 teclado aberto, entrar: o campo à vista e o botão principal também ['lg is-kb', [397, 420]]
+OK    tel360 teclado aberto, entrar: a forma do ecrã não muda lg is-kb
+OK    tel360 teclado aberto, convite: o campo à vista e o botão principal também ['lg is-kb', [371.6875, 420]]
+OK    tel360 teclado aberto, convite: a forma do ecrã não muda lg is-kb
+OK    tel360 teclado aberto, criar: o campo à vista e o botão principal também ['lg is-kb', [347.6875, 420]]
+OK    tel360 teclado aberto, criar: a forma do ecrã não muda lg is-kb
+OK    tel412 teclado aberto, entrar: o campo à vista e o botão principal também ['lg is-kb', [397, 540]]
+OK    tel412 teclado aberto, entrar: a forma do ecrã não muda lg is-kb
+OK    tel412 teclado aberto, convite: o campo à vista e o botão principal também ['lg is-kb', [371.6875, 540]]
+OK    tel412 teclado aberto, convite: a forma do ecrã não muda lg is-kb
+OK    tel412 teclado aberto, criar: o campo à vista e o botão principal também ['lg is-kb', [467.6875, 540]]
+OK    tel412 teclado aberto, criar: a forma do ecrã não muda lg is-kb
+OK    tablet teclado aberto, entrar: o campo à vista e o botão principal também ['lg is-tall is-kb', [397, 760]]
+OK    tablet teclado aberto, entrar: a forma do ecrã não muda lg is-tall is-kb
+OK    tablet teclado aberto, convite: o campo à vista e o botão principal também ['lg is-tall is-kb', [371.6875, 760]]
+OK    tablet teclado aberto, convite: a forma do ecrã não muda lg is-tall is-kb
+OK    tablet teclado aberto, criar: o campo à vista e o botão principal também ['lg is-tall is-kb', [544.6875, 760]]
+OK    tablet teclado aberto, criar: a forma do ecrã não muda lg is-tall is-kb
+OK    tel-deitado teclado aberto, entrar: o campo à vista ['lg is-split is-kb', [188, 200]]
+OK    tel-deitado teclado aberto, entrar: a forma do ecrã não muda lg is-split is-kb
+OK    tel-deitado teclado aberto, convite: o campo à vista ['lg is-split is-kb', [218.6875, 200]]
+OK    tel-deitado teclado aberto, convite: a forma do ecrã não muda lg is-split is-kb
+OK    tel-deitado teclado aberto, criar: o campo à vista ['lg is-split is-kb', [188.6875, 200]]
+OK    tel-deitado teclado aberto, criar: a forma do ecrã não muda lg is-split is-kb
+OK    teclado por cima da página: campo e botão acima dele [397, 535]
+OK    tel360: contraste sobre imagem branca (Frame, Play, linha) [(12.0, 3), (3.3, 3), (10.5, 4.5)]
+OK    tel412: contraste sobre imagem branca (Frame, Play, linha) [(12.0, 3), (3.3, 3), (10.5, 4.5)]
+OK    tablet: contraste sobre imagem branca (Frame, Play, linha) [(12.2, 3), (3.3, 3), (10.4, 4.5)]
+OK    tel-deitado: contraste sobre imagem branca (Frame, Play, linha) [(13.9, 3), (3.8, 3), (11.9, 4.5)]
+OK    mac1280: contraste sobre imagem branca (Frame, Play, linha) [(13.7, 3), (3.7, 3), (11.7, 4.5)]
+OK    mac1440: contraste sobre imagem branca (Frame, Play, linha) [(13.3, 3), (3.6, 3), (11.5, 4.5)]
+OK    windows-min: contraste sobre imagem branca (Frame, Play, linha) [(14.7, 3), (4.0, 3), (12.1, 4.5)]
+OK    tel412 sem rede: ilustração própria no lugar da imagem [412, 366]
+OK    tel412: com e sem imagem os campos ficam no mesmo sítio [380, 380]
+OK    mac1440 sem rede: ilustração própria no lugar da imagem [880, 900]
+OK    mac1440: com e sem imagem os campos ficam no mesmo sítio [296.5, 296.5]
+OK    pt entrar: traduzido e sem transbordos a 360 px ['Entrar\nCriar conta\nCódigo de convite', [0, 0]]
+OK    pt entrar: palavras inteiras nos separadores []
+OK    pt criar: traduzido e sem transbordos a 360 px ['Entrar\nCriar conta\nCódigo de convite', [0, 0]]
+OK    pt criar: palavras inteiras nos separadores []
+OK    pt convite: traduzido e sem transbordos a 360 px ['Entrar\nCriar conta\nCódigo de convite', [0, 0]]
+OK    pt convite: palavras inteiras nos separadores []
+OK    en entrar: traduzido e sem transbordos a 360 px ['Sign in\nCreate account\nInvite code', [0, 0]]
+OK    en entrar: palavras inteiras nos separadores []
+OK    en criar: traduzido e sem transbordos a 360 px ['Sign in\nCreate account\nInvite code', [0, 0]]
+OK    en criar: palavras inteiras nos separadores []
+OK    en convite: traduzido e sem transbordos a 360 px ['Sign in\nCreate account\nInvite code', [0, 0]]
+OK    en convite: palavras inteiras nos separadores []
+OK    es entrar: traduzido e sem transbordos a 360 px ['Entrar\nCrear cuenta\nCódigo de invitación', [0, 0]]
+OK    es entrar: palavras inteiras nos separadores []
+OK    es criar: traduzido e sem transbordos a 360 px ['Entrar\nCrear cuenta\nCódigo de invitación', [0, 0]]
+OK    es criar: palavras inteiras nos separadores []
+OK    es convite: traduzido e sem transbordos a 360 px ['Entrar\nCrear cuenta\nCódigo de invitación', [0, 0]]
+OK    es convite: palavras inteiras nos separadores []
+OK    fr entrar: traduzido e sem transbordos a 360 px ['Se connecter\nCréer un compte\nCode d’invitation', [0, 0]]
+OK    fr entrar: palavras inteiras nos separadores []
+OK    fr criar: traduzido e sem transbordos a 360 px ['Se connecter\nCréer un compte\nCode d’invitation', [0, 0]]
+OK    fr criar: palavras inteiras nos separadores []
+OK    fr convite: traduzido e sem transbordos a 360 px ['Se connecter\nCréer un compte\nCode d’invitation', [0, 0]]
+OK    fr convite: palavras inteiras nos separadores []
+OK    de entrar: traduzido e sem transbordos a 360 px ['Anmelden\nKonto erstellen\nEinladungscode', [0, 0]]
+OK    de entrar: palavras inteiras nos separadores []
+OK    de criar: traduzido e sem transbordos a 360 px ['Anmelden\nKonto erstellen\nEinladungscode', [0, 0]]
+OK    de criar: palavras inteiras nos separadores []
+OK    de convite: traduzido e sem transbordos a 360 px ['Anmelden\nKonto erstellen\nEinladungscode', [0, 0]]
+OK    de convite: palavras inteiras nos separadores []
+
+resultado: 234 de 235
