@@ -100,7 +100,7 @@ public class TvCatalogActivity extends TvBase {
         accent2 = Ui.accent2(service.id, color);
         tema = TvPalco.tema(service.id);
         final int ambient = Ui.bg(this, tema.fundo);   // o tom do serviço, escuro, o mesmo em toda a página
-        cardH = Ui.du(this, service.id.equals("disney") ? 700 : 664);   // a Disney+ leva as marcas por cima da 1.ª fila
+        cardH = Ui.du(this, service.id.equals("disney") ? 716 : 680);   // a Disney+ leva as marcas por cima da 1.ª fila
         artVeu = ambient == tema.fundo ? tema.veu : ambient;   // com «Fundo preto puro» o véu também é preto
         ambientRgb = ambient & 0xFFFFFF;
         ambientColor = ambient;
@@ -136,6 +136,11 @@ public class TvCatalogActivity extends TvBase {
             (brand ? brands : tabs).addView(t, lp);
             tabViews.add(t);
             if (brand) t.setOnKeyListener((v, code, ev) -> brandKey(v, idx, code, ev));
+            else t.setOnKeyListener((v, code, ev) -> {   // do topo desce-se sempre para o «Ver» (a procura do sistema caía no «Mais Tarde»)
+                if (code != android.view.KeyEvent.KEYCODE_DPAD_DOWN || ev.getAction() != android.view.KeyEvent.ACTION_DOWN) return false;
+                spotPlay.requestFocus();
+                return true;
+            });
         }
 
         LinearLayout header = new LinearLayout(this);
