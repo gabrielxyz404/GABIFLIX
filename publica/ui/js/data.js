@@ -9,7 +9,7 @@
     };
     FP.data = {
         index: function (cb) { if (cb) cb([]); return Promise.resolve([]); },
-        indexNow: [], indexMap: {},
+        indexNow: function () { return null; }, indexMap: function () { return {}; },
         norm: function (s) { return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); },
         home: function () { return Promise.resolve({ top10: [], movie: [], series: [], genres: [] }); },
         homesNow: function () { return []; },

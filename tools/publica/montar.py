@@ -11,7 +11,7 @@ O Android usa isto com FRAMEPLAY_EDICAO=publica (android/app/build.gradle).
 import hashlib, json, os, re, shutil, sys
 
 RAIZ = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
-FORA = ['js/v-service.js', 'js/trailers.js', 'js/surpresa.js', 'js/surpresa-regra.js', 'js/logos.js', 'js/similar.js', 'js/offline.js', 'css/trailers.css', 'css/offline.css', 'LEIA-ME.md']
+FORA = ['js/v-service.js', 'js/logos.js', 'js/similar.js', 'js/offline.js', 'css/trailers.css', 'css/offline.css', 'LEIA-ME.md']
 # os dois valores próprios da edição: o servidor de contas da pública (noutra conta; vazio = «as contas ainda não estão abertas») e o nosso servidor
 # das fichas do TMDB (é ele que guarda a chave; vazio = desligado)
 CONTAS = os.environ.get('FRAMEPLAY_CONTAS_URL', '').rstrip('/')
@@ -55,8 +55,18 @@ REMENDOS = {
                       (r"'allow-scripts allow-same-origin'", "'allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox'"),
                       (r"load: load, opener", "load: null, opener"),
                       (r"box\.appendChild\(head\); box\.appendChild\(stage\);", "box.appendChild(head); box.appendChild(stage); box.appendChild(tos);")],
+    # «Surpresa»: a mesma regra e o mesmo ecrã, com os títulos dos catálogos da pessoa
+    'js/surpresa.js': [(r'FP\.similar\.catalog\(ty, g\)', 'FP.pub.byGenre(ty, g)')],
+    # sem conta usa-se tudo: «entrar» continua acessível e «terminar sessão» só existe com conta
+    'js/router.js': [(r"FP\.api\.signedIn\(\) && name === 'login'", "FP.api.signedIn() && !FP.api.local() && name === 'login'")],
+    'js/shell.js': [(r"cfg \? FP\.t\('Definições'\) :", "cfg ? FP.t(location.hash.indexOf('#/sobre') === 0 ? 'Sobre e licenças' : 'Definições') :")],
+    'js/v-settings.js': [(r"si \? FP\.t\('Terminar sessão'\) : FP\.t\('Iniciar sessão'\)", "FP.api.local() ? FP.t('Sincronizar com uma conta') : FP.t('Terminar sessão')"),
+                         (r"if \(FP\.api\.signedIn\(\)\) \{ FP\.api\.logout\(\);", "if (!FP.api.local()) { FP.api.logout();")],
     'js/v-fontes.js': [(r'Verifica o Real-Debrid/TorBox nos addons\.', 'Verifica os teus addons.')],
-    'js/menu-v.js': [(r"l\.push\(\{ id: 'menu-update'[^\n]*", '')],
+    'js/menu-v.js': [(r"l\.push\(\{ id: 'menu-update'[^\n]*", ''),
+                     (r"si \? FP\.t\('Terminar sessão'\) : FP\.t\('Iniciar sessão'\)", "FP.api.local() ? FP.t('Sincronizar com uma conta') : FP.t('Terminar sessão')"),
+                     (r"if \(FP\.api\.signedIn\(\)\) \{ FP\.api\.logout\(\);", "if (!FP.api.local()) { FP.api.logout();"),
+                     (r"FP\.svg\(FP\.trailers\.icon", "FP.svg(FP.pubTrailers.icon")],
 }
 
 
@@ -117,7 +127,7 @@ def indice(t):
     for f in FORA:
         if f.endswith(('.js', '.css')):
             t = troca(t, r'<(?:script defer src|link rel="stylesheet" href)="%s[^\n]*\n' % re.escape(f), '', 'index.html')
-    t = troca(t, r'(?=<script defer src="js/toast\.js)', '<script defer src="js/publica.js?v=0"></script>\n', 'index.html')
+    t = troca(t, r'(?=<script defer src="js/toast\.js)', '<script defer src="js/publica.js?v=0"></script>\n<script defer src="js/local.js?v=0"></script>\n', 'index.html')
     t = troca(t, r'(?=<link rel="stylesheet" href="css/mac\.css)', '<link rel="stylesheet" href="css/publica.css?v=0">\n', 'index.html')
     t = re.sub(r'<!--.*?-->', '', t, flags=re.S)
     return re.sub(r'(<script>)(.*?)(</script>)', lambda m: m.group(1) + sem_comentarios_js(m.group(2)) + m.group(3), t, flags=re.S)

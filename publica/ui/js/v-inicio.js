@@ -13,28 +13,62 @@
         return a;
     }
 
-    // os catálogos dos addons que se podem pedir sem escolher nada antes (sem extras obrigatórios)
-    function catalogs(addons) {
-        var out = [];
-        (addons || []).forEach(function (a) {
-            var base = FP.addons.base(a);
-            if (!/^https?:/.test(base)) return;
-            ((a.manifest && a.manifest.catalogs) || []).forEach(function (c) {
-                if (!c || !c.type || !c.id || (c.extraRequired && c.extraRequired.length)) return;
-                var extra = c.extra || [];
-                if (extra.some(function (x) { return x.isRequired; })) return;
-                var g = extra.filter(function (x) { return x.name === 'genre'; })[0];
-                out.push({ url: base + '/catalog/' + encodeURIComponent(c.type) + '/' + encodeURIComponent(c.id), type: c.type, name: c.name || c.id, addon: FP.addons.nameOf(a), genres: (g && g.options) || [] });
-            });
-        });
-        return out;
-    }
     function typeName(t) { return t === 'movie' ? FP.t('Filmes') : t === 'series' ? FP.t('Séries') : t; }
     function year(m) { var y = String(m.releaseInfo || m.year || '').match(/\d{4}/); return y ? +y[0] : 0; }
-    function fetchCatalog(c, genre) {
-        return FP.fetchJSON(c.url + (genre ? '/genre=' + encodeURIComponent(genre) : '') + '.json', { timeout: 10000, credentials: 'omit' }).then(function (d) {
-            return ((d && d.metas) || []).filter(function (m) { return m && m.id && m.name; }).slice(0, MAX_CARDS);
-        }, function () { return []; });
+    // ---------- destaque: um título por catálogo, muda por dia e não repete (as regras de tools/build-destaques.mjs, no aparelho) ----------
+    var DAYS = 14, POOL = 20, HIST = 'fp.pub.destaques';
+    function pick(list, past, today, taken) {
+        var ok = list.filter(function (x, i) { return x && x.id && x.name && (x.background || x.poster) && !taken[x.id] && list.findIndex(function (y) { return y && y.id === x.id; }) === i; });
+        var kept = ok.filter(function (x) { return past[x.id] === today; })[0]; if (kept) return kept;
+        var pool = ok.slice(0, POOL);
+        return pool.filter(function (x) { return !past[x.id]; })[0] || pool.slice().sort(function (a, b) { return past[a.id] < past[b.id] ? -1 : past[a.id] > past[b.id] ? 1 : 0; })[0] || null;
+    }
+    function choose(cats, lists) {
+        var today = FP.today(), min = new Date(Date.parse(today) - DAYS * 864e5).toISOString().slice(0, 10), hist = FP.ls.getJSON(HIST, {}), taken = {}, out = [], novo = {};
+        cats.forEach(function (c, i) {
+            var past = {}, h = hist[c.url] || {};
+            Object.keys(h).forEach(function (id) { if (h[id] > min) past[id] = h[id]; });
+            var m = out.length < 5 ? pick(lists[i], past, today, taken) : null;
+            if (m) { out.push({ m: m, cat: c }); taken[m.id] = 1; past[m.id] = today; }
+            novo[c.url] = past;
+        });
+        FP.ls.setJSON(HIST, novo);
+        return out;
+    }
+    function hero(slides) {
+        var box = el('section', 'fp-ini-hero fp-pub-hero'); box.setAttribute('aria-label', FP.t('Destaque')); box.setAttribute('data-fp', 'ini-hero');
+        var stage = el('div', 'fp-ini-stage'), pager = el('div', 'fp-ini-pager'), idx = 0, timer = 0, offLater = null;
+        box.appendChild(stage); if (slides.length > 1) box.appendChild(pager);
+        var dots = slides.map(function (s, i) { var d = el('button', 'fp-ini-pg'); d.type = 'button'; d.setAttribute('aria-label', FP.t('Destaque') + ' ' + (i + 1) + ': ' + s.m.name); d.addEventListener('click', function () { show(i); restart(); }); pager.appendChild(d); return d; });
+        function show(i) {
+            idx = i; var s = slides[i], m = s.m;
+            if (offLater) offLater();
+            var sl = el('div', 'fp-ini-slide'), bg = el('img', 'fp-ini-bg'); bg.alt = ''; bg.decoding = 'async'; bg.onerror = function () { bg.remove(); };
+            bg.src = m.background || m.poster; sl.appendChild(bg);
+            var panel = el('div', 'fp-ini-panel'), badges = el('div', 'fp-ini-badges');
+            badges.appendChild(el('span', 'fp-ini-tag', s.cat.name)); badges.appendChild(el('span', 'fp-ini-badge', m.type === 'series' ? FP.t('Série') : FP.t('Filme'))); panel.appendChild(badges);
+            var title = el('h2', 'fp-ini-title' + (m.name.length > 34 ? ' is-xl' : m.name.length > 20 ? ' is-long' : ''), m.name); panel.appendChild(title);
+            var meta = [m.releaseInfo || m.year].concat((m.genres || []).slice(0, 2).map(FP.genre)).filter(Boolean).join(' · '); if (meta) panel.appendChild(el('div', 'fp-ini-meta', meta));
+            var act = el('div', 'fp-ini-actions');
+            var play = el('button', 'fp-ini-btn is-primary'); play.type = 'button'; play.setAttribute('data-fp', 'hero-play'); play.appendChild(FP.svg('M7 4.5v15l13-7.5z', 14, true)); play.appendChild(el('span', null, FP.t('Ver')));
+            var later = el('button', 'fp-ini-btn is-later'); later.type = 'button'; later.setAttribute('data-fp', 'hero-later');
+            function paint() {
+                var on = FP.store.inLibrary(m.id), label = on ? FP.t('Em Mais tarde') : FP.t('Mais tarde');
+                later.textContent = ''; later.appendChild(FP.svg(on ? 'M5 12.5l4.5 4.5L19 7.5' : 'M12 5v14M5 12h14', 18, false, 2)); later.appendChild(el('span', 'fp-pub-later-t', label));
+                later.classList.toggle('is-on', on); later.setAttribute('aria-pressed', on ? 'true' : 'false');
+            }
+            later.addEventListener('click', function () { FP.store.setInLibrary({ id: m.id, type: m.type, name: m.name, poster: m.poster }, !FP.store.inLibrary(m.id)).catch(function () {}); });
+            paint(); offLater = FP.on('library', paint);
+            function open() { FP.openTitle(m); }
+            play.addEventListener('click', open); title.addEventListener('click', open);
+            act.appendChild(play); act.appendChild(later); panel.appendChild(act); sl.appendChild(panel);
+            stage.replaceChildren(sl);
+            dots.forEach(function (d, k) { d.classList.toggle('is-on', k === i); });
+        }
+        function restart() { clearInterval(timer); if (slides.length > 1) timer = setInterval(function () { if (!document.hidden && box.isConnected) show((idx + 1) % slides.length); }, 8000); }
+        show(0); restart();
+        box._stop = function () { clearInterval(timer); if (offLater) offLater(); };
+        return box;
     }
 
     function card(m, type) {
@@ -56,8 +90,8 @@
     FP.inicio = function () {
         var mac = !FP.phone(), root = document.documentElement;
         root.setAttribute('data-fp-ini', mac ? 'mac' : 'phone');
-        var page = el('main', 'fp-ini fp-pub ' + (mac ? 'fp-ini-mac' : 'fp-ini-phone')); page.setAttribute('data-fp', 'inicio');
-        var cleanups = [], alive = true, run = 0, genre = '';
+        var page = el('main', 'fp-ini fp-pub is-nohero ' + (mac ? 'fp-ini-mac' : 'fp-ini-phone')); page.setAttribute('data-fp', 'inicio');
+        var cleanups = [], alive = true, run = 0, genre = '', big = null;
 
         // ---- topo: o mesmo da privada (menu, nome e, no Mac, a pesquisa) ----
         var top = el('header', 'fp-ini-top is-solid'); top.setAttribute('data-fp', 'ini-top');
@@ -93,7 +127,35 @@
             cw.sec.hidden = !list.length;
         }
         paintContinue(); cleanups.push(FP.on('library', paintContinue));
+        // a «Surpresa» (botão no Mac, cartão no telemóvel), só quando há catálogos
+        var sur = null;
         page.appendChild(cw.sec);
+        function extras(has) {
+            if (sur) { if (sur._off) sur._off(); sur.remove(); sur = null; }
+            if (!has || !FP.surpresa) return;
+            sur = FP.surpresa.entry(mac);
+            if (mac) top.insertBefore(sur, top.querySelector('.fp-ini-find'));
+            else page.insertBefore(sur, cw.sec);
+        }
+        function clearHero() { if (big) { big._stop(); big.remove(); big = null; } page.classList.add('is-nohero'); top.classList.add('is-solid'); }
+        function paintHero(cats) {
+            Promise.all(cats.map(function (c) { return FP.pub.fetch(c, ''); })).then(function (lists) {
+                if (!alive) return;
+                clearHero();
+                var slides = choose(cats, lists);
+                extras(lists.some(function (l) { return l.length; }));
+                if (!slides.length) return;
+                // um catálogo sem imagem de fundo: pede-se a ficha para a ir buscar (sem ela fica o cartaz)
+                Promise.all(slides.map(function (s) { return s.m.background ? null : FP.addons.meta(s.m.type, s.m.id).then(function (f) { if (f && f.background) s.m = Object.assign({}, s.m, { background: f.background }); }, function () {}); })).then(function () {
+                    if (!alive) return;
+                    clearHero(); big = hero(slides); page.insertBefore(big, page.firstChild); page.classList.remove('is-nohero'); solid();
+                });
+            });
+        }
+        function solid() { top.classList.toggle('is-solid', !big || (w.scrollY || 0) > 24); }
+        w.addEventListener('scroll', solid, { passive: true });
+        cleanups.push(function () { w.removeEventListener('scroll', solid); if (big) big._stop(); if (sur && sur._off) sur._off(); });
+        if (mac) { var tb = el('button', 'fp-sur-pill is-trailers'); tb.type = 'button'; tb.hidden = true; tb.setAttribute('data-fp', 'ini-trailers'); tb.appendChild(FP.svg(FP.pubTrailers.icon, 18, false, 1.8)); tb.appendChild(el('span', null, 'Trailers')); tb.addEventListener('click', function () { FP.router.go('#/trailers'); }); top.insertBefore(tb, top.querySelector('.fp-ini-find')); }
 
         var chips = el('div', 'fp-pub-chips'); chips.setAttribute('role', 'group'); chips.setAttribute('aria-label', FP.t('Géneros')); chips.hidden = true; page.appendChild(chips);
         var body = el('div', 'fp-pub-rows'); page.appendChild(body);
@@ -111,7 +173,7 @@
             body.replaceChildren(); news.sec.hidden = true; body.appendChild(news.sec);
             use.forEach(function (c) {
                 var r = row(c.name + ' · ' + typeName(c.type), c.addon); r.sec.hidden = true; body.appendChild(r.sec); slots.push(r); left++;
-                fetchCatalog(c, genre).then(function (metas) {
+                FP.pub.fetch(c, genre).then(function (metas) {
                     if (!alive || my !== run) return;
                     metas.forEach(function (m) { r.track.appendChild(card(m, c.type)); });
                     r.sec.hidden = !metas.length; got += metas.length;
@@ -126,23 +188,38 @@
             });
         }
 
+        // sem addons: o que é um addon, como se junta e um campo para colar o endereço (sem sugerir fontes)
+        function welcome() {
+            var box = el('div', 'fp-pub-empty'); box.setAttribute('data-fp', 'pub-empty');
+            box.appendChild(el('h2', 'fp-pub-empty-t', FP.t('Ainda não tens addons')));
+            box.appendChild(el('p', 'fp-pub-empty-s', FP.t('Um addon é um serviço à parte, feito por terceiros, que dá à app catálogos, fichas, fontes ou legendas. A app não traz nenhum.')));
+            var steps = el('form', 'fp-pub-steps');
+            ['Copia o endereço do addon (termina em manifest.json).', 'Cola-o aqui em baixo e toca em «Juntar».'].forEach(function (t, i) { var p = el('div', 'fp-pub-step'); p.appendChild(el('b', null, String(i + 1))); p.appendChild(el('span', null, FP.t(t))); steps.appendChild(p); });
+            var input = el('input', 'fp-pub-input'); input.type = 'url'; input.placeholder = 'https://…/manifest.json'; input.setAttribute('aria-label', FP.t('Endereço do addon')); input.setAttribute('data-fp', 'pub-addon-url'); input.autocomplete = 'off'; input.spellcheck = false;
+            var b = el('button', 'fp-pub-btn', FP.t('Juntar')); b.type = 'submit'; b.setAttribute('data-fp', 'pub-empty-go');
+            steps.appendChild(input); steps.appendChild(b);
+            steps.addEventListener('submit', function (e) { e.preventDefault(); var u = input.value.trim(); FP.router.go(u ? '#/addons?addon=' + encodeURIComponent(u) : '#/addons'); });
+            box.appendChild(steps);
+            if (FP.api.local()) box.appendChild(el('p', 'fp-pub-local', FP.t('Os teus addons, a lista e o progresso ficam neste aparelho. Não precisas de conta.')));
+            body.replaceChildren(box);
+        }
+
         var sig = null;
         function paint() {
             var addons = FP.store.addons;
-            if (!FP.api.signedIn() && !FP.API_BASE) { chips.hidden = true; note(FP.t('As contas ainda não estão abertas'), FP.t('A app não traz filmes, séries nem fontes. Junta os teus addons para começares.'), FP.t('Sobre e licenças'), '#/sobre'); return; }
-            if (!FP.api.signedIn()) { chips.hidden = true; note(FP.t('Ainda não tens addons'), FP.t('Inicia sessão e junta os teus addons. A app não traz filmes, séries nem fontes.'), FP.t('Iniciar sessão'), '#/login'); return; }
             if (!addons) return;
             var key = addons.map(function (a) { return a.transportUrl; }).join('\n');
             if (key === sig) return;
             sig = key;
-            var cats = catalogs(addons);
-            if (!addons.length) { chips.hidden = true; note(FP.t('Ainda não tens addons'), FP.t('A app não traz filmes, séries nem fontes. Junta os teus addons para começares.'), FP.t('Juntar um addon'), '#/addons'); return; }
-            if (!cats.length) { chips.hidden = true; note(FP.t('Sem catálogos'), FP.t('Os teus addons não têm catálogos para mostrar aqui. Podes usar a pesquisa ou juntar um addon com catálogos.'), FP.t('Ver os addons'), '#/addons'); return; }
+            var cats = FP.pub.catalogs();
+            FP.pub.probe().then(function (yes) { var t = top.querySelector('.is-trailers'); if (alive && t) t.hidden = !yes; });
+            if (!addons.length) { chips.hidden = true; clearHero(); extras(false); welcome(); return; }
+            if (!cats.length) { chips.hidden = true; clearHero(); extras(false); note(FP.t('Sem catálogos'), FP.t('Os teus addons não têm catálogos para mostrar aqui. Podes usar a pesquisa ou juntar um addon com catálogos.'), FP.t('Ver os addons'), '#/addons'); return; }
             var names = [];
             cats.forEach(function (c) { c.genres.forEach(function (g) { if (names.indexOf(g) < 0 && !/^\d{4}$/.test(g)) names.push(g); }); });
             chips.replaceChildren(); chips.hidden = !names.length; genre = '';
             [''].concat(names.slice(0, 30)).forEach(function (g) {
-                var b = el('button', 'fp-pub-chip' + (g ? '' : ' is-on'), g || FP.t('Tudo')); b.type = 'button'; b.setAttribute('aria-pressed', g ? 'false' : 'true');
+                var b = el('button', 'fp-pub-chip' + (g ? '' : ' is-on'), g ? FP.genre(g) : FP.t('Tudo')); b.type = 'button'; b.setAttribute('aria-pressed', g ? 'false' : 'true');
                 b.addEventListener('click', function () {
                     genre = g;
                     [].forEach.call(chips.children, function (x) { x.classList.toggle('is-on', x === b); x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
@@ -150,11 +227,11 @@
                 });
                 chips.appendChild(b);
             });
-            paintRows(cats);
+            paintHero(cats); paintRows(cats);
         }
         cleanups.push(FP.on('addons', paint));
         paint();
-        if (FP.api.signedIn()) FP.store.addonsNow().then(function () { if (alive) paint(); }, function () { if (alive && !FP.store.addons) note(FP.t('Sem ligação'), FP.t('Não foi possível ler os teus addons.'), FP.t('Ver os addons'), '#/addons'); });
+        FP.store.addonsNow().then(function () { if (alive) paint(); }, function () { if (alive && !FP.store.addons) note(FP.t('Sem ligação'), FP.t('Não foi possível ler os teus addons.'), FP.t('Ver os addons'), '#/addons'); });
 
         return {
             el: page,

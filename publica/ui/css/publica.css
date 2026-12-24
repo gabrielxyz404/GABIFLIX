@@ -1,5 +1,5 @@
 /* Edição pública: Início neutro (sobre o .fp-ini da privada) e «Sobre e licenças». Preto e branco. */
-.fp-ini.fp-pub { padding-top: calc(var(--ini-top-h) + var(--safe-area-inset-top, 0px) + 6px); }
+.fp-ini.fp-pub.is-nohero { padding-top: calc(var(--ini-top-h) + var(--safe-area-inset-top, 0px) + 6px); }
 .fp-pub-sub { margin-left: 8px; font-size: 12px; font-weight: 500; color: rgba(255, 255, 255, 0.45); }
 .fp-pub-chips { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding: 6px var(--ini-gut) 2px; }
 .fp-pub-chips[hidden] { display: none; }
@@ -13,12 +13,11 @@
 .fp-pub-poster img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; }
 .fp-pub-poster img.is-ready { opacity: 1; }
 .fp-pub-name { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 12px; }
-.fp-pub-empty { max-width: 420px; margin: 0 auto; padding: 18vh var(--ini-gut) 0; text-align: center; }
+.fp-pub-empty { box-sizing: border-box; max-width: 480px; margin: 0 auto; padding: 8vh 22px 0; text-align: center; }
 .fp-pub-empty-t { margin: 0 0 10px; font-size: 22px; font-weight: 700; color: #fff; }
 .fp-pub-empty-s { margin: 0 0 22px; font-size: 14px; line-height: 1.5; color: rgba(255, 255, 255, 0.65); }
 .fp-pub-btn { min-height: 46px; padding: 0 24px; border-radius: 999px; font-size: 15px; font-weight: 700; color: #000; background: #fff; }
-.fp-sobre { max-width: 720px; margin: 0 auto; padding: calc(var(--safe-area-inset-top, 0px) + 76px) 18px calc(var(--vertical-nav-bar-size, 6rem) + 40px); color: rgba(255, 255, 255, 0.92); }
-.fp-sobre h1 { margin: 6px 0 10px; font-size: 26px; font-weight: 700; }
+.fp-sobre { max-width: 720px; margin: 0 auto; padding: calc(var(--fp-topbar-h, 56px) + var(--safe-area-inset-top, 0px) + 16px) 18px calc(var(--vertical-nav-bar-size, 6rem) + 40px); color: rgba(255, 255, 255, 0.92); }
 .fp-sobre h2 { margin: 24px 0 8px; font-size: 16px; font-weight: 700; }
 .fp-sobre p { margin: 0 0 8px; font-size: 14px; line-height: 1.5; color: rgba(255, 255, 255, 0.7); }
 .fp-sobre-item { display: block; width: 100%; margin-bottom: 8px; padding: 12px 14px; text-align: left; border-radius: 12px; color: #fff; background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.1); }
@@ -28,3 +27,27 @@
 /* trailer: o leitor do YouTube inteiro, sem nada por cima (deitado, o ✕ fica numa faixa própria em vez de flutuar sobre o vídeo) */
 .fp-tr-tos { flex: none; align-self: center; padding: 12px; min-height: 44px; font-size: 13px; color: rgba(255, 255, 255, 0.7); text-decoration: underline; }
 @media (orientation: landscape) { html:not([data-fp-app="mac"]) .fp-tr { flex-direction: column; } html:not([data-fp-app="mac"]) .fp-tr-head { position: static; justify-content: flex-end; padding-top: 6px; padding-bottom: 6px; } html:not([data-fp-app="mac"]) .fp-tr-tos { padding: 4px; min-height: 28px; } }
+/* sem addons: explicação, passos e o campo para colar o endereço */
+.fp-pub-steps { margin: 0 0 14px; padding: 18px; text-align: left; border-radius: 16px; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); }
+.fp-pub-step { display: flex; gap: 12px; align-items: flex-start; margin-bottom: 12px; font-size: 14px; line-height: 1.45; color: rgba(255, 255, 255, 0.8); }
+.fp-pub-step b { flex: none; display: flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 12px; font-size: 12px; color: #000; background: #fff; }
+.fp-pub-input { box-sizing: border-box; width: 100%; min-height: 46px; margin: 4px 0 10px; padding: 0 14px; font-size: 15px; color: #fff; background: #0B0B0C; border: 1px solid rgba(255, 255, 255, 0.18); border-radius: 12px; }
+.fp-pub-steps .fp-pub-btn { width: 100%; }
+.fp-pub-local { font-size: 12px; color: rgba(255, 255, 255, 0.5); }
+/* destaque: as classes são as da privada; aqui só o degradê por baixo do texto */
+.fp-pub-hero .fp-ini-slide::after { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: linear-gradient(180deg, transparent 30%, rgba(0, 0, 0, 0.85)); }
+.fp-pub-hero .fp-ini-panel { border-color: transparent; }
+/* trailers */
+.fp-pub-trls { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; max-width: 900px; margin: 0 auto; padding: calc(var(--fp-topbar-h, 56px) + var(--safe-area-inset-top, 0px) + 12px) 16px calc(var(--vertical-nav-bar-size, 6rem) + 40px); }
+@media (min-width: 701px) { .fp-pub-trls { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.fp-pub-trl { display: block; min-width: 0; padding: 0; text-align: left; color: #fff; background: none; }
+.fp-pub-trl-img { position: relative; display: block; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 14px; background: #17171A; }
+.fp-pub-trl-img img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.fp-pub-trl-tx { display: flex; align-items: center; gap: 8px; padding: 8px 2px; font-size: 14px; font-weight: 600; }
+html[data-fp-ini] .fp-ini-hero.fp-pub-hero { margin-bottom: 0; }   /* na privada a fila de serviços sobe por cima do destaque; aqui não há */
+/* telemóvel: sem a faixa que na privada fica por baixo da fila de serviços */
+html[data-fp-ini="phone"] .fp-ini-hero.fp-pub-hero { height: var(--ini-hero-h-now, 440px); }
+html[data-fp-ini="phone"] .fp-pub-hero .fp-ini-panel { bottom: 0; }
+html[data-fp-ini="mac"] .fp-ini-hero.fp-pub-hero { margin-bottom: -70px; }
+.fp-pub-chips { position: relative; z-index: 3; }
+html[data-fp-ini="phone"] .fp-pub-chips { margin-top: 12px; }

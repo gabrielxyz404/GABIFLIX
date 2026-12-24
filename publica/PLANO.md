@@ -150,9 +150,10 @@ Os [termos da API](https://www.themoviedb.org/api-terms-of-use) não foram lidos
 
 ## O que a pública deixa de ter por agora
 - Cinemeta e Metahub: as fichas vêm dos addons da pessoa que dão fichas; sem nenhum, a ficha mostra só o que o catálogo trouxe.
-- Semelhantes, fotos de pessoas, fila de trailers, Surpresa, páginas de serviços, transferências.
+- Semelhantes, fotos de pessoas, a fila de trailers da privada, páginas de serviços, transferências. A «Surpresa» e os «Trailers» existem, alimentados pelos addons da pessoa.
 - Legendas incluídas (OpenSubtitles, TugaSubs, OpenSubtitles PRO): na APK os endereços são trocados na montagem; ficam as dos addons da pessoa.
-- Contas: sem endereço, a app diz que ainda não estão abertas (`FRAMEPLAY_CONTAS_URL`). O servidor novo tem de exigir convite e aceitar a origem da app.
+- Contas: a app usa-se sem elas (addons, perfis, lista e progresso no aparelho; `publica/ui/js/local.js`). A conta serve só para sincronizar: ao entrar, o que está no aparelho sobe. Sem endereço (`FRAMEPLAY_CONTAS_URL`), «entrar» diz que ainda não estão abertas. O servidor novo tem de exigir convite, aceitar a origem da app e, para o RGPD, saber apagar e exportar.
+- Sem conta, desinstalar a app apaga tudo (`allowBackup=false`).
 
 ## Por confirmar antes de publicar
 - Módulos GPL dentro do `libvlc-all` e patentes de codecs.
@@ -163,11 +164,12 @@ Os [termos da API](https://www.themoviedb.org/api-terms-of-use) não foram lidos
 |---|---|
 | Interruptor único de edição; a privada é a árvore tal como está | web: `tools/publica/montar.py`; Android: `FRAMEPLAY_EDICAO=publica` (`BuildConfig.PUBLICA`) |
 | Android: id `.publica`, sem transferências, atualizador nem relatórios, interface só da APK | `android/app/build.gradle`, `android/app/src/publica/` |
-| Início neutro, estado vazio, sem páginas de serviços | `publica/ui/` |
+| Início com destaque diário dos catálogos da pessoa, géneros traduzidos, Surpresa, Trailers, estado vazio | `publica/ui/` |
+| Uso sem conta e subida para a conta | `publica/ui/js/local.js` |
 | «Sobre e licenças» com os textos (só o que vai no Android e na web) | `publica/ui/js/publica.js`, `publica/ui/licencas/` |
 | Prova das marcas e prova de que a APK privada fica igual | `tools/publica/provar_marcas.py`, `provar_privada.py` |
 | Workflow que só compila e guarda como artefacto | `.github/workflows/publica.yml` |
-| Fotos privada/pública | `tools/publica/fotos.py` |
+| Fotos privada/pública | `tools/publica/provar_web.py` |
 
 ### Não feito
 - TV pública (na APK pública o ícone de TV não existe e a TV veria a interface web). As classes da TV continuam na APK, com os nomes de marcas trocados.
@@ -190,6 +192,7 @@ Servidor de contas e de fichas (conta Cloudflare a criar pelo dono), email, RGPD
 
 > Preparamos uma edição **pública** do FramePlay (ramo `publica`; o interruptor no Android é `BuildConfig.PUBLICA`, `false` na privada). Não mexemos no leitor, legendas nem motor. Quando puderes, com a privada igual ao de hoje:
 > 1. Na APK pública os endereços do OpenSubtitles v3, TugaSubs e OpenSubtitles PRO são trocados por `http://0.invalid/` na montagem. Seria melhor não os pedir nem os mostrar no menu quando `BuildConfig.PUBLICA`.
+> 1b. Legendas da conta/aparelho: `tv/Conta.java:216`, `SubTestMeasure.java:215` (e `ui/js/addons.js:43` na web) deixam de fora o endereço `opensubtitles-v3` por o darem como fixo. Na pública não há fixo: se a pessoa juntar esse addon, tem de funcionar. Hoje a montagem resolve-o trocando o endereço fixo (na web tira a exclusão, com prova); no motor deve passar a ser `if (!BuildConfig.PUBLICA)`. No Mac ver `SubtitleAddons.swift:29`.
 > 2. O próximo episódio usa `metaBase`/`SourceResolver.CINEMETA`: na pública vem vazio quando a pessoa não tem addon de fichas; tratar sem erro.
 > 3. «Reportar um problema»: na pública o envio está desligado em `CrashReporter.send`; esconder o botão ou dizer que não se envia.
 > 4. Textos com nomes de serviços (Real-Debrid, TorBox) em avisos do leitor: na pública, neutros.
