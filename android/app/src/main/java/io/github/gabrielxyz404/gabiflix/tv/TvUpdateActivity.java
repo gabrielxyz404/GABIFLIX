@@ -111,15 +111,18 @@ public class TvUpdateActivity extends TvBase {
     private TextView text(String s, float px, boolean semi, int color, int top) {
         TextView t = TvPecas.txt(this, s, px, semi, color);
         t.setPadding(0, Ui.du(this, top), 0, 0);
-        column.addView(t);
+        column.addView(t, fit());
         return t;
     }
+
+    /** à largura do texto: com a largura da coluna (o que o LinearLayout põe por omissão) o setMaxWidth não fazia nada */
+    private static LinearLayout.LayoutParams fit() { return new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT); }
 
     private TextView title(String s, float px) {
         TextView t = TvPecas.titulo(this, s, px);
         t.setLineSpacing(0, 0.98f);
         t.setMaxWidth(Ui.du(this, 800));   // não passa por cima do desenho do fundo
-        column.addView(t);
+        column.addView(t, fit());
         return t;
     }
 
