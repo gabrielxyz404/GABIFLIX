@@ -128,7 +128,7 @@ def sem_conta(b, forma):
     f['juntar'] = foto(pg, 'juntar-' + forma)
     certo(forma + ': o endereço chega à página dos Addons', '#/addons' in pg.url and 'O meu addon' in texto(pg), texto(pg)[:300])
     botao = pg.locator('[data-fp=addons-confirmar]').filter(visible=True).first
-    certo(forma + ': o botão não fala de conta', botao.inner_text() == 'Adicionar', botao.inner_text())
+    certo(forma + ': o botão não fala de conta', botao.inner_text().strip() == 'Juntar', botao.inner_text())
     botao.click()
     pg.wait_for_timeout(1500)
     guardado = pg.evaluate("JSON.parse(localStorage.getItem('fp.local.addons')||'[]').map(a=>a.transportUrl)")

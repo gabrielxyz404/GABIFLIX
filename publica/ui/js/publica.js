@@ -28,11 +28,79 @@
             'Addons ansehen', 'Deine Addons haben keine Titel geliefert.', 'Deine Addons konnten nicht gelesen werden.', 'FramePlay ist ein Player: Er hostet oder liefert keine Filme, Serien oder Quellen. Was du siehst, kommt von den Addons, die du hinzufügst.',
             'FramePlay ist freie Software unter der Lizenz GPL Version 2. Tippe auf eine Komponente, um ihre Lizenz zu lesen.', 'Prüfe deine Addons.', 'Konten sind noch nicht freigeschaltet', 'Dies ist eine Testversion. Der Zugang wird nur auf Einladung möglich sein.', 'Öffentliche Testausgabe', 'YouTube-Nutzungsbedingungen', 'Ich', 'Auf diesem Gerät', 'Mit einem Konto synchronisieren', 'Ein Addon ist ein eigener Dienst von Dritten, der der App Kataloge, Infos, Quellen oder Untertitel liefert. Die App enthält keines.', 'Kopiere die Adresse des Addons (sie endet auf manifest.json).', 'Füge sie unten ein und tippe auf „Hinzufügen“.', 'Deine Addons, Liste und Fortschritt bleiben auf diesem Gerät. Du brauchst kein Konto.', 'Adresse des Addons', 'Hinzufügen', 'Deine Addons liefern keine Trailer.', 'Im Fokus', 'Details']
     };
+    // textos dos ecrãs da barra, do menu, dos addons e do «Mais tarde»: [en, es, fr, de]
+    var ECRAS = {
+        'Menu': ['Menu', 'Menú', 'Menu', 'Menü'],
+        'e': ['and', 'y', 'et', 'und'],
+        'fontes de vídeo': ['video sources', 'fuentes de vídeo', 'des sources vidéo', 'Videoquellen'],
+        'legendas': ['subtitles', 'subtítulos', 'des sous-titres', 'Untertitel'],
+        'catálogos': ['catalogues', 'catálogos', 'des catalogues', 'Kataloge'],
+        'fichas': ['details', 'fichas', 'des fiches', 'Infos'],
+        'filmes': ['films', 'películas', 'les films', 'Filme'],
+        'séries': ['series', 'series', 'les séries', 'Serien'],
+        'anime': ['anime', 'anime', 'les animes', 'Anime'],
+        'Sem funções que a app use.': ['No features the app can use.', 'Sin funciones que la app use.', 'Aucune fonction utilisable par l’application.', 'Keine Funktionen, die die App nutzt.'],
+        'Traz {que} para {tipos}.': ['Brings {que} for {tipos}.', 'Trae {que} para {tipos}.', 'Apporte {que} pour {tipos}.', 'Liefert {que} für {tipos}.'],
+        'Traz {que}.': ['Brings {que}.', 'Trae {que}.', 'Apporte {que}.', 'Liefert {que}.'],
+        'Catálogos': ['Catalogues', 'Catálogos', 'Catalogues', 'Kataloge'],
+        'Fichas': ['Details', 'Fichas', 'Fiches', 'Infos'],
+        'Ler': ['Read', 'Leer', 'Lire', 'Lesen'],
+        'O endereço pode levar chaves pessoais. Não o partilhes.': ['The address may carry personal keys. Do not share it.', 'La dirección puede llevar claves personales. No la compartas.', 'L’adresse peut contenir des clés personnelles. Ne la partagez pas.', 'Die Adresse kann persönliche Schlüssel enthalten. Gib sie nicht weiter.'],
+        'Cola o endereço do addon. Antes de o juntares vês o que ele faz.': ['Paste the addon address. You see what it does before adding it.', 'Pega la dirección del addon. Verás lo que hace antes de añadirlo.', 'Collez l’adresse de l’addon. Vous verrez ce qu’il fait avant de l’ajouter.', 'Füge die Addon-Adresse ein. Du siehst, was es macht, bevor du es hinzufügst.'],
+        'Este addon tem de ser configurado primeiro.': ['This addon has to be configured first.', 'Primero hay que configurar este addon.', 'Cet addon doit d’abord être configuré.', 'Dieses Addon muss zuerst eingerichtet werden.'],
+        'Addon juntado': ['Addon added', 'Addon añadido', 'Addon ajouté', 'Addon hinzugefügt'],
+        'Remover {nome}?': ['Remove {nome}?', '¿Quitar {nome}?', 'Supprimer {nome} ?', '{nome} entfernen?'],
+        'Sai da conta e deixa de aparecer em todos os teus aparelhos.': ['It leaves your account and disappears from all your devices.', 'Se quita de la cuenta y deja de aparecer en todos tus dispositivos.', 'Il quitte le compte et disparaît de tous vos appareils.', 'Es wird aus dem Konto entfernt und verschwindet von allen Geräten.'],
+        'Configurar {nome}': ['Configure {nome}', 'Configurar {nome}', 'Configurer {nome}', '{nome} einrichten'],
+        'Abre a página do addon e escolhe as opções.': ['Open the addon page and choose the options.', 'Abre la página del addon y elige las opciones.', 'Ouvrez la page de l’addon et choisissez les options.', 'Öffne die Addon-Seite und wähle die Optionen.'],
+        'No fim, copia o endereço novo que a página te der.': ['Then copy the new address the page gives you.', 'Al final, copia la dirección nueva que te dé la página.', 'Ensuite, copiez la nouvelle adresse donnée par la page.', 'Kopiere danach die neue Adresse von der Seite.'],
+        'Endereço novo': ['New address', 'Dirección nueva', 'Nouvelle adresse', 'Neue Adresse'],
+        'Cola-o aqui e guarda. O antigo é substituído no mesmo lugar.': ['Paste it here and save. It replaces the old one in the same place.', 'Pégala aquí y guarda. Sustituye a la antigua en el mismo sitio.', 'Collez-la ici et enregistrez. Elle remplace l’ancienne au même endroit.', 'Hier einfügen und speichern. Sie ersetzt die alte an derselben Stelle.'],
+        'Guardar': ['Save', 'Guardar', 'Enregistrer', 'Speichern'],
+        'Esse addon já está instalado.': ['That addon is already installed.', 'Ese addon ya está instalado.', 'Cet addon est déjà installé.', 'Dieses Addon ist schon installiert.'],
+        'Subir': ['Move up', 'Subir', 'Monter', 'Nach oben'],
+        'Descer': ['Move down', 'Bajar', 'Descendre', 'Nach unten'],
+        'Configurar': ['Configure', 'Configurar', 'Configurer', 'Einrichten'],
+        'A responder · {s} s': ['Responding · {s} s', 'Responde · {s} s', 'Répond · {s} s', 'Antwortet · {s} s'],
+        'Lento · {s} s': ['Slow · {s} s', 'Lento · {s} s', 'Lent · {s} s', 'Langsam · {s} s'],
+        'Ainda não testaste os addons.': ['You have not tested the addons yet.', 'Todavía no has probado los addons.', 'Vous n’avez pas encore testé les addons.', 'Du hast die Addons noch nicht getestet.'],
+        '{n} lento': ['{n} slow', '{n} lento', '{n} lent', '{n} langsam'],
+        '{n} lentos': ['{n} slow', '{n} lentos', '{n} lents', '{n} langsam'],
+        'Voltar a juntar': ['Add again', 'Volver a añadir', 'Ajouter de nouveau', 'Erneut hinzufügen'],
+        'Ainda não tens addons. A app não traz nenhum: junta o primeiro com o endereço dele.': ['You have no addons yet. The app comes with none: add the first one with its address.', 'Todavía no tienes addons. La app no trae ninguno: añade el primero con su dirección.', 'Vous n’avez pas encore d’addons. L’application n’en contient aucun : ajoutez le premier avec son adresse.', 'Du hast noch keine Addons. Die App bringt keine mit: füge das erste mit seiner Adresse hinzu.'],
+        'Nenhum dos teus addons faz isto.': ['None of your addons does this.', 'Ninguno de tus addons hace esto.', 'Aucun de vos addons ne fait cela.', 'Keines deiner Addons kann das.'],
+        'Ver todos': ['See all', 'Ver todos', 'Voir tout', 'Alle ansehen'],
+        'Juntados há pouco': ['Recently added', 'Añadidos hace poco', 'Ajoutés récemment', 'Kürzlich hinzugefügt'],
+        'Título': ['Title', 'Título', 'Titre', 'Titel'],
+        'Filtrar': ['Filter', 'Filtrar', 'Filtrer', 'Filtern'],
+        'Ordenar': ['Sort', 'Ordenar', 'Trier', 'Sortieren'],
+        'Selecionar tudo': ['Select all', 'Seleccionar todo', 'Tout sélectionner', 'Alles auswählen'],
+        'Marcado como visto': ['Marked as watched', 'Marcado como visto', 'Marqué comme vu', 'Als gesehen markiert'],
+        '{n} marcados como vistos': ['{n} marked as watched', '{n} marcados como vistos', '{n} marqués comme vus', '{n} als gesehen markiert'],
+        'Removido de Mais tarde': ['Removed from Watch later', 'Quitado de Ver más tarde', 'Retiré de À voir plus tard', 'Aus „Später ansehen“ entfernt'],
+        '{n} removidos de Mais tarde': ['{n} removed from Watch later', '{n} quitados de Ver más tarde', '{n} retirés de À voir plus tard', '{n} aus „Später ansehen“ entfernt'],
+        'Marcar como visto': ['Mark as watched', 'Marcar como visto', 'Marquer comme vu', 'Als gesehen markieren'],
+        'Seleção': ['Selection', 'Selección', 'Sélection', 'Auswahl'],
+        'Visto': ['Watched', 'Visto', 'Vu', 'Gesehen'],
+        'Sair da seleção': ['Leave selection', 'Salir de la selección', 'Quitter la sélection', 'Auswahl beenden'],
+        'Série': ['Series', 'Serie', 'Série', 'Serie'],
+        'T{t} · {a} de {b} vistos': ['S{t} · {a} of {b} watched', 'T{t} · {a} de {b} vistos', 'S{t} · {a} sur {b} vus', 'S{t} · {a} von {b} gesehen'],
+        'Mais ações: {nome}': ['More actions: {nome}', 'Más acciones: {nome}', 'Plus d’actions : {nome}', 'Weitere Aktionen: {nome}'],
+        'Concluir': ['Done', 'Listo', 'Terminé', 'Fertig'],
+        'Sem ligação': ['No connection', 'Sin conexión', 'Pas de connexion', 'Keine Verbindung'],
+        'Não foi possível ler a tua lista.': ['Your list could not be read.', 'No se pudo leer tu lista.', 'Impossible de lire votre liste.', 'Deine Liste konnte nicht gelesen werden.'],
+        '{n} selecionados': ['{n} selected', '{n} seleccionados', '{n} sélectionnés', '{n} ausgewählt'],
+        'Limpar seleção': ['Clear selection', 'Borrar selección', 'Effacer la sélection', 'Auswahl aufheben'],
+        'Guarda para ver mais tarde': ['Save to watch later', 'Guarda para ver más tarde', 'Enregistrez pour plus tard', 'Für später speichern'],
+        'Na ficha de um filme ou de uma série, toca em «Mais tarde». Fica aqui até o veres.': ['On a film or series page, tap “Watch later”. It stays here until you watch it.', 'En la ficha de una película o serie, toca «Ver más tarde». Se queda aquí hasta que la veas.', 'Sur la fiche d’un film ou d’une série, touchez « Plus tard ». Il reste ici jusqu’à ce que vous le regardiez.', 'Tippe auf der Seite eines Films oder einer Serie auf „Später“. Es bleibt hier, bis du es ansiehst.'],
+        'Procurar um título': ['Find a title', 'Buscar un título', 'Chercher un titre', 'Titel suchen'],
+        'Nada com este filtro': ['Nothing with this filter', 'Nada con este filtro', 'Rien avec ce filtre', 'Nichts mit diesem Filter'],
+        'Não tens filmes guardados.': ['You have no saved films.', 'No tienes películas guardadas.', 'Vous n’avez aucun film enregistré.', 'Du hast keine Filme gespeichert.'],
+        'Não tens séries guardadas.': ['You have no saved series.', 'No tienes series guardadas.', 'Vous n’avez aucune série enregistrée.', 'Du hast keine Serien gespeichert.'],
+        'Sem resultados': ['No results', 'Sin resultados', 'Aucun résultat', 'Keine Ergebnisse']
+    };
     var t0 = FP.t;
-    // sem conta, os avisos que falam da conta falam do aparelho
-    var APARELHO = { 'Adicionar à conta': 'Adicionar', 'Este addon já está na conta.': 'Este addon já está neste aparelho.', 'Protegido pela conta: não se pode remover': 'Protegido: não se pode remover', 'Sai da conta em todos os aparelhos, incluindo a TV.': 'Sai deste aparelho.', 'Voltou à conta': 'Voltou a este aparelho' };
     var APT = {
-        'Adicionar': { en: 'Add', es: 'Añadir', fr: 'Ajouter', de: 'Hinzufügen' },
         'Este addon já está neste aparelho.': { en: 'This addon is already on this device.', es: 'Este addon ya está en este dispositivo.', fr: 'Cet addon est déjà sur cet appareil.', de: 'Dieses Addon ist bereits auf diesem Gerät.' },
         'Protegido: não se pode remover': { en: 'Protected: it cannot be removed', es: 'Protegido: no se puede quitar', fr: 'Protégé : impossible à supprimer', de: 'Geschützt: kann nicht entfernt werden' },
         'Sai deste aparelho.': { en: 'It is removed from this device.', es: 'Se quita de este dispositivo.', fr: 'Il est retiré de cet appareil.', de: 'Es wird von diesem Gerät entfernt.' },
@@ -43,7 +111,9 @@
         'O código tem 12 letras e números.': { en: 'The code has 12 letters and numbers.', es: 'El código tiene 12 letras y números.', fr: 'Le code comporte 12 lettres et chiffres.', de: 'Der Code hat 12 Buchstaben und Zahlen.' }
     };
     FP.t = function (k, v) {
-        if (FP.api.local && FP.api.local() && APARELHO[k]) { var a = APARELHO[k]; return (APT[a] || {})[FP.lang()] || a; }
+        var x = APT[k]; if (x && x[FP.lang()]) return t0(x[FP.lang()], v);
+        var e = ECRAS[k], j = ['en', 'es', 'fr', 'de'].indexOf(FP.lang());
+        if (e && j >= 0 && t0(k) === k) return t0(e[j], v);
         var l = TR[FP.lang()], i = l ? K.indexOf(k) : -1; return t0(i >= 0 ? l[i] : k, v);
     };
 
@@ -156,6 +226,11 @@
     };
     var cache = {};
     FP.addons.meta = function (type, id) {
+        // quem abre logo na ficha chega antes da lista de addons: espera por ela
+        if (FP.store && FP.store.addons === null && FP.store.addonsNow) {
+            var segue = function () { if (FP.store.addons === null) FP.store.addons = []; return FP.addons.meta(type, id); };
+            return FP.store.addonsNow().then(segue, function () { return Promise.reject(new Error('sem ficha')); });
+        }
         var k = type + '/' + id, path = '/meta/' + encodeURIComponent(type) + '/' + encodeURIComponent(id);
         if (cache[k]) return Promise.resolve(cache[k]);
         var urls = donos(type, id).map(function (a) { return FP.addons.base(a) + path + '.json'; });

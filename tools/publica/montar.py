@@ -48,8 +48,6 @@ REMENDOS = {
                        (r'Torrent: só toca com Real-Debrid no addon', 'Torrent: sem ligação direta, não toca')],
     'js/addons.js': [(r" \|\| /\^https\?:\\/\\/opensubtitles-v3[^\n]*?\.test\(b\)\) return;", ') return;'),
                      (r"meta\(type, id\)\.then\(function \(m\) \{\n            var src", "FP.addons.meta(type, id).then(function (m) {\n            var src")],
-    'js/v-addons.js': [(r'(?s)    // \{ cls, title, body \(nó\).*?    FP\.modal = modal;\n', ''),
-                       (r"querySelectorAll\('\.fp-toast'\)", "querySelectorAll('.fp-av')"),(r"        \[/\^opensubtitles v3 addon/i, FP\.t\('Dá legendas do OpenSubtitles em muitas línguas\.'\)\]\n", '')],
     # trailer: o leitor do YouTube à vista e inteiro (sem a capa de «A carregar»), com as ligações dele a funcionar e a ligação aos termos
     'js/trailer.js': [(r"stage\.appendChild\(load\);", "var tos = el('a', 'fp-tr-tos', FP.t('Termos de Serviço do YouTube')); tos.href = 'https://www.youtube.com/t/terms'; tos.target = '_blank'; tos.rel = 'noopener noreferrer';"),
                       (r"'allow-scripts allow-same-origin'", "'allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox'"),
@@ -59,14 +57,9 @@ REMENDOS = {
     'js/surpresa.js': [(r'FP\.similar\.catalog\(ty, g\)', 'FP.pub.byGenre(ty, g)')],
     # sem conta usa-se tudo: «entrar» continua acessível e «terminar sessão» só existe com conta
     'js/router.js': [(r"FP\.api\.signedIn\(\) && name === 'login'", "FP.api.signedIn() && !FP.api.local() && name === 'login'")],
-    'js/shell.js': [(r"cfg \? FP\.t\('Definições'\) :", "cfg ? FP.t(location.hash.indexOf('#/sobre') === 0 ? 'Sobre e licenças' : 'Definições') :")],
     'js/v-settings.js': [(r"si \? FP\.t\('Terminar sessão'\) : FP\.t\('Iniciar sessão'\)", "FP.api.local() ? FP.t('Sincronizar com uma conta') : FP.t('Terminar sessão')"),
                          (r"if \(FP\.api\.signedIn\(\)\) \{ FP\.api\.logout\(\);", "if (!FP.api.local()) { FP.api.logout();")],
     'js/v-fontes.js': [(r'Verifica o Real-Debrid/TorBox nos addons\.', 'Verifica os teus addons.')],
-    'js/menu-v.js': [(r"l\.push\(\{ id: 'menu-update'[^\n]*", ''),
-                     (r"si \? FP\.t\('Terminar sessão'\) : FP\.t\('Iniciar sessão'\)", "FP.api.local() ? FP.t('Sincronizar com uma conta') : FP.t('Terminar sessão')"),
-                     (r"if \(FP\.api\.signedIn\(\)\) \{ FP\.api\.logout\(\);", "if (!FP.api.local()) { FP.api.logout();"),
-                     (r"FP\.svg\(FP\.trailers\.icon", "FP.svg(FP.pubTrailers.icon")],
 }
 
 
@@ -129,6 +122,9 @@ def indice(t):
             t = troca(t, r'<(?:script defer src|link rel="stylesheet" href)="%s[^\n]*\n' % re.escape(f), '', 'index.html')
     t = troca(t, r'(?=<script defer src="js/toast\.js)', '<script defer src="js/publica.js?v=0"></script>\n<script defer src="js/local.js?v=0"></script>\n', 'index.html')
     t = troca(t, r'(?=<link rel="stylesheet" href="css/mac\.css)', '<link rel="stylesheet" href="css/publica.css?v=0">\n', 'index.html')
+    t, n = re.subn(r'(<link rel="stylesheet" href="css/mac\.css[^\n]*\n)', r'\1<link rel="stylesheet" href="css/barra.css?v=0">\n', t, count=1)
+    if n != 1:
+        sys.exit('montar: falta o css/mac.css no index.html')
     t = re.sub(r'<!--.*?-->', '', t, flags=re.S)
     return re.sub(r'(<script>)(.*?)(</script>)', lambda m: m.group(1) + sem_comentarios_js(m.group(2)) + m.group(3), t, flags=re.S)
 
@@ -155,6 +151,34 @@ def sem_regras(t):
         if not VELHAS.search(m.group(1)):
             return m.group()
         fica = [x for x in m.group(1).split(',') if not VELHAS.search(x)]
+        return ','.join(fica) + m.group(2) if fica else ''
+    return re.sub(r'([^{}]+)(\{[^{}]*\})', regra, t)
+
+
+# CSS antigo dos ecrãs reescritos (barra, menu, addons, Mais tarde): não se lê, sai por seletor. Vai tudo o que aponta para uma classe
+# «fp-…» que já nenhum código da pública usa, mais os nomes que o código novo ou o que fica continuam a usar mas que agora têm desenho próprio
+REESCRITOS = re.compile(r'\.fp-(?:menu|mv|mt|logo|search-input)(?![a-z])')
+
+
+def nomes_usados(ui):
+    nomes = set()
+    for base, _, ficheiros in os.walk(ui):
+        for n in ficheiros:
+            if n.endswith(('.js', '.html')):
+                nomes.update(re.findall(r'fp-[A-Za-z0-9_-]*', ler(os.path.join(base, n))))
+    return nomes, tuple(x for x in nomes if x.endswith('-') and len(x) > 3)
+
+
+def sem_ecras(t, nomes, prefixos):
+    def morto(sel):
+        limpo = re.sub(r':not\([^()]*\)', '', sel)
+        return bool(REESCRITOS.search(limpo)) or any(c not in nomes and not c.startswith(prefixos) for c in re.findall(r'\.(fp-[A-Za-z0-9_-]+)', limpo))
+
+    def regra(m):
+        partes = re.split(r',(?![^()]*\))', m.group(1))
+        fica = [x for x in partes if not morto(x)]
+        if len(fica) == len(partes):
+            return m.group()
         return ','.join(fica) + m.group(2) if fica else ''
     return re.sub(r'([^{}]+)(\{[^{}]*\})', regra, t)
 
@@ -186,6 +210,8 @@ def web(destino):
         for padrao, novo in lista:
             t = troca(t, padrao, novo, f)
         escrever(p, t)
+    usados = nomes_usados(ui)
+    proprios = set(os.listdir(os.path.join(RAIZ, 'publica', 'ui', 'css')))
     for base, _, nomes in os.walk(ui):
         for n in nomes:
             p = os.path.join(base, n)
@@ -193,6 +219,8 @@ def web(destino):
                 escrever(p, sem_comentarios_js(ler(p)))
             elif n.endswith('.css'):
                 t = sem_regras(re.sub(r'/\*.*?\*/', '', ler(p), flags=re.S))
+                if n not in proprios:
+                    t = sem_ecras(t, *usados)
                 t = re.sub(r'(?m)^[^\n{}]*\[data-fp-marca[^\n{}]*\{[^\n{}]*\}[^\n]*\n', '', t)
                 escrever(p, re.sub(r'\n\s*\n+', '\n', t))
     escrever(os.path.join(ui, 'index.html'), indice(ler(os.path.join(ui, 'index.html'))))
