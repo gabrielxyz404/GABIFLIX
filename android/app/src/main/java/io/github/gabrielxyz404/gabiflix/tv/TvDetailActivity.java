@@ -576,7 +576,7 @@ public class TvDetailActivity extends TvBase {
             // a segunda página monta-se pouco depois de a primeira estar à vista (as imagens dela não competem com as da abertura)
             rootView.postDelayed(() -> { if (!isFinishing()) try { prepareLower(); } catch (Throwable t) { oops("segunda pagina", t); } }, 450);
             try {
-                // veio do "Assistir" do destaque: abre logo as fontes
+                // veio do «Ver» da Surpresa: abre logo as fontes
                 if (getIntent().getBooleanExtra("autoplay", false) && !autoDone) { autoDone = true; playMain(); }
                 // o player fechou sem uma fonte igual no episódio seguinte: abre logo as fontes dele
                 String pk = getIntent().getStringExtra("pick");

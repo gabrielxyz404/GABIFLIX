@@ -36,6 +36,10 @@ if [ -n "$CARTAO" ] && [ "$CARTAO" != "$VER" ]; then ok "início: baixo no «Ver
 ini_key DPAD_LEFT; ini_prova "Netflix" "início: esquerda no 1.º cartão vai ao trilho"
 ini_key DPAD_RIGHT; ini_prova "$CARTAO" "início: direita volta ao cartão"
 ini_key DPAD_UP; ini_prova "$VER" "início: cima no cartão volta ao «Ver»"
+# «Ver» do destaque abre a ficha, sem pedir as fontes sozinho
+ini_abre; sleep 6; F=$(ini_foco); ini_key DPAD_CENTER; espera TvDetailActivity 20; sleep 8; shot inicio2-ficha 1
+if foco | grep -q TvDetailActivity; then ok "início: «Ver» abre a ficha"; ini_prova "$F" "início: a ficha abre no «Ver», sem a janela das fontes"; ini_key BACK; sleep 3; ini_prova "$F" "início: Voltar da ficha regressa ao destaque"
+else mau "início: «Ver» não abriu a ficha ($(foco))"; fi
 # sem rede: o Início abre, o trilho funciona
 ini_abre --es gfTestSite http://10.0.2.2:9/; sleep 6; shot inicio2-semrede 1
 ini_key DPAD_LEFT; ini_prova "Netflix" "início sem rede: o trilho funciona"

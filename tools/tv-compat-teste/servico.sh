@@ -9,6 +9,11 @@ ini_key DPAD_DOWN; ini_prova "Watch" "serviço: baixo volta ao «Ver»"
 ini_key DPAD_DOWN; sleep 1; F=$(ini_foco); shot servico-netflix-fila 1
 if [ -n "$F" ] && [ "${F#Watch}" = "$F" ]; then ok "serviço: baixo no «Ver» entra nas filas ($F)"; else mau "serviço: não entrou nas filas ($F)"; fi
 ini_key DPAD_UP; sleep 1; ini_prova "Watch" "serviço: cima na 1.ª fila volta ao «Ver»"
+# «Ver» abre a ficha, sem pedir as fontes sozinho: o foco fica no «Watch» da ficha; Voltar regressa à página
+ini_key DPAD_CENTER; espera TvDetailActivity 20; sleep 8; shot servico-netflix-ficha 1
+if foco | grep -q TvDetailActivity; then ok "serviço: «Ver» abre a ficha"; else mau "serviço: «Ver» não abriu a ficha ($(foco))"; fi
+ini_prova "Watch" "serviço: a ficha abre no «Ver», sem a janela das fontes"
+ini_key BACK; sleep 3; ini_prova "Watch" "serviço: Voltar da ficha regressa ao «Ver» da página"
 
 sv_abre disney; shot servico-disney 1
 ini_prova "Watch" "Disney+: o foco começa no «Ver»"
