@@ -8,7 +8,7 @@ from playwright.sync_api import sync_playwright
 import common, mocks
 from common import new_ctx, collect_errors, BASE, UA_AND, UA_MAC
 ENGINE = os.environ.get("ENGINE", "chromium"); OUT = os.environ.get("OUT", "/tmp/convites"); os.makedirs(OUT, exist_ok=True)
-CODE = "DEMO-2345-ABCD"
+CODE = "DEMA-2345-ABCD"
 AUTH = "if(!localStorage.getItem('fp.t')){localStorage.setItem('fp.t','1');localStorage.setItem('fp.auth2', JSON.stringify({key:'fake-auth-key',email:'dono@exemplo.test'}))}"
 SIZES = {"tel360": (360, 740, UA_AND, True), "tel412": (412, 915, UA_AND, True), "tablet": (820, 1180, UA_AND, True), "mac1280": (1280, 800, UA_MAC, False)}
 res = []
@@ -89,8 +89,8 @@ with sync_playwright() as p:
         check(f"{tag} código: o que não serve avisa junto ao campo", "não serve" in err_text(pg, "#lg-code-err") and pg.is_hidden("[data-fp=login-error]"))
         layout(pg, tag, "entrada com código", ".lg input, .lg button"); shot(pg, tag, "entrada-codigo-erro")
         pg.click("[data-fp=login-code-mode]"); check(f"{tag} código: «Entrar com e-mail» volta", pg.is_visible("[data-fp=login-email]") and pg.is_hidden("[data-fp=login-code]")); pg.click("[data-fp=login-code-mode]")
-        pg.fill("[data-fp=login-code]", " demo 2345 abcd "); pg.press("[data-fp=login-code]", "Enter"); pg.wait_for_timeout(1500)
-        check(f"{tag} código: colado sem hífenes e em minúsculas entra", pg.evaluate("!!localStorage.getItem('fp.auth2')") and "#/login" not in pg.evaluate("location.hash") and st.code_bodies[-1]["code"] == "DEMO2345ABCD")
+        pg.fill("[data-fp=login-code]", " dema 2345 abcd "); pg.press("[data-fp=login-code]", "Enter"); pg.wait_for_timeout(1500)
+        check(f"{tag} código: colado sem hífenes e em minúsculas entra", pg.evaluate("!!localStorage.getItem('fp.auth2')") and "#/login" not in pg.evaluate("location.hash") and st.code_bodies[-1]["code"] == "DEMA2345ABCD")
 
         # ---------- o convidado nas Definições ----------
         pg.goto(f"{BASE}/ui/index.html#/settings"); pg.wait_for_selector("[data-fp=meu-codigo]", timeout=25000); pg.wait_for_timeout(800)

@@ -13,18 +13,18 @@ public class CodigoConviteTest {
         assertEquals("A", CodigoConvite.juntar("", 'a'));
         assertEquals("A", CodigoConvite.juntar("A", '0'));
         assertEquals("A", CodigoConvite.juntar("A", '-'));
-        assertEquals("DEMO2345ABCD", CodigoConvite.juntar("DEMO2345ABCD", 'E'));
+        assertEquals("DEMA2345ABCD", CodigoConvite.juntar("DEMA2345ABCD", 'E'));
     }
 
     @Test public void escreverApagarEMostrar() {
         String s = "";
-        for (char c : "demo2345a".toCharArray()) s = CodigoConvite.juntar(s, c);
-        assertEquals("DEMO2345A", s);
-        assertEquals("DEMO-2345-A···", CodigoConvite.mostrar(s));
-        assertEquals("DEMO2345", CodigoConvite.apagar(s));
+        for (char c : "dema2345a".toCharArray()) s = CodigoConvite.juntar(s, c);
+        assertEquals("DEMA2345A", s);
+        assertEquals("DEMA-2345-A···", CodigoConvite.mostrar(s));
+        assertEquals("DEMA2345", CodigoConvite.apagar(s));
         assertEquals("", CodigoConvite.apagar(""));
         assertEquals("····-····-····", CodigoConvite.mostrar(""));
-        assertEquals("DEMO2345ABCD", CodigoConvite.limpar(" demo-2345 – abcd "));
+        assertEquals("DEMA2345ABCD", CodigoConvite.limpar(" dema-2345 – abcd "));
     }
 
     @Test public void mensagemDoCodigoQueNaoServe() {

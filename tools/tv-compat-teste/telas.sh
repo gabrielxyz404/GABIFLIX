@@ -33,8 +33,8 @@ if grep -q '^codeLogin 23BZZZZZZZZZ$' "$OUT/codigo.log"; then ok "código: as te
 if foco | grep -q TvLoginActivity; then ok "código: o que não serve deixa o ecrã aberto"; else mau "código: o ecrã fechou com um código errado ($(foco))"; fi
 key BACK; sleep 2; shot t-entrar-voltou 1
 if foco | grep -q TvLoginActivity; then ok "código: o Voltar volta ao ecrã do e-mail"; else mau "código: o Voltar fechou o ecrã ($(foco))"; fi
-codigo_abre; adb shell input text "DEMO2345ABCD"; sleep 1; key DPAD_CENTER; sleep 5
-if grep -q '^codeLogin DEMO2345ABCD' "$OUT/codigo.log" && ! foco | grep -q TvLoginActivity && viva; then ok "código: entra e fecha o ecrã de entrar"; else mau "código: não entrou ($(foco) $(tr '\n' ' ' < "$OUT/codigo.log"))"; fi
+codigo_abre; adb shell input text "DEMA2345ABCD"; sleep 1; key DPAD_CENTER; sleep 5
+if grep -q '^codeLogin DEMA2345ABCD' "$OUT/codigo.log" && ! foco | grep -q TvLoginActivity && viva; then ok "código: entra e fecha o ecrã de entrar"; else mau "código: não entrou ($(foco) $(tr '\n' ' ' < "$OUT/codigo.log"))"; fi
 shot t-entrar-codigo-entrou 3
 kill $CPID 2>/dev/null
 adb shell pm clear $PKG >/dev/null 2>&1; sleep 2
