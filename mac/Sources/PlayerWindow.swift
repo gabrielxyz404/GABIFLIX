@@ -2885,6 +2885,7 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
         // 0) língua das legendas (português é a omissão)
         for (i, lang) in langChoices.enumerated() {
             let it = menuAction("Língua: " + TrackMemory.langName(lang), #selector(pickSubLang(_:)), tag: i)
+            it.title = Textos.t("Língua:") + " " + TrackMemory.langName(lang)   // cada língua com o próprio nome, como no telemóvel
             it.state = subLang == lang ? .on : .off
             menu.addItem(it)
         }
