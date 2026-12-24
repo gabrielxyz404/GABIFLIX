@@ -76,7 +76,7 @@ public class TvLoginActivity extends TvBase {
 
     /** escuro à esquerda (o texto lê-se) e a imagem a aparecer à direita */
     private static android.graphics.drawable.Drawable veil() {
-        android.graphics.drawable.ShapeDrawable d = new android.graphics.drawable.ShapeDrawable();
+        android.graphics.drawable.ShapeDrawable d = new android.graphics.drawable.ShapeDrawable(new android.graphics.drawable.shapes.RectShape());   // sem forma o ShaderFactory nunca corre (ficava um véu preto)
         d.setShaderFactory(new android.graphics.drawable.ShapeDrawable.ShaderFactory() {
             @Override public android.graphics.Shader resize(int w, int h) {
                 return new android.graphics.LinearGradient(0, 0, w, 0, new int[]{0xFF07070A, 0xF507070A, 0x8007070A, 0x1007070A},
