@@ -144,7 +144,7 @@ with sync_playwright() as p:
         pg.click("[data-fp=set-logout]"); pg.wait_for_selector("#view > .lg"); pg.fill("[data-fp=login-email]", "a@b.pt")
         pg.go_back(); pg.wait_for_timeout(600)
         check(f"{prof}: depois de sair, o Voltar não mostra a app e não apaga o que se escreveu", pg.evaluate("location.hash") == "#/login" and pg.locator("#view > .lg").count() == 1 and pg.input_value("[data-fp=login-email]") == "a@b.pt", pg.evaluate("location.hash"))
-        check(f"{prof}: «Voltar» da app na Entrada ({'não faz nada' if prof == 'mac' else 'devolve ao Android'})", pg.evaluate("window.gfBack()") == (True if prof == "mac" else "none"))
+        check(f"{prof}: «Voltar» da app na Entrada ({'não faz nada' if prof == 'mac' else 'fecha a app, sem andar pelo histórico'})", pg.evaluate("window.gfBack()") == (True if prof == "mac" else False))
         pg.fill("[data-fp=login-email]", "autorizado@exemplo.test"); pg.fill("[data-fp=login-pass]", "palavra-passe-1"); pg.evaluate("FP.api.login = FP.api.register; 0"); pg.click("[data-fp=login-submit]"); pg.wait_for_timeout(2000)
         check(f"{prof}: depois de uma sessão terminada entra-se pelo princípio (perfis e Início), não pelo ecrã de antes", pg.evaluate("location.hash") in ("#/", "", "#/perfis") and pg.evaluate("FP.profiles.after") in ("", "#/", None) and pg.locator("#view > .lg").count() == 0, pg.evaluate("location.hash")); ctx.close()
         # com sessão: nunca passa pela Entrada, com ou sem rede
