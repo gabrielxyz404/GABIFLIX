@@ -24,7 +24,7 @@ adb shell cmd locale set-app-locales $PKG --locales pt-PT >/dev/null 2>&1
 # o que está selecionado (textos da vista com o foco), para provar os caminhos do comando
 focado() {
   dump_ui
-  adb shell cat /sdcard/ui.xml 2>/dev/null | python3 -I -c 'import sys, xml.etree.ElementTree as E
+  adb shell cat $UI 2>/dev/null | python3 -I -c 'import sys, xml.etree.ElementTree as E
 for n in E.fromstring(sys.stdin.read().encode()).iter("node"):
     if n.get("focused") == "true":
         print("|".join(x for m in n.iter("node") for x in (m.get("text"), m.get("content-desc")) if x)); break'
@@ -87,8 +87,8 @@ if [ "$(adb shell getprop ro.build.version.sdk | tr -d '\r')" -ge 33 ]; then
     l=${par%%|*}; titulo=${par#*|}
     adb shell cmd locale set-app-locales $PKG --locales $l >/dev/null 2>&1
     codigo_abre; shot t-entrar-codigo-lingua-$l 1
-    adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
-    if adb shell cat /sdcard/ui.xml | grep -qF "text=\"$titulo\""; then ok "código: ecrã em $l"; else mau "código: título em falta em $l (esperado: $titulo)"; fi
+    dump_ui
+    if adb shell cat $UI | grep -qF "text=\"$titulo\""; then ok "código: ecrã em $l"; else mau "código: título em falta em $l (esperado: $titulo)"; fi
   done
 fi
 kill $CPID 2>/dev/null
@@ -310,7 +310,7 @@ fi
 tem() {   # $1 = texto que tem de estar no ecrã, $2 = o que se prova
   [ "$PT" = 1 ] || return 0
   dump_ui
-  if adb shell cat /sdcard/ui.xml | grep -q "$1"; then ok "$2"; else mau "$2"; fi
+  if adb shell cat $UI | grep -q "$1"; then ok "$2"; else mau "$2"; fi
 }
 adb shell pm clear $PKG >/dev/null 2>&1; sleep 2; adb shell cmd locale set-app-locales $PKG --locales pt-PT >/dev/null 2>&1
 defs_abre --ez gfTestGuest true; shot t-definicoes-convidado 1

@@ -27,10 +27,12 @@ foco() { adb shell dumpsys window 2>/dev/null | grep -E "mCurrentFocus|mFocusedA
 espera() { for i in $(seq 1 "${2:-30}"); do foco | grep -q "$1" && return 0; sleep 1; done; return 1; }
 viva() { adb shell pidof $PKG >/dev/null 2>&1 && [ -n "$(adb shell pidof $PKG | tr -d '\r')" ]; }
 key() { for k in "$@"; do adb shell input keyevent "$k"; sleep 0.7; done; }
-# lê o ecrã para /sdcard/ui.xml: apaga o anterior (o dump falha com o ecrã a mexer e ficava o velho a ser lido) e tenta até 5 vezes
+# lê o ecrã para $UI: apaga o anterior (o dump falha com o ecrã a mexer e ficava o velho a ser lido) e tenta até 5 vezes. Em /data/local/tmp porque no
+# Android 5.1 o uiautomator diz que escreveu em /sdcard e o ficheiro não aparece; confere o conteúdo porque antes do Android 7 o «adb shell» não devolve o erro
+UI=/data/local/tmp/ui.xml
 dump_ui() {
-  adb shell rm -f /sdcard/ui.xml
-  for t in 1 2 3 4 5; do adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb shell ls /sdcard/ui.xml >/dev/null 2>&1 && return 0; sleep 1; done
+  adb shell rm -f $UI
+  for t in 1 2 3 4 5; do adb shell uiautomator dump $UI >/dev/null 2>&1; adb shell cat $UI 2>/dev/null | grep -q "<hierarchy" && return 0; sleep 1; done
 }
 
 adb logcat -c

@@ -378,7 +378,8 @@ public class TvHomeActivity extends TvBase {
         hero.addOnLayoutChangeListener(gap);
         panel.addOnLayoutChangeListener(gap);
         hero.addOnLayoutChangeListener((v, l1, t1, r1, b1, ol, ot, or2, ob) -> {
-            int want = (b1 - t1) + fade;   // a imagem acompanha a altura do destaque, mais a cauda que desvanece
+            // a imagem acompanha a altura do destaque, mais a cauda que desvanece, sem passar da altura inicial (sem histórico o destaque enche o ecrã e a imagem ocupava memória a mais)
+            int want = Math.min((b1 - t1) + fade, Math.round(getResources().getDisplayMetrics().heightPixels * 0.6f) + fade);
             if (b1 > t1 && artLp.height != want) {
                 artLp.height = want;
                 artBox.post(() -> {

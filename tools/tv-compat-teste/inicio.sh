@@ -2,13 +2,14 @@
 # os nomes dos serviços são iguais em todas as línguas, por isso as provas não dependem da língua do aparelho.
 ini_foco() {   # textos e descrições do que tem o foco
   dump_ui
-  adb shell cat /sdcard/ui.xml 2>/dev/null | python3 -I -c 'import sys, xml.etree.ElementTree as E
+  adb shell cat $UI 2>/dev/null | python3 -I -c 'import sys, xml.etree.ElementTree as E
 for n in E.fromstring(sys.stdin.read().encode()).iter("node"):
     if n.get("focused") == "true":
         print("|".join(x for m in n.iter("node") for x in (m.get("text"), m.get("content-desc")) if x)); break' 2>/dev/null
 }
 ini_prova() {   # $1 = texto exato que o foco tem de ter, $2 = o que se está a provar
   local f; f=$(ini_foco)
+  [ -n "$1" ] || { mau "$2 (não se leu o que se esperava)"; return; }   # uma leitura vazia nunca conta como OK
   case "|$f|" in *"|$1|"*) ok "$2";; *) mau "$2 (foco em: $f)";; esac
 }
 ini_abre() { adb shell am force-stop $PKG; sleep 2; adb shell input keyevent DPAD_RIGHT; adb shell am start -n $PKG/.tv.TvHomeActivity "$@" >/dev/null 2>&1; espera TvHomeActivity 45; sleep 8; }
