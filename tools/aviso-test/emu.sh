@@ -55,7 +55,7 @@ nao 2b-continua-calado 'grep -q "Mais tarde" $OUT/2b-reaberta.txt'
 # 2) sai uma versão mais nova com a app em segundo plano: ao voltar, procura e mostra
 adb shell input keyevent HOME; sleep 75
 publica 1000 certa; adb logcat -c
-adb shell am start -n $PKG/.MainActivity >/dev/null
+adb shell am start -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -n $PKG/.MainActivity >/dev/null
 sim 3a-ao-voltar-mostra 'esperar "Mais tarde" 20'
 snap 3-ao-voltar
 sim 3b-leu-o-build-novo 'log | grep -q "release=1000"'
@@ -78,7 +78,8 @@ adb shell appops set $PKG REQUEST_INSTALL_PACKAGES allow; adb shell input keyeve
 for i in $(seq 1 15); do topact | grep -qi packageinstaller && break; sleep 2; done
 snap 6-instalador 2; topact | tee $OUT/6-topact.txt
 sim 5b-instalador-do-sistema 'grep -qi packageinstaller $OUT/6-topact.txt'
-adb shell input keyevent KEYCODE_BACK; sleep 3
+adb shell input keyevent KEYCODE_BACK; sleep 3; snap 6b-instalador-cancelado 1
+nao 5c-o-aviso-fechou-e-nao-insiste 'grep -qiE "A transferir|Mais tarde\b.*Atualizar|Continuar em segundo plano" $OUT/6b-instalador-cancelado.txt'
 
 # 5) página antiga (sem o aviso): o diálogo nativo continua a aparecer
 publica 1003 certa; limpa
