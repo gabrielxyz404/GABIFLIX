@@ -1,5 +1,5 @@
 // Início das apps («A · Cinema»): o primeiro ecrã é o destaque (carrossel de 5 recomendações) com os logótipos dos serviços e o que ficou a meio por cima da imagem;
-// por baixo ficam «Surpresa» (telemóvel) e a fila inteira de «Continuar a ver». Estilos em css/inicio.css, css/mac.css e css/inicio-a.css (tudo sob .fp-ini).
+// no telemóvel o que ficou a meio é um carrossel nesse ecrã e não há nada por baixo; no Mac e no tablet segue a fila inteira de «Continuar a ver». Estilos em css/inicio.css, css/mac.css e css/inicio-a.css (tudo sob .fp-ini).
 (function (w) {
     'use strict';
     var FP = w.FP, el = FP.el;
@@ -96,17 +96,7 @@
             svcTrack.appendChild(b); svcBtns.push({ b: b, c: s.color });
         });
         svcSec.appendChild(svcTrack);
-        if (!mac && svcBtns.length > RAIL) {   // telemóvel: cabem 5 logótipos; o «+N» abre os outros numa segunda linha
-            var more = el('button', 'fp-ini-more', '+' + (svcBtns.length - RAIL)); more.type = 'button'; more.setAttribute('data-fp', 'ini-more'); more.setAttribute('aria-expanded', 'false'); more.setAttribute('aria-label', FP.t('Mais serviços'));
-            more.addEventListener('click', function () {
-                var open = svcSec.classList.toggle('is-open');
-                more.setAttribute('aria-expanded', open ? 'true' : 'false'); more.textContent = open ? '\u2212' : '+' + (svcBtns.length - RAIL); more.setAttribute('aria-label', open ? FP.t('Menos serviços') : FP.t('Mais serviços'));
-                if (open && e0(more)) svcBtns[RAIL].b.focus();   // com o teclado, o foco segue para o primeiro que apareceu
-            });
-            svcTrack.appendChild(more);
-        }
-
-        // ---- Continuar a ver (só aqui, não nos serviços) ----
+        // ---- Continuar a ver em fila, por baixo do destaque (Mac e tablet; no telemóvel é o carrossel do primeiro ecrã) ----
         var cwSec = el('section', 'fp-ini-sec fp-nv-cw'); cwSec.hidden = true; cwSec.setAttribute('aria-label', FP.t('Continuar a ver'));
         cwSec.appendChild(el('h2', 'fp-ini-h', FP.t('Continuar a ver')));
         var cwBox = el('div', 'fp-ini-track fp-ini-cw'); cwSec.appendChild(cwBox);
@@ -123,25 +113,29 @@
             });
             cwSec.hidden = !list.length; page.classList.toggle('has-cw', !!list.length);
         }
-        paintContinue(); later(FP.on('library', paintContinue));
+        if (mac) { paintContinue(); later(FP.on('library', paintContinue)); }
 
-        // ---- o que ficou a meio, por cima do destaque: um no telemóvel, até três no Mac ----
+        // ---- o que ficou a meio, por cima do destaque: no telemóvel um carrossel (um cartão de cada vez), no Mac até três linhas ----
         var now = el('section', 'fp-ini-now'), nowSig = ''; now.hidden = true; now.setAttribute('aria-labelledby', 'fp-ini-now-h');
         var nowH = el('h2', 'fp-ini-now-h', FP.t('Continuar a ver')); nowH.id = 'fp-ini-now-h'; now.appendChild(nowH);
         var nowBox = el('div', 'fp-ini-now-list'); now.appendChild(nowBox);
         function paintNow() {
-            var list = FP.store.continueItems().slice(0, 3), k = list.map(function (it) { var c = FP.store.card(it); return [it._id, c.line2, Math.round(c.pct), FP.nm({ id: it._id, name: it.name })].join('~'); }).join('|');
+            var list = FP.store.continueItems().slice(0, mac ? 3 : 12), k = list.map(function (it) { var c = FP.store.card(it); return [it._id, c.line2, Math.round(c.pct), FP.nm({ id: it._id, name: it.name })].join('~'); }).join('|');
             now.hidden = !list.length; page.classList.toggle('has-now', !!list.length);
-            if (k === nowSig) { [].forEach.call(nowBox.children, function (n, i) { n._it = list[i]; }); return; }   // a biblioteca troca os objetos: a linha guarda o atual
+            if (k === nowSig) { [].forEach.call(nowBox.children, function (n, i) { n._it = list[i]; selo(n); }); return; }   // a biblioteca troca os objetos: a linha guarda o atual
             var had = nowBox.contains(document.activeElement) ? [].indexOf.call(nowBox.children, document.activeElement) : -1;
+            var x = nowBox.scrollLeft;
             nowSig = k; nowBox.textContent = '';
-            list.forEach(function (it) { nowBox.appendChild(nowRow(it)); });
+            list.forEach(function (it) { nowBox.appendChild(nowRow(it)); selo(nowBox.lastChild); });
+            nowBox.classList.toggle('is-many', list.length > 1); nowBox.scrollLeft = x;
             if (had >= 0 && nowBox.children.length) nowBox.children[Math.min(had, nowBox.children.length - 1)].focus();
         }
+        // o selo «1/3» das séries, que no telemóvel só existia na fila de baixo, passa para a miniatura do carrossel
+        function selo(n) { if (!mac) FP.progressBadge(n.firstChild, n._it); }
         paintNow(); later(FP.on('library', paintNow));
 
         var first = el('div', 'fp-ini-first'); first.appendChild(heroEl); first.appendChild(svcSec); first.appendChild(now); page.appendChild(first);
-        if (!mac && FP.surpresa && !FP.offline) { var sur = FP.surpresa.entry(false); later(sur._off); page.appendChild(sur); } page.appendChild(cwSec);
+        if (mac) page.appendChild(cwSec);
         if (mac) {   // Mac: ← → ↑ ↓ andam pelo destaque, pelos serviços e pelas capas de Continuar a ver; Enter abre. O mosaico só cresce com o foco do teclado enquanto a última interação foi do teclado
             var svcs = [].slice.call(svcTrack.querySelectorAll('.fp-ini-svc')), gridIndex = 0;
             svcs.forEach(function (b, i) { b.addEventListener('focus', function () { gridIndex = i; }); });
@@ -181,9 +175,7 @@
         };
     };
 
-    var RAIL = 5;   // logótipos que se veem no telemóvel antes do «+N»
     var SHUFFLE = 'M3 7h3.5c1.5 0 2.6.7 3.4 1.9l4.2 6.2c.8 1.2 1.9 1.9 3.4 1.9H21M3 17h3.5c1.5 0 2.6-.7 3.4-1.9M14.1 8.9C14.9 7.7 16 7 17.5 7H21M18.5 4.5 21 7l-2.5 2.5M18.5 14.5 21 17l-2.5 2.5';
-    function e0(b) { try { return b.matches(':focus-visible'); } catch (e) { return false; } }
     function nowRow(item) {
         var b = el('button', 'fp-ini-nowrow'); b.type = 'button'; b.setAttribute('data-fp', 'now'); b.setAttribute('data-id', item._id); b._it = item;
         var k = FP.store.card(item), name = FP.nm({ id: item._id, name: item.name }) || FP.t('Título');
@@ -283,9 +275,9 @@
         });
         if (N > 1) box.appendChild(pager);
         function src(m) { return m.background || FP.backdrop(m.id) || ''; }
-        // tamanho certo: o JustWatch serve o mesmo fundo em vários tamanhos (/s1440/, /s718/, /s332/); o telemóvel (390 px a 2x) usa 718 e o vidro desfocado 332; o Mac fica nos 1440.
+        // o JustWatch serve o mesmo fundo em vários tamanhos: fica o de 1440 também no telemóvel (o de 718 tinha de ser ampliado umas 6 vezes para encher um ecrã a 3x e ficava desfocado)
         function sized(u, n) { return u && /images\.justwatch\.com\/backdrop\/\d+\/s\d+\/img/.test(u) ? u.replace(/\/s\d+\/img/, '/s' + n + '/img') : u; }
-        function shown(m) { var u = src(m); return mac ? u : sized(u, 718); }
+        function shown(m) { return sized(src(m), 1440); }
         // o filme em alta de cada serviço (os mesmos dados de sempre); espera pela imagem (até 4 s) para o painel não aparecer antes dela
         var hiPri = true;
         function load(i) {
