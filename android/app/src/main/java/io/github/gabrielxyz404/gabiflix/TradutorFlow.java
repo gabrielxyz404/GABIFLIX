@@ -602,8 +602,8 @@ final class TradutorFlow {
     /** linhas do relatório ANALISE: o que se traduziu, com quê, quanto demorou e a RAM de pico (só números e rótulos; nunca títulos nem endereços) */
     static String reportBody(Result r, String problem, long t0) {
         long total = r.totalMs > 0 ? r.totalMs : SystemClock.elapsedRealtime() - t0;
-        return String.format(Locale.ROOT, "tradutor=Bergamot (Firefox) nativo arm64 modelo=%s\nfonte_en=%s hash_ficheiro=%s cache=%s\nfalas=%d traduzidas=%d musica=%d\ntempo_total_s=%.1f tempo_traduzir_s=%.1f carregar_modelo_s=%.1f ler_inglesa_s=%.1f descarregar_modelo_s=%.1f\nram_pico_mb=%d\n%s",
-                (r.modelVersion.isEmpty() ? "?" : r.modelVersion) + " lingua=" + r.lang, r.source == null ? "nenhuma" : r.source.label, r.hashMatch, r.cached, r.total, r.translated, r.skipped,
+        return String.format(Locale.ROOT, "tradutor=Bergamot en-%s (Firefox) nativo arm64 modelo=%s\nfonte_en=%s hash_ficheiro=%s cache=%s\nfalas=%d traduzidas=%d musica=%d\ntempo_total_s=%.1f tempo_traduzir_s=%.1f carregar_modelo_s=%.1f ler_inglesa_s=%.1f descarregar_modelo_s=%.1f\nram_pico_mb=%d\n%s",
+                r.lang, r.modelVersion.isEmpty() ? "?" : r.modelVersion, r.source == null ? "nenhuma" : r.source.label, r.hashMatch, r.cached, r.total, r.translated, r.skipped,
                 total / 1000.0, r.translateMs / 1000.0, r.loadMs / 1000.0, r.extractMs / 1000.0, r.modelMs / 1000.0, r.peakKb / 1024, problem == null ? "" : "problema=" + problem + "\n") + (r.trace == null ? "" : r.trace);
     }
 }

@@ -329,7 +329,8 @@ public class OfflineTest {
         assertFalse("já está", OfflineService.wantsModel(it, null, true));
         assertFalse("aparelho", OfflineService.wantsModel(it, "aparelho sem arm64", false));
         assertFalse("desligada", OfflineService.wantsModel(new JSONObject(it.toString()).put("traducao", false), null, false));
-        assertFalse("perfil alemão", OfflineService.wantsModel(new JSONObject(it.toString()).put("subLang", "de"), null, false));
+        assertTrue("perfil alemão", OfflineService.wantsModel(new JSONObject(it.toString()).put("subLang", "de"), null, false));
+        assertFalse("perfil inglês", OfflineService.wantsModel(new JSONObject(it.toString()).put("subLang", "en"), null, false));
         assertFalse("há português", OfflineService.wantsModel(new JSONObject(it.toString()).put("subsNone", false), null, false));
         assertFalse("sem inglês", OfflineService.wantsModel(new JSONObject(it.toString()).put("subs", new org.json.JSONArray()), null, false));
     }
