@@ -89,12 +89,9 @@ def main():
 
         fail = {"on": True}
         ctx, st, pg, errs, reqs = run(b, "phone", fail=fail)
-        pg.click("[data-fp=ini-surpresa]")
-        try: pg.wait_for_selector("[data-fp=surpresa-retry]", timeout=20000)
-        except Exception:
-            print("INFO sem «Tentar de novo»:", pg.evaluate("(function(){var s=document.querySelector('[data-fp=surpresa]');return [s?s.innerText.slice(0,200):null, scrollY, Object.keys(localStorage)]})()"), errs[:3], [u.split('/catalog/')[1] for u in reqs if '/catalog/' in u][-8:], flush=True)
-            pg.screenshot(path=f"{OUT}/{ENGINE}-phone-falha.png"); raise
-        pg.screenshot(path=f"{OUT}/{ENGINE}-phone-falha.png")
+        # o cartão está abaixo do primeiro ecrã: desliza até ele e deixa a página assentar antes de tocar (no WebKit as secções de cima só ganham a altura real ao chegar perto, e o cartão mexia entre o carregar e o largar)
+        pg.locator("[data-fp=ini-surpresa]").scroll_into_view_if_needed(); pg.wait_for_timeout(800)
+        pg.click("[data-fp=ini-surpresa]"); pg.wait_for_selector("[data-fp=surpresa-retry]", timeout=20000); pg.screenshot(path=f"{OUT}/{ENGINE}-phone-falha.png")
         fail["on"] = False; pg.click("[data-fp=surpresa-retry]")
         check("falha de rede: «Tentar de novo» recupera", bool(name_of(pg))); ctx.close()
 

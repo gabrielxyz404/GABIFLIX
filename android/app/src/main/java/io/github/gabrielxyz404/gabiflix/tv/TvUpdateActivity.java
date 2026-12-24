@@ -111,15 +111,18 @@ public class TvUpdateActivity extends TvBase {
     private TextView text(String s, float px, boolean semi, int color, int top) {
         TextView t = TvPecas.txt(this, s, px, semi, color);
         t.setPadding(0, Ui.du(this, top), 0, 0);
-        column.addView(t);
+        column.addView(t, fit());
         return t;
     }
+
+    /** à largura do texto: com a largura da coluna (o que o LinearLayout põe por omissão) o setMaxWidth não fazia nada */
+    private static LinearLayout.LayoutParams fit() { return new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT); }
 
     private TextView title(String s, float px) {
         TextView t = TvPecas.titulo(this, s, px);
         t.setLineSpacing(0, 0.98f);
         t.setMaxWidth(Ui.du(this, 800));   // não passa por cima do desenho do fundo
-        column.addView(t);
+        column.addView(t, fit());
         return t;
     }
 
@@ -193,10 +196,10 @@ public class TvUpdateActivity extends TvBase {
                 buttons(56, Tr.t("Instalar"), this::start, Tr.t("Mais tarde"), this::later);
                 break;
             default:
-                title(Tr.t("Há uma versão nova"), 104).setMaxWidth(Ui.du(this, 640));
+                title(Tr.t("Há uma versão nova"), 104).setMaxWidth(Ui.du(this, 620));   // em duas linhas, antes do poste do desenho (~800 de 1920)
                 int top = 36;
                 for (String line : ReleaseNotes.parse(release.body, Tr.lang())) {
-                    text("•   " + line, 34, false, 0xFFFFFFFF, top).setMaxWidth(Ui.du(this, 860));
+                    text("•   " + line, 34, false, 0xFFFFFFFF, top).setMaxWidth(Ui.du(this, 700));
                     top = 14;
                 }
                 buttons(56, Tr.t("Atualizar agora"), this::start, Tr.t("Mais tarde"), this::later);

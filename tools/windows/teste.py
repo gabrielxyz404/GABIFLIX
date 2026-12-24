@@ -658,7 +658,7 @@ def prova_traducao(pw):
     LEGENDAS.update({'tt0000013': [('en.srt', 'eng'), ('en2.srt', 'eng')], 'tt0000014': [('certa.srt', 'por'), ('en.srt', 'eng')]})
     st = mocks.State(); a = App('João tradução', extra=['--test-subs', BASE + '/addon']); ctx, page = a.connect(pw); mocks.install(ctx, st)
     ctx.add_init_script("localStorage.setItem('fp.auth2', JSON.stringify({key:'fake-auth-key',email:'tester@example.com'}))")
-    page.goto(UI + '#/settings?sec=leitor'); page.wait_for_timeout(5000); c = page.locator('[data-fp=set-traducaoAparelho]').first
+    page.goto(UI + '#/'); page.reload(); page.wait_for_timeout(4000); page.goto(UI + '#/settings?sec=leitor'); page.wait_for_timeout(5000); c = page.locator('[data-fp=set-traducaoAparelho]').first
     try: c.scroll_into_view_if_needed(timeout=5000); page.wait_for_timeout(500); page.screenshot(path=os.path.join(OUT, '55-definicao-traducao.png')); visivel = c.is_visible() and 'neste PC' in page.locator('.fp-sa-body').inner_text()
     except Exception as e: visivel = False; print('definição:', e)
     check('tradução: a definição aparece no Windows', visivel)
