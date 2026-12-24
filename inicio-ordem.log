@@ -1,0 +1,59 @@
+OK    2a telemovel: só as três secções, pela ordem 2a, e nada das filas antigas (Top 10, em alta, por serviço, cinemas) [['Destaque', 'Os teus serviços', 'Continuar a ver'], 0]
+OK    2a telemovel: 5 destaques (pontos), 9 serviços com logótipo e Continuar a ver [5, 9, 9, 2]
+OK    2a telemovel: a imagem do destaque cobre-o todo (cover, de lado a lado, no Mac ampliada para cortar as faixas laterais da origem, sem fundo a aparecer) [[0, 0, 390, 610], 390, 610, 'cover', 'rgb(11, 11, 15)']
+OK    2a telemovel: sem rolagem lateral, topo fixo colado ao cimo, sem desfoque, só o nome (sem cubo) e sem lupa (a pesquisa está na barra de baixo) [0, 'fixed', 'none', 'FramePlay']
+OK    2a telemovel: topo transparente sobre a imagem em cima 0
+OK    2a telemovel: sem caixa de vidro (painel sem fundo, sem contorno, sem canvas) e com degradê escuro por baixo do texto {'bg': 'rgba(0, 0, 0, 0)', 'bw': '0px', 'cv': False, 'grad': True, 'btn': 2, 'info': 'none', 'upper': False, 'tt': 'none', 'prim': 'rgb(244, 244, 246)', 'pgd': 'none'}
+OK    2a telemovel: etiqueta em letra normal, um só botão principal branco, «Mais tarde» secundário e sem botão «i»; sem indicador de pontos no telemóvel {'bg': 'rgba(0, 0, 0, 0)', 'bw': '0px', 'cv': False, 'grad': True, 'btn': 2, 'info': 'none', 'upper': False, 'tt': 'none', 'prim': 'rgb(244, 244, 246)', 'pgd': 'none'}
+OK    2a telemovel: sem backdrop-filter em nenhum sítio da página e sem canvas de vidro [False, 0]
+OK    2a telemovel: «Os teus serviços» inteira acima da barra de baixo, sem rolar (fundo da secção 642 <= barra 774 - 6) [['Os teus serviços', 514, 128], 774]
+OK    2a telemovel: o destaque cabe inteiro no ecrã (0..610, 610 px, 120 px a desvanecer por trás dos serviços) [['Destaque', 0, 610], 774, 120]
+/home/runner/work/GABIFLIX/GABIFLIX/tools/ui-propria-test/inicio_ordem.py:78: DeprecationWarning: Image.Image.getdata is deprecated and will be removed in Pillow 14 (2027-10-15). Use get_flattened_data instead.
+  ls = sorted(lum(q) for q in Image.open(io.BytesIO(pg.screenshot(clip=rr))).convert("RGB").getdata()); l90 = ls[int(len(ls) * 0.9)]; cr = 1.05 / (l90 + 0.05)
+OK    2a telemovel: texto do painel legível (contraste do branco, p90: 10.7 >= 4,5) [0.048]
+OK    2a telemovel: rolada, o topo fica fixo e 100 % opaco (opacidade 1, cor rgb(11, 11, 15)) [0, '1', 'rgb(11, 11, 15)']
+OK    2a telemovel: o menu abre 
+OK    2a telemovel: o cartão netflix abre a página do serviço #/servico/netflix
+OK    2a telemovel: o cartão cinemateca abre a página do serviço #/servico/cinemateca
+OK    2a telemovel: 0 erros na consola []
+OK    2a telemovel412: só as três secções, pela ordem 2a, e nada das filas antigas (Top 10, em alta, por serviço, cinemas) [['Destaque', 'Os teus serviços', 'Continuar a ver'], 0]
+OK    2a telemovel412: 5 destaques (pontos), 9 serviços com logótipo e Continuar a ver [5, 9, 9, 2]
+OK    2a telemovel412: a imagem do destaque cobre-o todo (cover, de lado a lado, no Mac ampliada para cortar as faixas laterais da origem, sem fundo a aparecer) [[0, 0, 412, 651], 412, 651, 'cover', 'rgb(11, 11, 15)']
+OK    2a telemovel412: sem rolagem lateral, topo fixo colado ao cimo, sem desfoque, só o nome (sem cubo) e sem lupa (a pesquisa está na barra de baixo) [0, 'fixed', 'none', 'FramePlay']
+OK    2a telemovel412: topo transparente sobre a imagem em cima 0
+OK    2a telemovel412: sem caixa de vidro (painel sem fundo, sem contorno, sem canvas) e com degradê escuro por baixo do texto {'bg': 'rgba(0, 0, 0, 0)', 'bw': '0px', 'cv': False, 'grad': True, 'btn': 2, 'info': 'none', 'upper': False, 'tt': 'none', 'prim': 'rgb(244, 244, 246)', 'pgd': 'none'}
+OK    2a telemovel412: etiqueta em letra normal, um só botão principal branco, «Mais tarde» secundário e sem botão «i»; sem indicador de pontos no telemóvel {'bg': 'rgba(0, 0, 0, 0)', 'bw': '0px', 'cv': False, 'grad': True, 'btn': 2, 'info': 'none', 'upper': False, 'tt': 'none', 'prim': 'rgb(244, 244, 246)', 'pgd': 'none'}
+OK    2a telemovel412: sem backdrop-filter em nenhum sítio da página e sem canvas de vidro [False, 0]
+OK    2a telemovel412: «Os teus serviços» inteira acima da barra de baixo, sem rolar (fundo da secção 683 <= barra 845 - 6) [['Os teus serviços', 555, 128], 845]
+OK    2a telemovel412: o destaque cabe inteiro no ecrã (0..651, 651 px, 120 px a desvanecer por trás dos serviços) [['Destaque', 0, 651], 845, 120]
+OK    2a telemovel412: texto do painel legível (contraste do branco, p90: 11.0 >= 4,5) [0.045]
+OK    2a telemovel412: rolada, o topo fica fixo e 100 % opaco (opacidade 1, cor rgb(11, 11, 15)) [0, '1', 'rgb(11, 11, 15)']
+OK    2a telemovel412: o menu abre 
+OK    2a telemovel412: o cartão netflix abre a página do serviço #/servico/netflix
+OK    2a telemovel412: o cartão cinemateca abre a página do serviço #/servico/cinemateca
+OK    2a telemovel412: 0 erros na consola []
+OK    2a mac: só as três secções, pela ordem 2a, e nada das filas antigas (Top 10, em alta, por serviço, cinemas) [['Destaque', 'Os teus serviços', 'Continuar a ver'], 0]
+OK    2a mac: 5 destaques (pontos), 9 serviços com logótipo e Continuar a ver [5, 9, 9, 2]
+OK    2a mac: a imagem do destaque cobre-o todo (cover, de lado a lado, no Mac ampliada para cortar as faixas laterais da origem, sem fundo a aparecer) [[-306, 0, 1800, 716], 1440, 716, 'cover', 'rgb(11, 11, 15)']
+OK    2a mac: sem rolagem lateral, topo fixo colado ao cimo, sem desfoque, só o nome (sem cubo) e sem lupa (a pesquisa está na barra de baixo) [0, 'fixed', 'none', 'FramePlay']
+OK    2a mac: topo transparente sobre a imagem em cima 0
+OK    2a mac: sem caixa de vidro (painel sem fundo, sem contorno, sem canvas) e com degradê escuro por baixo do texto {'bg': 'rgba(0, 0, 0, 0)', 'bw': '0px', 'cv': False, 'grad': True, 'btn': 2, 'info': 'none', 'upper': False, 'tt': 'none', 'prim': 'rgb(244, 244, 246)', 'pg': '2px'}
+OK    2a mac: etiqueta em letra normal, um só botão principal branco, «Mais tarde» secundário e sem botão «i»; indicador como fio de 2 px {'bg': 'rgba(0, 0, 0, 0)', 'bw': '0px', 'cv': False, 'grad': True, 'btn': 2, 'info': 'none', 'upper': False, 'tt': 'none', 'prim': 'rgb(244, 244, 246)', 'pg': '2px'}
+OK    2a mac: sem backdrop-filter em nenhum sítio da página e sem canvas de vidro [False, 0]
+OK    2a mac: o destaque deixa ver o início da secção seguinte sem rolar [716, [['Destaque', 0, 716], ['Os teus serviços', 610, 151], ['Continuar a ver', 795, 213]]]
+INFO imagem original 1440 x 750 cores das colunas a 3,10,20,50,80,90,97 %: [(47, 48, 48), (50, 52, 52), (87, 91, 96), (74, 77, 87), (105, 113, 129), (90, 98, 113), (83, 92, 105)]
+OK    2a mac: texto do painel legível (contraste do branco, p90: 12.2 >= 4,5) [0.036]
+OK    2a mac: rolado, o topo escurece por trás do nome (degradê que desvanece, sem faixa nem caixa) ['1', 'rgba(0, 0, 0, 0)']
+OK    2a mac: topo: «FramePlay» à esquerda, pesquisa e menu como ícones à direita, sem caixa (e o Tab segue essa ordem) {'lg': 73.5, 'lgR': 212.265625, 'fL': 1066, 'fR': 1366, 'mb': 1368, 'vw': 1440, 'sw': 1440, 'cw': 1440, 'sv': [140, 140, 140, 140, 140, 140, 140, 140, 140], 'baked': 0, 'kbd': '⌘F', 'href': '#/search', 'order': 'fp-ini-logo,fp-sur-pill,fp-sur-pill,fp-ini-find,fp-ini-round,fp-menu'}
+OK    2a mac: pesquisa com a dica ⌘F e ligação para #/search ['⌘F', '#/search']
+OK    2a mac: 9 serviços iguais, todos à vista (sem rolagem lateral na fila) e sem cartões cozidos em PNG [[140, 140, 140, 140, 140, 140, 140, 140, 140], 1440, 1440, 0]
+OK    2a mac: setas: a primeira dá foco a um serviço e → avança na fila (netflix -> disney) ['netflix', 'disney']
+OK    2a mac: setas: ↓ vai a Continuar a ver, ↑ volta aos serviços e depois ao destaque [True, True, True]
+OK    2a mac: Tab percorre 17 controlos, todos com anel de foco e nome [[], 17]
+OK    2a mac: menu, botões do destaque e nome têm pelo menos 36 px (o topo do Mac é mais fino) []
+OK    2a mac: o menu abre 
+OK    2a mac: o cartão netflix abre a página do serviço #/servico/netflix
+OK    2a mac: o cartão cinemateca abre a página do serviço #/servico/cinemateca
+OK    2a mac: 0 erros na consola []
+
+resultado: 54 de 54
