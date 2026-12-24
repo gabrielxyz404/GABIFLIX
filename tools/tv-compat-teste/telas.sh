@@ -19,9 +19,39 @@ res "--- capturas de ecrãs (telas.sh) ---"
 adb shell pm clear $PKG >/dev/null 2>&1; sleep 2
 
 # sem conta: ecrã de entrar, Mais Tarde a pedir entrada, Perfil a levar a entrar
+# (entrar em português nas capturas, onde o Android deixa escolher a língua só desta app: API 33+)
+adb shell cmd locale set-app-locales $PKG --locales pt-PT >/dev/null 2>&1
 tela_abre --es gfTestScreen login; espera TvLoginActivity 30; shot t-entrar 4
 key DPAD_DOWN; shot t-entrar-foco2 1; key DPAD_DOWN DPAD_DOWN; shot t-entrar-foco3 1
 tela_abre --es gfTestScreen criar; espera TvLoginActivity 30; shot t-criar-conta 3
+# conta por código (só com o comando), contra a API de mentira desta máquina e um código inventado: as teclas, um código que não serve e um que entra
+: > "$OUT/codigo.log"
+python3 -I "$(dirname "$0")/emuso_mock.py" 8002 "$OUT/codigo.log" & CPID=$!
+codigo_abre() { tela_abre --es gfTestApi http://10.0.2.2:8002/ --es gfTestScreen codigo; espera TvLoginActivity 30; sleep 4; }
+codigo_abre; shot t-entrar-codigo 1
+key DPAD_CENTER DPAD_RIGHT DPAD_CENTER DPAD_DOWN DPAD_CENTER; shot t-entrar-codigo-teclas 1   # escreve 2, 3 e a tecla por baixo do 3 (B)
+adb shell input text "ZZZZZZZZZ"; sleep 1; key DPAD_CENTER; sleep 3; shot t-entrar-codigo-errado 1
+if grep -q '^codeLogin 23BZZZZZZZZZ$' "$OUT/codigo.log"; then ok "código: as teclas do comando escrevem e o OK envia"; else mau "código: pedido errado ou em falta ($(tr '\n' ' ' < "$OUT/codigo.log"))"; fi
+if foco | grep -q TvLoginActivity; then ok "código: o que não serve deixa o ecrã aberto"; else mau "código: o ecrã fechou com um código errado ($(foco))"; fi
+key BACK; sleep 2; shot t-entrar-voltou 1
+if foco | grep -q TvLoginActivity; then ok "código: o Voltar volta ao ecrã do e-mail"; else mau "código: o Voltar fechou o ecrã ($(foco))"; fi
+codigo_abre; adb shell input text "DEMA2345ABCD"; sleep 1; key DPAD_CENTER; sleep 5
+if grep -q '^codeLogin DEMA2345ABCD' "$OUT/codigo.log" && ! foco | grep -q TvLoginActivity && viva; then ok "código: entra e fecha o ecrã de entrar"; else mau "código: não entrou ($(foco) $(tr '\n' ' ' < "$OUT/codigo.log"))"; fi
+shot t-entrar-codigo-entrou 3
+# o ecrã do código nas 5 línguas (API 33+): o título tem de sair na língua escolhida
+if [ "$(adb shell getprop ro.build.version.sdk | tr -d '\r')" -ge 33 ]; then
+  adb shell pm clear $PKG >/dev/null 2>&1; sleep 2
+  for par in "pt-PT|Entrar com código" "en-US|Sign in with a code" "es-ES|Entrar con código" "fr-FR|Se connecter avec un code" "de-DE|Mit Code anmelden"; do
+    l=${par%%|*}; titulo=${par#*|}
+    adb shell cmd locale set-app-locales $PKG --locales $l >/dev/null 2>&1
+    codigo_abre; shot t-entrar-codigo-lingua-$l 1
+    adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
+    if adb shell cat /sdcard/ui.xml | grep -qF "text=\"$titulo\""; then ok "código: ecrã em $l"; else mau "código: título em falta em $l (esperado: $titulo)"; fi
+  done
+fi
+kill $CPID 2>/dev/null
+adb shell pm clear $PKG >/dev/null 2>&1; sleep 2
+adb shell cmd locale set-app-locales $PKG --locales "" >/dev/null 2>&1
 tela_abre --ez gfTestLibrary true; espera TvSearchActivity 30; shot t-maistarde-semconta 5
 
 # perfis (sem rede, perfis de mentira): «Quem está a ver?» (3 perfis, foco no 1.º e depois no 2.º), «Cria o primeiro perfil», Definições > Perfis (N de 5), editar, folha dos avatares e a confirmação de apagar

@@ -33,25 +33,37 @@
             i.addEventListener('input', function () { clear(key); });
             wrap.appendChild(lb2); wrap.appendChild(i); wrap.appendChild(er); form.appendChild(wrap); fields[key] = { i: i, er: er }; return i;
         }
-        function clear(key) { var f = fields[key]; f.er.hidden = true; f.er.textContent = ''; f.i.removeAttribute('aria-invalid'); f.i.removeAttribute('aria-describedby'); f.i.classList.remove('is-bad'); formErr.hidden = true; }
+        function clear(key) { var f = fields[key]; f.er.hidden = true; f.er.textContent = ''; f.i.removeAttribute('aria-invalid'); if (key === 'code') f.i.setAttribute('aria-describedby', 'lg-code-help'); else f.i.removeAttribute('aria-describedby'); f.i.classList.remove('is-bad'); formErr.hidden = true; }
         function bad(key, msg) { var f = fields[key]; f.er.textContent = msg; f.er.hidden = false; f.i.setAttribute('aria-invalid', 'true'); f.i.setAttribute('aria-describedby', f.er.id); f.i.classList.add('is-bad'); }
         var email = field('email', 'email', FP.t('E-mail'), 'username'), pass = field('pass', 'password', FP.t('Palavra-passe'), 'current-password'), conf = field('conf', 'password', FP.t('Confirmar palavra-passe'), 'new-password');
-        var creating = false; fields.conf.i.parentNode.hidden = true;
+        // «Tenho um código»: quem foi convidado não tem e-mail nem palavra-passe, só o código (um campo e «Entrar»)
+        var code = field('code', 'text', FP.t('Código'), 'off'); code.autocapitalize = 'characters'; code.spellcheck = false; code.maxLength = 24; code.placeholder = 'XXXX-XXXX-XXXX'; code.setAttribute('autocorrect', 'off');
+        var codeHelp = el('div', 'lg-help', FP.t('Escreve ou cola o código que te deram.')); codeHelp.id = 'lg-code-help'; code.parentNode.insertBefore(codeHelp, fields.code.er); code.setAttribute('aria-describedby', codeHelp.id);
+        var creating = false, byCode = false; fields.conf.i.parentNode.hidden = true; code.parentNode.hidden = true;
         var formErr = el('div', 'lg-err lg-err-form'); formErr.setAttribute('role', 'alert'); formErr.setAttribute('data-fp', 'login-error'); formErr.hidden = true; form.appendChild(formErr);
         var btn = el('button', 'fp-intro-btn'); btn.type = 'submit'; btn.setAttribute('data-fp', 'login-submit');
         var spin = el('span', 'lg-spin'); spin.setAttribute('aria-hidden', 'true'); btn.appendChild(spin);
         var label = el('span', 'fp-intro-btn-label', FP.t('Entrar')); btn.appendChild(label);
         form.appendChild(btn);
         var busy = false;
-        function setBusy(on) { busy = on; btn.classList.toggle('is-busy', on); btn.setAttribute('aria-busy', on ? 'true' : 'false'); label.textContent = on ? FP.t(creating ? 'A criar a conta…' : 'A entrar…') : FP.t(creating ? 'Criar conta' : 'Entrar'); email.readOnly = pass.readOnly = conf.readOnly = on; }
+        function setBusy(on) { busy = on; btn.classList.toggle('is-busy', on); btn.setAttribute('aria-busy', on ? 'true' : 'false'); label.textContent = on ? FP.t(creating ? 'A criar a conta…' : 'A entrar…') : FP.t(creating ? 'Criar conta' : 'Entrar'); email.readOnly = pass.readOnly = conf.readOnly = code.readOnly = on; }
         function setMode(c) {
             creating = c; fields.conf.i.parentNode.hidden = !c; conf.value = ''; clear('email'); clear('pass'); clear('conf');
             pass.autocomplete = c ? 'new-password' : 'current-password'; label.textContent = FP.t(c ? 'Criar conta' : 'Entrar'); toggle.textContent = FP.t(c ? 'Já tenho conta' : 'Criar conta');
             page.classList.toggle('is-create', c);
+            alt.hidden = c;
+        }
+        function setByCode(on) {
+            if (creating) setMode(false);
+            byCode = on; clear('email'); clear('pass'); clear('code');
+            email.parentNode.hidden = pass.parentNode.hidden = on; code.parentNode.hidden = !on; toggle.hidden = on;
+            alt.textContent = FP.t(on ? 'Entrar com e-mail' : 'Tenho um código');
+            page.classList.toggle('is-code', on);
         }
         form.addEventListener('submit', function (e) {
             e.preventDefault();
             if (busy) return;
+            if (byCode) { sendCode(); return; }
             var em = email.value.trim(), pw = pass.value, first = null;
             clear('email'); clear('pass'); clear('conf');
             if (!em) { bad('email', FP.t('Escreve o teu e-mail.')); first = email; } else if (!/^\S+@\S+\.\S+$/.test(em)) { bad('email', FP.t('Esse e-mail não parece certo.')); first = email; }
@@ -64,11 +76,24 @@
                 setBusy(false); formErr.textContent = (ex && ex.message) || FP.t('Sem ligação. Tenta outra vez.'); formErr.hidden = false;
             });
         });
+        function sendCode() {
+            clear('code');
+            var n = FP.api.cleanCode(code.value).length;
+            if (n !== 12) { bad('code', FP.t(n ? 'O código tem 12 letras e números.' : 'Escreve o teu código.')); try { code.focus(); } catch (x) {} return; }
+            setBusy(true);
+            FP.api.codeLogin(code.value).then(function () { setBusy(false); FP.store.start(); FP.router.go('#/'); }, function (ex) {
+                setBusy(false);
+                if (ex && ex.api && ex.api.code === 13) { bad('code', ex.message); try { code.focus(); } catch (x) {} return; }
+                formErr.textContent = (ex && ex.message) || FP.t('Sem ligação. Tenta outra vez.'); formErr.hidden = false;
+            });
+        }
+        var alt = el('button', 'lg-alt', FP.t('Tenho um código')); alt.type = 'button'; alt.setAttribute('data-fp', 'login-code-mode');
+        alt.addEventListener('click', function () { if (!busy) { setByCode(!byCode); if (byCode) try { code.focus(); } catch (x) {} } });
         var toggle = el('button', 'fp-intro-skip', FP.t('Criar conta')); toggle.type = 'button'; toggle.setAttribute('data-fp', 'login-toggle');
         toggle.addEventListener('click', function () { if (!busy) setMode(!creating); });
         var skip = el('button', 'fp-intro-skip', FP.t('Continuar sem conta')); skip.type = 'button';
         skip.addEventListener('click', function () { FP.router.go('#/'); });
-        content.appendChild(form); content.appendChild(toggle); content.appendChild(skip);
+        content.appendChild(form); content.appendChild(alt); content.appendChild(toggle); content.appendChild(skip);
         page.appendChild(head); page.appendChild(content);
         // sem foco automático: no telemóvel abria logo o teclado por cima do ecrã
         return { el: page };

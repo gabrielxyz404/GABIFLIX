@@ -126,7 +126,7 @@
         return close;
     };
     // confirmação simples (Apagar): devolve o fecho
-    FP.confirmBox = function (text, okLabel, onOk, id) {
+    FP.confirmBox = function (text, okLabel, onOk, id, other) {
         var old = document.getElementById('fp-pf-confirm'); if (old) old.remove();
         var root = el('div', 'fp-pf-modal'); root.id = 'fp-pf-confirm'; root.setAttribute('data-fp', id || 'confirm');
         var card = el('div', 'fp-pf-modal-card is-small'); card.setAttribute('role', 'alertdialog'); card.setAttribute('aria-modal', 'true');
@@ -138,7 +138,9 @@
         no.addEventListener('click', close); yes.addEventListener('click', function () { close(); onOk(); });
         root.addEventListener('click', function (e) { if (e.target === root) close(); });
         document.addEventListener('keydown', key, true);
-        row.appendChild(no); row.appendChild(yes); card.appendChild(row); root.appendChild(card); document.body.appendChild(root); try { no.focus({ preventScroll: true }); } catch (e) {}
+        row.appendChild(no);
+        if (other) { var mid = el('button', 'fp-pf-btn', other.label); mid.type = 'button'; mid.setAttribute('data-fp', 'confirm-other'); mid.addEventListener('click', function () { close(); other.fn(); }); row.appendChild(mid); }
+        row.appendChild(yes); card.appendChild(row); root.appendChild(card); document.body.appendChild(root); try { no.focus({ preventScroll: true }); } catch (e) {}
     };
 
     // ---------- «Quem está a ver?» ----------

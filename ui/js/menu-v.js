@@ -32,7 +32,7 @@
 
     FP.menuV = function (pop, close) {
         pop.replaceChildren(); pop.className = 'fp-menu fp-mv-a';
-        var si = FP.api.signedIn(), mail = si ? (FP.api.email() || FP.t('Conta')) : FP.t('Utilizador anónimo'), n = counts(), list = items(close);
+        var si = FP.api.signedIn(), mail = si ? (FP.api.label() || FP.t('Conta')) : FP.t('Utilizador anónimo'), n = counts(), list = items(close);
         function go(it) { return function () { close(); it.fn(); }; }
         {
             pop.appendChild(el('div', 'fp-mv-handle'));

@@ -18,6 +18,11 @@
 .lg .fp-intro-input:read-only { opacity: .7; }
 .lg-err { font-size: 13px; line-height: 1.35; color: #FF8A8A; }
 .lg-err[hidden] { display: none; }
+.lg-help { font-size: 13px; line-height: 1.35; color: #a1a1aa; }
+.lg-f[hidden], .lg .fp-intro-skip[hidden], .lg-alt[hidden] { display: none; }
+.lg .fp-intro-input[name="code"] { text-transform: uppercase; letter-spacing: .06em; }
+.lg-alt { min-height: 52px; margin-top: 12px; border-radius: 12px; border: 1px solid #6b6b78; background: #16161C; color: #F4F4F6; font: 600 16px Outfit, Inter, system-ui, sans-serif; cursor: pointer; }
+.lg-alt:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 .lg-err-form { padding: 10px 12px; border-radius: 10px; background: rgba(255,107,107,.12); }
 .lg .fp-intro-btn { position: relative; gap: 10px; height: 52px; margin-top: 4px; border: 0; border-radius: 12px; background: #F4F4F6; box-shadow: none; font: inherit; }
 .lg .fp-intro-btn .fp-intro-btn-label { font: 600 16px Outfit, Inter, system-ui, sans-serif; }

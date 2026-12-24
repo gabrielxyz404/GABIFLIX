@@ -62,6 +62,14 @@ final class Conta {
     private static SharedPreferences prefs(Context c) { return c.getSharedPreferences("gf-tv", Context.MODE_PRIVATE); }
     static String authKey(Context c) { return prefs(c).getString("authKey2", null); }
     static String email(Context c) { return prefs(c).getString("email2", null); }
+    /** o que se mostra como conta: o e-mail; nas contas por código (sem e-mail), o nome que o dono lhes deu */
+    static String label(Context c) {
+        String e = email(c);
+        if (e == null) return "";
+        if (!e.isEmpty()) return e;
+        String n = prefs(c).getString("name2", "");
+        return n.isEmpty() ? Tr.t("Convidado") : n;
+    }
     static boolean loggedIn(Context c) { return authKey(c) != null; }
     /** só nos testes: a conta de mentira de testLogin (não passa por «Quem está a ver?») */
     static boolean isTestLogin(Context c) { return "teste".equals(authKey(c)); }
@@ -98,6 +106,14 @@ final class Conta {
     /** cria a conta no servidor próprio (só e-mails autorizados) e entra */
     static void register(Context c, String email, String password) throws Exception {
         saveSession(c, postTo("register", new JSONObject().put("type", "Register").put("email", email).put("password", password)), email);
+    }
+
+    /** conta por código de convite (sem e-mail nem palavra-passe): a 1.ª vez cria-a, depois entra nela */
+    static void codeLogin(Context c, String code) throws Exception {
+        JSONObject res = postTo("codeLogin", new JSONObject().put("type", "CodeLogin").put("code", code));
+        saveSession(c, res, "");
+        JSONObject user = res.getJSONObject("result").optJSONObject("user");
+        if (user != null) prefs(c).edit().putString("name2", user.optString("name", "")).apply();
     }
 
     private static void saveSession(Context c, JSONObject res, String email) throws Exception {

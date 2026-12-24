@@ -17,7 +17,7 @@ EXTRAS = ['Início', 'Filmes', 'Séries', 'Nos cinemas', 'Clássicos', 'Tudo', '
           'Reality show', 'Ação e aventura', 'Animação', 'Comédia', 'Crime', 'Documentário', 'Drama', 'Família', 'Fantasia', 'História', 'Terror', 'Música e musical', 'Romance', 'Ficção científica', 'Desporto', 'Thriller e mistério', 'Guerra', 'Western',
           'Ação', 'Aventura', 'Biografia', 'Film-noir', 'Concursos', 'Música', 'Musical', 'Mistério', 'Notícias', 'Curta-metragem', 'Talk-show', 'Suspense', 'Adulto', 'Super-heróis', 'Infantil', 'Adolescentes', 'Novela', 'Guerra e política',
           'Ficção científica e fantasia', 'Telefilme', 'Anime', '%d título', '%d títulos', '%d título escolhido', '%d títulos escolhidos', 'Remover %d título?', 'Remover %d títulos?',
-          'A sessão acabou. Entra outra vez.', 'E-mail ou palavra-passe errados.', 'Esta conta não está autorizada no FramePlay.', 'Demasiadas tentativas. Tenta daqui a 15 minutos.', 'Já existe uma conta com este e-mail. Usa «Entrar».']
+          'A sessão acabou. Entra outra vez.', 'E-mail ou palavra-passe errados.', 'Esta conta não está autorizada no FramePlay.', 'Demasiadas tentativas. Tenta daqui a 15 minutos.', 'Já existe uma conta com este e-mail. Usa «Entrar».', 'Esse código não serve. Confirma-o ou pede um novo.']
 
 def java_hash(s):
     b = s.encode('utf-16-be'); h = 0
@@ -31,14 +31,29 @@ def esc(t):
     t = t.replace('\\', '\\\\').replace("'", "\\'").replace('"', '\\"').replace('&', '&amp;').replace('<', '&lt;').replace('\n', '\\n')
     return ('\\' + t) if t[:1] in ('@', '?', ' ') else t
 
+def literais(src, i, so_primeiro):
+    """textos literais da chamada que começa em src[i] (logo a seguir ao parêntese): todos, também os de um «cond ? "a" : "b"»; em Tr.f só os do 1.º argumento (o formato)"""
+    out, nivel = [], 0
+    for m in re.compile(r'"((?:[^"\\]|\\.)*)"|[(),]').finditer(src, i):
+        t = m.group(0)
+        if t == '(': nivel += 1
+        elif t == ')':
+            if not nivel: break
+            nivel -= 1
+        elif t == ',':
+            if so_primeiro and not nivel: break
+        elif not nivel: out.append(m.group(1).replace('\\"', '"'))
+    return out
+
 def usados():
     out = []
     for f in glob.glob(JAVA + '/**/*.java', recursive=True):
         if f.endswith('/Tr.java'): continue
         src = open(f, encoding='utf-8').read()
-        for m in re.finditer(r'Tr\.[tf]\(\s*"((?:[^"\\]|\\.)*)"', src):
-            k = m.group(1).replace('\\"', '"')
-            if k not in out: out.append(k)
+        textos = [k for m in re.finditer(r'Tr\.([tf])\(', src) for k in literais(src, m.end(), m.group(1) == 'f')]
+        # mensagens de erro da conta: só são traduzidas ao mostrar (Tr.t(variavel)); uma nova sem tradução também falha
+        if f.endswith('/ContaErro.java'): textos += [k for m in re.finditer(r'new ContaErro\(', src) for k in literais(src, m.end(), False)]
+        out += [k for k in textos if k and k not in out]
     return out
 
 def xml(ling, chaves, trad):
@@ -52,7 +67,7 @@ def xml(ling, chaves, trad):
 def main():
     trad = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'traducoes.json'), encoding='utf-8'))
     chaves = sorted(set(usados()) | set(EXTRAS))
-    falta = [k for k in chaves if k not in trad]
+    falta = [k for k in chaves if k not in trad or len(trad[k]) != len(LINGUAS) or not all(v.strip() for v in trad[k])]
     if falta:
         print('sem tradução:', *falta, sep='\n  '); return 1
     nomes = {}

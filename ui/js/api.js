@@ -15,6 +15,7 @@
         if (c === 3) return FP.t('Esta conta não está autorizada no FramePlay.');
         if (c === 4) return FP.t('A palavra-passe tem de ter entre 8 e 200 caracteres.');
         if (c === 5) return FP.t('Já existe uma conta com este e-mail. Usa «Entrar».');
+        if (c === 13) return FP.t('Esse código não serve. Confirma-o ou pede um novo.');
         if (c === 429 || (e && e.status === 429)) return FP.t('Demasiadas tentativas. Tenta daqui a 15 minutos.');
         return FP.t('Sem ligação. Tenta outra vez.');
     }
@@ -36,13 +37,24 @@
             throw e;
         });
     }
-    function enter(method, body, email) {
+    function enter(method, body, email, extra) {
         return post(method, body).then(function (r) {
             if (!r || !r.authKey) throw new Error('sem chave');
+            var u = r.user || {};
             auth = { key: r.authKey, email: email };
+            if (extra) { auth.id = u._id || ''; auth.name = u.name || ''; auth.guest = true; auth.code = extra.code; auth.ver = u.codeVer || 0; }   // o código fica só neste aparelho, junto da sessão
             FP.ls.setJSON(KEY, auth);
             return auth;
         }, function (e) { var x = new Error(errText(e)); x.api = e && e.api; throw x; });
+    }
+    // XXXX-XXXX-XXXX (aceita colado com ou sem hífenes, espaços e em minúsculas)
+    function cleanCode(v) { return String(v || '').toUpperCase().replace(/[\s\-\u2010-\u2015]/g, ''); }
+    // o que a conta diz de si: dono, nome (contas por código) e se o código guardado neste aparelho ainda é o atual
+    function learn(u) {
+        var next = Object.assign({}, auth);
+        if (u.admin || next.admin) next.admin = !!u.admin;
+        if (u.guest) { next.guest = true; next.id = u._id; next.name = u.name || ''; if (next.ver !== u.codeVer) delete next.code; }
+        if (JSON.stringify(next) !== JSON.stringify(auth)) { auth = next; FP.ls.setJSON(KEY, auth); }
     }
     function pid() { return FP.profiles ? FP.profiles.id() : ''; }
     function lib(b) { var p = pid(); if (!p) return Promise.reject(new Error('sem perfil')); return call('datastoreGet', Object.assign({ collection: 'libraryItem', profileId: p }, b)); }
@@ -56,6 +68,24 @@
         errText: errText,
         login: function (email, password) { return enter('login', { type: 'Login', email: email, password: password, facebook: false }, email); },
         register: function (email, password) { return enter('register', { type: 'Register', email: email, password: password }, email); },
+        // conta por código (sem e-mail nem palavra-passe): a 1.ª vez cria-a, depois entra nela
+        codeLogin: function (code) { var c = cleanCode(code); return enter('codeLogin', { type: 'CodeLogin', code: c }, '', { code: (c.match(/.{1,4}/g) || []).join('-') }); },
+        cleanCode: cleanCode,
+        isGuest: function () { return !!(auth && auth.guest); },
+        myCode: function () { return (auth && auth.code) || ''; },
+        /** o que se mostra como conta: o e-mail, ou o nome das contas por código */
+        label: function () { return auth ? auth.email || auth.name || FP.t('Convidado') : ''; },
+        /** identifica a conta neste aparelho (nunca se mostra) */
+        owner: function () { return auth ? auth.email || auth.id || '' : ''; },
+        // convites: só o dono os vê (o servidor é que manda; isto só decide se a linha aparece). Fica guardado com a sessão para não piscar.
+        isAdmin: function () { return !!(auth && auth.admin); },
+        refreshUser: function () { var mine = auth; return api.getUser().then(function (u) { if (auth === mine && u) learn(u); }); },
+        inviteCreate: function (note) { return call('inviteCreate', { type: 'InviteCreate', note: note }); },
+        inviteList: function () { return call('inviteList', { type: 'InviteList' }); },
+        inviteCancel: function (id) { return call('inviteCancel', { type: 'InviteCancel', id: id }); },
+        inviteRename: function (id, note) { return call('inviteRename', { type: 'InviteRename', id: id, note: note }); },
+        inviteRenew: function (id, endSessions) { return call('inviteRenew', { type: 'InviteRenew', id: id, endSessions: endSessions }); },
+        inviteBlock: function (id) { return call('inviteBlock', { type: 'InviteBlock', id: id }); },
         logout: function () {
             if (FP.emUso) FP.emUso.stop();
             auth = null;

@@ -38,6 +38,10 @@ html[data-fp-app="mac"][data-fp-rt] .fp-ini-pblur { display: none; }
 html[data-fp-app="mac"][data-fp-ct] { --fp-t2: #D0D0D8; --fp-t3: #BDBDC7; --fp-line: rgba(244, 244, 246, 0.3); }
 html[data-fp-app="mac"][data-fp-ct] :focus-visible { outline: 3px solid #fff !important; outline-offset: 3px; }
 html[data-fp-app="mac"][data-fp-ct] .fp-menu { border-color: rgba(255, 255, 255, 0.5); }
+/* «Adicionar addon»: o campo já tem anel arredondado na caixa (:focus-within); o outline reto do input saía por dentro dela */
+html[data-fp-app="mac"] .fp-ap-field input:focus-visible { outline: none !important; }
+html[data-fp-app="mac"][data-fp-ct] .fp-ap-field:focus-within { box-shadow: inset 0 0 0 3px #fff; }
+@media (prefers-contrast: more) { html[data-fp-app="mac"] .fp-ap-field:focus-within { box-shadow: inset 0 0 0 3px #fff; } }
 
 /* ---------- Definições e Addons no Mac (D14): coluna com largura confortável, texto mínimo de 13 px ---------- */
 html[data-fp-app="mac"] .fp-set.fp-sa { width: 100%; max-width: 720px; margin: 0 auto; padding-left: 28px; }

@@ -10,6 +10,9 @@ Interface própria do FramePlay: JS e CSS simples, sem build, servidos tal como 
 
 - Ecrãs da UI nova: Início, ficha, Pesquisar, Mais Tarde, Definições (conta, zoom da interface e, na app Android, o Teste de legendas), Addons, login/intro e Página não encontrada.
 
+## Contas por código de convite
+No ecrã de entrada, «Tenho um código»: um campo e «Entrar» (sem e-mail nem palavra-passe; colar com ou sem hífenes). O código fica guardado no aparelho junto da sessão: Definições > Conta > «O meu código» mostra-o e copia-o (para entrar na TV ou noutro aparelho); essas contas mostram o nome que o dono lhes deu. Em Definições > Conta, a linha «Convites» aparece só ao dono (`admin` em `getUser`): criar, ver o código uma única vez, mudar o nome, cancelar, «Novo código» e «Bloquear», sempre com confirmação. Servidor: `cloudflare/contas/README.md`. TV: `tv/TvLoginActivity` («Tenho um código», teclado próprio). Prova: `tools/ui-propria-test/convites.py`.
+
 ## Módulos
 `api.js` (conta própria FramePlay, Cloudflare), `addons.js` (manifestos, fontes, Cinemeta), `sources.js` (filtros e ordem iguais aos da TV), `store.js` (biblioteca e progresso), `player.js` (ponte nativa), `scale.js` (zoom da interface e `FP.settings`), `router.js`, `shell.js`, vistas `v-*.js`. Os ícones são de traço próprio (`FP.line`, em `shell.js`).
 

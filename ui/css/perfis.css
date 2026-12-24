@@ -33,7 +33,7 @@
 .fp-pf-modal { position: fixed; inset: 0; z-index: 400; display: flex; align-items: flex-end; justify-content: center; background: rgba(0,0,0,.62); }
 .fp-pf-modal-card { width: 100%; max-width: 460px; box-sizing: border-box; background: #17171d; border-radius: 22px 22px 0 0; padding: 22px 20px calc(22px + env(safe-area-inset-bottom, 0px)); }
 .fp-pf-modal-t { font-size: 20px; font-weight: 700; margin-bottom: 18px; text-wrap: balance; }
-.fp-pf-modal-row { display: flex; gap: 12px; justify-content: flex-end; }
+.fp-pf-modal-row { display: flex; flex-wrap: wrap; gap: 12px; justify-content: flex-end; }
 .fp-pf-avgrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
 .fp-pf-avbtn { all: unset; cursor: pointer; border-radius: 22%; border: 3px solid transparent; }
 .fp-pf-avbtn .fp-pf-av { width: 100%; aspect-ratio: 1; }
@@ -78,3 +78,18 @@
 .fp-mv-o .fp-pf-av { width: 52px; height: 52px; }
 .fp-mv-o span.n { max-width: 64px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .fp-mv-o:focus-visible { outline: 2px solid #fff; }
+/* Definições > Convites (só o dono) */
+.fp-inv-new { display: flex; flex-direction: column; gap: 12px; padding: 16px; border-radius: 14px; background: var(--fp-s2); text-align: center; }
+.fp-inv-new[hidden] { display: none; }
+.fp-inv-new .fp-pfs-acts { justify-content: center; }
+.fp-inv-code { font: 700 clamp(22px, 7.4vw, 36px)/1.2 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; letter-spacing: .02em; color: #fff; white-space: nowrap; user-select: all; -webkit-user-select: all; }
+[data-fp="convites"] .fp-pfs-back { min-height: 44px; align-self: flex-start; }
+.fp-inv-row { display: flex; flex-direction: column; gap: 10px; padding: 12px 4px; }
+.fp-inv-row + .fp-inv-row { border-top: 1px solid var(--fp-line); }
+.fp-inv-d { min-width: 0; }
+.fp-inv-d .fp-pfs-r { display: flex; flex-wrap: wrap; column-gap: 10px; white-space: normal; }
+.fp-inv-row[data-state="active"] .fp-pfs-r span + span, .fp-inv-row[data-state="inuse"] .fp-pfs-r span + span { color: #86efac; }
+.fp-inv-row[data-state="blocked"] .fp-pfs-r span + span { color: #ff8a8a; }
+.fp-inv-acts, .fp-inv-rename { display: flex; flex-wrap: wrap; gap: 8px; }
+.fp-inv-rename .fp-pf-input { flex: 1 1 180px; width: auto; height: 44px; }
+.fp-inv-row .fp-pf-btn { min-height: 44px; padding: 0 14px; font-size: 14px; }
