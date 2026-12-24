@@ -43,26 +43,44 @@ Limites: a comparação apanha cópia de texto e de ficheiros, não apanha códi
 
 ## 2. Dúvida: escrito para ficar igual à app de então
 
-Entre 1 e 7/12 a interface própria (`ui/`) foi escrita para ficar igual, píxel a píxel, à app de então, que era o Stremio Web compilado com camadas próprias (`gabiflix/*.js`, `*.css`). Cerca de 1470 linhas dos commits dessa fase («paridade», «idênticos») ainda existem. Não há texto igual ao do Stremio, mas o histórico não separa o que imitava o Stremio do que imitava as camadas próprias.
+Entre 1 e 7/12 a interface própria (`ui/`) foi escrita para ficar igual, píxel a píxel, à app de então (Stremio Web compilado com camadas próprias). O histórico não separa o que imitava o Stremio do que imitava as camadas próprias. Por decisão do dono (24/12) isso não se aceita como está.
 
-| Ficheiro | Linhas dessa fase / total |
+**Estado (24/12): na web da pública, os módulos em dúvida foram escritos de raiz** a partir de `publica/especificacao/`, por quem não viu o código antigo (registo em `publica/SALA-LIMPA.md`): `store.js`, `shell.js`, `menu-v.js`, `v-addons.js`, `v-library.js`, `v-login.js`, `toast.js`, `fp.js`, `api.js`, `addons.js`, `player.js`, `router.js`, `app.js`, `v-home.js`, `data.js`, `v-detail.js`, `sources.js`, `v-fontes.js`, `v-search.js`, `v-misc.js`, `base.css`, `detail.css`, `fontes.css`, `search.css`, `addons.css`, `maistarde.css`. A privada não mudou.
+
+### Medição sobre a montagem pública
+
+`proveniencia.py` sobre um repositório feito só com o resultado de `montar.py --web` (94 ficheiros):
+
+| Prova | Resultado |
 |---|---|
-| `ui/js/store.js` | 213 / 549 |
-| `ui/css/detail.css` | 199 / 578 |
-| `ui/js/v-detail.js` | 161 / 957 |
-| `ui/js/v-search.js` | 127 / 460 |
-| `ui/js/sources.js` | 90 / 207 |
-| `ui/js/v-addons.js` | 81 / 482 |
-| `ui/js/shell.js` | 74 / 255 (inclui a barra de cima e o menu) |
-| `ui/js/fp.js` | 72 / 169 |
-| `ui/js/addons.js` | 64 / 139 |
-| `ui/js/player.js` | 59 / 120 |
-| `ui/css/base.css`, `search.css`, `router.js`, `api.js`, `data.js` | 48, 47, 34, 34, 30 |
-| restantes | menos de 25 cada |
+| Ficheiros iguais byte a byte a um do Stremio | 2: a licença GPL e a letra Twemoji |
+| Sequências de 25 símbolos iguais | 16 de 60 ficheiros; fora o `service-worker.js`, nenhum passa de 6% (declarações CSS correntes e uma expressão no `scale.js`) |
+| Caminhos SVG iguais | 0 de 40 |
+| Regras CSS com 4+ declarações iguais | 5, todas genéricas |
+| Nomes de classes iguais | 1 (`woff2`) |
+| Textos iguais nas traduções | palavras soltas; nenhum com 30 ou mais letras |
 
-Ficha, pesquisa, Início e páginas de serviço da app antiga eram camadas próprias (`gabiflix/detail.js`, `search.js`, `home.js`); a entrada, a janela de diálogo, os avisos, a barra, o menu, os addons e o «Mais tarde» eram ecrãs do Stremio.
+O `service-worker.js` dá 100% porque o corpo de comparação inclui o do primeiro commit do projecto, que já era este worker próprio («desligado», escrito para substituir o do Stremio). O código do `stremio-web` não tem `skipWaiting`.
 
-Também em dúvida: a lista de episódios vistos (`EpisodeFlow.java:369` em diante, `store.js:351` em diante). O formato é o do Stremio (ver 3); o histórico não diz se o código foi escrito só a partir do formato ou a olhar para o do `stremio-core` (noutra linguagem, não comparável por texto).
+### O que resta da fase de 1 a 7/12 na pública, ficheiro a ficheiro
+
+Linhas que vêm de commits dessa fase e ainda vão na montagem (`git blame`). Contar linhas não diz que sejam cópia; a última coluna é a avaliação pelo que o histórico mostra.
+
+| Ficheiro | Linhas da fase / total | O que é | Reescrever? |
+|---|---|---|---|
+| `js/continuar.js` | 182 / 209 | «Continuar a ver como na Netflix»: regras próprias do projecto | não |
+| `js/fontes.js` | 200 / 300 | «Cartões por qualidade», desenho próprio, par do `SourceItem.java` | não |
+| `js/v-settings.js` | 60 / 215 | página de Definições própria («ui-propria 2») e limpeza do Stremio | não; dúvida baixa nas filas de opções, que seguem as definições que a app já tinha |
+| `js/scale.js` | 42 / 43 | zoom da interface: técnica própria (reescreve os `@media`); o nome `interfaceScale` é o do perfil antigo | não; dúvida baixa |
+| `css/variants.css` | 23 / 25 | mosaicos das Definições, desenho próprio posterior | não |
+| `css/settings.css` | 6 / 10 | base das Definições, do mesmo desenho | não |
+| `css/service.css` | só letras e animações | as regras das páginas de serviço saem na montagem; ficam `@font-face` da Inter e `@keyframes` | não |
+| `index.html` | 13 / 30 | etiquetas `meta`, `link` e `script` | não |
+| `inicio.css`, `mac.css`, `aspeto.css`, `abertura.css`, `perfis.css` | 0 | | não |
+
+Conclusão: **não é preciso uma terceira sala limpa para a web da pública.**
+
+Fora da web, mantém-se uma dúvida: a lista de episódios vistos em `EpisodeFlow.java` (vai dentro da APK, usada pela app da TV). O formato é o do Stremio (ver 3); o histórico não diz se o código foi escrito só a partir do formato. Na web o equivalente (`store.js`) já é novo, e `tools/publica/provar_vistos.js` cruza os dois. Reescrever a parte Java quando se fizer a TV pública. O Java, o Swift e o C# não entram nesta medição da montagem web.
 
 ## 3. Compatível com o protocolo ou formato (não é código deles)
 
@@ -78,6 +96,6 @@ Sem coincidências além das genéricas e sem commit de origem no Stremio: leito
 
 ## Trabalho que falta, por ordem
 
-1. Secção 1: feito na pública (ver acima).
-2. Secção 2 (decisão do dono, 24/12: não é aceite como está): reescrever tudo a partir de uma especificação do comportamento (`publica/especificacao/`), por quem não viu o código antigo. Primeiro os ecrãs que eram do Stremio (barra, menu, addons, lista) e o armazenamento.
-3. O texto «deriva do Stremio Web» do «Sobre» e o `README.md` ficam até isso acabar.
+1. Secções 1 e 2: feito na web da pública (ver acima).
+2. `EpisodeFlow.java` (vistos), com a TV pública.
+3. O texto «deriva do Stremio Web» do «Sobre» e o `README.md`: ficam até o dono decidir, depois de um parecer sobre a licença.

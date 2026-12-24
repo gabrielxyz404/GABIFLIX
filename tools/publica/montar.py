@@ -137,7 +137,7 @@ def sem_regras(t):
 
 # CSS antigo dos ecrãs reescritos (barra, menu, addons, Mais tarde, ficha, fontes, pesquisa, não encontrada): não se lê, sai por seletor. Vai tudo o que aponta para uma classe
 # «fp-…» que já nenhum código da pública usa, mais os nomes que o código novo ou o que fica continuam a usar mas que agora têm desenho próprio
-REESCRITOS = re.compile(r'\.fp-(?:menu|mv|mt|logo|search-input|d|dp|dm|fs|sheet|detail|search|nf|s)(?![a-z0-9])|\[data-fp-d[wp]|data-fp-route="(?:detail|notfound|search)"')
+REESCRITOS = re.compile(r'\.fp-(?:menu|mv|mt|logo|search-input|d|dp|dm|fs|sheet|detail|search|nf|s)(?![a-z0-9])|\[data-fp-d[wp]|data-fp-route="(?:detail|notfound|search|servico)"')
 
 
 def nomes_usados(ui):

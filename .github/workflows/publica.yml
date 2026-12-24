@@ -1,6 +1,7 @@
 name: Edição pública - compilar e provar (sem publicar)
 
-# Só compila e guarda como artefacto de teste. NUNCA publica nada: sem releases, sem Pages, sem segredos, e o token só lê o repositório.
+# Compila a APK de TESTE (arm64), experimenta-a num emulador e deixa-a, com as fotos, num ramo de saída próprio (apk-teste-publica-<n.º>).
+# NUNCA publica a app: sem releases, sem Pages, sem segredos; só o último trabalho (entregar) escreve no repositório, e só nesse ramo.
 # Prova: a pública não tem nomes nem ficheiros de marcas (publica/marcas.json) e a privada deste ramo é igual à da main.
 on:
   push:
@@ -44,7 +45,7 @@ jobs:
       - name: APK pública
         run: |
           rm -rf android/app/build
-          FRAMEPLAY_EDICAO=publica gradle -p android assembleRelease --no-daemon
+          FRAMEPLAY_EDICAO=publica FRAMEPLAY_ABIS=arm64-v8a FRAMEPLAY_VERSION_NAME="0.1-teste.$GITHUB_RUN_NUMBER" FRAMEPLAY_VERSION_CODE="$GITHUB_RUN_NUMBER" gradle -p android assembleRelease --no-daemon
           cp android/app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/FramePlay-publica-teste.apk"
       - name: A pública não tem marcas, tem id e nome próprios
         run: |
@@ -62,3 +63,81 @@ jobs:
             ${{ runner.temp }}/FramePlay-publica-teste.apk
             ${{ runner.temp }}/web-publica
           retention-days: 7
+
+  emulador:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: APKs para o emulador (x86_64)
+        run: |
+          FRAMEPLAY_ABIS=x86_64 gradle -p android assembleRelease --no-daemon
+          cp android/app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/privada.apk"
+          rm -rf android/app/build
+          FRAMEPLAY_EDICAO=publica FRAMEPLAY_BENCH=1 FRAMEPLAY_ABIS=x86_64 FRAMEPLAY_VERSION_NAME="0.1-teste.$GITHUB_RUN_NUMBER" FRAMEPLAY_VERSION_CODE="$GITHUB_RUN_NUMBER" gradle -p android assembleRelease --no-daemon
+          cp android/app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/publica.apk"
+      - name: Vídeo de prova e servidor
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
+          pip install websocket-client pillow >/dev/null
+          mkdir -p /tmp/media
+          ffmpeg -loglevel error -f lavfi -i testsrc2=size=1280x720:rate=30 -f lavfi -i sine=frequency=330 -t 90 -c:v libx264 -preset veryfast -pix_fmt yuv420p -c:a aac /tmp/media/prova.mkv
+          nohup python3 tools/audio-integra/server.py /tmp/media 8000 >/tmp/server.out 2>&1 &
+      - name: KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: Emulador de telemóvel
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          script: timeout 1500 python3 tools/publica/emulador.py "$RUNNER_TEMP/privada.apk" "$RUNNER_TEMP/publica.apk" "$RUNNER_TEMP/fotos" "0.1-teste.$GITHUB_RUN_NUMBER"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: publica-emulador
+          path: ${{ runner.temp }}/fotos
+          retention-days: 7
+
+  entregar:
+    needs: [publica, emulador]
+    if: always() && needs.publica.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: publica-teste
+          path: apk
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: publica-emulador
+          path: saida/fotos
+      - name: Ramo de saída (novo em cada corrida, sem histórico)
+        env:
+          TOKEN: ${{ github.token }}
+          EMULADOR: ${{ needs.emulador.result }}
+        run: |
+          mkdir -p saida && cp apk/FramePlay-publica-teste.apk saida/
+          cd saida
+          { echo "commit: $GITHUB_SHA"; echo "versão: 0.1-teste.$GITHUB_RUN_NUMBER (arm64-v8a)"; echo "emulador: $EMULADOR"; sha256sum FramePlay-publica-teste.apk; } > LEIAME.txt
+          git init -q -b x && git add -A
+          git -c user.name=ci -c user.email=ci@x commit -qm "APK pública de teste $GITHUB_RUN_NUMBER"
+          git push "https://x-access-token:$TOKEN@github.com/$GITHUB_REPOSITORY.git" "x:apk-teste-publica-$GITHUB_RUN_NUMBER"

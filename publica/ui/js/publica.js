@@ -234,7 +234,8 @@
         var page = el('main', 'fp-sobre'); page.setAttribute('data-fp', 'sobre');
         page.appendChild(el('p', null, FP.t('O FramePlay é um leitor: não aloja nem fornece filmes, séries ou fontes. O que vês vem dos addons que juntares.')));
         page.appendChild(el('p', null, FP.t('O FramePlay é software livre, distribuído sob a licença GPL versão 2. Toca num componente para ler a licença.')));
-        page.appendChild(el('p', 'fp-sobre-teste', FP.t('Edição pública de teste')));
+        var versao = /GabiFlixApp\/(?:mac\/)?([\w.\-]+)/.exec(navigator.userAgent);   // a das apps; no navegador não há
+        page.appendChild(el('p', 'fp-sobre-teste', FP.t('Edição pública de teste') + (versao ? ' · ' + versao[1] : '')));
         // atribuição pedida pelo TMDB, só com o nosso servidor das fichas ligado (o texto é o deles, em inglês; o logótipo oficial falta juntar)
         if (FP.TMDB_URL) page.appendChild(el('p', null, 'This product uses the TMDB API but is not endorsed or certified by TMDB.'));
         page.appendChild(el('h2', null, FP.t('Componentes')));
