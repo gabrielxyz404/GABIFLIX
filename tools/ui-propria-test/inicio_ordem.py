@@ -22,6 +22,14 @@ def ctx_for(b, prof, w, h, dpr):
         for host in ("images.metahub.space", "images.justwatch.com"):
             c.route(f"https://{host}/**", lambda r: r.continue_())
     return c
+def fila_cw(pg):
+    """A fila «Continuar a ver» fica abaixo do primeiro ecrã e as capas são lazy (o WebKit só as pede ao chegar perto): desliza até lá, espera por elas e volta ao topo."""
+    pg.wait_for_selector(".fp-nv-cw .fp-nv-wide", state="attached", timeout=25000)
+    pg.evaluate("document.querySelector('.fp-nv-cw').scrollIntoView({block:'center'})")
+    try: pg.wait_for_selector(".fp-nv-wide img.is-ready", timeout=25000)
+    except Exception:
+        print("INFO capas:", pg.evaluate("[scrollY, innerHeight, [].map.call(document.querySelectorAll('.fp-nv-wide'), function(c){var r=c.getBoundingClientRect(), i=c.querySelector('img'); return [Math.round(r.top), Math.round(r.height), i && i.complete, i && i.naturalWidth, i && i.getAttribute('src')]})]"), flush=True); raise
+    pg.evaluate("window.scrollTo(0,0)")
 def lum(c):
     f = lambda v: (v / 255 / 12.92) if v / 255 <= 0.03928 else (((v / 255) + 0.055) / 1.055) ** 2.4
     return 0.2126 * f(c[0]) + 0.7152 * f(c[1]) + 0.0722 * f(c[2])
@@ -39,7 +47,7 @@ with sync_playwright() as p:
     for N in "a":
         for prof, w, h, dpr, nome in [("phone", 390, 844, 2, "telemovel"), ("phone", 412, 915, 2, "telemovel412"), ("mac", 1440, 900, 1, "mac")]:
             c = ctx_for(b, prof, w, h, dpr); pg = c.new_page(); errs = []; collect_errors(pg, errs); t = f"2{N} {nome}"
-            pg.goto(f"{BASE}/ui/index.html#/"); pg.wait_for_selector(".fp-ini-hero:not(.is-loading) .fp-ini-bg", timeout=30000); pg.wait_for_selector(".fp-ini-svc img.fp-lg", timeout=25000); pg.wait_for_selector(".fp-nv-wide img.is-ready", timeout=25000)
+            pg.goto(f"{BASE}/ui/index.html#/"); pg.wait_for_selector(".fp-ini-hero:not(.is-loading) .fp-ini-bg", timeout=30000); pg.wait_for_selector(".fp-ini-svc img.fp-lg", timeout=25000); fila_cw(pg)
             pg.evaluate("document.querySelector('.fp-ini-hero')._stop()")
             pg.wait_for_function("(function(){var i=document.querySelector('.fp-ini-bg');return i&&i.complete&&i.naturalWidth>0})()", timeout=25000); pg.wait_for_timeout(2000)
             m = pg.evaluate(M); names = [s[0] for s in m["secs"]]
