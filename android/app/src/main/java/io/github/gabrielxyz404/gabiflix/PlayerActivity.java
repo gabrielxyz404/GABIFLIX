@@ -888,8 +888,8 @@ public class PlayerActivity extends Activity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        String ui = getIntent().getStringExtra("gfUiLang");
-        if (ui != null && !ui.isEmpty()) Textos.lingua(this, ui);   // a língua da app (a do site); na TV não vem e vale a do perfil (Tr)
+        String uiL = getIntent().getStringExtra("gfUiLang");
+        if (uiL != null && !uiL.isEmpty()) Textos.lingua(this, uiL);   // a língua da app (a do site); na TV não vem e vale a do perfil (Tr)
         perfT0 = SystemClock.elapsedRealtime();
         android.util.Log.i("GFLIFE", "PlayerActivity.onCreate recriada=" + (savedInstanceState != null));   // a prova de que uma mudança de configuração não recria o player
         url = getIntent().getStringExtra(EXTRA_URL);
