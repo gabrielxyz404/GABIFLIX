@@ -4,7 +4,7 @@ contraste do nome sobre uma imagem clara, sem rede e sem saltos, e as 5 línguas
 import io, os, sys
 from PIL import Image
 from playwright.sync_api import sync_playwright
-import common
+import common, mocks
 from common import new_ctx, collect_errors, BASE, UA_AND, UA_MAC
 ENGINE = os.environ.get("ENGINE", "chromium"); OUT = os.environ.get("OUT", "/tmp/login"); os.makedirs(OUT, exist_ok=True)
 res = []
@@ -54,7 +54,7 @@ with sync_playwright() as p:
         tabs = pg.evaluate("[].map.call(document.querySelectorAll('.lg [role=tablist] [role=tab]'),function(e){var c=document.getElementById(e.getAttribute('aria-controls'));return [e.textContent,e.tabIndex,c&&c.getAttribute('role'),c&&c.getAttribute('aria-labelledby')===e.id]})")
         check(f"{t}: três separadores, só o escolhido no Tab, cada um com o seu painel", tabs == [["Entrar", 0, "tabpanel", True], ["Criar conta", -1, "tabpanel", True], ["Código de convite", -1, "tabpanel", True]], tabs)
         check(f"{t}: um botão principal à vista", pg.locator(".lg-go:visible").count() == 1 and pg.inner_text(".lg-go:visible") == "Entrar")
-        check(f"{t}: sem «Continuar sem conta» e sem «Voltar» quando se abre direto", "sem conta" not in pg.inner_text(".lg") and pg.locator("[data-fp=login-back]").count() == 0)
+        check(f"{t}: só três caminhos (sem «Continuar sem conta» nem «Voltar»)", "sem conta" not in pg.inner_text(".lg") and pg.locator("[data-fp=login-back]").count() == 0)
         check(f"{t}: campos com etiqueta ligada", pg.evaluate("[].every.call(document.querySelectorAll('.lg-l'),function(l){return l.htmlFor&&document.getElementById(l.htmlFor)})"))
         auto = pg.evaluate("['login-email','login-pass','reg-email','reg-pass','reg-conf'].map(function(f){var i=document.querySelector('[data-fp='+f+']');return [i.type,i.getAttribute('autocomplete'),!!i.name,!!i.form]})")
         check(f"{t}: preenchimento automático (username, current-password, new-password) em formulários separados", auto == [["email", "username", True, True], ["password", "current-password", True, True], ["email", "username", True, True], ["password", "new-password", True, True], ["password", "new-password", True, True]] and pg.locator(".lg form").count() == 3, auto)
@@ -120,14 +120,50 @@ with sync_playwright() as p:
     check("a entrar…: botão ocupado, campos só de leitura, separadores parados", pg.inner_text(".lg-go:visible") == "A entrar…" and pg.get_attribute("[data-fp=login-submit]", "aria-busy") == "true" and pg.evaluate("document.querySelector('[data-fp=login-email]').readOnly") and selected(pg) == ["tab-entrar"])
     ctx.close()
 
-    # ---------- «Voltar» para quem veio de dentro da app ----------
-    w, h, ua, touch, _ = SIZES["mac1280"]
-    common.PROFILES["ln"] = dict(viewport={"width": w, "height": h}, user_agent=ua, device_scale_factor=1, is_mobile=touch, has_touch=touch)
-    ctx, st = new_ctx(b, "ln", native=False); pg = ctx.new_page()
-    pg.goto(f"{BASE}/ui/index.html#/settings"); pg.wait_for_selector("[data-fp=set-logout]", timeout=25000); pg.click("[data-fp=set-logout]"); pg.wait_for_selector("[data-fp=login-back]", timeout=10000)
-    pg.click("[data-fp=login-back]"); pg.wait_for_timeout(600)
-    check("de «Iniciar sessão» há «Voltar», e volta a onde se estava (ninguém fica preso)", pg.evaluate("location.hash") == "#/settings", pg.evaluate("location.hash"))
-    ctx.close()
+    # ---------- sem sessão: só há a Entrada ----------
+    ESPIA = """(function(){window.__fora=[];new MutationObserver(function(){var v=document.getElementById('view');if(v)[].forEach.call(v.children,function(c){if(!c.classList.contains('lg'))window.__fora.push(c.className)});
+      [].forEach.call(document.querySelectorAll('.fp-top,.fp-bnav'),function(n){if(!n.hidden&&n.getBoundingClientRect().height)window.__fora.push(n.className)})}).observe(document,{childList:true,subtree:true})})();"""
+    ROTAS = ("#/", "#/settings", "#/library", "#/search?search=x", "#/servico/netflix", "#/detail/movie/tt0133093", "#/addons", "#/perfis", "#/transferencias", "#/trailers", "#/nao-existe")
+    def nova(prof, auth=False, st=None, ini=None):
+        ctx, st = new_ctx(b, prof, native=False, st=st)
+        ctx.add_init_script(ESPIA)
+        if auth: ctx.add_init_script("if(!localStorage.getItem('fp.t')){localStorage.setItem('fp.t','1');localStorage.setItem('fp.auth2',JSON.stringify({key:'fake-auth-key',email:'dono@exemplo.test'}))}")
+        if ini: ctx.add_init_script(ini)
+        pg = ctx.new_page(); errs = []; collect_errors(pg, errs); return ctx, st, pg, errs
+    ev = lambda pg: pg.evaluate("[location.hash, !!document.querySelector('#view > .lg'), window.__fora.slice(0,3)]")
+    for prof in ("phone", "mac"):
+        for rota in ROTAS:
+            ctx, st, pg, errs = nova(prof); pg.goto(f"{BASE}/ui/index.html{rota}"); pg.wait_for_selector("#view > .lg", timeout=25000); pg.wait_for_timeout(500)
+            check(f"{prof} sem sessão {rota}: abre na Entrada, sem mostrar nada da app antes", ev(pg) == ["#/login", True, []] and not errs, [ev(pg), errs[:1]]); ctx.close()
+        # ligação direta: entra e vai ter onde pediu
+        ctx, st, pg, errs = nova(prof); pg.goto(f"{BASE}/ui/index.html#/settings"); pg.wait_for_selector("[data-fp=login-email]", timeout=25000)
+        pg.fill("[data-fp=login-email]", "autorizado@exemplo.test"); pg.fill("[data-fp=login-pass]", "palavra-passe-1")
+        pg.evaluate("FP.api.login = FP.api.register; 0"); pg.click("[data-fp=login-submit]"); pg.wait_for_selector("[data-fp=set-logout]", timeout=20000)
+        check(f"{prof}: depois de entrar volta ao endereço pedido", pg.evaluate("location.hash") == "#/settings", pg.evaluate("location.hash"))
+        # terminar sessão: fica na Entrada, o Voltar não sai dela e o próximo a entrar começa no Início
+        pg.click("[data-fp=set-logout]"); pg.wait_for_selector("#view > .lg"); pg.fill("[data-fp=login-email]", "a@b.pt")
+        pg.go_back(); pg.wait_for_timeout(600)
+        check(f"{prof}: depois de sair, o Voltar não mostra a app e não apaga o que se escreveu", pg.evaluate("location.hash") == "#/login" and pg.locator("#view > .lg").count() == 1 and pg.input_value("[data-fp=login-email]") == "a@b.pt", pg.evaluate("location.hash"))
+        check(f"{prof}: «Voltar» da app na Entrada ({'não faz nada' if prof == 'mac' else 'devolve ao Android'})", pg.evaluate("window.gfBack()") == (True if prof == "mac" else "none"))
+        pg.fill("[data-fp=login-email]", "autorizado@exemplo.test"); pg.fill("[data-fp=login-pass]", "palavra-passe-1"); pg.evaluate("FP.api.login = FP.api.register; 0"); pg.click("[data-fp=login-submit]"); pg.wait_for_timeout(2000)
+        check(f"{prof}: depois de uma sessão terminada entra-se pelo princípio (perfis e Início), não pelo ecrã de antes", pg.evaluate("location.hash") in ("#/", "", "#/perfis") and pg.evaluate("FP.profiles.after") in ("", "#/", None) and pg.locator("#view > .lg").count() == 0, pg.evaluate("location.hash")); ctx.close()
+        # com sessão: nunca passa pela Entrada, com ou sem rede
+        for nome, url in (("ligação direta", "#/settings"), ("sem rede (cópia da app)", "?gfoff=1#/")):
+            ctx, st, pg, errs = nova(prof, auth=True)
+            if "gfoff" in url: ctx.route("https://**/*", lambda r: r.abort())
+            pg.goto(f"{BASE}/ui/index.html{url}"); pg.wait_for_timeout(2500)
+            h = pg.evaluate("location.hash")
+            check(f"{prof} com sessão, {nome}: não vai à Entrada", pg.locator("#view > .lg").count() == 0 and h == ("#/transferencias" if "gfoff" in url else "#/settings"), h); ctx.close()
+    ctx, st, pg, errs = nova("phone"); pg.goto(f"{BASE}/ui/index.html?gfoff=1#/"); pg.wait_for_selector("#view > .lg", timeout=25000)
+    check("sem sessão e sem rede: Entrada", ev(pg)[0] == "#/login"); ctx.close()
+    # sessão recusada pelo servidor (bloqueada pelo dono ou terminada noutro aparelho)
+    ctx, st, pg, errs = nova("phone", auth=True)
+    def recusa(route):
+        if route.request.method == "OPTIONS": return route.fallback()
+        route.fulfill(status=200, headers={**mocks.CORS, "content-type": "application/json"}, body='{"error":{"message":"sessão","code":1}}')
+    ctx.route("**/api/datastore*", recusa); ctx.route("**/api/getUser*", recusa); ctx.route("**/api/profile*", recusa)
+    pg.goto(f"{BASE}/ui/index.html#/"); pg.wait_for_selector("#view > .lg", timeout=25000); pg.wait_for_timeout(800)
+    check("sessão recusada: vai para a Entrada e a sessão guardada é apagada", pg.evaluate("location.hash") == "#/login" and pg.evaluate("localStorage.getItem('fp.auth2')") is None); ctx.close()
 
     # ---------- tamanhos ----------
     for t, (w, h, ua, touch, forma) in SIZES.items():
@@ -181,9 +217,9 @@ with sync_playwright() as p:
     # ---------- sem rede e sem saltos ----------
     for t in ("tel412", "mac1440"):
         ctx, st, pg, errs = abrir(b, t, route=sem_rede); pg.wait_for_timeout(500)
-        a = pg.evaluate("(()=>{var r=document.querySelector('.lg-pic svg').getBoundingClientRect();return [r.width,r.height]})()")
+        a = pg.evaluate("(()=>{var r=document.querySelector('.lg-own').getBoundingClientRect();return [r.width,r.height]})()")
         y0 = pg.evaluate("document.querySelector('.lg-tabs').getBoundingClientRect().top")
-        check(f"{t} sem rede: ilustração própria no lugar da imagem", pg.locator(".lg-photo").count() == 0 and a[0] > 200 and a[1] >= 250, a)
+        check(f"{t} sem rede: ilustração própria no lugar da imagem", pg.locator(".lg-photo").count() == 0 and pg.evaluate("document.querySelector('.lg-own').naturalWidth") > 0 and a[0] > 200 and a[1] >= 250, a)
         pg.screenshot(path=f"{OUT}/{t}-sem-rede.png"); ctx.close()
         ctx, st, pg, errs = abrir(b, t, route=branco); pg.wait_for_selector(".lg-photo.is-ready", timeout=8000)
         y1 = pg.evaluate("document.querySelector('.lg-tabs').getBoundingClientRect().top")

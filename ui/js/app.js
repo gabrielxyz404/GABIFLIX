@@ -20,7 +20,7 @@
         if (closePop()) return true;
         if (FP.app !== 'mac') return 'none';
         var path = location.hash.replace(/^#/, '').split('?')[0];
-        if (path === '' || path === '/') return true;   // Início: não há para onde voltar
+        if (path === '' || path === '/' || !FP.api.signedIn()) return true;   // Início e Entrada: não há para onde voltar
         FP.router.back();
         return true;
     };

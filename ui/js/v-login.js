@@ -7,17 +7,8 @@
     var EYE = 'M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12zM12 9.2a2.8 2.8 0 1 0 0 5.6 2.8 2.8 0 0 0 0-5.6z';
     var EYE_OFF = 'M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12zM4 4l16 16';
     var PASTE = 'M9 4.5h6v2.5H9zM9 5.5H6.5A1.5 1.5 0 0 0 5 7v12.5A1.5 1.5 0 0 0 6.500 21h11a1.5 1.5 0 0 0 1.500-1.500V7a1.5 1.500 0 0 0-1.500-1.500H15';
-    var BACK = 'M15 5l-7 7 7 7';
-    // cinema ao ar livre ao anoitecer, desenhado aqui: não pede nada à rede e ocupa o mesmo espaço que a imagem
-    var ART = '<svg viewBox="0 0 1200 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">'
-        + '<defs><linearGradient id="lg-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#141a33"/><stop offset=".62" stop-color="#33385c"/><stop offset=".8" stop-color="#8a5560"/></linearGradient></defs>'
-        + '<rect width="1200" height="900" fill="url(#lg-sky)"/>'
-        + '<g fill="#dfe3f2"><circle cx="110" cy="90" r="2.500"/><circle cx="260" cy="210" r="2"/><circle cx="420" cy="70" r="2"/><circle cx="905" cy="120" r="2.500"/><circle cx="1085" cy="60" r="2"/><circle cx="1010" cy="255" r="2"/><circle cx="170" cy="330" r="1.500"/></g>'
-        + '<path d="M0 610Q260 520 520 600T1200 560V900H0z" fill="#1b1d30"/>'
-        + '<rect x="404" y="262" width="392" height="230" rx="10" fill="#e9e6de"/><path d="M566 332v90l78-45z" fill="#E50914"/>'
-        + '<path d="M448 492v150M752 492v150" stroke="#0e0f18" stroke-width="12"/>'
-        + '<path d="M0 690Q330 615 640 672T1200 650V900H0z" fill="#0e0f18"/>'
-        + '<g fill="#232539"><circle cx="420" cy="712" r="25"/><path d="M378 790q4-52 42-52t42 52z"/><circle cx="520" cy="728" r="22"/><path d="M484 796q4-46 36-46t36 46z"/><circle cx="742" cy="708" r="24"/><path d="M702 784q4-50 40-50t40 50z"/></g></svg>';
+    // sem rede: o cinema ao ar livre (a mesma família de ilustração do aviso de versão nova); vai com a app e ocupa o mesmo espaço que a imagem do dia
+    var ART = 'img/entrada-fundo.webp';
     // o destaque do primeiro serviço que o tiver (data/destaques.json, os mesmos dados do Início); sem rede fica a ilustração
     function photo(box) {
         var list = (FP.SERVICES || []).slice(0, 5);
@@ -35,14 +26,6 @@
             }, function () { next(i + 1); });
         })(0);
     }
-    // de onde se veio (para o «Voltar»: no Mac e no Windows não há botão do sistema à vista). A rota dos perfis não conta: sem sessão devolve para aqui.
-    var from = '';
-    w.addEventListener('hashchange', function (e) {
-        if (!/#\/login/.test(e.newURL || '')) return;
-        var h = (e.oldURL || '').split('#')[1] || '';
-        from = /^\/(login|perfis)/.test(h) ? '' : '#' + (h || '/');
-    });
-
     // limpa o que se escreveu ou colou: maiúsculas, sem hífenes nem espaços; se vier a frase de partilha inteira, tira de lá o código
     function codeOf(text) {
         var t = String(text || ''), m = /(?:^|[^A-Za-z0-9])([A-Za-z0-9]{4})[\-\u2010-\u2015]([A-Za-z0-9]{4})[\-\u2010-\u2015]([A-Za-z0-9]{4})(?![A-Za-z0-9])/.exec(t);
@@ -53,17 +36,12 @@
     FP.router.add('login', function () {
         var page = el('main', 'lg'), busy = false, panes = {}, tabs = {}, order = ['entrar', 'criar', 'convite'], cur = 'entrar';
 
-        var art = el('div', 'lg-art'), pic = el('div', 'lg-pic'); pic.setAttribute('aria-hidden', 'true'); pic.innerHTML = ART; art.appendChild(pic); photo(pic);
+        var art = el('div', 'lg-art'), pic = el('div', 'lg-pic'); pic.setAttribute('aria-hidden', 'true'); var own = el('img', 'lg-own'); own.alt = ''; own.draggable = false; own.decoding = 'async'; own.onerror = function () { own.remove(); }; own.src = ART;
+        pic.appendChild(own); art.appendChild(pic); photo(pic);
         art.appendChild(el('div', 'lg-veil'));
         var brand = el('div', 'lg-brand');
         var wm = el('h1', 'fp-ini-wm fp-login-wm'); wm.setAttribute('aria-label', 'FramePlay'); wm.setAttribute('translate', 'no'); wm.appendChild(el('span', 'fp-ini-wm-a', 'Frame')); wm.appendChild(el('span', 'fp-ini-wm-b', 'Play'));
         brand.appendChild(wm); brand.appendChild(el('p', 'lg-line', FP.t('Os teus filmes e séries, num só sítio'))); art.appendChild(brand);
-        if (from) {
-            var back = button('lg-back', 'login-back'); back.setAttribute('aria-label', FP.t('Voltar')); back.title = FP.t('Voltar'); back.appendChild(FP.svg(BACK, 24, false, 2));
-            back.addEventListener('click', function () { FP.router.back(); });
-            art.appendChild(back);
-        }
-
         var panel = el('div', 'lg-panel'), box = el('div', 'lg-box'), list = el('div', 'lg-tabs'); list.setAttribute('role', 'tablist');
         panel.appendChild(box); box.appendChild(list);
         page.appendChild(art); page.appendChild(panel);
@@ -112,7 +90,7 @@
             // envia; o erro da conta aparece junto ao campo a que diz respeito (onde = { código: campo }) ou por cima do botão
             p.send = function (promise, onde) {
                 p.setBusy(true);
-                promise().then(function () { p.setBusy(false); FP.store.start(); FP.router.go('#/'); }, function (ex) {
+                promise().then(function () { p.setBusy(false); FP.store.start(); FP.router.go(FP.router.entered()); }, function (ex) {
                     p.setBusy(false);
                     var key = onde && ex && ex.api && onde[ex.api.code], msg = (ex && ex.message) || FP.t('Sem ligação. Tenta outra vez.');
                     if (key) { p.bad(key, msg); try { p.fields[key].i.focus(); } catch (x) {} return; }

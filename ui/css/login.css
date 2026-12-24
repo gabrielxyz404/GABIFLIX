@@ -2,7 +2,8 @@
 .lg { position: relative; flex: 1; display: flex; flex-direction: column; min-height: calc(100 * var(--vh)); min-height: calc(100 * var(--dvh)); background: var(--fp-bg); padding-bottom: var(--lg-under, 0px); }
 /* o degradê por baixo do nome é medido em px: garante o contraste sobre imagens claras em qualquer altura */
 .lg-art { --lg-solid: 100px; --lg-clear: 240px; position: relative; flex: none; height: calc(40 * var(--vh)); height: calc(40 * var(--dvh)); min-height: 250px; overflow: hidden; background: #141a33; }
-.lg-pic, .lg-pic svg, .lg-photo, .lg-veil { position: absolute; inset: 0; width: 100%; height: 100%; }
+.lg-pic, .lg-own, .lg-photo, .lg-veil { position: absolute; inset: 0; width: 100%; height: 100%; }
+.lg-own { object-fit: cover; object-position: 78% 40%; }
 .lg-photo { object-fit: cover; opacity: 0; transition: opacity .4s ease; }
 .lg-photo.is-ready { opacity: 1; }
 .lg-veil { background: linear-gradient(0deg, var(--fp-bg) 0, rgba(var(--fp-bg-rgb), .88) 24px, rgba(var(--fp-bg-rgb), .82) var(--lg-solid), rgba(var(--fp-bg-rgb), 0) var(--lg-clear)); }
@@ -10,8 +11,6 @@
 .lg .fp-login-wm { margin: 0; padding-bottom: .12em; font-size: 42px; line-height: 1; }
 .lg .fp-login-wm span { font: inherit; letter-spacing: inherit; }
 .lg-line { margin: 8px 0 0; font: 400 16px/1.4 Outfit, Inter, system-ui, sans-serif; color: rgba(255,255,255,.86); text-wrap: balance; }
-.lg-back { position: absolute; z-index: 1; top: calc(var(--safe-area-inset-top, 0px) + 8px); left: 12px; display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; border: 0; border-radius: 50%; background: rgba(var(--fp-bg-rgb), .72); color: #fff; cursor: pointer; }
-html[data-fp-app="mac"] .lg-back { top: 40px; }   /* por baixo dos botões da janela */
 
 .lg-panel { padding: 14px 24px calc(var(--safe-area-inset-bottom, 0px) + 28px); }
 .lg-box { width: 100%; max-width: 420px; margin: 0 auto; }
@@ -20,7 +19,7 @@ html[data-fp-app="mac"] .lg-back { top: 40px; }   /* por baixo dos botões da ja
 .lg-tab[aria-selected="true"] { color: #fff; }
 .lg-tab[aria-selected="true"]::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 3px; border-radius: 3px 3px 0 0; background: #E50914; }
 .lg-tabs.is-busy .lg-tab { cursor: default; }
-.lg-tab:focus-visible, .lg-eye:focus-visible, .lg-paste:focus-visible, .lg-go:focus-visible, .lg-link:focus-visible, .lg-back:focus-visible { outline: 2px solid #fff; outline-offset: 2px; border-radius: 8px; }
+.lg-tab:focus-visible, .lg-eye:focus-visible, .lg-paste:focus-visible, .lg-go:focus-visible, .lg-link:focus-visible { outline: 2px solid #fff; outline-offset: 2px; border-radius: 8px; }
 .lg-form { display: flex; flex-direction: column; gap: 14px; }
 .lg-form[hidden], .lg-err[hidden], .lg-hint:empty { display: none; }
 .lg-f { display: flex; flex-direction: column; gap: 7px; }
