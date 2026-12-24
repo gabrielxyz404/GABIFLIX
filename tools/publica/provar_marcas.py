@@ -4,7 +4,7 @@
 Uso: provar_marcas.py CAMINHO... (pasta, APK/zip ou ficheiro). Lê os nomes de todos os ficheiros e o conteúdo dos de texto, do dex, do manifesto
 binário e da tabela de recursos. Imagens, letras e bibliotecas nativas (.so, código de terceiros) só contam pelo nome.
 """
-import json, os, re, sys, zipfile
+import json, os, re, struct, sys, zipfile
 
 RAIZ = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..')
 L = json.load(open(os.path.join(RAIZ, 'publica', 'marcas.json'), encoding='utf-8'))
@@ -27,6 +27,18 @@ def ficheiros(alvo):
         yield os.path.basename(alvo), open(alvo, 'rb').read()
 
 
+def textos_dex(d):
+    """só a tabela de textos do dex: os índices e endereços binários davam falsos «hbo»"""
+    n, off = struct.unpack_from('<II', d, 0x38)
+    out = []
+    for i in range(n):
+        p = struct.unpack_from('<I', d, off + 4 * i)[0]
+        while d[p] & 0x80:
+            p += 1
+        out.append(d[p + 1:d.index(b'\x00', p + 1)])
+    return b'\n'.join(out)
+
+
 def achados(alvo):
     total, maus = 0, []
     for nome, dados in ficheiros(alvo):
@@ -37,7 +49,7 @@ def achados(alvo):
             continue
         vistos = set()
         # o manifesto binário e os recursos guardam texto em UTF-16: lê-se também assim
-        leituras = [dados]
+        leituras = [textos_dex(dados) if nome.endswith('.dex') and dados[:4] == b'dex\n' else dados]
         if nome.endswith(('.xml', '.arsc')):
             leituras.append(dados.replace(b'\x00', b''))
         for d in leituras:
