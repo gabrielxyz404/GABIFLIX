@@ -1,0 +1,103 @@
+/* Início A «Cinema»: o primeiro ecrã é o destaque; os logótipos dos serviços e o que ficou a meio assentam por cima da imagem, sem pontos nem traços indicadores.
+   Carrega depois de inicio.css e mac.css. Só degradês estáticos, transform e opacity: nada de desfoque. Telemóvel: html[data-fp-ini="phone"]; tablet, Mac e Windows: "mac". */
+.fp-ini-first { position: relative; height: max(520px, calc(100 * var(--vh))); }
+html[data-fp-ini] .fp-ini-first .fp-ini-hero { position: absolute; inset: 0; height: 100%; margin: 0; border-radius: 0; background: var(--fp-bg); }
+/* véu de cima: os logótipos e o nome, a branco, leem-se sobre um céu claro */
+html[data-fp-ini] .fp-ini-first .fp-ini-hero::before { height: 240px; background: linear-gradient(180deg, rgba(var(--fp-bg-rgb), 0.8) 0, rgba(var(--fp-bg-rgb), 0.62) 130px, rgba(var(--fp-bg-rgb), 0) 100%); }
+
+/* ---------- serviços: só o logótipo, sem mosaico ---------- */
+html[data-fp-ini] .fp-ini-first .fp-ini-rail { position: absolute; z-index: 4; margin: 0; contain: none; content-visibility: visible; }
+.fp-ini-rail .fp-ini-h { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+html[data-fp-ini] .fp-ini-first .fp-ini-svcs { gap: 0; padding: 0; overflow: visible; }
+.fp-ini .fp-ini-svc, .fp-ini .fp-ini-more {
+    position: relative; display: flex; align-items: center; justify-content: center; min-width: 44px; height: var(--h); padding: 0 2px; border: 0; border-radius: 12px; background: none; box-shadow: none;
+    color: #fff; font: inherit; font-weight: 700; line-height: 1.1; text-align: center; cursor: pointer; transition: transform 0.12s ease, background-color 0.15s ease;
+}
+.fp-ini .fp-ini-svc { --w: 64px; --h: 46px; --lw: 0.84; --lh: 0.56; font-size: 11px; }
+.fp-ini .fp-ini-more { --h: 46px; font-size: 14px; font-variant-numeric: tabular-nums; }
+.fp-ini .fp-ini-svc .fp-lg {
+    position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(calc(var(--w) * var(--lw)), calc(var(--h) * var(--lh) * var(--a, 1))); height: auto; max-width: 92%;
+    object-fit: contain; pointer-events: none;
+}
+.fp-ini .fp-ini-svc:active, .fp-ini .fp-ini-more:active { transform: scale(0.96); }
+@media (hover: hover) { .fp-ini .fp-ini-svc:hover, .fp-ini .fp-ini-more:hover { background: rgba(255, 255, 255, 0.12); } }
+
+/* ---------- o que ficou a meio ---------- */
+.fp-ini-now { position: absolute; z-index: 4; border-radius: 16px; background: rgba(18, 18, 25, 0.9); box-shadow: inset 0 0 0 1px rgba(244, 244, 246, 0.08); }
+.fp-ini-now[hidden] { display: none; }
+.fp-ini-now-h { margin: 0; font-family: Outfit, PlusJakartaSans, system-ui, sans-serif; font-size: 17px; font-weight: 600; color: #F4F4F6; }
+.fp-ini .fp-ini-nowrow { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 72px; padding: 6px 10px; border: 0; border-radius: 14px; background: none; color: #F4F4F6; font: inherit; text-align: left; cursor: pointer; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+@media (hover: hover) { .fp-ini .fp-ini-nowrow:hover { background: rgba(255, 255, 255, 0.08); } }
+.fp-ini-now-th { position: relative; flex: none; width: 96px; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 8px; background: #24242C; }
+.fp-ini-now-th img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.fp-ini-now-bar { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: rgba(244, 244, 246, 0.25); }
+.fp-ini-now-bar > i { display: block; height: 100%; background: #E50914; }
+.fp-ini-now-tx { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.fp-ini-now-name, .fp-ini-now-sub { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fp-ini-now-name { font-size: 15px; font-weight: 600; }
+.fp-ini-now-sub { font-size: 12px; color: #B4B4BE; font-variant-numeric: tabular-nums; }
+.fp-ini-now-go { flex: none; display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; padding-left: 2px; border-radius: 50%; background: #F4F4F6; color: #0B0B0F; }
+
+/* ---------- mudar de destaque sem pontos: desliza-se com o dedo; para o teclado e o leitor de ecrã os cinco botões continuam lá e só aparecem quando têm o foco ---------- */
+.fp-ini-pager { position: absolute; z-index: 3; left: 0; right: 0; top: calc(var(--ini-top-h) + var(--safe-area-inset-top, 0px) + 62px); display: flex; justify-content: center; pointer-events: none; }
+.fp-ini .fp-ini-pg { position: absolute; width: 1px; height: 1px; min-width: 0; padding: 0; border: 0; overflow: hidden; clip-path: inset(50%); background: none; }
+.fp-ini .fp-ini-pg:focus-visible { width: auto; height: 44px; padding: 0 16px; overflow: visible; clip-path: none; border-radius: 12px; background: #F4F4F6; color: #0B0B0F; font: 600 14px/44px Inter, PlusJakartaSans, system-ui, sans-serif; white-space: nowrap; pointer-events: auto; }
+.fp-ini .fp-ini-pg:focus-visible::after { content: attr(data-label); }
+
+/* ---------- telemóvel ---------- */
+html[data-fp-ini="phone"] .fp-ini-first { --ini-low: calc(var(--vertical-nav-bar-size, 76px) + 8px); }
+html[data-fp-ini="phone"] .fp-ini-phone.has-now .fp-ini-first { --ini-low: calc(var(--vertical-nav-bar-size, 76px) + 100px); }
+html[data-fp-ini="phone"] .fp-ini-first .fp-ini-rail { left: 8px; right: 8px; top: calc(var(--ini-top-h) + var(--safe-area-inset-top, 0px) + 6px); }
+html[data-fp-ini="phone"] .fp-ini-first .fp-ini-svcs { flex-wrap: wrap; }
+html[data-fp-ini="phone"] .fp-ini .fp-ini-svcs > * { flex: 1 1 0; }
+html[data-fp-ini="phone"] .fp-ini-rail .fp-ini-svc:nth-child(n+6) { display: none; }
+html[data-fp-ini="phone"] .fp-ini-rail.is-open .fp-ini-svc:nth-child(n+6) { display: flex; }
+html[data-fp-ini="phone"] .fp-ini .fp-ini-rail.is-open .fp-ini-svcs > * { flex: 0 0 20%; }
+html[data-fp-ini="phone"] .fp-ini-first .fp-ini-panel { left: 0; right: 0; bottom: var(--ini-low); padding: 130px 20px 0; overflow: visible; border: 0; border-radius: 0; background: none; }
+html[data-fp-ini="phone"] .fp-ini-first .fp-ini-panel::before { inset: 0; bottom: calc(-1 * var(--ini-low)); background: linear-gradient(180deg, rgba(var(--fp-bg-rgb), 0) 0, rgba(var(--fp-bg-rgb), 0.62) 130px, rgba(var(--fp-bg-rgb), 0.86) 66%, var(--fp-bg) 100%); }
+html[data-fp-ini="phone"] .fp-ini-first .fp-ini-title { font-size: 40px; font-weight: 700; }
+html[data-fp-ini="phone"] .fp-ini-first .fp-ini-title.is-long { font-size: 32px; }
+html[data-fp-ini="phone"] .fp-ini-first .fp-ini-title.is-xl { font-size: 26px; }
+html[data-fp-ini="phone"] .fp-ini-first .fp-ini-now { left: 16px; right: 16px; bottom: calc(var(--vertical-nav-bar-size, 76px) + 8px); }
+html[data-fp-ini="phone"] .fp-ini-now-h { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+html[data-fp-ini="phone"] .fp-ini-now .fp-ini-nowrow:nth-child(n+2) { display: none; }
+html[data-fp-ini="phone"] .fp-ini-round.fp-ini-shuffle { flex: none; }
+
+/* ---------- tablet, Mac e Windows: texto e logótipos em baixo à esquerda, «Continuar a ver» numa coluna à direita ---------- */
+html[data-fp-ini="mac"] .fp-ini-first .fp-ini-hero::after {
+    content: ""; position: absolute; z-index: 1; inset: 0; pointer-events: none;
+    background: linear-gradient(90deg, rgba(var(--fp-bg-rgb), 0.66) 0, rgba(var(--fp-bg-rgb), 0.5) 30%, rgba(var(--fp-bg-rgb), 0) 56%), linear-gradient(0deg, var(--fp-bg) 0, rgba(var(--fp-bg-rgb), 0.82) 130px, rgba(var(--fp-bg-rgb), 0.45) 320px, rgba(var(--fp-bg-rgb), 0) 480px);
+}
+html[data-fp-ini="mac"] .fp-ini-first .fp-ini-rail { left: calc(var(--ini-gut) - 8px); right: var(--ini-gut); bottom: 30px; }
+html[data-fp-ini="mac"] .fp-ini .fp-ini-svcs { gap: clamp(4px, 1.3vw, 20px); }
+html[data-fp-ini="mac"] .fp-ini .fp-ini-svc { --w: 86px; --h: 48px; flex: 0 1 86px; }
+html[data-fp-ini="mac"] .fp-ini-first .fp-ini-panel { left: var(--ini-gut); right: auto; top: auto; bottom: 108px; width: min(640px, 46%); padding: 0; overflow: visible; border: 0; border-radius: 0; background: none; }
+html[data-fp-ini="mac"] .fp-ini-first .fp-ini-panel::before { content: none; }
+html[data-fp-ini="mac"] .fp-ini-top > .fp-sur-pill:not(.is-trailers) { background: rgba(8, 8, 10, 0.45); color: #F4F4F6; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.28); }
+html[data-fp-ini="mac"] .fp-ini-first .fp-ini-title { font-size: clamp(48px, 5.4vw, 80px); font-weight: 700; letter-spacing: -0.02em; }
+html[data-fp-ini="mac"] .fp-ini-first .fp-ini-title.is-long { font-size: clamp(40px, 4vw, 58px); }
+html[data-fp-ini="mac"] .fp-ini-first .fp-ini-title.is-xl { font-size: clamp(32px, 3vw, 44px); }
+html[data-fp-ini="mac"] .fp-ini-first .fp-ini-now { right: var(--ini-gut); bottom: 30px; width: 380px; padding: 14px 8px 8px; border-radius: 20px; }
+html[data-fp-ini="mac"] .fp-ini-now-h { padding: 0 10px 6px; }
+html[data-fp-ini="mac"] .fp-ini-now .fp-ini-now-go { background: none; color: #F4F4F6; box-shadow: inset 0 0 0 1px rgba(244, 244, 246, 0.34); }
+html[data-fp-ini="mac"] .fp-ini-mac.has-now .fp-ini-rail { right: calc(var(--ini-gut) + 400px); }
+html[data-fp-ini="mac"] .fp-ini-pager { top: calc(var(--ini-top-h) + var(--safe-area-inset-top, 0px) + 12px); }
+
+/* janela estreita ou tablet ao alto: empilhado, «Continuar a ver» a toda a largura */
+@media (min-width: 701px) and (max-width: 1099px) {
+    html[data-fp-ini="mac"] .fp-ini-mac.has-now .fp-ini-first { --ini-now-h: 270px; }
+    html[data-fp-ini="mac"] .fp-ini-mac .fp-ini-first .fp-ini-now { left: var(--ini-gut); right: var(--ini-gut); bottom: 24px; width: auto; }
+    html[data-fp-ini="mac"] .fp-ini-mac .fp-ini-first .fp-ini-rail { right: var(--ini-gut); bottom: calc(var(--ini-now-h, 0px) + 30px); }
+    html[data-fp-ini="mac"] .fp-ini-first .fp-ini-panel { width: min(640px, 80%); bottom: calc(var(--ini-now-h, 0px) + 108px); }
+    html[data-fp-ini="mac"] .fp-ini-first .fp-ini-hero::after { background: linear-gradient(0deg, var(--fp-bg) 0, rgba(var(--fp-bg-rgb), 0.86) 340px, rgba(var(--fp-bg-rgb), 0.5) 560px, rgba(var(--fp-bg-rgb), 0) 760px); }
+}
+/* pouca altura (deitado, janela baixa): o que ficou a meio fica só na fila de baixo */
+@media (min-width: 701px) and (max-height: 600px) {
+    .fp-ini-first { height: max(420px, calc(100 * var(--vh))); }
+    html[data-fp-ini="mac"] .fp-ini-mac .fp-ini-first .fp-ini-now { display: none; }
+    html[data-fp-ini="mac"] .fp-ini-mac .fp-ini-first .fp-ini-rail { right: var(--ini-gut); bottom: 12px; }
+    html[data-fp-ini="mac"] .fp-ini-mac .fp-ini-first .fp-ini-panel { bottom: 72px; width: min(640px, 70%); }
+    html[data-fp-ini="mac"] .fp-ini-first .fp-ini-title { font-size: 40px; }
+    html[data-fp-ini="mac"] .fp-ini-actions { margin-top: 12px; }
+}
+@media (prefers-reduced-motion: reduce) { .fp-ini .fp-ini-svc, .fp-ini .fp-ini-more { transition: none; } }

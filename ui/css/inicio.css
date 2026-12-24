@@ -32,7 +32,6 @@ html[data-fp-ini] .fp-top { display: none; }
 :where(.fp-ini) :where(span, div, a, b, button) { font-size: inherit; }
 .fp-ini button, .fp-ini a { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
 .fp-ini .fp-nv-wide-sub, .fp-ini .fp-nv-wide-badge, .fp-ini-meta { font-variant-numeric: tabular-nums; }   /* «faltam 109 min», anos */
-.fp-ini-svc .fp-lg { aspect-ratio: var(--a, 1); }   /* o logótipo já tem a proporção antes de carregar: nada se mexe */
 .fp-ini :focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 .fp-ini img { -webkit-user-drag: none; user-select: none; -webkit-user-select: none; }
 @media (min-width: 701px) { .fp-ini { padding-bottom: 56px; } }
@@ -130,16 +129,9 @@ html[data-fp-app="mac"][data-fp-fs] .fp-ini-top .fp-menu { left: var(--ini-gut);
     .fp-ini-btn.is-later { width: auto; padding: 0 20px; }
     .fp-ini-btn.is-later .fp-ini-btn-t { display: inline; }
 }
-/* pontos do destaque (um por serviço): só opacidade e cor, sem animar a largura */
-.fp-ini-pager { position: absolute; z-index: 3; top: calc(var(--safe-area-inset-top, 0px) + var(--ini-top-h) + 4px); right: max(var(--ini-gut), env(safe-area-inset-right, 0px)); display: flex; align-items: center; gap: 8px; padding: 7px 9px; border-radius: 999px; background: rgba(12, 8, 10, 0.42); }
-.fp-ini-pg { position: relative; flex: none; width: 6px; height: 6px; border-radius: 3px; background: rgba(255, 255, 255, 0.4); }
-.fp-ini-pg::after { content: ""; position: absolute; inset: -19px -4px; }   /* alvo de toque de 44 px de altura, sem sobrepor os vizinhos */
-.fp-ini-pg:focus-visible { outline-offset: 4px; }
-.fp-ini-pg.is-on { width: 16px; background: #fff; }
 
 /* ---------- secções ---------- */
 .fp-ini-sec { margin-top: 26px; contain: layout paint; content-visibility: auto; contain-intrinsic-size: auto 230px; }
-.fp-ini-sec[aria-label="Os teus serviços"] { content-visibility: visible; contain: none; }   /* a fila de serviços fica sempre pintada: sem trabalho ao entrar e ao sair do ecrã */
 .fp-ini-h { margin: 0; padding: 0 var(--ini-gut); font-size: 17px; font-weight: 700; letter-spacing: -0.005em; color: #fff; }
 @media (min-width: 701px) { .fp-ini-h { font-size: 19px; } }
 .fp-ini-track {
@@ -148,30 +140,6 @@ html[data-fp-app="mac"][data-fp-fs] .fp-ini-top .fp-menu { left: var(--ini-gut);
 }
 .fp-ini-track::-webkit-scrollbar { display: none; }
 .fp-ini-track > * { flex: none; }
-
-/* ---------- serviços: um cartão de vidro tingido com a cor de cada serviço ---------- */
-.fp-ini-svcs { --w: 132px; --h: 80px; padding-top: 14px; }
-@media (min-width: 701px) { .fp-ini-svcs { --w: 184px; --h: 104px; } }
-.fp-ini-svc {
-    position: relative; display: flex; align-items: center; justify-content: center; width: var(--w); height: var(--h); padding: 0 8px; border-radius: 20px; overflow: hidden;
-    color: var(--nv-fg); font-weight: 700; font-size: 15px; text-align: center; line-height: 1.1; transition: transform 0.18s ease-out;
-    background:
-        radial-gradient(120% 85% at 50% 118%, color-mix(in srgb, var(--nv-b) 78%, transparent), transparent 74%),
-        linear-gradient(158deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.03) 46%, transparent 70%),
-        linear-gradient(180deg, color-mix(in srgb, var(--nv-b) 26%, #0d0e14), color-mix(in srgb, var(--nv-b) 12%, #0d0e14));
-    border: 1px solid color-mix(in srgb, var(--nv-b) 52%, rgba(255, 255, 255, 0.22));
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), inset 0 -16px 26px -10px color-mix(in srgb, var(--nv-b) 62%, transparent), inset 0 0 0 1px color-mix(in srgb, var(--nv-b) 14%, transparent);
-}
-.fp-ini-svc .fp-lg {
-    position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(calc(var(--w) * var(--lw, 0.62)), calc(var(--h) * var(--lh, 0.44) * var(--a, 1))); height: auto; max-width: none;
-    object-fit: contain; opacity: 1; transition: none; pointer-events: none;
-}
-.fp-ini-mac.is-kbd .fp-ini-svc:focus-visible { transform: scale(1.06); z-index: 2; }
-.fp-ini-svc:active { transform: scale(0.96); }
-@media (hover: hover) { .fp-ini-svc:hover { transform: translateY(-3px) scale(1.03); border-color: color-mix(in srgb, var(--nv-b) 72%, rgba(255, 255, 255, 0.3)); } }
-.fp-ini-svc.is-baked { background-color: transparent; background-repeat: no-repeat; background-size: 100% 100%; border-color: transparent; box-shadow: none; overflow: visible; border-radius: 0; }   /* o vidro já vem desenhado numa só imagem (ver bakeCards) */
-.fp-ini-svc-name[hidden] { display: none; }
-.fp-ini-svc.has-logo .fp-ini-svc-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 /* ---------- Continuar a ver (cartões largos com a barra de progresso) ---------- */
 .fp-ini { --ini-cw: 220px; }
@@ -199,20 +167,14 @@ html[data-fp-app="mac"][data-fp-fs] .fp-ini-top .fp-menu { left: var(--ini-gut);
 /* barra de baixo do telemóvel: uma só, em base.css (sólida, de lado a lado) */
 
 @media (prefers-reduced-motion: reduce) {
-        .fp-ini-svc, .fp-ini-btn, .fp-ini-round, .fp-ini .fp-nv-wide, .fp-ini .fp-nv-wide img { transition: none; }
-    .fp-ini-svc:hover, .fp-ini .fp-nv-wide:hover { transform: none; }
+        .fp-ini-btn, .fp-ini-round, .fp-ini .fp-nv-wide, .fp-ini .fp-nv-wide img { transition: none; }
 }
 
 
-/* ---------- ordem: destaque, serviços, Continuar a ver ---------- */
-/* telemóvel: o destaque deixa «Os teus serviços» inteira acima da barra de baixo (sem rolar) */
 @media (max-width: 700px) {
     .fp-ini-phone .fp-ini-hero { --ini-hero-h-now: clamp(380px, min(calc(100 * var(--vh) - 300px), 58 * var(--vh)), 560px); height: var(--ini-hero-h-now); }
 }
 @media (min-width: 701px) { .fp-ini-hero { --ini-hero-h-now: clamp(520px, calc(66 * var(--vh)), 700px); } }
-/* serviços: cartões com o logótipo grande */
-.fp-ini-svcs { --w: 120px; --h: 75px; --lw: 0.74; --lh: 0.54; }
-@media (min-width: 701px) { .fp-ini-svcs { --w: 216px; --h: 126px; } }
 
 /* =====================================================================================================================
    Telemóvel «sem ar de IA» (direção do relatório de design, secção unslop): o texto do destaque fica DIRETAMENTE sobre a imagem, com um degradê escuro estático por baixo (sem caixa de vidro, sem canvas
@@ -231,14 +193,6 @@ html[data-fp-ini="phone"] .fp-ini-hero::before { height: 120px; background: line
 html[data-fp-ini="phone"] .fp-ini-wm { font-weight: 600; }
 
 /* destaque: imagem até ao topo, cantos de baixo a 20 px, texto sobre um degradê que escurece de baixo para cima */
-/* a imagem desce mais --ini-fade por trás de «Os teus serviços» e desvanece até ao fundo (sem aresta nem faixa entre os dois); a margem negativa deixa a fila no mesmo sítio */
-html[data-fp-ini="phone"] { --ini-fade: 120px; }
-html[data-fp-ini="phone"] .fp-ini-hero { height: calc(var(--ini-hero-h-now, 440px) + var(--ini-fade)); margin-bottom: calc(-1 * var(--ini-fade)); border-radius: 0; background: var(--ini-base); }
-html[data-fp-ini="phone"] .fp-ini-panel { left: 0; right: 0; bottom: var(--ini-fade); padding: 120px 20px 20px; overflow: visible; border: 0; border-radius: 0; background: none; }
-/* um só degradê, do texto até ao fim da imagem: escurece por trás do texto e continua até ao fundo liso, sem degrau */
-html[data-fp-ini="phone"] .fp-ini-panel::before { bottom: calc(-1 * var(--ini-fade));
-    background: linear-gradient(180deg, rgba(var(--fp-bg-rgb), 0) 0%, rgba(var(--fp-bg-rgb), 0.55) 40%, rgba(var(--fp-bg-rgb), 0.72) 72%, rgba(var(--fp-bg-rgb), 0.9) 88%, var(--fp-bg) 100%); }
-html[data-fp-ini="phone"] .fp-ini-sec[aria-label="Os teus serviços"] { position: relative; z-index: 1; }
 html[data-fp-ini="phone"] .fp-ini-badge { display: none; }
 html[data-fp-ini="phone"] .fp-ini-tag { padding: 0; border-radius: 0; background: none; font-size: 13px; font-weight: 500; letter-spacing: 0; line-height: 1.4; text-transform: none; color: rgba(244, 244, 246, 0.82); text-shadow: none; }
 html[data-fp-ini="phone"] .fp-ini-tag-svc { font-weight: 700; color: var(--ini-fg, #fff); }
@@ -255,21 +209,11 @@ html[data-fp-ini="phone"] .fp-ini-btn.is-later.is-on { background: rgba(244, 244
 html[data-fp-ini="phone"] .fp-ini-btn.is-info { display: none; }
 html[data-fp-ini="phone"] .fp-ini-btn:active { transform: scale(0.98); }
 
-/* indicador: escondido no telemóvel (o destaque continua a rodar sozinho e a mudar com o dedo) */
-html[data-fp-ini="phone"] .fp-ini-pager { display: none; }
-html[data-fp-ini="phone"] .fp-ini-pg { width: 12px; height: 2px; border-radius: 2px; background: rgba(244, 244, 246, 0.4); }
-html[data-fp-ini="phone"] .fp-ini-pg.is-on { width: 28px; background: #E50914; }
-html[data-fp-ini="phone"] .fp-ini-pg::after { inset: -21px -2px; }
 
-/* secções: títulos em frase, Outfit 600; fila de serviços em mosaicos de cor lisa */
+/* secções: títulos em frase, Outfit 600 */
 html[data-fp-ini="phone"] .fp-ini-sec { margin-top: 24px; }
 html[data-fp-ini="phone"] .fp-ini-h { font-family: Outfit, PlusJakartaSans, system-ui, sans-serif; font-size: 18px; font-weight: 600; letter-spacing: 0; color: #F4F4F6; }
 html[data-fp-ini="phone"] .fp-ini-track { gap: 12px; padding-top: 12px; }
-.fp-ini-phone .fp-ini-svc {
-    border-radius: 16px; border: 0; background: color-mix(in srgb, var(--nv-b) 13%, #121217); box-shadow: inset 0 0 0 1px rgba(244, 244, 246, 0.08); transition: transform 0.12s ease;
-}
-.fp-ini-phone .fp-ini-svc:active { transform: scale(0.97); }
-.fp-ini-phone .fp-ini-svc-name { font-family: Outfit, PlusJakartaSans, system-ui, sans-serif; font-size: 14px; font-weight: 600; }
 
 /* Continuar a ver: capa sem contorno nem sombra, o fio vermelho de progresso rente ao fundo */
 .fp-ini-phone .fp-nv-wide { border: 0; border-radius: 12px; background: #121217; box-shadow: none; }
@@ -280,7 +224,7 @@ html[data-fp-ini="phone"] .fp-ini-track { gap: 12px; padding-top: 12px; }
 .fp-ini-phone .fp-nv-wide-badge { color: #F4F4F6; opacity: 0.8; }
 .fp-ini-phone .fp-nv-wide .fp-nv-bar { left: 0; right: 0; bottom: 0; height: 3px; border-radius: 0; background: rgba(244, 244, 246, 0.2); }
 .fp-ini-phone .fp-nv-wide .fp-nv-bar > i { border-radius: 0; background: #E50914; }
-@media (prefers-reduced-motion: reduce) { html[data-fp-ini="phone"] .fp-ini-btn, .fp-ini-phone .fp-ini-svc { transition: none; } }
+@media (prefers-reduced-motion: reduce) { html[data-fp-ini="phone"] .fp-ini-btn { transition: none; } }
 
 /* «Surpresa»: a entrada (cartão no telemóvel, botão no Mac) e o ecrã do resultado */
 .fp-sur-card { display: flex; align-items: center; gap: 0; width: calc(100% - 32px); height: 92px; margin: 22px 16px 0; padding: 0 16px 0 0; border: 1px solid rgba(244, 244, 246, .1); border-radius: 16px; background: #1A1A21; color: #F4F4F6; font: inherit; text-align: left; cursor: pointer; }
