@@ -33,7 +33,7 @@ namespace FramePlay
             finally { busy = false; }
         }
 
-        static void Tell(Form owner, string text) { if (!Args.Has("--test-update-yes")) MessageBox.Show(owner, text, "FramePlay"); }
+        static void Tell(Form owner, string text) { if (!Args.Has("--test-update-yes")) MessageBox.Show(owner, Textos.T(text), "FramePlay"); }
 
         static async Task Run(Form owner, bool silent)
         {
@@ -61,7 +61,7 @@ namespace FramePlay
                 var trusted = url.StartsWith("https://github.com/gabrielxyz404/", StringComparison.OrdinalIgnoreCase) || test != null;
                 if (sha.Length != 64 || !trusted) { Data.Log("atualização: release sem soma ou com endereço estranho; recusada"); return; }
                 if (!Args.Has("--test-update-yes") &&
-                    MessageBox.Show(owner, "Está disponível uma nova atualização. O FramePlay descarrega, instala e abre sozinho.\n\nAtualizar agora?", "Nova versão do FramePlay", MessageBoxButtons.YesNo) != DialogResult.Yes) return;
+                    MessageBox.Show(owner, Textos.T("Está disponível uma nova atualização. O FramePlay descarrega, instala e abre sozinho.\n\nAtualizar agora?"), Textos.T("Nova versão do FramePlay"), MessageBoxButtons.YesNo) != DialogResult.Yes) return;
 
                 var dir = Path.Combine(Data.Dir, "updates");
                 if (Directory.Exists(dir)) try { Directory.Delete(dir, true); } catch (IOException) { } catch (UnauthorizedAccessException) { }
@@ -94,7 +94,7 @@ namespace FramePlay
         {
             var f = new Form { Text = "FramePlay", ClientSize = new Size(360, 90), FormBorderStyle = FormBorderStyle.FixedDialog, MaximizeBox = false, MinimizeBox = false, StartPosition = FormStartPosition.CenterScreen };
             f.Controls.Add(new ProgressBar { Style = ProgressBarStyle.Marquee, Dock = DockStyle.Bottom });
-            f.Controls.Add(new Label { Text = "A descarregar a atualização…", Dock = DockStyle.Fill, TextAlign = ContentAlignment.MiddleCenter });
+            f.Controls.Add(new Label { Text = Textos.T("A descarregar a atualização…"), Dock = DockStyle.Fill, TextAlign = ContentAlignment.MiddleCenter });
             f.Show(owner);
             return f;
         }

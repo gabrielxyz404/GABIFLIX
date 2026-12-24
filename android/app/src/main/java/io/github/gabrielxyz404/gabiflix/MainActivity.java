@@ -197,7 +197,7 @@ public class MainActivity extends Activity {
 
             @Override
             public void onPageFinished(WebView view, String url) {
-                if (view == web) injetarInset(view);
+                if (view == web) { injetarInset(view); lerLingua(view); }
                 if (view != web || !errorShown || loadFailedNow) return;
                 if (android.os.SystemClock.elapsedRealtime() - lastErrorAt < 1500) return;   // o fim da página de erro do próprio WebView: não conta como "abriu"
                 if (url == null || url.startsWith("chrome-error:") || url.startsWith("data:") || url.equals("about:blank")) return;
@@ -432,13 +432,13 @@ public class MainActivity extends Activity {
         col.setGravity(android.view.Gravity.CENTER_HORIZONTAL);
         col.setPadding(dp(32), dp(32), dp(32), dp(32));
         TextView title = new TextView(this);
-        title.setText("Sem ligação ao FramePlay");
+        title.setText(Textos.t("Sem ligação ao FramePlay"));
         title.setTextColor(Color.WHITE);
         title.setTextSize(22);
         title.setGravity(android.view.Gravity.CENTER);
         title.setTypeface(PlayerUi.font(this, 700));
         TextView sub = new TextView(this);
-        sub.setText("Não foi possível abrir o site. Verifique a ligação à internet: tentamos outra vez sozinhos assim que ela voltar.");
+        sub.setText(Textos.t("Não foi possível abrir o site. Verifique a ligação à internet: tentamos outra vez sozinhos assim que ela voltar."));
         sub.setTextColor(0xB3FFFFFF);
         sub.setTextSize(15);
         sub.setGravity(android.view.Gravity.CENTER);
@@ -447,7 +447,7 @@ public class MainActivity extends Activity {
         LinearLayout.LayoutParams sp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         sp.topMargin = dp(10);
         errorButton = new Button(this);
-        errorButton.setText("Tentar de novo");
+        errorButton.setText(Textos.t("Tentar de novo"));
         errorButton.setAllCaps(false);
         errorButton.setTextColor(Color.WHITE);
         errorButton.setTextSize(16);
@@ -479,7 +479,7 @@ public class MainActivity extends Activity {
         errorView.setVisibility(View.VISIBLE);
         errorView.bringToFront();
         errorShown = true;
-        if (errorButton != null) { errorButton.setText("Tentar de novo"); errorButton.setEnabled(true); }
+        if (errorButton != null) { errorButton.setText(Textos.t("Tentar de novo")); errorButton.setEnabled(true); }
         watchNetwork(true);
         // se a rede já está de pé mas o site ainda não responde, volta a tentar com espera crescente (8, 16, 30, 30… s); nunca em ciclo apertado
         uiH.removeCallbacks(autoRetry);
@@ -503,7 +503,7 @@ public class MainActivity extends Activity {
         retrying = true;
         autoTries++;
         android.util.Log.i("GFUpdate", "MainActivity: tenta abrir o site outra vez (" + why + ", tentativa " + autoTries + ")");
-        if (errorButton != null) { errorButton.setText("A tentar…"); errorButton.setEnabled(false); }
+        if (errorButton != null) { errorButton.setText(Textos.t("A tentar…")); errorButton.setEnabled(false); }
         uiH.removeCallbacks(autoRetry);
         final WebView target = web;
         if (testWebHost && testWebUrl != null) { loadFailedNow = false; web.loadUrl(testWebUrl); scheduleGiveUp(); return; }
@@ -524,7 +524,7 @@ public class MainActivity extends Activity {
             if (!errorShown || !retrying || loadFailedNow) return;
             if (web != null && web.getProgress() >= 100) return;
             retrying = false;
-            if (errorButton != null) { errorButton.setText("Tentar de novo"); errorButton.setEnabled(true); }
+            if (errorButton != null) { errorButton.setText(Textos.t("Tentar de novo")); errorButton.setEnabled(true); }
             uiH.postDelayed(autoRetry, 8_000L);
         }, 25_000L);
     }
@@ -641,6 +641,17 @@ public class MainActivity extends Activity {
         String pb = (insetBottomCss < 0 ? 0f : insetBottomCss) + "px";
         return "(function(){var v='" + px + "',b='" + pb + "';function a(){var d=document.documentElement;if(!d)return false;d.style.setProperty('--gf-inset-top',v);d.style.setProperty('--gf-inset-bottom',b);return true}"
                 + "if(!a()){var o=new MutationObserver(function(){if(a())o.disconnect()});o.observe(document,{childList:true})}})();";
+    }
+
+    /** os avisos nativos (sem ligação, atualizações) na língua da app: pergunta-a à página e guarda-a para o próximo arranque */
+    private void lerLingua(WebView v) {
+        try { v.evaluateJavascript("(function(){try{return FP.lang()}catch(e){return ''}})()", r -> guardarLingua(r == null ? "" : r.replace("\"", ""))); } catch (Throwable ignored) {}
+    }
+
+    private void guardarLingua(String l) {
+        if (!l.matches("pt|en|es|fr|de") || BuildConfig.GF_BENCH) return;   // os testes ficam em português, a não ser que peçam outra
+        Textos.lingua(this, l);
+        getSharedPreferences("gf-site", MODE_PRIVATE).edit().putString("lingua", l).apply();
     }
 
     private void injetarInset(WebView v) {
@@ -1028,7 +1039,8 @@ public class MainActivity extends Activity {
                         if (x.optJSONArray("bases") != null) i.putExtra("gfBases", x.optJSONArray("bases").toString());
                         if (x.optJSONArray("subBases") != null) i.putExtra("gfSubBases", x.optJSONArray("subBases").toString());   // addons de legendas da conta
                         if (x.optString("perfil", "").length() > 0) i.putExtra("gfPerfil", x.optString("perfil"));   // o perfil em uso no site e as línguas dele
-                        i.putExtra("gfSubLang", x.optString("subLang", "")).putExtra("gfAudioLang", x.optString("audioLang", ""));
+                        guardarLingua(x.optString("uiLang", ""));
+                        i.putExtra("gfUiLang", x.optString("uiLang", "")).putExtra("gfSubLang", x.optString("subLang", "")).putExtra("gfAudioLang", x.optString("audioLang", ""));
                         if (x.has("traducao")) i.putExtra("gfTraducao", x.optBoolean("traducao", true) ? "1" : "0");   // definição "Tradução no aparelho" (ligada por omissão)
                         i.putExtra("gfSrcAddon", x.optString("srcAddon", "")).putExtra("gfSrcName", x.optString("srcName", ""))
                                 .putExtra("gfSrcTitle", x.optString("srcTitle", "")).putExtra("gfSrcFile", x.optString("srcFile", ""))

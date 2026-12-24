@@ -71,7 +71,7 @@ final class NextUpCard extends FrameLayout {
 
     private static TextView label(Context c, String s, int sp, boolean bold) {
         TextView t = new TextView(c);
-        t.setText(s);
+        t.setText(Textos.t(s));
         t.setTextSize(TypedValue.COMPLEX_UNIT_SP, sp);
         t.setTextColor(Color.WHITE);
         t.setTypeface(bold ? PlayerUi.font(c, 600) : PlayerUi.font(c, 500));
@@ -91,7 +91,7 @@ final class NextUpCard extends FrameLayout {
     void setEpisode(String s) { episode.setText(s); }
 
     /** texto de cima: o tempo que falta, ou outra frase (quando é preciso escolher a fonte) */
-    void setHead(String s) { head.setText(s); }
+    void setHead(String s) { head.setText(Textos.t(s)); }
 
     boolean isUp() { return getVisibility() == VISIBLE; }
 

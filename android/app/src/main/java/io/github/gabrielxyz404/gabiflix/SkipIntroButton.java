@@ -23,7 +23,7 @@ final class SkipIntroButton extends TextView {
     SkipIntroButton(Context c, boolean tv) {
         super(c);
         this.tv = tv;
-        setText("Saltar abertura  ⏭");
+        setText(Textos.t("Saltar abertura  ⏭"));
         setTextSize(TypedValue.COMPLEX_UNIT_SP, tv ? 19 : 15);
         setTypeface(PlayerUi.font(c, 600));
         setIncludeFontPadding(false);
@@ -47,7 +47,7 @@ final class SkipIntroButton extends TextView {
     /** a cada tick: deve estar à vista neste momento? (até 1,5 s antes do fim do trecho) Põe também o texto certo */
     boolean wanted(long t) {
         long[] r = !recapDone && inside(recap, t) ? recap : !introDone && inside(intro, t) ? intro : null;
-        if (r != null && r != now) setText(r == recap ? "Saltar resumo  ⏭" : "Saltar abertura  ⏭");
+        if (r != null && r != now) setText(Textos.t(r == recap ? "Saltar resumo  ⏭" : "Saltar abertura  ⏭"));
         now = r;
         return r != null;
     }

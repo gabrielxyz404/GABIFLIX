@@ -22,7 +22,7 @@ namespace FramePlay
     sealed class Play
     {
         public Uri Url;
-        public string Type, Id, Title, AudioLang, SubLang, SourceName, SourceTitle;
+        public string Type, Id, Title, AudioLang, SubLang, SourceName, SourceTitle, UiLang;
         public long StartMs;
         public string SourceAddon = "", SourceFile = "", MetaBase = "", SourceKey = "", Profile = "", Notice = "";
         public long SourceSize;
@@ -58,6 +58,7 @@ namespace FramePlay
             var x = Json.Obj(body.Str("extra")) ?? new Dictionary<string, object>();
             Title = x.Str("title");
             AudioLang = x.Str("audioLang");
+            UiLang = x.Str("uiLang");
             SubLang = x.Str("subLang");
             SourceName = x.Str("srcName");
             SourceTitle = x.Str("srcTitle");
@@ -211,7 +212,7 @@ namespace FramePlay
                 st.IsNonClientRegionSupportEnabled = true;   // app-region: arrastar a janela pelo topo
                 ui.CoreWebView2.NewWindowRequested += (s, e) => e.Handled = true;
                 ui.CoreWebView2.WebMessageReceived += (s, e) => { var m = Json.Obj(e.WebMessageAsJson); if (m != null && !finished) OnUi(m.Str("c"), m.Str("v")); };
-                using (var r = new StreamReader(typeof(PlayerForm).Assembly.GetManifestResourceStream("leitor.html"))) ui.NavigateToString(r.ReadToEnd());
+                using (var r = new StreamReader(typeof(PlayerForm).Assembly.GetManifestResourceStream("leitor.html"))) ui.NavigateToString(r.ReadToEnd().Replace("/*TEXTOS*/{}", Json.Text(Textos.ParaPagina()).Replace("<", "\\u003c")).Replace("/*LINGUA*/pt", Textos.Lingua));
                 ui.Focus();
             }
             catch (Exception e) when (e is InvalidOperationException || e is COMException || e is ObjectDisposedException)
@@ -228,7 +229,7 @@ namespace FramePlay
         }
 
         void Post(object o) { if (ready && !finished) ui.CoreWebView2.PostWebMessageAsJson(Json.Text(o)); }
-        void Notice(string text, int ms = 1500) => Post(new { type = "notice", text, ms });
+        void Notice(string text, int ms = 1500) => Post(new { type = "notice", text = Textos.T(text), ms });
 
         void OnUi(string c, string v)
         {
@@ -334,7 +335,7 @@ namespace FramePlay
         }
 
         // ---------- faixas ----------
-        static object Row(string id, string label, bool on = false, bool off = false) => new { id, label, on, off };
+        static object Row(string id, string label, bool on = false, bool off = false) => new { id, label = Textos.T(label), on, off };
         static readonly object Line = Row("-", "");
 
         List<KeyValuePair<int, string>> AudioNames()

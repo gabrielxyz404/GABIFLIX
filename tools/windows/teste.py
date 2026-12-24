@@ -637,6 +637,22 @@ def prova_motor(pw):
     log = a.log(); check('motor: nenhum endereço no registo', 'SEGREDO' not in log and 'http://' not in log and '/media/' not in log)
     shutil.copy(os.path.join(a.dir, 'app.log'), os.path.join(OUT, 'app-motor.log')); a.fechar()
 
+def prova_textos(pw):
+    """o leitor e os avisos na língua da app (a tabela é a mesma do telemóvel e do Mac)"""
+    PT = r'Legendas|Fechar|Ajuste manual|Reportar|Sincronizar|Ecrã|Atraso|Repor\b|Tamanho|Desativado'
+    LEGENDAS.update({'tt0000015': [('certa.srt', 'por')]})
+    for l, menu, painel in (('en', 'Manual adjustment', 'Subtitle delay: 0.0 s'), ('de', 'Manuell anpassen', 'Untertitel-Versatz: 0,0 s')):
+        st = mocks.State(); a = App('textos-' + l, extra=['--test-subs', BASE + '/addon', '--test-lang', l]); ctx, page = a.connect(pw); mocks.install(ctx, st)
+        ctx.add_init_script("localStorage.setItem('fp.auth2', JSON.stringify({key:'fake-auth-key',email:'tester@example.com'}))")
+        page.goto(UI + '#/'); page.wait_for_timeout(5000)
+        tocar(page, BASE + '/media/voz.mkv', 'tt0000015', 'Big Buck Bunny', '360p'); a.wait_log(r'legendas do motor: 1', 60, 0, page); ui = camada(ctx, page)
+        a.cmd('p-ui show', 'p-ui subs', page=page); page.wait_for_timeout(1200); ecra('57-%s-menu' % l); t = ui.locator('.menu').inner_text() if ui else ''
+        check('textos em %s: menu das legendas' % l, menu in t and not re.search(PT, t), t[:400])
+        a.cmd('p-ui show', 'p-ui sync', page=page); page.wait_for_timeout(1200); ecra('58-%s-painel' % l); t = ui.locator('#sync').inner_text() + ui.locator('#opts').inner_text() if ui else ''
+        check('textos em %s: painel e comandos' % l, painel in t and not re.search(PT, t), t[:400])
+        a.cmd('p-close', page=page); page.wait_for_timeout(2000)
+        falta = sorted(set(re.findall(r'TEXTO SEM TRADUÇÃO: (.*)', a.log()))); check('textos em %s: nada por traduzir' % l, not [x for x in falta if not re.match(r'FramePlay|Track', x)], falta); a.fechar()
+
 def prova_traducao(pw):
     """a tradução EN→PT com o Bergamot e o modelo verdadeiros; a pasta de dados tem acentos de propósito (o nome do utilizador do Windows também pode ter)"""
     LEGENDAS.update({'tt0000013': [('en.srt', 'eng'), ('en2.srt', 'eng')], 'tt0000014': [('certa.srt', 'por'), ('en.srt', 'eng')]})
@@ -715,7 +731,7 @@ def prova_desinstalar():
     check('desinstalar tira a app e o atalho', not os.path.exists(EXE) and not atalho())
 
 with sync_playwright() as pw:
-    for f in (prova_instalar, prova_arranque_real, lambda: prova_interface(pw), lambda: prova_escalas(pw), prova_sem_internet, lambda: prova_leitor(pw), lambda: prova_motor(pw), lambda: prova_traducao(pw), prova_atualizar, prova_desinstalar):
+    for f in (prova_instalar, prova_arranque_real, lambda: prova_interface(pw), lambda: prova_escalas(pw), prova_sem_internet, lambda: prova_leitor(pw), lambda: prova_motor(pw), lambda: prova_textos(pw), lambda: prova_traducao(pw), prova_atualizar, prova_desinstalar):
         try: f()
         except Exception as e:
             check('a prova não rebentou', False, ''.join(traceback.format_exception_only(type(e), e)) + traceback.format_exc()[-600:])

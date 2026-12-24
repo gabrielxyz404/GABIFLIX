@@ -26,7 +26,7 @@
             // definição "Tradução no aparelho" (ligada por omissão): sem legendas na língua do perfil, o leitor traduz a inglesa no próprio aparelho (telemóvel e Mac)
             traducao: FP.settings.get('traducaoAparelho') !== false,
             // o perfil em uso e as línguas dele (o leitor lembra as escolhas por perfil); sem perfil vão as das definições
-            perfil: (FP.profiles && FP.profiles.id()) || '', audioLang: lang('audioLang'), subLang: lang('subLang') };
+            perfil: (FP.profiles && FP.profiles.id()) || '', audioLang: lang('audioLang'), subLang: lang('subLang'), uiLang: FP.lang() };
     }
     function lang(k) {
         var p = FP.profiles && FP.profiles.current();
@@ -66,7 +66,7 @@
         lastLaunch = Date.now();
         FP.ls.setJSON(SESSION, { stream: { url: url }, streamBase: null, metaBase: FP.CINEMETA, type: meta.type, id: meta.id, videoId: videoId, at: Date.now(), meta: meta });
         var x = { offline: 1, subsLocais: subs || [], bases: [], subBases: [], title: episodeTitle(meta, videoId), traducao: FP.settings.get('traducaoAparelho') !== false,
-            perfil: (FP.profiles && FP.profiles.id()) || '', audioLang: lang('audioLang'), subLang: lang('subLang') };
+            perfil: (FP.profiles && FP.profiles.id()) || '', audioLang: lang('audioLang'), subLang: lang('subLang'), uiLang: FP.lang() };
         try { N.playSessionX(url, '[]', String(meta.type || ''), String(videoId || ''), String(Math.round(FP.store.resumeFor(meta.id, videoId) || 0)), JSON.stringify(x)); } catch (e) { return false; }
         return true;
     }

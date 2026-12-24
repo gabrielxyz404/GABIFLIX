@@ -1,5 +1,5 @@
-"""Contas por código de convite: «Tenho um código» no ecrã de entrada, Definições do convidado («O meu código») e a lista «Convites» do dono. Telemóvel 360 e 412, tablet 820x1180 e Mac 1280.
-Servidor de contas de mentira (só dados inventados; o verdadeiro prova-se em cloudflare/contas/test.mjs). Confere: um só campo e «Entrar», colar com ou sem hífenes, erros junto ao campo,
+"""Contas por código de convite: o separador «Código de convite» no ecrã de entrada, Definições do convidado («O meu código») e a lista «Convites» do dono. Telemóvel 360 e 412, tablet 820x1180 e Mac 1280.
+Servidor de contas de mentira (só dados inventados; o verdadeiro prova-se em cloudflare/contas/test.mjs). Confere: um só campo e um botão, colar com ou sem hífenes, erros junto ao campo,
 o e-mail como antes; o nome em vez do e-mail, ver e copiar o código (só o deste aparelho), código desatualizado esquecido; lista com os 5 estados, criar, mudar o nome, cancelar,
 novo código (manter ou terminar sessões), bloquear, sempre com confirmação; limite de 20; sem rolagem lateral; alvos >= 44 px no toque. Grava capturas.
 Uso: ENGINE=chromium|webkit OUT=/tmp/out BASE=http://localhost:8099 python3 convites.py"""
@@ -76,19 +76,19 @@ with sync_playwright() as p:
         # ---------- entrar com código ----------
         ctx, st, pg, errs = ctx_for(b, tag, False)
         pg.goto(f"{BASE}/ui/index.html#/login"); pg.wait_for_selector("[data-fp=login-email]", timeout=25000); pg.wait_for_timeout(800)
-        check(f"{tag} entrar: e-mail e palavra-passe como antes, «Tenho um código» à vista", pg.is_visible("[data-fp=login-pass]") and pg.is_hidden("[data-fp=login-code]") and pg.inner_text("[data-fp=login-code-mode]") == "Tenho um código")
+        check(f"{tag} entrar: e-mail e palavra-passe como antes, «Código de convite» à vista", pg.is_visible("[data-fp=login-pass]") and pg.is_hidden("[data-fp=login-code]") and pg.inner_text("[data-fp=tab-convite]") == "Código de convite")
         shot(pg, tag, "entrada")
-        pg.click("[data-fp=login-toggle]"); check(f"{tag} criar conta: sem campo de código", pg.is_hidden("[data-fp=login-code]") and pg.is_hidden("[data-fp=login-code-mode]") and pg.is_visible("[data-fp=login-conf]")); pg.click("[data-fp=login-toggle]")
-        pg.click("[data-fp=login-code-mode]"); pg.wait_for_timeout(300)
-        check(f"{tag} código: um só campo e «Entrar»", pg.locator(".lg input:visible").count() == 1 and pg.inner_text("[data-fp=login-submit]").strip() == "Entrar" and pg.is_hidden("[data-fp=login-toggle]"))
+        pg.click("[data-fp=tab-criar]"); check(f"{tag} criar conta: sem campo de código", pg.is_hidden("[data-fp=login-code]") and pg.is_visible("[data-fp=reg-conf]")); pg.click("[data-fp=tab-entrar]")
+        pg.click("[data-fp=tab-convite]"); pg.wait_for_timeout(300)
+        check(f"{tag} código: um só campo e um só botão", pg.locator(".lg input:visible").count() == 1 and pg.locator(".lg-go:visible").count() == 1 and pg.inner_text("[data-fp=code-submit]").strip() == "Entrar com o código")
         shot(pg, tag, "entrada-codigo")
-        pg.click("[data-fp=login-submit]"); check(f"{tag} código: vazio avisa junto ao campo", "Escreve o teu código" in err_text(pg, "#lg-code-err"))
-        pg.fill("[data-fp=login-code]", "ABC"); pg.click("[data-fp=login-submit]")
+        pg.click("[data-fp=code-submit]"); check(f"{tag} código: vazio avisa junto ao campo", "Escreve o teu código" in err_text(pg, "#lg-code-err"))
+        pg.fill("[data-fp=login-code]", "ABC"); pg.click("[data-fp=code-submit]")
         check(f"{tag} código: curto não envia", not st.code_bodies and "12 letras" in err_text(pg, "#lg-code-err"))
-        pg.fill("[data-fp=login-code]", "ZZZZ-ZZZZ-ZZZZ"); pg.click("[data-fp=login-submit]"); pg.wait_for_selector("#lg-code-err:not([hidden])", timeout=8000)
-        check(f"{tag} código: o que não serve avisa junto ao campo", "não serve" in err_text(pg, "#lg-code-err") and pg.is_hidden("[data-fp=login-error]"))
+        pg.fill("[data-fp=login-code]", "ZZZZ-ZZZZ-ZZZZ"); pg.click("[data-fp=code-submit]"); pg.wait_for_selector("#lg-code-err:not([hidden])", timeout=8000)
+        check(f"{tag} código: o que não serve avisa junto ao campo", "não serve" in err_text(pg, "#lg-code-err") and pg.is_hidden("[data-fp=code-error]"))
         layout(pg, tag, "entrada com código", ".lg input, .lg button"); shot(pg, tag, "entrada-codigo-erro")
-        pg.click("[data-fp=login-code-mode]"); check(f"{tag} código: «Entrar com e-mail» volta", pg.is_visible("[data-fp=login-email]") and pg.is_hidden("[data-fp=login-code]")); pg.click("[data-fp=login-code-mode]")
+        pg.click("[data-fp=tab-entrar]"); check(f"{tag} código: o separador «Entrar» volta", pg.is_visible("[data-fp=login-email]") and pg.is_hidden("[data-fp=login-code]")); pg.click("[data-fp=tab-convite]")
         pg.fill("[data-fp=login-code]", " dema 2345 abcd "); pg.press("[data-fp=login-code]", "Enter"); pg.wait_for_timeout(1500)
         check(f"{tag} código: colado sem hífenes e em minúsculas entra", pg.evaluate("!!localStorage.getItem('fp.auth2')") and "#/login" not in pg.evaluate("location.hash") and st.code_bodies[-1]["code"] == "DEMA2345ABCD")
 
@@ -151,9 +151,9 @@ with sync_playwright() as p:
         check(f"{tag} dono: 0 erros na consola", not errs, errs[:2]); ctx.close()
     # alemão (o mais comprido), no telemóvel mais estreito
     ctx, st, pg, errs = ctx_for(b, "tel360", False); ctx.add_init_script("localStorage.setItem('fp.lang','de')"); pg = ctx.new_page(); collect_errors(pg, errs)
-    pg.goto(f"{BASE}/ui/index.html#/login"); pg.wait_for_selector("[data-fp=login-code-mode]", timeout=25000); pg.click("[data-fp=login-code-mode]"); pg.wait_for_timeout(300)
+    pg.goto(f"{BASE}/ui/index.html#/login"); pg.wait_for_selector("[data-fp=tab-convite]", timeout=25000); pg.click("[data-fp=tab-convite]"); pg.wait_for_timeout(300)
     txt = pg.inner_text(".lg")
-    check("de: entrada com código traduzida", "Mit E-Mail anmelden" in txt and "Gib den Code" in txt and "Entrar" not in txt, txt[:160])
+    check("de: entrada com código traduzida", "Mit Code anmelden" in txt and "Dein Code" in txt and "Entrar" not in txt, txt[:160])
     layout(pg, "tel360", "de entrada", ".lg input, .lg button"); shot(pg, "tel360", "de-entrada"); ctx.close()
     ctx, st, pg, errs = ctx_for(b, "tel360", True); ctx.add_init_script("localStorage.setItem('fp.lang','de')"); pg = ctx.new_page(); collect_errors(pg, errs)
     pg.goto(f"{BASE}/ui/index.html#/settings"); pg.wait_for_selector("[data-fp=set-convites]", timeout=25000); pg.click("[data-fp=set-convites]"); pg.wait_for_selector(".fp-inv-row")

@@ -61,13 +61,20 @@ namespace FramePlay
         {
             base.OnHandleCreated(e);
             DarkTitle(Handle);
-            var menu = GetSystemMenu(Handle, false);   // menu do ícone (Alt+Espaço): o que no Mac está na barra de menus
-            AppendMenu(menu, 0x800, 0, null);
-            AppendMenu(menu, 0, CmdUpdate, "Procurar atualizações…");
-            AppendMenu(menu, 0, CmdShortcuts, "Atalhos do teclado");
-            AppendMenu(menu, 0, CmdDiag, "Copiar informações do PC");
-            AppendMenu(menu, 0, CmdAbout, "Sobre o FramePlay");
+            SysMenu();
             SetMinimum();
+        }
+
+        /// menu do ícone (Alt+Espaço): o que no Mac está na barra de menus; repõe-se quando a língua muda
+        void SysMenu()
+        {
+            GetSystemMenu(Handle, true);
+            var menu = GetSystemMenu(Handle, false);
+            AppendMenu(menu, 0x800, 0, null);
+            AppendMenu(menu, 0, CmdUpdate, Textos.T("Procurar atualizações…"));
+            AppendMenu(menu, 0, CmdShortcuts, Textos.T("Atalhos do teclado"));
+            AppendMenu(menu, 0, CmdDiag, Textos.T("Copiar informações do PC"));
+            AppendMenu(menu, 0, CmdAbout, Textos.T("Sobre o FramePlay"));
         }
 
         public static void DarkTitle(IntPtr h)
@@ -86,7 +93,7 @@ namespace FramePlay
                 if (cmd == CmdUpdate) { Updater.Check(this, false); return; }
                 if (cmd == CmdShortcuts) { ShowShortcuts(); return; }
                 if (cmd == CmdDiag) { CopyDiagnostics(); return; }
-                if (cmd == CmdAbout) { MessageBox.Show(this, "FramePlay " + Updater.Shown, "Sobre o FramePlay"); return; }
+                if (cmd == CmdAbout) { MessageBox.Show(this, "FramePlay " + Updater.Shown, Textos.T("Sobre o FramePlay")); return; }
             }
             base.WndProc(ref m);
             if (m.Msg == WM_DPICHANGED && !fullscreen) { SetMinimum(); PlaceOverlays(); }   // outro monitor, outra escala
@@ -330,6 +337,7 @@ namespace FramePlay
                 web.Focus();
                 Data.Log("interface à vista ao fim de " + (int)(DateTime.Now - Process.GetCurrentProcess().StartTime).TotalMilliseconds + " ms");
             }
+            if (Textos.Usar((await web.CoreWebView2.ExecuteScriptAsync("window.FP && FP.lang ? FP.lang() : ''")).Trim('"'))) SysMenu();
             if (!leftoverTried) { leftoverTried = true; DeliverLeftover(); }
         }
 
@@ -385,7 +393,9 @@ namespace FramePlay
             if (m.Str("h") != "frameplay" || !(link.StartsWith("http://") || link.StartsWith("https://")) || !Uri.TryCreate(link, UriKind.Absolute, out var url)) return;
             if (DateTime.Now - lastOpen < TimeSpan.FromSeconds(3)) return;   // cliques repetidos
             lastOpen = DateTime.Now;
-            OpenPlayer(new Play(url, b));
+            var play = new Play(url, b);
+            if (Textos.Usar(play.UiLang)) SysMenu();   // antes de se desenhar o leitor
+            OpenPlayer(play);
         }
 
         void OpenPlayer(Play play)
@@ -396,7 +406,7 @@ namespace FramePlay
             catch (Exception e)
             {
                 Data.Log("leitor: " + e.GetType().Name + " " + e.Message);
-                MessageBox.Show(this, "Não foi possível abrir o leitor de vídeo.\nInstala o FramePlay de novo.", "FramePlay");
+                MessageBox.Show(this, Textos.T("Não foi possível abrir o leitor de vídeo.\nInstala o FramePlay de novo."), "FramePlay");
                 return;
             }
             player = p;
@@ -469,9 +479,9 @@ namespace FramePlay
             SendToSite(d.Num("time"), d.Num("length"), d.Str("ended") == "True", d.Str("url"), d.Str("videoId"), at, d.Num("credits"));
         }
 
-        void ShowShortcuts() => MessageBox.Show(this,
+        void ShowShortcuts() => MessageBox.Show(this, Textos.T(
             "No site\nCtrl+1  Início     Ctrl+2  Mais Tarde     Ctrl+4  Addons\nCtrl+F  Pesquisar     Ctrl+,  Definições\nEsc, Alt+← ou Ctrl+[  Voltar     Ctrl+]  Avançar     Ctrl+R ou F5  Atualizar\nF11  Ecrã inteiro\n\n" +
-            "No leitor\nEspaço  Pausar/continuar     ←  →  10 s para trás/frente\n↑  ↓  Volume     M  Silenciar     F ou F11  Ecrã inteiro\nS  Legendas     A  Áudio     Esc  Sair do ecrã inteiro ou do leitor", "Atalhos do FramePlay");
+            "No leitor\nEspaço  Pausar/continuar     ←  →  10 s para trás/frente\n↑  ↓  Volume     M  Silenciar     F ou F11  Ecrã inteiro\nS  Legendas     A  Áudio     Esc  Sair do ecrã inteiro ou do leitor"), Textos.T("Atalhos do FramePlay"));
 
         // ---------- só nos testes (--test-cmd): o que o Playwright não alcança (janela e leitor nativos) ----------
         void WatchCommands(string file)
@@ -508,7 +518,7 @@ namespace FramePlay
     {
         public event Action Retry;
         readonly Label message = new Label { AutoSize = false, TextAlign = ContentAlignment.TopCenter, ForeColor = Color.FromArgb(184, 184, 190), Font = new Font("Segoe UI", 11) };
-        readonly Button retry = new Button { Text = "Tentar de novo", AutoSize = true, FlatStyle = FlatStyle.Flat, ForeColor = Color.White, Visible = false };
+        readonly Button retry = new Button { Text = Textos.T("Tentar de novo"), AutoSize = true, FlatStyle = FlatStyle.Flat, ForeColor = Color.White, Visible = false };
 
         protected override void OnMouseDown(MouseEventArgs e)
         {
@@ -523,14 +533,14 @@ namespace FramePlay
             BackColor = Color.Black;
             DoubleBuffered = true;
             ResizeRedraw = true;
-            message.Text = "A carregar…";
+            message.Text = Textos.T("A carregar…");
             Controls.Add(message);
             Controls.Add(retry);
             retry.Click += (s, e) => Retry?.Invoke();
         }
 
-        public void Error(string text) { message.Text = text; retry.Visible = true; PerformLayout(); }
-        public void Loading() { message.Text = "A carregar…"; retry.Visible = false; }
+        public void Error(string text) { message.Text = Textos.T(text); retry.Visible = true; PerformLayout(); }
+        public void Loading() { message.Text = Textos.T("A carregar…"); retry.Visible = false; }
 
         protected override void OnLayout(LayoutEventArgs e)
         {

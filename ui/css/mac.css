@@ -303,7 +303,6 @@ html[data-fp-win="settings"] .fp-logo-title { padding-left: 0; margin-left: 0; }
 html[data-fp-win="settings"] .fp-logo-title::before { display: none; }
 
 /* login no Mac: o nome «Frame»+«Play» no lugar do logótipo com o cubo */
-html[data-fp-app="mac"] .fp-login-wm { margin: 0; font-size: 46px; }
 html:is([data-fp-app="mac"], [data-fp-form="tablet"]) .fp-logo-img { display: none !important; }
 
 /* Mais tarde no Mac: sem a linha «N títulos» por cima dos separadores (os números ao lado de Tudo/Filmes/Séries ficam) */
