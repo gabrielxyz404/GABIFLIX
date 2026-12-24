@@ -23,6 +23,7 @@
     <PackageReference Include="VideoLAN.LibVLC.Windows" Version="[3.0.24]" />
     <EmbeddedResource Include="bridge.js" LogicalName="bridge.js" />
     <EmbeddedResource Include="leitor.html" LogicalName="leitor.html" />
+    <EmbeddedResource Include="..\android\app\src\main\assets\leitor-textos.json" LogicalName="leitor-textos.json" />
   </ItemGroup>
   <PropertyGroup>
     <!-- o libVLC é copiado pelo workflow (por arquitetura e sem os módulos que não se usam), não pelo pacote -->

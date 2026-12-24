@@ -226,7 +226,7 @@ namespace FramePlay
             }
             fatal = true;
             Data.Log("leitor: não foi possível reproduzir");
-            Post(new { type = "fatal", text = started ? "A ligação ao vídeo perdeu-se.\nVolta e escolhe outra fonte." : "Não foi possível reproduzir este vídeo.\nVolta e escolhe outra fonte." });
+            Post(new { type = "fatal", text = Textos.T(started ? "A ligação ao vídeo perdeu-se.\nVolta e escolhe outra fonte." : "Não foi possível reproduzir este vídeo.\nVolta e escolhe outra fonte.") });
         }
 
         async Task OfferSwap()
@@ -236,7 +236,7 @@ namespace FramePlay
             slowChoice = play.Switches < MaxSwitches ? SlowSource.Choose(cur, await Streams(play.Bases, VideoType, play.Id), play.TriedIds, play.TriedUrls) : new SlowSource.Choice();
             if (finished) return;
             slowUntil = Now + (long)(SlowSource.ShowSeconds * 1000);
-            Post(new { type = "card", id = "slow", head = SlowSource.TitleWarn, text = "", a = SlowSource.BtnKeep, b = SlowSource.ButtonText(slowChoice, EpisodeFlow.Height(cur)) });
+            Post(new { type = "card", id = "slow", head = Textos.T(SlowSource.TitleWarn), text = "", a = Textos.T(SlowSource.BtnKeep), b = Textos.T(SlowSource.ButtonText(slowChoice, EpisodeFlow.Height(cur))) });
         }
 
         // ---------- próximo episódio, saltar resumo/abertura, genérico, 4K ----------
@@ -258,7 +258,7 @@ namespace FramePlay
             var recap = !recapDone && inside(marks.Recap);
             var now = recap ? marks.Recap : !introDone && inside(marks.Intro) ? marks.Intro : null;
             if (gate.Shown) now = null;
-            if (now.HasValue != skip.HasValue) Post(new { type = "skip", label = now == null ? "" : recap ? "Saltar resumo" : "Saltar abertura" });
+            if (now.HasValue != skip.HasValue) Post(new { type = "skip", label = Textos.T(now == null ? "" : recap ? "Saltar resumo" : "Saltar abertura") });
             skip = now;
             if (!IsSeries) return;
             if (nextId == null && !nextResolving && t >= length / 2 && length >= gate.MinLenMs) { var _ = ResolveNext(); }
@@ -279,7 +279,7 @@ namespace FramePlay
             var s = (countdownMs + 999) / 1000;
             if (s == countdownSecond) return;
             countdownSecond = s;
-            Post(new { type = "card", id = "next", head = (nextSource != null ? "Próximo episódio em " : "Próximo episódio: escolher a fonte em ") + s + " s", text = nextLabel, a = "Cancelar", b = "▶  Ver agora" });
+            Post(new { type = "card", id = "next", head = Textos.T((nextSource != null ? "Próximo episódio em " : "Próximo episódio: escolher a fonte em ") + s + " s"), text = nextLabel, a = Textos.T("Cancelar"), b = Textos.T("▶  Ver agora") });
         }
 
         async Task ResolveNext()

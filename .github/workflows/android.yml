@@ -79,7 +79,7 @@ jobs:
           cp tools/traducao/nativo/saida/android-arm64/libgfbergamot.so android/app/src/main/jniLibs/arm64-v8a/
           ls -la android/app/src/main/jniLibs/arm64-v8a
       - name: Testes JVM (classificação dos avisos de erro)
-        run: gradle -p android testReleaseUnitTest --no-daemon
+        run: python3 tools/textos/gerar.py --conferir && gradle -p android testReleaseUnitTest --no-daemon
       - name: Que releases publicar (pelos ficheiros mudados desde o que cada uma já publicou)
         id: decidir
         env:

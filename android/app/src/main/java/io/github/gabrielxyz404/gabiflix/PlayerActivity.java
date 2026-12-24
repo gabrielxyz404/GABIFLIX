@@ -279,7 +279,7 @@ public class PlayerActivity extends Activity {
         rateResumeAfter = !pausedByUser;
         showRateCover(loading ? 0 : 150);
         spinner.setVisibility(View.VISIBLE);
-        loadingLabel.setText("A carregar…");
+        loadingLabel.setText(Textos.t("A carregar…"));
         loadingLabel.setVisibility(View.VISIBLE);
         if (player != null && player.isPlaying()) { rateFrozen = true; player.pause(); }   // a Amazon: esperar pela troca antes de tocar; se ainda não toca, pára-se no evento Playing
         final android.view.Display d = getWindowManager().getDefaultDisplay();
@@ -875,19 +875,21 @@ public class PlayerActivity extends Activity {
         } catch (Throwable ignored) {}
         synchronized (perfSteps) { b.append("arranque:\n"); for (String s : perfSteps) b.append("  ").append(s).append('\n'); }
         b.append("\nregisto recente:\n").append(SubtitleSync.recent(160));
-        btn.setText("A enviar…");
+        btn.setText(Textos.t("A enviar…"));
         btn.setEnabled(false);
         glog("REPORTE: o utilizador pediu, a enviar");
         CrashReporter.userReport(b.toString(), ok -> {
-            btn.setText(ok ? "Enviado ✓" : "Sem ligação");
+            btn.setText(Textos.t(ok ? "Enviado ✓" : "Sem ligação"));
             btn.setEnabled(!ok);
-            android.widget.Toast.makeText(this, ok ? "Obrigado! O relatório foi enviado." : "Não foi possível enviar agora. Tenta outra vez.", android.widget.Toast.LENGTH_LONG).show();
+            android.widget.Toast.makeText(this, Textos.t(ok ? "Obrigado! O relatório foi enviado." : "Não foi possível enviar agora. Tenta outra vez."), android.widget.Toast.LENGTH_LONG).show();
         });
     }
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        String ui = getIntent().getStringExtra("gfUiLang");
+        if (ui != null && !ui.isEmpty()) Textos.lingua(this, ui);   // a língua da app (a do site); na TV não vem e vale a do perfil (Tr)
         perfT0 = SystemClock.elapsedRealtime();
         android.util.Log.i("GFLIFE", "PlayerActivity.onCreate recriada=" + (savedInstanceState != null));   // a prova de que uma mudança de configuração não recria o player
         url = getIntent().getStringExtra(EXTRA_URL);
@@ -943,7 +945,7 @@ public class PlayerActivity extends Activity {
         loadingLabel = text("", 14, false);
         loadingLabel.setTypeface(PlayerUi.font(this, 500));
         loadingLabel.setGravity(Gravity.CENTER);
-        loadingLabel.setText("A carregar 0%");
+        loadingLabel.setText(Textos.t("A carregar 0%"));
         FrameLayout.LayoutParams lbp = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER);
         lbp.topMargin = dp(52);
         root.addView(loadingLabel, lbp);
@@ -1538,7 +1540,7 @@ public class PlayerActivity extends Activity {
         if (rec != null) rec.reset(nowSec(), -1);
         rebuilding = wasPlaying; rebuildArmed = false; rebuildKeep = wasPlaying; restoreMs = at; engineSwitched = wasPlaying;
         buffering = true; applyChrome(); spinner.setVisibility(View.VISIBLE);
-        loadingLabel.setText("A abrir com o " + (ne.name().equals("exo") ? "motor da Fire TV" : "VLC") + "…");
+        loadingLabel.setText(Textos.t("A abrir com o " + (ne.name().equals("exo") ? "motor da Fire TV" : "VLC") + "…"));
         loadingLabel.setVisibility(View.VISIBLE);
         final long fat = at;
         final Runnable open = new Runnable() { int tries = 0; @Override public void run() {
@@ -1621,7 +1623,7 @@ public class PlayerActivity extends Activity {
                 loadingLabel.setVisibility(buf ? View.VISIBLE : View.GONE);
                 buffering = buf;
                 applyChrome();
-                if (buf) loadingLabel.setText(String.format(Locale.ROOT, "A carregar %d%%", (int) event.getBuffering()));
+                if (buf) loadingLabel.setText(Textos.t(String.format(Locale.ROOT, "A carregar %d%%", (int) event.getBuffering())));
                 break;
             case Engine.Event.LengthChanged:
                 lengthLabel.setText(format(player.getLength()));
@@ -1874,7 +1876,7 @@ public class PlayerActivity extends Activity {
         if (flow != null && flow.onGiveUp(keepPoint())) {
             loading = false; buffering = true;
             spinner.setVisibility(View.VISIBLE);
-            loadingLabel.setText("A procurar outra fonte…");
+            loadingLabel.setText(Textos.t("A procurar outra fonte…"));
             loadingLabel.setVisibility(View.VISIBLE);
             applyChrome();
             return;
@@ -1895,7 +1897,7 @@ public class PlayerActivity extends Activity {
         long len = 0;
         try { len = player.getLength(); } catch (Throwable ignored) {}
         if (lastGoodMs > 0 && !noticeShown) { if (metaId == null) prefs().edit().putLong(key(), lastGoodMs).apply(); else reportSession(lastGoodMs, len, false); }
-        messageLabel.setText(offline ? "Não foi possível abrir este vídeo transferido.\nApaga-o e transfere-o outra vez." : noticeShown ? "Esta fonte é um vídeo de aviso, não o filme.\nToque em voltar e escolha outra fonte." : "A ligação ao vídeo caiu e não voltou.\nToque em voltar e escolha outra fonte.");
+        messageLabel.setText(Textos.t(offline ? "Não foi possível abrir este vídeo transferido.\nApaga-o e transfere-o outra vez." : noticeShown ? "Esta fonte é um vídeo de aviso, não o filme.\nToque em voltar e escolha outra fonte." : "A ligação ao vídeo caiu e não voltou.\nToque em voltar e escolha outra fonte."));
         messageLabel.setVisibility(View.VISIBLE);
         setControlsVisible(true);
         if (!noticeShown) CrashReporter.event("PLAYER_QUEDA_SEM_RECUPERACAO", "A recuperação desistiu: " + why + "\nposição=" + lastGoodMs + " de " + len);
@@ -1928,7 +1930,7 @@ public class PlayerActivity extends Activity {
         rebuilding = true; rebuildArmed = false; rebuildKeep = keep; pendingEnd = null; restoreMs = posMs;
         buffering = true; applyChrome();
         spinner.setVisibility(View.VISIBLE);
-        loadingLabel.setText(offline ? "A carregar…" : "A reconectar…");
+        loadingLabel.setText(Textos.t(offline ? "A carregar…" : "A reconectar…"));
         loadingLabel.setVisibility(View.VISIBLE);
         rec.rebuilt(nowSec());
         final Engine p = player;
@@ -2323,7 +2325,7 @@ public class PlayerActivity extends Activity {
             keepModeId = rateWanted.id; keepBaseId = rateBaseId; keepAt = SystemClock.elapsedRealtime();
             glog("cadência: o modo " + keepModeId + " passa para o player seguinte");
         }
-        try { loadingLabel.setText(msg); loadingLabel.setVisibility(View.VISIBLE); spinner.setVisibility(View.VISIBLE); } catch (Throwable ignored) {}
+        try { loadingLabel.setText(Textos.t(msg)); loadingLabel.setVisibility(View.VISIBLE); spinner.setVisibility(View.VISIBLE); } catch (Throwable ignored) {}
         try { if (subOverlay != null) subOverlay.setVisibility(View.GONE); } catch (Throwable ignored) {}
         final Engine p = player;
         if (audioSync != null) { try { audioSync.stop(); } catch (Throwable ignored) {} }
@@ -2564,13 +2566,14 @@ public class PlayerActivity extends Activity {
         top.setBackground(gradient(new int[]{0xD9000000, 0x80000000, 0x00000000}, GradientDrawable.Orientation.TOP_BOTTOM));
         PlayerUi.Btn back = new PlayerUi.Btn(this, PlayerUi.Icon.BACK, null, 46, tv);
         back.setId(idBack);
-        back.setContentDescription("Voltar");
+        back.setContentDescription(Textos.t("Voltar"));
         back.setOnClickListener(v -> finish());
         remote(back);
         back.setNextFocusDownId(idPlay);
         backBtn = back;
         top.addView(back, new LinearLayout.LayoutParams(dp(46), dp(46)));
-        titleLabel = text(deriveTitle(), 19, true);
+        titleLabel = text("", 19, true);
+        titleLabel.setText(deriveTitle());
         titleLabel.setTypeface(PlayerUi.font(this, 600));
         titleLabel.setSingleLine(true);
         titleLabel.setEllipsize(android.text.TextUtils.TruncateAt.END);
@@ -2584,14 +2587,14 @@ public class PlayerActivity extends Activity {
         mid.setOrientation(LinearLayout.HORIZONTAL);
         mid.setGravity(Gravity.CENTER);
         PlayerUi.Btn rw = new PlayerUi.Btn(this, PlayerUi.Icon.REPLAY, null, 58, tv);
-        rw.setContentDescription("Retroceder 10 s");
+        rw.setContentDescription(Textos.t("Retroceder 10 s"));
         rw.setOnClickListener(v -> skip(-10000));
         playButton = new PlayerUi.Btn(this, PlayerUi.Icon.PAUSE, null, 78, tv);
         playButton.setId(idPlay);
-        playButton.setContentDescription("Reproduzir ou pausar");
+        playButton.setContentDescription(Textos.t("Reproduzir ou pausar"));
         playButton.setOnClickListener(v -> togglePlay());
         PlayerUi.Btn ff = new PlayerUi.Btn(this, PlayerUi.Icon.FORWARD, null, 58, tv);
-        ff.setContentDescription("Avançar 10 s");
+        ff.setContentDescription(Textos.t("Avançar 10 s"));
         ff.setOnClickListener(v -> skip(10000));
         remote(rw); remote(playButton); remote(ff);
         rwBtn = rw; ffBtn = ff;
@@ -3644,7 +3647,8 @@ public class PlayerActivity extends Activity {
         row.addView(lab, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         for (int i = 0; i < langChoices.length; i++) {
             final String lg = langChoices[i];
-            final TextView v = text(TrackMemory.langName(lg), 13, false);
+            final TextView v = text("", 13, false);
+            v.setText(TrackMemory.langName(lg));
             v.setGravity(Gravity.CENTER);
             v.setSingleLine(true);
             v.setPadding(dp(8), dp(8), dp(8), dp(8));
@@ -3881,10 +3885,10 @@ public class PlayerActivity extends Activity {
                     try {
                         if (destroyed || isFinishing()) { l.countDown(); return; }
                         new android.app.AlertDialog.Builder(PlayerActivity.this)
-                                .setTitle("Tradução no aparelho")
-                                .setMessage("Esta rede tem limite de dados. Descarregar o modelo de tradução (" + mb + " MB, só desta vez) para ter legenda em " + TrackMemory.langInPt(lang) + " neste título?")
-                                .setPositiveButton("Descarregar", (d, w) -> { yes[0] = true; l.countDown(); })
-                                .setNegativeButton("Agora não", (d, w) -> l.countDown())
+                                .setTitle(Textos.t("Tradução no aparelho"))
+                                .setMessage(Textos.t("Esta rede tem limite de dados. Descarregar o modelo de tradução (" + mb + " MB, só desta vez) para ter legenda em " + TrackMemory.langInPt(lang) + " neste título?"))
+                                .setPositiveButton(Textos.t("Descarregar"), (d, w) -> { yes[0] = true; l.countDown(); })
+                                .setNegativeButton(Textos.t("Agora não"), (d, w) -> l.countDown())
                                 .setOnCancelListener(d -> l.countDown())
                                 .show();
                     } catch (Throwable t) { l.countDown(); }
@@ -4285,7 +4289,7 @@ public class PlayerActivity extends Activity {
             else {
                 subDelayMs = Math.max(-MAX_DELAY_MS, Math.min(MAX_DELAY_MS, ms));
                 applySubDelay();
-                if (panelValue != null) panelValue.setText(delayLabel());
+                if (panelValue != null) panelValue.setText(Textos.t(delayLabel()));
             }
             reflushSubs(before, subDelayMs);
         }
@@ -4655,7 +4659,7 @@ public class PlayerActivity extends Activity {
         body.addView(right, rightLp);
 
         panelAuto = new TextView(this);
-        panelAuto.setText("Sincronizar automaticamente");
+        panelAuto.setText(Textos.t("Sincronizar automaticamente"));
         panelAuto.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
         panelAuto.setTypeface(Typeface.DEFAULT_BOLD);
         panelAuto.setGravity(Gravity.CENTER);
@@ -4728,7 +4732,7 @@ public class PlayerActivity extends Activity {
     private void refreshSubPanel() {
         if (!subPanelOpen || panelAuto == null) return;
         for (PanelRow r : panelRows) { r.sel = r.id == panelTrack; styleRow(r); }
-        if (panelValue != null) panelValue.setText(delayLabel());
+        if (panelValue != null) panelValue.setText(Textos.t(delayLabel()));
         SubtitleSync.Cand a = activeCand();
         boolean can = a != null && a.text != null;
         boolean any = panelTrack != -1;
@@ -4736,10 +4740,10 @@ public class PlayerActivity extends Activity {
         styleAuto();
         if (!autoRunning && !statusFixed) {
             String as = audioStatus;
-            if (can && as != null) { panelStatus.setTextColor(toneColor(audioTone)); panelStatus.setText(as); }
-            else if (can) { panelStatus.setTextColor(0xFFC8C8C8); panelStatus.setText("Acerta o tempo da legenda sozinha, sem parar o filme."); }
-            else if (panelTrack == -1) { panelStatus.setTextColor(0xFFC8C8C8); panelStatus.setText("Escolha uma legenda para a poder sincronizar."); }
-            else { panelStatus.setTextColor(0xFFC8C8C8); panelStatus.setText("Legenda do próprio vídeo: o app lê o texto dela e acerta o tempo pelo áudio. Se não der, usa os botões abaixo."); }
+            if (can && as != null) { panelStatus.setTextColor(toneColor(audioTone)); panelStatus.setText(Textos.t(as)); }
+            else if (can) { panelStatus.setTextColor(0xFFC8C8C8); panelStatus.setText(Textos.t("Acerta o tempo da legenda sozinha, sem parar o filme.")); }
+            else if (panelTrack == -1) { panelStatus.setTextColor(0xFFC8C8C8); panelStatus.setText(Textos.t("Escolha uma legenda para a poder sincronizar.")); }
+            else { panelStatus.setTextColor(0xFFC8C8C8); panelStatus.setText(Textos.t("Legenda do próprio vídeo: o app lê o texto dela e acerta o tempo pelo áudio. Se não der, usa os botões abaixo.")); }
         }
     }
 
@@ -4767,7 +4771,7 @@ public class PlayerActivity extends Activity {
         statusFixed = true;
         if (panelStatus == null) return;
         panelStatus.setTextColor(color);
-        panelStatus.setText(s);
+        panelStatus.setText(Textos.t(s));
     }
 
     private String lastAutoMsg;
@@ -4926,7 +4930,7 @@ public class PlayerActivity extends Activity {
                 shown = Math.max(-MAX_DELAY_MS, Math.min(MAX_DELAY_MS, AudioSyncAuto.delayAt(res.scale, res.offsetMs, player.getTime())));
                 subDelayMs = shown;
                 applySubDelay();
-                if (panelValue != null) panelValue.setText(delayLabel());
+                if (panelValue != null) panelValue.setText(Textos.t(delayLabel()));
             }
             reflushSubs(dBefore, subDelayMs);
             if (audioSync != null) audioSync.noteExternalDelay();
@@ -5144,7 +5148,7 @@ public class PlayerActivity extends Activity {
     /** o mesmo aviso, sem linha no registro (o andamento da sincronização se repete a cada segundo) */
     private void noticeQuiet(String s, long ms) {
         if (noticeLabel == null) return;
-        noticeLabel.setText(s);
+        noticeLabel.setText(Textos.t(s));
         noticeLabel.setVisibility(View.VISIBLE);
         ui.removeCallbacks(hideNotice);
         ui.postDelayed(hideNotice, ms);
@@ -5180,7 +5184,7 @@ public class PlayerActivity extends Activity {
             try { getSharedPreferences(DELAY_PREFS, MODE_PRIVATE).edit().putInt(k, subDelayMs).apply(); } catch (Exception ignored) {}
         } else delayUnsaved = true;
         applySubDelay();
-        if (label != null) label.setText(delayLabel());
+        if (label != null) label.setText(Textos.t(delayLabel()));
         glog("atraso da legenda: " + subDelayMs + " ms (" + (k == null ? "sem legenda ativa, não guardado" : k) + ")");
     }
 
@@ -5267,20 +5271,20 @@ public class PlayerActivity extends Activity {
         ui.removeCallbacks(hideControls);
         if (tracks == null || tracks.length == 0) {
             new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                    .setTitle(title).setMessage("Este vídeo não tem opções de " + title.toLowerCase(Locale.ROOT) + ".")
+                    .setTitle(Textos.t(title)).setMessage(Textos.t("Este vídeo não tem opções de " + title.toLowerCase(Locale.ROOT) + "."))
                     .setPositiveButton("OK", null).show();
             return;
         }
         String[] names = new String[tracks.length];
         int checked = -1;
         for (int i = 0; i < tracks.length; i++) {
-            names[i] = tracks[i].id == -1 ? "Desativado" : tracks[i].name;
+            names[i] = tracks[i].id == -1 ? Textos.t("Desativado") : tracks[i].name;
             if (tracks[i].id == current) checked = i;
         }
         new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                .setTitle(title)
+                .setTitle(Textos.t(title))
                 .setSingleChoiceItems(names, checked, (d, which) -> { setter.set(tracks[which].id); d.dismiss(); scheduleHide(); })
-                .setNegativeButton("Cancelar", null)
+                .setNegativeButton(Textos.t("Cancelar"), null)
                 .show();
     }
 
@@ -5355,7 +5359,7 @@ public class PlayerActivity extends Activity {
     // ---------- aparência ----------
     private TextView text(String s, int sp, boolean bold) {
         TextView t = new TextView(this);
-        t.setText(s);
+        t.setText(Textos.t(s));
         t.setTextColor(Color.WHITE);
         t.setTextSize(TypedValue.COMPLEX_UNIT_SP, sp);
         if (bold) t.setTypeface(Typeface.DEFAULT_BOLD);

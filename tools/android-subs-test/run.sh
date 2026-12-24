@@ -794,6 +794,26 @@ if [ "$P" = tel ]; then
   adb shell dumpsys activity activities | grep -m3 -E "mResumedActivity|mCurrentOrientation" >> $LOG
   adb shell settings put system user_rotation 1
 fi
+# ================= 8b. os textos do leitor na língua da app (só no telemóvel: na TV é o mesmo leitor) =================
+TXFAIL=0
+if [ "$P" = tel ]; then
+  adb root >/dev/null 2>&1; sleep 4
+  textos() {   # língua, «Legendas», «Sincronizar», «Fechar», «Áudio»
+    adb shell am force-stop $PKG; sleep 1; adb logcat -c; mark "TEXTOS-$1"
+    adb shell am start -n $PKG/.PlayerActivity --es url "http://10.0.2.2:8000/embten.mkv" --es gfUiLang $1 --es gfTrFake 1
+    sleep 25; pause; show_controls; snap "30-$1-comandos"; texts "$1-comandos"
+    click "$2"; sleep 1; snap "31-$1-painel"; texts "$1-painel"
+    grep -q "$4" "$OUT/$(printf %02d $N)-$P-$1-painel.txt" || { note "FALHA TEXTOS $1: o painel das legendas não está na língua"; TXFAIL=1; }
+    grep -qE "Legendas|Fechar|Reportar|Sincronizar auto|Ajuste manual|Repor" "$OUT/$(printf %02d $N)-$P-$1-painel.txt" && { note "FALHA TEXTOS $1: ficou português no painel"; TXFAIL=1; }
+    click "$4"; click "$5"; sleep 1; snap "32-$1-audio"; texts "$1-audio"; adb shell input keyevent BACK; sleep 1
+    adb logcat -d | grep -o "TEXTO SEM TRADUÇÃO: .*" | sort -u | tee "$OUT/textos-$1.txt"
+    grep -vE "TRADUÇÃO: (FramePlay|English|Track|embten)" "$OUT/textos-$1.txt" | grep -q . && { note "FALHA TEXTOS $1: há textos por traduzir (textos-$1.txt)"; TXFAIL=1; }
+    adb logcat -d | grep -q "FATAL EXCEPTION" && { note "FALHA TEXTOS $1: rebentou"; TXFAIL=1; }
+  }
+  textos en Subtitles Sync Close Audio
+  textos de Untertitel Abgleichen Schließen Ton
+  note "TEXTOS falhas=$TXFAIL"
+fi
 note "fim dos cenários do player"
 adb logcat -d | grep -E "FATAL EXCEPTION|AndroidRuntime: |ANR in|has died" | grep -v "RuntimeInit\|boot image\|lock profiling\|Calling main\|Shutting down" | head -40 > $OUT/crash.txt
 glog > $OUT/player-full.txt
@@ -809,4 +829,4 @@ if [ "$P" = tel ]; then
   adb shell dumpsys activity activities | grep -m2 mResumedActivity >> $LOG
   adb logcat -d | grep -E "FATAL EXCEPTION" | head >> $OUT/crash.txt
 fi
-exit $(( ${TRFAIL:-0} + ${ENFAIL:-0} + ${VFFAIL:-0} + ${NXFAIL:-0} + ${ABFAIL:-0} + ${MEMFAIL:-0} + ${ALFAIL:-0} + ${MOTFAIL:-0} + ${SOLFAIL:-0} + ${ARRFAIL:-0} + ${LENFAIL:-0} + ${BUFFAIL:-0} + ${PFFAIL:-0} ))
+exit $(( ${TXFAIL:-0} + ${TRFAIL:-0} + ${ENFAIL:-0} + ${VFFAIL:-0} + ${NXFAIL:-0} + ${ABFAIL:-0} + ${MEMFAIL:-0} + ${ALFAIL:-0} + ${MOTFAIL:-0} + ${SOLFAIL:-0} + ${ARRFAIL:-0} + ${LENFAIL:-0} + ${BUFFAIL:-0} + ${PFFAIL:-0} ))

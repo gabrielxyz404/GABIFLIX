@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pt"><head><meta charset="utf-8">
+<html lang="/*LINGUA*/pt"><head><meta charset="utf-8">
 <style>
 /* Os comandos do leitor do Mac no estilo «Limpo» (mac/Sources/PlayerWindow.swift), por cima do vídeo, sobre fundo transparente.
    Tamanhos em função da janela: --k (referência 1470x956) e --b = 1,4k para os botões do centro e das opções. */
@@ -98,6 +98,10 @@ body:not(.idle) #cue.up { bottom: calc(42px * var(--b) + 90px * var(--k)); }
 <script>
 'use strict';
 (function () {
+  // os textos na língua da app: o C# põe aqui a tabela (vazia em português)
+  var TX = /*TEXTOS*/{}, tr = function (s) { return TX[s] || s; };
+  [].forEach.call(document.querySelectorAll('[aria-label]'), function (e) { e.setAttribute('aria-label', tr(e.getAttribute('aria-label'))); });
+  [].forEach.call(document.querySelectorAll('.opt'), function (e) { var n = e.lastChild; if (n.nodeType === 3) n.nodeValue = tr(n.nodeValue); });
   var $ = function (i) { return document.getElementById(i); }, wv = window.chrome && chrome.webview;
   function send(c, v) { if (wv) wv.postMessage({ c: c, v: v === undefined ? '' : String(v) }); }
   function svg(d, extra) { return '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + (extra || '') + '</svg>'; }
@@ -189,16 +193,17 @@ body:not(.idle) #cue.up { bottom: calc(42px * var(--b) + 90px * var(--k)); }
   }
 
   // ---------- painel «Sincronizar legenda» (atraso manual e o acerto pelo som, feito pelo motor) ----------
-  var rows = [], focus = [0, 0], motorT = 'Ouve o filme e acerta a legenda sozinho.', motorTom = 0;
+  var rows = [], focus = [0, 0], motorT = tr('Ouve o filme e acerta a legenda sozinho.'), motorTom = 0;
   function setFocus(r, c) {
     r = Math.max(0, Math.min(rows.length - 1, r)); c = Math.max(0, Math.min(rows[r].length - 1, c)); focus = [r, c];
     rows.forEach(function (row, i) { row.forEach(function (b, j) { b.classList.toggle('focus', i === r && j === c); }); });
   }
-  function delayText() { var d = state.delay || 0; return 'Atraso da legenda: ' + (d ? (d > 0 ? '+' : '\u2212') + (Math.abs(d) / 1000).toFixed(1).replace('.', ',') : '0,0') + ' s'; }
+  function delayText() { var d = state.delay || 0; return dec(tr('Atraso da legenda:') + ' ' + (d ? (d > 0 ? '+' : '\u2212') + (Math.abs(d) / 1000).toFixed(1).replace('.', ',') : '0,0') + ' s'); }
+  function dec(s) { return document.documentElement.lang === 'en' ? s.replace(/(\d),(\d)/g, '$1.$2') : s; }
   function row(list) {
     var r = document.createElement('div'); r.className = 'row';
     var bs = list.map(function (o) {
-      var b = document.createElement('button'), hold = null, since = 0, held = false; b.textContent = o[0];
+      var b = document.createElement('button'), hold = null, since = 0, held = false; b.textContent = dec(tr(o[0]));
       function step(m) { if (o[1] === 'close') closeSync(); else if (o[1] === 'fala') send('fala'); else if (o[1] === 0) send('delayreset'); else send('delay', o[1] * m); }
       b.addEventListener('pointerdown', function () {
         held = false; since = Date.now(); if (typeof o[1] !== 'number' || !o[1]) return;
@@ -214,15 +219,15 @@ body:not(.idle) #cue.up { bottom: calc(42px * var(--b) + 90px * var(--k)); }
   function text(tag, s, id) { var e = document.createElement(tag); e.textContent = s; if (id) e.id = id; return e; }
   function openSync() {
     var p = $('sync'); p.replaceChildren(); rows = []; closeMenu();
-    p.appendChild(text('h2', 'Sincronizar legenda'));
+    p.appendChild(text('h2', tr('Sincronizar legenda')));
     p.appendChild(text('h3', delayText(), 'delay'));
-    p.appendChild(text('p', 'Legenda DEPOIS da fala (adiantar):'));
+    p.appendChild(text('p', tr('Legenda DEPOIS da fala (adiantar):')));
     p.appendChild(row([['\u221230 s', -30000], ['\u22125 s', -5000], ['\u22121 s', -1000]]));
-    p.appendChild(text('p', 'Legenda ANTES da fala (atrasar):'));
+    p.appendChild(text('p', tr('Legenda ANTES da fala (atrasar):')));
     p.appendChild(row([['+1 s', 1000], ['+5 s', 5000], ['+30 s', 30000]]));
     p.appendChild(row([['\u22120,1 s', -100], ['+0,1 s', 100]]));
     p.appendChild(row([['\u22120,5 s', -500], ['+0,5 s', 500], ['Repor', 0]]));
-    p.appendChild(text('small', 'Segure o botão para repetir (acelera). Setas escolhem, Enter aplica, Esc fecha.'));
+    p.appendChild(text('small', tr('Segure o botão para repetir (acelera). Setas escolhem, Enter aplica, Esc fecha.')));
     var f = row([['Sincronizar pela fala', 'fala']]); p.insertBefore(f, p.children[2]); rows.unshift(rows.pop());
     var e = text('small', motorT, 'motor-estado'); e.className = 'tom' + motorTom; p.insertBefore(e, f.nextSibling);
     p.appendChild(row([['Fechar', 'close']]));
@@ -264,14 +269,14 @@ body:not(.idle) #cue.up { bottom: calc(42px * var(--b) + 90px * var(--k)); }
     var m = ev.data;
     if (m.type === 's') {
       var was = state.playing; state = m;
-      if (was !== m.playing) { $('play').innerHTML = m.playing ? PAUSE : PLAY; $('play').setAttribute('aria-label', m.playing ? 'Pausa' : 'Tocar'); show(); }
+      if (was !== m.playing) { $('play').innerHTML = m.playing ? PAUSE : PLAY; $('play').setAttribute('aria-label', tr(m.playing ? 'Pausa' : 'Tocar')); show(); }
       if (!drag) { $('time').textContent = clock(m.t); paint(m.len > 0 ? Math.min(1, m.t / m.len) : 0); }
       $('len').textContent = clock(m.len);
       var c = $('cue'); c.textContent = m.cue; c.style.fontSize = Math.max(16, Math.round(innerHeight * 0.046 * m.size)) + 'px'; c.classList.add('up');
       $('spinner').style.display = m.busy ? 'block' : 'none';
       $('title').textContent = m.title; document.body.classList.toggle('fs', !!m.fs);
-      $('scale').textContent = 'Ecrã: ' + (m.fill ? 'Preencher' : 'Normal');
-      $('fsl').textContent = m.fs ? 'Sair do ecrã inteiro' : 'Ecrã inteiro';
+      $('scale').textContent = tr(m.fill ? 'Ecrã: Preencher' : 'Ecrã: Normal');
+      $('fsl').textContent = tr(m.fs ? 'Sair do ecrã inteiro' : 'Ecrã inteiro');
       var d = $('delay'); if (d) d.textContent = delayText();
     } else if (m.type === 'menu') openMenu(m);
     else if (m.type === 'notice') notice(m.text, m.ms);
@@ -280,7 +285,7 @@ body:not(.idle) #cue.up { bottom: calc(42px * var(--b) + 90px * var(--k)); }
     else if (m.type === 'fatal') { $('fatal').textContent = m.text; $('fatal').hidden = false; $('spinner').style.display = 'none'; show(); }
     else if (m.type === 'show') show(m.ms);
     else if (m.type === 'sync') openSync();
-    else if (m.type === 'motor') { motorT = m.t || 'Ouve o filme e acerta a legenda sozinho.'; motorTom = m.tom; var me = $('motor-estado'); if (me) { me.textContent = motorT; me.className = 'tom' + motorTom; } }
+    else if (m.type === 'motor') { motorT = m.t || tr('Ouve o filme e acerta a legenda sozinho.'); motorTom = m.tom; var me = $('motor-estado'); if (me) { me.textContent = motorT; me.className = 'tom' + motorTom; } }
     else if (m.type === 'click') { var el = document.querySelector(m.sel); if (el) el.click(); }
   });
   show(); send('ready');

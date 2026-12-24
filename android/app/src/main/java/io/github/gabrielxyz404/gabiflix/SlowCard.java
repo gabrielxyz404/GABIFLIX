@@ -60,7 +60,7 @@ final class SlowCard extends FrameLayout {
 
     private static TextView label(Context c, String s, int sp, boolean bold) {
         TextView t = new TextView(c);
-        t.setText(s);
+        t.setText(Textos.t(s));
         t.setTextSize(TypedValue.COMPLEX_UNIT_SP, sp);
         t.setTextColor(Color.WHITE);
         t.setTypeface(bold ? PlayerUi.font(c, 600) : PlayerUi.font(c, 500));
@@ -78,7 +78,7 @@ final class SlowCard extends FrameLayout {
     void setListener(Listener l) { listener = l; }
 
     /** o texto do botão de trocar: «Trocar para uma mais leve» ou «Escolher outra fonte» */
-    void setSwapText(String s) { bSwap.setText(s); }
+    void setSwapText(String s) { bSwap.setText(Textos.t(s)); }
 
     String swapText() { return String.valueOf(bSwap.getText()); }
 

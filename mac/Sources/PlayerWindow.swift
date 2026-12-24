@@ -72,7 +72,7 @@ final class GlassButton: NSButton {
         setContentCompressionResistancePriority(.required, for: .horizontal)
         refresh()
     }
-    func set(symbol: String?, label: String = "") { symbolName = symbol; labelText = label; refresh() }
+    func set(symbol: String?, label: String = "") { symbolName = symbol; labelText = Textos.t(label); refresh() }
     func refresh() {
         // estilo «Limpo» (escolhido): sem caixas. Ícones brancos com sombra; os com nome têm o nome por baixo, cinzento, e ficam brancos com o rato
         // por cima; os redondos ganham um disco branco leve com o rato por cima.
@@ -317,7 +317,7 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
     private let flow: PlayerFlow
     private let nextCard = NextUpCard(frame: .zero)
     /// «Saltar abertura» (IntroStore, achada ao preparar este episódio no anterior)
-    private let skipIntroBtn = NSButton(title: "Saltar abertura  ⏭", target: nil, action: nil)
+    private let skipIntroBtn = NSButton(title: Textos.t("Saltar abertura  ⏭"), target: nil, action: nil)
     private var introRange: (Int, Int)?
     private var skipMarks: (recap: (Int64, Int64)?, intro: (Int64, Int64)?) = (nil, nil)
     private var skipNow: (Int64, Int64)?
@@ -362,14 +362,14 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
     var flowTraducao: Bool? { flow.x.traducao }
     private let noticeLabel = NSTextField(labelWithString: "")
     /** fonte de outra versão sem outra fonte para onde passar: o botão discreto "Outra fonte" por baixo do aviso (10 s) */
-    private let otherSourceBtn = NSButton(title: "Outra fonte", target: nil, action: nil)
+    private let otherSourceBtn = NSButton(title: Textos.t("Outra fonte"), target: nil, action: nil)
     private var otherSourceUntil = Date.distantPast
     // «Esta fonte está lenta» (SlowSource.swift)
     private var slowDet = SlowDetector()
     private let slowCard = NSView()
-    private let slowTitle = NSTextField(labelWithString: SlowSource.titleWarn)
-    private let slowSwapBtn = NSButton(title: SlowSource.btnLighter, target: nil, action: nil)
-    private let slowKeepBtn = NSButton(title: SlowSource.btnKeep, target: nil, action: nil)
+    private let slowTitle = NSTextField(labelWithString: Textos.t(SlowSource.titleWarn))
+    private let slowSwapBtn = NSButton(title: Textos.t(SlowSource.btnLighter), target: nil, action: nil)
+    private let slowKeepBtn = NSButton(title: Textos.t(SlowSource.btnKeep), target: nil, action: nil)
     private var slowUntil = Date.distantPast
     private var slowReq: FlowRequest?
     private var slowChoice: SlowSource.Choice?
@@ -505,7 +505,7 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
         slowCard.addSubview(slowKeepBtn)
         root.addSubview(slowCard)
 
-        tuneLabel.stringValue = "  Legendas acertadas  "
+        tuneLabel.stringValue = Textos.t("  Legendas acertadas  ")
         tuneLabel.textColor = NSColor(white: 1, alpha: 0.75)
         tuneLabel.font = .systemFont(ofSize: 12, weight: .medium)
         tuneLabel.alignment = .center
@@ -568,7 +568,7 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
             return g
         }
         let back = glass("arrow.left", "", true, #selector(closePlayer))
-        back.setAccessibilityLabel("Voltar")
+        back.setAccessibilityLabel(Textos.t("Voltar"))
         backBtn = back
         topBar.addSubview(back)
         titleLabel.stringValue = titleText
@@ -785,7 +785,7 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
     }
 
     private func button(_ title: String, _ action: Selector) -> NSButton {
-        let b = NSButton(title: title, target: self, action: action)
+        let b = NSButton(title: Textos.t(title), target: self, action: action)
         styleButton(b, action)
         return b
     }
@@ -927,7 +927,7 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
         let m = PlayerWindowController.maxDelayMs
         subDelayMs = max(-m, min(m, ms))
         applySubDelay()
-        syncValue?.stringValue = delayLabel()
+        syncValue?.stringValue = Textos.t(delayLabel())
         log("atraso da legenda (automático, não guardado): \(subDelayMs) ms")
     }
 
@@ -1210,7 +1210,7 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
 
     private func showFatal() {
         spinner.isHidden = true
-        message.stringValue = noticeShown ? "Esta fonte é um vídeo de aviso, não o filme.\nVolte e escolha outra fonte." : startedPlaying ? "A ligação ao vídeo perdeu-se.\nVolte e escolha outra fonte."
+        message.stringValue = Textos.t(noticeShown ? "Esta fonte é um vídeo de aviso, não o filme.\nVolte e escolha outra fonte." : startedPlaying ? "A ligação ao vídeo perdeu-se.\nVolte e escolha outra fonte.")
                                              : "Não foi possível reproduzir este vídeo.\nVolte e escolha outra fonte."
         message.isHidden = false
         showControls()
@@ -1618,13 +1618,13 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
         let ids = (player.audioTrackIndexes as? [NSNumber])?.map { $0.intValue } ?? []
         let menu = NSMenu()
         for (i, id) in ids.enumerated() where i < names.count {
-            let item = NSMenuItem(title: id == -1 ? "Desativado" : names[i], action: #selector(pickAudio(_:)), keyEquivalent: "")
+            let item = NSMenuItem(title: id == -1 ? Textos.t("Desativado") : names[i], action: #selector(pickAudio(_:)), keyEquivalent: "")
             item.target = self
             item.tag = id
             item.state = Int(player.currentAudioTrackIndex) == id ? .on : .off
             menu.addItem(item)
         }
-        if menu.items.isEmpty { menu.addItem(withTitle: "Sem opções de áudio", action: nil, keyEquivalent: "") }
+        if menu.items.isEmpty { menu.addItem(withTitle: Textos.t("Sem opções de áudio"), action: nil, keyEquivalent: "") }
         menu.popUp(positioning: nil, at: NSPoint(x: 0, y: sender.bounds.height + 4), in: sender)
         showControls()
     }
@@ -2825,7 +2825,8 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
         player.currentVideoSubTitleIndex = -1
     }
 
-    private func greyItem(_ text: String) -> NSMenuItem {
+    private func greyItem(_ pt: String) -> NSMenuItem {
+        let text = Textos.t(pt)
         let it = NSMenuItem(title: text, action: nil, keyEquivalent: "")
         it.isEnabled = false
         it.attributedTitle = NSAttributedString(string: text, attributes: [
@@ -2867,7 +2868,7 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
     }
 
     private func menuAction(_ title: String, _ sel: Selector, tag: Int = 0, enabled: Bool = true) -> NSMenuItem {
-        let it = NSMenuItem(title: title, action: sel, keyEquivalent: "")
+        let it = NSMenuItem(title: Textos.t(title), action: sel, keyEquivalent: "")
         it.target = self
         it.tag = tag
         it.isEnabled = enabled
@@ -2920,7 +2921,7 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
             menu.addItem(it)
         } else if let live = audioAuto?.liveStatus() {
             // a análise automática (a que começa sozinha ao abrir o filme) também aparece: antes o menu não dizia nada
-            let it = menuAction("Sincronização automática: " + live.lowercased(), #selector(autoSyncPicked), enabled: false)
+            let it = menuAction("Sincronização automática: " + live.prefix(1).lowercased() + live.dropFirst(), #selector(autoSyncPicked), enabled: false)
             syncMenuItem = it
             menu.addItem(it)
         } else if current != -1 {
@@ -2962,9 +2963,9 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
     /** chamado a cada segundo: mantém vivo o item do menu aberto (o NSMenu não se reconstrói sozinho) */
     private func refreshSyncMenuItem() {
         guard let it = syncMenuItem else { return }
-        if autoRunning { it.title = syncStatusText() }
-        else if let live = audioAuto?.liveStatus() { it.title = "Sincronização automática: " + live.lowercased() }
-        else { it.title = autoDoneText.isEmpty ? "Sincronizar automaticamente" : autoDoneText; it.isEnabled = false; syncMenuItem = nil }
+        if autoRunning { it.title = Textos.t(syncStatusText()) }
+        else if let live = audioAuto?.liveStatus() { it.title = Textos.t("Sincronização automática: " + live.prefix(1).lowercased() + live.dropFirst()) }
+        else { it.title = Textos.t(autoDoneText.isEmpty ? "Sincronizar automaticamente" : autoDoneText); it.isEnabled = false; syncMenuItem = nil }
     }
 
     /** «Reportar um problema»: o estado do leitor agora e o registo recente, enviados na hora ao servidor de relatórios */
@@ -3073,7 +3074,7 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
 
     private func showAutoProgress() {
         let el = Int(Date().timeIntervalSince(autoStartedAt))
-        noticeLabel.stringValue = "  \(autoCtx.what) \(el) s\(autoProgress)  "
+        noticeLabel.stringValue = Textos.t("  \(autoCtx.what) \(el) s\(autoProgress)  ")
         noticeLabel.isHidden = false
         noticeUntil = Date().addingTimeInterval(3)
     }
@@ -3379,7 +3380,7 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
 
     private func notice(_ s: String, seconds: Double = 3) {
         log("AVISO na tela: " + s)
-        noticeLabel.stringValue = "  " + s + "  "
+        noticeLabel.stringValue = Textos.t("  " + s + "  ")
         noticeLabel.isHidden = false
         noticeUntil = Date().addingTimeInterval(seconds)
     }
@@ -3401,7 +3402,7 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
             UserDefaults.standard.set(subDelayMs, forKey: PlayerWindowController.delayPrefs + k)
         } else { delayUnsaved = true }
         applySubDelay()
-        syncValue?.stringValue = delayLabel()
+        syncValue?.stringValue = Textos.t(delayLabel())
         log("atraso da legenda: \(subDelayMs) ms (\(k ?? "sem legenda ativa, não guardado"))")
     }
 
@@ -3420,7 +3421,7 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
 
     // ---------- painel "Sincronizar legenda" (por cima do vídeo; teclado: setas/Enter/Esc; mouse: clique, segurar repete) ----------
     private func panelLabel(_ s: String, _ size: CGFloat, bold: Bool = false, color: NSColor = .white) -> NSTextField {
-        let t = NSTextField(wrappingLabelWithString: s)
+        let t = NSTextField(wrappingLabelWithString: Textos.t(s))
         t.font = bold ? .boldSystemFont(ofSize: size) : .systemFont(ofSize: size)
         t.textColor = color
         t.alignment = .center
@@ -3430,7 +3431,7 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
     }
 
     private func syncButton(_ title: String) -> SyncButton {
-        let b = SyncButton(title: title, target: nil, action: nil)
+        let b = SyncButton(title: Textos.t(title), target: nil, action: nil)
         b.setButtonType(.momentaryPushIn)
         b.isBordered = false
         b.wantsLayer = true
@@ -4552,7 +4553,7 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
         let recap = !recapDone && inside(skipMarks.recap)
         skipNow = recap ? skipMarks.recap : !introDone && inside(skipMarks.intro) ? skipMarks.intro : nil
         let want = skipNow != nil && nextCard.isHidden
-        if want { skipIntroBtn.title = recap ? "Saltar resumo  ⏭" : "Saltar abertura  ⏭" }
+        if want { skipIntroBtn.title = Textos.t(recap ? "Saltar resumo  ⏭" : "Saltar abertura  ⏭") }
         if want == skipIntroBtn.isHidden {
             skipIntroBtn.isHidden = !want
             if want { log("botão «\(recap ? "Saltar resumo" : "Saltar abertura")» à vista") }
@@ -4666,7 +4667,7 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
             guard let self = self, !self.finished, !self.advancing else { return }
             self.slowReq = req
             self.slowChoice = choice
-            self.slowSwapBtn.title = SlowSource.buttonText(choice, curHeight: EpisodeFlow.height(self.flow.cur))
+            self.slowSwapBtn.title = Textos.t(SlowSource.buttonText(choice, curHeight: EpisodeFlow.height(self.flow.cur)))
             self.slowCard.isHidden = false
             self.slowUntil = Date().addingTimeInterval(SlowSource.showSeconds)
         }

@@ -109,6 +109,22 @@ jobs:
           (sleep 3; shot D2-menu) & cmd "menu 6"; sleep 6
           cmd "menudump"; grep "menu: " $LOG | tail -1 | tee /tmp/telas/D-menu.txt | grep -q "Deutsch (tradução no aparelho)" && echo "OK    D: no menu" || bad "D: falta no menu"
           fim D
+
+          # E) os textos do leitor na língua da app
+          for l in en de; do
+            rm -rf "$LOJA"
+            $APP --gf-test-play http://127.0.0.1:8765/embten.mkv - --gf-test-sub http://127.0.0.1:8765/pt.srt --gf-test-lang $l > /tmp/telas/E-$l-app.log 2>&1 &
+            espera "legenda do app: t=" 60 || true
+            sleep 4; shot E1-$l-comandos
+            (sleep 3; shot E2-$l-menu) & cmd "menu 6"; sleep 6
+            cmd "menudump"; grep "menu: " $LOG | tail -1 > /tmp/telas/E-$l-menu.txt; cat /tmp/telas/E-$l-menu.txt
+            [ $l = en ] && q="Sync automatically.*Manual adjustment.*Report a problem" || q="Automatisch abgleichen.*Manuell anpassen.*Problem melden"
+            grep -q "$q" /tmp/telas/E-$l-menu.txt && echo "OK    E: menu em $l" || bad "E: o menu não está em $l"
+            cmd "sync"; sleep 2; shot E3-$l-painel
+            grep -o "TEXTO SEM TRADUÇÃO: .*" /tmp/telas/E-$l-app.log | sort -u | tee /tmp/telas/E-$l-textos.txt
+            grep -vE "TRADUÇÃO: (FramePlay|English|embten|Track)" /tmp/telas/E-$l-textos.txt | grep -q . && bad "E: textos por traduzir em $l"
+            fim E
+          done
           echo "falhas: $FAILS"; [ "$FAILS" = 0 ]
       - name: Guardar fotos e registos
         if: always()

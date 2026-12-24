@@ -129,7 +129,7 @@ final class PlayerUi {
         Btn(Context c, Icon icon, String label, int sizeDp, boolean tv) {
             super(c);
             this.icon = icon;
-            this.label = label;
+            this.label = label = Textos.t(label);
             this.hPx = dp(c, sizeDp);
             this.tv = tv;
             this.big = label == null && sizeDp >= 64;
@@ -144,8 +144,8 @@ final class PlayerUi {
         void setIcon(Icon i) { if (i != icon) { icon = i; invalidate(); } }
 
         void setLabel(String s) {
-            label = s;
-            setContentDescription(s);
+            label = Textos.t(s);
+            setContentDescription(label);
             requestLayout();
             invalidate();
         }
@@ -231,7 +231,7 @@ final class PlayerUi {
             super(c);
             this.tv = tv;
             setFocusable(tv);
-            setContentDescription("Linha do tempo");
+            setContentDescription(Textos.t("Linha do tempo"));
             padX = dp(c, 10);
             trackBottom = dp(c, 22);
             d3 = dp(c, 3); d4 = dp(c, 4); d9 = dp(c, 9); d26 = dp(c, 26); d10 = dp(c, 10);
