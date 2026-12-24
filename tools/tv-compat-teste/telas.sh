@@ -23,8 +23,8 @@ adb shell pm clear $PKG >/dev/null 2>&1; sleep 2
 adb shell cmd locale set-app-locales $PKG --locales pt-PT >/dev/null 2>&1
 # o que está selecionado (textos da vista com o foco), para provar os caminhos do comando
 focado() {
-  adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
-  adb shell cat /sdcard/ui.xml | python3 -I -c 'import sys, xml.etree.ElementTree as E
+  dump_ui
+  adb shell cat $UI 2>/dev/null | python3 -I -c 'import sys, xml.etree.ElementTree as E
 for n in E.fromstring(sys.stdin.read().encode()).iter("node"):
     if n.get("focused") == "true":
         print("|".join(x for m in n.iter("node") for x in (m.get("text"), m.get("content-desc")) if x)); break'
@@ -87,8 +87,8 @@ if [ "$(adb shell getprop ro.build.version.sdk | tr -d '\r')" -ge 33 ]; then
     l=${par%%|*}; titulo=${par#*|}
     adb shell cmd locale set-app-locales $PKG --locales $l >/dev/null 2>&1
     codigo_abre; shot t-entrar-codigo-lingua-$l 1
-    adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
-    if adb shell cat /sdcard/ui.xml | grep -qF "text=\"$titulo\""; then ok "código: ecrã em $l"; else mau "código: título em falta em $l (esperado: $titulo)"; fi
+    dump_ui
+    if adb shell cat $UI | grep -qF "text=\"$titulo\""; then ok "código: ecrã em $l"; else mau "código: título em falta em $l (esperado: $titulo)"; fi
   done
 fi
 kill $CPID 2>/dev/null
@@ -132,13 +132,27 @@ key DPAD_DOWN; shot t-inicio-foco-2 2
 key DPAD_DOWN; shot t-inicio-foco-3 2
 key DPAD_RIGHT DPAD_RIGHT; shot t-inicio-foco-3b 1
 tela_abre; espera TvHomeActivity 45; sleep 8; key DPAD_UP; shot t-inicio-barra-topo 1; key DPAD_RIGHT; shot t-inicio-barra-topo2 1
-# «Surpresa»: é o 1.º botão do topo (abre o nome com o foco); o resultado, sem conta, sai dos populares (nunca carrega em «Ver»)
-tela_abre; espera TvHomeActivity 45; sleep 8; key DPAD_UP; shot t-surpresa-botao 1; key DPAD_CENTER
+# «Surpresa»; o resultado, sem conta, sai dos populares (nunca carrega em «Ver»)
+tela_abre; espera TvHomeActivity 45; sleep 8; key DPAD_UP DPAD_RIGHT DPAD_RIGHT; shot t-surpresa-botao 1; key DPAD_CENTER   # o 3.º botão do topo
 if espera TvSurpresaActivity 30; then ok "surpresa: o botão do topo abre o ecrã"; else mau "surpresa: o ecrã não abriu ($(foco))"; fi
 shot t-surpresa-resultado 20; key DPAD_RIGHT; shot t-surpresa-resultado-foco 1
 key BACK; sleep 2; if viva && foco | grep -q TvHomeActivity; then ok "surpresa: o Voltar volta à Início"; else mau "surpresa: o Voltar não voltou à Início ($(foco))"; fi
 tela_abre --ez gfTestHomeContinue true; espera TvHomeActivity 45; sleep 8; key DPAD_DOWN DPAD_DOWN; shot t-inicio-continuar-foco 2
 key DPAD_DOWN; shot t-inicio-continuar-foco-b 2
+# título comprido no destaque e o Início nas outras línguas
+cat > "$OUT/titulo.sh" <<'T'
+am start -n io.github.gabrielxyz404.gabiflix/.tv.TvHomeActivity --es gfTestHeroTitle 'O Extraordinario e Interminavel Regresso do Guardiao das Sete Mares ao Vale Esquecido' --ez gfTestHomeContinue true
+T
+adb push "$OUT/titulo.sh" /data/local/tmp/titulo.sh >/dev/null 2>&1
+adb shell am force-stop $PKG; sleep 2; adb shell input keyevent DPAD_RIGHT; adb shell sh /data/local/tmp/titulo.sh >/dev/null 2>&1
+espera TvHomeActivity 45; shot t-inicio-titulo-comprido 14
+if [ "$PT" = 1 ]; then
+  for l in pt-PT en-US es-ES fr-FR de-DE; do
+    adb shell cmd locale set-app-locales $PKG --locales $l >/dev/null 2>&1
+    tela_abre --ez gfTestHomeContinue true; espera TvHomeActivity 45; shot t-inicio-lingua-$l 12
+  done
+  adb shell cmd locale set-app-locales $PKG --locales "" >/dev/null 2>&1
+fi
 
 # páginas de serviço: índice da aba = posição em Services.tabs (Netflix 0 Início 1 Filmes 2 Séries; Disney 3 Disney 4 Pixar 5 Marvel 6 Star Wars 7 NatGeo)
 cat_tela() {   # $1 serviço  $2 aba  $3 nome  [$4 = teclas depois]
@@ -295,8 +309,8 @@ fi
 # convidado (entrou por código): a confirmação de sair fala do código, não do e-mail
 tem() {   # $1 = texto que tem de estar no ecrã, $2 = o que se prova
   [ "$PT" = 1 ] || return 0
-  adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
-  if adb shell cat /sdcard/ui.xml | grep -q "$1"; then ok "$2"; else mau "$2"; fi
+  dump_ui
+  if adb shell cat $UI | grep -q "$1"; then ok "$2"; else mau "$2"; fi
 }
 adb shell pm clear $PKG >/dev/null 2>&1; sleep 2; adb shell cmd locale set-app-locales $PKG --locales pt-PT >/dev/null 2>&1
 defs_abre --ez gfTestGuest true; shot t-definicoes-convidado 1
@@ -333,7 +347,8 @@ prova "Tentar de novo" "aviso: transferência cortada deixa tentar de novo"
 publica 999 errado.apk; aviso_abre; aviso_vem "(errado.apk)"; key DPAD_CENTER; sleep 10; shot t-aviso-errado 1
 prova "Tentar de novo" "aviso: ficheiro errado é recusado"
 publica 999 lento.apk; aviso_abre; aviso_vem "(lento.apk)"; key DPAD_CENTER; sleep 6; shot t-aviso-transferir 0
-prova "Cancelar" "aviso: durante a transferência o foco está em «Cancelar»"; key DPAD_CENTER; sleep 2; prova "Atualizar agora" "aviso: Cancelar volta à oferta"
+# com a percentagem sempre a mudar o uiautomator não consegue ler o ecrã: prova-se pelo efeito (o OK só volta à oferta se o foco estiver em «Cancelar»)
+key DPAD_CENTER; sleep 2; prova "Atualizar agora" "aviso: durante a transferência o OK (em «Cancelar») volta à oferta"
 publica 999 app.apk; aviso_abre; aviso_vem "(app.apk)"; key DPAD_CENTER; sleep 10; shot t-aviso-permissao 1
 prova "Abrir a definição" "aviso: sem permissão diz o que fazer"
 adb shell pm clear $PKG >/dev/null 2>&1; sleep 2
