@@ -24,7 +24,7 @@ Limites: a comparação apanha cópia de texto e de ficheiros, não apanha códi
 
 | O quê | Tamanho | Vai na pública? | Prova |
 |---|---|---|---|
-| `manifest.json`: estrutura e campos | 1 ficheiro, 85 linhas | sim | comparação com o do primeiro commit: mesmos campos pela mesma ordem, textos e ícones trocados |
+| `manifest.json`: estrutura e campos | 1 ficheiro, 69 linhas | sim | comparação com o do primeiro commit: mesmos campos pela mesma ordem, textos e ícones trocados |
 | `index.html` da raiz: linha das `meta` | 1 linha | sim | a mesma sequência de `meta` do `index.html` do primeiro commit |
 | Janela de diálogo (`.fp-md-*`, `ui/css/addons.css`; usada em `v-addons.js`) | cerca de 26 linhas de CSS | sim | `f53bdf7e1` «paridade pixel»; mesma montagem e valores de `ModalDialog` (máx. 80%, fundo a 0,1) |
 | Entrada: base (`.fp-intro-*`, `ui/css/base.css`) | cerca de 19 linhas | sim (o ecrã «contas fechadas» não a usa) | `2f2cc60b7` «login idênticos»; mesmas medidas da rota `Intro` (botão 4rem, raio 3,5rem) |
