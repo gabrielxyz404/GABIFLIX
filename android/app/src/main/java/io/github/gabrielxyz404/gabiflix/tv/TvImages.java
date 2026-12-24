@@ -145,14 +145,11 @@ final class TvImages {
         return lg;
     }
 
-    /** a imagem larga (fundo da página do serviço) no tamanho exato em que se vê (sem decodificar a mais), em memória e em disco */
-    static RequestBuilder<Drawable> banner(Context c, String url, int wPx, int hPx) { return banner(c, url, wPx, hPx, 0x07070A); }
-
-    /** a mesma, com o véu de leitura (cor do fundo da página) desenhado dentro do bitmap: o texto por cima lê-se sobre qualquer imagem, sem camadas por cima */
-    static RequestBuilder<Drawable> banner(Context c, String url, int wPx, int hPx, int scrimRgb) {
+    /** o fundo do destaque da página de serviço, com o véu de leitura desenhado dentro do bitmap: o texto por cima lê-se sobre qualquer imagem, sem camadas por cima */
+    static RequestBuilder<Drawable> banner(Context c, String url, int wPx, int hPx, TvScrims.Spot veu) {
         return Glide.with(safe(c)).load(sized(url, wPx, true)).diskCacheStrategy(DiskCacheStrategy.ALL)
                 .format(DecodeFormat.PREFER_RGB_565).override(wPx, hPx)
-                .transform(new TvScrims.TopCrop(0.1f), new TvScrims.Spot(scrimRgb));
+                .transform(new TvScrims.TopCrop(0.1f), veu);
     }
 
     /** o logo do título no tamanho exato da caixa (mesma chave para mostrar e para pré-carregar) */
