@@ -58,4 +58,10 @@ let m10 = re.firstMatch(in: text10, range: NSRange(location: 0, length: (text10 
 check("regex antigo sobre release 1.0", Int((text10 as NSString).substring(with: m10.range(at: 1))) ?? -1, 302)
 check("frase sem versão", UpdateParse.offerSentence(marketing: nil, installed: "2.6"), "Está disponível uma nova atualização.")
 
+// novidades do aviso da página
+let nb = "x\n<!-- novidades\npt: Uma\npt: Duas\nen: One\n-->\ny"
+check("novidades pt", UpdateParse.notes(body: nb, lang: "pt").joined(separator: "|"), "Uma|Duas")
+check("novidades de sem texto usa o inglês", UpdateParse.notes(body: nb, lang: "de").joined(separator: "|"), "One")
+check("sem bloco: nada", UpdateParse.notes(body: "Versão 2.6", lang: "pt").count, 0)
+
 exit(fails == 0 ? 0 : 1)

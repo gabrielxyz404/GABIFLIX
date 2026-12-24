@@ -18,7 +18,8 @@
 .fp-av-btn { height: 46px; padding: 0 22px; border: 0; border-radius: 12px; font: 600 15px Outfit, Inter, sans-serif; background: #F4F4F6; color: #0B0B0F; white-space: nowrap; cursor: pointer; }
 .fp-av-btn.is-sec { background: rgba(244,244,246,.14); color: #F4F4F6; }
 .fp-av-btn.is-quiet { background: none; color: #c9c9d1; }
-.fp-av-btn:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.fp-av-btn:focus { outline: none; }
+.fp-av.is-keys .fp-av-btn:focus { outline: 2px solid #fff; outline-offset: 2px; }
 html[data-fp-form="phone"] .fp-av-sheet { left: 0; right: 0; top: auto; bottom: 0; transform: none; width: auto; max-width: none; max-height: calc(100% - var(--gf-inset-top, 0px) - 16px); border-radius: 24px 24px 0 0; box-shadow: 0 -1px 0 rgba(255,255,255,.1); animation: fp-av-up .26s cubic-bezier(.2,.8,.2,1); }
 html[data-fp-form="phone"] .fp-av-grab { display: block; position: absolute; z-index: 1; left: 50%; top: 8px; width: 40px; height: 4px; margin-left: -20px; border-radius: 2px; background: rgba(255,255,255,.55); }
 html[data-fp-form="phone"] .fp-av-crop { height: 130px; background-position: 80% 52%; }

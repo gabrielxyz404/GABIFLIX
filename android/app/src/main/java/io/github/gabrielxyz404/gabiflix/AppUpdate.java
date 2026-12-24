@@ -263,12 +263,8 @@ public final class AppUpdate {
 
     /** ao voltar da definição de permissão: se foi dada, continua a instalação; se não, desiste. */
     public static void resumeWaiting(Activity a) {
-        File ready = readyApk;
-        if (ready != null) { // o aviso da página: a transferência acabou com outra coisa à frente (o leitor); instala agora
-            readyApk = null;
-            if (ready.exists()) { say("{\"state\":\"installing\"}"); install(a, ready, Texts.phone(), true); }
-            return;
-        }
+        // o aviso da página: a transferência acabou com outra coisa à frente (o leitor); instala agora
+        if (readyApk != null) { installReady(a, () -> true); return; }
         File apk = waitingApk;
         if (apk == null) return;
         Texts t = waitingTexts;
@@ -347,10 +343,15 @@ public final class AppUpdate {
     // ------------------------------------------------------------------ celular: o aviso desenhado pela página (ui/js/aviso.js)
 
     /** para onde vão as respostas: window.gfUpdate(json) da página que está aberta */
-    public interface Web { void send(String json); }
+    public interface Web {
+        void send(String json);
+        /** corre yes se a página não tiver um trailer a tocar, senão no */
+        void ifNoTrailer(Runnable yes, Runnable no);
+    }
 
     private static final long WEB_WAIT_MS = 8000;
     private static boolean webOwns;
+    private static long nativeAnswered;
     private static long offerAfter;
     private static Web web;
     private static Release webRelease;   // só o que a própria app leu: a página nunca passa endereços
@@ -387,6 +388,7 @@ public final class AppUpdate {
                 android.util.Log.i("GFUpdate", "página: release=" + (r == null ? "null" : r.latest + " " + r.url) + " minha=" + mine);
                 if (r == null || r.url == null) { say("{\"state\":\"nocheck\"}"); return; }
                 if (r.latest <= mine) { webRelease = null; say("{\"state\":\"none\"}"); return; }
+                if (r.latest == nativeAnswered) return;
                 webRelease = r;
                 try {
                     say(new JSONObject().put("state", "offer").put("build", r.latest).put("version", r.version == null ? "" : r.version)
@@ -414,18 +416,26 @@ public final class AppUpdate {
                     MAIN.post(() -> { if (!webBusy) return; webDone = got; webTotal = total > 0 ? total : r.size; say(progressJson()); });
                 });
                 verify(out, r.size, r.digest);
-                MAIN.post(() -> {
-                    webBusy = false;
-                    if (a.isDestroyed() || !inFront.get()) { readyApk = out; return; } // nunca por cima de um vídeo
-                    say("{\"state\":\"installing\"}");
-                    install(a, out, Texts.phone(), true);
-                });
+                MAIN.post(() -> { webBusy = false; readyApk = out; installReady(a, inFront); });
             } catch (Exception e) {
                 android.util.Log.w("GFUpdate", "falhou a transferência: " + e);
                 out.delete();
                 MAIN.post(() -> { webBusy = false; say("{\"state\":\"error\"}"); });
             }
         });
+    }
+
+    /** nunca por cima de um vídeo: com o leitor à frente fica para quando voltar (resumeWaiting); com um trailer aberto, espera que feche */
+    private static void installReady(Activity a, Front inFront) {
+        File apk = readyApk;
+        if (apk == null || a.isFinishing() || a.isDestroyed() || !inFront.get() || web == null) return;
+        web.ifNoTrailer(() -> {
+            if (readyApk == null || !inFront.get()) return;
+            readyApk = null;
+            if (!apk.exists()) return;
+            say("{\"state\":\"installing\"}");
+            install(a, apk, Texts.phone(), true);
+        }, () -> MAIN.postDelayed(() -> installReady(a, inFront), 3000));
     }
 
     /** MainActivity com a janela à frente e com foco: mostra a versão nova ainda por responder (achada com o ecrã atrás, por exemplo durante um filme). */
@@ -440,11 +450,12 @@ public final class AppUpdate {
                 .setMessage(Textos.t(r.offerText(a) + " Instalar agora?"))
                 .setPositiveButton(Textos.t("Instalar"), (d, w) -> {
                     offer = null;
+                    nativeAnswered = r.latest;
                     Toast.makeText(a, Textos.t("A transferir…"), Toast.LENGTH_SHORT).show();
                     download(a, r.url, Texts.phone(), true, r.size, r.digest);
                 })
-                .setNegativeButton(Textos.t("Depois"), (d, w) -> offer = null)
-                .setOnCancelListener(d -> offer = null)
+                .setNegativeButton(Textos.t("Depois"), (d, w) -> { offer = null; nativeAnswered = r.latest; })
+                .setOnCancelListener(d -> { offer = null; nativeAnswered = r.latest; })
                 .setOnDismissListener(d -> { android.util.Log.i("GFUpdate", "diálogo fechado (resposta=" + (offer == null) + ")"); offerDialog = null; })
                 .show();
     }

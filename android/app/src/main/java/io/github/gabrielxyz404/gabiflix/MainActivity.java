@@ -995,9 +995,19 @@ public class MainActivity extends Activity {
         super.onDestroy();
     }
 
-    private void sayUpdate(String json) {
-        if (web != null) web.evaluateJavascript("window.gfUpdate&&window.gfUpdate(" + json + ")", null);
-    }
+    /** as respostas do aviso de versão nova para a página aberta */
+    private final AppUpdate.Web updateWeb = new AppUpdate.Web() {
+        @Override
+        public void send(String json) {
+            if (web != null) web.evaluateJavascript("window.gfUpdate&&window.gfUpdate(" + json + ")", null);
+        }
+
+        @Override
+        public void ifNoTrailer(Runnable yes, Runnable no) {
+            if (web == null) { yes.run(); return; }
+            web.evaluateJavascript("!!(window.FP&&FP.trailer&&FP.trailer.isOpen())", r -> ("true".equals(r) ? no : yes).run());
+        }
+    };
 
     /** Ponte chamada pelo site: abre o vídeo no player embutido. */
     /** Ponte chamada pelo site: abre o vídeo no player embutido (VLC). */
@@ -1084,13 +1094,13 @@ public class MainActivity extends Activity {
             runOnUiThread(() -> {
                 // testes do emulador com uma publicação de mentira e o site verdadeiro: ficam com o diálogo nativo de sempre
                 if (BuildConfig.GF_BENCH && getIntent().getStringExtra("gfTestRelease") != null && getIntent().getStringExtra("gfTestWeb") == null) return;
-                AppUpdate.webCheck(MainActivity.this, lang == null ? "pt" : lang, MainActivity.this::sayUpdate);
+                AppUpdate.webCheck(MainActivity.this, lang == null ? "pt" : lang, updateWeb);
             });
         }
 
         @JavascriptInterface
         public void updateStart() {
-            runOnUiThread(() -> AppUpdate.webStart(MainActivity.this, () -> resumed, MainActivity.this::sayUpdate));
+            runOnUiThread(() -> AppUpdate.webStart(MainActivity.this, () -> resumed, updateWeb));
         }
 
         /** modo escondido das Definições (7 toques na versão): abre o teste de legendas; a chave da conta vem do site (só para pedir os addons) */

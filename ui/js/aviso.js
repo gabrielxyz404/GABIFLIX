@@ -78,6 +78,7 @@
             e.preventDefault(); e.stopPropagation();
             if (mode === 'progress') background(); else later();
         } else if (e.key === 'Tab') {
+            box.classList.add('is-keys');   // o contorno de foco só para quem anda pelo teclado
             var f = box.querySelectorAll('button'), first = f[0], last = f[f.length - 1];
             if (!box.contains(doc.activeElement) || doc.activeElement === (e.shiftKey ? first : last)) { e.preventDefault(); (e.shiftKey ? last : first).focus(); }
         }
