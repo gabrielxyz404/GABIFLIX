@@ -994,7 +994,7 @@ public class TvHomeActivity extends TvBase {
 
     private String builtLang;     // língua em que esta Início desenhou os textos
     private String builtSig;      // fundo e serviços com que foi desenhada (as Definições podem mudá-los)
-    private List<Services.Service> services;   // os do perfil, na ordem dele (HomeServices)
+    private java.util.List<Services.Service> services;   // os do perfil, na ordem dele (HomeServices)
     private long prefetchedAt;
 
     private String signature() { return Ui.amoled(this) + "|" + HomeServices.load(this).visible(); }
