@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Net.Http;
 using System.Runtime.InteropServices;
 using System.Threading.Tasks;
 using FramePlay.Regras;
@@ -69,6 +70,7 @@ namespace FramePlay
                     break;
                 case "traduzir": traduzir = (int)o.Num("n"); break;
                 case "juntar": Juntar(o.Str("nome"), o.Str("ficheiro"), o.TryGetValue("pedida", out var ped) && Equals(ped, true)); break;
+                case "traduzida": { var _ = GuardarNaConta(o.Str("ficheiro"), o.Str("lingua"), o.Str("id")); } break;
                 case "atraso": PorAtraso(o.Num("ms")); break;
                 case "usar": if (i < doMotor) Pick("x:" + i, false); break;
                 case "texto": if (cueIndex == i) { var _ = LoadSub(i); } break;
@@ -82,6 +84,26 @@ namespace FramePlay
                     break;
                 case "abertura": aberturaPeloSom = new Trecho { From = o.Num("de"), To = o.Num("ate") }; marksAt = 0; Data.Log("abertura achada pelo som"); break;
             }
+        }
+
+        /// a tradução completa fica guardada na conta FramePlay, para a TV (que não traduz) a ter; a chave da sessão nunca vai para os registos
+        async Task GuardarNaConta(string ficheiro, string lingua, string id)
+        {
+            var api = Args.Get("--test-conta") ?? (Args.Has("--test-data") ? null : "https://frameplay-contas.frameplay-casa.workers.dev/api/");
+            if (api == null || play.Id.Length == 0 || !System.Text.RegularExpressions.Regex.IsMatch(play.Conta, "^[0-9a-f]{64}$")) return;
+            var ok = false;
+            try
+            {
+                var body = Json.Text(new { authKey = play.Conta, title = play.Id, lang = lingua, file = id, srt = File.ReadAllText(ficheiro) });
+                using (var h = new HttpClientHandler { AllowAutoRedirect = false })
+                using (var http = new HttpClient(h) { Timeout = TimeSpan.FromSeconds(20) })
+                {
+                    var r = await http.PostAsync(api + "subtitlePut", new StringContent(body, System.Text.Encoding.UTF8, "application/json"));
+                    ok = r.IsSuccessStatusCode && Json.Obj(await r.Content.ReadAsStringAsync())?.ContainsKey("result") == true;
+                }
+            }
+            catch (Exception e) when (e is HttpRequestException || e is TaskCanceledException || e is IOException) { }
+            Data.Log("tradução na conta: " + (ok ? "guardada" : "não guardada"));
         }
 
         /// a legenda traduzida neste PC: mais uma no menu; liga-se se ninguém escolheu outra

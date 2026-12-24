@@ -21,7 +21,7 @@ struct FlowExtras {
     /// definição "Tradução no aparelho" que o site manda com cada vídeo (nil = o site não disse: ligada)
     var traducao: Bool? = nil
     /// o perfil em uso no site: id ("" = sem perfil: chaves antigas) e as línguas dele ("" = não pede)
-    var profileId = "", subLang = "", audioLang = "", uiLang = ""
+    var profileId = "", subLang = "", audioLang = "", uiLang = "", conta = ""
     /// só nos testes: duração mínima para o cartão aparecer (ms)
     var minLenMs: Int64 = 4 * 60_000
 
@@ -55,6 +55,7 @@ struct FlowExtras {
         profileId = ((o["perfil"] as? String) ?? "").filter { $0.isASCII && ($0.isLetter || $0.isNumber || $0 == "-" || $0 == "_") }
         subLang = (o["subLang"] as? String) ?? ""
         uiLang = (o["uiLang"] as? String) ?? ""
+        conta = (o["conta"] as? String) ?? ""   // a sessão da conta (nunca em registos)
         audioLang = (o["audioLang"] as? String) ?? ""
         srcKey = (o["srcKey"] as? String) ?? ""
         srcClaim4k = ((o["srcClaim4k"] as? NSNumber)?.intValue ?? 0) == 1

@@ -3166,6 +3166,7 @@ public class PlayerActivity extends Activity {
         final String subsBase = gx("gfSubsBase") != null ? gx("gfSubsBase") : SubtitleSync.SUBS_BASE;   // gfSubsBase: só nos testes (addon de legendas falso)
         // addons de legendas da conta (gfSubBases; o endereço pode levar uma chave pessoal: nunca em logs). Usam-se sempre (não dependem da flag)
         final java.util.List<SubtitleAddons.Addon> subAccount = SubtitleAddons.accountAddons(getIntent().getStringExtra(PlayerFlow.X_SUB_BASES));
+        SubtitleAddons.patient = tv;   // a TV é lenta: sem português, espera mais pelos addons da conta
         final String startLang = subLang;   // só se descarregam as legendas dessa língua no arranque
         final boolean otherMain = !TrackMemory.LANG_PT.equals(startLang);   // língua do perfil ou lembrada que não é o português; em português nada muda
         mainLang = startLang;
@@ -3370,7 +3371,7 @@ public class PlayerActivity extends Activity {
     // ---------- o perfil em uso ----------
     /** id do perfil ("" = sem perfil: chaves antigas); profileSub/profileAudio = as línguas dele (null = não pede) */
     private String profileId = "", profileSub = null, profileAudio = null;
-    private String[] langChoices = {TrackMemory.LANG_PT, TrackMemory.LANG_DE};
+    private String[] langChoices = {TrackMemory.LANG_PT, TrackMemory.LANG_EN};
 
     private void initProfile() {
         String id = getIntent().getStringExtra("gfPerfil");
@@ -3433,6 +3434,11 @@ public class PlayerActivity extends Activity {
         subLangExplicit = r != null || profileSub != null;
         mainLang = subLang;
         langChoices = TrackMemory.langChoices(profileSub, subLang);
+        if (gx("gfLinguas") != null) {   // só nos testes: mais línguas na linha
+            java.util.LinkedHashSet<String> l = new java.util.LinkedHashSet<>(java.util.Arrays.asList(langChoices));
+            l.addAll(java.util.Arrays.asList(gx("gfLinguas").split(",")));
+            langChoices = l.toArray(new String[0]);
+        }
         CrashReporter.subLang = subLang;
         glog("língua das legendas: " + subLang + (r != null ? " (lembrada)" : profileSub != null ? " (do perfil)" : " (omissão)"));
     }
@@ -3635,9 +3641,12 @@ public class PlayerActivity extends Activity {
         v.setTypeface(sel ? Typeface.DEFAULT_BOLD : Typeface.DEFAULT);
     }
 
-    /** a linha «Língua: Português · <a do perfil, ou Deutsch>» no topo da lista do painel (mesmo estilo das linhas; a escolhida destacada) */
+    /** a linha «Língua: Português · English» no topo da lista do painel (mesmo estilo das linhas; a escolhida destacada) */
     private void addLangRow() {
         panelLangViews.clear();
+        // o áudio alemão pode ter mudado a língua depois de abrir: a que está em uso aparece sempre
+        if (!java.util.Arrays.asList(langChoices).contains(subLang)) { langChoices = java.util.Arrays.copyOf(langChoices, langChoices.length + 1); langChoices[langChoices.length - 1] = subLang; }
+        if (langChoices.length < 2) return;   // só há uma: não há nada para escolher
         LinearLayout row = new LinearLayout(this);
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setGravity(Gravity.CENTER_VERTICAL);
@@ -3819,6 +3828,71 @@ public class PlayerActivity extends Activity {
     private static int[] trackIdsOf(Engine.Track[] t) { int[] o = new int[t == null ? 0 : t.length]; for (int i = 0; i < o.length; i++) o[i] = t[i].id; return o; }
     private static String[] trackNamesOf(Engine.Track[] t) { String[] o = new String[t == null ? 0 : t.length]; for (int i = 0; i < o.length; i++) o[i] = t[i].name; return o; }
 
+    private boolean embeddedFull(String lang) {
+        if (player == null) return false;
+        return !TrackMemory.LANG_PT.equals(lang) ? findEmbeddedOther(lang, player.getSpuTracks(), false) != NO_TRACK : embeddedPtId != NO_TRACK && findEmbeddedPt(player.getSpuTracks(), false) != NO_TRACK;
+    }
+
+    // ---------- a tradução guardada na conta: quem traduz envia, a TV vai buscar ----------
+    private String cloudBase() { return gx("gfNuvem") != null ? gx("gfNuvem") : NuvemLegendas.BASE; }
+    private String cloudKey() {
+        String k = gx("gfNuvemChave") != null ? gx("gfNuvemChave") : getIntent().getStringExtra("gfConta");   // a sessão da conta: posta pelo site (telemóvel) ou pelo TvBase (TV)
+        return NuvemLegendas.okKey(k) ? k : null;
+    }
+
+    /** TV: a tradução que outro aparelho da conta fez deste título. Sem nenhuma legenda na língua, volta a perguntar a cada minuto (pode estar a ser feita agora no telemóvel) */
+    private void cloudFetch(final String lang) {
+        final String title = metaId, key = cloudKey(), base = cloudBase();
+        if (key == null || !NuvemLegendas.okTitle(title)) { glog("legenda da conta: " + (key == null ? "sem sessão" : "título sem código")); return; }
+        final ArrayList<SubtitleSync.Cand> mine = candsOf(lang);
+        Thread t = new Thread(() -> {
+            String said = "";
+            for (int i = 0; i < 30 && !destroyed && lang.equals(trLang); i++) {
+                String m;
+                try {
+                    final String[] a = NuvemLegendas.get(base, key, title, lang);
+                    if (a != null) {
+                        final TradutorFlow.Result r = new TradutorFlow.Result();
+                        r.verified = true; r.lang = lang; r.srt = a[0]; r.engineId = "conta"; r.source = SubTranslate.Source.CONSENSUS;
+                        r.sameFile = !a[1].isEmpty() && a[1].equals(srcHash != null ? srcHash : String.valueOf(srcName)); r.hashMatch = r.sameFile;
+                        ui.post(() -> { glog("legenda da conta: recebida" + (r.sameFile ? " (mesmo ficheiro)" : "")); lateAttachTr(r); });
+                        return;
+                    }
+                    m = "ainda não há para este título";
+                } catch (NuvemLegendas.Recusa e) { ui.post(() -> glog("legenda da conta: " + e.getMessage())); return; }
+                catch (Exception e) { m = "sem ligação (" + e.getClass().getSimpleName() + ")"; }
+                if (!m.equals(said)) { final String fm = said = m; ui.post(() -> glog("legenda da conta: " + fm)); }
+                if (i > 0 && !mine.isEmpty()) return;   // já há legendas na língua: chega perguntar ao abrir
+                SystemClock.sleep(i == 0 ? 15000 : 60000);
+            }
+        }, "gf-nuvem");
+        t.setDaemon(true);
+        t.setPriority(Thread.MIN_PRIORITY);
+        t.start();
+    }
+
+    /** a tradução completa vai para a conta, para a TV a ter. Se falhar, tenta outra vez da próxima vez que o título abrir */
+    private void cloudSend(final TradutorFlow.Result r) {
+        final String title = metaId, key = cloudKey(), base = cloudBase(), what = r.lang + "|" + title, file = srcHash != null ? srcHash : String.valueOf(srcName);
+        if (tv || r.partial || r.srt == null || key == null || !NuvemLegendas.okTitle(title)) return;
+        final android.content.Context app = getApplicationContext();
+        Thread t = new Thread(() -> {
+            if (NuvemLegendas.alreadySent(app, what, r.srt)) return;
+            String m = "";
+            for (int i = 0; i < 3; i++) {
+                try { NuvemLegendas.put(base, key, title, r.lang, file, r.srt); NuvemLegendas.markSent(app, what, r.srt); m = "guardada"; break; }
+                catch (NuvemLegendas.Recusa e) { m = "não guardada: " + e.getMessage(); break; }
+                catch (Exception e) { m = "não guardada: " + e.getClass().getSimpleName(); }
+                SystemClock.sleep(5000);
+            }
+            final String fm = m;
+            ui.post(() -> glog("tradução na conta: " + fm));
+        }, "gf-nuvem");
+        t.setDaemon(true);
+        t.setPriority(Thread.MIN_PRIORITY);
+        t.start();
+    }
+
     private boolean benchSeeded;
     private void startTradutor(java.util.List<SubtitleSync.Found> en) {
         // só nos APK de teste (a TV do emulador não deixa escrever nos ficheiros da app): grava uma legenda verificada de mentira antes de a procurar
@@ -3842,6 +3916,7 @@ public class PlayerActivity extends Activity {
             lateAttachTr(r);
             return;
         }
+        if (tv) { cloudFetch(lang); return; }   // a TV não traduz
         final boolean settingOn = TradutorRegras.settingOn(getIntent().getStringExtra(TradutorFlow.EXTRA));
         final boolean fakeEng = !tv && "1".equals(gx("gfTrFake"));   // só nos APK de teste (emulador x86 sem a biblioteca arm64): motor de mentira
         final String cannot = fakeEng ? null : offline && !TradutorModelo.present(TradutorFlow.modelDir(this, lang)) ? "offline e o modelo não está no aparelho" : TradutorFlow.unavailable(this, tv, true);   // o aparelho não consegue: nem botão
@@ -3869,7 +3944,7 @@ public class PlayerActivity extends Activity {
             @Override public String fetchText(String u) { return PlayerActivity.fetchText(u); }
             @Override public void log(String m) { ui.post(() -> glog(m)); }
             @Override public void notice(String m, int ms) { ui.post(() -> PlayerActivity.this.notice(m, ms)); }
-            @Override public void deliver(TradutorFlow.Result r) { ui.post(() -> lateAttachTr(r)); }
+            @Override public void deliver(TradutorFlow.Result r) { ui.post(() -> { lateAttachTr(r); cloudSend(r); }); }
             @Override public boolean testFake() { return fakeEng; }
             @Override public boolean offline() { return offline; }
             @Override public long testSlowMs() { try { return fakeEng ? Long.parseLong(gx("gfTrLento")) : 0; } catch (Throwable t) { return 0; } }
@@ -3956,7 +4031,8 @@ public class PlayerActivity extends Activity {
         boolean plain = false;
         for (SubtitleSync.Cand c : mine) if (c != trCand) plain = true;
         if (plain && !r.forced && !r.manual && !r.verified) { glog("tradução no aparelho: ignorada, entretanto há PT"); return; }
-        final boolean hasPt = plain;
+        // a da conta não passa à frente da que o próprio vídeo traz (a verificada pelo teste, sim: a do vídeo estava errada)
+        final boolean hasPt = plain || "conta".equals(r.engineId) && embeddedFull(lang);
         java.io.File dir = new java.io.File(getCacheDir(), "legendas");
         if (!dir.exists()) dir.mkdirs();
         SubtitleSync.Found fo = new SubtitleSync.Found("traducao:" + r.engineId, r.hashMatch, TradutorRegras.code(lang));
@@ -4615,7 +4691,7 @@ public class PlayerActivity extends Activity {
         sv.addView(panelList, new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         body.addView(sv, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 0.9f));
 
-        addLangRow();   // «Língua: Português · Deutsch» no topo
+        addLangRow();   // «Língua: <a do perfil> · English» no topo
         ArrayList<Object[]> entries = subEntries();
         panelRows.clear();
         for (Object[] en : entries) {

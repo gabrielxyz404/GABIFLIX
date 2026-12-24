@@ -675,14 +675,14 @@ def prova_traducao(pw):
     antes = len(a.log()); tocar(page, V, 'tt0000013', 'Prova inglesa', '360p'); m = a.wait_log(r'já estava traduzida|este texto já estava', 60, antes, page); check('tradução: ao reabrir não volta a traduzir', m)
     a.cmd('p-close', page=page); page.wait_for_timeout(2500)
     for l, nome, marca in (('es', 'Espanhol', ' que '), ('fr', 'Francês', ' est '), ('de', 'Alemão', ' ist '), ('it', 'Italiano', ' che ')):   # as outras línguas dos perfis, cada uma com o seu modelo
-        page.evaluate("l => FP.settings.set('subLang', l)", l); antes = len(a.log()); t0 = time.time(); tocar(page, V, 'tt0000013', 'Prova inglesa', '360p')
+        page.evaluate("l => { FP.settings.set('subLang', l); var p = FP.profiles.current(); if (p) p.subLang = l; }", l); antes = len(a.log()); t0 = time.time(); tocar(page, V, 'tt0000013', 'Prova inglesa', '360p')
         m = a.wait_log(r'primeiras (\d+) falas prontas|fim: (?!nao_precisa)(.*)', 300, antes, page); seg = round(time.time() - t0); a.wait_log(r'resultado=ok .*?ram_pico_mb=\d+', 300, antes, page); page.wait_for_timeout(2000)
         t = open(srt, encoding='utf-8').read() if os.path.exists(srt) else ''; e = motor_estado(a, page)
         check('tradução para ' + nome.lower() + ': completa e ligada sozinha', m and m.group(1) and t.count('-->') == en.count('-->') and marca in t and e.get('uso') == 'x:' + str(int(e.get('n', 0)) - 1), e)
         medida('tradução para ' + nome.lower() + ' (s até às primeiras falas, exemplos)', (seg, [b.split('\n', 2)[2].replace('\n', ' ') for b in t.strip().split('\n\n')[:3]] if t else None))
         if l == 'es': a.cmd('p-ui show', 'p-ui subs', page=page); page.wait_for_timeout(1200); ecra('56-menu-espanhol')
         a.cmd('p-close', page=page); page.wait_for_timeout(2500)
-    page.evaluate("FP.settings.set('subLang', '')")
+    page.evaluate("l => { FP.settings.set('subLang', l); var p = FP.profiles.current(); if (p) p.subLang = l; }", 'pt')
     antes = len(a.log()); tocar(page, V, 'tt0000014', 'Prova com portuguesa', '360p'); a.wait_log(r'fim: nao_precisa', 60, antes, page); page.wait_for_timeout(2000)
     a.cmd('p-ui show', 'p-ui subs', page=page); page.wait_for_timeout(1200); ecra('54-menu-traduzir'); ui = camada(ctx, page); antes = len(a.log())
     try: ui.get_by_text('Traduzir do inglês', exact=True).click(timeout=5000); clicou = True

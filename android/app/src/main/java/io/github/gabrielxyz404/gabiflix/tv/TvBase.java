@@ -243,6 +243,7 @@ public abstract class TvBase extends Activity {
         i.putExtra("gfSrcAddon", src.addon == null ? "" : src.addon).putExtra("gfSrcName", src.name == null ? "" : src.name)
                 .putExtra("gfSrcTitle", src.title == null ? "" : src.title);
         profileExtras(i);
+        i.putExtra("gfConta", Conta.authKey(this));   // para ir buscar as legendas que outro aparelho da conta traduziu
         startActivity(i);
     }
 

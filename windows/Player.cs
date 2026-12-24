@@ -22,7 +22,7 @@ namespace FramePlay
     sealed class Play
     {
         public Uri Url;
-        public string Type, Id, Title, AudioLang, SubLang, SourceName, SourceTitle, UiLang;
+        public string Type, Id, Title, AudioLang, SubLang, SourceName, SourceTitle, UiLang, Conta;
         public long StartMs;
         public string SourceAddon = "", SourceFile = "", MetaBase = "", SourceKey = "", Profile = "", Notice = "";
         public long SourceSize;
@@ -59,6 +59,7 @@ namespace FramePlay
             Title = x.Str("title");
             AudioLang = x.Str("audioLang");
             UiLang = x.Str("uiLang");
+            Conta = x.Str("conta");   // a sessão da conta (nunca em registos)
             SubLang = x.Str("subLang");
             SourceName = x.Str("srcName");
             SourceTitle = x.Str("srcTitle");

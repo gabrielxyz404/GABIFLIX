@@ -7,6 +7,7 @@ from common import new_ctx, collect_errors, BASE
 ENGINE = os.environ.get("ENGINE", "chromium")
 AUTH = "localStorage.setItem('fp.auth2', JSON.stringify({key:'fake-auth-key',email:'tester@example.com'}));localStorage.setItem('fp.auth', JSON.stringify({key:'fake-auth-key',email:'tester@example.com'}))"
 res = []
+BG = {"netflix": ("rgb(11, 4, 5)", "rgb(255, 90, 98)"), "disney": ("rgb(7, 16, 42)", "rgb(124, 192, 255)")}   # fundo e cor do número do Top 10 (css/servico-a.css)
 def check(n, ok, info=""):
     res.append(bool(ok)); print(("OK   " if ok else "FALHA"), n, str(info)[:300], flush=True)
 M = """(function(){var q=function(s){return document.querySelector(s)},cs=function(e){return e?getComputedStyle(e):null};
@@ -30,12 +31,12 @@ with sync_playwright() as p:
                 check(f"{t}: rótulo em frase normal («N.º 1 em …» quando o destaque vem do Top 10, senão «Em destaque») e sem etiqueta Filme/Série em caixa", ((m["tag"] or "").startswith("N.º 1 em") or m["tag"] == "Em destaque") and not m["badge"], [m["tag"], m["badge"]])
                 check(f"{t}: metadados «Tipo · ano»", (m["meta"] or "").split(" · ")[0] in ("Filme", "Série"), m["meta"])
                 check(f"{t}: um botão principal branco, «Mais tarde» com texto, sem «i»", m["primary"] in ("rgb(244, 244, 246)", "rgb(255, 255, 255)") and "Mais tarde" in (m["later"] or "") and m["info"] == "none", [m["primary"], m["later"], m["info"]])
-                check(f"{t}: Top 10 só com o n.º 1 vermelho, os outros lisos e sóbrios", m["n1"] == "rgb(229, 9, 20)" and m["n2"] == "rgb(45, 45, 55)" and m["nclip"] != "text", [m["n1"], m["n2"], m["nclip"]])
-                check(f"{t}: fundo neutro, sem desfoque, sem rolagem lateral", m["htmlBg"] == "rgb(11, 11, 15)" and m["bf"] == [] and m["sx"] <= 0, [m["htmlBg"], m["bf"], m["sx"]])
+                check(f"{t}: Top 10 com os números lisos na cor do serviço", m["n1"] == BG[sv][1] and m["n2"] == BG[sv][1] and m["nclip"] != "text", [m["n1"], m["n2"], m["nclip"]])
+                check(f"{t}: fundo do serviço, sem desfoque, sem rolagem lateral", m["htmlBg"] == BG[sv][0] and m["bf"] == [] and m["sx"] <= 0, [m["htmlBg"], m["bf"], m["sx"]])
             else:
                 check(f"{t}: Mac (D1): destaque sem caixa de vidro (is-flatm, fundo sem película, sem desfoque, sem canvas, sem etiqueta Filme/Série)", m["flatm"] and not m["flat"] and m["innerBf"] in (None, "none") and not m["canvas"] and not m["badge"] and m["innerBorder"] == "0px", [m["flatm"], m["innerBf"], m["canvas"], m["badge"], m["innerBorder"]])
                 check(f"{t}: Mac: rótulo «N.º 1 em …» ou «Em destaque», meta «Tipo · ano», botão principal branco, «Mais tarde» com texto e sem «i»", ((m["tag"] or "").startswith("N.º 1 em") or m["tag"] == "Em destaque") and (m["meta"] or "").split(" · ")[0] in ("Filme", "Série") and m["primary"] in ("rgb(244, 244, 246)", "rgb(255, 255, 255)") and "Mais tarde" in (m["later"] or "") and m["info"] == "none", [m["tag"], m["meta"], m["primary"], m["later"], m["info"]])
-                check(f"{t}: Mac (D11): fundo neutro (a imagem de lado a lado cobre o topo, sem tinta) e sem rolagem lateral", m["htmlBg"] == "rgb(11, 11, 15)" and m["sx"] <= 0, [m["htmlBg"], m["sx"], m["tint"]])
+                check(f"{t}: Mac (D11): fundo do serviço (a imagem de lado a lado cobre o topo) e sem rolagem lateral", m["htmlBg"] == BG[sv][0] and m["sx"] <= 0, [m["htmlBg"], m["sx"], m["tint"]])
         check(f"{prof}: 0 erros na consola", not errs, errs[:2]); ctx.close()
     b.close()
 print("\nresultado:", sum(res), "de", len(res)); sys.exit(0 if all(res) else 1)

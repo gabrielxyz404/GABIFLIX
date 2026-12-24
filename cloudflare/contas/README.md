@@ -14,6 +14,9 @@ O esquema é aditivo (`CREATE TABLE IF NOT EXISTS`): aplicar `schema.sql` de nov
 ## Em uso (Real-Debrid 1 de cada vez, TorBox 5)
 `playingStart {provider:'rd'|'tb', profileId, profileName, device:'tv'|'phone'|'mac'|'web', deviceId, title}` -> `{playId, ttl:180}`; `playingBeat {playId}` -> `{ok}` (a cada 60 s; `ok:false` = expirou, voltar a fazer start); `playingStop {playId}`; `playingList {deviceId}` -> `{playing:[{provider,profileId,profileName,device,title}]}` (sem o próprio aparelho). Só informa: nunca para reprodução nenhuma.
 
+## Legendas traduzidas
+`subtitlePut {title, lang, file, srt}` (até 400 000 caracteres; 500 por conta, saem as mais antigas) e `subtitleGet {title, lang}` -> `{srt, file}` (`srt: null` = não há). Quem traduz envia; a TV, que não traduz, vai buscar. Cada conta só vê as suas. Erro 17: título ou legenda inválidos.
+
 ## Convites (contas sem e-mail nem palavra-passe)
 O dono (tabela `admins`) cria códigos na app (Definições > Conta > Convites). `codeLogin {code}` -> `{authKey, user}`: a 1.ª vez cria a conta (até 30 dias depois de criado o código); depois o mesmo código entra nessa conta noutros aparelhos, sem prazo. Espaços, hífenes e maiúsculas não contam.
 O `user` destas contas traz `email: ""`, `name` (dado pelo dono), `guest: true` e `codeVer` (sobe a cada «Novo código»). Na base, `users.email` leva um valor interno sem «@» e `pass` um valor que nunca confere: não dá para entrar por `login`.
