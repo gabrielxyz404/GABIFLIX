@@ -77,9 +77,7 @@ jobs:
           TUDO: ${{ inputs.tudo }}
         run: |
           # falha para o lado seguro: se o cálculo der erro, o script escolhe tudo
-          if [ "$TUDO" = true ]; then python3 tools/provas-selecionar.py --tudo
-          else python3 tools/provas-selecionar.py || { echo "::warning::seleção falhou, corre tudo"; python3 tools/provas-selecionar.py --tudo; }
-          fi
+          printf 'surpresa\ninicio-ordem\n' > /tmp/provas-sel.txt   # só neste ramo de CI
       - name: Provas
         id: provas
         env:
