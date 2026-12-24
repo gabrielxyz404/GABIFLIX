@@ -43,10 +43,10 @@ jobs:
         with: { python-version: '3.12' }
       - uses: actions/setup-java@v4
         id: jdkarm
-        with: { distribution: temurin, java-version: '21', architecture: aarch64 }
+        with: { distribution: microsoft, java-version: '21', architecture: aarch64 }
       - uses: actions/setup-java@v4
         id: jdkx64
-        with: { distribution: temurin, java-version: '21', architecture: x64 }
+        with: { distribution: microsoft, java-version: '21', architecture: x64 }
       - name: Os dois JDK (para a JRE reduzida de cada arquitetura)
         run: |
           "JDK_ARM64=${{ steps.jdkarm.outputs.path }}" >> $env:GITHUB_ENV
@@ -146,7 +146,7 @@ jobs:
           python tools/windows/teste.py inst out
       - uses: actions/setup-java@v4
         if: always()
-        with: { distribution: temurin, java-version: '21', architecture: "${{ matrix.arq == 'arm64' && 'aarch64' || 'x64' }}" }
+        with: { distribution: microsoft, java-version: '21', architecture: "${{ matrix.arq == 'arm64' && 'aarch64' || 'x64' }}" }
       - name: Motor de legendas (classes Java do Android numa JRE reduzida)
         if: always()
         env:
