@@ -2578,7 +2578,11 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
                 guard let v = self?.window?.contentView else { return nil }
                 return AppleTranslator.Session.create(attachedTo: v, lang: lang, offscreen: offscreen)
             },
-            deliver: { [weak self] r in self?.lateAttachTr(r) },
+            deliver: { [weak self] r in
+                guard let s = self else { return }
+                s.lateAttachTr(r)
+                if !r.partial { NuvemLegendas.send(key: gfTestArg("--gf-test-nuvem-chave") ?? s.flow.x.conta, title: s.metaId, lang: lang, file: s.srcHash ?? s.srcName ?? "", srt: r.srt, log: { [weak s] m in s?.log(m) }) }
+            },
             report: { [weak self] body, result in
                 guard let s = self else { return }
                 if result != "arrancou" && result != "nao_precisa" { DispatchQueue.main.async { s.trGaveUp(lang) } }

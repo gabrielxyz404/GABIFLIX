@@ -794,6 +794,51 @@ if [ "$P" = tel ]; then
   adb shell dumpsys activity activities | grep -m3 -E "mResumedActivity|mCurrentOrientation" >> $LOG
   adb shell settings put system user_rotation 1
 fi
+# ================= 8a. a tradução do telemóvel fica na conta e a TV recebe-a (o servidor das contas verdadeiro, a correr no computador) =================
+NVFAIL=0
+TK=$(printf 'a%.0s' $(seq 1 64)); NV="--es gfNuvem http://10.0.2.2:8002/api/ --es gfNuvemChave $TK"
+adb root >/dev/null 2>&1; sleep 4
+tvnv() { adb shell am force-stop $PKG; sleep 1; adb logcat -c; mark "$1"; shift; adb shell am start -n $PKG/.tv.TvHomeActivity --es gfTestUrl "http://10.0.2.2:8000/embten.mkv" --es gfTestType movie "$@"; }
+if [ "$P" = tel ]; then
+  node --no-warnings cloudflare/contas/local.mjs 8002 $TK > $OUT/nuvem.txt 2>&1 & NUV=$!; sleep 2
+  adb shell pm clear $PKG >/dev/null; adb logcat -c; mark "NUVEM-ENVIA"
+  adb shell am start -n $PKG/.PlayerActivity --es url "http://10.0.2.2:8000/embten.mkv" --es gfTrFake 1 --es type movie --es id tt0000003 $NV
+  for t in $(seq 1 30); do sleep 3; glog | grep -q 'tradução na conta:' && break; done
+  adb shell am force-stop $PKG; sleep 2
+  adb shell am start -n $PKG/.PlayerActivity --es url "http://10.0.2.2:8000/embten.mkv" --es gfTrFake 1 --es type movie --es id tt0000003 $NV
+  sleep 30
+  grep -q 'subtitlePut tt0000003 {"result":{"success":true' $OUT/nuvem.txt || { note "FALHA NUVEM: o telemóvel não enviou"; NVFAIL=1; }
+  [ "$(grep -c subtitlePut $OUT/nuvem.txt)" = 1 ] || { note "FALHA NUVEM: enviou mais do que uma vez"; NVFAIL=1; }
+else
+  # o caso do utilizador: a TV abre sem legendas, o telemóvel traduz entretanto, a legenda aparece; sai, volta a entrar e continua lá
+  node --no-warnings cloudflare/contas/local.mjs 8002 $TK > $OUT/nuvem.txt 2>&1 & NUV=$!; sleep 2
+  tvnv NUVEM-TV --es gfTestSubs "''" --es gfTestId tt0000003 --es gfTrace 1 $NV
+  for t in $(seq 1 15); do sleep 3; glog | grep -q 'legenda da conta: ainda não há' && break; done
+  sed 's/ALFA/CONTA/' /tmp/video/a1.srt > /tmp/conta.srt
+  python3 -c "import json,urllib.request as u; r=u.urlopen(u.Request('http://127.0.0.1:8002/api/subtitlePut',json.dumps({'authKey':'$TK','title':'tt0000003','lang':'pt','file':'','srt':open('/tmp/conta.srt').read()}).encode())); print(r.read())"
+  for t in $(seq 1 30); do sleep 4; glog | grep -q 'legenda da conta: recebida' && break; done
+  sleep 12; snap 40-nuvem-tv
+  glog | grep -q 'legenda da conta: recebida' || { note "FALHA NUVEM: a TV aberta não recebeu a legenda feita entretanto"; NVFAIL=1; }
+  glog | grep 'legenda do app: tempo' | tail -1 | grep -q CONTA || { note "FALHA NUVEM: a legenda não aparece no filme"; NVFAIL=1; }
+  tvnv NUVEM-VOLTA --es gfTestSubs "''" --es gfTestId tt0000003 --es gfTrace 1 $NV
+  sleep 45; snap 41-nuvem-volta
+  glog | grep 'legenda do app: tempo' | tail -1 | grep -q CONTA || { note "FALHA NUVEM: ao voltar a entrar a legenda desapareceu"; NVFAIL=1; }
+  pause; show_controls; click "Legendas"; sleep 1; snap 42-nuvem-menu; texts nvmenu
+  grep -q "Legenda traduzida" "$OUT/$(printf %02d $N)-$P-nvmenu.txt" || { note "FALHA NUVEM: não está no menu"; NVFAIL=1; }
+  # com PT de um addon: não mexe na escolhida, fica só no menu
+  tvnv NUVEM-COM-PT --es gfTestSubs http://10.0.2.2:8000/a2.srt --es gfTestId tt0000003 --es gfTrace 1 $NV
+  sleep 45; snap 43-nuvem-com-pt
+  glog | grep -q 'legenda da conta: recebida' || { note "FALHA NUVEM: com PT não a pôs no menu"; NVFAIL=1; }
+  glog | grep 'legenda do app: tempo' | tail -1 | grep -q CHARLIE || { note "FALHA NUVEM: trocou a legenda que já estava"; NVFAIL=1; }
+  # sem sessão: o filme abre na mesma
+  tvnv NUVEM-SESSAO --es gfTestSubs "''" --es gfTestId tt0000003
+  sleep 25; glog | grep -q 'legenda da conta: sem sessão' || { note "FALHA NUVEM: sem sessão não tratado"; NVFAIL=1; }
+fi
+glog | grep -E "legenda da conta|tradução na conta" | tee -a $LOG
+adb logcat -d | grep -q "$TK" && adb logcat -d -s GabiFlixPlayer | grep -q "$TK" && { note "FALHA NUVEM: a chave apareceu no registo"; NVFAIL=1; }
+kill $NUV 2>/dev/null
+note "NUVEM falhas=$NVFAIL"
+
 # ================= 8b. os textos do leitor na língua da app (só no telemóvel: na TV é o mesmo leitor) =================
 TXFAIL=0
 if [ "$P" = tel ]; then
@@ -829,4 +874,4 @@ if [ "$P" = tel ]; then
   adb shell dumpsys activity activities | grep -m2 mResumedActivity >> $LOG
   adb logcat -d | grep -E "FATAL EXCEPTION" | head >> $OUT/crash.txt
 fi
-exit $(( ${TXFAIL:-0} + ${TRFAIL:-0} + ${ENFAIL:-0} + ${VFFAIL:-0} + ${NXFAIL:-0} + ${ABFAIL:-0} + ${MEMFAIL:-0} + ${ALFAIL:-0} + ${MOTFAIL:-0} + ${SOLFAIL:-0} + ${ARRFAIL:-0} + ${LENFAIL:-0} + ${BUFFAIL:-0} + ${PFFAIL:-0} ))
+exit $(( ${NVFAIL:-0} + ${TXFAIL:-0} + ${TRFAIL:-0} + ${ENFAIL:-0} + ${VFFAIL:-0} + ${NXFAIL:-0} + ${ABFAIL:-0} + ${MEMFAIL:-0} + ${ALFAIL:-0} + ${MOTFAIL:-0} + ${SOLFAIL:-0} + ${ARRFAIL:-0} + ${LENFAIL:-0} + ${BUFFAIL:-0} + ${PFFAIL:-0} ))

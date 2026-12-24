@@ -535,3 +535,23 @@ test('convites: aplicar o schema de novo não apaga contas, donos nem convites',
   env.DB.raw.exec(readFileSync(new URL('./schema.sql', import.meta.url), 'utf8'));
   assert.equal(users(env), 1); assert.equal((await list(env, owner)).length, 1);
 });
+
+const SRT = '1\n00:00:01,000 --> 00:00:02,000\nOlá, você está bem?\n';
+test('legendas traduzidas: um aparelho grava, outro da mesma conta lê; outra conta não', async () => {
+  const env = mk(), k = await reg(env, A), o = await reg(env, B), t = { title: 'tt1:1:2', lang: 'pt' };
+  assert.equal((await call(env, 'subtitleGet', { authKey: k, ...t })).result.srt, null);
+  assert.ok((await call(env, 'subtitlePut', { authKey: k, ...t, file: 'abc', srt: SRT })).result.success);
+  assert.deepEqual((await call(env, 'subtitleGet', { authKey: k, ...t })).result, { srt: SRT, file: 'abc' });
+  assert.equal((await call(env, 'subtitleGet', { authKey: o, ...t })).result.srt, null);
+  assert.equal((await call(env, 'subtitleGet', { authKey: k, ...t, lang: 'es' })).result.srt, null);
+  await call(env, 'subtitlePut', { authKey: k, ...t, file: 'def', srt: SRT + 'x' });
+  assert.equal((await call(env, 'subtitleGet', { authKey: k, ...t })).result.file, 'def');
+  assert.equal((await call(env, 'subtitleGet', { ...t })).error.code, 1);
+});
+test('legendas traduzidas: recusa o que não é legenda, título ou língua; limite por conta', async () => {
+  const env = mk(), k = await reg(env, A), put = (x) => call(env, 'subtitlePut', { authKey: k, title: 'tt1', lang: 'pt', file: '', srt: SRT, ...x });
+  for (const x of [{ srt: '<html>' }, { srt: SRT + 'x'.repeat(400001) }, { srt: 5 }, { title: '../x' }, { title: '' }]) assert.equal((await put(x)).error.code, 17);
+  for (const x of [{ lang: '' }, { lang: 'xx' }]) assert.equal((await put(x)).error.code, 9);
+  for (let i = 0; i < 503; i++) await put({ title: 'tt' + i });
+  assert.equal(env.DB.raw.prepare('SELECT COUNT(*) n FROM subtitles').get().n, 500);
+});

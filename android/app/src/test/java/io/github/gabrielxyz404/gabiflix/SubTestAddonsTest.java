@@ -61,6 +61,24 @@ public class SubTestAddonsTest {
         return s;
     }
 
+    /** na TV: um addon da conta que demora mais do que o prazo curto só faz esperar quando ainda não há nenhuma portuguesa */
+    @Test public void tvEsperaPeloAddonLentoSoSemPortugues() {
+        List<SubtitleAddons.Addon> all = SubtitleAddons.addonsFor("https://mock.example.com", SubTestAddons.account(ACCOUNT));
+        for (final boolean osGives : new boolean[]{false, true}) {
+            SubtitleAddons.Fetch fake = (a, primary, type, id, extras, videoName, totalMs) -> {
+                if (a.name.equals("OpenSubtitles")) return res(osGives ? 2 : 0, "os");
+                if (a.name.equals("Conta Lenta")) { try { Thread.sleep(600); } catch (InterruptedException e) { throw new RuntimeException(e); } return res(1, "lenta"); }
+                return res(0, "extra");
+            };
+            SubtitleSync.SearchResult curto = SubtitleAddons.searchAll(all, "movie", "tt1", "", "Filme.1080p", 150, fake);
+            assertEquals(osGives ? 2 : 0, curto.pt.size());
+            long t1 = System.currentTimeMillis();
+            SubtitleSync.SearchResult tv = SubtitleAddons.searchAll(all, "movie", "tt1", "", "Filme.1080p", 150, 5000, fake);
+            assertEquals(osGives ? 2 : 1, tv.pt.size());
+            assertTrue("não espera mais do que precisa", System.currentTimeMillis() - t1 < (osGives ? 550 : 3000));
+        }
+    }
+
     @Test public void measuresEachAddonByNameWithTimeoutAndError() {
         SubTestEngine.Row r = runTitle(0, true, true);
         assertEquals(Integer.valueOf(2), r.addonPt.get("OpenSubtitles"));

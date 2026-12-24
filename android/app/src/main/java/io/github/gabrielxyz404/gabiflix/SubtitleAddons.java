@@ -38,6 +38,9 @@ final class SubtitleAddons {
     static volatile Boolean testOverride = null;
 
     static final int EXTRA_TIMEOUT_MS = 3000;
+    /** na TV: se ao fim dos 3 s ainda não há português, espera até isto por quem falta (o filme não espera) */
+    static final int PATIENT_MS = 12000;
+    static volatile boolean patient = false;
 
     static boolean enabled() { return testOverride != null ? testOverride : ENABLED; }
 
@@ -170,10 +173,15 @@ final class SubtitleAddons {
     static SubtitleSync.SearchResult search(String base, String type, String id, String extras, String videoName, List<Addon> account, Fetch fetch) {
         List<Addon> all = addonsFor(base, account);
         if (all.size() == 1) return fetch.get(all.get(0), true, type, id, extras, videoName, 0);
-        return searchAll(all, type, id, extras, videoName, EXTRA_TIMEOUT_MS, fetch);
+        return searchAll(all, type, id, extras, videoName, EXTRA_TIMEOUT_MS, patient ? PATIENT_MS : EXTRA_TIMEOUT_MS, fetch);
     }
 
     static SubtitleSync.SearchResult searchAll(List<Addon> addons, String type, String id, String extras, String videoName, int extraTimeoutMs, Fetch fetch) {
+        return searchAll(addons, type, id, extras, videoName, extraTimeoutMs, extraTimeoutMs, fetch);
+    }
+
+    /** patientMs > extraTimeoutMs: só enquanto não houver nenhuma portuguesa, espera-se até aí por quem ainda não respondeu */
+    static SubtitleSync.SearchResult searchAll(List<Addon> addons, String type, String id, String extras, String videoName, int extraTimeoutMs, int patientMs, Fetch fetch) {
         final long t0 = System.currentTimeMillis();
         ArrayList<Future<SubtitleSync.SearchResult>> fs = new ArrayList<>();
         final long[] doneAt = new long[addons.size()];
@@ -181,19 +189,34 @@ final class SubtitleAddons {
             final int k = i;
             final Addon a = addons.get(i);
             fs.add(POOL.submit(() -> {
-                SubtitleSync.SearchResult r = fetch.get(a, k == 0, type, id, extras, videoName, extraTimeoutMs);
+                SubtitleSync.SearchResult r = fetch.get(a, k == 0, type, id, extras, videoName, patientMs);
                 doneAt[k] = System.currentTimeMillis() - t0;
                 return r;
             }));
         }
         ArrayList<SubtitleSync.SearchResult> rs = new ArrayList<>();
         ArrayList<String> notes = new ArrayList<>();
+        int limit = extraTimeoutMs;
+        if (patientMs > extraTimeoutMs) {
+            while (System.currentTimeMillis() - t0 < patientMs) {
+                boolean pt = false, all = true;
+                for (int i = 0; i < fs.size(); i++) {
+                    Future<SubtitleSync.SearchResult> f = fs.get(i);
+                    if (!f.isDone()) { all = false; continue; }
+                    if (addons.get(i).ai) continue;   // a de IA é o último recurso: não conta como portuguesa
+                    try { pt |= f.get() != null && !f.get().pt.isEmpty(); } catch (Exception ignored) {}
+                }
+                if (all || pt && System.currentTimeMillis() - t0 >= extraTimeoutMs) break;
+                try { Thread.sleep(100); } catch (InterruptedException e) { Thread.currentThread().interrupt(); break; }
+            }
+            limit = 0;   // quem não respondeu até aqui fica de fora
+        }
         for (int i = 0; i < fs.size(); i++) {
             SubtitleSync.SearchResult r = null;
             String state = "ok";
             try {
                 if (i == 0) r = fs.get(i).get();
-                else r = fs.get(i).get(Math.max(0, t0 + extraTimeoutMs - System.currentTimeMillis()), TimeUnit.MILLISECONDS);
+                else r = fs.get(i).get(Math.max(0, limit == 0 ? 0 : t0 + limit - System.currentTimeMillis()), TimeUnit.MILLISECONDS);
             } catch (java.util.concurrent.TimeoutException e) { fs.get(i).cancel(true); state = "tempo esgotado"; }
             catch (Exception e) { state = "erro"; }
             if (r == null) r = new SubtitleSync.SearchResult();
