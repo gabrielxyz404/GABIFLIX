@@ -374,13 +374,18 @@ final class Ui {
      * quando o controle desce, as capas já estão lá em vez de aparecerem uma a uma. Mesmas opções do bindPoster, para a memória reconhecer a imagem.
      */
     static void preloadPoster(Context c, JSONObject meta) {
+        preloadPoster(c, meta, POSTER_W, POSTER_H);
+    }
+
+    /** a mesma, para capas de outro tamanho (as filas da página de serviço) */
+    static void preloadPoster(Context c, JSONObject meta, int wDp, int hDp) {
         String url = meta.optString("poster", "");
         if (url.isEmpty()) {
             String id = PosterAdapter.keyOf(meta);
             if (id.isEmpty()) return;
             url = "https://images.metahub.space/poster/medium/" + id + "/img";
         }
-        int w = dp(c, POSTER_W), h = dp(c, POSTER_H);
+        int w = dp(c, wDp), h = dp(c, hDp);
         url = TvImages.sized(url, w, false);   // a mesma variante que o cartão pede (mesma chave na memória)
         Glide.with(TvImages.safe(c)).load(url).diskCacheStrategy(DiskCacheStrategy.ALL)
                 .format(DecodeFormat.PREFER_RGB_565).override(w, h).centerCrop()

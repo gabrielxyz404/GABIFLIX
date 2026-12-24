@@ -180,6 +180,7 @@ cat_tela paramount 0 paramount-inicio
 cat_tela globoplay 0 globoplay-inicio
 cat_tela clarovideo 0 clarovideo-inicio
 cat_tela cinemateca 1 cinetime-cinemas
+cat_tela cinemateca 0 cinetime-inicio "DPAD_DOWN"
 
 # fichas
 tela_meta '{"id":"tt0133093","type":"movie","name":"The Matrix"}' netflix; espera TvDetailActivity 30; shot t-ficha-filme 12
