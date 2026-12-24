@@ -20,6 +20,9 @@ class H(BaseHTTPRequestHandler):
             with open(LOG, "a") as f:
                 f.write(" ".join(x for x in (name, body.get("provider"), body.get("device")) if x) + "\n")
         res = {"playId": "teste-1", "ttl": 180} if name == "playingStart" else {"ok": True, "playing": [], "profiles": [], "addons": []}
+        if name == "addonCollectionGet":   # dois addons inventados, para a página «Addons»
+            res = {"addons": [{"transportUrl": "http://127.0.0.1:9/a/manifest.json", "manifest": {"name": "Fontes de teste", "resources": ["stream", "catalog"]}},
+                              {"transportUrl": "http://127.0.0.1:9/b/manifest.json", "manifest": {"name": "Legendas de teste", "resources": [{"name": "subtitles"}]}}]}
         out = {"result": res}
         if name == "codeLogin":
             with open(LOG, "a") as f:

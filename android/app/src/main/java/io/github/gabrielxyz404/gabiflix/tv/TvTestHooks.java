@@ -311,9 +311,10 @@ final class TvTestHooks {
         String[] p = screen.split(":");
         switch (p[0]) {
             case "login": a.startActivity(new Intent(a, TvLoginActivity.class)); break;
+            case "email": a.startActivity(new Intent(a, TvLoginActivity.class).putExtra("gfTestEmail", true)); break;   // só testes: o ecrã já em «Entrar»
             case "codigo": a.startActivity(new Intent(a, TvLoginActivity.class).putExtra("gfTestCodeMode", true)); break;   // só testes: o ecrã já em «Tenho um código»
             case "criar": a.startActivity(new Intent(a, TvLoginActivity.class).putExtra("gfTestCreate", true)); break;   // só testes: o ecrã já em «Criar conta»
-            case "account": Conta.fakeLibrary(c, new java.util.concurrent.ConcurrentHashMap<>()); a.onAccount(); break;
+            case "account": Conta.fakeLibrary(c, new java.util.concurrent.ConcurrentHashMap<>()); a.onAccount(p.length > 1 ? p[1] : null); break;   // só testes: Definições (account) ou uma página (account:ver)
             // só testes: «Quem está a ver?» com 3 perfis (o 1.º com o foco), «Cria o primeiro perfil» e Definições > Perfis (N de 5); sem rede
             case "perfis": case "perfis-criar": case "perfis-definicoes": {
                 java.util.List<JSONObject> l = new java.util.ArrayList<>();

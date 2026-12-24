@@ -327,7 +327,12 @@ public final class CrashReporter {
 
     /** o botão «Reportar um problema» (painel de legendas): o estado do leitor e as últimas linhas do registo; done(true) = chegou */
     /** (Consumer só existe a partir da API 24; o minSdk é 21) */
-    interface Done { void accept(Boolean ok); }
+    public interface Done { void accept(Boolean ok); }
+
+    /** «Reportar um problema» das Definições da TV (fora do leitor): as últimas linhas do registo */
+    public static void settingsReport(Done done) {
+        userReport("PEDIDO PELO UTILIZADOR (Definições da TV)\n\nMigalhas:\n" + tail(readCrumbsNow(), CRUMBS_MAX), done);
+    }
 
     static void userReport(String body, Done done) {
         crumb("REPORTE pedido pelo utilizador");

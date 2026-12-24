@@ -129,6 +129,12 @@ class ServiceIcon extends View {
                 p.addRoundRect(new RectF(18, 58, 82, 92), new float[]{30, 30, 30, 30, 6, 6, 6, 6}, Path.Direction.CW);
                 c.drawPath(p, fill);
                 break;
+            case "key": // chave (código de convite)
+                line.setStrokeWidth(10);
+                c.drawCircle(32, 50, 20, line);
+                p.moveTo(52, 50); p.lineTo(90, 50); p.moveTo(76, 50); p.lineTo(76, 68); p.moveTo(90, 50); p.lineTo(90, 64);
+                c.drawPath(p, line);
+                break;
             case "play": // triângulo cheio (centro de massa no centro da caixa)
                 p.moveTo(26, 12); p.lineTo(86, 50); p.lineTo(26, 88); p.close();
                 c.drawPath(p, fill);

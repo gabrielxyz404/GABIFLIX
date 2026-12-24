@@ -21,9 +21,44 @@ adb shell pm clear $PKG >/dev/null 2>&1; sleep 2
 # sem conta: ecrã de entrar, Mais Tarde a pedir entrada, Perfil a levar a entrar
 # (entrar em português nas capturas, onde o Android deixa escolher a língua só desta app: API 33+)
 adb shell cmd locale set-app-locales $PKG --locales pt-PT >/dev/null 2>&1
+# o que está selecionado (textos da vista com o foco), para provar os caminhos do comando
+focado() {
+  adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
+  adb shell cat /sdcard/ui.xml | python3 -I -c 'import sys, xml.etree.ElementTree as E
+for n in E.fromstring(sys.stdin.read().encode()).iter("node"):
+    if n.get("focused") == "true":
+        print("|".join(x for m in n.iter("node") for x in (m.get("text"), m.get("content-desc")) if x)); break'
+}
+prova() {   # $1 = texto que o foco tem de ter, $2 = o que se está a provar
+  local f; f=$(focado)
+  case "$f" in *"$1"*) ok "$2";; *) mau "$2 (foco em: $f)";; esac
+}
+fecha_teclado() { if adb shell dumpsys input_method 2>/dev/null | tr -d '\r' | grep -q "mInputShown=true"; then key BACK; sleep 1; fi; }
+
 tela_abre --es gfTestScreen login; espera TvLoginActivity 30; shot t-entrar 4
-key DPAD_DOWN; shot t-entrar-foco2 1; key DPAD_DOWN DPAD_DOWN; shot t-entrar-foco3 1
-tela_abre --es gfTestScreen criar; espera TvLoginActivity 30; shot t-criar-conta 3
+prova "Entrar|" "entrada: o foco começa em «Entrar»"
+key DPAD_UP DPAD_LEFT DPAD_RIGHT; prova "Entrar|" "entrada: cima e lados não saem do 1.º caminho"
+key DPAD_DOWN; prova "Criar conta" "entrada: baixo vai a «Criar conta»"; shot t-entrar-foco2 1
+key DPAD_DOWN DPAD_DOWN; prova "Código de convite" "entrada: baixo pára no código de convite"; shot t-entrar-foco3 1
+key DPAD_UP DPAD_UP DPAD_CENTER; sleep 2; shot t-entrar-email 1
+prova "E-mail" "entrar: o foco começa no e-mail"; fecha_teclado
+key DPAD_DOWN; fecha_teclado; prova "Palavra-passe" "entrar: baixo vai à palavra-passe"
+key DPAD_DOWN; fecha_teclado; prova "Entrar" "entrar: baixo vai ao botão"; key DPAD_CENTER; sleep 1; shot t-entrar-email-vazio 1
+key DPAD_UP; fecha_teclado; prova "Palavra-passe" "entrar: do botão volta à palavra-passe"
+key BACK; sleep 1; prova "Entrar|" "entrar: Voltar leva aos três caminhos, em «Entrar»"
+key DPAD_DOWN DPAD_CENTER; sleep 2; shot t-criar-conta 1
+prova "E-mail" "criar conta: o foco começa no e-mail"; fecha_teclado
+key DPAD_DOWN DPAD_DOWN; fecha_teclado; prova "Confirmar" "criar conta: os três campos para baixo"
+key DPAD_DOWN; fecha_teclado; prova "Criar conta" "criar conta: baixo vai ao botão"; shot t-criar-conta-botao 1
+key DPAD_LEFT; fecha_teclado; prova "Confirmar" "criar conta: esquerda volta ao último campo"
+key BACK; sleep 1; prova "Criar conta" "criar conta: Voltar leva aos três caminhos, em «Criar conta»"
+key DPAD_DOWN DPAD_CENTER; sleep 2; prova "2" "código: o foco começa na tecla 2"
+key DPAD_LEFT DPAD_UP; prova "2" "código: esquerda e cima não saem da grelha"
+key DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT; prova "9" "código: a direita pára no fim da fila"
+key DPAD_DOWN DPAD_DOWN DPAD_DOWN DPAD_DOWN; prova "Entrar" "código: baixo à direita vai a «Entrar»"; shot t-entrar-codigo-botoes 1
+key DPAD_LEFT DPAD_LEFT; prova "Apagar" "código: esquerda vai a «Apagar» e fica"
+key DPAD_UP; prova "T" "código: de «Apagar» volta à grelha"
+key BACK; sleep 1; prova "Código de convite" "código: Voltar leva aos três caminhos, no código"
 # conta por código (só com o comando), contra a API de mentira desta máquina e um código inventado: as teclas, um código que não serve e um que entra
 : > "$OUT/codigo.log"
 python3 -I "$(dirname "$0")/emuso_mock.py" 8002 "$OUT/codigo.log" & CPID=$!
@@ -34,14 +69,14 @@ adb shell input text "ZZZZZZZZZ"; sleep 1; key DPAD_CENTER; sleep 3; shot t-entr
 if grep -q '^codeLogin 23BZZZZZZZZZ$' "$OUT/codigo.log"; then ok "código: as teclas do comando escrevem e o OK envia"; else mau "código: pedido errado ou em falta ($(tr '\n' ' ' < "$OUT/codigo.log"))"; fi
 if foco | grep -q TvLoginActivity; then ok "código: o que não serve deixa o ecrã aberto"; else mau "código: o ecrã fechou com um código errado ($(foco))"; fi
 key BACK; sleep 2; shot t-entrar-voltou 1
-if foco | grep -q TvLoginActivity; then ok "código: o Voltar volta ao ecrã do e-mail"; else mau "código: o Voltar fechou o ecrã ($(foco))"; fi
+if foco | grep -q TvLoginActivity; then ok "código: o Voltar volta aos três caminhos"; else mau "código: o Voltar fechou o ecrã ($(foco))"; fi
 codigo_abre; adb shell input text "DEMA2345ABCD"; sleep 1; key DPAD_CENTER; sleep 5
 if grep -q '^codeLogin DEMA2345ABCD' "$OUT/codigo.log" && ! foco | grep -q TvLoginActivity && viva; then ok "código: entra e fecha o ecrã de entrar"; else mau "código: não entrou ($(foco) $(tr '\n' ' ' < "$OUT/codigo.log"))"; fi
 shot t-entrar-codigo-entrou 3
 # o ecrã do código nas 5 línguas (API 33+): o título tem de sair na língua escolhida
 if [ "$(adb shell getprop ro.build.version.sdk | tr -d '\r')" -ge 33 ]; then
   adb shell pm clear $PKG >/dev/null 2>&1; sleep 2
-  for par in "pt-PT|Entrar com código" "en-US|Sign in with a code" "es-ES|Entrar con código" "fr-FR|Se connecter avec un code" "de-DE|Mit Code anmelden"; do
+  for par in "pt-PT|Código de convite" "en-US|Invite code" "es-ES|Código de invitación" "fr-FR|Code d'invitation" "de-DE|Einladungscode"; do
     l=${par%%|*}; titulo=${par#*|}
     adb shell cmd locale set-app-locales $PKG --locales $l >/dev/null 2>&1
     codigo_abre; shot t-entrar-codigo-lingua-$l 1
@@ -155,7 +190,6 @@ tela_abre --es gfTestQuery "'pedro pascal'"; espera TvSearchActivity 30; sleep 2
 tela_abre --es gfTestQuery pascal; espera TvSearchActivity 30; sleep 28; key BACK; shot t-pesquisa-ator-apelido 2
 adb shell pm clear $PKG >/dev/null 2>&1; sleep 2
 
-# folha da conta (perfil e definições da TV): nada de Transferências. «Fundo preto puro»: antes, ligar pela folha, depois (Início e página de serviço)
 # selo de progresso nas capas: três títulos de mentira (episódios a sério do Cinemeta): a meio, série toda vista e um filme (sem selo)
 tela_lib() {   # $1 = extras a mais
   cat > "$OUT/lib.sh" <<'LIB'
@@ -170,12 +204,6 @@ LIB
 tela_lib ""; espera TvHomeActivity 45; sleep 10; key DPAD_DOWN; shot t-progresso-continuar 6
 key DPAD_DOWN; shot t-progresso-continuar-b 4
 tela_lib "--ez gfTestLibrary true"; espera TvLibraryActivity 30; shot t-progresso-maistarde 14
-tela_abre --es gfTestScreen account; espera TvHomeActivity 45; sleep 8; shot t-conta-folha 1
-key DPAD_DOWN DPAD_DOWN DPAD_DOWN DPAD_DOWN; shot t-conta-folha-fundo-preto 1
-key DPAD_CENTER; sleep 3
-tela_abre; espera TvHomeActivity 45; sleep 8; shot t-fundo-preto-inicio 2
-key DPAD_DOWN DPAD_DOWN DPAD_DOWN; shot t-fundo-preto-inicio-baixo 2
-cat_tela prime 0 fundo-preto-prime "DPAD_DOWN"
 adb shell pm clear $PKG >/dev/null 2>&1; sleep 2
 
 # escolha de fonte (lista de fontes de mentira; não abre o leitor)
@@ -212,13 +240,48 @@ tela_abre --es gfTestQuery pokemon --ez gfTestQueryGrid true; espera TvSearchAct
 key DPAD_UP; shot t-pesquisa-filtro-foco 1; key DPAD_RIGHT; shot t-pesquisa-filtro-foco2 1; key DPAD_CENTER; sleep 4; shot t-pesquisa-filtro-aplicado 1
 tela_abre --es gfTestQuery zzqxjkw; espera TvSearchActivity 30; sleep 15; shot t-pesquisa-semresultados 1
 
-# Mais tarde (com 9 títulos de mentira, vazio) e Perfil/Definições (a única folha de definições da TV)
+# Mais tarde (com 9 títulos de mentira, vazio)
 tela_abre --es gfTestScreen library; espera TvSearchActivity 30; espera TvLibraryActivity 10; sleep 14; shot t-maistarde 1
 key DPAD_DOWN; shot t-maistarde-foco 1; key DPAD_UP DPAD_UP; shot t-maistarde-filtros 1; key DPAD_CENTER; sleep 1; shot t-maistarde-filtro-aberto 1
 tela_abre --es gfTestScreen libraryempty; espera TvLibraryActivity 20; sleep 6; shot t-maistarde-vazio 1
-tela_abre --es gfTestScreen account; sleep 6; shot t-definicoes-perfil 1
-key DPAD_DOWN DPAD_CENTER; sleep 1; shot t-definicoes-audio-lingua 1
-key DPAD_DOWN; shot t-definicoes-perfil-foco2 1; key DPAD_CENTER; sleep 2; shot t-definicoes-sair-confirmar 1
+
+# Definições (ecrã inteiro), com conta, perfis e addons de mentira na API desta máquina: cada página, os caminhos do comando e o que fica guardado
+python3 -I "$(dirname "$0")/emuso_mock.py" 8002 "$OUT/codigo.log" & CPID=$!
+adb shell cmd locale set-app-locales $PKG --locales pt-PT >/dev/null 2>&1
+defs_abre() { tela_abre --es gfTestApi http://10.0.2.2:8002/ --es gfTestScreen perfis-conta; espera TvSettingsActivity 45; sleep 3; }
+defs_abre; shot t-definicoes 2
+prova "Conta e perfis" "definições: o foco começa em «Conta e perfis»"
+key DPAD_UP DPAD_LEFT DPAD_RIGHT; prova "Conta e perfis" "definições: cima e lados não saem da 1.ª linha"
+key DPAD_CENTER; sleep 1; prova "Trocar de perfil" "conta: o foco começa em «Trocar de perfil»"; shot t-definicoes-conta 1
+key DPAD_DOWN; prova "Perfis (" "conta: baixo vai aos perfis"
+key DPAD_CENTER; sleep 3; shot t-definicoes-conta-perfis 1
+key BACK; sleep 2; prova "Perfis (" "conta: ao voltar dos perfis o foco fica onde estava"
+key BACK; sleep 1; prova "Conta e perfis" "conta: Voltar leva à linha de onde se veio"
+key DPAD_DOWN DPAD_CENTER; sleep 1; prova "Língua do áudio" "ver: o foco começa no áudio"; shot t-definicoes-ver 1
+key DPAD_CENTER; sleep 1; shot t-definicoes-ver-audio 1; key BACK; sleep 1; prova "Língua do áudio" "ver: Voltar fecha a escolha do áudio"
+key DPAD_DOWN DPAD_CENTER; sleep 1; shot t-definicoes-ver-legendas 1; key DPAD_DOWN DPAD_CENTER; sleep 2; prova "Língua das legendas" "ver: escolher a língua das legendas"
+key DPAD_DOWN DPAD_CENTER; sleep 1; prova "Combinar" "ver: o interruptor da cadência troca e fica com o foco"; shot t-definicoes-ver-cadencia 1; key DPAD_CENTER
+key DPAD_DOWN DPAD_DOWN DPAD_CENTER; sleep 1; prova "Ligado" "ver: fundo preto ligado"; shot t-definicoes-fundo-preto 1
+key BACK; sleep 1; prova "Ver" "ver: Voltar leva à linha «Ver»"
+key DPAD_DOWN DPAD_CENTER; sleep 1; shot t-definicoes-lingua-app 1; key BACK; sleep 1; prova "Língua da app" "língua da app: Voltar fecha a escolha"
+key DPAD_DOWN DPAD_CENTER; sleep 1; prova "Netflix" "serviços: o foco começa no 1.º"; shot t-definicoes-servicos 1
+key DPAD_CENTER; sleep 1; prova "Desligado" "serviços: OK esconde e o foco fica"; shot t-definicoes-servicos-escondido 1
+key DPAD_DOWN DPAD_RIGHT DPAD_RIGHT; prova "Descer" "serviços: direita chega à seta de descer"
+key DPAD_CENTER; sleep 1; prova "Descer Disney" "serviços: a seta move e o foco segue o serviço"; shot t-definicoes-servicos-ordem 1
+key BACK; sleep 1; prova "Serviços do Início" "serviços: Voltar leva à linha"
+key DPAD_DOWN DPAD_CENTER; sleep 3; shot t-definicoes-addons 1; prova "Fontes de teste" "addons: lista (só leitura)"
+key BACK; sleep 1; key DPAD_DOWN DPAD_CENTER; sleep 1; prova "Reportar um problema" "ajuda: o foco no botão"; shot t-definicoes-ajuda 1
+key BACK; sleep 1; key DPAD_DOWN DPAD_CENTER; sleep 1; prova "Procurar atualização" "sobre: o foco em «Procurar atualização»"; shot t-definicoes-sobre 1
+key BACK; sleep 1; key DPAD_DOWN; prova "Terminar sessão" "definições: a última linha é «Terminar sessão»"
+key DPAD_DOWN; prova "Terminar sessão" "definições: baixo pára no fim"
+key DPAD_CENTER; sleep 1; prova "Cancelar" "terminar sessão: pede confirmação com o foco em «Cancelar»"; shot t-definicoes-sair-confirmar 1
+key DPAD_CENTER; sleep 1; prova "Terminar sessão" "terminar sessão: cancelar não sai"
+key BACK; sleep 3; if foco | grep -q TvHomeActivity; then ok "definições: Voltar fecha e volta ao Início"; else mau "definições: não voltou ao Início ($(foco))"; fi
+shot t-definicoes-inicio-depois 8
+defs_abre; key DPAD_DOWN DPAD_DOWN DPAD_DOWN DPAD_CENTER; sleep 1; prova "Desligado" "serviços: o escondido ficou guardado"; key DPAD_DOWN DPAD_DOWN; prova "Disney" "serviços: a ordem ficou guardada"; shot t-definicoes-servicos-guardado 1
+kill $CPID 2>/dev/null
+adb shell pm clear $PKG >/dev/null 2>&1; sleep 2
+adb shell cmd locale set-app-locales $PKG --locales "" >/dev/null 2>&1
 
 # erros: sem rede (o site de teste aponta para uma porta fechada da máquina do emulador)
 SEMREDE="--es gfTestSite http://10.0.2.2:9/"
