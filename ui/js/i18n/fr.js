@@ -558,5 +558,6 @@
 "Serviços no Início":"Services sur l’accueil",
 "Tamanho da interface":"Taille de l’interface",
 "Tradução":"Traduction",
-"{n} de {m}":"{n} sur {m}"
+"{n} de {m}":"{n} sur {m}",
+"Qualquer":"Au choix"
 };

@@ -523,5 +523,6 @@
 "Serviços no Início":"Servicios en Inicio",
 "Tamanho da interface":"Tamaño de la interfaz",
 "Tradução":"Traducción",
-"{n} de {m}":"{n} de {m}"
+"{n} de {m}":"{n} de {m}",
+"Qualquer":"Cualquiera"
 };

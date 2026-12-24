@@ -64,8 +64,9 @@
     }
     function invitesView(body, goBack) {
         var wrap = el('div', 'fp-sa-grid'), card = el('div', 'fp-sa-card fp-sa-wide'), f = el('div', 'fp-pfs-ed'); wrap.setAttribute('data-fp', 'convites'); wrap.appendChild(card); card.appendChild(f);
-        var back = el('button', 'fp-pfs-back', '‹ ' + FP.t('Conta')); back.type = 'button'; back.setAttribute('data-fp', 'convites-voltar'); back.addEventListener('click', goBack); f.appendChild(back);
-        f.appendChild(el('div', 'fp-sa-t', FP.t('Convites'))); f.appendChild(el('div', 'fp-sa-d', FP.t('Cada código é a conta de uma pessoa: cria-a no primeiro uso (até 30 dias) e serve para entrar em todos os aparelhos dela.')));
+        // no telemóvel o título e o «voltar» são os do cabeçalho
+        if (goBack) { var back = el('button', 'fp-pfs-back', '‹ ' + FP.t('Conta')); back.type = 'button'; back.setAttribute('data-fp', 'convites-voltar'); back.addEventListener('click', goBack); f.appendChild(back); f.appendChild(el('div', 'fp-sa-t', FP.t('Convites'))); }
+        f.appendChild(el('div', 'fp-sa-d', FP.t('Cada código é a conta de uma pessoa: cria-a no primeiro uso (até 30 dias) e serve para entrar em todos os aparelhos dela.')));
         var nl = el('div'), lab = el('label', 'fp-pfs-lab', FP.t('Nome da pessoa (opcional)')), inp = el('input', 'fp-pf-input'); lab.htmlFor = inp.id = 'fp-inv-note'; lab.style.display = 'block';
         inp.type = 'text'; inp.maxLength = 40; inp.autocomplete = 'off'; inp.placeholder = FP.t('A pessoa vê este nome'); inp.setAttribute('data-fp', 'convite-nota'); nl.appendChild(lab); nl.appendChild(inp); f.appendChild(nl);
         var go = el('button', 'fp-pf-btn is-main', FP.t('Criar código')); go.type = 'button'; go.setAttribute('data-fp', 'convite-criar'); f.appendChild(go);
@@ -124,9 +125,9 @@
     }
 
     // "Língua do áudio preferida": as fontes com essa língua aparecem primeiro na escolha de fontes e «Tocar a melhor» prefere-as. É a do perfil em uso (gravada na conta; o leitor usa a mesma)
-    var AUDIO_LANGS = [['', 'Nenhuma'], ['pt', 'Português'], ['en', 'Inglês'], ['de', 'Alemão'], ['es', 'Espanhol'], ['fr', 'Francês'], ['it', 'Italiano']];
+    var AUDIO_LANGS = [['', 'Qualquer'], ['pt', 'Português'], ['en', 'Inglês'], ['de', 'Alemão'], ['es', 'Espanhol'], ['fr', 'Francês'], ['it', 'Italiano']];
     // ---------- Perfis (N de 5): lista, adicionar, editar e apagar. Só aqui se gerem os perfis ----------
-    var SUB_LANGS = [['', 'Nenhuma'], ['pt', 'Português'], ['en', 'Inglês'], ['de', 'Alemão'], ['es', 'Espanhol'], ['fr', 'Francês'], ['it', 'Italiano']];
+    var SUB_LANGS = [['', 'Qualquer'], ['pt', 'Português'], ['en', 'Inglês'], ['de', 'Alemão'], ['es', 'Espanhol'], ['fr', 'Francês'], ['it', 'Italiano']];
     function segOf(name, opts, cur, onPick, label) {
         var g = el('div', 'fp-set-seg fp-set-lang'); g.setAttribute('role', 'radiogroup'); g.setAttribute('aria-label', label); g.setAttribute('data-fp', name);
         opts.forEach(function (o) {
@@ -164,7 +165,7 @@
             var err = el('div', 'fp-pf-err'); err.setAttribute('role', 'alert'); err.hidden = true;
             var l1 = el('div'); l1.appendChild(el('div', 'fp-pfs-lab', FP.t('Língua da app'))); l1.appendChild(segOf('pf-app', [['auto', FP.t('Automática')]].concat(FP.langs.map(function (x) { return [x, FP.langName(x)]; })), d.appLang, function (v) { d.appLang = v; }, FP.t('Língua da app'))); f.appendChild(l1);
             var l2 = el('div'); l2.appendChild(el('div', 'fp-pfs-lab', FP.t('Língua do áudio'))); l2.appendChild(segOf('pf-audio', SUB_LANGS.map(function (o) { return [o[0], FP.t(o[1])]; }), d.audioLang, function (v) { d.audioLang = v; }, FP.t('Língua do áudio'))); f.appendChild(l2);
-            var l3 = el('div'); l3.appendChild(el('div', 'fp-pfs-lab', FP.t('Legendas'))); l3.appendChild(segOf('pf-subs', SUB_LANGS.map(function (o) { return [o[0], FP.t(o[1])]; }), d.subLang, function (v) { d.subLang = v; }, FP.t('Legendas'))); f.appendChild(l3);
+            var l3 = el('div'); l3.appendChild(el('div', 'fp-pfs-lab', FP.t('Legendas'))); l3.appendChild(segOf('pf-subs', SUB_LANGS.map(function (o) { return [o[0], FP.t(o[0] ? o[1] : 'Automática')]; }), d.subLang, function (v) { d.subLang = v; }, FP.t('Legendas'))); f.appendChild(l3);
             f.appendChild(err);
             var acts = el('div', 'fp-pfs-acts'), ok = el('button', 'fp-pf-btn is-main', isNew ? FP.t('Criar perfil') : FP.t('Guardar')); ok.type = 'button'; ok.setAttribute('data-fp', 'pf-save');
             ok.addEventListener('click', function () {
@@ -230,7 +231,8 @@
         paint(); return g;
     }
     function go(sec) { FP.router.go('#/settings' + (sec ? '?sec=' + sec : '')); }
-    function langLabel(code) { var f = AUDIO_LANGS.filter(function (o) { return o[0] === (code || ''); })[0]; return FP.t(f ? f[1] : 'Nenhuma'); }
+    function langLabel(code, none) { var f = code && AUDIO_LANGS.filter(function (o) { return o[0] === code; })[0]; return FP.t(f ? f[1] : none); }
+    function subOpts(prefix) { return AUDIO_LANGS.map(function (o) { return [o[0], FP.t(o[0] ? o[1] : 'Automática'), prefix + (o[0] || 'none')]; }); }
     function audioNow() { return FP.profiles ? FP.profiles.audioLang() : FP.settings.get('audioLang') || ''; }
     function subNow() { var p = FP.profiles && FP.profiles.current(); return String((p ? p.subLang : FP.settings.get('subLang')) || ''); }
     function zoomNow() { var z = FP.settings.get('interfaceScale'); return FP.normScale ? FP.normScale(z) : z; }
@@ -323,8 +325,8 @@
     // ---------- os grupos ----------
     function watchGroup(title) {
         return group(title, [
-            row(FP.t('Língua do áudio'), { fp: 'tab-audio', value: langLabel(audioNow()), fn: function () { go('audio'); } }),
-            row(FP.t('Legendas'), { fp: 'tab-legendas', value: langLabel(subNow()), fn: function () { go('legendas'); } })
+            row(FP.t('Língua do áudio'), { fp: 'tab-audio', value: langLabel(audioNow(), 'Qualquer'), fn: function () { go('audio'); } }),
+            row(FP.t('Legendas'), { fp: 'tab-legendas', value: langLabel(subNow(), 'Automática'), fn: function () { go('legendas'); } })
         ]);
     }
     function lookGroup(title) {
@@ -376,14 +378,14 @@
     var TITLES = { perfis: 'Perfis', convites: 'Convites', audio: 'Língua do áudio', legendas: 'Legendas', lingua: 'Língua da app', tamanho: 'Tamanho da interface', servicos: 'Serviços no Início', novidades: 'Novidades desta versão' };
     function detail(box, sec) {
         if (sec === 'perfis' && FP.profiles) profilesCard(box, function () {});
-        else if (sec === 'convites') { if (FP.api.isAdmin()) invitesView(box, function () { go(FP.form() === 'phone' ? '' : 'conta'); }); }
+        else if (sec === 'convites') { if (FP.api.isAdmin()) invitesView(box, FP.form() === 'phone' ? null : function () { go('conta'); }); }
         else if (sec === 'audio') box.appendChild(choices('set-audioLang', FP.t('Língua do áudio'), AUDIO_LANGS.map(function (o) { return [o[0], FP.t(o[1]), 'audio-' + (o[0] || 'none')]; }), audioNow, function (v) {
             if (!FP.profiles) { FP.settings.set('audioLang', v); return; }
             FP.profiles.saveAudio(v).catch(function () { go('audio'); FP.router.refresh(); FP.toast('error', FP.t('Não foi possível guardar'), FP.t('Verifica a ligação e tenta de novo.')); });
         }));
         if (sec === 'audio') box.appendChild(el('p', 'fp-df-note', FP.t('Na escolha de fontes, as que têm esta língua de áudio aparecem primeiro e «Tocar a melhor» prefere-as. Só conta entre as fontes 4K e 1080p.')));
         if (sec === 'legendas') {
-            box.appendChild(choices('set-subLang', FP.t('Legendas'), AUDIO_LANGS.map(function (o) { return [o[0], FP.t(o[1]), 'sub-' + (o[0] || 'none')]; }), subNow, function (v) {
+            box.appendChild(choices('set-subLang', FP.t('Legendas'), subOpts('sub-'), subNow, function (v) {
                 FP.settings.set('subLang', v); if (FP.profiles) FP.profiles.savePref({ subLang: v });
             }));
             if (FP.hasNative()) {
@@ -411,14 +413,19 @@
     }
 
     // ---------- a página ----------
+    var ICONS = {
+        conta: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4.5 20c1-3.6 4-5.5 7.5-5.5s6.5 1.9 7.5 5.5', ver: 'M8 5.5v13l11-6.5z', legendas: 'M4 6h16v12H4zM7 14h4M14 14h3M7 11h2M12 11h5',
+        aspeto: 'M4 5h16v11H4zM9 20h6M12 16v4', transferencias: 'M12 4v10m0 0l-4-4m4 4l4-4M5 19h14', inicio: 'M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z',
+        addons: 'M5 5h6v6H5zM13 5h6v6h-6zM5 13h6v6H5zM16 13v6M13 16h6', ajuda: 'M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM9.8 9.6a2.3 2.3 0 1 1 3.3 2.1c-.8.4-1.1.9-1.1 1.8M12 16.3v.1',
+        sobre: 'M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM12 11v5M12 8v.1'
+    };
     var PARENT = { perfis: 'conta', convites: 'conta', audio: 'ver', lingua: 'aspeto', tamanho: 'aspeto', interface: 'aspeto', novidades: 'sobre', servicos: 'inicio', leitor: 'ajuda' };
     function secNow() { var m = /[?&]sec=(\w+)/.exec(location.hash); return m ? m[1] : ''; }
     function phonePage(page) {
         var sec = secNow(), col = el('div', 'fp-df-col'); page.appendChild(col);
         if (TITLES[sec]) {
             col.setAttribute('data-sec', sec);
-            if (sec !== 'convites') { var back = el('button', 'fp-df-back', '‹ ' + FP.t('Definições')); back.type = 'button'; back.setAttribute('data-fp', 'set-back'); back.addEventListener('click', function () { FP.router.back(); }); col.appendChild(back); col.appendChild(el('br')); }
-            col.appendChild(el('h2', 'fp-df-h', FP.t(TITLES[sec]))); detail(col, sec); return; }
+            detail(col, sec); return; }
         col.appendChild(me());
         accountGroup(col, FP.t('Conta'));
         [watchGroup(FP.t('Ver')), lookGroup(FP.t('Aspeto')), hasDownloads() ? downloadsGroup(FP.t('Transferências')) : null, homeGroup(FP.t('Início')), addonsGroup(null), helpGroup(FP.t('Ajuda')), aboutGroup(FP.t('Sobre'))]
@@ -432,7 +439,7 @@
         if (!items.some(function (x) { return x[0] === on; })) sec = on = 'conta';
         list.setAttribute('role', 'tablist');
         items.forEach(function (x) {
-            var t = el('button', 'fp-df-tab' + (x[0] === on ? ' is-on' : ''), FP.t(x[1])); t.type = 'button'; t.setAttribute('role', 'tab'); t.setAttribute('aria-selected', String(x[0] === on)); t.dataset.id = x[0]; t.setAttribute('data-fp', 'tab-' + x[0]);
+            var t = el('button', 'fp-df-tab' + (x[0] === on ? ' is-on' : '')); t.appendChild(FP.svg(ICONS[x[0]], 18, false, 1.8)); t.appendChild(el('span', null, FP.t(x[1]))); t.type = 'button'; t.setAttribute('role', 'tab'); t.setAttribute('aria-selected', String(x[0] === on)); t.dataset.id = x[0]; t.setAttribute('data-fp', 'tab-' + x[0]);
             t.addEventListener('click', function () { if (x[0] === 'addons') { FP.router.go('#/addons'); return; } go(x[0]); });
             list.appendChild(t);
         });
@@ -451,14 +458,24 @@
     }
     FP.router.add('settings', function () {
         var page = el('div', 'fp-set fp-sa');
+        // telemóvel, numa subpágina: o cabeçalho leva o título dela e a seta de cima volta às Definições
+        function title() {
+            var sec = secNow(), sub = FP.form() === 'phone' && TITLES[sec], t = document.querySelector('.fp-top .fp-logo-title');
+            document.documentElement.toggleAttribute('data-fp-sub', !!sub);
+            if (t) t.textContent = FP.t(sub || 'Definições');
+        }
         function draw() {
             var wide = FP.form() !== 'phone';
             page.classList.toggle('is-wide', wide); page.replaceChildren();
             (wide ? widePage : phonePage)(page);
+            title();
         }
         // rodar o tablet ou alargar a janela troca entre os dois desenhos
         function resize() { if ((FP.form() !== 'phone') !== page.classList.contains('is-wide')) draw(); }
         draw(); w.addEventListener('resize', resize);
-        return { el: page, update: function () { draw(); w.scrollTo(0, 0); return true; }, destroy: function () { w.removeEventListener('resize', resize); } };
+        return { el: page, shown: title,
+            // depois de trocar a língua o cabeçalho já não existe: aí deixa-se o router refazer tudo
+            update: function () { if (!document.querySelector('.fp-top')) return false; draw(); w.scrollTo(0, 0); return true; },
+            destroy: function () { w.removeEventListener('resize', resize); document.documentElement.removeAttribute('data-fp-sub'); } };
     });
 })(window);

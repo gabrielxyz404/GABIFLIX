@@ -567,5 +567,6 @@
 "Serviços no Início":"Dienste auf der Startseite",
 "Tamanho da interface":"Größe der Oberfläche",
 "Tradução":"Übersetzung",
-"{n} de {m}":"{n} von {m}"
+"{n} de {m}":"{n} von {m}",
+"Qualquer":"Beliebig"
 };

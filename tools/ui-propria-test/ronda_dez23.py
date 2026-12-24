@@ -55,7 +55,7 @@ def transferencias(b, errs):
             check("Transferências: seta de voltar e barra de baixo", pg.is_visible(".fp-top-back") and pg.is_visible(".fp-bnav") and pg.locator(".fp-tab.selected").count() == 0)
             shot(pg, "1-transferencias-tel-pagina-depois")
             pg.click(".fp-top-back"); pg.wait_for_timeout(600); check("voltar sai das Transferências", not pg.evaluate("location.hash").startswith("#/transferencias"), pg.evaluate("location.hash"))
-        go(pg, base, "#/settings", ".fp-sa-tabs"); shot(pg, "1-transferencias-tel-definicoes-" + tag)
+        go(pg, base, "#/settings", ".fp-set.fp-sa"); shot(pg, "1-transferencias-tel-definicoes-" + tag)
         if tag == "depois":
             pg.click("[data-fp=set-downloads]"); pg.wait_for_timeout(500); check("Definições leva às Transferências", pg.evaluate("location.hash") == "#/transferencias")
             go(pg, base, "?gfoff=1#/", "[data-fp=dl-page]"); push(pg)
@@ -66,7 +66,7 @@ def transferencias(b, errs):
         ctx.close()
     for prof in ("phone", "mac"):   # sem transferências (app sem a ponte, Mac): nada em lado nenhum
         ctx, st = ctx_for(b, prof); pg = page_for(ctx, errs)
-        go(pg, BASE, "#/settings", ".fp-sa-tabs"); n = pg.locator("[data-fp=set-downloads]").count()
+        go(pg, BASE, "#/settings", ".fp-set.fp-sa"); n = pg.locator("[data-fp=set-downloads]").count()
         go(pg, BASE, "#/", "body", 2500); abre_menu(pg)
         check(prof + " sem transferências: nem menu nem definições", n == 0 and pg.locator("[data-fp=menu-downloads]").count() == 0)
         ctx.close()
@@ -76,7 +76,7 @@ def sem_preto(b, errs):
     for prof in ("phone", "mac"):
         tag = "tel" if prof == "phone" else "mac"
         ctx, st = ctx_for(b, prof); ctx.add_init_script("if(!sessionStorage.getItem('t.am')){localStorage.setItem('fp.amoled','1');sessionStorage.setItem('t.am','1')}"); pg = page_for(ctx, errs)
-        go(pg, BASE, "#/settings?sec=interface", "[data-fp=set-lingua]")
+        go(pg, BASE, "#/settings?sec=lingua", "[data-fp=set-lingua]")
         v = pg.evaluate("[localStorage.getItem('fp.amoled'), document.documentElement.hasAttribute('data-fp-amoled'), getComputedStyle(document.documentElement).getPropertyValue('--fp-bg').trim(), !!document.querySelector('[data-fp=set-amoled]')]")
         check(tag + ": preto puro retirado (preferência apagada, fundo de sempre, sem a opção)", v == [None, False, "#0B0B0F", False], v)
         ctx.close()

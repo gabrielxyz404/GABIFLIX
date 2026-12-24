@@ -77,3 +77,16 @@ button.fp-df-row:disabled { cursor: default; }
 .fp-set .fp-sa-grid { grid-template-columns: minmax(0, 1fr); margin-top: 16px; }
 .fp-set .fp-sa-card { border: 0; border-radius: 14px; background: var(--fp-s1, #16161d); box-shadow: none; }
 .fp-df-news { list-style: disc; }
+/* barra lateral: ícone e nome */
+.fp-df-tab { gap: 12px; }
+.fp-df-tab svg { flex: none; color: #a9a9b4; }
+.fp-df-tab.is-on svg { color: #fff; }
+/* telemóvel, numa subpágina: no cabeçalho só a seta e o título dela (sem o «FramePlay») */
+html[data-fp-sub] .fp-top .fp-logo-wm { display: none; }
+html[data-fp-sub] .fp-top .fp-logo-title { border: 0; padding-left: 0; margin-left: 0; }
+html[data-fp-sub] .fp-top .fp-logo-title::before { display: none; }
+.fp-set .fp-df-col[data-sec] > :first-child { margin-top: 0; }
+/* novidades: marcas à esquerda, como no aviso */
+.fp-set ul.fp-df-news { list-style: none; margin: 8px 4px 0; padding: 0; }
+.fp-df-news li { position: relative; padding-left: 18px; }
+.fp-df-news li::before { content: ""; position: absolute; left: 0; top: .55em; width: 6px; height: 6px; border-radius: 3px; background: #F2434D; }

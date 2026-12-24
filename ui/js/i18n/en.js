@@ -560,5 +560,6 @@
 "Serviços no Início":"Services on Home",
 "Tamanho da interface":"Interface size",
 "Tradução":"Translation",
-"{n} de {m}":"{n} of {m}"
+"{n} de {m}":"{n} of {m}",
+"Qualquer":"Any"
 };
