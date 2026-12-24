@@ -23,8 +23,8 @@ adb shell pm clear $PKG >/dev/null 2>&1; sleep 2
 adb shell cmd locale set-app-locales $PKG --locales pt-PT >/dev/null 2>&1
 # o que está selecionado (textos da vista com o foco), para provar os caminhos do comando
 focado() {
-  adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
-  adb shell cat /sdcard/ui.xml | python3 -I -c 'import sys, xml.etree.ElementTree as E
+  adb shell rm -f /sdcard/ui.xml; adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1   # se o dump falhar não se lê o anterior
+  adb shell cat /sdcard/ui.xml 2>/dev/null | python3 -I -c 'import sys, xml.etree.ElementTree as E
 for n in E.fromstring(sys.stdin.read().encode()).iter("node"):
     if n.get("focused") == "true":
         print("|".join(x for m in n.iter("node") for x in (m.get("text"), m.get("content-desc")) if x)); break'
@@ -295,7 +295,7 @@ fi
 # convidado (entrou por código): a confirmação de sair fala do código, não do e-mail
 tem() {   # $1 = texto que tem de estar no ecrã, $2 = o que se prova
   [ "$PT" = 1 ] || return 0
-  adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
+  adb shell rm -f /sdcard/ui.xml; adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
   if adb shell cat /sdcard/ui.xml | grep -q "$1"; then ok "$2"; else mau "$2"; fi
 }
 adb shell pm clear $PKG >/dev/null 2>&1; sleep 2; adb shell cmd locale set-app-locales $PKG --locales pt-PT >/dev/null 2>&1
@@ -333,7 +333,8 @@ prova "Tentar de novo" "aviso: transferência cortada deixa tentar de novo"
 publica 999 errado.apk; aviso_abre; aviso_vem "(errado.apk)"; key DPAD_CENTER; sleep 10; shot t-aviso-errado 1
 prova "Tentar de novo" "aviso: ficheiro errado é recusado"
 publica 999 lento.apk; aviso_abre; aviso_vem "(lento.apk)"; key DPAD_CENTER; sleep 6; shot t-aviso-transferir 0
-prova "Cancelar" "aviso: durante a transferência o foco está em «Cancelar»"; key DPAD_CENTER; sleep 2; prova "Atualizar agora" "aviso: Cancelar volta à oferta"
+# com a percentagem sempre a mudar o uiautomator não consegue ler o ecrã: prova-se pelo efeito (o OK só volta à oferta se o foco estiver em «Cancelar»)
+key DPAD_CENTER; sleep 2; prova "Atualizar agora" "aviso: durante a transferência o OK (em «Cancelar») volta à oferta"
 publica 999 app.apk; aviso_abre; aviso_vem "(app.apk)"; key DPAD_CENTER; sleep 10; shot t-aviso-permissao 1
 prova "Abrir a definição" "aviso: sem permissão diz o que fazer"
 adb shell pm clear $PKG >/dev/null 2>&1; sleep 2
