@@ -1,0 +1,27 @@
+/* Edição pública: Início neutro (sobre o .fp-ini da privada) e «Sobre e licenças». Preto e branco. */
+.fp-ini.fp-pub { padding-top: calc(var(--ini-top-h) + var(--safe-area-inset-top, 0px) + 6px); }
+.fp-pub-sub { margin-left: 8px; font-size: 12px; font-weight: 500; color: rgba(255, 255, 255, 0.45); }
+.fp-pub-chips { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding: 6px var(--ini-gut) 2px; }
+.fp-pub-chips[hidden] { display: none; }
+.fp-pub-chip { flex: none; min-height: 36px; padding: 0 14px; border-radius: 999px; font-size: 13px; font-weight: 600; color: #fff; background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.12); }
+.fp-pub-chip.is-on { color: #000; background: #fff; }
+.fp-ini .fp-pub-track { display: flex; gap: 12px; overflow-x: auto; scrollbar-width: none; padding: 2px var(--ini-gut) 6px; }
+.fp-pub-card { flex: none; display: flex; flex-direction: column; gap: 6px; width: 112px; text-align: left; color: #fff; background: none; }
+@media (min-width: 701px) { .fp-pub-card { width: 154px; } }
+.fp-pub-poster { position: relative; display: block; width: 100%; aspect-ratio: 2 / 3; overflow: hidden; border-radius: 12px; background: #17171A; }
+.fp-pub-ph { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: 8px; text-align: center; font-size: 12px; color: rgba(255, 255, 255, 0.6); }
+.fp-pub-poster img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; }
+.fp-pub-poster img.is-ready { opacity: 1; }
+.fp-pub-name { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 12px; }
+.fp-pub-empty { max-width: 420px; margin: 0 auto; padding: 18vh var(--ini-gut) 0; text-align: center; }
+.fp-pub-empty-t { margin: 0 0 10px; font-size: 22px; font-weight: 700; color: #fff; }
+.fp-pub-empty-s { margin: 0 0 22px; font-size: 14px; line-height: 1.5; color: rgba(255, 255, 255, 0.65); }
+.fp-pub-btn { min-height: 46px; padding: 0 24px; border-radius: 999px; font-size: 15px; font-weight: 700; color: #000; background: #fff; }
+.fp-sobre { max-width: 720px; margin: 0 auto; padding: calc(var(--safe-area-inset-top, 0px) + 76px) 18px calc(var(--vertical-nav-bar-size, 6rem) + 40px); color: rgba(255, 255, 255, 0.92); }
+.fp-sobre h1 { margin: 6px 0 10px; font-size: 26px; font-weight: 700; }
+.fp-sobre h2 { margin: 24px 0 8px; font-size: 16px; font-weight: 700; }
+.fp-sobre p { margin: 0 0 8px; font-size: 14px; line-height: 1.5; color: rgba(255, 255, 255, 0.7); }
+.fp-sobre-item { display: block; width: 100%; margin-bottom: 8px; padding: 12px 14px; text-align: left; border-radius: 12px; color: #fff; background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.1); }
+.fp-sobre-item b { display: block; font-size: 14px; }
+.fp-sobre-item span { display: block; margin-top: 2px; font-size: 12px; color: rgba(255, 255, 255, 0.55); }
+.fp-sobre-txt { margin: 0 0 10px; padding: 12px; max-height: 50vh; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; font: 11px/1.45 ui-monospace, Menlo, monospace; color: rgba(255, 255, 255, 0.7); background: #0B0B0C; border-radius: 12px; }

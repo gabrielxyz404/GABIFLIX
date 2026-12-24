@@ -59,7 +59,7 @@ public class MainActivity extends Activity {
         // só nos testes: aponta o AppUpdate para a release de mentira (também na TV, onde esta tela passa logo para a TvHomeActivity no mesmo processo)
         if (BuildConfig.GF_BENCH) AppUpdate.testRelease(getIntent().getStringExtra("gfTestRelease"));
         // na TV abre o app nativo da TV (o celular não muda nada)
-        if (isTv(this)) {
+        if (!BuildConfig.PUBLICA && isTv(this)) {   // a TV pública ainda não existe
             startActivity(new android.content.Intent(this, io.github.gabrielxyz404.gabiflix.tv.TvHomeActivity.class));
             finish();
             return;
@@ -269,6 +269,8 @@ public class MainActivity extends Activity {
     }
 
     private void startLoading() {
+        // edição pública: a interface é só a que vai dentro da APK (servida no endereço do site, sem gfoff); nada se pede ao site da privada
+        if (BuildConfig.PUBLICA) { offlineMode = true; web.loadUrl(uiUrl(Site.NOVO)); return; }
         // só para os testes automáticos: o site da branch como se fosse o endereço do app (segue o caminho de produção, com o ui/ direto)
         String testSite = BuildConfig.GF_BENCH ? getIntent().getStringExtra("gfTestSite") : null;
         if (testSite != null && testSite.startsWith("http://10.0.2.2")) { Site.useTestBase(testSite); testWebHost = true; }
@@ -366,7 +368,7 @@ public class MainActivity extends Activity {
 
     /** a rede voltou: quando o site responder, volta ao normal (só com a app à frente) */
     private void tryOnline() {
-        if (!offlineMode || probing || isFinishing()) return;
+        if (BuildConfig.PUBLICA || !offlineMode || probing || isFinishing()) return;
         if (!resumed || !networkUp()) { uiH.postDelayed(backProbe, 10_000L); return; }
         probing = true;
         final String test = testWebUrl;
@@ -506,6 +508,7 @@ public class MainActivity extends Activity {
         if (errorButton != null) { errorButton.setText("A tentar…"); errorButton.setEnabled(false); }
         uiH.removeCallbacks(autoRetry);
         final WebView target = web;
+        if (BuildConfig.PUBLICA) { loadFailedNow = false; web.loadUrl(uiUrl(Site.NOVO)); scheduleGiveUp(); return; }
         if (testWebHost && testWebUrl != null) { loadFailedNow = false; web.loadUrl(testWebUrl); scheduleGiveUp(); return; }
         new Thread(() -> {
             final String u = Site.resolve();

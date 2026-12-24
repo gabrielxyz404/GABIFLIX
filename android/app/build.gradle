@@ -8,6 +8,10 @@ plugins {
 def signExternal = System.getenv('FRAMEPLAY_SIGN_EXTERNAL') == '1'
 // só os workflows de bancada/teste ligam isto (FRAMEPLAY_BENCH=1): exporta a atividade do teste de legendas e aceita os extras gf*; o APK público fica sempre false
 def bench = System.getenv('FRAMEPLAY_BENCH') == '1'
+// interruptor único da edição (publica/PLANO.md): privada por omissão. FRAMEPLAY_EDICAO=publica dá o leitor neutro, com outro id e nome (as duas instalam-se
+// ao mesmo tempo), sem transferências, sem atualizador, sem relatórios e com a interface montada por tools/publica/montar.py dentro da APK
+def publica = System.getenv('FRAMEPLAY_EDICAO') == 'publica'
+def montada = new File(buildDir, 'generated/publica')
 
 android {
     namespace 'io.github.gabrielxyz404.gabiflix'
@@ -18,13 +22,15 @@ android {
         minSdk Integer.parseInt(System.getenv('FRAMEPLAY_MINSDK') ?: '21')   // FRAMEPLAY_MINSDK só serve para experimentar outro valor na prova de Lint (tv-compat-teste.yml); sem ela, 21
         targetSdk 34
         // destino privado dos relatórios (opcional; sem isto vale o tópico antigo): ver tools/relatorios/LEIAME.md
-        buildConfigField 'String', 'REPORT_URL', '"' + (System.getenv('GABIFLIX_REPORT_URL') ?: '') + '"'
-        buildConfigField 'String', 'REPORT_TOKEN', '"' + (System.getenv('GABIFLIX_REPORT_TOKEN') ?: '') + '"'
+        buildConfigField 'String', 'REPORT_URL', '"' + (publica ? '' : System.getenv('GABIFLIX_REPORT_URL') ?: '') + '"'
+        buildConfigField 'String', 'REPORT_TOKEN', '"' + (publica ? '' : System.getenv('GABIFLIX_REPORT_TOKEN') ?: '') + '"'
+        buildConfigField 'boolean', 'PUBLICA', publica ? 'true' : 'false'
+        if (publica) applicationIdSuffix '.publica'
         buildConfigField 'boolean', 'GF_BENCH', bench ? 'true' : 'false'
         // interruptor único das transferências (ver sem internet, só telemóvel): ligado por omissão; FRAMEPLAY_TRANSFERENCIAS=0 compila sem botão,
         // separador nem serviço (abrir sem internet continua a funcionar)
-        buildConfigField 'boolean', 'TRANSFERENCIAS', System.getenv('FRAMEPLAY_TRANSFERENCIAS') == '0' ? 'false' : 'true'
-        manifestPlaceholders = [subTestExported: bench ? 'true' : 'false']
+        buildConfigField 'boolean', 'TRANSFERENCIAS', (publica ? System.getenv('FRAMEPLAY_TRANSFERENCIAS') == '1' : System.getenv('FRAMEPLAY_TRANSFERENCIAS') != '0') ? 'true' : 'false'
+        manifestPlaceholders = [subTestExported: bench ? 'true' : 'false', appLabel: publica ? 'FramePlay Público' : 'FramePlay']
         versionCode Integer.parseInt(System.getenv('FRAMEPLAY_VERSION_CODE') ?: '1')
         versionName System.getenv('FRAMEPLAY_VERSION_NAME') ?: '1.0'
         // por omissão os dois processadores (64 bits e 32 bits): é o APK universal. O android.yml gera também um leve por processador com FRAMEPLAY_ABIS
@@ -72,19 +78,30 @@ android {
     // logótipos dos serviços (versão privada): a pasta privado/servicos/ do repositório entra nos assets como servicos/...
     // Se a pasta não existir (versão pública), o APK compila na mesma e a TV mostra os nomes (ServiceLogos.java)
     sourceSets {
-        main { assets.srcDirs += ['../../privado', new File(buildDir, 'generated/offline')] }
+        main { assets.srcDirs += publica ? [new File(buildDir, 'generated/offline')] : ['../../privado', new File(buildDir, 'generated/offline')] }
+        if (publica) {
+            main { java.srcDirs = [new File(montada, 'java')] }
+            release { manifest.srcFile 'src/publica/AndroidManifest.xml' }
+        }
     }
 }
 
 // sem internet a app abre com uma cópia da UI que vai na APK (assets/offline), gerada aqui a partir das pastas do site (nada duplicado no git)
 tasks.register('copiaOffline', Sync) {
     into new File(buildDir, 'generated/offline/offline')
-    from('../../ui') { into 'ui'; exclude 'LEIA-ME.md' }
-    from('../../fonts') { into 'fonts' }
-    from('../../images') { into 'images' }
-    from('../../favicons') { into 'favicons' }
+    def site = publica ? "${montada}/web" : '../..'
+    from("${site}/ui") { into 'ui'; exclude 'LEIA-ME.md' }
+    from("${site}/fonts") { into 'fonts' }
+    from("${site}/images") { into 'images' }
+    from("${site}/favicons") { into 'favicons' }
 }
 tasks.configureEach { t -> if (t.name ==~ /(merge.*Assets|.*[Ll]int.*)/) t.dependsOn('copiaOffline') }
+
+if (publica) {
+    tasks.register('montaPublica', Exec) { commandLine 'python3', file('../../tools/publica/montar.py'), '--android', montada }
+    tasks.named('copiaOffline') { dependsOn 'montaPublica' }
+    tasks.configureEach { t -> if (t.name == 'preBuild') t.dependsOn('montaPublica') }
+}
 
 dependencies {
     testImplementation 'junit:junit:4.13.2'

@@ -94,7 +94,7 @@ public final class CrashReporter {
             else { android.os.Process.killProcess(android.os.Process.myPid()); System.exit(10); }
         });
 
-        if ("main".equals(proc)) {
+        if (!BuildConfig.PUBLICA && "main".equals(proc)) {
             Thread th = new Thread(CrashReporter::reportPending, "gf-crash-report");
             th.setPriority(Thread.MIN_PRIORITY);
             th.start();
@@ -695,6 +695,7 @@ public final class CrashReporter {
     }
 
     private static boolean send(String kind, String rawText, String tag) {
+        if (BuildConfig.PUBLICA) return true;   // edição pública: nada sai do aparelho até haver consentimento
         if (muted(kind)) return false;
         // as versões de teste (CI, emuladores: versionCode 1, ou qualquer um com os ganchos de teste) não enviam: os relatórios são só dos aparelhos de verdade
         if (BuildConfig.VERSION_CODE <= 1 || BuildConfig.GF_BENCH) { android.util.Log.i("GFCrash", kind + ": versão de teste, não enviado"); return true; }

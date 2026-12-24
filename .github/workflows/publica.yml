@@ -1,0 +1,64 @@
+name: Edição pública - compilar e provar (sem publicar)
+
+# Só compila e guarda como artefacto de teste. NUNCA publica nada: sem releases, sem Pages, sem segredos, e o token só lê o repositório.
+# Prova: a pública não tem nomes nem ficheiros de marcas (publica/marcas.json) e a privada deste ramo é igual à da main.
+on:
+  push:
+    branches: ['web-run-publica-**']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  publica:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Web pública (montar, conferir o JS e as marcas)
+        run: |
+          python3 tools/publica/montar.py --web "$RUNNER_TEMP/web-publica"
+          for f in "$RUNNER_TEMP"/web-publica/ui/js/*.js "$RUNNER_TEMP"/web-publica/ui/js/i18n/*.js; do node --check "$f"; done
+          python3 tools/publica/provar_marcas.py "$RUNNER_TEMP/web-publica"
+          if python3 tools/publica/provar_marcas.py ui > /dev/null; then echo "::error::a prova das marcas não apanha a interface privada"; exit 1; fi
+      - name: APK privada deste ramo e da main
+        run: |
+          gradle -p android assembleRelease testReleaseUnitTest --no-daemon
+          cp android/app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/privada-ramo.apk"
+          git worktree add "$RUNNER_TEMP/main" "$(git merge-base HEAD origin/main)"
+          gradle -p "$RUNNER_TEMP/main/android" assembleRelease --no-daemon
+          cp "$RUNNER_TEMP/main/android/app/build/outputs/apk/release/app-release.apk" "$RUNNER_TEMP/privada-main.apk"
+      - name: A privada ficou igual
+        run: python3 tools/publica/provar_privada.py "$RUNNER_TEMP/privada-main.apk" "$RUNNER_TEMP/privada-ramo.apk" "$(ls "$ANDROID_HOME"/build-tools/*/dexdump | sort -V | tail -1)"
+      - name: APK pública
+        run: |
+          rm -rf android/app/build
+          FRAMEPLAY_EDICAO=publica gradle -p android assembleRelease --no-daemon
+          cp android/app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/FramePlay-publica-teste.apk"
+      - name: A pública não tem marcas, tem id e nome próprios
+        run: |
+          python3 tools/publica/provar_marcas.py "$RUNNER_TEMP/FramePlay-publica-teste.apk"
+          if python3 tools/publica/provar_marcas.py "$RUNNER_TEMP/privada-ramo.apk" > /dev/null; then echo "::error::a prova das marcas não apanha a APK privada"; exit 1; fi
+          B=$(ls "$ANDROID_HOME"/build-tools/*/aapt2 | sort -V | tail -1)
+          for a in privada-ramo FramePlay-publica-teste; do "$B" dump badging "$RUNNER_TEMP/$a.apk" > "$RUNNER_TEMP/$a.txt"; grep -E "^package|application-label:|launchable" "$RUNNER_TEMP/$a.txt"; done
+          grep -q "name='io.github.gabrielxyz404.gabiflix.publica'" "$RUNNER_TEMP/FramePlay-publica-teste.txt"
+          grep -q "application-label:'FramePlay Público'" "$RUNNER_TEMP/FramePlay-publica-teste.txt"
+          ! grep -q "REQUEST_INSTALL_PACKAGES\|leanback-launchable" "$RUNNER_TEMP/FramePlay-publica-teste.txt"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: publica-teste
+          path: |
+            ${{ runner.temp }}/FramePlay-publica-teste.apk
+            ${{ runner.temp }}/web-publica
+          retention-days: 7

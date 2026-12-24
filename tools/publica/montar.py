@@ -1,0 +1,204 @@
+#!/usr/bin/env python3
+"""Monta a edição PÚBLICA a partir do mesmo código. A privada não passa por aqui: é a árvore do repositório tal como está.
+
+  montar.py --web DESTINO       o site (index.html, ui/, fonts/, images/, favicons/), sem data/ nem privado/
+  montar.py --android DESTINO   DESTINO/web (o mesmo site, que vai na APK) e DESTINO/java (o código sem os nomes de terceiros em textos)
+
+Na web a edição é: os ficheiros de ui/, menos os das funções por serviço, mais os de publica/ui/ (que substituem os do mesmo nome), com os
+remendos de REMENDOS e sem comentários. Cada remendo tem de encontrar o que procura: se o código privado mudar, a montagem falha em vez de deixar passar.
+O Android usa isto com FRAMEPLAY_EDICAO=publica (android/app/build.gradle).
+"""
+import hashlib, json, os, re, shutil, sys
+
+RAIZ = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
+FORA = ['js/v-service.js', 'js/trailers.js', 'js/surpresa.js', 'js/surpresa-regra.js', 'js/logos.js', 'css/trailers.css', 'LEIA-ME.md']
+MARCAS = json.load(open(os.path.join(RAIZ, 'publica', 'marcas.json'), encoding='utf-8'))
+
+
+def troca(texto, padrao, novo, onde):
+    saida, n = re.subn(padrao, lambda m: novo, texto, count=1, flags=re.S)
+    if n != 1:
+        sys.exit('montar: o remendo «%s» já não se aplica a %s' % (padrao[:60], onde))
+    return saida
+
+
+# ficheiro -> [(expressão, texto novo)]
+REMENDOS = {
+    'js/fp.js': [(r'FP\.SERVICES = \[.*?\n    \];', 'FP.SERVICES = [];'),
+                 (r"\.replace\(/\(images\\\.justwatch.*?'\$1s718\$2'\)", '')],
+    'js/v-home.js': [(r'var WEB = \{.*?(?=FP\.continueCard = continueCard)', ''),
+                     (r'return FP\.app \? FP\.inicio\(\) : webHome\(\);', 'return FP.inicio();')],
+    'js/v-login.js': [(r"\['netflix', 'disney', 'hbo', 'prime'\]", '[]')],
+    'js/similar.js': [(r"\['netflix', 'prime'\]", '[]')],
+    'js/v-search.js': [(r'tmSearch\(splitYear\(term\)\.name, tctl\)', 'Promise.resolve({ items: [], lists: [], person: null })')],
+    'js/v-detail.js': [(r"else if \(whereDone\) \{ var cn = el\('span', null, 'CineTime'\);[^\n]*?ph\.svc\.appendChild\(cn\); \}", ''),
+                       (r"FP\.service\('cinemateca'\)", 'null'),
+                       (r'Torrent: só toca com Real-Debrid no addon', 'Torrent: sem ligação direta, não toca')],
+    'js/v-fontes.js': [(r'Verifica o Real-Debrid/TorBox nos addons\.', 'Verifica os teus addons.')],
+    'js/menu-v.js': [(r"l\.push\(\{ id: 'menu-update'[^\n]*", '')],
+}
+
+
+def sem_comentarios_js(s):
+    """Tira os comentários de JS respeitando textos e expressões regulares (o resultado é conferido com «node --check» na prova)."""
+    out, i, n, ult = [], 0, len(s), ''
+    while i < n:
+        c = s[i]
+        if c in '\'"`':
+            j = i + 1
+            while j < n and s[j] != c:
+                j += 2 if s[j] == '\\' else 1
+            out.append(s[i:j + 1]); i = j + 1; ult = 'a'
+            continue
+        if s.startswith('//', i):
+            j = s.find('\n', i)
+            i = n if j < 0 else j
+            continue
+        if s.startswith('/*', i):
+            j = s.find('*/', i + 2)
+            i = n if j < 0 else j + 2
+            out.append(' ')
+            continue
+        if c == '/' and (not ult or ult in '(,=:[!&|?{};+-*%<>~^' or re.search(r'(?:^|[^\w$.])(?:return|typeof|case|in|of)\s*$', ''.join(out[-12:]))):
+            j, classe = i + 1, False
+            while j < n and s[j] != '\n' and (classe or s[j] != '/'):
+                if s[j] == '\\':
+                    j += 1
+                elif s[j] == '[':
+                    classe = True
+                elif s[j] == ']':
+                    classe = False
+                j += 1
+            out.append(s[i:j + 1]); i = j + 1; ult = 'a'
+            continue
+        out.append(c); i += 1
+        if not c.isspace():
+            ult = c
+    return re.sub(r'\n\s*\n+', '\n', ''.join(out))
+
+
+def ler(p):
+    with open(p, encoding='utf-8', newline='') as f:
+        return f.read()
+
+
+def escrever(p, t):
+    os.makedirs(os.path.dirname(p), exist_ok=True)
+    with open(p, 'w', encoding='utf-8', newline='') as f:
+        f.write(t)
+
+
+def indice(t):
+    t = troca(t, r'<link rel="preconnect" href="https://images\.justwatch\.com">\n', '', 'index.html')
+    t = troca(t, r'<script>/\* nas apps, com sessão e a abrir no Início.*?</script>\n', '', 'index.html')
+    for f in FORA:
+        if f.endswith(('.js', '.css')):
+            t = troca(t, r'<(?:script defer src|link rel="stylesheet" href)="%s[^\n]*\n' % re.escape(f), '', 'index.html')
+    t = troca(t, r'(?=<script defer src="js/toast\.js)', '<script defer src="js/publica.js?v=0"></script>\n', 'index.html')
+    t = troca(t, r'(?=<link rel="stylesheet" href="css/mac\.css)', '<link rel="stylesheet" href="css/publica.css?v=0">\n', 'index.html')
+    t = re.sub(r'<!--.*?-->', '', t, flags=re.S)
+    return re.sub(r'(<script>)(.*?)(</script>)', lambda m: m.group(1) + sem_comentarios_js(m.group(2)) + m.group(3), t, flags=re.S)
+
+
+def versoes(ui):
+    def v(rel):
+        with open(os.path.join(ui, rel), 'rb') as f:
+            return hashlib.sha1(f.read()).hexdigest()[:8]
+    p = os.path.join(ui, 'index.html')
+    t = ler(p)
+    t = re.sub(r'((?:href|src)="((?:css|js)/[^"?]+))\?v=[^"]*"', lambda m: '%s?v=%s"' % (m.group(1), v(m.group(2))), t)
+    t = re.sub(r"((js/i18n/[a-z]+\.js))\?v=[0-9a-f]*'", lambda m: "%s?v=%s'" % (m.group(1), v(m.group(2))), t)
+    escrever(p, t)
+
+
+def web(destino):
+    shutil.rmtree(destino, ignore_errors=True)
+    for d in ('fonts', 'images', 'favicons', 'ui'):
+        shutil.copytree(os.path.join(RAIZ, d), os.path.join(destino, d))
+    for f in ('index.html', 'manifest.json', 'service-worker.js'):
+        shutil.copy(os.path.join(RAIZ, f), destino)
+    ui = os.path.join(destino, 'ui')
+    for f in FORA:
+        os.remove(os.path.join(ui, f))
+    shutil.rmtree(os.path.join(ui, 'img'), ignore_errors=True)   # só o logótipo do CineTime, que depende dos catálogos
+    for base, _, nomes in os.walk(os.path.join(RAIZ, 'publica', 'ui')):
+        for n in nomes:
+            origem = os.path.join(base, n)
+            alvo = os.path.join(ui, os.path.relpath(origem, os.path.join(RAIZ, 'publica', 'ui')))
+            os.makedirs(os.path.dirname(alvo), exist_ok=True)
+            shutil.copy(origem, alvo)
+    # textos das licenças das letras (os mesmos ficheiros da raiz)
+    for n in ('Inter', 'Outfit', 'Poppins'):
+        shutil.copy(os.path.join(RAIZ, 'FONT-LICENSE-%s.txt' % n), os.path.join(ui, 'licencas', 'OFL-%s.txt' % n))
+    shutil.copy(os.path.join(RAIZ, 'LICENSE.md'), os.path.join(ui, 'licencas', 'GPL-2.0.txt'))
+    for f, lista in REMENDOS.items():
+        p = os.path.join(ui, f)
+        t = ler(p)
+        for padrao, novo in lista:
+            t = troca(t, padrao, novo, f)
+        escrever(p, t)
+    for base, _, nomes in os.walk(ui):
+        for n in nomes:
+            p = os.path.join(base, n)
+            if n.endswith('.js'):
+                escrever(p, sem_comentarios_js(ler(p)))
+            elif n.endswith('.css'):
+                t = re.sub(r'/\*.*?\*/', '', ler(p), flags=re.S)
+                t = re.sub(r'(?m)^[^\n{}]*\[data-fp-marca[^\n{}]*\{[^\n{}]*\}[^\n]*\n', '', t)
+                escrever(p, re.sub(r'\n\s*\n+', '\n', t))
+    escrever(os.path.join(ui, 'index.html'), indice(ler(os.path.join(ui, 'index.html'))))
+    versoes(ui)
+
+
+# ---------- Java: os textos entre aspas e os nomes (campos, métodos) com nomes de terceiros, que ficariam no dex. A TV pública ainda não existe:
+# estas classes vão na APK sem se usarem ----------
+ENDERECOS_JAVA = re.compile(r'frameplay-relatorios\.|api\.github\.com/repos/gabrielxyz404|/releases/tags/|images\.justwatch\.com|privado/servicos', re.I)
+PALAVRAS = [re.compile(p, re.I) for p in MARCAS['palavras']]
+PEDACOS = re.compile(r'//[^\n]*|/\*.*?\*/|"(?:\\.|[^"\\\n])*"|\'(?:\\.|[^\'\\\n])*\'|[A-Za-z_$][\w$]*', re.S)
+
+
+def neutro(t):
+    for k, p in enumerate(PALAVRAS):
+        t = p.sub(lambda m: ('MARCA%d' if m.group().isupper() else 'Marca%d' if m.group()[0].isupper() else 'marca%d') % k, t)
+    return t
+
+
+def pedaco(m):
+    t = m.group()
+    if t[0] == '/' or t[0] == "'":
+        return t
+    if t[0] == '"' and ENDERECOS_JAVA.search(t):
+        return '"http://0.invalid/"'
+    return neutro(t)
+
+
+def java(destino):
+    origem = os.path.join(RAIZ, 'android', 'app', 'src', 'main', 'java')
+    shutil.rmtree(destino, ignore_errors=True)
+    shutil.copytree(origem, destino)
+    for base, _, nomes in os.walk(destino):
+        for n in nomes:
+            if n.endswith('.java'):
+                p = os.path.join(base, n)
+                t = ler(p)
+                s = PEDACOS.sub(pedaco, t)
+                if s != t:
+                    escrever(p, s)
+
+
+def main():
+    if len(sys.argv) != 3 or sys.argv[1] not in ('--web', '--android'):
+        sys.exit(__doc__)
+    destino = os.path.abspath(sys.argv[2])
+    if destino == RAIZ or RAIZ.startswith(destino + os.sep):
+        sys.exit('montar: o destino não pode ser o repositório')
+    if sys.argv[1] == '--web':
+        web(destino)
+    else:
+        web(os.path.join(destino, 'web'))
+        java(os.path.join(destino, 'java'))
+    print('montar: edição pública em ' + destino)
+
+
+if __name__ == '__main__':
+    main()

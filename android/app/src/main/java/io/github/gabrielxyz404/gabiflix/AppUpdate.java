@@ -239,6 +239,7 @@ public final class AppUpdate {
     public interface Front { boolean get(); }
 
     public static void checkAuto(Activity a, Front inFront) {
+        if (BuildConfig.PUBLICA) return;   // a pública não se atualiza pelas versões da privada
         SharedPreferences sp = a.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
         long now = System.currentTimeMillis(), last = sp.getLong(KEY_LAST, 0);
         boolean cedo = last <= now && now - last < AUTO_EVERY_MS; // (relógio atrasado: last > now conta como vencido)
@@ -249,6 +250,7 @@ public final class AppUpdate {
 
     /** botão "Atualizar" do site (ponte JS): procura já e responde sempre, com diálogo ou aviso. */
     public static void checkManual(Activity a, Front inFront) {
+        if (BuildConfig.PUBLICA) return;
         Toast.makeText(a, "A procurar atualização…", Toast.LENGTH_SHORT).show();
         check(a, inFront, true);
     }
