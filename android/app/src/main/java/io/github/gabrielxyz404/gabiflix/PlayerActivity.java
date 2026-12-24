@@ -3828,7 +3828,7 @@ public class PlayerActivity extends Activity {
     // ---------- a tradução guardada na conta: quem traduz envia, a TV vai buscar ----------
     private String cloudBase() { return gx("gfNuvem") != null ? gx("gfNuvem") : NuvemLegendas.BASE; }
     private String cloudKey() {
-        String k = gx("gfNuvemChave") != null ? gx("gfNuvemChave") : tv ? io.github.gabrielxyz404.gabiflix.tv.Conta.authKey(this) : getIntent().getStringExtra("gfConta");
+        String k = gx("gfNuvemChave") != null ? gx("gfNuvemChave") : getIntent().getStringExtra("gfConta");   // a sessão da conta: posta pelo site (telemóvel) ou pelo TvBase (TV)
         return NuvemLegendas.okKey(k) ? k : null;
     }
 
