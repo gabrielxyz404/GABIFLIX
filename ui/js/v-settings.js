@@ -71,9 +71,6 @@
         c.addEventListener('click', function () { FP.router.go('#/transferencias'); }); g.appendChild(c); return g;
     }
 
-<<<<<<< HEAD
-    // "Tradução no aparelho" (telemóvel, Mac e Windows; a TV nunca traduz): quando não há legendas na língua do perfil, traduz a inglesa no próprio aparelho, em segundo plano
-=======
     // ---------- Convites (só o dono): criar um código, mostrá-lo uma vez, ver o estado e cancelar ----------
     function inviteRow(open) {
         var g = el('div', 'fp-sa-grid'), c = el('button', 'fp-sa-card fp-sa-act'), ic = el('span', 'fp-sa-ic');
@@ -184,8 +181,7 @@
         body.replaceChildren(wrap); load();
     }
 
-    // "Tradução no aparelho" (telemóvel e Mac; a TV nunca traduz): quando não há legenda em português, traduz a inglesa no próprio aparelho, em segundo plano
->>>>>>> origin/main
+    // "Tradução no aparelho" (telemóvel, Mac e Windows; a TV nunca traduz): quando não há legendas na língua do perfil, traduz a inglesa no próprio aparelho, em segundo plano
     function translateCard() {
         var mac = !FP.win && /GabiFlixApp\/mac/.test(navigator.userAgent), g = el('div', 'fp-sa-grid'), c = el('div', 'fp-sa-card'), top = el('div', 'fp-sa-top'), ic = el('span', 'fp-sa-ic'), cw = el('div', 'fp-sa-ctl'), sg = el('div', 'fp-set-seg');
         g.style.marginTop = '14px'; sg.setAttribute('role', 'radiogroup'); sg.setAttribute('data-fp', 'set-traducaoAparelho');

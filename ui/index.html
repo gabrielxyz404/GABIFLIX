@@ -43,11 +43,7 @@ if(innerWidth<=700){var k=document.createElement('link');k.rel='preload';k.as='f
 <script>/* folhas que o Início das apps não usa (ficha e janela de fontes; as outras são pequenas e uma página aberta logo a seguir deslocava-se ao chegarem) não bloqueiam o primeiro desenho: carregam em segundo plano (media=print até chegarem). Fora do Início das apps (ligação direta a outra página, web) são normais, como antes */
 (function(){try{var h=location.hash;if(/GabiFlixApp\//.test(navigator.userAgent)&&(!h||h==='#'||h==='#/'))return;var l=document.querySelectorAll('link[data-lazy]');for(var i=0;i<l.length;i++)l[i].media='all'}catch(e){var q=document.querySelectorAll('link[data-lazy]');for(var k=0;k<q.length;k=k+1)q[k].media='all'}})()</script>
 <script>/* língua da interface: só o dicionário da língua escolhida (Definições; Automática = a do aparelho se for en/es/fr/de) é pedido, em ordem com os outros scripts (defer). O português está no próprio código. Os ?v= acompanham tools/ui-versao.py */
-<<<<<<< HEAD
 (function(w){var V={en:'js/i18n/en.js?v=f5988957',es:'js/i18n/es.js?v=afe19505',fr:'js/i18n/fr.js?v=40dfc77b',de:'js/i18n/de.js?v=ebab79d8'};w.FP_I18N_SRC=function(l){return V[l]};try{var p=localStorage.getItem('fp.lang')||'auto',L=['pt','en','es','fr','de'],l=null;if(L.indexOf(p)>=0)l=p;else{var n=navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||'pt'];for(var i=0;i<n.length&&!l;i++){var c=String(n[i]||'').slice(0,2).toLowerCase();if(L.indexOf(c)>=0)l=c}}if(l&&V[l])document.write('<script defer src="'+V[l]+'"><\/script>')}catch(e){}})(window)</script>
-=======
-(function(w){var V={en:'js/i18n/en.js?v=f5988957',es:'js/i18n/es.js?v=afe19505',fr:'js/i18n/fr.js?v=40dfc77b',de:'js/i18n/de.js?v=ebab79d8'};w.FP_I18N_SRC=function(l){return V[l]};try{var p=localStorage.getItem('fp.lang')||'auto',L=['pt','en','es','fr','de'],l=null;if(L.indexOf(p)>=0)l=p;else{var n=navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||'pt'];for(var i=0;i<n.length&&!l;i++){var c=String(n[i]||'').slice(0,2).toLowerCase();if(L.indexOf(c)>=0)l=c}}if(l&&V[l])document.write('<script defer src="'+V[l]+'"><\/script>')}catch(e){}})(window)</script>
->>>>>>> origin/main
 <script defer src="js/abertura.js?v=3474ffee"></script>
 <script defer src="js/fp.js?v=0b6536b1"></script>
 <script defer src="js/i18n.js?v=d8469e90"></script>
@@ -79,11 +75,7 @@ if(innerWidth<=700){var k=document.createElement('link');k.rel='preload';k.as='f
 <script defer src="js/pessoas.js?v=0533725b"></script>
 <script defer src="js/trailer.js?v=ec9bf165"></script>
 <script defer src="js/v-detail.js?v=cb055bca"></script>
-<<<<<<< HEAD
-<script defer src="js/v-settings.js?v=29bfbcd7"></script>
-=======
-<script defer src="js/v-settings.js?v=29bfbcd7"></script>
->>>>>>> origin/main
+<script defer src="js/v-settings.js?v=2ac7d590"></script>
 <script defer src="js/v-search.js?v=50fdbff4"></script>
 <script defer src="js/v-library.js?v=2647c529"></script>
 <script defer src="js/v-addons.js?v=ad0ec6aa"></script>
