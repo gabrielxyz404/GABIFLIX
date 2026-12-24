@@ -89,10 +89,15 @@ def main():
 
         fail = {"on": True}
         ctx, st, pg, errs, reqs = run(b, "phone", fail=fail)
+        pg.evaluate("""(function(){window.__t=[];var t0=Date.now(),L=function(x){window.__t.push((Date.now()-t0)+' '+x)};
+          function d(e){return e&&e.tagName?e.tagName+'.'+String(e.className).slice(0,40)+'['+(e.getAttribute&&e.getAttribute('data-fp'))+']':String(e)}
+          ['pointerdown','pointerup','pointercancel','touchstart','touchend','click','mousedown'].forEach(function(n){document.addEventListener(n,function(e){L(n+' '+d(e.target)+' y='+Math.round(scrollY))},true)});
+          window.addEventListener('hashchange',function(){L('hash '+location.hash)});
+          new MutationObserver(function(m){m.forEach(function(r){[].forEach.call(r.addedNodes,function(n){if(n.nodeType===1&&/fp-sur|fp-ini|fp-sheet|fp-menu/.test(n.className))L('+ '+d(n))});[].forEach.call(r.removedNodes,function(n){if(n.nodeType===1&&/fp-sur|fp-ini|fp-sheet|fp-menu/.test(n.className))L('- '+d(n))})})}).observe(document.body,{childList:true,subtree:true})})()""")
         pg.click("[data-fp=ini-surpresa]")
         try: pg.wait_for_selector("[data-fp=surpresa-retry]", timeout=20000)
         except Exception:
-            print("INFO sem «Tentar de novo»:", pg.evaluate("(function(){var s=document.querySelector('[data-fp=surpresa]');return [s?s.innerText.slice(0,200):null, scrollY, Object.keys(localStorage)]})()"), errs[:3], [u.split('/catalog/')[1] for u in reqs if '/catalog/' in u][-8:], flush=True)
+            print("INFO sem «Tentar de novo»:", pg.evaluate("(function(){var s=document.querySelector('[data-fp=surpresa]');return [s?s.innerText.slice(0,200):null, scrollY, Object.keys(localStorage)]})()"), errs[:3], [u.split('/catalog/')[1] for u in reqs if '/catalog/' in u][-8:], pg.evaluate("window.__t.slice(0,60)"), pg.evaluate("(function(){var b=document.querySelector('[data-fp=ini-surpresa]');if(!b)return 'sem botao';var r=b.getBoundingClientRect(),h=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return [Math.round(r.top),Math.round(r.height),innerHeight,h&&h.outerHTML.slice(0,120)]})()"), flush=True)
             pg.screenshot(path=f"{OUT}/{ENGINE}-phone-falha.png"); raise
         pg.screenshot(path=f"{OUT}/{ENGINE}-phone-falha.png")
         fail["on"] = False; pg.click("[data-fp=surpresa-retry]")
