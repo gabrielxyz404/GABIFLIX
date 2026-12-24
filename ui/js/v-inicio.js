@@ -1,5 +1,5 @@
-// Início das apps (telemóvel e Mac): topo fixo com o nome FramePlay ao centro e a pesquisa à direita, destaque em ecrã inteiro (carrossel de 5 recomendações com painel de vidro),
-// «Os teus serviços» e «Continuar a ver», só. Estilos em css/inicio.css (tudo sob .fp-ini).
+// Início das apps («A · Cinema»): o primeiro ecrã é o destaque (carrossel de 5 recomendações) com os logótipos dos serviços e o que ficou a meio por cima da imagem;
+// por baixo ficam «Surpresa» (telemóvel) e a fila inteira de «Continuar a ver». Estilos em css/inicio.css, css/mac.css e css/inicio-a.css (tudo sob .fp-ini).
 (function (w) {
     'use strict';
     var FP = w.FP, el = FP.el;
@@ -61,7 +61,13 @@
             if (FP.app === 'mac') { var fk = el('kbd', 'fp-kbd fp-ini-find-k', FP.kbd('\u2318F')); fk.setAttribute('aria-hidden', 'true'); find.appendChild(fk); }
             find.addEventListener('click', function (e) { e.preventDefault(); FP.router.go('#/search'); });
             top.appendChild(lg); if (FP.trailers && !FP.offline) { var tl = el('button', 'fp-sur-pill is-trailers'); tl.type = 'button'; tl.setAttribute('data-fp', 'ini-trailers'); tl.appendChild(FP.svg(FP.trailers.icon, 18, false, 1.8)); tl.appendChild(el('span', null, 'Trailers')); tl.addEventListener('click', function () { FP.router.go('#/trailers'); }); top.appendChild(tl); } if (FP.surpresa && !FP.offline) top.appendChild(FP.surpresa.entry(true)); top.appendChild(find); top.appendChild(menuBtn); top.appendChild(menuPop);
-        } else { top.appendChild(menuBtn); top.appendChild(menuPop); top.appendChild(lg); }   // o painel logo a seguir ao botão: o Tab entra nele
+        } else {
+            top.appendChild(menuBtn); top.appendChild(menuPop); top.appendChild(lg);   // o painel logo a seguir ao botão: o Tab entra nele
+            if (FP.surpresa && !FP.offline) {   // «Surpresa» à mão no primeiro ecrã (o cartão continua mais abaixo)
+                var shf = el('button', 'fp-ini-round fp-ini-shuffle'); shf.type = 'button'; shf.setAttribute('data-fp', 'ini-surpresa-top'); shf.setAttribute('aria-label', FP.t('Surpresa')); shf.appendChild(FP.svg(SHUFFLE, 20, false, 1.8));
+                shf.addEventListener('click', FP.surpresa.open); top.appendChild(shf);
+            }
+        }
         // Mac: o cabeçalho arrasta a janela (e o duplo clique faz zoom), como o da app
         var H = w.webkit && w.webkit.messageHandlers && w.webkit.messageHandlers.gfmac;
         if (H) top.addEventListener('mousedown', function (e) { if (e.button !== 0 || e.target.closest('button,a,input,[role=button],.fp-menu')) return; try { H.postMessage({ cmd: e.detail >= 2 ? 'zoom' : 'drag' }); } catch (er) {} });
@@ -71,7 +77,7 @@
         var heroEl = hero(mac);
 
         // ---- fila de serviços ----
-        var svcSec = el('section', 'fp-ini-sec'); svcSec.setAttribute('aria-label', FP.t('Os teus serviços'));
+        var svcSec = el('section', 'fp-ini-sec fp-ini-rail'); svcSec.setAttribute('aria-label', FP.t('Os teus serviços'));
         svcSec.appendChild(el('h2', 'fp-ini-h', FP.t('Os teus serviços')));
         var svcTrack = el('div', 'fp-ini-track fp-ini-svcs'), svcBtns = [];
         FP.SERVICES.forEach(function (s) {
@@ -90,7 +96,15 @@
             svcTrack.appendChild(b); svcBtns.push({ b: b, c: s.color });
         });
         svcSec.appendChild(svcTrack);
-        // mosaicos de cor lisa (css) no telemóvel e no Mac: já não há vidro desenhado em canvas (9 PNG a menos no arranque)
+        if (!mac && svcBtns.length > RAIL) {   // telemóvel: cabem 5 logótipos; o «+N» abre os outros numa segunda linha
+            var more = el('button', 'fp-ini-more', '+' + (svcBtns.length - RAIL)); more.type = 'button'; more.setAttribute('data-fp', 'ini-more'); more.setAttribute('aria-expanded', 'false'); more.setAttribute('aria-label', FP.t('Mais serviços'));
+            more.addEventListener('click', function () {
+                var open = svcSec.classList.toggle('is-open');
+                more.setAttribute('aria-expanded', open ? 'true' : 'false'); more.textContent = open ? '\u2212' : '+' + (svcBtns.length - RAIL); more.setAttribute('aria-label', open ? FP.t('Menos serviços') : FP.t('Mais serviços'));
+                if (open && e0(more)) svcBtns[RAIL].b.focus();   // com o teclado, o foco segue para o primeiro que apareceu
+            });
+            svcTrack.appendChild(more);
+        }
 
         // ---- Continuar a ver (só aqui, não nos serviços) ----
         var cwSec = el('section', 'fp-ini-sec fp-nv-cw'); cwSec.hidden = true; cwSec.setAttribute('aria-label', FP.t('Continuar a ver'));
@@ -111,7 +125,23 @@
         }
         paintContinue(); later(FP.on('library', paintContinue));
 
-        page.appendChild(heroEl); page.appendChild(svcSec); if (!mac && FP.surpresa && !FP.offline) { var sur = FP.surpresa.entry(false); later(sur._off); page.appendChild(sur); } page.appendChild(cwSec);
+        // ---- o que ficou a meio, por cima do destaque: um no telemóvel, até três no Mac ----
+        var now = el('section', 'fp-ini-now'), nowSig = ''; now.hidden = true; now.setAttribute('aria-labelledby', 'fp-ini-now-h');
+        var nowH = el('h2', 'fp-ini-now-h', FP.t('Continuar a ver')); nowH.id = 'fp-ini-now-h'; now.appendChild(nowH);
+        var nowBox = el('div', 'fp-ini-now-list'); now.appendChild(nowBox);
+        function paintNow() {
+            var list = FP.store.continueItems().slice(0, 3), k = list.map(function (it) { var c = FP.store.card(it); return [it._id, c.line2, Math.round(c.pct), FP.nm({ id: it._id, name: it.name })].join('~'); }).join('|');
+            now.hidden = !list.length; page.classList.toggle('has-now', !!list.length);
+            if (k === nowSig) { [].forEach.call(nowBox.children, function (n, i) { n._it = list[i]; }); return; }   // a biblioteca troca os objetos: a linha guarda o atual
+            var had = nowBox.contains(document.activeElement) ? [].indexOf.call(nowBox.children, document.activeElement) : -1;
+            nowSig = k; nowBox.textContent = '';
+            list.forEach(function (it) { nowBox.appendChild(nowRow(it)); });
+            if (had >= 0 && nowBox.children.length) nowBox.children[Math.min(had, nowBox.children.length - 1)].focus();
+        }
+        paintNow(); later(FP.on('library', paintNow));
+
+        var first = el('div', 'fp-ini-first'); first.appendChild(heroEl); first.appendChild(svcSec); first.appendChild(now); page.appendChild(first);
+        if (!mac && FP.surpresa && !FP.offline) { var sur = FP.surpresa.entry(false); later(sur._off); page.appendChild(sur); } page.appendChild(cwSec);
         if (mac) {   // Mac: ← → ↑ ↓ andam pelo destaque, pelos serviços e pelas capas de Continuar a ver; Enter abre. O mosaico só cresce com o foco do teclado enquanto a última interação foi do teclado
             var svcs = [].slice.call(svcTrack.querySelectorAll('.fp-ini-svc')), gridIndex = 0;
             svcs.forEach(function (b, i) { b.addEventListener('focus', function () { gridIndex = i; }); });
@@ -121,7 +151,7 @@
                 if (!page.isConnected || e.metaKey || e.ctrlKey || e.altKey || e.shiftKey || e.key.indexOf('Arrow') !== 0) return;
                 var t = e.target; if (t && (t.tagName === 'INPUT' || t.isContentEditable)) return;
                 if (page.querySelector('.fp-menu:not([hidden])') || document.querySelector('.fp-sur')) return;   // com o menu aberto, as setas são do menu
-                var rs = [[].slice.call(heroEl.querySelectorAll('.fp-ini-btn:not(:disabled)')).filter(function (b) { return b.offsetParent !== null; }), svcs, [].slice.call(cwSec.querySelectorAll('.fp-nv-wide'))].filter(function (r) { return r.length; });
+                var rs = [[].slice.call(heroEl.querySelectorAll('.fp-ini-btn:not(:disabled)')).filter(function (b) { return b.offsetParent !== null; }), svcs, [].slice.call(now.querySelectorAll('.fp-ini-nowrow')).filter(function (b) { return b.offsetParent !== null; }), [].slice.call(cwSec.querySelectorAll('.fp-nv-wide'))].filter(function (r) { return r.length; });
                 var ae = document.activeElement, r = -1, i = -1, k;
                 for (k = 0; k < rs.length; k++) { i = rs[k].indexOf(ae); if (i >= 0) { r = k; break; } }
                 if (r < 0) { e.preventDefault(); var h = rs[1] || rs[0]; if (h) h[Math.max(0, Math.min(h.length - 1, gridIndex))].focus(); return; }
@@ -150,6 +180,24 @@
             }
         };
     };
+
+    var RAIL = 5;   // logótipos que se veem no telemóvel antes do «+N»
+    var SHUFFLE = 'M3 7h3.5c1.5 0 2.6.7 3.4 1.9l4.2 6.2c.8 1.2 1.9 1.9 3.4 1.9H21M3 17h3.5c1.5 0 2.6-.7 3.4-1.9M14.1 8.9C14.9 7.7 16 7 17.5 7H21M18.5 4.5 21 7l-2.5 2.5M18.5 14.5 21 17l-2.5 2.5';
+    function e0(b) { try { return b.matches(':focus-visible'); } catch (e) { return false; } }
+    function nowRow(item) {
+        var b = el('button', 'fp-ini-nowrow'); b.type = 'button'; b.setAttribute('data-fp', 'now'); b.setAttribute('data-id', item._id); b._it = item;
+        var k = FP.store.card(item), name = FP.nm({ id: item._id, name: item.name }) || FP.t('Título');
+        b.setAttribute('aria-label', [FP.t('Continuar'), name, k.line2].filter(Boolean).join(', '));
+        var th = el('span', 'fp-ini-now-th'); th.appendChild(FP.img(FP.backdrop(item._id, 'small') || item.poster, false));
+        if (k.pct >= 0) { var bar = el('span', 'fp-ini-now-bar'), f = el('i'); f.style.width = Math.max(3, k.pct).toFixed(1) + '%'; bar.appendChild(f); th.appendChild(bar); }
+        var tx = el('span', 'fp-ini-now-tx'); tx.appendChild(el('span', 'fp-ini-now-name', name)); if (k.line2) tx.appendChild(el('span', 'fp-ini-now-sub', k.line2));
+        var go = el('span', 'fp-ini-now-go'); go.appendChild(FP.svg('M7 4.5v15l13-7.5z', 14, true));
+        b.appendChild(th); b.appendChild(tx); b.appendChild(go);
+        var pressed = false;
+        FP.longPress(b, function () { pressed = true; FP.continueMenu(b._it, b); });
+        b.addEventListener('click', function (e) { if (pressed) { pressed = false; e.preventDefault(); return; } FP.resume(b._it); });
+        return b;
+    }
 
     // cartões de serviço: o vidro (gradientes, brilho, borda e sombras interiores) desenha-se UMA vez num canvas e fica como uma só imagem de fundo por cartão; assim a fila rola
     // sem pintar camadas de gradiente e sombras a cada quadro (no Android a fila de serviços era a parte mais pesada da Início)
@@ -230,7 +278,7 @@
         var stage = el('div', 'fp-ini-stage'); box.appendChild(stage);
         var pager = el('div', 'fp-ini-pager'), pts = []; pager.setAttribute('role', 'group'); pager.setAttribute('aria-label', FP.t('Escolher destaque'));
         slides.forEach(function (sl, i) {
-            var d = el('button', 'fp-ini-pg'); d.type = 'button'; d.setAttribute('aria-label', 'Destaque ' + (i + 1) + ': ' + sl.s.name);
+            var d = el('button', 'fp-ini-pg'); d.type = 'button'; var lb = FP.t('Destaque {i} de {n}: {s}', { i: i + 1, n: N, s: sl.s.name }); d.setAttribute('aria-label', lb); d.setAttribute('data-label', lb);
             d.addEventListener('click', function () { go(i, i >= idx ? 1 : -1, true); }); pts.push(d); pager.appendChild(d);
         });
         box.appendChild(pager);

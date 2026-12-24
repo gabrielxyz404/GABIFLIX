@@ -144,9 +144,9 @@ with sync_playwright() as p:
     check("A3: o campo da Pesquisa é o do Início (largo, 40 px, canto 12 px, ícone e ⌘F)", sb["h"] == 40 and sb["w"] >= 400 and sb["icon"] and sb["kbd"] == "⌘F" and sb["rad"] == "12px", sb)
     ctx.close()
     ctx, pg, errs = open_(b, "mac", "#/", 4500)
-    hh = pg.evaluate("""(function(){var h=document.querySelector('.fp-ini-hero'),c=getComputedStyle(h),sec=document.querySelector('.fp-ini-sec'),a=getComputedStyle(h,'::after').backgroundImage,pg=document.querySelector('.fp-ini-pager'),m=document.querySelector('.fp-ini-menubtn'),tp=document.querySelector('.fp-ini-top').getBoundingClientRect();
-      return {rad:c.borderBottomLeftRadius,over:h.getBoundingClientRect().bottom-sec.getBoundingClientRect().top,pager:getComputedStyle(pg).display,menuBg:getComputedStyle(m).backgroundColor,th:tp.height,mark:/rgba\(11, 11, 15, 0\.6\)/.test(a)}})()""")
-    check("Início: imagem sem cantos redondos, desce por trás de «Os teus serviços» (sobreposição > 80 px), sem indicador, menu sem quadrado, topo fino", hh["rad"] == "0px" and hh["over"] > 80 and hh["pager"] == "none" and hh["menuBg"] == "rgba(0, 0, 0, 0)" and hh["th"] <= 56 and hh["mark"], hh)
+    hh = pg.evaluate("""(function(){var h=document.querySelector('.fp-ini-hero'),c=getComputedStyle(h),a=getComputedStyle(h,'::after').backgroundImage,pg=document.querySelector('.fp-ini-pager'),m=document.querySelector('.fp-ini-menubtn'),tp=document.querySelector('.fp-ini-top').getBoundingClientRect();
+      return {rad:c.borderBottomLeftRadius,full:Math.round(h.getBoundingClientRect().height)-innerHeight,pager:Math.max.apply(null,[].map.call(pg.children,function(e){return e.offsetWidth})),menuBg:getComputedStyle(m).backgroundColor,th:tp.height,mark:/linear-gradient/.test(a)}})()""")
+    check("Início: imagem sem cantos redondos, a encher o primeiro ecrã, sem indicador à vista, menu sem quadrado, topo fino", hh["rad"] == "0px" and hh["full"] == 0 and hh["pager"] <= 1 and hh["menuBg"] == "rgba(0, 0, 0, 0)" and hh["th"] <= 56 and hh["mark"], hh)
     ctx.close()
     ctx, pg, errs = open_(b, "mac", "#/servico/netflix", 3500)
     sv = pg.evaluate("""(function(){var h=document.querySelector('.fp-hero'),r=h.getBoundingClientRect(),c=getComputedStyle(h),a=getComputedStyle(h,'::after').backgroundImage,tb=document.querySelector('.fp-svcpage .fp-ctabs'),tc=getComputedStyle(tb),act=document.querySelector('.fp-ctab.is-active'),f=document.querySelector('.fp-vd-field .fp-kbd'),row=document.querySelector('.fp-ctab-body > .fp-hero + *'),bg=document.querySelector('.fp-hero-bg');
@@ -157,7 +157,8 @@ with sync_playwright() as p:
     ctx, st = new_ctx(b, "mac"); ctx.add_init_script(AUTH); pg = ctx.new_page(); pg.emulate_media(reduced_motion="reduce"); pg.goto(f"{BASE}/ui/index.html#/"); pg.wait_for_timeout(3000)
     l0 = pg.evaluate("(document.querySelector('.fp-ini-slide:not(.is-next)')||{getAttribute:function(){return ''}}).getAttribute('aria-label')"); pg.wait_for_timeout(10500)
     l1 = pg.evaluate("(document.querySelector('.fp-ini-slide:not(.is-next)')||{getAttribute:function(){return ''}}).getAttribute('aria-label')")
-    check("A11: com «Reduzir movimento» o destaque não troca sozinho (e o indicador aparece para mudar à mão)", l0 and l0 == l1 and pg.evaluate("getComputedStyle(document.querySelector('.fp-ini-pager')).display") != "none", [l0, l1]); ctx.close()
+    pg.focus(".fp-ini-pg"); pg.keyboard.press("Shift+Tab"); pg.keyboard.press("Tab"); wpg = pg.evaluate("document.activeElement.classList.contains('fp-ini-pg') ? document.activeElement.offsetWidth : 0")
+    check("A11: com «Reduzir movimento» o destaque não troca sozinho (e, com o teclado, o botão do destaque aparece para mudar à mão)", l0 and l0 == l1 and wpg > 60, [l0, l1, wpg]); ctx.close()
 
     # ---------- o cubo antigo («FP» vermelho) não aparece em nenhuma página do Mac: só o nome «Frame»+«Play» ----------
     CUBO = """(function(){var o=[];[].forEach.call(document.querySelectorAll('img'),function(i){var r=i.getBoundingClientRect(),s=i.getAttribute('src')||'';if(r.width>0&&r.height>0&&/symbol\\.png|logo\\.png|icon_/.test(s))o.push(s)});

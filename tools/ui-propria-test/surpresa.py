@@ -89,6 +89,8 @@ def main():
 
         fail = {"on": True}
         ctx, st, pg, errs, reqs = run(b, "phone", fail=fail)
+        # o cartão está abaixo do primeiro ecrã: desliza até ele e deixa a página assentar antes de tocar (no WebKit as secções de cima só ganham a altura real ao chegar perto, e o cartão mexia entre o carregar e o largar)
+        pg.locator("[data-fp=ini-surpresa]").scroll_into_view_if_needed(); pg.wait_for_timeout(800)
         pg.click("[data-fp=ini-surpresa]"); pg.wait_for_selector("[data-fp=surpresa-retry]", timeout=20000); pg.screenshot(path=f"{OUT}/{ENGINE}-phone-falha.png")
         fail["on"] = False; pg.click("[data-fp=surpresa-retry]")
         check("falha de rede: «Tentar de novo» recupera", bool(name_of(pg))); ctx.close()
