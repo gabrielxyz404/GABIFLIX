@@ -817,7 +817,7 @@ public class PlayerActivity extends Activity {
 
     /** quanto o libVLC enche antes de começar a tocar (ms). Medido no emulador com um servidor limitado: ver tools/otimiza-teste */
     public static final int NET_CACHE_MS = 3000;
-    private int netCacheMs = NET_CACHE_MS;
+    private int netCacheMs = NET_CACHE_MS, prefetchKB = 0;
     /** medição do arranque do player: tempo (ms) desde o início do onCreate até cada passo, no logcat (etiqueta GFPERF) */
     private long perfT0;
     private boolean perfPlaying, perfVout, perfTime, perfPoint;
@@ -1026,7 +1026,7 @@ public class PlayerActivity extends Activity {
         // quanto o libVLC enche antes de começar a tocar (só nos testes o valor vem da intent: gfNetCache, em ms)
         int netCache = NET_CACHE_MS;
         try { String gc = gx("gfNetCache"); if (gc != null) netCache = Integer.parseInt(gc); } catch (Throwable ignored) {}
-        // telemóvel (libVLC) num 4K com RAM de sobra: enche mais à frente (BufferPlan.vlcNetCacheMs); a TV usa o Exo (decideBuffer) e o resto fica como estava
+        // telemóvel (libVLC) com RAM de sobra: lê à frente em fundo e começa mais cedo (BufferPlan.vlcPrefetchKB); a TV usa o Exo (decideBuffer) e o resto fica como estava
         if (!tv && gx("gfNetCache") == null) {
             try {
                 android.app.ActivityManager am0 = (android.app.ActivityManager) getSystemService(ACTIVITY_SERVICE);
@@ -1035,10 +1035,12 @@ public class PlayerActivity extends Activity {
                 boolean high = BufferPlan.high(0, claim4k, getIntent().getLongExtra("gfSrcSize", 0), 0);
                 long mp = memPressureAt;
                 boolean pressure = mp > 0 && SystemClock.elapsedRealtime() - mp < PRESSURE_MS;
-                netCache = BufferPlan.vlcNetCacheMs(high, mi0.totalMem >> 20, mi0.lowMemory, pressure, netCache);
-                if (high) glog("buffer_ms: " + netCache + " (4K, RAM " + (mi0.totalMem >> 20) + " MB)");
+                prefetchKB = BufferPlan.vlcPrefetchKB(high, mi0.totalMem >> 20, mi0.lowMemory, pressure);
+                netCache = BufferPlan.vlcNetCacheMs(prefetchKB, netCache);
+                glog("buffer_ms: " + netCache + ", à frente em fundo " + (prefetchKB >> 10) + " MB (" + (high ? "4K, " : "") + "RAM " + (mi0.totalMem >> 20) + " MB)");
             } catch (Throwable ignored) {}
         }
+        try { String gp = gx("gfPrefetchKb"); if (gp != null) prefetchKB = Integer.parseInt(gp); } catch (Throwable ignored) {}   // só nos testes
         netCacheMs = netCache;
         // o player anterior (se acabou de fechar) ainda pode estar a soltar o libVLC na fila: o Fire TV Stick só tem um descodificador 4K, por isso
         // espera por ele (no máximo 3 s; normalmente 0 ms) antes de criar o novo
@@ -1467,7 +1469,9 @@ public class PlayerActivity extends Activity {
         }
         motorName = "vlc";
         CrashReporter.motor = "vlc";
-        return new VlcEngine(this, tv, netCacheMs);
+        VlcEngine v = new VlcEngine(this, tv, netCacheMs);
+        v.prefetchKB = prefetchKB;
+        return v;
     }
 
     /** o contentor de vídeo não é o do motor (o Exo falhou ao arrancar depois de a vista estar feita): refaz-o */
@@ -3914,7 +3918,12 @@ public class PlayerActivity extends Activity {
             if (NuvemLegendas.alreadySent(app, what, r.srt)) return;
             String m = "";
             for (int i = 0; i < 3; i++) {
-                try { NuvemLegendas.put(base, key, title, r.lang, file, r.srt); NuvemLegendas.markSent(app, what, r.srt); m = "guardada"; break; }
+                try {
+                    if (file.startsWith("!")) {   // a conta guarda uma por título e língua: a de um vídeo errado nunca apaga a certa
+                        String[] old = NuvemLegendas.get(base, key, title, r.lang);
+                        if (old != null && !old[1].startsWith("!")) { m = "não guardada: já há a do vídeo certo"; break; }
+                    }
+                    NuvemLegendas.put(base, key, title, r.lang, file, r.srt); NuvemLegendas.markSent(app, what, r.srt); m = "guardada"; break; }
                 catch (NuvemLegendas.Recusa e) { m = "não guardada: " + e.getMessage(); break; }
                 catch (Exception e) { m = "não guardada: " + e.getClass().getSimpleName(); }
                 SystemClock.sleep(5000);

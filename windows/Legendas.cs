@@ -75,6 +75,8 @@ namespace FramePlay
                 case "usar": if (i < doMotor) Pick("x:" + i, false); break;
                 case "texto": if (cueIndex == i) { var _ = LoadSub(i); } break;
                 case "acertadas": Notice("Legendas acertadas ✓", 2500); break;
+                case "outro": { var _ = OutroVideo(); } break;
+                case "certa": VideoCerto(o.Str("url")); break;
                 case "aviso": Notice(o.Str("t"), 2500); break;
                 case "estado": Post(new { type = "motor", t = Textos.T(o.Str("t")), tom = o.Num("tom") }); break;
                 case "botao":

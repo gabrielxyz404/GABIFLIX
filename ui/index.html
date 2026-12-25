@@ -24,29 +24,29 @@ if(innerWidth<=700){var k=document.createElement('link');k.rel='preload';k.as='f
 <script>/* abertura «Montagem»: só no arranque a frio. sessionStorage (e window.name, se aquele falhar) vive tanto quanto a janela: recarregar a página não repete; uma janela nova (processo novo) repete. As apps põem GfSemAbertura no agente quando não é um arranque a frio (Android: já havia um MainActivity neste processo) ou nos testes */
 (function(){try{var d=document.documentElement,k='fp.ab',v=0;if(/GfSemAbertura/.test(navigator.userAgent))return;try{v=sessionStorage.getItem(k)}catch(e){}if(v||String(window.name).indexOf(k)>=0)return;try{sessionStorage.setItem(k,'1')}catch(e){try{window.name=String(window.name||'')+k}catch(e2){}}d.setAttribute('data-ab','1');if(/GabiFlixApp\/mac/.test(navigator.userAgent))d.setAttribute('data-ab-mac','');var l=document.createElement('link');l.rel='preload';l.as='font';l.type='font/woff';l.crossOrigin='anonymous';l.href='../fonts/Poppins-Bold-abertura.woff';document.head.appendChild(l)}catch(e){}})()</script>
 <link rel="stylesheet" href="css/abertura.css?v=d4b2b347">
-<link rel="stylesheet" href="css/base.css?v=45b18d55">
+<link rel="stylesheet" href="css/base.css?v=a0a8b1d3">
 <link rel="stylesheet" href="css/inicio.css?v=3c478b1f">
-<link rel="stylesheet" href="css/detail.css?v=ed1474c9" media="print" data-lazy onload="this.media='all'">
+<link rel="stylesheet" href="css/detail.css?v=b718a65b" media="print" data-lazy onload="this.media='all'">
 <link rel="stylesheet" href="css/fontes.css?v=2d002f17" media="print" data-lazy onload="this.media='all'">
-<link rel="stylesheet" href="css/service.css?v=58b9f6f3">
+<link rel="stylesheet" href="css/service.css?v=7ddcb1f2">
 <link rel="stylesheet" href="css/settings.css?v=57c3a13c">
 <link rel="stylesheet" href="css/variants.css?v=2d9441e6">
-<link rel="stylesheet" href="css/search.css?v=b3b4ad9c">
+<link rel="stylesheet" href="css/search.css?v=d8f05f3f">
 <link rel="stylesheet" href="css/addons.css?v=f70f8fe6">
 <link rel="stylesheet" href="css/aspeto.css?v=efa0c05a">
-<link rel="stylesheet" href="css/maistarde.css?v=e37c899d">
+<link rel="stylesheet" href="css/maistarde.css?v=d6939811">
 <link rel="stylesheet" href="css/trailers.css?v=cb766292" media="print" data-lazy onload="this.media='all'">
 <link rel="stylesheet" href="css/login.css?v=11c6db31">
-<link rel="stylesheet" href="css/perfis.css?v=355f14c4">
+<link rel="stylesheet" href="css/perfis.css?v=302798a4">
 <link rel="stylesheet" href="css/offline.css?v=071d59d5">
 <link rel="stylesheet" href="css/mac.css?v=c05ba59f" media="(min-width: 701px)">
 <link rel="stylesheet" href="css/inicio-a.css?v=4944be3c">
-<link rel="stylesheet" href="css/servico-a.css?v=d7612713">
+<link rel="stylesheet" href="css/servico-a.css?v=01270090">
 <link rel="stylesheet" href="css/aviso.css?v=1d647cb0">
 <script>/* folhas que o Início das apps não usa (ficha e janela de fontes; as outras são pequenas e uma página aberta logo a seguir deslocava-se ao chegarem) não bloqueiam o primeiro desenho: carregam em segundo plano (media=print até chegarem). Fora do Início das apps (ligação direta a outra página, web) são normais, como antes */
 (function(){try{var h=location.hash;if(/GabiFlixApp\//.test(navigator.userAgent)&&(!h||h==='#'||h==='#/'))return;var l=document.querySelectorAll('link[data-lazy]');for(var i=0;i<l.length;i++)l[i].media='all'}catch(e){var q=document.querySelectorAll('link[data-lazy]');for(var k=0;k<q.length;k=k+1)q[k].media='all'}})()</script>
 <script>/* língua da interface: só o dicionário da língua escolhida (Definições; Automática = a do aparelho se for en/es/fr/de) é pedido, em ordem com os outros scripts (defer). O português está no próprio código. Os ?v= acompanham tools/ui-versao.py */
-(function(w){var V={en:'js/i18n/en.js?v=c2c326d7',es:'js/i18n/es.js?v=63434e68',fr:'js/i18n/fr.js?v=3d212705',de:'js/i18n/de.js?v=13d3cafd'};w.FP_I18N_SRC=function(l){return V[l]};try{var p=localStorage.getItem('fp.lang')||'auto',L=['pt','en','es','fr','de'],l=null;if(L.indexOf(p)>=0)l=p;else{var n=navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||'pt'];for(var i=0;i<n.length&&!l;i++){var c=String(n[i]||'').slice(0,2).toLowerCase();if(L.indexOf(c)>=0)l=c}}if(l&&V[l])document.write('<script defer src="'+V[l]+'"><\/script>')}catch(e){}})(window)</script>
+(function(w){var V={en:'js/i18n/en.js?v=2436a52b',es:'js/i18n/es.js?v=943113d6',fr:'js/i18n/fr.js?v=2f818145',de:'js/i18n/de.js?v=25a89da9'};w.FP_I18N_SRC=function(l){return V[l]};try{var p=localStorage.getItem('fp.lang')||'auto',L=['pt','en','es','fr','de'],l=null;if(L.indexOf(p)>=0)l=p;else{var n=navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||'pt'];for(var i=0;i<n.length&&!l;i++){var c=String(n[i]||'').slice(0,2).toLowerCase();if(L.indexOf(c)>=0)l=c}}if(l&&V[l])document.write('<script defer src="'+V[l]+'"><\/script>')}catch(e){}})(window)</script>
 <script defer src="js/abertura.js?v=3474ffee"></script>
 <script defer src="js/fp.js?v=2a3748f9"></script>
 <script defer src="js/i18n.js?v=d8469e90"></script>
@@ -78,11 +78,11 @@ if(innerWidth<=700){var k=document.createElement('link');k.rel='preload';k.as='f
 <script defer src="js/pessoas.js?v=0533725b"></script>
 <script defer src="js/trailer.js?v=ec9bf165"></script>
 <script defer src="js/v-detail.js?v=cb055bca"></script>
-<script defer src="js/v-settings.js?v=3389dabd"></script>
-<script defer src="js/v-search.js?v=0bbc837f"></script>
+<script defer src="js/v-settings.js?v=3db673db"></script>
+<script defer src="js/v-search.js?v=1fe69149"></script>
 <script defer src="js/v-library.js?v=2647c529"></script>
 <script defer src="js/v-addons.js?v=ad0ec6aa"></script>
-<script defer src="js/v-misc.js?v=ce392fdc"></script>
+<script defer src="js/v-misc.js?v=8751bead"></script>
 <script defer src="js/offline.js?v=0d1eb332"></script>
 <script defer src="js/aviso.js?v=e85372b7"></script>
 <script defer src="js/app.js?v=a2e19b55"></script>

@@ -2207,13 +2207,18 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
                 self.attachReadySubs()
                 // com a língua «de» a tradução inglês→português não entra (fica guardada: arranca se a pessoa voltar ao português)
                 self.trEnglish = enForTr
+                self.otherVideo = other   // antes do tradutor: a tradução de outro vídeo não vai para a conta (apagava ou fazia de certa na TV)
                 self.tradutorFor(self.subLang)
                 if other {
+                    self.tradutor?.markOther()
                     self.log("VIDEO_OUTRO: nenhuma legenda do título bate com a do próprio vídeo")
                     self.flow.swapOther(subStarts: subStarts, ends: fPreEnds, fps: fPreFps, length: fPreMs, time: { [weak self] in Int64(self?.player.time.intValue ?? 0) }, swap: { [weak self] req in
                         guard let self = self, !self.finished, !self.advancing, !self.switchingSource else { return }
                         self.flowAdvance(req)
-                    }, noOther: { [weak self] in self?.showVersionNotice(SourceVersion.other) })
+                    }, noOther: { [weak self] in
+                        self?.showVersionNotice(SourceVersion.other)
+                        self?.tradutor?.otherVideo()
+                    })
                 } else if fPreMs >= SourceVersion.minRealMs {   // fonte de outra versão ANTES de tocar (só com prova)
                     self.flow.preVersion(length: fPreMs, ends: fPreEnds, fps: fPreFps, anyHash: anyHashPre, time: { [weak self] in Int64(self?.player.time.intValue ?? 0) }, userEdits: { [weak self] in self?.userEdits ?? 0 }, swap: { [weak self] req in
                         guard let self = self, !self.finished, !self.advancing, !self.switchingSource else { return }
@@ -2572,6 +2577,7 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
         if lang != TrackMemory.langPt && lang == subLang && trCand == nil && subsAttached && loadedLangs.contains(lang) { selectLangBest(lang, tries: 0) }
     }
     private var trCand: SubtitleSync.Cand?
+    private var otherVideo = false     // as legendas do título não batem com este vídeo (outro episódio ou outra série)
     private var trPartial = false      // a faixa traduzida ainda está a receber falas
     private var trLines = 0
     private var trHasEnglish = false   // há inglesas nos addons
@@ -2599,7 +2605,7 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
             deliver: { [weak self] r in
                 guard let s = self else { return }
                 s.lateAttachTr(r)
-                if !r.partial { NuvemLegendas.send(key: gfTestArg("--gf-test-nuvem-chave") ?? s.flow.x.conta, title: s.metaId, lang: lang, file: s.srcHash ?? s.srcName ?? "", srt: r.srt, log: { [weak s] m in s?.log(m) }) }
+                if !r.partial && !s.otherVideo { NuvemLegendas.send(key: gfTestArg("--gf-test-nuvem-chave") ?? s.flow.x.conta, title: s.metaId, lang: lang, file: s.srcHash ?? s.srcName ?? "", srt: r.srt, log: { [weak s] m in s?.log(m) }) }
             },
             report: { [weak self] body, result in
                 guard let s = self else { return }

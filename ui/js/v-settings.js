@@ -435,7 +435,7 @@
     function widePage(page) {
         var sec = secNow() || 'conta', nav = el('nav', 'fp-df-nav'), list = el('div', 'fp-df-tabs'), det = el('div', 'fp-df-det'), col = el('div', 'fp-df-col');
         var on = PARENT[sec] || sec;
-        var items = [['conta', 'Conta'], ['ver', 'Ver'], ['legendas', 'Legendas'], ['aspeto', 'Aspeto'], hasDownloads() ? ['transferencias', 'Transferências'] : null, ['inicio', 'Início'], ['addons', 'Addons'], ['ajuda', 'Ajuda'], ['sobre', 'Sobre']].filter(Boolean);
+        var items = [['conta', 'Conta'], ['ver', 'Ver'], ['legendas', 'Legendas'], ['aspeto', 'Aspeto'], hasDownloads() ? ['transferencias', 'Transferências'] : null, ['inicio', 'Início'], ['addons', 'Addons'], helpGroup(null) ? ['ajuda', 'Ajuda'] : null, ['sobre', 'Sobre']].filter(Boolean);
         if (!items.some(function (x) { return x[0] === on; })) sec = on = 'conta';
         list.setAttribute('role', 'tablist');
         items.forEach(function (x) {

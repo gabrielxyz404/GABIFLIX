@@ -74,6 +74,7 @@ namespace FramePlay
                 return;
             }
             if (mp.Length > 0 || t > 0) slowTick(t);
+            CheckNotice();
             var seen = state == VLCState.Opening ? PlayState.Opening : state == VLCState.Buffering ? PlayState.Buffering : state == VLCState.Playing ? PlayState.Playing :
                        state == VLCState.Paused ? (userPaused ? PlayState.Paused : PlayState.Buffering) : state == VLCState.Stopped ? PlayState.Stopped :
                        endReached || state == VLCState.Ended ? PlayState.Ended : state == VLCState.Error || failed ? PlayState.Error : PlayState.Other;
@@ -96,9 +97,39 @@ namespace FramePlay
             if (slowUntil > 0 && Now > slowUntil) { slowUntil = 0; Post(new { type = "card", id = "slow" }); }
         }
 
+        bool noticeChecked, noticePending;
+        long noticeLen, noticeAt;
+
+        /// um ficheiro curto de um título de dezenas de minutos é o vídeo de aviso do serviço: passa à fonte seguinte (a regra do SourceNotice.byDuration). Só um ficheiro curto pede a ficha
+        async void CheckNotice()
+        {
+            if (noticeChecked || length <= 0) return;
+            if (!DebridNotice) { noticeChecked = true; return; }
+            if (noticeLen != length) { noticeLen = length; noticeAt = Now; return; }   // a primeira duração pode estar errada
+            if (Now - noticeAt < 1000) return;
+            noticeChecked = noticePending = true;
+            long minutes = 0;
+            var id = IsSeries ? EpisodeFlow.SeriesId(play.Id) : play.Id;
+            using (var http = new HttpClient { Timeout = TimeSpan.FromSeconds(8), MaxResponseContentBufferSize = 8 << 20 })
+                foreach (var b in new[] { play.MetaBase, "https://v3-cinemeta.strem.io" }.Where(b => b.StartsWith("http")))
+                {
+                    var o = await GetJson(http, b.TrimEnd('/') + "/meta/" + VideoType + "/" + Uri.EscapeDataString(id) + ".json");
+                    var text = (o != null && o.TryGetValue("meta", out var m) ? m as Dictionary<string, object> : null).Str("runtime");
+                    var h = System.Text.RegularExpressions.Regex.Match(text, @"(\d{1,2})\s*h(?:\D+(\d{1,2}))?");
+                    var n = System.Text.RegularExpressions.Regex.Match(text, @"\d{1,4}");
+                    minutes = h.Success ? long.Parse(h.Groups[1].Value) * 60 + (h.Groups[2].Success ? long.Parse(h.Groups[2].Value) : 0) : n.Success ? long.Parse(n.Value) : 0;
+                    if (minutes > 0) break;
+                }
+            noticePending = false;
+            if (finished || switching) return;
+            if (minutes >= 15 && noticeLen * 10 <= minutes * 60000) { Data.Log("fonte de aviso: o ficheiro dura " + noticeLen / 1000 + " s e o título " + minutes + " min"); await GiveUp(play.StartMs); }
+            else if (endReached) Finished();
+        }
+
         /// o filme chegou ao fim: passa ao episódio seguinte ou fecha
         void Finished()
         {
+            if (noticePending) return;   // o aviso acabou antes do veredito
             ended = true; lastTime = length;
             if (IsSeries && nextId != null && !gate.Cancelled) Advance();
             else Close();
@@ -209,6 +240,29 @@ namespace FramePlay
             p.Notice = "Fonte trocada ✓";
             p.TriedIds.Add(EpisodeFlow.Identity(s));
             return p;
+        }
+
+        List<Src> outras = new List<Src>();
+
+        /// o motor viu que nenhuma legenda do título bate com a do próprio vídeo: é outro episódio ou outra série. Dá-lhe as outras fontes para ele achar a certa
+        async Task OutroVideo()
+        {
+            if (play.Bases.Count > 0 && play.Id.Length > 0 && play.Switches < MaxSwitches) outras = await Streams(play.Bases, VideoType, play.Id);
+            if (finished) return;
+            if (outras.Count == 0) { VideoCerto(""); return; }
+            Func<Src, object> f = s => new { addon = s.Addon, nome = s.Name, texto = s.Title, ficheiro = s.Filename, tamanho = s.Size, url = s.Url };
+            motor?.Enviar(new { c = "fontes", actual = f(cur), lista = outras.Select(f).ToList(), ids = play.TriedIds.ToList(), urls = play.TriedUrls.ToList(), titulo = play.Title });
+        }
+
+        void VideoCerto(string url)
+        {
+            if (finished || switching) return;
+            var s = outras.FirstOrDefault(x => x.Url == url);
+            if (s == null) { Notice("As legendas não batem com este vídeo: pode ser outro episódio ou outra série. Escolhe outra fonte", 10000); return; }
+            Data.Log("vídeo errado: fonte trocada");
+            NextPlay = Swap(s, Math.Max(mp.Time, lastTime));
+            NextPlay.Notice = "O ficheiro era de outro vídeo: fonte trocada";
+            Close();
         }
 
         async Task GiveUp(long at)

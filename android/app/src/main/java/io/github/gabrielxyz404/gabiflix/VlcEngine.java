@@ -21,6 +21,8 @@ final class VlcEngine implements Engine {
     private LibVLC libVLC;
     private MediaPlayer player;
     private int netCacheMs = PlayerActivity.NET_CACHE_MS;
+    /** quanto lê à frente em fundo (BufferPlan.vlcPrefetchKB); 0 = o do libVLC */
+    int prefetchKB = 0;
 
     /** as opções são as de sempre (ver o onCreate do leitor): reconexão HTTP, cache de rede e, na TV, o filtro de laço saltado */
     VlcEngine(Context c, boolean tv, int netCacheMs) {
@@ -85,6 +87,7 @@ final class VlcEngine implements Engine {
         Media media = new Media(libVLC, Uri.parse(LinkCache.known(url) != null ? LinkCache.known(url) : url));
         media.setHWDecoderEnabled(true, false);
         media.addOption(":network-caching=" + netCacheMs);
+        if (prefetchKB > 0 && !url.startsWith("file:")) media.addOption(":prefetch-buffer-size=" + prefetchKB);
         // filme transferido: o libVLC carregava sozinho as legendas ao lado do vídeo e, com duas, caía ao retomar (SIGSEGV em demux_vaControl); quem as junta é o leitor
         if (url.startsWith("file:")) media.addOption(":no-sub-autodetect-file");
         if (startAtMs > 1000) media.addOption(String.format(Locale.ROOT, ":start-time=%.3f", startAtMs / 1000.0));

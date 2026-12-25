@@ -6,14 +6,15 @@
 .fp-pf-box { display: flex; flex-direction: column; align-items: center; width: 100%; max-width: 760px; }
 .fp-pf-h { margin: 0 0 28px; font-size: 30px; font-weight: 700; letter-spacing: -.02em; text-align: center; }
 .fp-pf-sub { color: var(--fp-t2); margin: 0 0 18px; }
-.fp-pf-grid { display: grid; grid-template-columns: repeat(2, 140px); gap: 30px 36px; justify-content: center; }
+.fp-pf-grid { display: flex; flex-wrap: wrap; max-width: calc(2 * 140px + 36px); gap: 30px 36px; justify-content: center; }   /* centrado com qualquer número de perfis (1, 3 e 5 ficavam encostados à esquerda) */
 .fp-pf-card { all: unset; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; gap: 12px; cursor: pointer; color: var(--fp-t2); border-radius: 18px; -webkit-tap-highlight-color: transparent; }
 .fp-pf-card .fp-pf-av { width: 140px; height: 140px; border: 3px solid transparent; box-sizing: border-box; transition: transform .15s ease, border-color .15s ease; }
 .fp-pf-name { font-size: 18px; font-weight: 600; max-width: 140px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .fp-pf-card:focus-visible, .fp-pf-card:hover { color: #fff; }
+html .fp-pf-grid .fp-pf-card:focus-visible { outline: none; box-shadow: none; }   /* o aro já está no avatar: um segundo à volta do nome ficava a dobrar */
 .fp-pf-card:focus-visible .fp-pf-av, .fp-pf-card:hover .fp-pf-av { border-color: #fff; transform: scale(1.06); }
 .fp-pf-card:active .fp-pf-av { transform: scale(.97); }
-.fp-pf-link { all: unset; margin-top: 40px; color: var(--fp-t3); font-size: 15px; cursor: pointer; padding: 10px 14px; border-radius: 10px; }
+.fp-pf-link { all: unset; margin-top: 40px; color: var(--fp-t2); font-size: 15px; line-height: 24px; cursor: pointer; padding: 10px 14px; border-radius: 10px; }
 .fp-pf-link:focus-visible { outline: 2px solid #fff; }
 .fp-pf-spin { width: 28px; height: 28px; border-radius: 50%; border: 3px solid rgba(255,255,255,.2); border-top-color: #fff; animation: fp-pf-s .8s linear infinite; }
 @keyframes fp-pf-s { to { transform: rotate(360deg); } }
@@ -42,8 +43,7 @@
 @media (min-width: 701px) {
   .fp-pf-modal { align-items: center; }
   .fp-pf-modal-card { border-radius: 22px; }
-  .fp-pf-grid { grid-template-columns: repeat(var(--n, 3), 170px); gap: 36px 44px; }
-  .fp-pf-grid[data-n="4"] { --n: 4; } .fp-pf-grid[data-n="5"] { --n: 5; } .fp-pf-grid[data-n="3"], .fp-pf-grid[data-n="6"] { --n: 3; }
+  .fp-pf-grid { width: max-content; max-width: calc(100vw - 48px); gap: 36px 44px; }   /* até 5 perfis na mesma linha quando cabem */
   .fp-pf-card .fp-pf-av { width: 170px; height: 170px; } .fp-pf-name { font-size: 20px; max-width: 170px; }
   .fp-pf-h { font-size: 40px; }
 }

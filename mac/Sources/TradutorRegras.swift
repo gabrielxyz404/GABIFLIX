@@ -49,6 +49,7 @@ enum TradutorRegras {
     static func plainReason(_ result: String) -> String {
         switch result {
         case "sem_fonte_en": return "Não encontrei uma legenda em inglês que dê para traduzir"
+        case "outro_video": return "Este vídeo parece ser outro episódio ou outra série: não há legenda certa para traduzir"
         case "indisponivel": return "Este Mac não consegue traduzir: precisa do macOS 15 ou mais recente, com essa língua disponível"
         default: return "Não consegui traduzir a legenda. Tenta outra vez"
         }

@@ -508,6 +508,13 @@ def prova_regras(a, ctx, page):
     m = a.wait_log('fonte de reserva: troca', 60, antes, page); page.wait_for_timeout(9000); x = estado(a, page); ecra('43-fonte-trocada')
     check('link morto: passa à fonte de reserva e toca', m and num(x, 't') > 1000, (bool(m), x.get('t'), a.log()[antes:][-200:]))
     a.cmd('p-close', page=page); page.wait_for_timeout(2500)
+    # o serviço dá um vídeo de aviso de 8 s em vez do filme
+    subprocess.run([imageio_ffmpeg.get_ffmpeg_exe(), '-hide_banner', '-loglevel', 'error', '-y', '-f', 'lavfi', '-i', 'testsrc2=size=1280x720:rate=12:duration=8', '-f', 'lavfi', '-i', 'sine=duration=8', '-c:v', 'libx264', '-preset', 'ultrafast', '-pix_fmt', 'yuv420p', '-c:a', 'ac3', os.path.join(MEDIA, 'Aviso.720p.mkv')], check=True)
+    grava('tt5000002.json', {'meta': {'runtime': '115 min'}, 'streams': [fonte('Serie.S01E01.720p.mkv')]})
+    antes = len(a.log()); pedir(BASE + '/media/Aviso.720p.mkv', 'movie', 'tt5000002', 'Aviso', 'Aviso.720p.mkv')
+    m = a.wait_log('fonte de reserva: troca', 40, antes, page); page.wait_for_timeout(9000); x = estado(a, page); ecra('44-aviso-trocado')
+    check('vídeo de aviso: passa à fonte seguinte e toca', m and 'fonte de aviso' in a.log()[antes:] and num(x, 'len') > 290000, (bool(m), x.get('len'), a.log()[antes:][-300:]))
+    a.cmd('p-close', page=page); page.wait_for_timeout(2500)
 
 def prova_leitor(pw):
     subprocess.run([sys.executable, os.path.join(RAIZ, 'tools', 'windows', 'amostras.py'), MEDIA], check=True, timeout=900)
@@ -635,6 +642,17 @@ def prova_motor(pw):
     textos = {n: open(os.path.join(f, n), encoding='utf-8').read() for n in os.listdir(f)}; certa = open(os.path.join(MEDIA, 'certa.srt'), encoding='utf-8').read()
     a.cmd('p-ui show', 'p-ui subs', page=page); page.wait_for_timeout(1200); ecra('52-menu-legendas-motor')
     check('motor: entre três legendas fica com a certa', m and textos.get('2.srt') == certa and e.get('uso', '').startswith('x:') and abs(int(e['atraso'])) <= 350 and ('trocada' in a.log()[antes:] or i == 1), (e, sorted(textos)))
+    # o ficheiro aberto é de outra série: o motor vê-o e a app passa sozinha para o certo
+    a.cmd('p-close', page=page); page.wait_for_timeout(2500); import base64
+    LEGENDAS['tt0000016'] = [('certa.srt', 'por'), ('certa2.srt', 'por'), ('certa3.srt', 'pob')]
+    def fonte(f, mb): return {'name': '[TB+] Prova 360p', 'title': f, 'url': BASE + '/media/' + f + '?chave=SEGREDO', 'behaviorHints': {'filename': f, 'videoSize': mb * 1000000}}
+    json.dump({'streams': [fonte('outravideo.mkv', 50), fonte('voz.mkv', 60), fonte('certovideo.mkv', 70)]}, open(os.path.join(MEDIA, 'tt0000016.json'), 'w'))
+    extra = {'bases': [{'n': 'Prova', 'b': BASE + '/media/addon'}], 'metaBase': BASE + '/media/meta0', 'title': 'Prova errada', 'srcAddon': 'Prova', 'srcName': '[TB+] Prova 360p', 'srcFile': 'outravideo.mkv', 'srcSize': 50000000}
+    antes = len(a.log()); a.cmd('play ' + base64.b64encode(json.dumps({'url': BASE + '/media/outravideo.mkv?chave=SEGREDO', 'type': 'movie', 'id': 'tt0000016', 'start': 0, 'subs': '[]', 'extra': json.dumps(extra)}).encode()).decode(), page=page)
+    m = a.wait_log(r'vídeo errado: fonte trocada', 90, antes, page); page.wait_for_timeout(1500); ecra('53-video-errado-trocado')
+    check('vídeo errado: escolhe o ficheiro certo', m and re.search(r'sonda 2 .*É O CERTO', a.log()[antes:]) and not re.search(r'sonda 1 .*É O CERTO', a.log()[antes:]), re.findall(r'v[ií]deo errado.*|VIDEO_OUTRO.*', a.log()[antes:]))
+    meio = a.log().rfind('fonte trocada'); m = a.wait_log(r'legendas do motor: 3', 60, meio, page); page.wait_for_timeout(6000); e = motor_estado(a, page)
+    check('vídeo errado: depois da troca as portuguesas servem', m and 'VIDEO_OUTRO' not in a.log()[meio:] and e.get('uso', '').startswith('x:'), (e, a.log()[meio:][-400:]))
     j = javas(); a.p.kill(); time.sleep(3)
     check('motor: morre se a app cair', j and not javas(), (len(j), len(javas())))
     log = a.log(); check('motor: nenhum endereço no registo', 'SEGREDO' not in log and 'http://' not in log and '/media/' not in log)
