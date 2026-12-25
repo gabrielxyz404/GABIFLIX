@@ -15,6 +15,10 @@ html[data-fp-route="servico"][data-fp-svc]:not([data-fp-app="mac"]) body::after 
 
 /* a imagem anterior fica por baixo enquanto a nova aparece */
 html[data-fp-svc] .fp-svcpage .fp-hero-bg.is-velha { z-index: 0; }
+/* na troca, o nome entra com a foto: a mesma duração e a mesma curva */
+@keyframes fp-svc-nome { from { opacity: 0; } }
+html[data-fp-svc] .fp-svcpage .fp-hero.is-troca :is(.fp-hero-title, .fp-hero-meta) { animation: fp-svc-nome 0.35s ease; }
+@media (prefers-reduced-motion: reduce) { html[data-fp-svc] .fp-svcpage .fp-hero.is-troca :is(.fp-hero-title, .fp-hero-meta) { animation: none; } }
 
 /* capas, botões e número do Top 10 */
 html[data-fp-svc] .fp-svcpage .fp-poster { border-radius: var(--rp); }

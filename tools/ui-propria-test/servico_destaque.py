@@ -31,5 +31,15 @@ with sync_playwright() as p:
     ctx, st = new_ctx(b, "phone"); ctx.add_init_script(AUTH); pg = ctx.new_page(); pg.goto(f"{BASE}/ui/index.html#/servico/prime"); pg.wait_for_selector(".fp-hero-bg.is-ready", timeout=25000); a = pg.evaluate(T)
     G = """d=>{const h=document.querySelector('.fp-hero'),e=(t,x)=>{const ev=new Event(t,{bubbles:true});const p=[{clientX:x,clientY:300}];ev.touches=t==='touchend'?[]:p;ev.changedTouches=p;h.dispatchEvent(ev)};e('touchstart',200);e('touchend',200+d)}"""
     pg.evaluate(G, -120); pg.wait_for_timeout(1500); c = pg.evaluate(T); pg.evaluate(G, 120); pg.wait_for_timeout(1500); d = pg.evaluate(T); pg.evaluate(G, 20); pg.wait_for_timeout(900)
-    check("telemóvel: deslizar passa ao seguinte e volta", c != a and d == a and pg.evaluate(T) == a, [a, c, d]); ctx.close(); b.close()
+    check("telemóvel: deslizar passa ao seguinte e volta", c != a and d == a and pg.evaluate(T) == a, [a, c, d])
+    # rede lenta: o nome nunca muda antes da foto, e deslizar depressa não a deixa trocada
+    ctx.close(); ctx, st = new_ctx(b, "phone"); ctx.add_init_script(AUTH); import re, time
+    ctx.route(re.compile(r"https://images\.(justwatch\.com/backdrop|metahub\.space/background)/.*"), lambda r: (time.sleep(0.25), r.fallback())[1])
+    pg = ctx.new_page(); pg.goto(f"{BASE}/ui/index.html#/servico/prime"); pg.wait_for_selector(".fp-hero-bg.is-ready", timeout=25000)
+    pg.evaluate("""()=>{window._v=[];const h=document.querySelector('.fp-hero');new MutationObserver(()=>{const t=h.querySelector('.fp-hero-title'),i=h.querySelector('.fp-hero-bg:not(.is-velha)');if(t&&i)window._v.push([t.textContent,i.getAttribute('src'),i.complete&&i.naturalWidth>0])}).observe(h,{childList:true})}""")
+    for dx in (-120, -120, -120, 120, -120, 120, 120): pg.evaluate(G, dx); pg.wait_for_timeout(330)
+    pg.wait_for_timeout(2500); v = pg.evaluate("window._v"); par = {}
+    for n, u, k in v: par.setdefault(n, set()).add(u)
+    check("telemóvel, rede lenta: a foto já está pronta quando o nome muda, e é sempre a desse nome", len(par) >= 2 and all(k for _, _, k in v) and all(len(u) == 1 for u in par.values()), [len(v), par])
+    check("telemóvel, rede lenta: no fim fica só uma foto, à vista", pg.locator(".fp-hero-bg").count() == 1 and pg.evaluate("getComputedStyle(document.querySelector('.fp-hero-bg')).opacity") == "1"); ctx.close(); b.close()
 print("FALHAS:", len(bad)); sys.exit(1 if bad else 0)
