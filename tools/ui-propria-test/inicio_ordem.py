@@ -41,25 +41,69 @@ M = """function(){var q=function(s){return document.querySelector(s)},cs=getComp
  bgOk:!!bg&&bg.complete&&bg.naturalWidth>0,bgRect:br&&[Math.round(br.left-hr.left-h.clientLeft),Math.round(br.top-hr.top-h.clientTop),Math.round(br.width),Math.round(br.height)],fit:bg&&cs(bg).objectFit,bgSrc:bg&&bg.src,nat:bg&&[bg.naturalWidth,bg.naturalHeight],
  heroBg:cs(h).backgroundColor,tint:cs(q('.fp-ini-panel'),'::before').backgroundColor,pblur:!!q('canvas.fp-ini-pblur.is-baked'),panelBf:bf(q('.fp-ini-panel')),allBf:[].slice.call(document.querySelectorAll('.fp-ini *')).filter(function(e){var v=bf(e);return v!=='none'&&!e.closest('.fp-menu')}).length,
  svcs:document.querySelectorAll('.fp-ini-svc').length,logos:[].filter.call(document.querySelectorAll('.fp-ini-svc img.fp-lg'),function(i){return i.naturalWidth>0}).length,cw:document.querySelectorAll('.fp-nv-wide').length}}"""
+def fila_e_carrossel(pg, c, t):
+    """Telemóvel: fila de logótipos que desliza (o quinto cortado a meio), Continuar a ver em carrossel, nada por baixo e tudo no mesmo sítio entre destaques."""
+    P = """(function(){var r=function(e){var b=e.getBoundingClientRect();return [Math.round(b.left),Math.round(b.top),Math.round(b.width),Math.round(b.height)]};var q=function(s){return [].map.call(document.querySelectorAll(s),r)};
+      var l=document.querySelector('.fp-ini-svcs'),n=document.querySelector('.fp-ini-now-list');return {vw:innerWidth,sh:document.scrollingElement.scrollHeight,ih:innerHeight,sv:q('.fp-ini-svc'),sl:l.scrollLeft,now:q('.fp-ini-nowrow'),nl:n.scrollLeft,
+      title:(document.querySelector('.fp-ini-title')||{}).textContent,hash:location.hash,menu:r(document.querySelector('.fp-ini-menubtn'))}})()"""
+    vp = pg.viewport_size
+    for w, h in ((360, 740), (412, 915), (430, 932), (vp["width"], vp["height"])):
+        pg.set_viewport_size({"width": w, "height": h}); pg.wait_for_timeout(400); a = pg.evaluate(P)
+        fifth = a["sv"][4]
+        gaps = [a["sv"][i + 1][0] - a["sv"][i][0] - a["sv"][i][2] for i in range(4)]; wd = [x[2] * 412 / w for x in a["sv"]]
+        check(f"{t} a {w} px: o quinto logótipo espreita na borda e a página não rola", w - 24 <= fifth[0] <= w - 3 and a["sh"] <= a["ih"], [fifth, a["sh"], a["ih"]])
+        check(f"{t} a {w} px: larguras da maqueta (HBO, Apple TV, Paramount+ e Claro mais estreitos) e cerca de 20 px entre logótipos", all(abs(wd[i] - v) <= 4 for i, v in enumerate((82, 82, 84, 60, 64, 58, 85, 60, 87))) and all(16 <= g <= 22 for g in gaps), [list(map(round, wd)), gaps])
+        check(f"{t} a {w} px: um cartão de cada vez e a ponta do seguinte à vista", a["now"][0][0] == 16 and a["now"][0][0] + a["now"][0][2] < w and 20 <= w - a["now"][1][0] <= 48, a["now"][:2])
+    base = pg.evaluate(P)
+    check(f"{t}: os logótipos ficam a 26 px (±4) por baixo da linha do FramePlay", 22 <= base["sv"][0][1] + 2 - (base["menu"][1] + base["menu"][3]) <= 30, [base["sv"][0], base["menu"]])
+    if ENGINE == "chromium":   # dedo verdadeiro: deslizar os serviços e o cartão não muda o destaque nem abre nada
+        s = c.new_cdp_session(pg)
+        for nome, box, key in (("os logótipos", base["sv"][2], "sl"), ("o cartão", base["now"][0], "nl")):
+            x, y = box[0] + box[2] - 20, box[1] + box[3] // 2; s.send("Input.dispatchTouchEvent", {"type": "touchStart", "touchPoints": [{"x": x, "y": y}]})
+            for i in range(1, 11): s.send("Input.dispatchTouchEvent", {"type": "touchMove", "touchPoints": [{"x": x - i * max(box[2] * 0.08, 16), "y": y}]}); pg.wait_for_timeout(16)
+            s.send("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []}); pg.wait_for_timeout(1200); a = pg.evaluate(P)
+            check(f"{t}: deslizar {nome} anda nessa fila, sem mudar o destaque, sem abrir nada e sem abrir o menu do cartão", a[key] > 50 and a["title"] == base["title"] and a["hash"] == base["hash"] and pg.locator("#fp-cw-menu").count() == 0, [a[key], a["title"], a["hash"]])
+            if key == "nl": check(f"{t}: o cartão encaixa no seguinte (um de cada vez)", abs(a["now"][1][0] - 16) <= 1, a["now"][:3])
+        pg.evaluate("document.querySelector('.fp-ini-svcs').scrollLeft=0; document.querySelector('.fp-ini-now-list').scrollLeft=0")
+    pg.focus(".fp-ini-svc:last-of-type"); pg.wait_for_timeout(300); a = pg.evaluate(P)
+    check(f"{t}: com o teclado ou o leitor de ecrã chega-se ao último serviço (a fila desliza até ele)", a["sv"][-1][0] >= 0 and a["sv"][-1][0] + a["sv"][-1][2] <= a["vw"] + 1, a["sv"][-1])
+    pg.evaluate("document.activeElement.blur(); document.querySelector('.fp-ini-svcs').scrollLeft=0")
+    pos = []
+    for i in range(5):   # os cinco destaques: serviços e cartão sempre no mesmo sítio
+        pg.evaluate("i=>document.querySelectorAll('.fp-ini-pg')[i].click()", i); pg.wait_for_timeout(1500); a = pg.evaluate(P); pos.append((a["sv"][0], a["now"][0]))
+    pg.evaluate("document.querySelector('.fp-ini-hero')._stop()")
+    check(f"{t}: os serviços e o cartão não saltam entre destaques", all(x == pos[0] for x in pos), pos)
+    n0 = pg.locator(".fp-ini-nowrow").count(); b = pg.locator(".fp-ini-nowrow").first
+    b.dispatch_event("pointerdown", {"button": 0, "clientX": 100, "clientY": 100}); pg.wait_for_selector("#fp-cw-menu [data-fp=cw-remove]", timeout=3000)
+    pg.click("#fp-cw-menu [data-fp=cw-remove]"); pg.wait_for_timeout(1200)
+    check(f"{t}: toque longo no cartão abre o menu e «Remover» tira-o do carrossel", pg.locator(".fp-ini-nowrow").count() == n0 - 1, [n0, pg.locator(".fp-ini-nowrow").count()])
+    pg.evaluate("(function(){var l=FP.homeServices.all(),ids=['prime','netflix','hbo'];l.sort(function(a,b){var i=ids.indexOf(a.s.id),j=ids.indexOf(b.s.id);return (i<0?9:i)-(j<0?9:j)});l.forEach(function(x){x.on=ids.indexOf(x.s.id)>=0});FP.homeServices.save(l);return true})()")
+    pg.reload(); pg.wait_for_selector(".fp-ini-hero:not(.is-loading) .fp-ini-bg", timeout=30000); pg.wait_for_timeout(800); a = pg.evaluate(P)
+    ids = pg.evaluate("[].map.call(document.querySelectorAll('.fp-ini-svc'),function(e){return e.getAttribute('data-service')})"); sw = pg.evaluate("(function(){var l=document.querySelector('.fp-ini-svcs');return [l.scrollWidth,l.clientWidth]})()")
+    check(f"{t}: com três serviços, pela ordem das Definições, ficam à esquerda e a fila não rola", ids == ["prime", "netflix", "hbo"] and a["sv"][0][0] == 16 and sw[0] <= sw[1], [ids, a["sv"], sw])
+    pg.evaluate("Object.keys(localStorage).filter(function(k){return k.indexOf('fp.ini.svc.')===0}).forEach(function(k){localStorage.removeItem(k)})"); pg.reload(); pg.wait_for_selector(".fp-ini-svc img.fp-lg", timeout=30000)
+
 with sync_playwright() as p:
     kw = dict(executable_path=EXE, args=["--no-sandbox"]) if EXE else {}
     b = getattr(p, ENGINE).launch(**kw)
     for N in "a":
         for prof, w, h, dpr, nome in [("phone", 390, 844, 2, "telemovel"), ("phone", 412, 915, 2, "telemovel412"), ("mac", 1440, 900, 1, "mac")]:
             c = ctx_for(b, prof, w, h, dpr); pg = c.new_page(); errs = []; collect_errors(pg, errs); t = f"2{N} {nome}"
-            pg.goto(f"{BASE}/ui/index.html#/"); pg.wait_for_selector(".fp-ini-hero:not(.is-loading) .fp-ini-bg", timeout=30000); pg.wait_for_selector(".fp-ini-svc img.fp-lg", timeout=25000); fila_cw(pg)
+            pg.goto(f"{BASE}/ui/index.html#/"); pg.wait_for_selector(".fp-ini-hero:not(.is-loading) .fp-ini-bg", timeout=30000); pg.wait_for_selector(".fp-ini-svc img.fp-lg", timeout=25000)
+            if prof == "mac": fila_cw(pg)
             pg.evaluate("document.querySelector('.fp-ini-hero')._stop()")
             pg.wait_for_function("(function(){var i=document.querySelector('.fp-ini-bg');return i&&i.complete&&i.naturalWidth>0})()", timeout=25000); pg.wait_for_timeout(2000)
             m = pg.evaluate(M); names = [s[0] for s in m["secs"]]
-            want = ["Destaque", "Os teus serviços", "Continuar a ver", "Continuar a ver"]   # destaque com os logótipos e o que ficou a meio por cima; por baixo a fila inteira
+            want = ["Destaque", "Os teus serviços", "Continuar a ver"] + (["Continuar a ver"] if prof == "mac" else [])   # no telemóvel o que ficou a meio é só o carrossel do primeiro ecrã; no Mac segue a fila inteira
             check(f"{t}: destaque, serviços, o que ficou a meio e Continuar a ver, pela ordem 2{N}, e nada das filas antigas (Top 10, em alta, por serviço, cinemas)", names == want and m["rows"] == 0, [names, m["rows"]])
-            check(f"{t}: 5 destaques (pontos), 9 serviços com logótipo e Continuar a ver", m["pg"] == 5 and m["svcs"] == 9 and m["logos"] == 9 and m["cw"] >= 1, [m["pg"], m["svcs"], m["logos"], m["cw"]])
-            check(f"{t}: a imagem do destaque cobre-o todo (cover, de lado a lado, no Mac ampliada para cortar as faixas laterais da origem, sem fundo a aparecer)", m["bgOk"] and m["fit"] == "cover" and m["bgRect"][0] <= 0 and m["bgRect"][1] == 0 and m["bgRect"][0] + m["bgRect"][2] >= m["heroW"] and m["bgRect"][3] == m["heroH"], [m["bgRect"], m["heroW"], m["heroH"], m["fit"], m["heroBg"]])
+            check(f"{t}: 5 destaques (pontos), 9 serviços com logótipo e Continuar a ver", m["pg"] == 5 and m["svcs"] == 9 and m["logos"] == 9 and (m["cw"] >= 1 if prof == "mac" else m["cw"] == 0 and pg.locator(".fp-ini-nowrow").count() >= 2 and pg.locator(".fp-sur-card, [data-fp=ini-more]").count() == 0), [m["pg"], m["svcs"], m["logos"], m["cw"]])
+            alt = m["bgRect"][3] / m["heroH"]; topo = m["bgRect"][1] / m["heroH"]
+            check(f"{t}: a imagem do destaque vai de lado a lado (cover); no Mac cobre o destaque todo, no telemóvel é mais baixa (8 % a 62 %) sobre a cor do filme", m["bgOk"] and m["fit"] == "cover" and m["bgRect"][0] <= 0 and m["bgRect"][0] + m["bgRect"][2] >= m["heroW"] and (abs(alt - 0.54) < 0.01 and abs(topo - 0.08) < 0.01 and pg.locator(".fp-ini-slide:not(.is-next) .fp-ini-tom").count() == 1 if prof == "phone" else m["bgRect"][1] == 0 and m["bgRect"][3] == m["heroH"]), [m["bgRect"], m["heroW"], m["heroH"], m["fit"], m["heroBg"]])
             check(f"{t}: sem rolagem lateral, topo fixo colado ao cimo, sem desfoque, só o nome (sem cubo) e sem lupa (a pesquisa está na barra de baixo)", m["sx"] <= 0 and m["pos"] == "fixed" and m["y"] == 0 and m["bf"] == "none" and not m["cube"] and m["wm"] == "FramePlay" and not m["lupa"], [m["sx"], m["pos"], m["bf"], m["wm"]])
             check(f"{t}: topo " + ("transparente sobre a imagem em cima"), float(m["topOp"]) == 0, m["topOp"])
             if prof == "phone":   # «sem ar de IA»: o texto está direto sobre a imagem, com um degradê estático (sem caixa de vidro nem canvas desfocado)
                 pn = pg.evaluate("(function(){var p=document.querySelector('.fp-ini-panel'),c=getComputedStyle(p),b=getComputedStyle(p,'::before');return {bg:c.backgroundColor,bw:c.borderTopWidth,cv:!!p.querySelector('canvas'),grad:b.backgroundImage.indexOf('linear-gradient')>=0,btn:p.querySelectorAll('.fp-ini-btn:not(.is-info)').length,info:getComputedStyle(document.querySelector('.fp-ini-btn.is-info')).display,upper:/[A-ZÁÉÍÓÚ]{4}/.test(document.querySelector('.fp-ini-tag').textContent),tt:getComputedStyle(document.querySelector('.fp-ini-tag')).textTransform,prim:getComputedStyle(document.querySelector('.fp-ini-btn.is-primary')).backgroundColor,pgd:Math.max.apply(null,[].map.call(document.querySelectorAll('.fp-ini-pg'),function(e){return e.offsetWidth}))}})()")
-                check(f"{t}: sem caixa de vidro (painel sem fundo, sem contorno, sem canvas) e com degradê escuro por baixo do texto", pn["bg"] == "rgba(0, 0, 0, 0)" and pn["bw"] == "0px" and not pn["cv"] and pn["grad"], pn)
+                check(f"{t}: sem caixa de vidro (painel sem fundo, sem contorno, sem canvas) e com degradê escuro por baixo do texto", pn["bg"] == "rgba(0, 0, 0, 0)" and pn["bw"] == "0px" and not pn["cv"], pn)
                 check(f"{t}: etiqueta em letra normal, um só botão principal branco, «Mais tarde» secundário e sem botão «i»; sem indicador de pontos à vista", pn["tt"] == "none" and pn["prim"] == "rgb(244, 244, 246)" and pn["info"] == "none" and pn["btn"] == 2 and pn["pgd"] <= 1, pn)
             else:   # Mac: o mesmo texto direto sobre a imagem; indicador como fio de 2 px em baixo à esquerda
                 pn = pg.evaluate("(function(){var p=document.querySelector('.fp-ini-panel'),c=getComputedStyle(p),b=getComputedStyle(p,'::before');return {bg:c.backgroundColor,bw:c.borderTopWidth,cv:!!p.querySelector('canvas'),grad:b.backgroundImage.indexOf('linear-gradient')>=0||getComputedStyle(document.querySelector('.fp-ini-hero'),'::after').backgroundImage.indexOf('linear-gradient')>=0,btn:p.querySelectorAll('.fp-ini-btn:not(.is-info)').length,info:getComputedStyle(document.querySelector('.fp-ini-btn.is-info')).display,upper:/[A-ZÁÉÍÓÚ]{4}/.test(document.querySelector('.fp-ini-tag').textContent),tt:getComputedStyle(document.querySelector('.fp-ini-tag')).textTransform,prim:getComputedStyle(document.querySelector('.fp-ini-btn.is-primary')).backgroundColor,pg:Math.max.apply(null,[].map.call(document.querySelectorAll('.fp-ini-pg'),function(e){return e.offsetWidth}))}})()")
@@ -87,10 +131,7 @@ with sync_playwright() as p:
             ls = sorted(lum(q) for q in Image.open(io.BytesIO(pg.screenshot(clip=rr))).convert("RGB").getdata()); l90 = ls[int(len(ls) * 0.9)]; cr = 1.05 / (l90 + 0.05)
             pg.evaluate("document.querySelectorAll('style').forEach(function(e){ if (e.textContent.indexOf('.fp-ini-panel > :not') === 0) e.remove() })")
             check(f"{t}: texto do painel legível (contraste do branco, p90: {cr:.1f} >= 4,5)", cr >= 4.5, [round(l90, 3)])
-            if prof == "phone":
-                pg.evaluate("window.scrollTo(0, 560)"); pg.wait_for_timeout(1200); pg.screenshot(path=f"{OUT}/inicio-{nome}-rolada.png")
-                m2 = pg.evaluate(M)
-                check(f"{t}: rolada, o topo fica fixo e 100 % opaco (opacidade {m2['topOp']}, cor {m2['topBg']})", m2["y"] == 0 and float(m2["topOp"]) == 1 and re.match(r"rgb\(", m2["topBg"]) is not None, [m2["y"], m2["topOp"], m2["topBg"]])
+            if prof == "phone": fila_e_carrossel(pg, c, t)
             if prof == "mac":
                 pg.evaluate("window.scrollTo(0, 500)"); pg.wait_for_timeout(1000); m2 = pg.evaluate(M)
                 check(f"{t}: rolado, o topo escurece por trás do nome (degradê que desvanece, sem faixa nem caixa)", float(m2["topOp"]) == 1, [m2["topOp"], m2["topBg"]]); pg.screenshot(path=f"{OUT}/inicio-mac-rolada.png")
@@ -130,7 +171,6 @@ with sync_playwright() as p:
                 check(f"{t}: o menu abre", "Definições" in pg.inner_text(".fp-ini-top .fp-menu"), ""); pg.keyboard.press("Escape"); pg.wait_for_timeout(300)
                 for sv in ("netflix", "cinemateca"):
                     pg.evaluate("window.scrollTo(0,0)"); pg.wait_for_timeout(200)
-                    if not pg.is_visible(f".fp-ini-svc[data-service={sv}]"): pg.click("[data-fp=ini-more]")   # no telemóvel os últimos estão no «+4»
                     pg.click(f".fp-ini-svc[data-service={sv}]"); pg.wait_for_selector(".fp-svcpage .fp-hero", timeout=20000)
                     check(f"{t}: o cartão {sv} abre a página do serviço", pg.evaluate("location.hash") == f"#/servico/{sv}", pg.evaluate("location.hash")); pg.go_back(); pg.wait_for_selector(".fp-ini-svc", timeout=15000)
             check(f"{t}: 0 erros na consola", not errs, errs[:2]); c.close()

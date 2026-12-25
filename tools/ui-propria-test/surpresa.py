@@ -52,10 +52,11 @@ def main():
     with sync_playwright() as p:
         b = getattr(p, ENGINE).launch()
         for prof in ("phone", "mac"):
+            BT = "[data-fp=ini-surpresa-top]" if prof == "phone" else "[data-fp=ini-surpresa]"   # no telemóvel o cartão saiu do Início; ficou o botão redondo do topo
             ctx, st, pg, errs, reqs = run(b, prof)
-            check(prof + " botão no Início", pg.locator("[data-fp=ini-surpresa]").is_visible())
-            pg.locator("[data-fp=ini-surpresa]").scroll_into_view_if_needed(); pg.screenshot(path=f"{OUT}/{ENGINE}-{prof}-botao.png")
-            reqs.clear(); pg.click("[data-fp=ini-surpresa]")
+            check(prof + " botão no Início", pg.locator(BT).is_visible())
+            pg.locator(BT).scroll_into_view_if_needed(); pg.screenshot(path=f"{OUT}/{ENGINE}-{prof}-botao.png")
+            reqs.clear(); pg.click(BT)
             n = name_of(pg); pg.wait_for_timeout(700); pg.screenshot(path=f"{OUT}/{ENGINE}-{prof}-resultado.png")
             check(prof + " 1.º toque: no máximo 14 pedidos ao Cinemeta", len(reqs) <= 14, len(reqs))
             check(prof + " botões todos no ecrã", inside(pg))
@@ -75,28 +76,28 @@ def main():
                 check("phone Voltar fecha", pg.evaluate("gfBack()") is True and pg.locator("[data-fp=surpresa]").count() == 0)
             else:
                 pg.keyboard.press("Escape"); check("mac Esc fecha", pg.locator("[data-fp=surpresa]").count() == 0)
-            pg.click("[data-fp=ini-surpresa]"); name_of(pg); pg.click("[data-fp=surpresa-ver]"); pg.wait_for_timeout(500)
+            pg.click(BT); name_of(pg); pg.click("[data-fp=surpresa-ver]"); pg.wait_for_timeout(500)
             check(prof + " Ver abre a ficha", "#/detail/" in pg.url and pg.locator("[data-fp=surpresa]").count() == 0, pg.url)
             check(prof + " sem erros", not errs, errs[:3]); ctx.close()
 
         ctx, st, pg, errs, reqs = run(b, "phone", size={"width": 360, "height": 640})
-        pg.click("[data-fp=ini-surpresa]"); name_of(pg); pg.wait_for_timeout(500); pg.screenshot(path=f"{OUT}/{ENGINE}-phone360-resultado.png")
+        pg.click("[data-fp=ini-surpresa-top]"); name_of(pg); pg.wait_for_timeout(500); pg.screenshot(path=f"{OUT}/{ENGINE}-phone360-resultado.png")
         check("360x640: botões todos no ecrã sem deslizar", inside(pg)); ctx.close()
 
         ctx, st, pg, errs, reqs = run(b, "phone", lib=[])
-        pg.click("[data-fp=ini-surpresa]"); name_of(pg)
+        pg.click("[data-fp=ini-surpresa-top]"); name_of(pg)
         check("sem histórico: diz que são populares", "Popular agora" in pg.inner_text("[data-fp=surpresa]")); ctx.close()
 
         fail = {"on": True}
         ctx, st, pg, errs, reqs = run(b, "phone", fail=fail)
-        # o cartão está abaixo do primeiro ecrã: desliza até ele e deixa a página assentar antes de tocar (no WebKit as secções de cima só ganham a altura real ao chegar perto, e o cartão mexia entre o carregar e o largar)
-        pg.locator("[data-fp=ini-surpresa]").scroll_into_view_if_needed(); pg.wait_for_timeout(800)
-        pg.click("[data-fp=ini-surpresa]"); pg.wait_for_selector("[data-fp=surpresa-retry]", timeout=20000); pg.screenshot(path=f"{OUT}/{ENGINE}-phone-falha.png")
+        # (antes) o cartão estava abaixo do primeiro ecrã: desliza até ele e deixa a página assentar antes de tocar (no WebKit as secções de cima só ganham a altura real ao chegar perto, e o cartão mexia entre o carregar e o largar)
+        pg.locator("[data-fp=ini-surpresa-top]").scroll_into_view_if_needed(); pg.wait_for_timeout(800)
+        pg.click("[data-fp=ini-surpresa-top]"); pg.wait_for_selector("[data-fp=surpresa-retry]", timeout=20000); pg.screenshot(path=f"{OUT}/{ENGINE}-phone-falha.png")
         fail["on"] = False; pg.click("[data-fp=surpresa-retry]")
         check("falha de rede: «Tentar de novo» recupera", bool(name_of(pg))); ctx.close()
 
         ctx, st, pg, errs, reqs = run(b, "phone", query="?gfoff=1")
-        check("modo offline: sem botão", pg.locator("[data-fp=ini-surpresa]").count() == 0); ctx.close()
+        check("modo offline: sem botão", pg.locator("[data-fp^=ini-surpresa]").count() == 0); ctx.close()
         b.close()
     print("falhas:", fails); sys.exit(1 if fails else 0)
 
