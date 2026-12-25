@@ -508,6 +508,13 @@ def prova_regras(a, ctx, page):
     m = a.wait_log('fonte de reserva: troca', 60, antes, page); page.wait_for_timeout(9000); x = estado(a, page); ecra('43-fonte-trocada')
     check('link morto: passa à fonte de reserva e toca', m and num(x, 't') > 1000, (bool(m), x.get('t'), a.log()[antes:][-200:]))
     a.cmd('p-close', page=page); page.wait_for_timeout(2500)
+    # o serviço dá um vídeo de aviso de 8 s em vez do filme
+    subprocess.run([imageio_ffmpeg.get_ffmpeg_exe(), '-hide_banner', '-loglevel', 'error', '-y', '-f', 'lavfi', '-i', 'testsrc2=size=1280x720:rate=12:duration=8', '-f', 'lavfi', '-i', 'sine=duration=8', '-c:v', 'libx264', '-preset', 'ultrafast', '-pix_fmt', 'yuv420p', '-c:a', 'ac3', os.path.join(MEDIA, 'Aviso.720p.mkv')], check=True)
+    grava('tt5000002.json', {'meta': {'runtime': '115 min'}, 'streams': [fonte('Serie.S01E01.720p.mkv')]})
+    antes = len(a.log()); pedir(BASE + '/media/Aviso.720p.mkv', 'movie', 'tt5000002', 'Aviso', 'Aviso.720p.mkv')
+    m = a.wait_log('fonte de reserva: troca', 40, antes, page); page.wait_for_timeout(9000); x = estado(a, page); ecra('44-aviso-trocado')
+    check('vídeo de aviso: passa à fonte seguinte e toca', m and 'fonte de aviso' in a.log()[antes:] and num(x, 'len') > 290000, (bool(m), x.get('len'), a.log()[antes:][-300:]))
+    a.cmd('p-close', page=page); page.wait_for_timeout(2500)
 
 def prova_leitor(pw):
     subprocess.run([sys.executable, os.path.join(RAIZ, 'tools', 'windows', 'amostras.py'), MEDIA], check=True, timeout=900)
