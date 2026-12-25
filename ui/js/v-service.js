@@ -181,7 +181,6 @@
         img.onload = function () { b.classList.add('img-ready'); if (ctx.vis) ctx.vis.unwatch(b); if (ahead && img.decode) img.decode().catch(function () {}); };   // descodificada antes de entrar no ecrã: a rolagem não paga a descodificação
         img.onerror = function () { img.remove(); b.classList.add('no-img'); if (ctx.vis) ctx.vis.unwatch(b); };
         var src = m.poster;
-        if (ctx.wide) { var fundo = m.background ? m.background.replace(/(images\.justwatch\.com\/backdrop\/\d+\/)s\d+(\/img)$/, '$1s640$2') : FP.backdrop(m.id, 'small'); if (fundo && fundo !== src) { src = fundo; if (m.poster) { var fail = img.onerror; img.onerror = function () { img.onerror = fail; img.src = FP.leve(m.poster); }; } } }
         src = FP.leve(src);
         if (src) { if (ahead) img.setAttribute('data-src', src); else img.src = src; if (ctx.vis) ctx.vis.watch(b); } else b.classList.add('no-img');
         b.appendChild(img);
@@ -566,11 +565,9 @@
             if (sec.grid) { var gr = fillGrid(track, list, sec, ctx); if (head) genrePicker(head, titleEl, track, row, list, sec, gr, ctx); }
             else {
                 var frag = document.createDocumentFragment();
-                var pctx = ctx.s.id === 'prime' && !sec.top10 && !sec.numbered ? Object.assign({}, ctx, { wide: true }) : ctx;
-                if (pctx.wide) track.classList.add('is-wide');
                 list.slice(0, sec.top10 ? 10 : (sec.numbered ? 100 : ROW_MAX)).forEach(function (m, i) {
                     if ((sec.numbered || sec.top10) && (sec.timeline || !m.order)) m = Object.assign({}, m, { order: i + 1 });   // linha do tempo: 1, 2, 3… pelo que aparece (o «order» dos dados tem saltos)
-                    var p = posterEl(m, sec.numbered || sec.top10, pctx, true);
+                    var p = posterEl(m, sec.numbered || sec.top10, ctx, true);
                     if (sec.top10) { var wrap = el('div', 'fp-top10-item'); wrap.appendChild(el('span', 'fp-top10-num' + (i === 0 ? ' is-one' : ''), String(i + 1))); wrap.appendChild(p); frag.appendChild(wrap); }
                     else if (sec.timeline) {   // linha do tempo: ponto (vermelho filme, azul série) e ano da história por cima do cartaz, «Filme»/«Série» por baixo
                         var tl = el('div', 'fp-tl-item'), sr = m.type === 'series';
