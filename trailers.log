@@ -1,0 +1,60 @@
+OK    phone: nada de fichas de trailers antes de entrar 
+OK    phone: fichas pedidas aos poucos (<= 12 à entrada) 9
+OK    phone: um só iframe, a tocar o do centro sem som {'created': 1, 'loads': [], 'muted': True, 'state': 1, 'pauses': 0, 'ids': ['yt_tt53055982'], 'end': None, 'id': 'yt_tt53055982'}
+OK    phone: a moldura está sobre a linha atual 
+OK    phone: um trailer por ecrã, até por trás da barra de estado, sem cabeçalho 
+OK    phone: nada nosso por cima do vídeo e o toque atravessa o leitor 
+OK    phone: sem ligação nossa ao YouTube no texto 
+OK    phone: disposição sem sobreposições {'v': [243.78125, 475.53125], 'a': [609, 835], 'i': [749.40625, 835], 'n': 845, 'h': 915, 'ok': True}
+OK    phone: toque no vídeo pausa {'created': 1, 'loads': [], 'muted': True, 'state': 2, 'pauses': 1, 'ids': ['yt_tt53055982'], 'end': None, 'id': 'yt_tt53055982'}
+OK    phone: em pausa fica a nossa imagem 
+OK    phone: novo toque toca 
+OK    phone: quando acaba, repete {'created': 1, 'loads': [], 'muted': True, 'state': 1, 'pauses': 1, 'ids': ['yt_tt53055982'], 'end': None, 'id': 'yt_tt53055982', 'seeks': 1}
+OK    phone: imagem do seguinte já carregada 
+OK    phone: sem repetidos nem já vistos ['tt53055982', 'tt32344704', 'tt39376546', 'tt41743360', 'tt5950044', 'tt0118892', 'tt18078792', 'tt33586629']
+OK    phone: liga o som 
+OK    phone: rolar muda de trailer no mesmo iframe e mantém o som {'created': 1, 'loads': ['yt_tt32344704'], 'muted': False, 'state': 1, 'pauses': 2, 'ids': ['yt_tt53055982', 'yt_tt32344704'], 'end': None, 'id': 'yt_tt32344704', 'seeks': 1}
+OK    phone: a lista cresce ao rolar (8, 13)
+OK    phone: «Mais tarde» passa a «Guardado» Guardado
+OK    phone: novo toque tira 
+OK    phone: pausa em segundo plano 
+OK    phone: o nome abre a ficha e o leitor sai http://localhost:8099/ui/index.html#/detail/movie/tt0118892
+OK    phone: voltar da ficha regressa ao mesmo sítio (4575, 4575, 'tt0118892', 'tt0118892')
+OK    phone: «Voltar» sai dos trailers e o cabeçalho volta http://localhost:8099/ui/index.html#/
+OK    phone: sem erros []
+OK    phone: ao abrir outra vez, os trailers que já passaram não voltam ao princípio (['tt53055982', 'tt32344704', 'tt39376546', 'tt41743360', 'tt5950044', 'tt0118892'], ['tt39162810', 'tt36064406', 'tt10559102', 'tt46066662', 'tt35946742', 'tt15095848', 'tt10518284', 'tt8075016'])
+OK    dados móveis: toca sozinho, sem som {'created': 1, 'loads': [], 'muted': True, 'state': 1, 'pauses': 0, 'ids': ['yt_tt32636027'], 'end': None, 'id': 'yt_tt32636027'}
+OK    dados móveis: o seguinte começa sozinho {'created': 1, 'loads': ['yt_tt35685457'], 'muted': True, 'state': 1, 'pauses': 1, 'ids': ['yt_tt32636027', 'yt_tt35685457'], 'end': None, 'id': 'yt_tt35685457'}
+OK    poupança de dados: não toca sozinho 0
+OK    poupança de dados: o toque toca 
+OK    poupança de dados: o seguinte pede outro toque {'created': 1, 'loads': [], 'muted': True, 'state': 2, 'pauses': 2, 'ids': ['yt_tt5950044'], 'end': None, 'id': 'yt_tt5950044'}
+OK    dedo em cima do vídeo, gesto devagar: um trailer de cada vez e encaixa (915, 915)
+OK    dedo em cima do vídeo, gesto rápido: um trailer de cada vez e encaixa (1830, 915)
+OK    dedo em cima do vídeo, gesto para trás: um trailer de cada vez e encaixa (915, 915)
+OK    depois dos gestos: um só iframe a tocar o do ecrã {'created': 1, 'loads': ['yt_tt39184653', 'yt_tt33305867', 'yt_tt39184653'], 'muted': True, 'state': 1, 'pauses': 3, 'ids': ['yt_tt0117108', 'yt_tt39184653', 'yt_tt33305867', 'yt_tt39184653'], 'end': 
+OK    trailer recusado: sai da lista sem aviso e toca o seguinte (13, {'created': 4, 'loads': [], 'muted': True, 'state': 1, 'pauses': 0, 'ids': ['yt_tt30412869'], 'end': None, 'id': 'yt_tt30412869', 'destroyed': 1})
+OK    menu: nomes dentro dos cartões em 320x568 100% 
+OK    menu com 5 cartões cabe em 320x568 100% {'n': 6, 'ok': True, 'scroll': False, 'h': 568, 'top': 97, 'bottom': 568}
+OK    trailers sem transbordo nem sobreposição em 320x568 100% {'v': [118, 298], 'a': [304, 494], 'i': [408.40625, 494], 'n': 498, 'h': 568, 'ok': True}
+OK    menu: nomes dentro dos cartões em 360x640 100% 
+OK    menu com 5 cartões cabe em 360x640 100% {'n': 6, 'ok': True, 'scroll': False, 'h': 640, 'top': 198, 'bottom': 640}
+OK    trailers sem transbordo nem sobreposição em 360x640 100% {'v': [125.5, 328], 'a': [334, 560], 'i': [474.40625, 560], 'n': 570, 'h': 640, 'ok': True}
+OK    menu: nomes dentro dos cartões em 360x640 125% 
+OK    menu com 5 cartões cabe em 360x640 125% {'n': 6, 'ok': True, 'scroll': False, 'h': 640, 'top': 51.75, 'bottom': 640}
+OK    trailers sem transbordo nem sobreposição em 360x640 125% {'v': [49, 251.5], 'a': [259, 540], 'i': [433.5, 540], 'n': 552.5, 'h': 640, 'ok': True}
+OK    menu: nomes dentro dos cartões em 412x915 125% 
+OK    menu com 5 cartões cabe em 412x915 125% {'n': 6, 'ok': True, 'scroll': False, 'h': 915, 'top': 326.75, 'bottom': 915}
+OK    trailers sem transbordo nem sobreposição em 412x915 125% {'v': [235, 466.75], 'a': [534, 815], 'i': [708.5, 815], 'n': 827.5, 'h': 915, 'ok': True}
+OK    offline: não há página nem entrada 
+OK    mac: um iframe, a tocar sem som {'created': 1, 'loads': [], 'muted': True, 'state': 1, 'pauses': 0, 'ids': ['yt_tt13375600'], 'end': None, 'id': 'yt_tt13375600'}
+OK    mac: ↓ passa ao seguinte ('Breakout Brothers', 'WWE Raw')
+OK    mac: ↑ volta 
+OK    mac: M liga o som 
+OK    mac: o som fica no seguinte 
+OK    mac: G guarda 
+OK    mac: a roda passa ao seguinte 
+OK    mac: o teclado não fica preso no leitor 
+OK    mac: depois disso as setas continuam 
+OK    mac: os botões cabem 
+OK    mac: sem erros []
+falhas: []
