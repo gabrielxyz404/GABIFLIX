@@ -128,6 +128,8 @@ html[data-fp-ini="mac"] .fp-ini-pager { top: calc(var(--ini-top-h) + var(--safe-
 /* ---------- telemóvel, enquadramento do destaque («b1»): a imagem mais baixa, menos ampliada, a desvanecer para a cor do filme ----------
    Para afinar basta mexer nestes três valores: onde começa e que altura tem (em parte do primeiro ecrã) e o ponto de foco na horizontal. */
 html[data-fp-ini="phone"] .fp-ini-first { --ini-img-topo: 8%; --ini-img-alt: 54%; --ini-img-foco: 62%; }
+/* sem nada a meio não há cartão e o texto desce 92 px: a imagem cresce o mesmo, senão ficava um buraco entre os dois */
+html[data-fp-ini="phone"] .fp-ini-phone:not(.has-now) .fp-ini-first { --ini-img-alt: calc(54% + 92px); }
 html[data-fp-ini="phone"] .fp-ini-tom { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
 html[data-fp-ini="phone"] .fp-ini-first .fp-ini-bg { top: var(--ini-img-topo); height: var(--ini-img-alt); object-position: var(--ini-img-foco) 25%;
     -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 16%, #000 48%, rgba(0, 0, 0, 0.55) 74%, transparent 100%); mask-image: linear-gradient(180deg, transparent 0, #000 16%, #000 48%, rgba(0, 0, 0, 0.55) 74%, transparent 100%); }
