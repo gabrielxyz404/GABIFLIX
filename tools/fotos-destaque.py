@@ -7,7 +7,7 @@ Uso: python3 tools/fotos-destaque.py   (no GitHub Actions, depois de build-desta
 Deteção de caras: YuNet (OpenCV Zoo, licença MIT), em tools/modelos/."""
 import concurrent.futures, datetime, glob, json, math, os, urllib.parse, urllib.request
 
-AQUI = os.path.dirname(os.path.abspath(__file__)); DIR = 'data'; CACHE = f'{DIR}/fotos-cache.json'; DIAS = 30; V = 1
+AQUI = os.path.dirname(os.path.abspath(__file__)); DIR = 'data'; CACHE = f'{DIR}/fotos-cache.json'; DIAS = 30; V = 2
 LARG = 412 / 650   # largura/altura da fatia que o telemóvel mostra
 
 def janela(caras, aspeto):
@@ -24,9 +24,10 @@ def janela(caras, aspeto):
     # empates: o meio do intervalo com a mesma nota já sai do peso ao centro
     return melhor
 
-def nota(enquadra, detalhe, kb):
-    """junta o enquadramento, o detalhe (100 = aceitável, 600 = ótimo; abaixo de 100 desce depressa) e um desconto pequeno pelo peso do ficheiro"""
-    return min(enquadra, 0.45) + 0.06 * math.log2(max(1.0, min(detalhe, 600.0)) / 100) - kb / 10000
+def nota(enquadra, detalhe, kb, alto=1080, fino=0.0):
+    """junta o enquadramento, o detalhe (100 = aceitável, 600 = ótimo; abaixo de 100 desce depressa), um prémio às fotos altas com detalhe fino a sério (num telefone a foto enche uns
+    2000 pontos de altura: uma de 900 é ampliada o dobro) e um desconto pequeno pelo peso do ficheiro"""
+    return min(enquadra, 0.45) + 0.06 * math.log2(max(1.0, min(detalhe, 600.0)) / 100) + (0.1 * min(1.0, fino / 60) if alto >= 1300 else -0.05 if alto < 1000 else 0) - kb / 16000
 
 def pede(u, t=20):
     r = urllib.request.Request(u, headers={'User-Agent': 'Mozilla/5.0 (FramePlay)', 'Accept': 'image/webp,*/*'})
@@ -43,8 +44,10 @@ def mede(u):
     p = cv2.resize(a, (960, round(960 * h / w)), interpolation=cv2.INTER_AREA)
     d = cv2.FaceDetectorYN.create(f'{AQUI}/modelos/yunet_2023mar.onnx', '', (p.shape[1], p.shape[0]), 0.6, 0.3, 50); _, f = d.detect(p); H, W = p.shape[:2]
     caras = [] if f is None else [(float(c[0]) / W, float(c[1]) / H, float(c[2]) / W, float(c[3]) / H, float(c[-1])) for c in f]
-    s, fx = janela(caras, w / h); det = float(cv2.Laplacian(cinza, cv2.CV_64F).var())
-    return {'u': u, 'n': nota(s, det, len(b) / 1024), 'fx': fx, 'det': round(det), 'kb': len(b) // 1024, 'caras': len(caras)}
+    s, fx = janela(caras, w / h); det = float(cv2.Laplacian(cinza, cv2.CV_64F).var()); kb = len(b) / 1024
+    fino = float(cv2.Laplacian(cv2.cvtColor(cv2.resize(a, (3200, round(3200 * h / w)), interpolation=cv2.INTER_AREA if w > 3200 else cv2.INTER_CUBIC), cv2.COLOR_BGR2GRAY), cv2.CV_64F).var()) if h >= 1300 else 0.0
+    if kb > 1600: return None   # pesada de mais para dados móveis
+    return {'u': u, 'n': nota(s, det, kb, h, fino), 's': s, 'fx': fx, 'det': round(det), 'fino': round(fino), 'h': h, 'kb': round(kb), 'caras': len(caras)}
 
 def origens(m):
     i, bg = m['id'], m.get('background') or ''; l = []
@@ -53,7 +56,7 @@ def origens(m):
         l.append(f'https://images.metahub.space/background/large/{i}/img')
         try:
             j = json.loads(pede('https://tmdb.elfhosted.com/' + urllib.parse.quote('{"language":"pt-PT"}') + f"/meta/{m['type']}/{i}.json"))['meta'].get('background') or ''
-            if 'image.tmdb.org/t/p/' in j: l.append('https://image.tmdb.org/t/p/w1920/' + j.rsplit('/', 1)[1])
+            if 'image.tmdb.org/t/p/' in j: l += ['https://image.tmdb.org/t/p/w1920/' + j.rsplit('/', 1)[1], 'https://image.tmdb.org/t/p/original/' + j.rsplit('/', 1)[1]]
         except Exception: pass
     return l
 
