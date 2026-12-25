@@ -12,7 +12,7 @@ html[data-fp-mtn] .fp-mt-chip { position: relative; height: 48px; padding: 0; ga
 html[data-fp-mtn] .fp-mt-chip:hover { background: none; }
 html[data-fp-mtn] .fp-mt-chip.is-on { background: none; color: #F4F4F6; }
 html[data-fp-mtn] .fp-mt-chip.is-on::after { content: ""; position: absolute; top: auto; left: 0; right: 0; bottom: 0; height: 2px; border-radius: 2px; background: #E50914; }
-html[data-fp-mtn] .fp-mt-chip-n { font-weight: 400; opacity: 1; color: #8A8A96; }
+html[data-fp-mtn] .fp-mt-chip-n, html[data-fp-mtn] .fp-mt-chip.is-on .fp-mt-chip-n { font-weight: 400; opacity: 1; color: #A1A1AA; }
 html[data-fp-mtn] .fp-mt-tool { min-width: 44px; height: 44px; background: none; box-shadow: none; color: #A1A1AA; }
 html[data-fp-mtn] .fp-mt-head.is-sel .fp-mt-tool { padding: 0 10px; color: #F4F4F6; }
 html[data-fp-mtn] .fp-mt-hint { font-size: 12px; color: #8A8A96; padding: 10px 0 0; }

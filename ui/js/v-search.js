@@ -364,7 +364,7 @@
                     var sk = el('div', 'fp-s-grid'); sk.setAttribute('data-fp', 'search-loading');
                     for (var i = 0; i < 9; i++) sk.appendChild(el('div', 'fp-s-skel'));
                     body.appendChild(sk);
-                } else body.appendChild(el('div', 'fp-s-empty', filter === 'movie' ? FP.t('Nenhum filme encontrado.') : filter === 'series' ? FP.t('Nenhuma série encontrada.') : FP.t('Nenhum resultado encontrado.')));
+                } else { var none = el('div', 'fp-s-empty', filter === 'movie' ? FP.t('Nenhum filme encontrado.') : filter === 'series' ? FP.t('Nenhuma série encontrada.') : FP.t('Nenhum resultado encontrado.')); none.appendChild(el('small', null, FP.t('Vê se está bem escrito ou tenta o título original.'))); body.appendChild(none); }
                 return;
             }
             // se a grelha mudar (filtro, capa que falhou, fonte lenta), os cartões que já lá estão ficam (imagens e posição), só entram, saem ou mudam de sítio os que mudaram.
@@ -409,7 +409,7 @@
         }
         function idle() {
             var items = history(), box = el('div', 'fp-s-idle');
-            if (!items.length) { box.appendChild(el('div', 'fp-s-hint', FP.t('Pesquise filmes e séries'))); box.appendChild(genresBox()); root.appendChild(box); return; }
+            if (!items.length) { box.appendChild(el('div', 'fp-s-hint', FP.t('Pesquisar filmes e séries'))); box.appendChild(genresBox()); root.appendChild(box); return; }
             var head = el('div', 'fp-s-idle-head');
             head.appendChild(el('h2', 'fp-s-idle-title', FP.t('Pesquisas recentes')));
             var clear = el('button', 'fp-s-clear', FP.t('Limpar')); clear.type = 'button'; clear.setAttribute('data-fp', 'search-clear');

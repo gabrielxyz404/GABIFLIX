@@ -59,7 +59,7 @@ with sync_playwright() as p:
         ctx, pg, errs, st = open_(b, prof, w, h, "#/settings"); print("=== Definições", tag)
         pg.wait_for_selector("[data-fp=set-logout]", timeout=20000); pg.wait_for_timeout(600)
         tabs = pg.evaluate("[].map.call(document.querySelectorAll('.fp-df-tab'), function(t){return t.textContent})")
-        ok(tabs == ([] if prof == "phone" else ["Conta", "Ver", "Legendas", "Aspeto", "Início", "Addons", "Ajuda", "Sobre"]), f"{tag}: sem a ponte nativa: lista única no telemóvel, grupos à esquerda no computador ({tabs})")
+        ok(tabs == ([] if prof == "phone" else ["Conta", "Ver", "Legendas", "Aspeto", "Início", "Addons", "Sobre"]), f"{tag}: sem a ponte nativa: lista única no telemóvel, grupos à esquerda no computador, sem uma «Ajuda» vazia ({tabs})")
         ok(pg.locator("[data-fp=set-logout]").count() == 1 and "tester@example.com" in pg.evaluate("document.querySelector('.fp-menu-mail').textContent"), f"{tag}: Conta mostra o e-mail e Terminar sessão")
         ok(pg.locator("[data-fp=set-export]").count() == 0, f"{tag}: «Exportar dados» saiu")
         if prof != "phone": pg.click("[data-fp=tab-sobre]"); pg.wait_for_timeout(300)

@@ -589,7 +589,7 @@ html[data-fp-app="mac"] .fp-svcpage .fp-row-top10 .fp-row-track { padding-bottom
 .fp-genre-pop.is-sheet .fp-genre-opt { min-height: 3.1rem; font-size: 1.02rem; }
 @media (max-width: 700px) {
     .fp-svcpage .fp-grid-head { gap: 0.6rem; min-height: 2.7rem; }
-    .fp-genre-btn { height: 2.7rem; max-width: 11rem; }
+    .fp-genre-btn { height: 2.7rem; min-height: 44px; max-width: 11rem; }
 }
 @media (prefers-reduced-motion: reduce) { .fp-genre-pop, .fp-genre-pop.is-sheet, .fp-genre-scrim, .fp-genre-pop.is-closing, .fp-genre-scrim.is-closing { animation: none; } .fp-genre-btn, .fp-genre-btn svg, .fp-genre-opt { transition: none; } }
 
@@ -1018,8 +1018,9 @@ html[data-fp-marca="marvel"][data-fp-route="servico"] .fp-svcpage .fp-ctab.is-ac
 html[data-fp-marca="marvel"][data-fp-route="servico"] .fp-svcpage .fp-ctab.is-active .fp-lg { filter: brightness(0); }
 .fp-svcpage .fp-tl { position: relative; }
 .fp-svcpage .fp-tl-item { position: relative; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
-.fp-svcpage .fp-tl-item::before { content: ""; position: absolute; top: 7px; left: -0.8rem; right: 0; height: 2px; background: #4a2229; }
-.fp-svcpage .fp-tl-item:first-child::before { left: 0; }
+/* a linha vai do ano até ao ponto seguinte: por trás do número parecia um ano riscado */
+.fp-svcpage .fp-tl-item::before { content: ""; position: absolute; top: 7px; left: 56px; right: calc(-0.8rem + 4px); height: 2px; border-radius: 1px; background: #4a2229; }
+.fp-svcpage .fp-tl-item:last-child::before { content: none; }
 .fp-svcpage .fp-tl-head { position: relative; z-index: 1; display: flex; align-items: center; gap: 6px; height: 16px; }
 .fp-svcpage .fp-tl-year { font-size: 12px; font-weight: 500; line-height: 1; font-variant-numeric: tabular-nums; color: #b99ea1; white-space: nowrap; }
 .fp-svcpage .fp-tl-dot { position: relative; z-index: 1; display: block; flex: none; width: 12px; height: 12px; border-radius: 50%; box-sizing: border-box; border: 2px solid #13060a; background: #e23b3b; }

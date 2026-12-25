@@ -53,6 +53,8 @@ html[data-fp-svc="paramount"] .fp-hero-motif { height: 58px; background: var(--s
 html[data-fp-svc="globoplay"] .fp-hero-motif { height: 4px; background: linear-gradient(90deg, #f5c518, #3ecf6b); }
 html[data-fp-svc="clarovideo"] .fp-hero-motif { height: 46px; background: var(--sb); -webkit-clip-path: polygon(0 100%, 100% 0, 100% 100%); clip-path: polygon(0 100%, 100% 0, 100% 100%); }
 html[data-fp-svc="disney"] .fp-svcpage .fp-ctab-body { background-image: radial-gradient(1.2px 1.2px at 12% 18%, #ffffffaa 98%, transparent), radial-gradient(1px 1px at 68% 7%, #ffffff77 98%, transparent), radial-gradient(1.4px 1.4px at 88% 42%, #ffffff88 98%, transparent), radial-gradient(1px 1px at 34% 66%, #ffffff66 98%, transparent), radial-gradient(1px 1px at 55% 33%, #ffffff55 98%, transparent); background-size: 220px 190px; }
+/* na Marvel não há céu estrelado: os pontos caíam em cima do título e dos anos */
+html[data-fp-svc="disney"][data-fp-marca="marvel"] .fp-svcpage .fp-ctab-body { background-image: none; }
 
 /* marcas do Disney+ */
 .fp-marcas { position: relative; z-index: 2; display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; margin: 0 0 1.5rem; }
