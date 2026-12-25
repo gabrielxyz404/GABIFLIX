@@ -1,0 +1,23 @@
+name: Ensaio das sugestões (não publica nada)
+on:
+  push:
+    branches: ['imagens-run-**']
+permissions:
+  contents: read
+jobs:
+  medir:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: node tools/build-catalogs.mjs > /dev/null
+      - run: |
+          pip install -q --disable-pip-version-check opencv-python-headless==4.12.0.88
+          python3 tools/build-sugestoes.py 22 2>/dev/null | cut -c1-3500 > saida.txt; gzip -c data/sugestoes.json | wc -c >> saida.txt
+          python3 -c "
+          import json,collections
+          c=json.load(open('data/sugestoes-cache.json')); print(len(c), collections.Counter(x.get('hd','-').split('/')[2] if x.get('hd') else '-' for x in c.values()))" >> saida.txt
+          t=$(sed ':a;N;$!ba;s/\n/%0A/g' saida.txt); echo "::notice::$t"
