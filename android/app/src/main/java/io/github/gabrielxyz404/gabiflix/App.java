@@ -38,6 +38,11 @@ public final class App extends Application {
         Textos.lingua(this, getSharedPreferences("gf-site", MODE_PRIVATE).getString("lingua", null));   // a última que o site pediu
         OldTls.install();   // Android anterior ao 7.1.1: confiar também nas raízes ISRG do Let's Encrypt (ver OldTls)
         CrashReporter.install(this);
+        Thread limpa = new Thread(() -> {   // o APK da última atualização (27 a 50 MB) ficava na cache para sempre
+            try { UpdateFile.sweep(new java.io.File(getCacheDir(), "update"), getPackageManager().getPackageInfo(getPackageName(), 0).lastUpdateTime); } catch (Throwable ignored) {}
+        }, "gf-limpa-apk");
+        limpa.setPriority(Thread.MIN_PRIORITY);
+        limpa.start();
         registerActivityLifecycleCallbacks(new ActivityLifecycleCallbacks() {
             private String n(Activity a) { return a.getClass().getSimpleName(); }
             @Override public void onActivityCreated(Activity a, Bundle b) { if (a instanceof PlayerActivity) io.github.gabrielxyz404.gabiflix.tv.EmUso.playerCreated(a); CrashReporter.crumb(n(a) + " criada" + (b != null ? " (restaurada)" : "") + " intent=" + (a.getIntent() == null ? "-" : a.getIntent().getFlags())); }

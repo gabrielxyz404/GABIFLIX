@@ -36,6 +36,9 @@ final class TvImages {
         } catch (Throwable t) { return false; }
     }
 
+    /** imagens guardadas no aparelho: por omissão o Glide vai até 250 MB. Cheio, saem as que não se veem há mais tempo. */
+    private static final long DISK_CACHE_BYTES = 120L * 1024 * 1024;
+
     private static boolean started;
     private static volatile boolean ready;
     private static final java.util.concurrent.CountDownLatch READY = new java.util.concurrent.CountDownLatch(1);
@@ -53,6 +56,7 @@ final class TvImages {
             try {
                 boolean low = lowRam(app);
                 Glide.init(app, new GlideBuilder()
+                        .setDiskCache(new com.bumptech.glide.load.engine.cache.InternalCacheDiskCacheFactory(app, DISK_CACHE_BYTES))
                         .setMemoryCache(new LruResourceCache(low ? LOW_MEM_CACHE_BYTES : MEM_CACHE_BYTES)).setBitmapPool(new LruBitmapPool(low ? LOW_POOL_BYTES : POOL_BYTES)));
             } catch (Throwable ignored) {
             } finally { ready = true; READY.countDown(); }

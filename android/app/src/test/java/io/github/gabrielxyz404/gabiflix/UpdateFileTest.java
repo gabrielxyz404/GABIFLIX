@@ -109,4 +109,17 @@ public class UpdateFileTest {
         assertFalse(UpdateFile.matches(f, 0, ""));
         assertTrue(UpdateFile.matches(f, 1, ""));
     }
+
+    @Test public void limpaSoOsApksJaInstalados() throws Exception {
+        File velho = pasta.newFile("FramePlay.apk"), meio = pasta.newFile("FramePlay.apk.part"), novo = pasta.newFile("novo.apk");
+        long instalada = 1_700_000_000_000L;
+        assertTrue(velho.setLastModified(instalada - 60_000) && meio.setLastModified(instalada - 60_000) && novo.setLastModified(instalada + 60_000));
+        UpdateFile.sweep(pasta.getRoot(), 0);
+        assertTrue(velho.exists());
+        UpdateFile.sweep(pasta.getRoot(), instalada);
+        assertFalse(velho.exists());
+        assertFalse(meio.exists());
+        assertTrue(novo.exists());
+        UpdateFile.sweep(new File(pasta.getRoot(), "nao-existe"), instalada);
+    }
 }

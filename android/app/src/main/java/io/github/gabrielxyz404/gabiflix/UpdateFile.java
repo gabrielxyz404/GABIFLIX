@@ -34,6 +34,13 @@ public final class UpdateFile {
         catch (Exception e) { return false; }
     }
 
+    /** apaga o APK (e o que ficou a meio) que já serviu: transferido antes da instalação atual. Um mais novo ainda está por instalar e fica. */
+    static void sweep(File dir, long installedAt) {
+        File[] l = dir.listFiles();
+        if (l == null || installedAt <= 0) return;
+        for (File f : l) if (f.isFile() && f.lastModified() < installedAt) f.delete();
+    }
+
     static String sha256(File f) throws Exception {
         MessageDigest md = MessageDigest.getInstance("SHA-256");
         try (InputStream in = new FileInputStream(f)) {
