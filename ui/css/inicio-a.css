@@ -126,14 +126,11 @@ html[data-fp-ini="mac"] .fp-ini-pager { top: calc(var(--ini-top-h) + var(--safe-
 @media (prefers-reduced-motion: reduce) { .fp-ini .fp-ini-svc, .fp-ini .fp-ini-more { transition: none; } }
 
 /* ---------- telemóvel, enquadramento do destaque (opção 2 do dono, 25/12): o preto do topo acaba logo por baixo dos serviços e a imagem desce por trás do título e desvanece-se no preto da app, como em cima ----------
-   Para afinar basta mexer nestes valores: onde começa (em parte do primeiro ecrã), até onde desce (contado do fundo) e o ponto de foco na horizontal. */
-html[data-fp-ini="phone"] .fp-ini-first { --ini-img-topo: 11%; --ini-img-fundo: calc(var(--ini-low) + 40px); --ini-img-foco: 62%; }
-/* sem nada a meio o texto desce 92 px: a imagem fica igual (mesmo sítio, tamanho e recorte) e só se desvanece mais tarde; crescer cortava mais dos lados */
-html[data-fp-ini="phone"] .fp-ini-phone:not(.has-now) .fp-ini-first { --ini-img-fundo: calc(var(--ini-low) + 132px); }
+   Para afinar basta mexer nestes valores: onde começa (em parte do primeiro ecrã), até onde desce (até ao fundo dos botões, haja ou não um filme a meio) e o ponto de foco na horizontal. */
+html[data-fp-ini="phone"] .fp-ini-first { --ini-img-topo: 11%; --ini-img-fundo: calc(var(--ini-low) + 6px); --ini-img-foco: 62%; }
 html[data-fp-ini="phone"] .fp-ini-first .fp-ini-bg { top: var(--ini-img-topo); height: calc(100% - var(--ini-img-topo) - var(--ini-img-fundo)); object-position: var(--ini-img-foco) 25%;
-    --m: linear-gradient(180deg, transparent 0, rgba(0, 0, 0, 0.5) 8%, #000 19%, #000 58%, rgba(0, 0, 0, 0.8) 70%, rgba(0, 0, 0, 0.46) 82%, rgba(0, 0, 0, 0.16) 92%, transparent 100%); -webkit-mask-image: var(--m); mask-image: var(--m); }
-html[data-fp-ini="phone"] .fp-ini-phone:not(.has-now) .fp-ini-first .fp-ini-bg { --m: linear-gradient(180deg, transparent 0, rgba(0, 0, 0, 0.5) 8%, #000 19%, #000 72%, rgba(0, 0, 0, 0.82) 82%, rgba(0, 0, 0, 0.46) 91%, rgba(0, 0, 0, 0.16) 97%, transparent 100%); }
-/* só um véu curto por trás do texto, que acaba nos botões: segura a leitura quando a foto é clara */
-html[data-fp-ini="phone"] .fp-ini-first .fp-ini-panel::before { inset: 40px 0 0; bottom: 0; background: linear-gradient(180deg, rgba(var(--fp-bg-rgb), 0) 0, rgba(var(--fp-bg-rgb), 0.2) 45px, rgba(var(--fp-bg-rgb), 0.44) 84px, rgba(var(--fp-bg-rgb), 0.46) 125px, rgba(var(--fp-bg-rgb), 0.26) 175px, rgba(var(--fp-bg-rgb), 0) 100%); }
-html[data-fp-ini="phone"] .fp-ini-first .fp-ini-panel { text-shadow: 0 1px 3px rgba(0, 0, 0, 0.55), 0 0 18px rgba(0, 0, 0, 0.45); }
-html[data-fp-ini="phone"] .fp-ini-first .fp-ini-panel button { text-shadow: none; }
+    --m: linear-gradient(180deg, transparent 0, rgba(0, 0, 0, 0.5) 8%, #000 19%, #000 95%, transparent 100%); -webkit-mask-image: var(--m); mask-image: var(--m); }
+/* o degradê para preto começa no título e acaba nos botões, com uma curva suave (treze passos) para não se ver nenhuma linha entre a foto e o preto; por estar preso ao texto, desce com ele quando o título ocupa duas linhas */
+html[data-fp-ini="phone"] .fp-ini-first .fp-ini-panel::before { inset: 118px 0 0; bottom: 0; background: linear-gradient(180deg, rgba(var(--fp-bg-rgb), 0) 0%, rgba(var(--fp-bg-rgb), 0.02) 8.3%, rgba(var(--fp-bg-rgb), 0.074) 16.7%, rgba(var(--fp-bg-rgb), 0.156) 25%, rgba(var(--fp-bg-rgb), 0.259) 33.3%, rgba(var(--fp-bg-rgb), 0.376) 41.7%, rgba(var(--fp-bg-rgb), 0.5) 50%, rgba(var(--fp-bg-rgb), 0.624) 58.3%, rgba(var(--fp-bg-rgb), 0.741) 66.7%, rgba(var(--fp-bg-rgb), 0.844) 75%, rgba(var(--fp-bg-rgb), 0.926) 83.3%, rgba(var(--fp-bg-rgb), 0.98) 91.7%, rgba(var(--fp-bg-rgb), 1) 100%); }
+html[data-fp-ini="phone"] .fp-ini-first .fp-ini-panel :is(.fp-ini-title, .fp-ini-meta) { text-shadow: 0 0 2px rgba(0, 0, 0, 0.7), 0 1px 5px rgba(0, 0, 0, 0.6); }
+html[data-fp-ini="phone"] .fp-ini-first .fp-ini-panel .fp-ini-tag { text-shadow: 0 0 2px rgba(0, 0, 0, 0.9), 0 0 4px rgba(0, 0, 0, 0.8), 0 0 10px rgba(0, 0, 0, 0.75), 0 0 16px rgba(0, 0, 0, 0.6); }
