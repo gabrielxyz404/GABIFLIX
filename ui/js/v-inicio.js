@@ -1,5 +1,5 @@
 // Início das apps («A · Cinema»): o primeiro ecrã é o destaque (carrossel de 5 recomendações) com os logótipos dos serviços e o que ficou a meio por cima da imagem;
-// no telemóvel o que ficou a meio é um carrossel nesse ecrã e não há nada por baixo; no Mac e no tablet segue a fila inteira de «Continuar a ver». Estilos em css/inicio.css, css/mac.css e css/inicio-a.css (tudo sob .fp-ini).
+// no telemóvel o que ficou a meio é um carrossel nesse ecrã; no Mac e no tablet é um cartão ao lado dos serviços (três linhas à vista, o resto a rolar). Não há nada por baixo. Estilos em css/inicio.css, css/mac.css e css/inicio-a.css (tudo sob .fp-ini).
 (function (w) {
     'use strict';
     var FP = w.FP, el = FP.el;
@@ -96,47 +96,27 @@
             svcTrack.appendChild(b); svcBtns.push({ b: b, c: s.color });
         });
         svcSec.appendChild(svcTrack);
-        // ---- Continuar a ver em fila, por baixo do destaque (Mac e tablet; no telemóvel é o carrossel do primeiro ecrã) ----
-        var cwSec = el('section', 'fp-ini-sec fp-nv-cw'); cwSec.hidden = true; cwSec.setAttribute('aria-label', FP.t('Continuar a ver'));
-        cwSec.appendChild(el('h2', 'fp-ini-h', FP.t('Continuar a ver')));
-        var cwBox = el('div', 'fp-ini-track fp-ini-cw'); cwSec.appendChild(cwBox);
-        var cwNodes = {};   // a fila só muda o que mudou: os cartões que já lá estão ficam (a imagem não volta a esmaecer, o dedo e o foco não se perdem)
-        function paintContinue() {
-            var list = FP.store.continueItems().slice(0, 12), want = {};
-            list.forEach(function (it) { want[it._id] = 1; });
-            Object.keys(cwNodes).forEach(function (id) { if (!want[id]) { cwNodes[id].remove(); delete cwNodes[id]; } });
-            var ref = cwBox.firstChild;
-            list.forEach(function (it) {
-                var n = cwNodes[it._id];
-                if (n) FP.continueUpdate(n, it); else n = cwNodes[it._id] = FP.continueCard(it);
-                if (n === ref) ref = ref.nextSibling; else cwBox.insertBefore(n, ref);
-            });
-            cwSec.hidden = !list.length; page.classList.toggle('has-cw', !!list.length);
-        }
-        if (mac) { paintContinue(); later(FP.on('library', paintContinue)); }
 
-        // ---- o que ficou a meio, por cima do destaque: no telemóvel um carrossel (um cartão de cada vez), no Mac até três linhas ----
+        // ---- o que ficou a meio, por cima do destaque: no telemóvel um carrossel (um cartão de cada vez), no Mac três linhas à vista e o resto a rolar no próprio cartão ----
         var now = el('section', 'fp-ini-now'), nowSig = ''; now.hidden = true; now.setAttribute('aria-labelledby', 'fp-ini-now-h');
         var nowH = el('h2', 'fp-ini-now-h', FP.t('Continuar a ver')); nowH.id = 'fp-ini-now-h'; now.appendChild(nowH);
         var nowBox = el('div', 'fp-ini-now-list'); now.appendChild(nowBox);
         function paintNow() {
-            var list = FP.store.continueItems().slice(0, mac ? 3 : 12), k = list.map(function (it) { var c = FP.store.card(it); return [it._id, c.line2, Math.round(c.pct), FP.nm({ id: it._id, name: it.name })].join('~'); }).join('|');
+            var list = FP.store.continueItems().slice(0, 12), k = list.map(function (it) { var c = FP.store.card(it); return [it._id, c.line2, Math.round(c.pct), FP.nm({ id: it._id, name: it.name })].join('~'); }).join('|');
             now.hidden = !list.length; page.classList.toggle('has-now', !!list.length);
             if (k === nowSig) { [].forEach.call(nowBox.children, function (n, i) { n._it = list[i]; selo(n); }); return; }   // a biblioteca troca os objetos: a linha guarda o atual
             var had = nowBox.contains(document.activeElement) ? [].indexOf.call(nowBox.children, document.activeElement) : -1;
-            var x = nowBox.scrollLeft;
+            var x = nowBox.scrollLeft, y = nowBox.scrollTop;
             nowSig = k; nowBox.textContent = '';
             list.forEach(function (it) { nowBox.appendChild(nowRow(it)); selo(nowBox.lastChild); });
-            nowBox.classList.toggle('is-many', list.length > 1); nowBox.scrollLeft = x;
+            nowBox.classList.toggle('is-many', list.length > 1); nowBox.scrollLeft = x; nowBox.scrollTop = y;
             if (had >= 0 && nowBox.children.length) nowBox.children[Math.min(had, nowBox.children.length - 1)].focus();
         }
-        // o selo «1/3» das séries, que no telemóvel só existia na fila de baixo, passa para a miniatura do carrossel
-        function selo(n) { if (!mac) FP.progressBadge(n.firstChild, n._it); }
+        function selo(n) { FP.progressBadge(n.firstChild, n._it); }   // o selo «1/3» das séries, na miniatura
         paintNow(); later(FP.on('library', paintNow));
 
         var first = el('div', 'fp-ini-first'); first.appendChild(heroEl); first.appendChild(svcSec); first.appendChild(now); page.appendChild(first);
-        if (mac) page.appendChild(cwSec);
-        if (mac) {   // Mac: ← → ↑ ↓ andam pelo destaque, pelos serviços e pelas capas de Continuar a ver; Enter abre. O mosaico só cresce com o foco do teclado enquanto a última interação foi do teclado
+        if (mac) {   // Mac: ← → ↑ ↓ andam pelo destaque, pelos serviços e pelas linhas de Continuar a ver; Enter abre. O mosaico só cresce com o foco do teclado enquanto a última interação foi do teclado
             var svcs = [].slice.call(svcTrack.querySelectorAll('.fp-ini-svc')), gridIndex = 0;
             svcs.forEach(function (b, i) { b.addEventListener('focus', function () { gridIndex = i; }); });
             var kbdOn = function (e) { if (e.key === 'Tab' || e.key.indexOf('Arrow') === 0) page.classList.add('is-kbd'); };
@@ -145,7 +125,7 @@
                 if (!page.isConnected || e.metaKey || e.ctrlKey || e.altKey || e.shiftKey || e.key.indexOf('Arrow') !== 0) return;
                 var t = e.target; if (t && (t.tagName === 'INPUT' || t.isContentEditable)) return;
                 if (page.querySelector('.fp-menu:not([hidden])') || document.querySelector('.fp-sur')) return;   // com o menu aberto, as setas são do menu
-                var rs = [[].slice.call(heroEl.querySelectorAll('.fp-ini-btn:not(:disabled)')).filter(function (b) { return b.offsetParent !== null; }), svcs, [].slice.call(now.querySelectorAll('.fp-ini-nowrow')).filter(function (b) { return b.offsetParent !== null; }), [].slice.call(cwSec.querySelectorAll('.fp-nv-wide'))].filter(function (r) { return r.length; });
+                var rs = [[].slice.call(heroEl.querySelectorAll('.fp-ini-btn:not(:disabled)')).filter(function (b) { return b.offsetParent !== null; }), svcs].concat([].slice.call(now.querySelectorAll('.fp-ini-nowrow')).filter(function (b) { return b.offsetParent !== null; }).map(function (b) { return [b]; })).filter(function (r) { return r.length; });
                 var ae = document.activeElement, r = -1, i = -1, k;
                 for (k = 0; k < rs.length; k++) { i = rs[k].indexOf(ae); if (i >= 0) { r = k; break; } }
                 if (r < 0) { e.preventDefault(); var h = rs[1] || rs[0]; if (h) h[Math.max(0, Math.min(h.length - 1, gridIndex))].focus(); return; }
@@ -274,7 +254,7 @@
     // ---------- destaque ----------
     function hero(mac) {
         var box = el('section', 'fp-ini-hero is-loading'); box.setAttribute('aria-label', FP.t('Destaque')); box.setAttribute('aria-roledescription', 'carrossel'); box.setAttribute('data-fp', 'ini-hero');
-        var picks = FP.homeServices.visible().slice(0, 5), N = picks.length, idx = -1, timer = 0, busy = 0, first = true, steps = 0, onScreen = true, touching = false;   // carrossel de até 5 destaques (os primeiros serviços escolhidos)
+        var picks = FP.homeServices.visible().slice(0, 5), N = picks.length, idx = -1, timer = 0, busy = 0, first = true, steps = 0, onScreen = true, touching = false, stopped = false;   // carrossel de até 5 destaques (os primeiros serviços escolhidos)
         var slides = picks.map(function (s) { return { s: s, p: null }; });
         var stage = el('div', 'fp-ini-stage'); box.appendChild(stage);
         var pager = el('div', 'fp-ini-pager'), pts = []; pager.setAttribute('role', 'group'); pager.setAttribute('aria-label', FP.t('Escolher destaque'));
@@ -379,16 +359,16 @@
             })(i);
         }
         function emptyHero() { var p = el('div', 'fp-ini-panel'); p.appendChild(el('span', 'fp-ini-tag', 'FramePlay')); p.appendChild(el('h2', 'fp-ini-title', FP.t('Escolhe um serviço'))); return p; }
-        // roda de 8 em 8 s e pára depois de uma volta inteira (volta ao primeiro e fica); um toque, o rato ou as setas pedem uma volta nova. Só há relógio com o destaque
-        // à vista: escondida a janela ou fora do ecrã, não há temporizador nenhum (retoma ao voltar). Quieto com o rato (só ecrãs com rato: no toque o :hover fica preso
+        // roda de 8 em 8 s; no telemóvel e no tablet pára depois de uma volta inteira (volta ao primeiro e fica) e um toque pede uma volta nova; no Mac e no Windows não pára. Só há relógio com o destaque
+        // à vista: escondida a janela ou fora do ecrã, não há temporizador nenhum (retoma ao voltar). Quieto com o rato em cima dos botões do destaque (não da imagem, que enche a janela: o rato estava sempre em cima e nunca mudava; no toque o :hover fica preso
         // no último sítio tocado e parava o destaque para sempre), o dedo em baixo, o foco do teclado ou o menu aberto.
         var reduced = function () { return w.matchMedia && w.matchMedia('(prefers-reduced-motion: reduce)').matches; };
         var canHover = w.matchMedia ? w.matchMedia('(hover: hover)') : null;
         function kbdFocus() { try { return !!box.querySelector(':focus-visible'); } catch (e) { return box.contains(document.activeElement); } }   // só o foco do teclado (um toque num botão deixa-o focado e parava o destaque)
-        function held() { return touching || (canHover && canHover.matches && box.matches(':hover')) || kbdFocus() || !!document.querySelector('.fp-ini-top .fp-menu:not([hidden])'); }
+        function held() { return touching || (canHover && canHover.matches && !!box.querySelector('.fp-ini-actions:hover')) || kbdFocus() || !!document.querySelector('.fp-ini-top .fp-menu:not([hidden])'); }
         function arm() {
             clearTimeout(timer); timer = 0;
-            if (N < 2 || steps >= N || reduced() || document.hidden || !onScreen || !box.isConnected) return;
+            if (N < 2 || stopped || (steps >= N && !(canHover && canHover.matches)) || reduced() || document.hidden || !onScreen || !box.isConnected) return;
             timer = setTimeout(function () {
                 timer = 0;
                 if (!box.isConnected) return;
@@ -417,7 +397,7 @@
         box.addEventListener('pointercancel', function () { down = false; touching = false; }, { passive: true });
         box.addEventListener('click', function (e) { if (Date.now() - swiped < 400) { e.preventDefault(); e.stopPropagation(); } }, true);
         go(0, 1, false); restart();
-        box._stop = function () { clearTimeout(timer); timer = 0; steps = N; if (later_rm) later_rm(); document.removeEventListener('visibilitychange', onVis); if (heroIO) heroIO.disconnect(); if (box._ro) box._ro.disconnect(); busy++; slides.forEach(function (o) { if (o.sl && o.sl._off) o.sl._off(); }); var cur = stage.querySelector('.fp-ini-slide:not(.is-next)'); if (cur && cur._off) cur._off(); };
+        box._stop = function () { stopped = true; clearTimeout(timer); timer = 0; steps = N; if (later_rm) later_rm(); document.removeEventListener('visibilitychange', onVis); if (heroIO) heroIO.disconnect(); if (box._ro) box._ro.disconnect(); busy++; slides.forEach(function (o) { if (o.sl && o.sl._off) o.sl._off(); }); var cur = stage.querySelector('.fp-ini-slide:not(.is-next)'); if (cur && cur._off) cur._off(); };
         return box;
     }
 })(window);

@@ -1,5 +1,5 @@
 #!/bin/bash
-# (cada mudança em mac/ na main volta a compilar e publica a release «mac»)
+# (cada mudança em mac/ na main volta a compilar e publica a release «mac»; sem máquina livre no GitHub, basta voltar a tentar)
 # Monta o FramePlay.app para Mac (Apple Silicon) — roda no GitHub Actions (macOS).
 set -euo pipefail
 cd "$(dirname "$0")"

@@ -159,7 +159,7 @@ public class TvSearchActivity extends TvBase {
 
     /** com resultados na grelha e a pessoa à espera deles: o foco entra no primeiro título */
     private void focusGridIfReady() {
-        if (!focusWhenResults || adapter.getItemCount() == 0) return;
+        if (!focusWhenResults || phase == 0 || adapter.getItemCount() == 0) return;   // phase 0: na grelha ainda estão os resultados da pesquisa anterior
         focusWhenResults = false;
         focusGridFirst(0);
     }
@@ -183,22 +183,27 @@ public class TvSearchActivity extends TvBase {
     private void search() {
         String q = input.getText().toString().trim();
         final int my = ++seq;
-        if (q.length() < 2) { shown = new java.util.ArrayList<>(); setPerson(null); phase = 0; adapter.set(null); status.setText(""); return; }
+        if (q.length() < 2) { shown = new java.util.ArrayList<>(); setPerson(null); phase = 0; grid.setAlpha(1f); adapter.set(null); status.setText(""); return; }
         status.setText(Tr.t("A procurar…"));
+        phase = 0;
+        grid.setAlpha(adapter.getItemCount() > 0 ? 0.35f : 1f);   // os resultados anteriores ficam apagados até chegarem os novos, todos de uma vez
         final Set<String> lids = new HashSet<>();
+        final java.util.concurrent.atomic.AtomicReference<List<JSONObject>> here = new java.util.concurrent.atomic.AtomicReference<>();
         final List<JSONObject> raws = java.util.Collections.synchronizedList(new java.util.ArrayList<>()), cineFound = new java.util.ArrayList<>();
         Net.async(() -> {
-            // 1) nos catálogos do FramePlay, pelo nome em português (aparece já, sem esperar o Cinemeta); 2) no Cinemeta, para o resto
+            // 1) nos catálogos do FramePlay, pelo nome em português; 2) no Cinemeta, para o resto. Aparece tudo junto no fim; só se demorar mais de WAIT_MS é que os do FramePlay aparecem antes
             List<JSONObject> local = LocalSearch.search(LocalSearch.index(), q, 40);
             for (JSONObject l : local) lids.add(l.optString("id"));
-            if (!local.isEmpty()) Net.MAIN.post(() -> {
-                if (my != seq || !alive()) return;
+            here.set(local);
+            if (!local.isEmpty()) Net.MAIN.postDelayed(() -> {
+                if (my != seq || !alive() || phase != 0) return;
+                grid.setAlpha(1f);
                 setPerson(null);
                 show(local, q);
                 phase = 1;
                 refreshStatus();
                 focusGridIfReady();
-            });
+            }, WAIT_MS);
             // 3) o addon TMDB pesquisa nos nomes da língua da app («a besta» -> «Beast»), ao mesmo tempo que o Cinemeta; ordem: local, TMDB, Cinemeta
             final java.util.concurrent.atomic.AtomicReference<List<JSONObject>> tm = new java.util.concurrent.atomic.AtomicReference<>();
             Thread tt = new Thread(() -> tm.set(Conta.tmdbSearch(LocalSearch.splitYear(q)[0], Tr.lang(), u -> Net.get(u, 8000), raws)), "gf-tmdb");
@@ -209,9 +214,11 @@ public class TvSearchActivity extends TvBase {
             return LocalSearch.merge(LocalSearch.merge(local, tm.get()), cine);
         }, (list, err) -> {
             if (my != seq || !alive()) return;
-            if (list == null) {   // falhou (sem internet, servidor parado): diz isso em vez de "nada encontrado", e mantém o que já apareceu da busca local
-                if (!shown.isEmpty()) { phase = 3; refreshStatus(); }
-                else { phase = 0; status.setText(Tr.t("Não foi possível pesquisar. Verifica a ligação à internet.")); }
+            grid.setAlpha(1f);
+            if (list == null) {   // falhou (sem internet, servidor parado): diz isso em vez de "nada encontrado", e mostra os da busca local
+                List<JSONObject> own = here.get();
+                if (own != null && !own.isEmpty()) { if (phase == 0) { setPerson(null); show(own, q); } phase = 3; refreshStatus(); focusGridIfReady(); }
+                else { phase = 0; shown = new java.util.ArrayList<>(); setPerson(null); adapter.set(null); status.setText(Tr.t("Não foi possível pesquisar. Verifica a ligação à internet.")); }
                 return;
             }
             list = LocalSearch.clean(list, q, lids, LocalSearch.POSTER_FAILED);
@@ -220,6 +227,7 @@ public class TvSearchActivity extends TvBase {
             synchronized (cineFound) { cine = new java.util.ArrayList<>(cineFound); }
             LocalSearch.Person p = LocalSearch.person(raw, LocalSearch.splitYear(q)[0]);
             boolean onGrid = grid.hasFocus();
+            setPerson(null);   // a pessoa da pesquisa anterior
             show(list, q);
             if (p != null) {
                 LocalSearch.Split s = LocalSearch.split(p, shown, cine, lids, q);
@@ -235,6 +243,7 @@ public class TvSearchActivity extends TvBase {
         });
     }
 
+    private static final long WAIT_MS = 6000;
     private List<JSONObject> shown = new java.util.ArrayList<>();
     private String shownQ = "";
     private final Runnable resort = () -> {

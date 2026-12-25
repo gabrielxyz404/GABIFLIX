@@ -23,13 +23,8 @@ def ctx_for(b, prof, w, h, dpr):
             c.route(f"https://{host}/**", lambda r: r.continue_())
     return c
 def fila_cw(pg):
-    """A fila «Continuar a ver» fica abaixo do primeiro ecrã e as capas são lazy (o WebKit só as pede ao chegar perto): desliza até lá, espera por elas e volta ao topo."""
-    pg.wait_for_selector(".fp-nv-cw .fp-nv-wide", state="attached", timeout=25000)
-    pg.evaluate("document.querySelector('.fp-nv-cw').scrollIntoView({block:'center'})")
-    try: pg.wait_for_selector(".fp-nv-wide img.is-ready", timeout=25000)
-    except Exception:
-        print("INFO capas:", pg.evaluate("[scrollY, innerHeight, [].map.call(document.querySelectorAll('.fp-nv-wide'), function(c){var r=c.getBoundingClientRect(), i=c.querySelector('img'); return [Math.round(r.top), Math.round(r.height), i && i.complete, i && i.naturalWidth, i && i.getAttribute('src')]})]"), flush=True); raise
-    pg.evaluate("window.scrollTo(0,0)")
+    """O que ficou a meio está só no cartão do primeiro ecrã: espera pelas miniaturas."""
+    pg.wait_for_selector(".fp-ini-nowrow img", timeout=25000)
 def lum(c):
     f = lambda v: (v / 255 / 12.92) if v / 255 <= 0.03928 else (((v / 255) + 0.055) / 1.055) ** 2.4
     return 0.2126 * f(c[0]) + 0.7152 * f(c[1]) + 0.0722 * f(c[2])
@@ -94,9 +89,9 @@ with sync_playwright() as p:
             pg.evaluate("document.querySelector('.fp-ini-hero')._stop()")
             pg.wait_for_function("(function(){var i=document.querySelector('.fp-ini-bg');return i&&i.complete&&i.naturalWidth>0})()", timeout=25000); pg.wait_for_timeout(2000)
             m = pg.evaluate(M); names = [s[0] for s in m["secs"]]
-            want = ["Destaque", "Os teus serviços", "Continuar a ver"] + (["Continuar a ver"] if prof == "mac" else [])   # no telemóvel o que ficou a meio é só o carrossel do primeiro ecrã; no Mac segue a fila inteira
+            want = ["Destaque", "Os teus serviços", "Continuar a ver"]   # o que ficou a meio é só o do primeiro ecrã (carrossel no telemóvel, cartão no Mac)
             check(f"{t}: destaque, serviços, o que ficou a meio e Continuar a ver, pela ordem 2{N}, e nada das filas antigas (Top 10, em alta, por serviço, cinemas)", names == want and m["rows"] == 0, [names, m["rows"]])
-            check(f"{t}: 5 destaques (pontos), 9 serviços com logótipo e Continuar a ver", m["pg"] == 5 and m["svcs"] == 9 and m["logos"] == 9 and (m["cw"] >= 1 if prof == "mac" else m["cw"] == 0 and pg.locator(".fp-ini-nowrow").count() >= 2 and pg.locator(".fp-sur-card, [data-fp=ini-more]").count() == 0), [m["pg"], m["svcs"], m["logos"], m["cw"]])
+            check(f"{t}: 5 destaques (pontos), 9 serviços com logótipo e Continuar a ver", m["pg"] == 5 and m["svcs"] == 9 and m["logos"] == 9 and (m["cw"] == 0 and pg.locator(".fp-ini-nowrow").count() >= (1 if prof == "mac" else 2) and pg.locator(".fp-sur-card, [data-fp=ini-more]").count() == 0), [m["pg"], m["svcs"], m["logos"], m["cw"]])
             alt = m["bgRect"][3] / m["heroH"]; topo = m["bgRect"][1] / m["heroH"]
             check(f"{t}: a imagem do destaque vai de lado a lado (cover); no Mac cobre o destaque todo, no telemóvel é mais baixa (8 % a 62 %) sobre a cor do filme", m["bgOk"] and m["fit"] == "cover" and m["bgRect"][0] <= 0 and m["bgRect"][0] + m["bgRect"][2] >= m["heroW"] and (abs(alt - 0.54) < 0.01 and abs(topo - 0.08) < 0.01 and pg.locator(".fp-ini-slide:not(.is-next) .fp-ini-tom").count() == 1 if prof == "phone" else m["bgRect"][1] == 0 and m["bgRect"][3] == m["heroH"]), [m["bgRect"], m["heroW"], m["heroH"], m["fit"], m["heroBg"]])
             check(f"{t}: sem rolagem lateral, topo fixo colado ao cimo, sem desfoque, só o nome (sem cubo) e sem lupa (a pesquisa está na barra de baixo)", m["sx"] <= 0 and m["pos"] == "fixed" and m["y"] == 0 and m["bf"] == "none" and not m["cube"] and m["wm"] == "FramePlay" and not m["lupa"], [m["sx"], m["pos"], m["bf"], m["wm"]])
@@ -133,8 +128,7 @@ with sync_playwright() as p:
             check(f"{t}: texto do painel legível (contraste do branco, p90: {cr:.1f} >= 4,5)", cr >= 4.5, [round(l90, 3)])
             if prof == "phone": fila_e_carrossel(pg, c, t)
             if prof == "mac":
-                pg.evaluate("window.scrollTo(0, 500)"); pg.wait_for_timeout(1000); m2 = pg.evaluate(M)
-                check(f"{t}: rolado, o topo escurece por trás do nome (degradê que desvanece, sem faixa nem caixa)", float(m2["topOp"]) == 1, [m2["topOp"], m2["topBg"]]); pg.screenshot(path=f"{OUT}/inicio-mac-rolada.png")
+                sh = pg.evaluate("[document.scrollingElement.scrollHeight, innerHeight]"); check(f"{t}: nada por baixo do primeiro ecrã", sh[0] <= sh[1] + 1, sh)
             if prof == "mac":   # D12: topo com o nome à esquerda, a pesquisa ao centro (⌘F) e o menu à direita; serviços em mosaicos iguais todos à vista, sem imagens cozidas
                 tp = pg.evaluate("""(function(){var r=function(s){var e=document.querySelector(s);return e?e.getBoundingClientRect():null},lg=r('.fp-ini-logo'),f=r('.fp-ini-find'),mb=r('.fp-ini-menubtn'),tr=document.querySelector('.fp-ini-svcs'),sv=[].slice.call(document.querySelectorAll('.fp-ini-svc')).map(function(e){return Math.round(e.getBoundingClientRect().width)});
                   var k=document.querySelector('.fp-ini-find-k');
@@ -147,7 +141,7 @@ with sync_playwright() as p:
                 pg.mouse.move(700, 200); pg.keyboard.press("ArrowRight"); pg.wait_for_timeout(150); a1 = act(); pg.keyboard.press("ArrowRight"); pg.wait_for_timeout(100); a2 = act()
                 check(f"{t}: setas: a primeira dá foco a um serviço e → avança na fila ({a1} -> {a2})", bool(a1) and a1 != a2 and pg.evaluate("!!document.activeElement.closest('.fp-ini-svcs')"), [a1, a2])
                 pg.keyboard.press("ArrowDown"); pg.wait_for_timeout(250); inn = pg.evaluate("!!document.activeElement.closest('.fp-ini-now')")
-                pg.keyboard.press("ArrowDown"); pg.wait_for_timeout(250); inw = inn and pg.evaluate("!!document.activeElement.closest('.fp-nv-cw')")
+                pg.keyboard.press("ArrowDown"); pg.wait_for_timeout(250); inw = inn and pg.evaluate("!!document.activeElement.closest('.fp-ini-now')")
                 pg.keyboard.press("ArrowUp"); pg.wait_for_timeout(250); pg.keyboard.press("ArrowUp"); pg.wait_for_timeout(250); ins = pg.evaluate("!!document.activeElement.closest('.fp-ini-svcs')")
                 pg.keyboard.press("ArrowUp"); pg.wait_for_timeout(250); inh = pg.evaluate("!!document.activeElement.closest('.fp-ini-hero')")
                 check(f"{t}: setas: ↓ vai a Continuar a ver, ↑ volta aos serviços e depois ao destaque", inw and ins and inh, [inw, ins, inh])

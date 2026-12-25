@@ -60,11 +60,11 @@ def run():
         row, fila, carrossel = "[data-fp=mt-row][data-id=ID]", "[data-fp=continue][data-id=ID]", "[data-fp=now][data-id=ID]"   # no telemóvel o Continuar a ver do Início é o carrossel
         for prof, w in (("phone", 412), ("phone", 360), ("mac", 0)):
             tag = ("tel%d" % w) if prof == "phone" else "mac"
-            cw = carrossel if prof == "phone" else fila
+            cw = carrossel   # em todos: no Mac é o cartão ao lado dos serviços
             if OLD and w != 360:
                 ctx, st, _ = ctx_for(b, prof, w or 412); pg = ctx.new_page()
                 go(pg, OLD, "#/library", row.replace("ID", "tt0944947")); pg.screenshot(path=OUT + "/maistarde-%s-antes.png" % tag)
-                go(pg, OLD, "#/", fila.replace("ID", "tt0944947")); pg.locator(".fp-ini-cw").scroll_into_view_if_needed(); pg.wait_for_timeout(700); pg.screenshot(path=OUT + "/inicio-%s-antes.png" % tag); ctx.close()
+                go(pg, OLD, "#/", (fila + "," + carrossel).replace("ID", "tt0944947") + " >> visible=true"); pg.wait_for_timeout(700); pg.screenshot(path=OUT + "/inicio-%s-antes.png" % tag); ctx.close()
             ctx, st, asked = ctx_for(b, prof, w or 412); pg = ctx.new_page(); pg.on("pageerror", lambda e: errs.append(str(e)[:200]))
             go(pg, BASE, "#/library", row.replace("ID", "tt0944947"), 2500); pg.screenshot(path=OUT + "/maistarde-%s-depois.png" % tag)
             s = {i: selo(pg, row, i) for i in ("tt0944947", "tt0000301", "tt0000302", "tt0000303", "tt0816692")}
@@ -78,7 +78,6 @@ def run():
                 check(tag + ": o selo não toca no «…»", over == 0, over)
             check(tag + ": um pedido por série, no máximo", len(asked) == len(set(asked)), asked)
             go(pg, BASE, "#/", cw.replace("ID", "tt0944947"))
-            if prof == "mac": pg.locator(".fp-ini-cw").scroll_into_view_if_needed()
             pg.wait_for_timeout(900); pg.screenshot(path=OUT + "/inicio-%s-depois.png" % tag)
             check(tag + ": Continuar a ver com selo", selo(pg, cw, "tt0944947") == ["1/3", False], selo(pg, cw, "tt0944947"))
             go(pg, BASE, "#/detail/series/tt0944947", "[data-fp=season-mark]"); pg.click("[data-fp=season-mark]"); pg.wait_for_selector("[data-fp=season-undo]"); pg.wait_for_timeout(600)
