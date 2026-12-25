@@ -13,6 +13,9 @@ html[data-fp-route="servico"][data-fp-svc][data-fp-marca="marvel"] { --sb: #1306
 html[data-fp-route="servico"][data-fp-svc] { --fp-bg: var(--sb); --fp-bg-rgb: var(--sb-rgb); background-color: var(--sb) !important; }
 html[data-fp-route="servico"][data-fp-svc]:not([data-fp-app="mac"]) body::after { display: none; }
 
+/* a imagem anterior fica por baixo enquanto a nova aparece */
+html[data-fp-svc] .fp-svcpage .fp-hero-bg.is-velha { z-index: 0; }
+
 /* capas, botões e número do Top 10 */
 html[data-fp-svc] .fp-svcpage .fp-poster { border-radius: var(--rp); }
 html[data-fp-svc] .fp-svcpage .fp-row-track.is-wide { grid-auto-columns: clamp(11.75rem, 19vw, 16.5rem); }
@@ -20,8 +23,6 @@ html[data-fp-svc="hbo"] .fp-svcpage .fp-hero-btn { border-radius: 0 !important; 
 html[data-fp-svc="appletv"] .fp-svcpage .fp-hero-btn { border-radius: 26px !important; }
 html[data-fp-svc="appletv"] .fp-svcpage .fp-row { margin-bottom: 2.1rem; }
 html[data-fp-svc="hbo"] .fp-svcpage .fp-row-title { padding-top: 14px; border-top: 1px solid rgba(255, 255, 255, 0.28); }
-html[data-fp-svc="hbo"] .fp-svcpage .fp-hero-bg { filter: saturate(0.55) contrast(1.12); }
-html[data-fp-svc="cinemateca"] .fp-svcpage .fp-hero-bg { filter: sepia(0.55) saturate(0.9); }
 html[data-fp-svc="cinemateca"] .fp-svcpage .fp-row-track .fp-poster { padding: 3px; border-color: #e8dcc0; background: #e8dcc0; }
 /* Top 10: o número por baixo da capa, na cor do serviço */
 html[data-fp-route="servico"][data-fp-svc] .fp-svcpage .fp-top10-item { flex-direction: column-reverse; align-items: flex-start; gap: 6px; }
@@ -38,8 +39,10 @@ html[data-fp-route="servico"][data-fp-svc="hbo"] .fp-svcpage .fp-ctab { border-r
 html[data-fp-route="servico"][data-fp-svc="clarovideo"] .fp-svcpage .fp-ctab { border-radius: 4px; }
 html[data-fp-route="servico"][data-fp-svc] .fp-svcpage .fp-ctabs.is-curta .fp-ctab.is-marca { display: none; }
 html[data-fp-route="servico"][data-fp-svc] .fp-svcpage .fp-ctab.is-active .fp-lg { filter: brightness(0); }
-/* o logótipo da Claro (sobre castanho-avermelhado) e o da Paramount+ (sobre azul) numa pastilha escura de cantos redondos, como na TV (box-shadow: não muda o tamanho nem a disposição) */
-html:is([data-fp-svc="clarovideo"], [data-fp-svc="paramount"]) .fp-vd-title img { border-radius: 4px; background: #0a0a12; box-shadow: 0 0 0 7px #0a0a12; }
+/* os logótipos da Claro (vermelho sobre castanho) e da Paramount+ (azul sobre azul) não se liam sobre a página: ficam a branco, sem pastilha */
+html:is([data-fp-svc="clarovideo"], [data-fp-svc="paramount"]) .fp-vd-title img { filter: brightness(0) invert(1) drop-shadow(0 1px 2px rgba(0, 0, 0, 0.45)); }
+/* os separadores sobre a imagem: uma sombra curta, para se lerem mesmo numa cena clara */
+html[data-fp-route="servico"][data-fp-svc] .fp-svc.has-hero .fp-vd-top:not(.is-solid) .fp-ctab:not(.is-active) { text-shadow: 0 1px 3px rgba(0, 0, 0, 0.65); }
 
 /* as filas correm até à borda do ecrã; a margem fica no início e no fim da fila. A secção da fila também vai até à borda: com content-visibility corta o que sai dela */
 html[data-fp-svc] .fp-svcpage { --fg: var(--vd-gut); }
@@ -55,6 +58,9 @@ html[data-fp-svc="clarovideo"] .fp-hero-motif { height: 46px; background: var(--
 html[data-fp-svc="disney"] .fp-svcpage .fp-ctab-body { background-image: radial-gradient(1.2px 1.2px at 12% 18%, #ffffffaa 98%, transparent), radial-gradient(1px 1px at 68% 7%, #ffffff77 98%, transparent), radial-gradient(1.4px 1.4px at 88% 42%, #ffffff88 98%, transparent), radial-gradient(1px 1px at 34% 66%, #ffffff66 98%, transparent), radial-gradient(1px 1px at 55% 33%, #ffffff55 98%, transparent); background-size: 220px 190px; }
 /* na Marvel não há céu estrelado: os pontos caíam em cima do título e dos anos */
 html[data-fp-svc="disney"][data-fp-marca="marvel"] .fp-svcpage .fp-ctab-body { background-image: none; }
+/* à volta das marcas também não: uma estrela sozinha entre os botões e as marcas parecia um defeito */
+.fp-marcas { isolation: isolate; }
+.fp-marcas::before { content: ""; position: absolute; z-index: -1; inset: -24px calc(-1 * var(--svc-gut, var(--vd-gut, 20px))) -4px; background: var(--sb); pointer-events: none; }
 
 /* marcas do Disney+ */
 .fp-marcas { position: relative; z-index: 2; display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; margin: 0 0 1.5rem; }
@@ -80,13 +86,14 @@ html[data-fp-svc="disney"][data-fp-marca="marvel"] .fp-svcpage .fp-ctab-body { b
     html:not([data-fp-app="mac"])[data-fp-svc] .fp-svc.has-hero .fp-vd-top:not(.is-solid) { background: none; }
     html:not([data-fp-app="mac"])[data-fp-svc] .fp-svc.has-hero .fp-vd-top:not(.is-solid) .fp-vd-chips-row { background: none; }
     html:not([data-fp-app="mac"])[data-fp-svc] .fp-svcpage .fp-svc.has-hero .fp-hero { height: clamp(500px, calc(69 * var(--vh)), 640px); margin: calc(-124px - var(--safe-area-inset-top, 0px)) calc(-1 * var(--vd-gut)) 22px; border-radius: 0; background: var(--sb); }
-    html:not([data-fp-app="mac"])[data-fp-svc] .fp-svcpage .fp-hero::before { content: ""; position: absolute; z-index: 1; left: 0; right: 0; top: 0; height: 300px; border-radius: 0; pointer-events: none; background: linear-gradient(180deg, rgba(var(--sb-rgb), 0.86) 0, rgba(var(--sb-rgb), 0.8) 60px, rgba(var(--sb-rgb), 0.68) 115px, rgba(var(--sb-rgb), 0.5) 155px, rgba(var(--sb-rgb), 0.3) 195px, rgba(var(--sb-rgb), 0.14) 240px, rgba(var(--sb-rgb), 0.04) 270px, rgba(var(--sb-rgb), 0) 100%); }
-    html:not([data-fp-app="mac"])[data-fp-svc] .fp-svcpage .fp-hero-inner.is-flat { z-index: 2; padding: 150px 20px 14px; background: linear-gradient(0deg, var(--sb) 0, rgba(var(--sb-rgb), 0.86) 45%, rgba(var(--sb-rgb), 0.6) 68%, rgba(var(--sb-rgb), 0) 100%); }
-    /* a serra e a diagonal veem-se: o degradê deixa passar um pouco da imagem no fundo e o motivo fica por cima dele (os botões ficam acima, com a margem) */
-    html:is([data-fp-svc="paramount"], [data-fp-svc="clarovideo"]):not([data-fp-app="mac"]) .fp-svcpage .fp-hero-motif { z-index: 3; }
-    html:is([data-fp-svc="paramount"], [data-fp-svc="clarovideo"]):not([data-fp-app="mac"]) .fp-svcpage .fp-hero-inner.is-flat { background: linear-gradient(0deg, rgba(var(--sb-rgb), 0.45) 0, rgba(var(--sb-rgb), 0.82) 45%, rgba(var(--sb-rgb), 0.6) 68%, rgba(var(--sb-rgb), 0) 100%); }
-    html[data-fp-svc="paramount"]:not([data-fp-app="mac"]) .fp-svcpage .fp-hero-inner.is-flat { padding-bottom: 58px; }
-    html[data-fp-svc="clarovideo"]:not([data-fp-app="mac"]) .fp-svcpage .fp-hero-inner.is-flat { padding-bottom: 46px; }
+    /* a imagem fica com as cores dela: em cima só um véu escuro e neutro para o relógio, o logótipo e os separadores; a cor do serviço entra só em baixo, onde a imagem acaba */
+    html:not([data-fp-app="mac"])[data-fp-svc] .fp-svcpage .fp-hero::before { content: ""; position: absolute; z-index: 1; left: 0; right: 0; top: 0; height: 240px; border-radius: 0; pointer-events: none; background: linear-gradient(180deg, rgba(8, 8, 12, 0.72) 0, rgba(8, 8, 12, 0.62) 70px, rgba(8, 8, 12, 0.52) 130px, rgba(8, 8, 12, 0.24) 185px, rgba(8, 8, 12, 0) 100%); }
+    /* mais baixa que o destaque: menos ampliada (via-se um terço da imagem, agora metade), a desvanecer para a cor do serviço por trás do texto */
+    html:not([data-fp-app="mac"])[data-fp-svc] .fp-svcpage .fp-hero-bg { top: 0; height: 76%; object-position: 60% 25%; -webkit-mask-image: linear-gradient(180deg, #000 58%, rgba(0, 0, 0, 0.6) 76%, transparent 100%); mask-image: linear-gradient(180deg, #000 58%, rgba(0, 0, 0, 0.6) 76%, transparent 100%); }
+    html:not([data-fp-app="mac"])[data-fp-svc] .fp-svcpage .fp-hero-inner.is-flat { z-index: 2; padding: 60px 20px 14px; background: none; }
+    /* a serra e a diagonal cortam a imagem onde ela acaba, por trás do texto */
+    html:is([data-fp-svc="paramount"], [data-fp-svc="clarovideo"]):not([data-fp-app="mac"]) .fp-svcpage .fp-hero-motif { z-index: 1; bottom: calc(24% - 1px); }
+    html:is([data-fp-svc="paramount"], [data-fp-svc="clarovideo"]):not([data-fp-app="mac"]) .fp-svcpage .fp-hero-bg { -webkit-mask-image: linear-gradient(180deg, #000 55%, rgba(0, 0, 0, 0.55) 100%); mask-image: linear-gradient(180deg, #000 55%, rgba(0, 0, 0, 0.55) 100%); }
     html:not([data-fp-app="mac"])[data-fp-svc] .fp-svcpage .fp-hero-inner.is-flat .fp-hero-badges { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
     html:not([data-fp-app="mac"])[data-fp-svc] .fp-svcpage .fp-hero-inner.is-flat .fp-hero-title { font-size: 40px; font-weight: 800; }
     html:not([data-fp-app="mac"])[data-fp-svc] .fp-svcpage .fp-hero-inner.is-flat .fp-hero-title.is-long { font-size: 32px; }
@@ -102,7 +109,7 @@ html[data-fp-route="servico"][data-fp-svc][data-fp-marca="marvel"] .fp-svcpage .
 @media (min-width: 701px) {
     html[data-fp-route="servico"][data-fp-svc] .fp-svcpage .fp-vd-title .fp-lg { max-height: 34px; }
     html[data-fp-route="servico"][data-fp-svc] .fp-svcpage .fp-hero { height: 520px; }
-    html[data-fp-route="servico"][data-fp-svc] .fp-svcpage .fp-hero::before { height: 240px; background: linear-gradient(180deg, rgba(var(--sb-rgb), 0.82) 0, rgba(var(--sb-rgb), 0.72) 40px, rgba(var(--sb-rgb), 0.56) 75px, rgba(var(--sb-rgb), 0.36) 110px, rgba(var(--sb-rgb), 0.2) 145px, rgba(var(--sb-rgb), 0.08) 185px, rgba(var(--sb-rgb), 0.02) 215px, rgba(var(--sb-rgb), 0) 100%); }
+    html[data-fp-route="servico"][data-fp-svc] .fp-svcpage .fp-hero::before { height: 240px; background: linear-gradient(180deg, rgba(8, 8, 12, 0.62) 0, rgba(8, 8, 12, 0.5) 45px, rgba(8, 8, 12, 0.28) 95px, rgba(8, 8, 12, 0.1) 160px, rgba(8, 8, 12, 0) 100%); }
     html[data-fp-route="servico"][data-fp-svc] .fp-svcpage .fp-hero-inner.is-flatm .fp-hero-badges { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
     html[data-fp-route="servico"][data-fp-svc] .fp-svcpage .fp-hero-inner.is-flatm .fp-hero-title { font-size: 64px; font-weight: 800; }
     html[data-fp-route="servico"][data-fp-svc] .fp-svcpage .fp-hero-inner.is-flatm .fp-hero-title.is-long { font-size: 50px; }
@@ -115,7 +122,7 @@ html[data-fp-route="servico"][data-fp-svc][data-fp-marca="marvel"] .fp-svcpage .
     html[data-fp-route="servico"][data-fp-svc] .fp-svcpage .fp-hero { margin-bottom: 8px; }
     html[data-fp-route="servico"][data-fp-svc] .fp-svcpage .fp-hero-inner.is-flatm { width: min(70%, 760px); }
     /* o título agora é mais largo e está mais baixo: a sombra da esquerda acompanha-o (texto legível mesmo sobre imagem branca) */
-    html[data-fp-route="servico"][data-fp-svc] .fp-svcpage .fp-hero::after { background: linear-gradient(90deg, rgba(var(--sb-rgb), 0.6) 0%, rgba(var(--sb-rgb), 0.6) 46%, rgba(var(--sb-rgb), 0.4) 54%, rgba(var(--sb-rgb), 0.15) 62%, rgba(var(--sb-rgb), 0) 70%), linear-gradient(0deg, var(--sb) 0, rgba(var(--sb-rgb), 0.45) 60px, rgba(var(--sb-rgb), 0) 220px); }
+    html[data-fp-route="servico"][data-fp-svc] .fp-svcpage .fp-hero::after { background: linear-gradient(90deg, rgba(8, 8, 12, 0.6) 0%, rgba(8, 8, 12, 0.56) 40%, rgba(8, 8, 12, 0.34) 52%, rgba(8, 8, 12, 0.12) 62%, rgba(8, 8, 12, 0) 70%), linear-gradient(0deg, var(--sb) 0, rgba(var(--sb-rgb), 0.45) 60px, rgba(var(--sb-rgb), 0) 220px); }
     html[data-fp-route="servico"][data-fp-svc] .fp-svcpage .fp-ctab { height: 40px; padding: 0 16px; text-shadow: none; }
 }
 @media (min-width: 701px) and (max-width: 1099px) {

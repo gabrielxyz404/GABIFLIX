@@ -1,0 +1,35 @@
+"""Página de um serviço: o destaque roda pelos primeiros títulos, espera quando ninguém o vê ou alguém está nos botões, desliza com o dedo, e a imagem não leva a cor do serviço.
+Uso: ENGINE=chromium|webkit BASE=http://localhost:8099 python3 servico_destaque.py"""
+import os, sys
+from playwright.sync_api import sync_playwright
+from common import new_ctx, collect_errors, BASE
+ENGINE = os.environ.get("ENGINE", "chromium"); EXE = os.environ.get("CHROME_EXE", ""); bad = []
+def check(n, ok, info=""):
+    print("OK   " if ok else "FALHA", n, str(info)[:300], flush=True)
+    if not ok: bad.append(n)
+RAPIDO = "(function(){var o=setTimeout;window.setTimeout=function(f,t){return o(f,t===8000?900:t)}})()"
+AUTH = "localStorage.setItem('fp.auth2', JSON.stringify({key:'fake-auth-key',email:'tester@example.com'}));localStorage.setItem('fp.auth', JSON.stringify({key:'fake-auth-key',email:'tester@example.com'}))"
+T = "(document.querySelector('.fp-hero-title')||{}).textContent"
+with sync_playwright() as p:
+    b = getattr(p, ENGINE).launch(**(dict(executable_path=EXE, args=["--no-sandbox"]) if EXE else {}))
+    for prof in ("phone", "mac"):
+        ctx, st = new_ctx(b, prof); ctx.add_init_script(AUTH); ctx.add_init_script(RAPIDO); pg = ctx.new_page(); errs = []; collect_errors(pg, errs)
+        def nomes(ms):
+            v = []
+            for _ in range(ms // 150): v.append(pg.evaluate(T)); pg.wait_for_timeout(150)
+            return v
+        for sv in ("prime", "hbo", "cinemateca", "paramount"):
+            pg.goto(f"{BASE}/ui/index.html#/servico/{sv}"); pg.wait_for_selector(".fp-hero-bg.is-ready", timeout=25000); v = nomes(7500); u = list(dict.fromkeys(v))
+            check(f"{prof} {sv}: o destaque roda por vários títulos", 3 <= len(u) <= 5, u)
+            check(f"{prof} {sv}: a foto sem filtro de cor", pg.evaluate("getComputedStyle(document.querySelector('.fp-hero-bg')).filter") == "none")
+            check(f"{prof} {sv}: nunca fica mais de uma imagem antiga", pg.locator(".fp-hero-bg").count() <= 2)
+        if prof == "mac":
+            pg.hover(".fp-hero-btn.is-primary"); pg.wait_for_timeout(500); a = pg.evaluate(T); pg.wait_for_timeout(2500); check("mac: com o rato no botão não muda", pg.evaluate(T) == a, [a, pg.evaluate(T)]); pg.mouse.move(5, 500)
+        pg.evaluate("window.scrollTo(0, 2000)"); pg.wait_for_timeout(700); a = pg.evaluate(T); pg.wait_for_timeout(2500); check(prof + ": fora do ecrã não muda", pg.evaluate(T) == a, a); pg.evaluate("window.scrollTo(0, 0)")
+        n = pg.evaluate("[document.querySelectorAll('.fp-ctab').length, (document.querySelectorAll('.fp-ctab')[1]).click()][0]"); pg.wait_for_timeout(2500); check(prof + ": mudar de separador pára a roda, sem erros", not errs, errs[:2]); ctx.close()
+    # deslizar com o dedo (só o gesto, sem esperar pela roda)
+    ctx, st = new_ctx(b, "phone"); ctx.add_init_script(AUTH); pg = ctx.new_page(); pg.goto(f"{BASE}/ui/index.html#/servico/prime"); pg.wait_for_selector(".fp-hero-bg.is-ready", timeout=25000); a = pg.evaluate(T)
+    G = """d=>{const h=document.querySelector('.fp-hero'),e=(t,x)=>{const ev=new Event(t,{bubbles:true});const p=[{clientX:x,clientY:300}];ev.touches=t==='touchend'?[]:p;ev.changedTouches=p;h.dispatchEvent(ev)};e('touchstart',200);e('touchend',200+d)}"""
+    pg.evaluate(G, -120); pg.wait_for_timeout(1500); c = pg.evaluate(T); pg.evaluate(G, 120); pg.wait_for_timeout(1500); d = pg.evaluate(T); pg.evaluate(G, 20); pg.wait_for_timeout(900)
+    check("telemóvel: deslizar passa ao seguinte e volta", c != a and d == a and pg.evaluate(T) == a, [a, c, d]); ctx.close(); b.close()
+print("FALHAS:", len(bad)); sys.exit(1 if bad else 0)
