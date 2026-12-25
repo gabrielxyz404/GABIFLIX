@@ -58,7 +58,9 @@
         add: function (name, fn) { routes.push({ name: name, fn: fn }); },
         start: function (el) { mount = el; w.addEventListener('hashchange', render); render(); },
         go: function (hash) { if (location.hash === hash) render(); else location.hash = hash; },
-        back: function () { if (history.length > 1 && lastKey !== '/') history.back(); else FP.router.go('#/'); },
+        // a página pode tratar do Voltar por dentro (a de um serviço volta primeiro ao separador «Início»)
+        inner: function () { return !!(cur && cur.back && cur.back()); },
+        back: function () { if (FP.router.inner()) return; if (history.length > 1 && lastKey !== '/') history.back(); else FP.router.go('#/'); },
         refresh: render,
         /** para onde ir depois de entrar: o endereço pedido antes da Entrada, ou o Início */
         entered: function () { var h = wanted || '#/'; wanted = ''; return h; }
