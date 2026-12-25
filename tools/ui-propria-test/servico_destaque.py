@@ -9,6 +9,8 @@ def check(n, ok, info=""):
     if not ok: bad.append(n)
 RAPIDO = "(function(){var o=setTimeout;window.setTimeout=function(f,t){return o(f,t===8000?900:t)}})()"
 AUTH = "localStorage.setItem('fp.auth2', JSON.stringify({key:'fake-auth-key',email:'tester@example.com'}));localStorage.setItem('fp.auth', JSON.stringify({key:'fake-auth-key',email:'tester@example.com'}))"
+# num telefone a mesma foto pode ter de vir outra vez quando muda de elemento: cada <img> pede um endereço só dele
+SEMCACHE = "(function(){var d=Object.getOwnPropertyDescriptor(HTMLImageElement.prototype,'src'),n=0;Object.defineProperty(HTMLImageElement.prototype,'src',{configurable:true,enumerable:true,get:d.get,set:function(v){d.set.call(this,/backdrop|background/.test(v)?v+'?n='+(++n):v)}})})()"
 T = "(document.querySelector('.fp-hero-title')||{}).textContent"
 with sync_playwright() as p:
     b = getattr(p, ENGINE).launch(**(dict(executable_path=EXE, args=["--no-sandbox"]) if EXE else {}))
@@ -33,13 +35,16 @@ with sync_playwright() as p:
     pg.evaluate(G, -120); pg.wait_for_timeout(1500); c = pg.evaluate(T); pg.evaluate(G, 120); pg.wait_for_timeout(1500); d = pg.evaluate(T); pg.evaluate(G, 20); pg.wait_for_timeout(900)
     check("telemóvel: deslizar passa ao seguinte e volta", c != a and d == a and pg.evaluate(T) == a, [a, c, d])
     # rede lenta: o nome nunca muda antes da foto, e deslizar depressa não a deixa trocada
-    ctx.close(); ctx, st = new_ctx(b, "phone"); ctx.add_init_script(AUTH); import re, time
+    ctx.close(); ctx, st = new_ctx(b, "phone"); ctx.add_init_script(AUTH); ctx.add_init_script(SEMCACHE); import re, time
     ctx.route(re.compile(r"https://images\.(justwatch\.com/backdrop|metahub\.space/background)/.*"), lambda r: (time.sleep(0.25), r.fallback())[1])
     pg = ctx.new_page(); pg.goto(f"{BASE}/ui/index.html#/servico/prime"); pg.wait_for_selector(".fp-hero-bg.is-ready", timeout=25000)
-    pg.evaluate("""()=>{window._v=[];const h=document.querySelector('.fp-hero');new MutationObserver(()=>{const t=h.querySelector('.fp-hero-title'),i=h.querySelector('.fp-hero-bg:not(.is-velha)');if(t&&i)window._v.push([t.textContent,i.getAttribute('src'),i.complete&&i.naturalWidth>0])}).observe(h,{childList:true})}""")
+    pg.evaluate("""()=>{window._v=[];const h=document.querySelector('.fp-hero');new MutationObserver(()=>{const t=h.querySelector('.fp-hero-title'),i=h.querySelector('.fp-hero-bg:not(.is-velha)');if(t&&i)window._v.push([t.textContent,i.getAttribute('src').split('?')[0],i.complete&&i.naturalWidth>0])}).observe(h,{childList:true})}""")
     for dx in (-120, -120, -120, 120, -120, 120, 120): pg.evaluate(G, dx); pg.wait_for_timeout(330)
     pg.wait_for_timeout(2500); v = pg.evaluate("window._v"); par = {}
     for n, u, k in v: par.setdefault(n, set()).add(u)
     check("telemóvel, rede lenta: a foto já está pronta quando o nome muda, e é sempre a desse nome", len(par) >= 2 and all(k for _, _, k in v) and all(len(u) == 1 for u in par.values()), [len(v), par])
+    # quadro a quadro: enquanto a foto nova ainda está a aparecer, o nome novo não pode já estar à vista
+    pg.evaluate("""()=>{window._q=[];const h=document.querySelector('.fp-hero'),t0=h.querySelector('.fp-hero-title').textContent;(function f(){const t=h.querySelector('.fp-hero-title'),i=h.querySelector('.fp-hero-bg:not(.is-velha)');if(t.textContent!==t0&&i)window._q.push([+getComputedStyle(t).opacity,+getComputedStyle(i).opacity]);if(window._q.length<60)requestAnimationFrame(f)})()}""")
+    pg.evaluate(G, -120); pg.wait_for_timeout(2500); q = pg.evaluate("window._q"); check("telemóvel: o nome nunca aparece antes da foto dele", len(q) > 5 and all(n <= f + 0.12 for n, f in q) and q[-1] == [1, 1], [x for x in q if x[0] > x[1] + 0.12][:4] or q[:6])
     check("telemóvel, rede lenta: no fim fica só uma foto, à vista", pg.locator(".fp-hero-bg").count() == 1 and pg.evaluate("getComputedStyle(document.querySelector('.fp-hero-bg')).opacity") == "1"); ctx.close(); b.close()
 print("FALHAS:", len(bad)); sys.exit(1 if bad else 0)
