@@ -748,21 +748,7 @@ public class MainActivity extends Activity {
     public static boolean duplicateLauncher(Activity a) {
         Intent i = a.getIntent();
         return !a.isTaskRoot() && i != null && Intent.ACTION_MAIN.equals(i.getAction())
-                && (i.hasCategory(Intent.CATEGORY_LAUNCHER) || i.hasCategory("android.intent.category.LEANBACK_LAUNCHER")) && !sobreOutraApp(a);
-    }
-
-    /**
-     * Por baixo desta tela só está outra app: é o «Abrir» do instalador depois de atualizar. A atualização fechou as nossas telas e na tarefa ficou só o instalador; se esta também
-     * se fechasse, não sobrava nada e a pessoa ia parar ao ecrã inicial do aparelho.
-     */
-    @SuppressWarnings("deprecation")
-    private static boolean sobreOutraApp(Activity a) {
-        try {
-            android.app.ActivityManager am = (android.app.ActivityManager) a.getSystemService(ACTIVITY_SERVICE);
-            for (android.app.ActivityManager.RunningTaskInfo t : am.getRunningTasks(20))   // desde o Android 5 só devolve as tarefas da própria app (e o ecrã inicial)
-                if (t.id == a.getTaskId()) return t.baseActivity != null && !a.getPackageName().equals(t.baseActivity.getPackageName());
-        } catch (Exception e) { /* sem resposta do sistema: fica como estava */ }
-        return false;
+                && (i.hasCategory(Intent.CATEGORY_LAUNCHER) || i.hasCategory("android.intent.category.LEANBACK_LAUNCHER"));
     }
 
     /**
