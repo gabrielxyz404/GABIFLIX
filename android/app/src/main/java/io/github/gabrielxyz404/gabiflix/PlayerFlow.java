@@ -353,7 +353,7 @@ final class PlayerFlow {
             EpisodeFlow.Src pick = null;
             try {
                 List<EpisodeFlow.Src> found = SourceResolver.streams(bases, series ? "series" : "movie", videoId, 10000);
-                pick = OutroVideo.find(cur, found, triedIds, triedUrls, catalogTitle, ptStarts, ends, fps, realMs, () -> destroyed, a::glog);
+                pick = OutroVideo.find(cur, found, triedIds, triedUrls, catalogTitle, ptStarts, ends, fps, realMs, () -> destroyed, s -> a.glog(s));
             } catch (Throwable e) { a.glog("vídeo errado: a procura falhou: " + e); }
             final EpisodeFlow.Src p = pick;
             ui.post(() -> {
