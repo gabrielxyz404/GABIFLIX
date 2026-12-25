@@ -7,7 +7,7 @@ Uso: python3 tools/fotos-destaque.py   (no GitHub Actions, depois de build-desta
 Deteção de caras: YuNet (OpenCV Zoo, licença MIT), em tools/modelos/."""
 import concurrent.futures, datetime, glob, json, math, os, urllib.parse, urllib.request
 
-AQUI = os.path.dirname(os.path.abspath(__file__)); DIR = 'data'; CACHE = f'{DIR}/fotos-cache.json'; DIAS = 30; V = 2
+AQUI = os.path.dirname(os.path.abspath(__file__)); DIR = 'data'; CACHE = f'{DIR}/fotos-cache.json'; DIAS = 30; V = 3
 LARG = 412 / 650   # largura/altura da fatia que o telemóvel mostra
 
 def janela(caras, aspeto):
@@ -23,6 +23,11 @@ def janela(caras, aspeto):
         if s > melhor[0] + 1e-9: melhor = (s, i)
     # empates: o meio do intervalo com a mesma nota já sai do peso ao centro
     return melhor
+
+def cheia(cinza, fx):
+    """a parte da fatia (em quartos, de lado a lado) que tem mesmo imagem: uma fatia com metade preta ou lisa parece uma foto estragada"""
+    h, w = cinza.shape; l = min(w, h * LARG); x0 = (50 if fx is None else fx) / 100 * (w - l); q = l / 4
+    return sum(float(cinza[int(h * 0.1):int(h * 0.75), int(x0 + k * q):int(x0 + (k + 1) * q)].std()) >= 14 for k in range(4)) / 4
 
 def nota(enquadra, detalhe, kb, alto=1080, fino=0.0):
     """junta o enquadramento, o detalhe (100 = aceitável, 600 = ótimo; abaixo de 100 desce depressa), um prémio às fotos altas com detalhe fino a sério (num telefone a foto enche uns
@@ -42,12 +47,13 @@ def mede(u):
     h, w = a.shape[:2]
     cinza = cv2.cvtColor(cv2.resize(a, (1920, round(1920 * h / w)), interpolation=cv2.INTER_AREA if w > 1920 else cv2.INTER_CUBIC), cv2.COLOR_BGR2GRAY)
     p = cv2.resize(a, (960, round(960 * h / w)), interpolation=cv2.INTER_AREA)
-    d = cv2.FaceDetectorYN.create(f'{AQUI}/modelos/yunet_2023mar.onnx', '', (p.shape[1], p.shape[0]), 0.6, 0.3, 50); _, f = d.detect(p); H, W = p.shape[:2]
+    d = cv2.FaceDetectorYN.create(f'{AQUI}/modelos/yunet_2023mar.onnx', '', (p.shape[1], p.shape[0]), 0.75, 0.3, 50); _, f = d.detect(p); H, W = p.shape[:2]
     caras = [] if f is None else [(float(c[0]) / W, float(c[1]) / H, float(c[2]) / W, float(c[3]) / H, float(c[-1])) for c in f]
     s, fx = janela(caras, w / h); det = float(cv2.Laplacian(cinza, cv2.CV_64F).var()); kb = len(b) / 1024
     fino = float(cv2.Laplacian(cv2.cvtColor(cv2.resize(a, (3200, round(3200 * h / w)), interpolation=cv2.INTER_AREA if w > 3200 else cv2.INTER_CUBIC), cv2.COLOR_BGR2GRAY), cv2.CV_64F).var()) if h >= 1300 else 0.0
+    ch = cheia(cinza, fx); maior = max([c[3] for c in caras], default=0.0)
     if kb > 1600: return None   # pesada de mais para dados móveis
-    return {'u': u, 'n': nota(s, det, kb, h, fino), 's': s, 'fx': fx, 'det': round(det), 'fino': round(fino), 'h': h, 'kb': round(kb), 'caras': len(caras)}
+    return {'u': u, 'n': nota(s, det, kb, h, fino) - 0.4 * (1 - ch), 's': s, 'ch': ch, 'cara': round(maior, 3), 'fx': fx, 'det': round(det), 'fino': round(fino), 'h': h, 'kb': round(kb), 'caras': len(caras)}
 
 def origens(m):
     i, bg = m['id'], m.get('background') or ''; l = []
