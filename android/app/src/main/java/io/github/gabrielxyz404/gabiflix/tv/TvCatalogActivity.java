@@ -1397,6 +1397,7 @@ public class TvCatalogActivity extends TvBase {
             a.accent = accent;
             a.cinema = true; a.palco = tema;   // Top 10: o número numa etiqueta pequena na cor do serviço
             l.setClipChildren(false); v.setClipChildren(false);
+            l.addItemDecoration(new Pontas(artRgb));   // as fileiras vivem no fundo liso do serviço
             l.setAdapter(a);
             v.addView(l, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(c, rowH() + 14)));
             RH rh = new RH(v, t, l, a);
