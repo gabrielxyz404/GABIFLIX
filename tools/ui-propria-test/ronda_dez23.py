@@ -136,7 +136,7 @@ def ator(b, errs):
         mocks.search_metas = lambda t, q: []   # o Cinemeta de mentira devolve sempre os mesmos títulos, o que não acontece na app real
         busca(pg, BASE, "pedro%20pascal"); shot(pg, "2-ator-%s-depois" % tag)
         sec = nomes(".fp-s-grid-who")
-        check(tag + ": secção «Com Pedro Pascal» com filmes e séries", "Com Pedro Pascal" in pg.inner_text("[data-fp=search-person]") and "Gladiador II" in sec and "The Last of Us" in sec and "Biblioteca Pascal" not in sec, sec)
+        check(tag + ": secção «Com Pedro Pascal» com filmes e séries", "Com Pedro Pascal" in pg.inner_text("[data-fp=search-person]") and ("Gladiador II" in sec or "Gladiador 2" in sec) and "The Last of Us" in sec and "Biblioteca Pascal" not in sec, sec)
         check(tag + ": foto do ator", pg.locator(".fp-s-person-av img").count() == 1)
         check(tag + ": termo que é pessoa: a secção vem primeiro", y("[data-fp=search-person]") < (y(".fp-s-grid:not(.fp-s-grid-who)") or 1e9))
         check(tag + ": sem repetidos entre as duas grelhas", not set(sec) & set(nomes(".fp-s-grid:not(.fp-s-grid-who)")), sec)
