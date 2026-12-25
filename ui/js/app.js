@@ -18,8 +18,9 @@
     w.gfBack = function () {
         if ((FP.closeMenu && FP.closeMenu()) || (FP.closeSheet && FP.closeSheet())) return true;
         if (closePop()) return true;
-        if (FP.app !== 'mac') return 'none';
         var path = location.hash.replace(/^#/, '').split('?')[0];
+        // Android: sem sessão, na Entrada, o Voltar fecha a app logo (o histórico antigo só voltava a dar à Entrada, um toque de cada vez)
+        if (FP.app !== 'mac') return !FP.api.signedIn() && path === '/login' ? false : 'none';
         if (path === '' || path === '/' || !FP.api.signedIn()) return true;   // Início e Entrada: não há para onde voltar
         FP.router.back();
         return true;

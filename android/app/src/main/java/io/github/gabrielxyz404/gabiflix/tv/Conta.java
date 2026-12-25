@@ -73,6 +73,10 @@ final class Conta {
         String n = prefs(c).getString("name2", "");
         return n.isEmpty() ? Tr.t("Convidado") : n;
     }
+    /** o nome que o convite deu a quem entrou por código; vazio nas contas com e-mail */
+    static String guestName(Context c) {
+        return "".equals(email(c)) ? prefs(c).getString("name2", "").replaceAll("\\s+", " ").trim() : "";
+    }
     static boolean loggedIn(Context c) { return authKey(c) != null; }
     /** só nos testes: a conta de mentira de testLogin (não passa por «Quem está a ver?») */
     static boolean isTestLogin(Context c) { return "teste".equals(authKey(c)); }

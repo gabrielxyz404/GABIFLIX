@@ -1,5 +1,14 @@
 // Interface em inglês: texto em português -> tradução (FP.t em js/i18n.js). Só a interface; títulos, sinopses, legendas e addons não passam por aqui.
 (self.FPL = self.FPL || {}).en = {
+"Nova versão":"New version",
+"A transferir":"Downloading",
+"{a} de {b} MB":"{a} of {b} MB",
+"Continuar em segundo plano":"Continue in the background",
+"aviso.depois":"Not now",
+"aviso.atualizar":"Update",
+"Não foi possível transferir a atualização.":"The update could not be downloaded.",
+"O FramePlay já está na versão mais recente.":"FramePlay is already up to date.",
+"Sem acesso às versões agora. Tente mais tarde.":"Versions can't be checked right now. Try again later.",
 "Top 10 hoje":"Top 10 today",
 "Adicionados recentemente":"Recently added",
 "Estreias de {a}":"New in {a}",
@@ -544,5 +553,22 @@
 "Mantém o dedo no campo e escolhe «Colar».":"Touch and hold the field, then choose “Paste”.",
 "Carrega em {k} para colar.":"Press {k} to paste.",
 "O teu código do FramePlay: {c}. Na app, escolhe «Código de convite».":"Your FramePlay code: {c}. In the app, choose “Invite code”.",
-"Na app, escolhe «Código de convite».":"In the app, choose “Invite code”."
+"Na app, escolhe «Código de convite».":"In the app, choose “Invite code”.",
+"A enviar…":"Sending…",
+"Ajuda":"Help",
+"Aspeto":"Appearance",
+"Envia o registo da app, sem dados da conta.":"Sends the app log, with no account details.",
+"Enviado":"Sent",
+"Escolhe o que aparece no Início. Arrasta para mudar a ordem.":"Choose what appears on Home. Drag to change the order.",
+"Fica pelo menos um serviço no Início.":"At least one service stays on Home.",
+"Mover {s}: setas para cima e para baixo":"Move {s}: up and down arrows",
+"Novidades desta versão":"What’s new in this version",
+"Não enviado":"Not sent",
+"Procurar atualização":"Check for updates",
+"Reportar um problema":"Report a problem",
+"Serviços no Início":"Services on Home",
+"Tamanho da interface":"Interface size",
+"Tradução":"Translation",
+"{n} de {m}":"{n} of {m}",
+"Qualquer":"Any"
 };

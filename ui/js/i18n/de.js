@@ -1,5 +1,14 @@
 // Interface em alemão: texto em português -> tradução (FP.t em js/i18n.js). Só a interface; títulos, sinopses, legendas e addons não passam por aqui.
 (self.FPL = self.FPL || {}).de = {
+"Nova versão":"Neue Version",
+"A transferir":"Wird geladen",
+"{a} de {b} MB":"{a} von {b} MB",
+"Continuar em segundo plano":"Im Hintergrund fortfahren",
+"aviso.depois":"Nicht jetzt",
+"aviso.atualizar":"Aktualisieren",
+"Não foi possível transferir a atualização.":"Das Update konnte nicht geladen werden.",
+"O FramePlay já está na versão mais recente.":"FramePlay ist bereits aktuell.",
+"Sem acesso às versões agora. Tente mais tarde.":"Versionen können gerade nicht geprüft werden. Versuch es später noch einmal.",
 "Top 10 hoje":"Top 10 heute",
 "Adicionados recentemente":"Neu hinzugefügt",
 "Estreias de {a}":"Neuheiten {a}",
@@ -551,5 +560,22 @@
 "Mantém o dedo no campo e escolhe «Colar».":"Halte das Feld gedrückt und wähle „Einfügen“.",
 "Carrega em {k} para colar.":"Drücke {k} zum Einfügen.",
 "O teu código do FramePlay: {c}. Na app, escolhe «Código de convite».":"Dein FramePlay-Code: {c}. Wähle in der App „Einladungscode“.",
-"Na app, escolhe «Código de convite».":"Wähle in der App „Einladungscode“."
+"Na app, escolhe «Código de convite».":"Wähle in der App „Einladungscode“.",
+"A enviar…":"Wird gesendet…",
+"Ajuda":"Hilfe",
+"Aspeto":"Darstellung",
+"Envia o registo da app, sem dados da conta.":"Sendet das App-Protokoll, ohne Kontodaten.",
+"Enviado":"Gesendet",
+"Escolhe o que aparece no Início. Arrasta para mudar a ordem.":"Wähle aus, was auf der Startseite erscheint. Zum Sortieren ziehen.",
+"Fica pelo menos um serviço no Início.":"Mindestens ein Dienst bleibt auf der Startseite.",
+"Mover {s}: setas para cima e para baixo":"{s} verschieben: Pfeiltasten nach oben und unten",
+"Novidades desta versão":"Neu in dieser Version",
+"Não enviado":"Nicht gesendet",
+"Procurar atualização":"Nach Update suchen",
+"Reportar um problema":"Problem melden",
+"Serviços no Início":"Dienste auf der Startseite",
+"Tamanho da interface":"Größe der Oberfläche",
+"Tradução":"Übersetzung",
+"{n} de {m}":"{n} von {m}",
+"Qualquer":"Beliebig"
 };

@@ -92,7 +92,12 @@
     FP.update = function () {
         if (w.__fpUpdating) return;
         w.__fpUpdating = true;
-        try { var N = (w.FramePlayNative || w.GabiFlixNative); if (N && typeof N.checkUpdate === 'function' && /GabiFlixApp\//.test(navigator.userAgent) && (!/GabiFlixApp\/mac/.test(navigator.userAgent) || FP.win)) N.checkUpdate(); } catch (e) {}
+        try {
+            var N = (w.FramePlayNative || w.GabiFlixNative);
+            // apps com o aviso desenhado pela página (ui/js/aviso.js): depois de recarregar, a resposta aparece lá, mesmo que a versão tenha sido adiada
+            if (N && typeof N.updateCheck === 'function') sessionStorage.setItem('fp.upd.manual', '1');
+            else if (N && typeof N.checkUpdate === 'function' && /GabiFlixApp\//.test(navigator.userAgent) && (!/GabiFlixApp\/mac/.test(navigator.userAgent) || FP.win)) N.checkUpdate();
+        } catch (e) {}
         var o = el('div', 'fp-updating'); o.setAttribute('role', 'status');
         var box = el('div', 'fp-updating-box'); box.appendChild(el('span', 'fp-updating-spin')); box.appendChild(el('span', null, FP.t('A atualizar o FramePlay…'))); o.appendChild(box); document.body.appendChild(o);
         var tasks = [];

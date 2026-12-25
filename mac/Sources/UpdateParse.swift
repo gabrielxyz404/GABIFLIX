@@ -24,6 +24,23 @@ enum UpdateParse {
         return (build, marketing)
     }
 
+    /// as novidades escondidas no corpo da release ("<!-- novidades", uma linha "pt: …" por novidade, no máximo 3); sem texto na língua pedida usa o inglês
+    static func notes(body: String, lang: String) -> [String] {
+        func lines(_ l: String) -> [String] {
+            guard let a = body.range(of: "<!-- novidades"), let b = body.range(of: "-->", range: a.upperBound..<body.endIndex) else { return [] }
+            var out: [String] = []
+            for raw in body[a.upperBound..<b.lowerBound].split(whereSeparator: { $0.isNewline }) {
+                let t = raw.trimmingCharacters(in: .whitespaces)
+                guard t.hasPrefix(l + ":") else { continue }
+                let text = t.dropFirst(l.count + 1).trimmingCharacters(in: .whitespaces)
+                if !text.isEmpty && out.count < 3 { out.append(text) }
+            }
+            return out
+        }
+        let own = lines(lang)
+        return own.isEmpty && lang != "pt" ? lines("en") : own
+    }
+
     /// frase do aviso de atualização: com a versão mostrada igual à instalada (o normal, a versão não sobe sozinha) ou desconhecida,
     /// "Está disponível uma nova atualização."; com outra versão, "Está disponível a versão 1.0."
     static func offerSentence(marketing: String?, installed: String) -> String {

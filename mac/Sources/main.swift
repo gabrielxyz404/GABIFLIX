@@ -1,6 +1,7 @@
 // FramePlay para Mac: abre o FramePlay (site) numa janela própria e toca os vídeos no player
 // embutido com VLC (PlayerWindow.swift) — como o app Android.
 import Cocoa
+import CryptoKit
 import WebKit
 import VLCKit
 
@@ -75,6 +76,9 @@ let BRIDGE_JS = """
     },
     // a página mostra «Continuar»: resolve já o link da fonte que esse botão abre
     warm: function (url) { window.webkit.messageHandlers.gfmac.postMessage({ cmd: 'warm', url: String(url || '') }); },
+    // o aviso de versão nova desenhado pela página (ui/js/aviso.js); a página nunca passa endereços
+    updateCheck: function (lang) { window.webkit.messageHandlers.gfmac.postMessage({ cmd: 'updateCheck', lang: String(lang || 'pt') }); },
+    updateStart: function () { window.webkit.messageHandlers.gfmac.postMessage({ cmd: 'updateStart' }); },
     version: function () { return 5; }
   };
 })();
@@ -86,6 +90,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKScriptMessageHandler
     var player: PlayerWindowController?
     var lastOpen = Date.distantPast
     var checkingUpdate = false
+    // o aviso da página: quem mostra, o que a própria app leu da publicação e a transferência em curso
+    private var webOwnsUpdate = false
+    private var nativeAskedBuild = 0
+    private var foundAsset: (url: URL, size: Int64, digest: String, body: String)?
+    private var webRelease: (zip: URL, build: Int)?
+    private var webDownloading = false
+    private var webDone: Int64 = 0
+    private var webReadyZip: URL?
+    private var webInstallTimer: Timer?
     var leftoverTried = false
     var overlay: LoadingOverlay?
     var keyMonitor: Any?
@@ -634,6 +647,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKScriptMessageHandler
             default: target.performZoom(nil)
             }
         case "fullscreen": window.toggleFullScreen(nil)
+        case "updateCheck": if origin === window { webUpdateCheck(lang: d["lang"] as? String ?? "pt") }
+        case "updateStart": if origin === window { webUpdateStart() }
         case "warm": if let s = d["url"] as? String, s.hasPrefix("http"), let u = URL(string: s) { LinkCache.warm(u) }
         case "trailer":
             // o botão Trailer da ficha: abre o trailer dentro da app (o mesmo comportamento da TV)
@@ -839,7 +854,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKScriptMessageHandler
                 if let assets = json["assets"] as? [[String: Any]] {
                     for a in assets {
                         if let n = a["name"] as? String, n.lowercased().hasSuffix(".zip"), (zip == nil || n.lowercased().contains("frameplay")),
-                           let u = a["browser_download_url"] as? String, let url = URL(string: u) { zip = url }
+                           let u = a["browser_download_url"] as? String, let url = URL(string: u) {
+                            zip = url
+                            let found = (url: url, size: (a["size"] as? NSNumber)?.int64Value ?? 0, digest: a["digest"] as? String ?? "", body: json["body"] as? String ?? "")
+                            DispatchQueue.main.async { self?.foundAsset = found }
+                        }
                     }
                 }
             }
@@ -863,12 +882,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKScriptMessageHandler
             return
         }
         if latest > mine, let zip = zip {
-            let a = NSAlert()
-            a.messageText = Textos.t("Nova versão do FramePlay")
-            a.informativeText = Textos.t(UpdateParse.offerSentence(marketing: marketing, installed: AnalysisReport.displayVersion()) + " O FramePlay descarrega, instala e abre sozinho.")
-            a.addButton(withTitle: Textos.t("Atualizar agora"))
-            a.addButton(withTitle: Textos.t("Agora não"))
-            if a.runModal() == .alertFirstButtonReturn { installUpdate(zip: zip) }
+            // o diálogo nativo é o recurso: ao abrir, dá à página uns segundos para dizer que é ela que avisa
+            if silent {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 10) { [weak self] in
+                    guard let self = self, !self.webOwnsUpdate else { return }
+                    self.nativeAskedBuild = latest
+                    self.askUpdate(marketing: marketing, zip: zip)
+                }
+            } else {
+                askUpdate(marketing: marketing, zip: zip)
+            }
         } else if !silent {
             let a = NSAlert()
             a.messageText = Textos.t("Já tens a versão mais recente")
@@ -876,6 +899,113 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKScriptMessageHandler
             a.addButton(withTitle: "OK")
             a.runModal()
         }
+    }
+
+    private func askUpdate(marketing: String?, zip: URL) {
+        let a = NSAlert()
+        a.messageText = Textos.t("Nova versão do FramePlay")
+        a.informativeText = Textos.t(UpdateParse.offerSentence(marketing: marketing, installed: AnalysisReport.displayVersion()) + " O FramePlay descarrega, instala e abre sozinho.")
+        a.addButton(withTitle: Textos.t("Atualizar agora"))
+        a.addButton(withTitle: Textos.t("Agora não"))
+        if a.runModal() == .alertFirstButtonReturn { installUpdate(zip: zip) }
+    }
+
+    // ---------- o aviso desenhado pela página (ui/js/aviso.js) ----------
+    private func sayUpdate(_ message: [String: Any]) {
+        guard let data = try? JSONSerialization.data(withJSONObject: message), let json = String(data: data, encoding: .utf8) else { return }
+        web.evaluateJavaScript("window.gfUpdate&&window.gfUpdate(\(json))", completionHandler: nil)
+    }
+
+    private func sayProgress() {
+        sayUpdate(["state": "progress", "build": webRelease?.build ?? 0, "done": webDone, "total": foundAsset?.size ?? 0])
+    }
+
+    private func webUpdateCheck(lang: String) {
+        // nos testes automáticos da app não há aviso por cima do que se está a provar
+        if CommandLine.arguments.contains(where: { $0.hasPrefix("--gf-test") }) { return }
+        webOwnsUpdate = true
+        if webDownloading || webReadyZip != nil { sayProgress(); return }
+        fetchRelease(AppDelegate.releaseAPIs[...]) { [weak self] latest, marketing, zip in
+            guard let self = self, !self.webDownloading else { return }
+            let mine = Int(Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "") ?? 0
+            guard latest >= 0, let zip = zip, let asset = self.foundAsset else { self.sayUpdate(["state": "nocheck"]); return }
+            if latest <= mine { self.webRelease = nil; self.sayUpdate(["state": "none"]); return }
+            if latest == self.nativeAskedBuild { return } // já respondeu ao diálogo nativo: não se pergunta duas vezes
+            self.webRelease = (zip: zip, build: latest)
+            self.sayUpdate(["state": "offer", "build": latest, "version": marketing ?? "", "size": asset.size,
+                            "notes": UpdateParse.notes(body: asset.body, lang: lang)])
+        }
+    }
+
+    private func webUpdateStart() {
+        if webDownloading || webReadyZip != nil { sayProgress(); return }
+        guard let release = webRelease else { sayUpdate(["state": "error"]); return }
+        if !FileManager.default.isWritableFile(atPath: (Bundle.main.bundlePath as NSString).deletingLastPathComponent) {
+            sayUpdate(["state": "installing"])
+            updateFailed("O FramePlay não tem permissão para se atualizar nesta pasta. Mova-o para a pasta Aplicações e tente de novo.")
+            return
+        }
+        webDownloading = true
+        webDone = 0
+        download(release.zip, progress: { [weak self] done in self?.webDone = done; self?.sayProgress() }) { [weak self] file in
+            guard let self = self else { return }
+            self.webDownloading = false
+            guard let file = file else { self.sayUpdate(["state": "error"]); return }
+            self.webReadyZip = file
+            self.installWhenFree()
+        }
+    }
+
+    /// nunca fecha a app a meio de um vídeo: com o leitor ou o trailer abertos, instala quando fecharem
+    private func installWhenFree() {
+        guard let file = webReadyZip else { return }
+        if player != nil || trailer != nil {
+            if webInstallTimer == nil {
+                webInstallTimer = Timer.scheduledTimer(withTimeInterval: 3, repeats: true) { [weak self] _ in self?.installWhenFree() }
+            }
+            return
+        }
+        webInstallTimer?.invalidate()
+        webInstallTimer = nil
+        webReadyZip = nil
+        sayUpdate(["state": "installing"])
+        finishInstall(zipFile: file)
+    }
+
+    /// transfere o .zip para uma pasta temporária só desta atualização e confere o tamanho e a soma que a publicação diz; nil se não deu
+    private func download(_ zip: URL, progress: ((Int64) -> Void)?, done: @escaping (URL?) -> Void) {
+        let expected = foundAsset?.url == zip ? foundAsset : nil
+        // sessão própria com prazo: sem rede a meio do download o aviso não fica preso para sempre
+        let cfg = URLSessionConfiguration.ephemeral
+        cfg.timeoutIntervalForRequest = 30
+        cfg.timeoutIntervalForResource = 600
+        var ticker: Timer?
+        let task = URLSession(configuration: cfg).downloadTask(with: zip) { tmp, resp, err in
+            var dest: URL?
+            let code = (resp as? HTTPURLResponse)?.statusCode ?? 200
+            if let tmp = tmp, err == nil, code < 400, let dir = AppDelegate.uniqueTempDir() {
+                let d = dir.appendingPathComponent("FramePlay-update.zip")
+                if (try? FileManager.default.moveItem(at: tmp, to: d)) != nil {
+                    if AppDelegate.matches(d, size: expected?.size ?? 0, digest: expected?.digest ?? "") { dest = d }
+                    else { try? FileManager.default.removeItem(at: dir) }
+                }
+            }
+            DispatchQueue.main.async { ticker?.invalidate(); done(dest) }
+        }
+        if let progress = progress {
+            ticker = Timer.scheduledTimer(withTimeInterval: 0.3, repeats: true) { [weak task] _ in
+                if let task = task { progress(task.countOfBytesReceived) }
+            }
+        }
+        task.resume()
+    }
+
+    /// o ficheiro tem o tamanho e a soma ("sha256:…") da publicação (0 e "" quando ela não os diz)
+    static func matches(_ file: URL, size: Int64, digest: String) -> Bool {
+        guard let data = try? Data(contentsOf: file, options: .mappedIfSafe) else { return false }
+        if size > 0 && Int64(data.count) != size { return false }
+        if !digest.hasPrefix("sha256:") { return true }
+        return SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined() == digest.dropFirst(7).lowercased()
     }
 
     // baixa o .zip pelo próprio app (sem a marca "vindo da internet", que o macOS usa para bloquear), troca o app e abre de novo
@@ -920,19 +1050,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKScriptMessageHandler
         panel.center()
         panel.makeKeyAndOrderFront(nil)
         updatePanel = panel
-        // sessão própria com prazo: sem rede a meio do download a janela "A baixar…" não fica presa para sempre
-        let cfg = URLSessionConfiguration.ephemeral
-        cfg.timeoutIntervalForRequest = 30
-        cfg.timeoutIntervalForResource = 600
-        URLSession(configuration: cfg).downloadTask(with: zip) { [weak self] tmp, resp, err in
-            var dest: URL?
-            let code = (resp as? HTTPURLResponse)?.statusCode ?? 200
-            if let tmp = tmp, err == nil, code < 400, let dir = AppDelegate.uniqueTempDir() {
-                let d = dir.appendingPathComponent("FramePlay-update.zip")
-                if (try? FileManager.default.moveItem(at: tmp, to: d)) != nil { dest = d }
-            }
-            DispatchQueue.main.async { self?.finishInstall(zipFile: dest) }
-        }.resume()
+        download(zip, progress: nil) { [weak self] file in self?.finishInstall(zipFile: file) }
     }
 
     /// pasta temporária só desta atualização (nome único, na pasta temporária do utilizador — não um caminho fixo em /tmp)

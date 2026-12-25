@@ -148,6 +148,19 @@
         { id: 'cinemateca', name: 'CineTime', short: 'CineTime', color: '#e9c46a', fg: '#E7C07A', bg: '#2A2213' }
     ];
     FP.service = function (id) { return FP.SERVICES.filter(function (s) { return s.id === id; })[0] || null; };
+    // Definições > «Serviços no Início»: quais aparecem e por que ordem, neste aparelho e por perfil. Um serviço novo entra no fim, ligado
+    function svcKey() { return 'fp.ini.svc.' + ((FP.profiles && FP.profiles.id()) || ''); }
+    FP.homeServices = {
+        all: function () {
+            var v = FP.ls.getJSON(svcKey()) || {}, order = v.order || [], off = v.off || [];
+            var at = function (s) { var i = order.indexOf(s.id); return i < 0 ? order.length + FP.SERVICES.indexOf(s) : i; };
+            var l = FP.SERVICES.slice().sort(function (a, b) { return at(a) - at(b); }).map(function (s) { return { s: s, on: off.indexOf(s.id) < 0 }; });
+            if (!l.some(function (x) { return x.on; })) l.forEach(function (x) { x.on = true; });
+            return l;
+        },
+        save: function (l) { FP.ls.setJSON(svcKey(), { order: l.map(function (x) { return x.s.id; }), off: l.filter(function (x) { return !x.on; }).map(function (x) { return x.s.id; }) }); },
+        visible: function () { return FP.homeServices.all().filter(function (x) { return x.on; }).map(function (x) { return x.s; }); }
+    };
 
     // imagem com esmaecer ao chegar; se falhar tenta a alternativa e depois desiste (o cartão fica sem imagem, não partido)
     FP.img = function (src, eager, fallback) {

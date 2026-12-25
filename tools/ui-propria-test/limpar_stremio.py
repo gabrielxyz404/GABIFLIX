@@ -15,7 +15,7 @@ def ok(c, name):
 SPY = "window.__sub=[];window.GabiFlixNative={openSubtitleTest:function(k){window.__sub.push(k)},version:function(){return 5}};"
 SIZES = (("phone", 412, 915), ("mac", 1280, 800), ("mac", 1440, 900))
 ROUTES = ["#/", "#/servico/netflix", "#/detail/movie/tt0816692", "#/detail/series/tt0944947", "#/search?search=inter", "#/library", "#/addons",
-          "#/settings", "#/settings?sec=interface", "#/nao-existe", "#/metadetails/movie/tt0816692"]
+          "#/settings", "#/settings?sec=tamanho", "#/nao-existe", "#/metadetails/movie/tt0816692"]
 def open_(b, prof, w, h, hash_="#/", auth=True, bridge=False, pre=None, url=None):
     ctx, st = new_ctx(b, prof, native=False)
     ctx.add_init_script("try{if(!localStorage.getItem('fp.lang'))localStorage.setItem('fp.lang','pt')}catch(e){}")   # textos em português, seja qual for a língua do navegador
@@ -57,15 +57,15 @@ with sync_playwright() as p:
     for prof, w, h in (("phone", 412, 915), ("mac", 1440, 900)):
         tag = f"{w}px"
         ctx, pg, errs, st = open_(b, prof, w, h, "#/settings"); print("=== Definições", tag)
-        pg.wait_for_selector(".fp-sa-tab", timeout=20000)
-        tabs = pg.evaluate("[].map.call(document.querySelectorAll('.fp-sa-tab'), function(t){return t.textContent})")
-        ok([t for t in tabs if not t.startswith("Perfis")] == ["Conta", "Interface"], f"{tag}: sem a ponte nativa há dois separadores: Conta e Interface, mais Perfis ({tabs})")
+        pg.wait_for_selector("[data-fp=set-logout]", timeout=20000); pg.wait_for_timeout(600)
+        tabs = pg.evaluate("[].map.call(document.querySelectorAll('.fp-df-tab'), function(t){return t.textContent})")
+        ok(tabs == ([] if prof == "phone" else ["Conta", "Ver", "Legendas", "Aspeto", "Início", "Addons", "Ajuda", "Sobre"]), f"{tag}: sem a ponte nativa: lista única no telemóvel, grupos à esquerda no computador ({tabs})")
         ok(pg.locator("[data-fp=set-logout]").count() == 1 and "tester@example.com" in pg.evaluate("document.querySelector('.fp-menu-mail').textContent"), f"{tag}: Conta mostra o e-mail e Terminar sessão")
         ok(pg.locator("[data-fp=set-export]").count() == 0, f"{tag}: «Exportar dados» saiu")
-        ok(pg.evaluate("document.querySelector('[data-fp=set-version]').textContent.indexOf('FramePlay') === 0"), f"{tag}: versão no fim da Conta")
-        pg.click("[data-fp=tab-interface]"); pg.wait_for_timeout(300)
-        ok(pg.locator("[data-fp=set-interfaceScale] button").count() == 5, f"{tag}: Interface tem o zoom (5 valores)")
-        ok(pg.locator(".fp-sa-card").count() == 3 and pg.locator("[data-fp=set-amoled]").count() == 0 and pg.locator("[data-fp=set-audioLang]").count() == 1 and pg.locator("[data-fp=set-interfaceScale]").count() == 1 and pg.locator("[data-fp=set-lingua]").count() == 1 and pg.locator("[data-fp=set-lingua] button").count() == 6 and pg.locator("select, .fp-set-toggle, .fp-set-colors").count() == 0, f"{tag}: Interface só tem o zoom, a Língua da app e a Língua do áudio (sem seletores, interruptores nem cores)")
+        if prof != "phone": pg.click("[data-fp=tab-sobre]"); pg.wait_for_timeout(300)
+        ok(pg.evaluate("document.querySelector('[data-fp=set-version]').textContent.indexOf('FramePlay') === 0"), f"{tag}: versão no fim (telemóvel) ou em Sobre")
+        pg.evaluate("location.hash='#/settings?sec=tamanho'"); pg.wait_for_selector("[data-fp=set-interfaceScale]")
+        ok(pg.locator("[data-fp=set-interfaceScale] button").count() == 5 and pg.locator("select, .fp-set-toggle, .fp-set-colors, [data-fp=set-amoled]").count() == 0, f"{tag}: Tamanho da interface tem os 5 valores (sem seletores nem cores)")
         pg.screenshot(path=f"{SHOTS}/definicoes-interface-{w}-{ENGINE}.png")
         pg.click("[data-fp=set-interfaceScale] button >> nth=2"); pg.wait_for_timeout(500)   # 125%
         ok(pg.evaluate("FP.scale") == 1.25 and abs(pg.evaluate("parseFloat(document.documentElement.style.zoom)") - 1.25) < 1e-6, f"{tag}: o zoom 125% aplica-se")
@@ -75,10 +75,10 @@ with sync_playwright() as p:
         pg.screenshot(path=f"{SHOTS}/definicoes-zoom125-{w}-{ENGINE}.png")
         pg.reload(); pg.wait_for_timeout(1500)
         ok(pg.evaluate("FP.scale") == 1.25, f"{tag}: o zoom mantém-se depois de recarregar")
-        pg.evaluate("location.hash='#/settings?sec=interface'"); pg.wait_for_timeout(500)
+        pg.evaluate("location.hash='#/settings?sec=tamanho'"); pg.wait_for_timeout(500)
         pg.click("[data-fp=set-interfaceScale] button >> nth=1"); pg.wait_for_timeout(300)
         ok(pg.evaluate("FP.scale") == 1, f"{tag}: voltar a 100%")
-        pg.click("[data-fp=tab-conta]"); pg.wait_for_timeout(300); pg.click("[data-fp=set-logout]"); pg.wait_for_timeout(800)
+        pg.evaluate("location.hash='#/settings'"); pg.wait_for_timeout(500); pg.click("[data-fp=set-logout]"); pg.wait_for_timeout(800)
         ok(pg.evaluate("location.hash") == "#/login" and pg.evaluate("localStorage.getItem('fp.auth2')") is None, f"{tag}: Terminar sessão limpa a sessão e vai para o login")
         ok(not errs, f"{tag}: Definições sem erros ({errs[:2]})")
         ctx.close()
@@ -87,9 +87,9 @@ with sync_playwright() as p:
     ok(pg.evaluate("FP.scale") == 1.5 and json.loads(pg.evaluate("localStorage.getItem('fp.settings')")) == {"interfaceScale": 150}, "migração: o zoom de profile.settings passa para fp.settings")
     ok(not errs, f"migração: sem erros ({errs[:2]})"); ctx.close()
     # com a ponte nativa (app Android): aparece o separador Leitor com o Teste de legendas
-    ctx, pg, errs, st = open_(b, "phone", 412, 915, "#/settings", bridge=True); pg.wait_for_selector(".fp-sa-tab", timeout=20000)
-    ok(pg.evaluate("[].map.call(document.querySelectorAll('.fp-sa-tab'), function(t){return t.textContent})") == ["Conta", "Perfis (0 de 5)", "Interface", "Leitor"], "ponte nativa: separadores Conta, Perfis, Interface e Leitor")
-    pg.click("[data-fp=tab-leitor]"); pg.wait_for_timeout(300); ok(pg.locator("[data-fp=set-subtest]").count() == 1, "ponte nativa: o Teste de legendas está no Leitor"); ctx.close()
+    ctx, pg, errs, st = open_(b, "phone", 412, 915, "#/settings", bridge=True); pg.wait_for_selector("[data-fp=set-logout]", timeout=20000); pg.wait_for_timeout(1200)
+    ok(pg.locator("[data-fp=set-subtest]").count() == 1, "ponte nativa: o Teste de legendas está na Ajuda")
+    ok("0 de 5" not in pg.inner_text("[data-fp=tab-perfis]"), "a linha Perfis nunca mostra «0 de 5»"); ctx.close()
 
     # ---- 3. ?addon=<endereço> ----
     A = "https://addon.exemplo.test/abc123/manifest.json"

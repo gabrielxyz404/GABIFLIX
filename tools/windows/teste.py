@@ -104,7 +104,10 @@ class App:
         while True:
             try:
                 self.b = pw.chromium.connect_over_cdp('http://127.0.0.1:%d' % self.cdp); ctx = self.b.contexts[0]
-                if ctx.pages: return ctx, ctx.pages[0]
+                if ctx.pages:
+                    # espera pela navegação inicial da própria app: num PC lento (ARM64) ela ainda ia a meio e interrompia o goto da prova
+                    page = ctx.pages[0]; page.wait_for_url(lambda u: u.startswith(BASE + '/ui/'), timeout=60000)
+                    return ctx, page
             except Exception:
                 if time.time() > end: raise
             time.sleep(0.5)

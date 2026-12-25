@@ -560,7 +560,7 @@ public class TvHomeActivity extends TvBase {
 
     private Feature current() { return recPos < 0 ? null : features.get(services.get(recPos).id); }
 
-    /** «Ver»: abre o título e começa a ver (como na página de serviço); sem título, abre o catálogo do serviço */
+    /** «Ver»: abre a ficha do título (as fontes só se pedem lá); sem título, abre o catálogo do serviço */
     private void openRec() {
         if (recPos < 0) return;
         Feature f = current();
@@ -569,8 +569,6 @@ public class TvHomeActivity extends TvBase {
         Intent i = new Intent(this, TvDetailActivity.class);
         i.putExtra("meta", f.meta.toString());
         i.putExtra("service", s.id);
-        i.putExtra("autoplay", true);
-        i.putExtra("gfClickAt", android.os.SystemClock.elapsedRealtime());   // para o relatório ARRANQUE: do clique ao filme a andar
         startActivity(i);
     }
 
@@ -951,21 +949,22 @@ public class TvHomeActivity extends TvBase {
     private boolean front, touched;
     private final android.os.Handler avisoHandler = new android.os.Handler(android.os.Looper.getMainLooper());
     private final Runnable avisoShow = this::tryNotice;
-    /** (re)marca o aviso para daqui a 1,5 s: ao chegar ao Início, quando a publicação acaba de ser lida e quando a janela ganha o foco */
+    /** (re)marca o aviso: ao chegar ao Início, quando a publicação acaba de ser lida e quando a janela ganha o foco. Se a versão nova já era conhecida
+     *  (volta à app, a outra página ou do leitor) aparece logo; acabada de ler, espera 1,5 s. */
     private final Runnable avisoMarcar = () -> {
         avisoHandler.removeCallbacks(avisoShow);
-        if (front) avisoHandler.postDelayed(avisoShow, 1500);
+        if (front) avisoHandler.postDelayed(avisoShow, AvisoTv.pending(this) != null && !touched ? 300 : 1500);
     };
 
     @Override
     public void onWindowFocusChanged(boolean has) {
         super.onWindowFocusChanged(has);
-        if (has) avisoMarcar.run();
+        if (has) { touched = false; avisoMarcar.run(); }   // o Início voltou a ter o foco (fechou-se uma janela por cima): conta como chegar
     }
     private final Runnable avisoCheck = new Runnable() {
         @Override public void run() {
             AvisoTv.check(getApplicationContext(), avisoMarcar);
-            avisoHandler.postDelayed(this, 30 * 60 * 1000L);   // a regra das 6 horas está no AvisoTv
+            avisoHandler.postDelayed(this, AvisoTv.cada + 1000L);   // a regra está no AvisoTv
         }
     };
 

@@ -375,7 +375,11 @@
     }
 
     FP.dl = { supported: supported, phone: phone, items: items, find: find, options: options, button: dlButton, openSheet: openSheet, play: play, playIfDownloaded: playIfDownloaded, watched: watched, icon: icon,
-        emUsoTitle: function () { return (state && state.emUsoTitle) || ''; } };
+        emUsoTitle: function () { return (state && state.emUsoTitle) || ''; },
+        // para as Definições: o «Só por Wi-Fi» (null enquanto a app não disse o estado) e quantas transferências há
+        wifiOnly: function () { return state ? !!state.wifiOnly : null; },
+        setWifiOnly: function (on) { send({ op: 'wifi', on: !!on }); if (state) state.wifiOnly = !!on; },
+        used: function () { var n = items().length; return n ? String(n) : ''; } };
     if (supported()) send({ op: 'sync' });
     w.addEventListener('online', function () { if (FP.store && FP.store.flushPending) FP.store.flushPending(); });
 })(window);

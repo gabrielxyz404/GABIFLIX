@@ -45,10 +45,12 @@ key DPAD_DOWN; prova "Criar conta" "entrada: baixo vai a «Criar conta»"; shot 
 key DPAD_DOWN DPAD_DOWN; prova "Código de convite" "entrada: baixo pára no código de convite"; shot t-entrar-foco3 1
 key DPAD_UP DPAD_UP DPAD_CENTER; sleep 2; shot t-entrar-email 1
 prova "E-mail" "entrar: o foco começa no e-mail"
-teclado_aberto() { adb shell dumpsys input_method 2>/dev/null | tr -d '\r' | grep -q "mInputShown=true"; }
-if teclado_aberto; then mau "entrar: o teclado abriu só com o foco"; else ok "entrar: o foco no campo não abre o teclado"; fi
-key DPAD_CENTER; sleep 2; if teclado_aberto; then ok "entrar: o OK no campo abre o teclado"; else mau "entrar: o OK no campo não abre o teclado"; fi
-shot t-entrar-email-teclado 1; fecha_teclado
+# o teclado é o da app (o do sistema não se usa): o foco no campo não o abre, o OK abre-o, escreve-se e o Voltar fecha-o sem sair do ecrã
+teclado_sistema() { adb shell dumpsys input_method 2>/dev/null | tr -d '\r' | grep -q "mInputShown=true"; }
+key DPAD_CENTER; sleep 2; prova "a" "entrar: o OK no e-mail abre o teclado da app, em «a»"
+if teclado_sistema; then mau "entrar: abriu o teclado do sistema"; else ok "entrar: o teclado do sistema não abre"; fi
+key DPAD_CENTER; shot t-entrar-email-teclado 1
+key BACK; sleep 1; prova "E-mail" "entrar: o Voltar fecha o teclado e fica no e-mail"
 key DPAD_DOWN; fecha_teclado; prova "Palavra-passe" "entrar: baixo vai à palavra-passe"
 key DPAD_DOWN; fecha_teclado; prova "Entrar" "entrar: baixo vai ao botão"; key DPAD_CENTER; sleep 1; shot t-entrar-email-vazio 1
 key DPAD_UP; fecha_teclado; prova "Palavra-passe" "entrar: do botão volta à palavra-passe"
@@ -101,24 +103,60 @@ tela_abre --es gfTestScreen perfis; espera TvProfilesActivity 30; shot t-perfis-
 key DPAD_RIGHT; shot t-perfis-quem-foco2 1
 tela_abre --es gfTestScreen perfis-criar; espera TvProfilesActivity 30; shot t-perfis-primeiro 3
 key DPAD_CENTER; shot t-perfis-primeiro-avatares 2
-# o OK no campo «Nome» tem de abrir o teclado (na TV não há outra maneira de escrever), no primeiro perfil e no editar; o Voltar fecha-o e as setas continuam
-teclado() { adb shell dumpsys input_method 2>/dev/null | tr -d '\r' | grep -q "mInputShown=true"; }
-tela_abre --es gfTestScreen perfis-criar; espera TvProfilesActivity 30; sleep 3
-key DPAD_DOWN; if teclado; then mau "perfis: o teclado abriu só com o foco"; else ok "perfis: o foco no nome não abre o teclado"; fi
-key DPAD_CENTER; sleep 2
-if teclado; then ok "perfis: o OK no nome abre o teclado"; else mau "perfis: o OK no nome não abre o teclado"; fi
-adb shell input text "Gabriel"; shot t-perfis-primeiro-teclado 2
-key BACK; sleep 1; if teclado; then mau "perfis: o Voltar não fecha o teclado"; else ok "perfis: o Voltar fecha o teclado"; fi
-if foco | grep -q TvProfilesActivity; then ok "perfis: o Voltar só fecha o teclado"; else mau "perfis: o Voltar saiu do ecrã"; fi
-key DPAD_DOWN; shot t-perfis-primeiro-escrito 1
+# teclado da app no nome, COM O TECLADO DO SISTEMA DESLIGADO: criar um perfil só com o comando (contra a API de mentira), convidado com o nome já preenchido
+IMES=$(adb shell ime list -s | tr -d '\r'); IME_ANTES=$(adb shell settings get secure default_input_method | tr -d '\r')
+for i in $IMES; do adb shell ime disable "$i" >/dev/null 2>&1; done
+if [ -z "$(adb shell ime list -s | tr -d '\r')" ]; then ok "teclado: o do sistema está desligado"; else res "AVISO teclado: o sistema não deixou desligar $(adb shell ime list -s | tr '\r\n' '  ')"; fi
+: > "$OUT/perfil.log"
+python3 -I "$(dirname "$0")/emuso_mock.py" 8004 "$OUT/perfil.log" & PPID_MOCK=$!
+criar_abre() { adb shell pm clear $PKG >/dev/null 2>&1; sleep 2; adb shell cmd locale set-app-locales $PKG --locales "${LOC:-pt-PT}" >/dev/null 2>&1; tela_abre --es gfTestApi http://10.0.2.2:8004/ --ez gfTestPerfis true --es gfTestScreen perfis-criar "$@"; espera TvProfilesActivity 30; sleep 4; }
+criar_abre; shot t-teclado-perfil-vazio 1
+key DPAD_DOWN DPAD_CENTER; sleep 2; prova "A" "teclado: abre em «A» (primeira letra maiúscula sozinha)"; shot t-teclado-nome 1
+key DPAD_CENTER DPAD_DOWN DPAD_CENTER DPAD_UP DPAD_CENTER; shot t-teclado-nome-escrito 1
+key BACK; sleep 1
+if foco | grep -q TvProfilesActivity; then ok "teclado: o Voltar não sai do ecrã"; else mau "teclado: o Voltar saiu do ecrã ($(foco))"; fi
+prova "Ana" "teclado: o Voltar fica no campo, com o que se escreveu"; shot t-teclado-perfil-escrito 1
+key DPAD_CENTER; sleep 2; key DPAD_DOWN DPAD_DOWN DPAD_DOWN DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT; prova "Concluir" "teclado: em baixo à direita está «Concluir»"
+key DPAD_CENTER; sleep 2; prova "Criar perfil" "teclado: «Concluir» leva o foco a «Criar perfil»"; shot t-teclado-perfil-botao 1
+key DPAD_CENTER; sleep 4
+if grep -q '^profileCreate Ana$' "$OUT/perfil.log" && ! foco | grep -q TvProfilesActivity && viva; then ok "teclado: perfil criado só com o comando, sem teclado do sistema"; else mau "teclado: o perfil não se criou ($(foco) $(tr '\n' ' ' < "$OUT/perfil.log"))"; fi
+# página dos acentos (e o ecrã nas 5 línguas e a 720p)
+acentos_provas() {   # $1 = nome das capturas
+  criar_abre; key DPAD_DOWN DPAD_CENTER; sleep 2; shot "$1-nome" 1
+  key DPAD_DOWN DPAD_DOWN DPAD_DOWN DPAD_RIGHT DPAD_CENTER; sleep 1; shot "$1-acentos" 1
+  key DPAD_UP DPAD_UP DPAD_UP DPAD_CENTER; shot "$1-acentos-escrito" 1
+}
+acentos_provas t-teclado
+if [ "$PT" = 1 ]; then
+  for l in en-US es-ES fr-FR de-DE; do LOC=$l; acentos_provas "t-teclado-$l"; done; LOC=pt-PT
+  adb shell wm size 1280x720; adb shell wm density 213; sleep 3
+  acentos_provas t-teclado-720p
+  criar_abre; shot t-teclado-720p-perfil 1
+  adb shell wm size reset; adb shell wm density reset; sleep 3
+fi
+criar_abre --ez gfTestGuest true; shot t-teclado-convidado 1
+prova "Criar perfil" "convidado: o nome já vem preenchido e o foco está em «Criar perfil»"
+key DPAD_CENTER; sleep 4
+if grep -q '^profileCreate Marta$' "$OUT/perfil.log"; then ok "convidado: basta OK para criar o perfil com o nome do convite"; else mau "convidado: não criou com o nome do convite ($(tr '\n' ' ' < "$OUT/perfil.log"))"; fi
+# e-mail e palavra-passe, também sem o teclado do sistema
+adb shell pm clear $PKG >/dev/null 2>&1; sleep 2; adb shell cmd locale set-app-locales $PKG --locales pt-PT >/dev/null 2>&1
+tela_abre --es gfTestScreen login; espera TvLoginActivity 30; sleep 3; key DPAD_CENTER; sleep 2; key DPAD_CENTER; sleep 2
+key DPAD_CENTER DPAD_DOWN DPAD_DOWN DPAD_DOWN DPAD_DOWN; shot t-teclado-email 1
+key BACK; sleep 1; key DPAD_DOWN DPAD_CENTER; sleep 2; key DPAD_CENTER DPAD_RIGHT DPAD_CENTER; shot t-teclado-passe 1
+key BACK; sleep 1; prova "Palavra-passe" "teclado: na palavra-passe o Voltar fica no campo"
+# em todos os Android (no 9 o campo com texto ficava com a seta): baixo saiu do e-mail e o que se escreveu foi para a palavra-passe
+dump_ui; if adb shell cat $UI | grep -q '••'; then ok "teclado: baixo sai do e-mail com texto e escreve-se a palavra-passe"; else mau "teclado: baixo não saiu do campo do e-mail"; fi
+kill $PPID_MOCK 2>/dev/null
+for i in $IMES; do adb shell ime enable "$i" >/dev/null 2>&1; done
+adb shell ime set "$IME_ANTES" >/dev/null 2>&1
+# editar um perfil e a folha dos avatares, a apagar
 tela_abre --es gfTestScreen perfis-definicoes; espera TvProfilesActivity 30; shot t-perfis-definicoes 3
 key DPAD_CENTER; sleep 1; shot t-perfis-editar 2
 key DPAD_CENTER; shot t-perfis-editar-avatares 2
 key BACK; sleep 1
-key DPAD_DOWN DPAD_CENTER; sleep 2
-if teclado; then ok "perfis: o OK no nome abre o teclado (editar)"; else mau "perfis: o OK no nome não abre o teclado (editar)"; fi
-shot t-perfis-editar-teclado 1; key BACK; sleep 1; key DPAD_UP
-key DPAD_DOWN DPAD_DOWN; key DPAD_CENTER; shot t-perfis-editar-lingua-app 2
+key DPAD_DOWN DPAD_CENTER; sleep 2; prova "a" "editar: o OK no nome abre o teclado da app"; shot t-perfis-editar-teclado 1; key BACK; sleep 1
+key DPAD_DOWN DPAD_CENTER; shot t-perfis-editar-lingua-app 2
+dump_ui; if adb shell cat $UI | grep -q 'text="7/20"'; then mau "editar: baixo não saiu do campo do nome"; else ok "editar: baixo sai do nome para a língua da app"; fi
 key BACK; sleep 1
 key DPAD_DOWN DPAD_DOWN DPAD_DOWN DPAD_RIGHT DPAD_RIGHT; shot t-perfis-editar-botoes 1
 key DPAD_CENTER; shot t-perfis-apagar-confirmar 2
@@ -342,6 +380,21 @@ key BACK; sleep 2; if foco | grep -q TvHomeActivity; then ok "aviso: Voltar é �
 tela_abre --es gfTestRelease http://10.0.2.2:8003/; sem_aviso "depois de «Mais tarde»"
 publica 1000 app.apk; tela_abre --es gfTestRelease http://10.0.2.2:8003/; aviso_vem "com uma versão ainda mais nova"
 publica 1 app.apk; aviso_abre; sem_aviso "com a mesma versão"
+# a app fica viva em segundo plano (botão Home), sai uma versão, passa o intervalo (encurtado para 20 s em vez de 30 min) e volta-se pelo ícone
+adb shell pm clear $PKG >/dev/null 2>&1; sleep 2; adb shell cmd locale set-app-locales $PKG --locales pt-PT >/dev/null 2>&1
+: > "$REL/pedidos.log"
+tela_abre --es gfTestRelease http://10.0.2.2:8003/ --ei gfTestAvisoCada 20000; sem_aviso "com a app aberta e nada de novo"
+PID_ANTES=$(adb shell pidof $PKG | tr -d '\r')
+# primeiro volta-se sem nada de novo: procura outra vez, com pedido condicional
+key HOME; sleep 25
+adb shell monkey -p $PKG -c android.intent.category.LEANBACK_LAUNCHER 1 >/dev/null 2>&1
+sem_aviso "ao voltar sem nada de novo"
+key HOME; sleep 25
+publica 999 app.apk
+adb shell monkey -p $PKG -c android.intent.category.LEANBACK_LAUNCHER 1 >/dev/null 2>&1
+aviso_vem "ao voltar à app vinda de segundo plano"; shot t-aviso-voltar 2
+if [ -n "$PID_ANTES" ] && [ "$PID_ANTES" = "$(adb shell pidof $PKG | tr -d '\r')" ]; then ok "aviso: era a mesma app, que ficou viva"; else res "AVISO aviso: o sistema fechou a app em segundo plano"; fi
+if grep -q 304 "$REL/pedidos.log"; then ok "aviso: sem mudanças o pedido é condicional (304)"; else mau "aviso: nenhum pedido condicional ($(tr '\n' ' ' < "$REL/pedidos.log"))"; fi
 aviso_abre http://10.0.2.2:9/; sem_aviso "sem rede"
 publica 999 cortado.apk; aviso_abre; aviso_vem "(cortado.apk)"; key DPAD_CENTER; sleep 8; shot t-aviso-cortada 1
 prova "Tentar de novo" "aviso: transferência cortada deixa tentar de novo"
@@ -363,6 +416,14 @@ adb shell appops set $PKG REQUEST_INSTALL_PACKAGES default >/dev/null 2>&1
 kill $APID 2>/dev/null
 adb shell pm clear $PKG >/dev/null 2>&1; sleep 2
 adb shell cmd locale set-app-locales $PKG --locales "" >/dev/null 2>&1
+
+# páginas dos serviços em português (API 33+): o género na língua da app, a sinopse em 2 linhas e a letra dos botões claros
+if [ "$PT" = 1 ]; then
+  adb shell cmd locale set-app-locales $PKG --locales pt-PT >/dev/null 2>&1
+  for s in netflix disney prime hbo; do tela_abre --es gfTestScreen catalog:$s:0; espera TvCatalogActivity 30; shot t-servico-pt-$s 14; done
+  tela_abre; espera TvHomeActivity 45; shot t-inicio-pt 12
+  adb shell cmd locale set-app-locales $PKG --locales "" >/dev/null 2>&1
+fi
 
 # erros: sem rede (o site de teste aponta para uma porta fechada da máquina do emulador)
 SEMREDE="--es gfTestSite http://10.0.2.2:9/"

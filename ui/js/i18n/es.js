@@ -1,5 +1,14 @@
 // Interface em espanhol (Espanha): texto em português -> tradução (FP.t em js/i18n.js). Só a interface; títulos, sinopses, legendas e addons não passam por aqui.
 (self.FPL = self.FPL || {}).es = {
+"Nova versão":"Nueva versión",
+"A transferir":"Descargando",
+"{a} de {b} MB":"{a} de {b} MB",
+"Continuar em segundo plano":"Seguir en segundo plano",
+"aviso.depois":"Ahora no",
+"aviso.atualizar":"Actualizar",
+"Não foi possível transferir a atualização.":"No se ha podido descargar la actualización.",
+"O FramePlay já está na versão mais recente.":"FramePlay ya está actualizado.",
+"Sem acesso às versões agora. Tente mais tarde.":"Ahora no se pueden consultar las versiones. Inténtalo más tarde.",
 "Top 10 hoje":"Top 10 hoy",
 "Adicionados recentemente":"Añadidos recientemente",
 "Estreias de {a}":"Estrenos de {a}",
@@ -507,5 +516,22 @@
 "Mantém o dedo no campo e escolhe «Colar».":"Mantén pulsado el campo y elige «Pegar».",
 "Carrega em {k} para colar.":"Pulsa {k} para pegar.",
 "O teu código do FramePlay: {c}. Na app, escolhe «Código de convite».":"Tu código de FramePlay: {c}. En la app, elige «Código de invitación».",
-"Na app, escolhe «Código de convite».":"En la app, elige «Código de invitación»."
+"Na app, escolhe «Código de convite».":"En la app, elige «Código de invitación».",
+"A enviar…":"Enviando…",
+"Ajuda":"Ayuda",
+"Aspeto":"Apariencia",
+"Envia o registo da app, sem dados da conta.":"Envía el registro de la app, sin datos de la cuenta.",
+"Enviado":"Enviado",
+"Escolhe o que aparece no Início. Arrasta para mudar a ordem.":"Elige qué aparece en Inicio. Arrastra para cambiar el orden.",
+"Fica pelo menos um serviço no Início.":"En Inicio queda al menos un servicio.",
+"Mover {s}: setas para cima e para baixo":"Mover {s}: flechas arriba y abajo",
+"Novidades desta versão":"Novedades de esta versión",
+"Não enviado":"No enviado",
+"Procurar atualização":"Buscar actualización",
+"Reportar um problema":"Informar de un problema",
+"Serviços no Início":"Servicios en Inicio",
+"Tamanho da interface":"Tamaño de la interfaz",
+"Tradução":"Traducción",
+"{n} de {m}":"{n} de {m}",
+"Qualquer":"Cualquiera"
 };

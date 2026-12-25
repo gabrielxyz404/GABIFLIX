@@ -13,3 +13,80 @@
 /* Língua da app: 6 opções (Automática + 5 línguas) em linhas que quebram, para caberem no telemóvel */
 .fp-set-seg.fp-set-lang { flex-wrap: wrap; }
 .fp-set-seg.fp-set-lang .fp-set-seg-b { flex: 1 1 30%; }
+
+/* página: no telemóvel uma coluna; no tablet e no computador os grupos à esquerda e o conteúdo à direita */
+.fp-set.fp-sa { display: block; max-width: 640px; margin: 0 auto; padding: 100px 16px calc(96px + var(--safe-area-inset-bottom, 0px)); }
+.fp-set.fp-sa.is-wide { display: grid; grid-template-columns: clamp(200px, 26%, 280px) minmax(0, 1fr); align-items: start; max-width: none; margin: 0; padding: 76px 0 48px; }
+.fp-df-col { min-width: 0; }
+.is-wide .fp-df-col { max-width: 640px; margin: 0 auto; padding: 24px 24px 40px; }
+.fp-df-nav { position: sticky; top: 76px; display: flex; flex-direction: column; height: calc(100 * var(--vh, 1vh) - 76px); box-sizing: border-box; padding: 16px 12px 24px; overflow-y: auto; border-right: 1px solid rgba(255,255,255,.08); }
+.fp-df-tabs { display: flex; flex-direction: column; gap: 2px; }
+.fp-df-tab { flex: none; display: flex; align-items: center; min-height: 44px; padding: 0 14px; border-radius: 10px; font: 500 15px PlusJakartaSans, system-ui, sans-serif; color: #d6d6dd; text-align: left; }
+.fp-df-tab:hover { background: rgba(255,255,255,.06); color: #fff; }
+.fp-df-tab.is-on { background: rgba(255,255,255,.1); color: #fff; font-weight: 600; }
+.fp-df-nav .fp-df-out { margin-top: auto; justify-content: flex-start; padding: 0 14px; background: none; font-size: 15px; }
+h2.fp-df-h { margin: 0 4px 4px; font: 700 28px Outfit, PlusJakartaSans, system-ui, sans-serif; color: #fff; }
+.fp-df-back { display: inline-flex; align-items: center; min-height: 44px; margin: -8px 0 4px; padding: 0 8px 0 4px; font: 600 15px PlusJakartaSans, system-ui, sans-serif; color: #d6d6dd; }
+/* grupos e linhas */
+.fp-df-g { margin-top: 22px; }
+.fp-df-g > h2 { margin: 0 4px 8px; font: 600 13px PlusJakartaSans, system-ui, sans-serif; color: #a9a9b4; letter-spacing: 0; }
+.fp-df-card { border-radius: 14px; background: var(--fp-s1, #16161d); overflow: hidden; }
+.fp-df-card > * + * { border-top: 1px solid rgba(255,255,255,.075); }
+.fp-df-row { display: flex; width: 100%; box-sizing: border-box; align-items: center; gap: 12px; min-height: 52px; padding: 8px 14px 8px 16px; font: 500 16px PlusJakartaSans, system-ui, sans-serif; color: #f4f4f6; text-align: left; }
+.fp-df-row[hidden] { display: none; }
+button.fp-df-row:hover { background: rgba(255,255,255,.05); }
+button.fp-df-row:disabled { cursor: default; }
+.fp-df-t { display: flex; flex-direction: column; min-width: 0; margin-right: auto; line-height: 1.3; overflow-wrap: anywhere; }
+.fp-df-t small { margin-top: 2px; font-size: 12.5px; font-weight: 400; color: #a9a9b4; }
+.fp-df-v { flex: none; max-width: 55%; font-size: 14px; color: #a9a9b4; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fp-df-v:empty { display: none; }
+.fp-df-chev { flex: none; font-size: 20px; line-height: 1; color: #6f6f7c; }
+.fp-df-sw { position: relative; flex: none; width: 46px; height: 28px; border-radius: 14px; background: #44444f; transition: background .15s; }
+.fp-df-sw i { position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 11px; background: #fff; transition: transform .15s; }
+[aria-checked="true"] > .fp-df-sw { background: #e50914; }
+[aria-checked="true"] > .fp-df-sw i { transform: translateX(18px); }
+.fp-df-ok { flex: none; width: 8px; height: 14px; margin: -3px 6px 0; border: solid transparent; border-width: 0 2.5px 2.5px 0; transform: rotate(45deg); }
+.fp-df-opt.is-on .fp-df-ok { border-color: #ff4d55; }
+.fp-df-note { margin: 8px 4px 0; font-size: 13px; line-height: 1.45; color: #a9a9b4; }
+.fp-df-intro { margin: 4px 4px 0; font-size: 14px; line-height: 1.45; color: #c4c4cc; }
+.fp-set .fp-df-row:focus-visible, .fp-df-tab:focus-visible, .fp-df-out:focus-visible, .fp-df-back:focus-visible, .fp-df-link:focus-visible { outline: 2px solid #fff; outline-offset: -2px; box-shadow: none; }
+/* conta */
+.fp-set .fp-set-account { padding: 8px 4px; }
+.fp-set-account b { font: 600 20px Outfit, PlusJakartaSans, system-ui, sans-serif; color: #fff; }
+.fp-set-account .fp-menu-mail { margin: 2px 0 0; font-size: 13px; font-weight: 500; color: #a9a9b4; white-space: normal; overflow-wrap: anywhere; }
+.fp-df-link { flex: none; min-height: 44px; font: 600 14px PlusJakartaSans, system-ui, sans-serif; color: #d6d6dd; }
+.fp-df-out { display: flex; width: 100%; align-items: center; justify-content: center; min-height: 52px; margin-top: 28px; border-radius: 14px; background: var(--fp-s1, #16161d); font: 600 16px PlusJakartaSans, system-ui, sans-serif; color: #ff8a8a; }
+.fp-df-nav .fp-df-out { margin-top: auto; flex: none; min-height: 44px; }
+/* serviços no Início */
+.fp-df-svc { gap: 12px; padding-left: 8px; padding-right: 8px; user-select: none; }
+.fp-df-grip { flex: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; width: 32px; height: 44px; border-radius: 8px; cursor: grab; touch-action: none; }
+.fp-df-grip i { display: block; width: 18px; height: 2px; border-radius: 1px; background: #8a8a96; }
+.fp-df-grip:focus-visible, .fp-df-swb:focus-visible { outline: 2px solid #fff; outline-offset: -2px; }
+.fp-df-logo { flex: none; display: flex; align-items: center; justify-content: center; width: 84px; height: 24px; }
+.fp-df-logo img, .fp-df-logo svg { max-width: 84px; max-height: 22px; width: auto; height: auto; object-fit: contain; }
+.fp-df-swb { flex: none; display: flex; align-items: center; justify-content: center; min-width: 54px; min-height: 44px; border-radius: 10px; }
+.fp-df-svc.is-off .fp-df-logo, .fp-df-svc.is-off .fp-df-t { opacity: .5; }
+.fp-df-svc.is-drag { background: rgba(255,255,255,.09); }
+/* novidades desta versão */
+.fp-df-news { margin: 16px 4px 0; padding-left: 20px; font-size: 16px; line-height: 1.5; color: #f4f4f6; }
+.fp-df-news li + li { margin-top: 10px; }
+/* a página ocupa a largura toda mesmo com pouco conteúdo (o pai é flex: sem isto encolhia ao texto) */
+.fp-set.fp-sa { width: 100%; box-sizing: border-box; }
+.is-wide .fp-df-col { width: 100%; box-sizing: border-box; }
+.is-wide .fp-set-account { margin-top: 10px; }
+.fp-set .fp-sa-grid { grid-template-columns: minmax(0, 1fr); margin-top: 16px; }
+.fp-set .fp-sa-card { border: 0; border-radius: 14px; background: var(--fp-s1, #16161d); box-shadow: none; }
+.fp-df-news { list-style: disc; }
+/* barra lateral: ícone e nome */
+.fp-df-tab { gap: 12px; }
+.fp-df-tab svg { flex: none; color: #a9a9b4; }
+.fp-df-tab.is-on svg { color: #fff; }
+/* telemóvel, numa subpágina: no cabeçalho só a seta e o título dela (sem o «FramePlay») */
+html[data-fp-sub] .fp-top .fp-logo .fp-logo-wm { display: none !important; }   /* a regra do topo compacto (aspeto.css) tem mais peso */
+html[data-fp-sub] .fp-top .fp-logo .fp-logo-title { font-size: 20px; overflow: hidden; text-overflow: ellipsis; }
+html[data-fp-sub] .fp-top .fp-logo { min-width: 0; }
+.fp-set .fp-df-col[data-sec] > :first-child { margin-top: 0; }
+/* novidades: marcas à esquerda, como no aviso */
+.fp-set ul.fp-df-news { list-style: none; margin: 8px 4px 0; padding: 0; }
+.fp-df-news li { position: relative; padding-left: 18px; }
+.fp-df-news li::before { content: ""; position: absolute; left: 0; top: .55em; width: 6px; height: 6px; border-radius: 3px; background: #F2434D; }

@@ -12,7 +12,7 @@ AUTH = "localStorage.setItem('fp.auth2', JSON.stringify({key:'fake-auth-key',ema
 LANGS = ["pt", "en", "es", "fr", "de"]
 MOVIE = "tt0816692"
 VIEWS = [("inicio", "#/", ".fp-ini-h, .fp-hero-title, .fp-ini-title"), ("servico", "#/servico/netflix", ".fp-hero-title"), ("ficha", f"#/detail/movie/{MOVIE}", ".fp-d-play, .fp-dm-play, .fp-dp-play"),
-         ("pesquisa", "#/search", ".fp-s-hint, .fp-s-idle, .fp-s-genres"), ("maistarde", "#/library", "[data-fp=mt-row]"), ("definicoes", "#/settings", ".fp-sa-card"), ("definicoes-lingua", "#/settings?sec=interface", "[data-fp=set-lingua]")]
+         ("pesquisa", "#/search", ".fp-s-hint, .fp-s-idle, .fp-s-genres"), ("maistarde", "#/library", "[data-fp=mt-row]"), ("definicoes", "#/settings", "[data-fp=set-logout]"), ("definicoes-lingua", "#/settings?sec=lingua", "[data-fp=set-lingua]")]
 # frases/palavras da interface em português que não podem aparecer noutra língua (nada que possa vir do nome de um título)
 IGUAIS = {"es": ("Marcar como visto", "Ordenar", "Detalhes")}   # palavras que em espanhol se escrevem como em português (não contam)
 PT_UI = ["Pesquisar", "Início", "Mais tarde", "Continuar a ver", "Definições", "Escolher fonte", "Episódios", "Semelhantes", "Ainda não", "Nenhum ", "Nenhuma ", "Tentar de novo", "Os teus ", "Género", "Terminar sessão",
@@ -58,7 +58,7 @@ def lib():
 TEXT = """(function(){var skip='.fp-poster,.fp-card,.fp-s-item,.fp-mt-row,.fp-ini-title,.fp-hero-title,.fp-dm-title,.fp-d-title,.fp-dp-title,.fp-dm-desc,.fp-dp-desc,.fp-d-desc,.fp-ini-meta,.fp-hero-meta,.fp-d-ep-name,.fp-s-hint-t';
  var t=[];var w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);while(w.nextNode()){var n=w.currentNode,p=n.parentElement;if(!p||/^(SCRIPT|STYLE|NOSCRIPT)$/.test(p.tagName))continue;if(p.closest(skip)&&!p.closest('.fp-mt-chip,.fp-mt-tool'))continue;var s=n.textContent.trim();if(s)t.push(s)}
  [].forEach.call(document.querySelectorAll('[aria-label],[title],[placeholder]'),function(e){if(e.closest(skip))return;['aria-label','title','placeholder'].forEach(function(a){var v=e.getAttribute(a);if(v)t.push(v)})});return t.join(' | ')})()"""
-CUT = """(function(){var o=[];[].forEach.call(document.querySelectorAll('button,[role=tab],.fp-tab,.fp-ctab,.fp-set-seg-b,.fp-mt-chip,.fp-hero-btn,.fp-sa-tab,.fp-d-action,.fp-s-chip,.fp-ap-pill'),function(e){if(e.closest('[hidden]')||!e.offsetWidth)return;
+CUT = """(function(){var o=[];[].forEach.call(document.querySelectorAll('button,[role=tab],.fp-tab,.fp-ctab,.fp-set-seg-b,.fp-mt-chip,.fp-hero-btn,.fp-df-tab,.fp-df-row,.fp-d-action,.fp-s-chip,.fp-ap-pill'),function(e){if(e.closest('[hidden]')||!e.offsetWidth)return;
  var s=getComputedStyle(e);if(e.scrollWidth>e.clientWidth+2&&(s.overflowX!=='visible'||s.textOverflow==='ellipsis'))o.push((e.className||e.tagName)+':'+(e.textContent||'').trim().slice(0,30)+' '+e.scrollWidth+'>'+e.clientWidth)});return o.slice(0,6)})()"""
 def langs_ctx(b, prof, lg):
     ctx, st = new_ctx(b, prof); ctx.add_init_script(AUTH); ctx.add_init_script(f"try{{localStorage.setItem('fp.lang','{lg}');localStorage.setItem('fp.mt.hint','1')}}catch(e){{}}"); st.lib = lib()
@@ -117,16 +117,16 @@ with sync_playwright() as p:
     # troca em Definições, sem recarregar: a vista atual refaz-se e a escolha fica guardada
     for prof in ("phone", "mac"):
         ctx, st = new_ctx(b, prof); ctx.add_init_script(AUTH); st.lib = lib(); pg = ctx.new_page(); errs = []; collect_errors(pg, errs)
-        pg.goto(f"{BASE}/ui/index.html#/settings?sec=interface"); pg.wait_for_selector("[data-fp=set-lingua]", timeout=25000); pg.wait_for_timeout(800)
+        pg.goto(f"{BASE}/ui/index.html#/settings?sec=lingua"); pg.wait_for_selector("[data-fp=set-lingua]", timeout=25000); pg.wait_for_timeout(800)
         check(f"{prof} troca: arranca em português (a do aparelho, pt-PT)", pg.evaluate("document.documentElement.lang") == "pt-PT" and "Língua da app" in pg.inner_text("body"))
         pg.evaluate("window.__fica = 123")
         for lg, titulo in (("de", "App-Sprache"), ("fr", "Langue de l'app"), ("es", "Idioma de la app"), ("en", "App language"), ("pt", "Língua da app")):
             pg.click(f"[data-fp=lang-{lg}]"); pg.wait_for_function(f"document.documentElement.lang.indexOf('{lg}')===0", timeout=8000); pg.wait_for_timeout(500)
-            check(f"{prof} troca: «{lg}» refaz a vista sem recarregar a página", pg.evaluate("window.__fica") == 123 and titulo in pg.inner_text("body"), pg.inner_text(".fp-sa-card")[:60])
+            check(f"{prof} troca: «{lg}» refaz a vista sem recarregar a página", pg.evaluate("window.__fica") == 123 and titulo in pg.inner_text("body"), pg.inner_text(".fp-set")[:60])
             check(f"{prof} troca: «{lg}» fica a opção marcada e guardada", pg.get_attribute(f"[data-fp=lang-{lg}]", "aria-checked") == "true" and pg.evaluate("localStorage.getItem('fp.lang')") == lg)
             if lg == "de":
                 nav = pg.evaluate("[].map.call(document.querySelectorAll('.fp-tab-label,.fp-logo-title'),function(e){return e.textContent}).join('|')")
-                check(f"{prof} troca: a barra de navegação também muda", "Einstellungen" in nav or "Start" in nav, nav)
+                check(f"{prof} troca: o cabeçalho e a barra também mudam", "Einstellungen" in nav or "Start" in nav or "Sprache der App" in nav, nav)
                 pg.screenshot(path=f"{OUT}/linguas-troca-{prof}-de.png")
         pg.click("[data-fp=lang-auto]"); pg.wait_for_timeout(500)
         check(f"{prof} troca: «Automática» apaga a escolha e segue o aparelho", pg.evaluate("localStorage.getItem('fp.lang')") is None and pg.evaluate("document.documentElement.lang") == "pt-PT")
