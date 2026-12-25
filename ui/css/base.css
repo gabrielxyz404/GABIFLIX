@@ -159,6 +159,8 @@ html[data-fp-route="servico"] .fp-top-svc:not([hidden]) { --svc-lh: 44px; }
 .fp-nf img { display: block; flex: none; width: 168px; height: 168px; margin-bottom: 14px; }
 html[data-fp-route="notfound"] body { background: linear-gradient(41deg, #000 0%, #0e0e0e 100%); }
 .fp-nf-label { max-width: 60%; font-size: 35px; line-height: 44px; text-align: center; color: rgba(255,255,255,.88); }
+.fp-nf-home { display: inline-flex; align-items: center; min-height: 48px; margin-top: 28px; padding: 0 24px; border-radius: 14px; background: #F4F4F6; color: #0B0B0F; font-size: 16px; font-weight: 600; text-decoration: none; }
+.fp-nf-home:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
 html[data-fp-route="notfound"] #view { margin: 0 !important; }
 .fp-top.is-nf .fp-top-back { margin: 0 0 0 14px; }
 @media (max-width: 640px) { .fp-top.is-nf .fp-top-back { margin-right: 14px; } }

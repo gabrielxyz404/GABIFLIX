@@ -39,9 +39,10 @@ html[data-fp-app="mac"] .fp-search-input::placeholder { color: rgba(255,255,255,
 .fp-s .fp-s-poster.no-img .fp-s-fallback { display: flex; position: absolute; inset: 0; align-items: center; justify-content: center; padding: .5rem; text-align: center; font-size: .85rem; font-weight: 600; }
 .fp-s .fp-s-item:active .fp-s-poster { transform: scale(.96); }
 .fp-s .fp-s-item:focus-visible .fp-s-poster { outline: 2px solid #f2f2f2; outline-offset: 2px; }
-.fp-s .fp-s-name { font-size: .82rem; font-weight: 600; line-height: 1.25; text-align: center; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+.fp-s .fp-s-name { font-size: max(12px, .82rem); font-weight: 600; line-height: 1.25; text-align: center; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
 .fp-s .fp-s-skel { aspect-ratio: 2 / 3; border-radius: .6rem; background: linear-gradient(90deg, rgba(255,255,255,.04), rgba(255,255,255,.08) 50%, rgba(255,255,255,.04)); background-size: 200% 100%; animation: fp-s-shimmer 1.8s ease-in-out infinite; }
-.fp-s .fp-s-empty { padding: 3rem 1rem; text-align: center; color: var(--fp-t2, #A1A1AA); font-size: 1rem; }
+.fp-s .fp-s-empty { padding: 3rem 1rem; text-align: center; color: var(--fp-t1, #F4F4F6); font-size: 1.1rem; font-weight: 600; }
+.fp-s .fp-s-empty small { display: block; margin-top: .5rem; color: var(--fp-t2, #A1A1AA); font-size: 1rem; font-weight: 400; line-height: 1.45; text-wrap: balance; }
 @keyframes fp-s-shimmer { 0% { background-position: 100% 0; } 100% { background-position: -100% 0; } }
 @media (prefers-reduced-motion: reduce) { .fp-s .fp-s-poster, .fp-s .fp-s-skel { animation: none; } .fp-s .fp-s-poster img { transition: none; } }
 
