@@ -1,0 +1,13 @@
+name: Nomes de Portugal - ensaio (nunca publica)
+on:
+  push:
+    branches: ['nomes-run-**']
+permissions:
+  contents: read
+jobs:
+  nomes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: node tools/ensaios/nomes-pt.mjs
