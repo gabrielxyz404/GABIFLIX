@@ -44,6 +44,30 @@ jobs:
           sleep 10; curl -sI http://127.0.0.1:8765/embten.mkv | head -1
           nohup npx --yes node@22 --no-warnings "$GITHUB_WORKSPACE/cloudflare/contas/local.mjs" 8766 $(printf 'a%.0s' $(seq 1 64)) >/tmp/nuvem.txt 2>&1 &
           sleep 12
+      - name: Vídeo errado e episódio certo
+        run: |
+          export PATH="/tmp/bin:$PATH"; cd /tmp/srv
+          # OUTRO VIDEO: 25 min com inglesa própria, e três PT de outra série (falas noutros sítios)
+          python3 - <<'PY'
+          import random
+          def ts(ms): return "%02d:%02d:%02d,%03d"%(ms//3600000,ms//60000%60,ms//1000%60,ms%1000)
+          def times(seed):
+              r=random.Random(seed); t=5000; l=[]
+              while t<1480000: l.append(t); t+=int(1500+r.expovariate(1/5500))
+              return l
+          def wr(n,st,txt): open(n,"w").write("\n".join("%d\n%s --> %s\n%s\n"%(i+1,ts(t),ts(t+1400),txt%(i+1)) for i,t in enumerate(st)))
+          wr("outro-en.srt",times(1),"I do not know what she did for us, but it is all right [EN %03d]")
+          for k,tag in ((1,"UM"),(2,"DOIS"),(3,"TRES")): wr("outro-pt%d.srt"%k,[t+k*300 for t in times(9)],"Você não sabe o que ela fez para nós, mas também está tudo bem ["+tag+" %03d]")
+          PY
+          ffmpeg -loglevel error -f lavfi -i testsrc2=size=320x180:rate=10 -f lavfi -i sine=frequency=440:sample_rate=48000 -i outro-en.srt -t 1500 -map 0 -map 1 -map 2 -c:v libx264 -preset ultrafast -pix_fmt yuv420p -c:a aac -c:s srt -metadata:s:s:0 language=eng -disposition:s:0 0 outro.mkv
+          # as outras fontes do addon falso: outro2 = outra cópia do vídeo errado; certo = o episódio (a inglesa de dentro tem os tempos das PT)
+          python3 - <<'PY'
+          import re
+          s=open("outro-pt1.srt").read(); n=0
+          open("certo-en.srt","w").write(re.sub(r"Você não sabe.*", lambda m: "I do not know what she did for us, but it is all right", s))
+          PY
+          ffmpeg -loglevel error -i outro.mkv -map 0 -c copy -metadata title=copia -cues_to_front 1 outro2.mkv
+          ffmpeg -loglevel error -f lavfi -i testsrc2=size=320x180:rate=10 -f lavfi -i sine=frequency=880:sample_rate=48000 -i certo-en.srt -t 1500 -map 0 -map 1 -map 2 -c:v libx264 -preset ultrafast -pix_fmt yuv420p -c:a aac -c:s srt -metadata:s:s:0 language=eng -disposition:s:0 0 certo.mkv
       - name: Cenários
         run: |
           xattr -cr mac/build/FramePlay.app
@@ -128,6 +152,17 @@ jobs:
             grep -vE "TRADUÇÃO: (FramePlay|English|embten|Track)" /tmp/telas/E-$l-textos.txt | grep -q . && bad "E: textos por traduzir em $l"
             fim E
           done
+          # F) o ficheiro é de outra série: passa sozinho para o que é mesmo o episódio, e as portuguesas batem
+          python3 tools/android-subs-test/fontes-outro.py 8767 http://127.0.0.1:8765 > /dev/null 2>&1 &
+          sleep 1; B=http://127.0.0.1:8765
+          $APP --gf-test-play $B/outro.mkv tt0000030 --gf-test-ep tt0000030:1:1 "fake|http://127.0.0.1:8767" http://127.0.0.1:8767 Serie.S01E01.2160p.WEB-DL.mkv --gf-test-sub $B/outro-pt1.srt --gf-test-sub $B/outro-pt2.srt --gf-test-sub $B/outro-pt3.srt > /tmp/telas/F-app.log 2>&1 &
+          espera "vídeo errado: trocando\|vídeo errado: .*escolhida=" 90 || true
+          sleep 3; shot F1-aviso; sleep 25; shot F2-depois
+          grep -E "vídeo errado|VIDEO_OUTRO|fonte de outra versão|alinhamento:|legenda padrão" $LOG | cut -c1-240 | head -30
+          tem "escolhida=.*S01E01.2160p.HMAX" "F: escolheu o episódio certo"
+          [ "$(grep -c VIDEO_OUTRO $LOG)" = 1 ] && echo "OK    F: depois da troca bate certo" || bad "F: VIDEO_OUTRO $(grep -c VIDEO_OUTRO $LOG) vezes"
+          sed -n '/escolhida=.*HMAX/,$p' $LOG | grep -q 'legenda do app: t=.*Você não sabe' && echo "OK    F: a portuguesa aparece no filme depois da troca" || bad "F: sem legenda portuguesa depois da troca"
+          fim F
           echo "falhas: $FAILS"; [ "$FAILS" = 0 ]
       - name: Guardar fotos e registos
         if: always()
