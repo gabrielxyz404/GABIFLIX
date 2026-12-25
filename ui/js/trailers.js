@@ -88,11 +88,24 @@
 
     // ---------- o leitor (um só) ----------
     function Player(onDead, touch) {   // touch: o telemóvel (sem controlos do YouTube, o toque é da página, repete ao acabar)
-        var wrap = el('div', 'fp-trl-player'), ifr = null, yt = null, ready = false, want = null, playing = false, gone = false;
+        var wrap = el('div', 'fp-trl-player'), ifr = null, yt = null, ready = false, want = null, playing = false, gone = false, nudge = 0;
         function sound() { if (soundOn) yt.unMute(); else yt.mute(); }
         function load() {
             if (!ready || !want) return;
             try { sound(); if (want.play) yt.loadVideoById(want.it.yt); else yt.cueVideoById(want.it.yt); want.loaded = true; } catch (e) {}
+        }
+        // janelas largas: se o vídeo não arrancar sozinho, volta a pedir; ao fim de 5 s mostra o leitor do YouTube, onde um clique da pessoa arranca sempre
+        // (o nosso botão só pede por mensagem e, se o sistema exigir um clique no próprio vídeo, por exemplo a poupar bateria, o pedido não conta)
+        function watch() {
+            clearInterval(nudge); if (touch) return;
+            var n = 0, it = want && want.it;
+            nudge = setInterval(function () {
+                if (gone || !want || want.it !== it || !want.play || wrap.classList.contains('is-on')) { clearInterval(nudge); return; }
+                if (document.hidden) return;
+                n++;
+                if (ready && n < 5) { try { yt.playVideo(); } catch (e) {} }
+                if (n >= 5 && ifr) { clearInterval(nudge); wrap.classList.add('is-on'); }
+            }, 1000);
         }
         function make() {
             if (gone || yt || !ifr) return;
@@ -129,7 +142,7 @@
             // mostra o trailer deste título; play false = só parar o que estiver a tocar
             play: function (it) {
                 if (gone) return;
-                if (want && want.it === it) { want.play = true; if (ready) { try { yt.playVideo(); } catch (e) {} } else api(); return; }
+                if (want && want.it === it) { want.play = true; watch(); if (ready) { try { yt.playVideo(); } catch (e) {} } else api(); return; }
                 this.keepSound();
                 wrap.classList.remove('is-on');
                 want = { it: it, play: true };
@@ -143,13 +156,15 @@
                     if (touch) ifr.tabIndex = -1;
                     wrap.appendChild(ifr); api();
                 } else { want.first = false; if (ready) load(); else api(); }
+                watch();
             },
             pause: function () { if (want) want.play = false; if (ready) { try { yt.pauseVideo(); } catch (e) {} } },
+            stopped: function () { return !!want && !want.play; },
             isPlaying: function () { return !!(want && want.play && playing); },
             keepSound: function () { if (ready && playing) { try { soundOn = !yt.isMuted(); } catch (e) {} } },   // o que a pessoa escolheu no próprio leitor vale para o seguinte
             toggleSound: function () { this.keepSound(); soundOn = !soundOn; if (ready) { try { sound(); } catch (e) {} } },
             hide: function () { this.pause(); want = null; wrap.classList.remove('is-on'); },
-            destroy: function () { this.keepSound(); gone = true; try { if (yt && yt.destroy) yt.destroy(); } catch (e) {} wrap.remove(); }
+            destroy: function () { this.keepSound(); gone = true; clearInterval(nudge); try { if (yt && yt.destroy) yt.destroy(); } catch (e) {} wrap.remove(); }
         };
     }
 
@@ -348,7 +363,10 @@
         // um clique no leitor leva o teclado para dentro do iframe (as setas deixavam de chegar cá): volta para a página
         var back = 0;
         function onBlur() { clearTimeout(back); back = setTimeout(function () { if (!dead && player.frame() && document.activeElement === player.frame() && !document.fullscreenElement && !document.webkitFullscreenElement) { try { w.focus(); stage.focus({ preventScroll: true }); } catch (e) {} } }, 400); }
-        function onVis() { if (document.hidden) player.pause(); }
+        var hid = false;
+        function onVis() {   // ao voltar à janela (ou ao entrar em ecrã inteiro no Mac, que a esconde por um instante) continua o que estava a tocar
+            if (document.hidden) { hid = !player.stopped(); player.pause(); } else if (hid) { hid = false; if (it) player.play(it); }
+        }
         document.addEventListener('keydown', onKey); w.addEventListener('blur', onBlur); document.addEventListener('visibilitychange', onVis); page.addEventListener('wheel', onWheel, { passive: false });
         var poll = setInterval(function () { if (!dead && player.frame() && document.activeElement === player.frame()) onBlur(); }, 1000);   // cliques seguidos dentro do leitor não repetem o «blur»
         var off = FP.on('library', function () { if (it) paintLater(later, it); });
