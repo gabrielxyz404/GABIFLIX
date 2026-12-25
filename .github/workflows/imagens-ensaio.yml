@@ -11,7 +11,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: |
-          which identify || sudo apt-get install -y -q imagemagick >/dev/null
+          which ffmpeg || (sudo apt-get update -q; sudo apt-get install -y -q ffmpeg) >/dev/null
           bash tools/ensaios/imagens.sh
           split -l 14 -d saida.txt parte.
           for f in parte.*; do t=$(sed ':a;N;$!ba;s/\n/%0A/g' $f); echo "::notice::$t"; done
