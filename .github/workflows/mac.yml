@@ -39,6 +39,9 @@ jobs:
           v=$(python3 tools/versao/versao.py)
           echo "::notice::versão mostrada: $v (build ${{ github.run_number }})"
           echo "FRAMEPLAY_VERSION=$v" >> "$GITHUB_ENV"
+          # as novidades que o aviso de versão nova mostra (novidades/mac/<versão>.txt; sem ficheiro, fica vazio)
+          python3 tools/publicar/test_novidades.py
+          { echo "NOVIDADES<<FIM_NOVIDADES"; python3 tools/publicar/novidades.py mac "$v"; echo "FIM_NOVIDADES"; } >> "$GITHUB_ENV"
       - name: Montar o FramePlay.app
         env:
           FRAMEPLAY_BUILD: ${{ github.run_number }}
@@ -124,6 +127,7 @@ jobs:
           body: |
             Versão ${{ env.FRAMEPLAY_VERSION }} — Mac com chip Apple (M1, M2, M3, M4…), macOS 11 ou mais novo.
             <!-- build 1.0.${{ github.run_number }} -->
+            ${{ env.NOVIDADES }}
             Instalar (recomendado, sem avisos do macOS): abra o Terminal, cole a linha abaixo e carregue em Enter.
 
             curl -fL https://github.com/${{ github.repository }}/releases/download/mac/FramePlay-Mac.zip -o /tmp/FramePlay.zip && rm -rf /Applications/FramePlay.app && ditto -x -k /tmp/FramePlay.zip /Applications && xattr -cr /Applications/FramePlay.app && open /Applications/FramePlay.app

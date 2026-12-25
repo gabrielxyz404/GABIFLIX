@@ -1,5 +1,14 @@
 // Interface em inglês: texto em português -> tradução (FP.t em js/i18n.js). Só a interface; títulos, sinopses, legendas e addons não passam por aqui.
 (self.FPL = self.FPL || {}).en = {
+"Nova versão":"New version",
+"A transferir":"Downloading",
+"{a} de {b} MB":"{a} of {b} MB",
+"Continuar em segundo plano":"Continue in the background",
+"aviso.depois":"Not now",
+"aviso.atualizar":"Update",
+"Não foi possível transferir a atualização.":"The update could not be downloaded.",
+"O FramePlay já está na versão mais recente.":"FramePlay is already up to date.",
+"Sem acesso às versões agora. Tente mais tarde.":"Versions can't be checked right now. Try again later.",
 "Top 10 hoje":"Top 10 today",
 "Adicionados recentemente":"Recently added",
 "Estreias de {a}":"New in {a}",

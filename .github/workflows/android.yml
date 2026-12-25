@@ -111,9 +111,10 @@ jobs:
           v=$(python3 tools/versao/versao.py)
           echo "::notice::versão mostrada: $v (build ${{ github.run_number }})"
           echo "FRAMEPLAY_VERSION_NAME=$v" >> "$GITHUB_ENV"
-          # as novidades que o aviso da TV mostra (novidades/tv/<versão>.txt; sem ficheiro, fica vazio)
+          # as novidades que o aviso de versão nova mostra (novidades/<app>/<versão>.txt; sem ficheiro, fica vazio)
           python3 tools/publicar/test_novidades.py
           { echo "NOVIDADES_TV<<FIM_NOVIDADES"; python3 tools/publicar/novidades.py tv "$v"; echo "FIM_NOVIDADES"; } >> "$GITHUB_ENV"
+          { echo "NOVIDADES_ANDROID<<FIM_NOVIDADES"; python3 tools/publicar/novidades.py android "$v"; echo "FIM_NOVIDADES"; } >> "$GITHUB_ENV"
       - name: Gerar os APK (universal + um leve por processador; sem assinatura, que vem a seguir com a chave dos segredos)
         if: steps.decidir.outputs.algum == '1'
         env:
@@ -160,6 +161,7 @@ jobs:
             Versão ${{ env.FRAMEPLAY_VERSION_NAME }}
             <!-- build 1.0.${{ github.run_number }} -->
             <!-- src ${{ github.sha }} -->
+            ${{ env.NOVIDADES_ANDROID }}
             Baixe o FramePlay.apk abaixo no celular Android e toque nele para instalar o FramePlay. (O FramePlay-arm64-v8a.apk é a versão leve para telemóveis de 64 bits: a atualização dentro da app usa-a sozinha.)
           files: |
             out/FramePlay.apk

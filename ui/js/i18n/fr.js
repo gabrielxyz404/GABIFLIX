@@ -1,5 +1,14 @@
 // Interface em francês: texto em português -> tradução (FP.t em js/i18n.js). Só a interface; títulos, sinopses, legendas e addons não passam por aqui.
 (self.FPL = self.FPL || {}).fr = {
+"Nova versão":"Nouvelle version",
+"A transferir":"Téléchargement",
+"{a} de {b} MB":"{a} sur {b} Mo",
+"Continuar em segundo plano":"Continuer en arrière-plan",
+"aviso.depois":"Plus tard",
+"aviso.atualizar":"Mettre à jour",
+"Não foi possível transferir a atualização.":"Impossible de télécharger la mise à jour.",
+"O FramePlay já está na versão mais recente.":"FramePlay est déjà à jour.",
+"Sem acesso às versões agora. Tente mais tarde.":"Impossible de vérifier les versions pour le moment. Réessayez plus tard.",
 "Top 10 hoje":"Top 10 aujourd’hui",
 "Adicionados recentemente":"Ajoutés récemment",
 "Estreias de {a}":"Nouveautés {a}",

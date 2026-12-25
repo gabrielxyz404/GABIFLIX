@@ -370,6 +370,11 @@ namespace FramePlay
 
         void Script(string js) { if (web.CoreWebView2 != null) { var _ = web.CoreWebView2.ExecuteScriptAsync(js); } }
 
+        void SayUpdate(object message) => Script("window.gfUpdate&&window.gfUpdate(" + Json.Text(message) + ")");
+
+        async Task<bool> NothingPlaying() => player == null && web.CoreWebView2 != null &&
+            await web.CoreWebView2.ExecuteScriptAsync("!!(window.FP&&FP.trailer&&FP.trailer.isOpen())") != "true";
+
         // ---------- ponte ----------
         void OnMessage(object sender, CoreWebView2WebMessageReceivedEventArgs e)
         {
@@ -385,6 +390,9 @@ namespace FramePlay
                     case "fullscreen": SetFullscreen(!fullscreen); break;
                     case "exitFullscreen": SetFullscreen(false); break;
                     case "checkUpdate": Updater.Check(this, false); break;
+                    // o aviso desenhado pela página; nos testes automáticos sem publicação de mentira não há aviso por cima do que se prova
+                    case "updateCheck": if (!Args.Has("--test-data")) Updater.WebCheck(b.Str("lang"), SayUpdate); break;
+                    case "updateStart": Updater.WebStart(SayUpdate, NothingPlaying); break;
                     case "diag": CopyDiagnostics(); break;
                 }
                 return;   // «drag» e «zoom» do Mac: aqui a janela tem a barra de título do Windows

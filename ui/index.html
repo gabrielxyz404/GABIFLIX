@@ -42,10 +42,11 @@ if(innerWidth<=700){var k=document.createElement('link');k.rel='preload';k.as='f
 <link rel="stylesheet" href="css/mac.css?v=c05ba59f" media="(min-width: 701px)">
 <link rel="stylesheet" href="css/inicio-a.css?v=c7cf63df">
 <link rel="stylesheet" href="css/servico-a.css?v=d7612713">
+<link rel="stylesheet" href="css/aviso.css?v=1d647cb0">
 <script>/* folhas que o Início das apps não usa (ficha e janela de fontes; as outras são pequenas e uma página aberta logo a seguir deslocava-se ao chegarem) não bloqueiam o primeiro desenho: carregam em segundo plano (media=print até chegarem). Fora do Início das apps (ligação direta a outra página, web) são normais, como antes */
 (function(){try{var h=location.hash;if(/GabiFlixApp\//.test(navigator.userAgent)&&(!h||h==='#'||h==='#/'))return;var l=document.querySelectorAll('link[data-lazy]');for(var i=0;i<l.length;i++)l[i].media='all'}catch(e){var q=document.querySelectorAll('link[data-lazy]');for(var k=0;k<q.length;k=k+1)q[k].media='all'}})()</script>
 <script>/* língua da interface: só o dicionário da língua escolhida (Definições; Automática = a do aparelho se for en/es/fr/de) é pedido, em ordem com os outros scripts (defer). O português está no próprio código. Os ?v= acompanham tools/ui-versao.py */
-(function(w){var V={en:'js/i18n/en.js?v=6934988e',es:'js/i18n/es.js?v=dc999e35',fr:'js/i18n/fr.js?v=85062d09',de:'js/i18n/de.js?v=f46f1026'};w.FP_I18N_SRC=function(l){return V[l]};try{var p=localStorage.getItem('fp.lang')||'auto',L=['pt','en','es','fr','de'],l=null;if(L.indexOf(p)>=0)l=p;else{var n=navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||'pt'];for(var i=0;i<n.length&&!l;i++){var c=String(n[i]||'').slice(0,2).toLowerCase();if(L.indexOf(c)>=0)l=c}}if(l&&V[l])document.write('<script defer src="'+V[l]+'"><\/script>')}catch(e){}})(window)</script>
+(function(w){var V={en:'js/i18n/en.js?v=c2c326d7',es:'js/i18n/es.js?v=63434e68',fr:'js/i18n/fr.js?v=3d212705',de:'js/i18n/de.js?v=13d3cafd'};w.FP_I18N_SRC=function(l){return V[l]};try{var p=localStorage.getItem('fp.lang')||'auto',L=['pt','en','es','fr','de'],l=null;if(L.indexOf(p)>=0)l=p;else{var n=navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||'pt'];for(var i=0;i<n.length&&!l;i++){var c=String(n[i]||'').slice(0,2).toLowerCase();if(L.indexOf(c)>=0)l=c}}if(l&&V[l])document.write('<script defer src="'+V[l]+'"><\/script>')}catch(e){}})(window)</script>
 <script defer src="js/abertura.js?v=3474ffee"></script>
 <script defer src="js/fp.js?v=2a3748f9"></script>
 <script defer src="js/i18n.js?v=d8469e90"></script>
@@ -63,7 +64,7 @@ if(innerWidth<=700){var k=document.createElement('link');k.rel='preload';k.as='f
 <script defer src="js/router.js?v=1ecdbb8e"></script>
 <script defer src="js/toast.js?v=72a1a0bc"></script>
 <script defer src="js/menu-v.js?v=c6679c45"></script>
-<script defer src="js/shell.js?v=854faacb"></script>
+<script defer src="js/shell.js?v=f393f37d"></script>
 <script defer src="js/perfis.js?v=5a59f70d"></script>
 <script defer src="js/surpresa-regra.js?v=1b4e8ba3"></script>
 <script defer src="js/surpresa.js?v=06db0047"></script>
@@ -83,7 +84,8 @@ if(innerWidth<=700){var k=document.createElement('link');k.rel='preload';k.as='f
 <script defer src="js/v-addons.js?v=ad0ec6aa"></script>
 <script defer src="js/v-misc.js?v=ce392fdc"></script>
 <script defer src="js/offline.js?v=0d1eb332"></script>
-<script defer src="js/app.js?v=2a84c752"></script>
+<script defer src="js/aviso.js?v=e85372b7"></script>
+<script defer src="js/app.js?v=5d262802"></script>
 </head>
 <body>
 <div id="abertura" aria-hidden="true"><div class="ab-cena"><div class="ab-pers"><div class="ab-cubo">

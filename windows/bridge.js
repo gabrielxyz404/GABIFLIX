@@ -18,6 +18,9 @@
       if (!(window.FP && FP.trailer && FP.trailer.open(String(id || ''), String(title || '')))) window.open('https://www.youtube.com/watch?v=' + encodeURIComponent(id));
     },
     checkUpdate: function () { post('gfmac', { cmd: 'checkUpdate' }); },
+    // o aviso de versão nova desenhado pela página (ui/js/aviso.js); a página nunca passa endereços
+    updateCheck: function (lang) { post('gfmac', { cmd: 'updateCheck', lang: String(lang || 'pt') }); },
+    updateStart: function () { post('gfmac', { cmd: 'updateStart' }); },
     copyDiagnostics: function () { post('gfmac', { cmd: 'diag' }); },
     version: function () { return 5; }
   };

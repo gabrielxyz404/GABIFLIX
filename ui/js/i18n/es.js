@@ -1,5 +1,14 @@
 // Interface em espanhol (Espanha): texto em português -> tradução (FP.t em js/i18n.js). Só a interface; títulos, sinopses, legendas e addons não passam por aqui.
 (self.FPL = self.FPL || {}).es = {
+"Nova versão":"Nueva versión",
+"A transferir":"Descargando",
+"{a} de {b} MB":"{a} de {b} MB",
+"Continuar em segundo plano":"Seguir en segundo plano",
+"aviso.depois":"Ahora no",
+"aviso.atualizar":"Actualizar",
+"Não foi possível transferir a atualização.":"No se ha podido descargar la actualización.",
+"O FramePlay já está na versão mais recente.":"FramePlay ya está actualizado.",
+"Sem acesso às versões agora. Tente mais tarde.":"Ahora no se pueden consultar las versiones. Inténtalo más tarde.",
 "Top 10 hoje":"Top 10 hoy",
 "Adicionados recentemente":"Añadidos recientemente",
 "Estreias de {a}":"Estrenos de {a}",
