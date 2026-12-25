@@ -134,8 +134,8 @@ export function toMeta(node) {
     if (!imdb || !/^tt\d+$/.test(imdb)) return null;
     const type = node.objectType === 'SHOW' ? 'series' : 'movie';
     // nome, sinopse e capa como em Portugal, venha o título da lista do Brasil ou da de Portugal; as produções brasileiras ficam com o nome delas
-    const pt = node.ptPT || {}, brName = (node.ptBR && node.ptBR.title) || c.title, daqui = (c.productionCountries || []).includes('BR');
-    const name = String((daqui ? brName : pt.title) || c.title || '').trim() || c.title;
+    const pt = node.ptPT || {}, brName = (node.ptBR && node.ptBR.title) || c.title, daqui = (c.productionCountries || [])[0] === 'BR';
+    const name = String((daqui ? c.originalTitle || brName : pt.title) || c.title || '').trim() || c.title;
     const backdrop = c.backdrops && c.backdrops[0] && c.backdrops[0].backdropUrl;
     return {
         id: imdb,
@@ -410,7 +410,7 @@ const CHARTS_Q = `query Charts($country: Country!, $language: Language!, $first:
           originalReleaseDate
           externalIds { imdbId }
           posterUrl
-          productionCountries
+          ... on MovieOrShowContent { originalTitle productionCountries }
           backdrops { backdropUrl }
         }
         enName: content(country: US, language: "en") { title }

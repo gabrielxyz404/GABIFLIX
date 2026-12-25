@@ -9,5 +9,6 @@ for (const id of ['tt0099785', 'tt0095016', 'tt0170016', 'tt0317248', 'tt0386676
 const small = [];
 for (const f of (await readdir('/tmp/antes')).filter(f => f.endsWith('.json'))) { const x = (await stat('/tmp/antes/' + f)).size, y = await stat('data/' + f).then(s => s.size, () => 0); if (y < x * 0.85 || y > x * 1.25) small.push(f + ' ' + x + '→' + y); }
 out.push('tamanhos fora do normal: ' + (small.join(', ') || 'nenhum'));
+for (const f of ['netflix-top10-br-movie', 'netflix-top10-pt-series', 'disney-filas']) { const x = await J(`data/${f}.json`), l = x.metas || x.filas[0].metas; out.push(f + ': ' + l.slice(0, 10).map(m => m.name).join(', ')); }
 const d = await J('data/destaques.json'); out.push('destaques: ' + JSON.stringify(d).slice(0, 700));
 for (const l of out) console.log('::notice::' + l); console.log('::notice::' + ex.join('%0A'));
