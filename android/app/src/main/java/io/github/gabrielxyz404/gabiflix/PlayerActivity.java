@@ -1026,7 +1026,7 @@ public class PlayerActivity extends Activity {
         // quanto o libVLC enche antes de começar a tocar (só nos testes o valor vem da intent: gfNetCache, em ms)
         int netCache = NET_CACHE_MS;
         try { String gc = gx("gfNetCache"); if (gc != null) netCache = Integer.parseInt(gc); } catch (Throwable ignored) {}
-        // telemóvel (libVLC) num 4K com RAM de sobra: enche mais à frente (BufferPlan.vlcNetCacheMs); a TV usa o Exo (decideBuffer) e o resto fica como estava
+        // telemóvel (libVLC) com RAM de sobra: lê à frente em fundo e começa mais cedo (BufferPlan.vlcPrefetchKB); a TV usa o Exo (decideBuffer) e o resto fica como estava
         if (!tv && gx("gfNetCache") == null) {
             try {
                 android.app.ActivityManager am0 = (android.app.ActivityManager) getSystemService(ACTIVITY_SERVICE);
@@ -1035,9 +1035,9 @@ public class PlayerActivity extends Activity {
                 boolean high = BufferPlan.high(0, claim4k, getIntent().getLongExtra("gfSrcSize", 0), 0);
                 long mp = memPressureAt;
                 boolean pressure = mp > 0 && SystemClock.elapsedRealtime() - mp < PRESSURE_MS;
-                netCache = BufferPlan.vlcNetCacheMs(high, mi0.totalMem >> 20, mi0.lowMemory, pressure, netCache);
                 prefetchKB = BufferPlan.vlcPrefetchKB(high, mi0.totalMem >> 20, mi0.lowMemory, pressure);
-                if (high) glog("buffer_ms: " + netCache + " (4K, RAM " + (mi0.totalMem >> 20) + " MB)");
+                netCache = BufferPlan.vlcNetCacheMs(prefetchKB, netCache);
+                glog("buffer_ms: " + netCache + ", à frente em fundo " + (prefetchKB >> 10) + " MB (" + (high ? "4K, " : "") + "RAM " + (mi0.totalMem >> 20) + " MB)");
             } catch (Throwable ignored) {}
         }
         try { String gp = gx("gfPrefetchKb"); if (gp != null) prefetchKB = Integer.parseInt(gp); } catch (Throwable ignored) {}   // só nos testes

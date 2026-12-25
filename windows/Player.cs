@@ -177,11 +177,11 @@ namespace FramePlay
             FormClosing += (a, b) => Finish();
         }
 
-        /// como no Mac (BufferPlan): 3 s à frente; hardware pelo d3d11va, e o libVLC passa sozinho para software se não der
+        /// como no Mac (BufferPlan): 1,5 s antes de começar e o resto em fundo; hardware pelo d3d11va, e o libVLC passa sozinho para software se não der
         Media NewMedia(Uri url, long startMs)
         {
             var m = new Media(vlc, url);
-            m.AddOption(":network-caching=3000");
+            m.AddOption(":network-caching=1500");
             m.AddOption(":prefetch-buffer-size=65536");   // KB lidos à frente em fundo: tapa as falhas do servidor sem atrasar o arranque (BufferPlan do Mac)
             m.AddOption(":input-fast-seek");
             m.AddOption(":http-reconnect");

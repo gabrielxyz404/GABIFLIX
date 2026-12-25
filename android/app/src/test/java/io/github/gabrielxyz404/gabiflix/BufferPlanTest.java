@@ -74,12 +74,8 @@ public class BufferPlanTest {
     }
 
     @Test public void telemovelSoSobeEm4kComRamDeSobra() {
-        assertEquals(3000, BufferPlan.vlcNetCacheMs(true, 7600, false, false, 3000));   // o telemóvel fica nos 3000 (8000 era pior)
-        assertEquals(3000, BufferPlan.vlcNetCacheMs(true, 3700, false, false, 3000));
-        assertEquals(3000, BufferPlan.vlcNetCacheMs(true, 2800, false, false, 3000));
-        assertEquals(3000, BufferPlan.vlcNetCacheMs(false, 7600, false, false, 3000));
-        assertEquals(3000, BufferPlan.vlcNetCacheMs(true, 7600, true, false, 3000));
-        assertEquals(3000, BufferPlan.vlcNetCacheMs(true, 7600, false, true, 3000));
+        assertEquals(1500, BufferPlan.vlcNetCacheMs(65_536, 3000));
+        assertEquals(3000, BufferPlan.vlcNetCacheMs(0, 3000));
     }
 
     @Test public void forcadoNosTestes() {
