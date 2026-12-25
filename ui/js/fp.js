@@ -175,6 +175,22 @@
         if (src) img.src = src; else img.remove();
         return img;
     };
+    /* As pontas de uma fila que desliza desvanecem-se (css/pontas.css) só do lado em que ainda há mais para ver. Quem diz o que se vê é o browser (a primeira e a última peça,
+       vistas de dentro da fila): nada corre a cada passo da rolagem nem se mede a página. As filas enchem-se depois de criadas, por isso as peças confirmam-se quando mudam. */
+    FP.pontas = function (fila, dona) {
+        if (!('IntersectionObserver' in window) || !('MutationObserver' in window)) return fila;
+        var a = null, z = null, io = null;
+        var onde = dona || fila; onde.classList.add(dona ? 'fp-pontas-cor' : 'fp-pontas');   // com «dona» (a secção de fundo liso) é um degradê por cima da fila; sem ela, uma máscara na própria fila
+        function escolhe() {
+            var x = fila.firstElementChild, y = fila.lastElementChild; if (x === a && y === z) return;
+            if (!io) io = new IntersectionObserver(function (es) {
+                es.forEach(function (e) { if (!e.rootBounds || !e.rootBounds.width) return; var falta = e.intersectionRatio < 0.97; if (e.target === a) onde.classList.toggle('tem-antes', falta); if (e.target === z) onde.classList.toggle('tem-depois', falta); });
+            }, { root: fila, rootMargin: '400px 0px', threshold: [0, 0.97] });
+            io.disconnect(); a = x; z = y; if (a) io.observe(a); if (z && z !== a) io.observe(z);
+        }
+        new MutationObserver(escolhe).observe(fila, { childList: true }); escolhe();
+        return fila;
+    };
     FP.bigPoster = function (u) {
         return u ? u.replace(/(images\.justwatch\.com\/poster\/\d+\/)s\d+(\/img)/, '$1s718$2').replace(/(images\.metahub\.space\/poster\/)(small|medium)(\/)/, '$1large$3') : u;
     };

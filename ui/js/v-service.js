@@ -549,7 +549,7 @@
         if (sec.id) row.setAttribute('data-fila', sec.id);
         if (sec.byGenre) { head = el('div', 'fp-grid-head'); head.appendChild(titleEl); row.appendChild(head); } else row.appendChild(titleEl);
         var track = el('div', sec.grid ? 'fp-poster-grid' : 'fp-row-track' + (sec.timeline ? ' fp-tl' : ''));
-        row.appendChild(track);
+        row.appendChild(track); if (!sec.grid) FP.pontas(track, row);
         for (var i = 0; i < (sec.grid ? 12 : 8); i++) { var ph = el('div', 'fp-poster'); track.appendChild(ph); if (ctx.vis) ctx.vis.watch(ph); }
         // as filas por género (muitas, quase todas abaixo do ecrã) só preenchem quando chegam perto; a altura é a mesma (os 8 espaços reservados têm o tamanho das capas)
         if (lazy && ctx.defer) ctx.defer(row, start); else start();
@@ -610,7 +610,7 @@
     function renderContinue(ctx) {
         var s = ctx.s, row = el('section', 'fp-row'); row.hidden = true;
         row.appendChild(el('h2', 'fp-row-title', FP.t('Continuar a ver')));
-        var track = el('div', 'fp-row-track'); row.appendChild(track);
+        var track = el('div', 'fp-row-track'); row.appendChild(track); FP.pontas(track, row);
         var items = FP.store.continueItems();
         if (!items.length) return row;
         ctx.busy++;

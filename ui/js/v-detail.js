@@ -624,14 +624,14 @@
             undoBox.appendChild(u); page.appendChild(undoBox); undoTimer = setTimeout(hideUndo, 7000);
         }
         function episodes(m, target, lib, wm) {
-            var wrap = el('div', 'fp-d-episodes'), by = {}, list = wm ? el('div', 'fp-dm-eps') : wrap;
+            var wrap = el('div', 'fp-d-episodes'), by = {}, list = wm ? FP.pontas(el('div', 'fp-dm-eps')) : wrap;
             (m.videos || []).forEach(function (v) { var sn = v.season == null ? 1 : v.season; (by[sn] = by[sn] || []).push(v); });
             var seasons = Object.keys(by).map(Number).sort(function (a, b) { if (a === 0) return 1; if (b === 0) return -1; return a - b; });
             if (!seasons.length) { wrap.appendChild(el('p', 'fp-d-line', FP.t('Nenhum episódio encontrado.'))); return wrap; }
             var cur = seasonPick[m.id]; if (cur == null || !by[cur]) cur = target && by[target.season] ? target.season : seasons[0];
             if (seasons.length > 1 && !seasonNames) loadSeasonNames().then(function () { if (seasonNames[m.id]) redraw(); });
             if (seasons.length > 1) {
-                var chips = el('div', 'fp-d-seasons');
+                var chips = FP.pontas(el('div', 'fp-d-seasons'));
                 seasons.forEach(function (n) {
                     var c = el('button', 'fp-d-season' + (n === cur ? ' is-active' : ''), n === 0 ? FP.t('Especiais') : FP.t('Temporada {n}', { n: n }) + (seasonName(m.id, n) ? ' \u00b7 ' + seasonName(m.id, n) : '')); c.type = 'button'; c.setAttribute('data-fp', 'season');
                     c.addEventListener('click', function () { seasonPick[m.id] = n; draw(); }); chips.appendChild(c);
@@ -743,7 +743,7 @@
         function simRow(cls) {
             var rail = el('section', 'fp-dm-rail is-simrail ' + cls); rail.setAttribute('aria-label', FP.t('Semelhantes'));
             rail.appendChild(el('h2', 'fp-dm-h', FP.t('Semelhantes').toUpperCase()));
-            var row = el('div', 'fp-dm-row'); fillSimRow(row);
+            var row = FP.pontas(el('div', 'fp-dm-row')); fillSimRow(row);
             rail.appendChild(row); return rail;
         }
         function ensureBg(m) {
@@ -910,7 +910,7 @@
         function castRail(people, extra) {
             var rail = el('section', 'fp-dm-rail is-cast' + (extra || '')); rail.setAttribute('aria-label', 'Elenco');
             rail.appendChild(el('h2', 'fp-dm-h', 'ELENCO'));
-            var row = el('div', 'fp-dm-row fp-dm-people');
+            var row = FP.pontas(el('div', 'fp-dm-row fp-dm-people'));
             people.forEach(function (p) {
                 var it = el('button', 'fp-dm-person'); it.type = 'button'; it.setAttribute('data-fp', 'cast'); it.addEventListener('click', function () { FP.searchGo(p.name); }); it.appendChild(personAv(p, 'fp-dp-av fp-dm-av')); it.appendChild(el('span', 'fp-dm-pn', p.name)); if (p.role) it.appendChild(el('span', 'fp-dm-pr', p.role)); row.appendChild(it);
             });
