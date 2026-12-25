@@ -17,6 +17,7 @@ enum SubtitleSync {
         var refSelf = false              // é a legenda PT do hash usada como referência das outras (já está certa, não é reescrita)
         var alignNote = ""               // resultado do ajuste automático para o diagnóstico
         var alignScore = 0.0
+        var triedScore = -1.0            // a nota do melhor alinhamento tentado, mesmo recusado (-1 = não se tentou)
         var alignScale = 1.0
         var alignOffsetMs: Int64 = 0
         var manualMs = 0
@@ -197,6 +198,18 @@ enum SubtitleSync {
     /// Alinha cada candidata (reescrevendo o arquivo) à melhor das referências; só reescreve se a nota global for boa E as duas
     /// metades baterem (senão é outra versão/corte do filme). Sem referência de outro idioma, a melhor PT que casa com o hash
     /// (a de menor posição) serve de referência para as outras PT. Sem nenhuma, não inventa nada.
+    /// o vídeo parece ser OUTRO (gémeo de SubtitleSync.otherVideo no Android): traz legenda própria noutra língua e nenhuma das do título, em pelo menos três completas, se parece com ela
+    static func otherVideo(_ all: [Cand], embeddedRef: Bool, _ rep: AlignReport) -> Bool {
+        if !embeddedRef || rep.refKind != "outro idioma" || rep.aligned > 0 || rep.pieced > 0 { return false }
+        var full = 0
+        for c in all {
+            guard let t = c.text, SubtitleAlign.alignStarts(t).count >= 100 else { continue }
+            if c.triedScore < 0 || c.triedScore >= 0.25 { return false }
+            full += 1
+        }
+        return full >= 3
+    }
+
     static func alignAll(_ all: [Cand], _ refs: [[Int64]], _ lg: StrBuf) -> AlignReport {
         let rep = AlignReport()
         markSparse(all, lg)
@@ -235,6 +248,7 @@ enum SubtitleSync {
                 if oks.count >= 2 && SubtitleAlign.agreement(oks[0], oks[oks.count - 1], starts, AGREE_TOL_MS) >= AGREE_MIN { break }
             }
             guard var b = best else { continue }
+            c.triedScore = b.score
             if oks.count >= 2 {
                 // referências do mesmo vídeo têm de dar a MESMA transformação; se discordam, algo está errado: não alinha
                 var pick: SubtitleAlign.Fit? = nil

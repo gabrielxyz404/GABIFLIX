@@ -14,6 +14,8 @@ check("sem duração, 6 GB: não é alto", BufferPlan.isHigh(height: 0, claims4k
 check("sem duração, 45 GB: alto", BufferPlan.isHigh(height: 0, claims4k: false, sizeBytes: 45 * gb, durationMs: 0), true)
 check("4K usa 3000 ms (8000 atrasava o arranque)", BufferPlan.netCacheMs(high: true), 3000)
 check("o resto fica nos 3000 ms", BufferPlan.netCacheMs(high: false), 3000)
+check("lê 128 MB à frente no 4K", BufferPlan.prefetchKB(high: true), 131_072)
+check("lê 64 MB à frente no resto", BufferPlan.prefetchKB(high: false), 65_536)
 check("FP_NET_CACHE manda nos ensaios", BufferPlan.netCacheMs(high: true, env: "3000"), 3000)
 check("FP_NET_CACHE inválido é ignorado", BufferPlan.netCacheMs(high: false, env: "abc"), 3000)
 if fails > 0 { print("falhas: \(fails)"); exit(1) }

@@ -13,6 +13,8 @@ enum SourceVersion {
     /// ficheiro / runtime nominal: ao ritmo do filme ou acelerado para PAL. O sentido contrário (4 % mais longo) é a assinatura de outro recorte
     static let expectedRatios: [Double] = [1.0, 23.976 / 25.0, 24.0 / 25.0]
     static let unknownSubRatios: [Double] = [1.0, 23.976 / 25.0, 24.0 / 25.0]
+    /// nenhuma legenda do título bate com a do próprio vídeo (SubtitleSync.otherVideo)
+    static let other = "As legendas não batem com este vídeo: pode ser outro episódio ou outra série. Outra fonte"
     static let message = "Esta fonte parece ser outra versão do filme; as legendas podem não acertar. Outra fonte"
 
     /// Math.round do Java (meio para cima)

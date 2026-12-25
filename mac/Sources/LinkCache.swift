@@ -6,7 +6,7 @@ import Foundation
  */
 enum LinkCache {
     static let maxAge: TimeInterval = 45 * 60
-    private final class Entry { var fin: URL?; var at = Date(); var done = false }
+    private final class Entry { var fin: URL?; var at = Date(); var done = false; var took = -1.0 }
     private static var map: [URL: Entry] = [:]
     private static let cond = NSCondition()
     static var ask: (URL) -> URL? = askNet
@@ -35,14 +35,18 @@ enum LinkCache {
         let e = Entry()
         map[u] = e
         cond.unlock()
+        let t0 = Date()
         let fin = ask(u)
         cond.lock()
-        e.fin = fin; e.at = Date(); e.done = true
+        e.fin = fin; e.at = Date(); e.took = e.at.timeIntervalSince(t0); e.done = true
         if fin == nil, map[u] === e { map[u] = nil }
         cond.broadcast()
         cond.unlock()
         return fin ?? u
     }
+
+    /** quanto demorou o serviço a dar o ficheiro (s), para o relatório; -1 = não se sabe */
+    static func took(_ u: URL) -> Double { cond.lock(); defer { cond.unlock() }; return map[u]?.took ?? -1 }
 
     /** o destino deixou de servir (expirou): o próximo pedido volta a perguntar */
     static func drop(_ u: URL) { cond.lock(); if map[u]?.done == true { map[u] = nil }; cond.unlock() }

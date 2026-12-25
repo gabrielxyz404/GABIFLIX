@@ -465,6 +465,60 @@ final class PlayerFlow {
         }
     }
 
+    /// o vídeo é OUTRO (gémeo de PlayerFlow.swapOther no Android): procura um ficheiro cuja legenda de dentro bata com as do título (ou, sem legenda de dentro, cuja duração bata quando a deste
+    /// não bate) e passa para ele. Thread principal; noOther = nenhuma
+    func swapOther(subStarts: [[Int64]], ends: [Int64], fps: [Int], length: Int64, time: @escaping () -> Int64, swap: @escaping (FlowRequest) -> Void, noOther: @escaping () -> Void) {
+        if x.bases.isEmpty || verSwitches >= PlayerFlow.maxVerSwitches || switches >= PlayerFlow.maxSwitches { noOther(); return }
+        DispatchQueue.global(qos: .userInitiated).async { [self] in
+            let found = SourceResolver.streams(bases: x.bases, type: isSeries ? "series" : "movie", videoId: videoId)
+            let order = SourceVersion.otherVideoOrder(cur: cur, cands: found, triedIds: triedIds, triedUrls: triedUrls, catalogTitle: x.title, max: 12)
+            let curFits = length <= 0 || SourceVersion.explainedByAnySub(length, ends, fps)
+            var pick: EpisodeFlow.Src? = nil, byLen: EpisodeFlow.Src? = nil, from = 0
+            while from < order.count && pick == nil {
+                let lot = Array(order[from..<min(order.count, from + 4)])
+                let v = probeOther(lot, subStarts, ends, fps)
+                for (i, r) in v.enumerated() {
+                    log?("vídeo errado: sonda \(from + i + 1) \(EpisodeFlow.height(lot[i]))p -> " + (r == 2 ? "É O CERTO (legenda de dentro bate)" : r == 1 ? "duração bate, sem legenda de dentro" : r < 0 ? "também é outro vídeo" : "não se sabe"))
+                    if r == 2 && pick == nil { pick = lot[i] }
+                    if r == 1 && byLen == nil && !curFits { byLen = lot[i] }
+                }
+                from += 4
+            }
+            let p0 = pick ?? byLen
+            log?("vídeo errado: \(found.count) fontes, \(order.count) a experimentar, escolhida=\(p0.map { $0.addon + " | " + $0.filename } ?? "nenhuma")")
+            DispatchQueue.main.async {
+                guard let p = p0 else { noOther(); return }
+                swap(.versionSwap(src: p, posMs: time(), switches: self.switches + 1, verSwitches: self.verSwitches + 1,
+                                  triedIds: Array(self.triedIds) + [EpisodeFlow.identity(p)], triedUrls: Array(self.triedUrls) + [p.url]))
+            }
+        }
+    }
+
+    /// 2 = a legenda de dentro bate com uma do título; 1 = sem legenda de dentro, mas a duração bate; 0 = não se sabe; -1 = também é outro vídeo
+    private func probeOther(_ lot: [EpisodeFlow.Src], _ subStarts: [[Int64]], _ ends: [Int64], _ fps: [Int]) -> [Int] {
+        let box = AudioBox<[Int]>([Int](repeating: 0, count: lot.count)), boxLock = NSLock(), group = DispatchGroup()
+        let end = Date().addingTimeInterval(9)
+        for (i, c) in lot.enumerated() {
+            group.enter()
+            DispatchQueue.global(qos: .userInitiated).async {
+                defer { group.leave() }
+                guard let u = URL(string: c.url), let es = EmbeddedSubs.source(for: u) else { return }
+                let o = EmbeddedSubs.foreignStarts(source: es, cancelled: { Date() > end }, deadline: end, log: { _ in })
+                es.close()
+                var r = 0
+                if let st = o.starts, st.count >= 100 { r = subStarts.contains { SubtitleAlign.align(st, $0).ok() } ? 2 : -1 }
+                else {
+                    let d = SourceProbe.duration(key: EpisodeFlow.identity(c), url: c.url, total: max(0.3, end.timeIntervalSinceNow))
+                    if d >= SourceVersion.minRealMs && SourceVersion.explainedByAnySub(d, ends, fps) { r = 1 }
+                }
+                boxLock.lock(); var v = box.value; v[i] = r; box.value = v; boxLock.unlock()
+            }
+        }
+        _ = group.wait(timeout: .now() + 10.5)
+        boxLock.lock(); defer { boxLock.unlock() }
+        return box.value
+    }
+
     /// as 4 primeiras da ordem, sondadas em paralelo pelo cabeçalho (até ~144 KiB cada, 4 s no total): a primeira cuja duração bate com o catálogo ganha; as de duração desconhecida só
     /// valem se nenhuma bateu. Bloqueia: fora da thread principal
     private func probeAndPick(_ ranked: [EpisodeFlow.Src], _ exp: Int64, strict: Bool = false) -> EpisodeFlow.Src? {
