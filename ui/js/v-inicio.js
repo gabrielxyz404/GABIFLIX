@@ -80,7 +80,7 @@
         var svcSec = el('section', 'fp-ini-sec fp-ini-rail'); svcSec.setAttribute('aria-label', FP.t('Os teus serviços'));
         svcSec.appendChild(el('h2', 'fp-ini-h', FP.t('Os teus serviços')));
         var svcTrack = el('div', 'fp-ini-track fp-ini-svcs'), svcBtns = [];
-        FP.SERVICES.forEach(function (s) {
+        FP.homeServices.visible().forEach(function (s) {
             var b = el('button', 'fp-nv-svc fp-ini-svc'); b.type = 'button'; b.setAttribute('data-service', s.id); b.setAttribute('aria-label', s.name);
             b.style.setProperty('--nv-fg', s.fg); b.style.setProperty('--nv-b', s.color);
             var name = el('span', 'fp-ini-svc-name', s.name);
@@ -273,15 +273,15 @@
     // ---------- destaque ----------
     function hero(mac) {
         var box = el('section', 'fp-ini-hero is-loading'); box.setAttribute('aria-label', FP.t('Destaque')); box.setAttribute('aria-roledescription', 'carrossel'); box.setAttribute('data-fp', 'ini-hero');
-        var N = 5, idx = -1, timer = 0, busy = 0, first = true, steps = 0, onScreen = true, touching = false;   // carrossel de 5 destaques (os cinco primeiros serviços)
-        var slides = FP.SERVICES.slice(0, N).map(function (s) { return { s: s, p: null }; });
+        var picks = FP.homeServices.visible().slice(0, 5), N = picks.length, idx = -1, timer = 0, busy = 0, first = true, steps = 0, onScreen = true, touching = false;   // carrossel de até 5 destaques (os primeiros serviços escolhidos)
+        var slides = picks.map(function (s) { return { s: s, p: null }; });
         var stage = el('div', 'fp-ini-stage'); box.appendChild(stage);
         var pager = el('div', 'fp-ini-pager'), pts = []; pager.setAttribute('role', 'group'); pager.setAttribute('aria-label', FP.t('Escolher destaque'));
         slides.forEach(function (sl, i) {
             var d = el('button', 'fp-ini-pg'); d.type = 'button'; var lb = FP.t('Destaque {i} de {n}: {s}', { i: i + 1, n: N, s: sl.s.name }); d.setAttribute('aria-label', lb); d.setAttribute('data-label', lb);
             d.addEventListener('click', function () { go(i, i >= idx ? 1 : -1, true); }); pts.push(d); pager.appendChild(d);
         });
-        box.appendChild(pager);
+        if (N > 1) box.appendChild(pager);
         function src(m) { return m.background || FP.backdrop(m.id) || ''; }
         // tamanho certo: o JustWatch serve o mesmo fundo em vários tamanhos (/s1440/, /s718/, /s332/); o telemóvel (390 px a 2x) usa 718 e o vidro desfocado 332; o Mac fica nos 1440.
         function sized(u, n) { return u && /images\.justwatch\.com\/backdrop\/\d+\/s\d+\/img/.test(u) ? u.replace(/\/s\d+\/img/, '/s' + n + '/img') : u; }
@@ -386,7 +386,7 @@
         function held() { return touching || (canHover && canHover.matches && box.matches(':hover')) || kbdFocus() || !!document.querySelector('.fp-ini-top .fp-menu:not([hidden])'); }
         function arm() {
             clearTimeout(timer); timer = 0;
-            if (steps >= N || reduced() || document.hidden || !onScreen || !box.isConnected) return;
+            if (N < 2 || steps >= N || reduced() || document.hidden || !onScreen || !box.isConnected) return;
             timer = setTimeout(function () {
                 timer = 0;
                 if (!box.isConnected) return;

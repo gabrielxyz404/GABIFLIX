@@ -544,5 +544,22 @@
 "Mantém o dedo no campo e escolhe «Colar».":"Touch and hold the field, then choose “Paste”.",
 "Carrega em {k} para colar.":"Press {k} to paste.",
 "O teu código do FramePlay: {c}. Na app, escolhe «Código de convite».":"Your FramePlay code: {c}. In the app, choose “Invite code”.",
-"Na app, escolhe «Código de convite».":"In the app, choose “Invite code”."
+"Na app, escolhe «Código de convite».":"In the app, choose “Invite code”.",
+"A enviar…":"Sending…",
+"Ajuda":"Help",
+"Aspeto":"Appearance",
+"Envia o registo da app, sem dados da conta.":"Sends the app log, with no account details.",
+"Enviado":"Sent",
+"Escolhe o que aparece no Início. Arrasta para mudar a ordem.":"Choose what appears on Home. Drag to change the order.",
+"Fica pelo menos um serviço no Início.":"At least one service stays on Home.",
+"Mover {s}: setas para cima e para baixo":"Move {s}: up and down arrows",
+"Novidades desta versão":"What’s new in this version",
+"Não enviado":"Not sent",
+"Procurar atualização":"Check for updates",
+"Reportar um problema":"Report a problem",
+"Serviços no Início":"Services on Home",
+"Tamanho da interface":"Interface size",
+"Tradução":"Translation",
+"{n} de {m}":"{n} of {m}",
+"Qualquer":"Any"
 };

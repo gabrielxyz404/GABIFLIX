@@ -15,20 +15,20 @@ def start(b, prof, bridge, hash_):
     ctx.add_init_script(estados.AUTH)
     if bridge: ctx.add_init_script(SPY)
     pg = ctx.new_page(); errs = []; collect_errors(pg, errs)
-    estados.new_open(pg, hash_); pg.wait_for_selector(".fp-sa-tab", timeout=20000); pg.wait_for_timeout(800)
+    estados.new_open(pg, hash_); pg.wait_for_selector(".fp-set.fp-sa", timeout=20000); pg.wait_for_timeout(800)
     return ctx, pg, errs
 def calls(pg): return pg.evaluate("window.__sub ? window.__sub.length : -1")
 CARD = "[data-fp=set-subtest]"
 with sync_playwright() as p:
     b = getattr(p, ENGINE).launch()
     for prof, w in (("phone", 412), ("mac", 1440)):
-        ctx, pg, errs = start(b, prof, True, "#/settings?sec=leitor"); print("===", ENGINE, prof, w)
+        ctx, pg, errs = start(b, prof, True, "#/settings?sec=ajuda"); print("===", ENGINE, prof, w)
         ok(pg.evaluate("innerWidth") == w, f"{w}px: largura da janela")
-        ok(pg.locator(CARD).count() == 1, f"{w}px: com a ponte, o cartão aparece no separador Leitor")
+        ok(pg.locator(CARD).count() == 1, f"{w}px: com a ponte, a linha aparece na Ajuda")
         if pg.locator(CARD).count():
-            ok(pg.locator(CARD + " .fp-sa-t").inner_text() == "Teste de legendas", f"{w}px: título")
-            ok(pg.locator(CARD + " .fp-sa-d").inner_text() == "Mede a sincronização automática das legendas em vários títulos.", f"{w}px: descrição")
-            ok(pg.locator(CARD + " .fp-sa-ic svg").count() == 1 and "fp-sa-card" in pg.locator(CARD).get_attribute("class"), f"{w}px: estilo fp-sa-card com ícone")
+            ok(pg.locator(CARD + " .fp-df-l").inner_text() == "Teste de legendas", f"{w}px: título")
+            ok(pg.locator(CARD + " .fp-df-t small").inner_text() == "Mede a sincronização automática das legendas em vários títulos.", f"{w}px: descrição")
+            ok("fp-df-row" in pg.locator(CARD).get_attribute("class"), f"{w}px: é uma linha das Definições")
             pg.locator(CARD).scroll_into_view_if_needed(); pg.wait_for_timeout(300)
             ok(pg.locator(CARD).is_visible(), f"{w}px: cartão visível")
             if prof == "phone": pg.screenshot(path=f"{SHOTS}/leitor-412-cartao.png")
@@ -36,16 +36,16 @@ with sync_playwright() as p:
             pg.click(CARD); pg.wait_for_timeout(200)
             ok(calls(pg) == 1, f"{w}px: clicar chama openSubtitleTest uma vez")
             ok(pg.evaluate("window.__sub[0]") == "fake-auth-key", f"{w}px: passa a chave de sessão")
-        pg.click("[data-fp=tab-conta]"); pg.wait_for_timeout(300)
-        ok(pg.locator(CARD).count() == 0, f"{w}px: o cartão não aparece fora do separador Leitor")
+        pg.evaluate("location.hash='#/settings?sec=audio'"); pg.wait_for_selector("[data-fp=audio-de]")
+        ok(pg.locator(CARD).count() == 0, f"{w}px: a linha não aparece noutra página")
         ctx.close()
     # sem ponte: nem o cartão
     for prof, w in (("phone", 412), ("mac", 1440)):
-        ctx, pg, errs = start(b, prof, False, "#/settings?sec=leitor")
-        ok(pg.locator("[data-fp=tab-leitor]").count() == 0 and pg.locator(".fp-sa-tab.is-on").inner_text() == "Conta" and pg.locator(CARD).count() == 0, f"{w}px: sem ponte, não há separador Leitor nem cartão")
+        ctx, pg, errs = start(b, prof, False, "#/settings?sec=ajuda")
+        ok(pg.locator(CARD).count() == 0, f"{w}px: sem ponte, não há linha do Teste de legendas")
         ctx.close()
     # ponte sem openSubtitleTest (ex.: versão antiga do app): sem cartão
-    ctx, st = new_ctx(b, "phone", native=True); ctx.add_init_script(estados.AUTH); pg = ctx.new_page(); estados.new_open(pg, "#/settings?sec=leitor"); pg.wait_for_selector(".fp-sa-tab", timeout=20000); pg.wait_for_timeout(800)
+    ctx, st = new_ctx(b, "phone", native=True); ctx.add_init_script(estados.AUTH); pg = ctx.new_page(); estados.new_open(pg, "#/settings?sec=ajuda"); pg.wait_for_selector(".fp-set.fp-sa", timeout=20000); pg.wait_for_timeout(800)
     ok(pg.locator(CARD).count() == 0, "412px: ponte sem openSubtitleTest, sem cartão"); ctx.close()
     # 7 toques rápidos (toque real, 412px)
     ctx, pg, errs = start(b, "phone", True, "#/settings"); print("=== 7 toques")

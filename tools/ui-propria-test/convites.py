@@ -146,7 +146,7 @@ with sync_playwright() as p:
         check(f"{tag} novo código terminando as sessões", calls(st, "inviteRenew")[-1]["endSessions"] is True)
         st.limit = True; pg.click("[data-fp=convite-criar]"); pg.wait_for_selector(".fp-pfs-ed .fp-pf-err:not([hidden])", timeout=8000)
         check(f"{tag} limite de 20: mensagem clara", "20 códigos" in pg.inner_text(".fp-pfs-ed .fp-pf-err"))
-        pg.click("[data-fp=convites-voltar]"); pg.wait_for_selector("[data-fp=set-logout]"); pg.click("[data-fp=set-convites]"); pg.wait_for_selector(".fp-inv-row")
+        pg.click("[data-fp=convites-voltar]" if pg.locator("[data-fp=convites-voltar]").count() else ".fp-top-back"); pg.wait_for_selector("[data-fp=set-logout]"); pg.click("[data-fp=set-convites]"); pg.wait_for_selector(".fp-inv-row")
         check(f"{tag} voltar a abrir: o código já não aparece", pg.locator("[data-fp=convite-codigo]").count() == 0 and CODE not in pg.inner_text("body"))
         check(f"{tag} dono: 0 erros na consola", not errs, errs[:2]); ctx.close()
     # alemão (o mais comprido), no telemóvel mais estreito

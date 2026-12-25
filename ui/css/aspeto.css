@@ -68,20 +68,9 @@ h1, h2, h3, .fp-dp-title, .fp-ini-title, .fp-hero-title, .fp-row-title, .fp-mt-e
 @media (max-width: 700px) {
     html:not([data-fp-app="mac"]) .fp-menu.fp-mv-a { border-radius: var(--fp-r-hero) var(--fp-r-hero) 0 0; border: 0; }
     html:not([data-fp-app="mac"]) .fp-menu-avatar { padding: 0; border: 1px solid var(--fp-line); background: var(--fp-s2); box-shadow: none; }
-    html:not([data-fp-app="mac"]) .fp-mv-tile { border-radius: var(--fp-r-card); background: var(--fp-s2); box-shadow: inset 0 0 0 1px var(--fp-line); }
-    html:not([data-fp-app="mac"]) .fp-mv-tile-ic { border-radius: var(--fp-r-ctl); color: var(--fp-t1); background: var(--fp-s3); box-shadow: none; }
-    html:not([data-fp-app="mac"]) .fp-mv-tile:hover, html:not([data-fp-app="mac"]) .fp-mv-tile:focus-visible { background: var(--fp-s3); box-shadow: inset 0 0 0 1px rgba(244,244,246,.2); transform: none; }
-    html:not([data-fp-app="mac"]) .fp-mv-tile:hover .fp-mv-tile-ic, html:not([data-fp-app="mac"]) .fp-mv-tile:focus-visible .fp-mv-tile-ic { background: var(--fp-s3); box-shadow: none; }
-    html:not([data-fp-app="mac"]) .fp-mv-chip svg { color: var(--fp-t2); }
     html:not([data-fp-app="mac"]) .fp-mv-a-logout { min-height: 48px; border-radius: var(--fp-r-ctl); color: #FF8A8A; opacity: 1; }
     html:not([data-fp-app="mac"]) .fp-mv-a-mail { font-weight: 600; }
 
-    html:not([data-fp-app="mac"]) .fp-sa-tabs { gap: 24px; padding: 0; border-bottom: 1px solid var(--fp-line); margin-bottom: 20px; }
-    html:not([data-fp-app="mac"]) .fp-sa-tab { position: relative; height: 48px; min-width: 44px; padding: 0; border-radius: 0; background: none; box-shadow: none; color: var(--fp-t2); font-weight: 500; }
-    html:not([data-fp-app="mac"]) .fp-sa-tab:hover { background: none; }
-    html:not([data-fp-app="mac"]) .fp-sa-tab.is-on { background: none; box-shadow: none; color: var(--fp-t1); font-weight: 600; }
-    html:not([data-fp-app="mac"]) .fp-sa-tab.is-on::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; border-radius: 2px; background: var(--fp-red); }
-    html:not([data-fp-app="mac"]) .fp-sa-tab:focus-visible { box-shadow: none; outline: 2px solid #fff; outline-offset: 2px; }
     html:not([data-fp-app="mac"]) .fp-sa-card { border-radius: var(--fp-r-card); background: var(--fp-s1); border-color: var(--fp-line); box-shadow: none; }
     html:not([data-fp-app="mac"]) .fp-sa-ic { border-radius: var(--fp-r-ctl); color: var(--fp-t1); background: var(--fp-s3); box-shadow: none; }
     html:not([data-fp-app="mac"]) .fp-sa-t { font-weight: 600; }
@@ -117,8 +106,6 @@ h1, h2, h3, .fp-dp-title, .fp-ini-title, .fp-hero-title, .fp-row-title, .fp-mt-e
 @media (min-width: 701px) { .fp-sa-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .fp-set-account, .fp-set-acc-d { min-width: 0; max-width: 100%; }
 .fp-set-acc-d * { max-width: 100%; overflow-wrap: anywhere; }
-.fp-mv-tile { min-width: 0; padding-left: 4px; padding-right: 4px; }
-.fp-mv-tile-t { max-width: 100%; font-size: .9rem; word-break: normal; overflow-wrap: normal; text-align: center; }
 @media (max-width: 700px) {
     .fp-fs-card { height: auto; min-height: var(--card-h); gap: 8px; }
     .fp-fs-ctop { flex-wrap: wrap; row-gap: 2px; }
@@ -171,4 +158,3 @@ h1, h2, h3, .fp-dp-title, .fp-ini-title, .fp-hero-title, .fp-row-title, .fp-mt-e
     html:not([data-fp-app="mac"]) input, html:not([data-fp-app="mac"]) textarea { caret-color: #fff; accent-color: var(--fp-red); }
     html:not([data-fp-app="mac"]) { scrollbar-color: rgba(244, 244, 246, .25) transparent; }
 }
-@media (max-width: 380px) { .fp-mv-tile-t { font-size: .76rem; letter-spacing: -.01em; } }   /* cinco cartões: «Transferências» cabe no cartão a 320 px */
