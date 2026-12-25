@@ -46,7 +46,7 @@
     FP.nm = function (o) {
         if (!o) return '';
         var n = o.name || '', e;
-        if (FP.lang() === 'pt') return n;
+        if (FP.lang() === 'pt') { e = ix.map && ix.map[o.id || o._id]; return (e && e.name) || n; }   // o que está guardado em Mais tarde pode ter o nome antigo (do Brasil)
         e = o.en || (ix.map && (ix.map[o.id || o._id] || {}).en);
         return e || n;
     };
@@ -101,14 +101,14 @@
             for (i = 0; i < rows.length; i++) {
                 r = rows[i]; p = r[4] || '';
                 if (/^jw\d+$/.test(p)) p = 'https://images.justwatch.com/poster/' + p.slice(2) + '/s332/img';
-                map[r[0]] = out[i] = { id: r[0], type: r[1] === 's' ? 'series' : 'movie', name: r[2], en: r[5] || '', releaseInfo: r[3] || '', poster: p, n: '' };
+                map[r[0]] = out[i] = { id: r[0], type: r[1] === 's' ? 'series' : 'movie', name: r[2], en: r[5] || '', br: r[6] || '', releaseInfo: r[3] || '', poster: p, n: '' };
             }
             ix.ents = out; ix.map = map; ix.st = 'map'; ix.fails = 0; ixFlush('wmap');
             i = 0;
             (function slice() {
                 var t0 = performance.now();
                 while (i < out.length) {
-                    out[i].n = ' ' + norm(out[i].name) + ' ' + (out[i].en ? norm(out[i].en) + ' ' : ''); i++;   // a pesquisa acha pelo nome português e pelo internacional
+                    out[i].n = ' ' + norm(out[i].name) + ' ' + (out[i].en ? norm(out[i].en) + ' ' : '') + (out[i].br ? norm(out[i].br) + ' ' : ''); i++;   // a pesquisa acha pelo nome português e pelo internacional
                     if ((i & 63) === 0 && performance.now() - t0 > 6) break;
                 }
                 if (i < out.length) { setTimeout(slice, 0); return; }

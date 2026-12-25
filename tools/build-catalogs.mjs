@@ -14,7 +14,7 @@ import { pathToFileURL } from 'node:url';
 
 const API = 'https://apis.justwatch.com/graphql';
 const COUNTRIES = [
-    { country: 'BR', language: 'pt-BR' }, // nomes usados no Brasil
+    { country: 'BR', language: 'pt-BR' },   // a ordem e a disponibilidade; o nome, a sinopse e a capa são os de Portugal (toMeta)
     { country: 'PT', language: 'pt' }
 ];
 const PER_SERVICE = 2000;  // títulos pedidos ao JustWatch por serviço, tipo e país (antes de juntar)
@@ -105,6 +105,8 @@ const POPULAR_Q = `query Pop($country: Country!, $language: Language!, $first: I
         scoring { imdbScore imdbVotes }
       }
       enName: content(country: US, language: "en") { title }
+      ptPT: content(country: PT, language: "pt") { title shortDescription posterUrl }
+      ptBR: content(country: BR, language: "pt-BR") { title }
       offersBR: offers(country: BR, platform: WEB) { monetizationType }
       offersPT: offers(country: PT, platform: WEB) { monetizationType }
     } }
@@ -131,19 +133,23 @@ export function toMeta(node) {
     const imdb = c.externalIds && c.externalIds.imdbId;
     if (!imdb || !/^tt\d+$/.test(imdb)) return null;
     const type = node.objectType === 'SHOW' ? 'series' : 'movie';
+    // nome, sinopse e capa como em Portugal, venha o título da lista do Brasil ou da de Portugal; as produções brasileiras ficam com o nome delas
+    const pt = node.ptPT || {}, brName = (node.ptBR && node.ptBR.title) || c.title, daqui = (c.productionCountries || [])[0] === 'BR';
+    const name = String((daqui ? c.originalTitle || brName : pt.title) || c.title || '').trim() || c.title;
     const backdrop = c.backdrops && c.backdrops[0] && c.backdrops[0].backdropUrl;
     return {
         id: imdb,
         type,
-        name: c.title,
-        poster: jwImage(c.posterUrl, 'poster', 's332') || `https://images.metahub.space/poster/medium/${imdb}/img`,
+        name,
+        poster: jwImage(!daqui && pt.posterUrl, 'poster', 's332') || jwImage(c.posterUrl, 'poster', 's332') || `https://images.metahub.space/poster/medium/${imdb}/img`,
         background: jwImage(backdrop, 'backdrop', 's1440') || `https://images.metahub.space/background/medium/${imdb}/img`,
         releaseInfo: c.originalReleaseYear ? String(c.originalReleaseYear) : undefined,
         _date: c.originalReleaseDate || null,
         _year: c.originalReleaseYear || null,
         _streaming: [...(node.offersBR || []), ...(node.offersPT || [])].some(o => STREAMING_TYPES.has(o.monetizationType)),
         _cinema: [...(node.offersBR || []), ...(node.offersPT || [])].some(o => o.monetizationType === 'CINEMA'),
-        _desc: c.shortDescription || null,
+        _desc: pt.shortDescription || c.shortDescription || null,
+        _br: brName && !sameTitle(brName, name) ? brName : null,   // o nome do Brasil, quando é outro: só para a pesquisa o encontrar também assim
         _orig: c.originalTitle || null,
         _en: (node.enName && node.enName.title) || null,   // nome internacional (inglês): a app mostra-o quando a língua não é o português
         _g: genreNumbers(c.genres),
@@ -186,7 +192,7 @@ function interleave(lists) {
     return out;
 }
 
-const DESC = new Map();
+const DESC = new Map(), NOMES_BR = new Map();
 // keepG: os ficheiros dos catálogos completos levam os géneros ("g": [números]); as fileiras do Início e os Top 10 não precisam deles
 function sameTitle(a, b) {
     const n = x => String(x || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
@@ -194,8 +200,9 @@ function sameTitle(a, b) {
 }
 
 export function clean(metas, keepG = false) {
-    return metas.map(({ _date, _year, _streaming, _cinema, _desc, _orig, _en, _g, _rt, _pc, _sc, _vt, _ns, ...m }) => {
+    return metas.map(({ _date, _year, _streaming, _cinema, _desc, _br, _orig, _en, _g, _rt, _pc, _sc, _vt, _ns, ...m }) => {
         if (_desc && !DESC.has(m.id)) DESC.set(m.id, _desc.trim());
+        if (_br && !NOMES_BR.has(m.id)) NOMES_BR.set(m.id, _br.trim());
         if (_en && sameTitle(_en, m.name) === false) m.en = _en.trim();   // só quando difere do nome em português (poupa bytes)
         if (keepG && _g && _g.length) m.g = _g;
         return m;
@@ -344,7 +351,7 @@ async function marvelTimeline(info, lists) {
         const type = base ? base.type : (pick.isShow && pick.isShow.value === 'true' ? 'series' : 'movie');
         out.push(Object.assign({}, base || {
             id, type,
-            name: (pick.ptbr || pick.pt || pick.en).value,
+            name: (pick.pt || pick.ptbr || pick.en).value,
             poster: `https://images.metahub.space/poster/medium/${id}/img`,
             background: `https://images.metahub.space/background/medium/${id}/img`,
             releaseInfo: String(year)
@@ -403,9 +410,12 @@ const CHARTS_Q = `query Charts($country: Country!, $language: Language!, $first:
           originalReleaseDate
           externalIds { imdbId }
           posterUrl
+          ... on MovieOrShowContent { originalTitle productionCountries }
           backdrops { backdropUrl }
         }
         enName: content(country: US, language: "en") { title }
+      ptPT: content(country: PT, language: "pt") { title shortDescription posterUrl }
+      ptBR: content(country: BR, language: "pt-BR") { title }
         offersBR: offers(country: BR, platform: WEB) { monetizationType }
         offersPT: offers(country: PT, platform: WEB) { monetizationType }
       }
@@ -641,6 +651,8 @@ async function main() {
     await disneyBrands(pk, info, ERRORS);
 
     await saveDescriptions(info);
+    await writeFile('data/nomes-br.json', JSON.stringify(Object.fromEntries([...NOMES_BR].sort((a, b) => a[0] < b[0] ? -1 : 1))));
+    info.counts.nomesBR = NOMES_BR.size;
     info.unknownGenres = Object.fromEntries(UNKNOWN_GENRES);
     console.log('  géneros do JustWatch fora da lista:', JSON.stringify(info.unknownGenres));
     await writeFile('data/info.json', JSON.stringify(info, null, 2));
