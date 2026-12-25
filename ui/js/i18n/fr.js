@@ -569,5 +569,7 @@
 "Tamanho da interface":"Taille de l’interface",
 "Tradução":"Traduction",
 "{n} de {m}":"{n} sur {m}",
-"Qualquer":"Au choix"
+"Qualquer":"Au choix",
+"Para começares":"Pour commencer",
+"Escolhido para ti":"Choisi pour toi"
 };

@@ -571,5 +571,7 @@
 "Tamanho da interface":"Interface size",
 "Tradução":"Translation",
 "{n} de {m}":"{n} of {m}",
-"Qualquer":"Any"
+"Qualquer":"Any",
+"Para começares":"To get you started",
+"Escolhido para ti":"Picked for you"
 };

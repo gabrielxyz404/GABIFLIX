@@ -245,8 +245,12 @@
     // ---------- destaque ----------
     function hero(mac) {
         var box = el('section', 'fp-ini-hero is-loading'); box.setAttribute('aria-label', FP.t('Destaque')); box.setAttribute('aria-roledescription', 'carrossel'); box.setAttribute('data-fp', 'ini-hero');
-        var picks = FP.homeServices.visible().slice(0, 5), N = picks.length, idx = -1, timer = 0, busy = 0, first = true, steps = 0, onScreen = true, touching = false, stopped = false;   // carrossel de até 5 destaques (os primeiros serviços escolhidos)
-        var slides = picks.map(function (s) { return { s: s, p: null }; });
+        var picks = FP.homeServices.visible().slice(0, 5), N = 5, idx = -1, timer = 0, busy = 0, first = true, steps = 0, onScreen = true, touching = false, stopped = false;   // carrossel de 5: as sugestões do dia para este perfil; se não houver, os destaques dos primeiros serviços escolhidos
+        var SUG = { id: '', name: '', color: '#F2434D', fg: '#fff' }, sug = null, slides = [0, 1, 2, 3, 4].map(function () { return { s: SUG, p: null }; });
+        function titulo(i) {
+            if (!sug) sug = FP.sugestoesHoje ? FP.sugestoesHoje() : Promise.resolve(null);
+            return sug.then(function (l) { if (l) return l[i] || null; if (!picks[i]) return null; slides[i].s = picks[i]; return FP.data.trend(picks[i].id); });
+        }
         var stage = el('div', 'fp-ini-stage'); box.appendChild(stage);
         var pager = el('div', 'fp-ini-pager'), pts = []; pager.setAttribute('role', 'group'); pager.setAttribute('aria-label', FP.t('Escolher destaque'));
         slides.forEach(function (sl, i) {
@@ -262,7 +266,8 @@
         var hiPri = true;
         function load(i) {
             var sl = slides[i];
-            if (!sl.p) sl.p = FP.data.trend(sl.s.id).then(function (m) {
+            if (!sl.p) sl.p = titulo(i).then(function (m) {
+                if (pts[i]) { if (!m) pts[i].hidden = true; else { var lb = FP.t('Destaque {i} de {n}: {s}', { i: i + 1, n: N, s: sl.s.name || FP.nm(m) }); pts[i].setAttribute('aria-label', lb); pts[i].setAttribute('data-label', lb); } }
                 if (!m || !src(m)) return null;
                 return new Promise(function (res) {
                     var im = new Image(), done = false; im.className = 'fp-ini-bg'; im.alt = ''; im.draggable = false; im.decoding = 'async'; if (hiPri) { hiPri = false; im.setAttribute('fetchpriority', 'high'); }   // a primeira imagem tem prioridade; este mesmo elemento é o que fica no destaque (um só pedido por imagem)
@@ -302,7 +307,10 @@
             var cv = null;
             // sem vidro em canvas (telemóvel e Mac): o texto fica diretamente sobre a imagem, com um degradê estático por baixo (css)
             var badges = el('div', 'fp-ini-badges');
-            var tag = el('span', 'fp-ini-tag', FP.lang() === 'pt' ? 'Em alta ' + (ART[s.id] || 'no') + ' ' : FP.t('Em alta em') + ' '), tsv = el('span', 'fp-ini-tag-svc', s.name); tsv.style.setProperty('--ini-fg', s.fg); tag.appendChild(tsv); badges.appendChild(tag);
+            var tag;
+            if (s === SUG) tag = el('span', 'fp-ini-tag is-sug', m.porque ? FP.t(m.porque.kind === 'later' ? 'Porque guardaste {a}' : 'Porque viste {a}', { a: m.porque.name }) : FP.t(m.novo ? 'Para começares' : 'Escolhido para ti'));
+            else { tag = el('span', 'fp-ini-tag', FP.lang() === 'pt' ? 'Em alta ' + (ART[s.id] || 'no') + ' ' : FP.t('Em alta em') + ' '); var tsv = el('span', 'fp-ini-tag-svc', s.name); tsv.style.setProperty('--ini-fg', s.fg); tag.appendChild(tsv); }
+            badges.appendChild(tag);
             if (m.type === 'movie' || m.type === 'series') badges.appendChild(el('span', 'fp-ini-badge', m.type === 'series' ? FP.t('Série') : FP.t('Filme')));
             panel.appendChild(badges);
             var nmv = FP.nm(m), len = nmv.length;
@@ -368,7 +376,13 @@
             }, 8000);
         }
         function restart() { steps = 0; arm(); }
-        var onVis = function () { arm(); };
+        var diaIni = FP.today();
+        var onVis = function () {
+            if (!document.hidden && FP.today() !== diaIni && box.isConnected) {   // a app ficou aberta de um dia para o outro: sugestões novas
+                diaIni = FP.today(); sug = null; slides.forEach(function (o, k) { if (o.sl) { if (o.sl._off) o.sl._off(); o.sl.remove(); } o.sl = o.p = o.im = null; o.s = SUG; if (pts[k]) pts[k].hidden = false; }); go(0, 1, true);
+            }
+            arm();
+        };
         document.addEventListener('visibilitychange', onVis);
         // «Reduzir movimento» (A11): o destaque não roda sozinho; se a preferência mudar com a página aberta, o relógio pára ou volta logo
         var rmq = w.matchMedia ? w.matchMedia('(prefers-reduced-motion: reduce)') : null;
