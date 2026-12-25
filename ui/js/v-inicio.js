@@ -242,15 +242,6 @@
         } catch (e) { cv.remove(); }
     }
 
-    // a cor do filme: a imagem reduzida por passos até um só ponto, escurecido para o texto a branco se ler. Só se desenha, nunca se leem os pontos (a imagem é de outro servidor)
-    function cor(bg, cv) {
-        try {
-            var a = document.createElement('canvas'), b = document.createElement('canvas'); a.width = a.height = 16; b.width = b.height = 4;
-            a.getContext('2d').drawImage(bg, 0, 0, 16, 16); b.getContext('2d').drawImage(a, 0, 0, 4, 4);
-            var g = cv.getContext('2d'); g.drawImage(b, 0, 0, 1, 1); g.fillStyle = 'rgba(10,10,15,0.68)'; g.fillRect(0, 0, 1, 1);
-        } catch (e) {}
-    }
-
     // ---------- destaque ----------
     function hero(mac) {
         var box = el('section', 'fp-ini-hero is-loading'); box.setAttribute('aria-label', FP.t('Destaque')); box.setAttribute('aria-roledescription', 'carrossel'); box.setAttribute('data-fp', 'ini-hero');
@@ -305,8 +296,7 @@
             var sl = el('div', 'fp-ini-slide is-next'); sl.setAttribute('role', 'group'); sl.setAttribute('aria-roledescription', 'diapositivo'); sl.setAttribute('aria-label', (i + 1) + ' de ' + N);
             var url = src(m), small = shown(m), bg = slides[i].im;
             if (!bg) { bg = el('img', 'fp-ini-bg'); bg.alt = ''; bg.draggable = false; bg.decoding = 'async'; bg.onerror = function () { if (small !== url && bg.getAttribute('src') !== url) bg.src = url; else bg.remove(); }; bg.src = small; }
-            var tom = mac ? null : el('canvas', 'fp-ini-tom'); if (tom) { tom.width = tom.height = 1; tom.setAttribute('aria-hidden', 'true'); sl.appendChild(tom); }   // telemóvel: a cor do filme, por trás da imagem mais baixa
-            bg.onload = function () { if (tom) cor(bg, tom); if (cv) bake(bg, panel, cv, mac); }; sl.appendChild(bg);   // reaproveita o elemento já carregado na pré-carga: nada é pedido duas vezes   // um só pedido por imagem, no tamanho do ecrã
+            bg.onload = function () { if (cv) bake(bg, panel, cv, mac); }; sl.appendChild(bg);   // reaproveita o elemento já carregado na pré-carga: nada é pedido duas vezes   // um só pedido por imagem, no tamanho do ecrã
             var panel = el('div', 'fp-ini-panel');
             var cv = null;
             // sem vidro em canvas (telemóvel e Mac): o texto fica diretamente sobre a imagem, com um degradê estático por baixo (css)
@@ -326,7 +316,7 @@
             panel.querySelector('.fp-ini-title').addEventListener('click', function () { FP.openTitle(m, s.id); });   // tocar ou clicar no título abre a ficha (o botão «i» já não aparece)
             act.appendChild(play); var lb = laterBtn(m); act.appendChild(lb); act.appendChild(info); panel.appendChild(act);
             sl.appendChild(panel); sl._bake = function () { if (cv && bg.naturalWidth) bake(bg, panel, cv, mac); };
-            sl._off = lb._off; sl._bg = bg; stage.appendChild(sl); if (bg.complete && bg.naturalWidth) { if (tom) cor(bg, tom); sl._bake(); }
+            sl._off = lb._off; sl._bg = bg; stage.appendChild(sl); if (bg.complete && bg.naturalWidth) sl._bake();
             return sl;
         }
         function show(i, m) {
