@@ -289,28 +289,36 @@
     }
     // o destaque roda de 8 em 8 s, só enquanto se vê e sem ninguém a mexer nele; no telemóvel também se desliza com o dedo. A troca espera pela imagem nova: a antiga fica por baixo até lá
     function rodaHero(hero, list, ctx) {
-        var i = 0, timer = 0, visto = true, toque = null, a_trocar = false, calmo = w.matchMedia && w.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        var i = 0, timer = 0, visto = true, toque = null, pedido = 0, prontas = {}, calmo = w.matchMedia && w.matchMedia('(prefers-reduced-motion: reduce)').matches;
         function parado() {
             var ae = document.activeElement;
             return document.hidden || !visto || toque || !!hero.querySelector('.fp-hero-actions:hover') && w.matchMedia('(hover: hover)').matches || (ae && hero.contains(ae) && ae.matches(':focus-visible'));
         }
         function arma() { clearTimeout(timer); if (!calmo && ctx.alive()) timer = setTimeout(function () { if (parado()) arma(); else vai(i + 1); }, 8000); }
+        // cada foto transfere-se e descodifica-se uma só vez, e é esse mesmo elemento que vai para o ecrã: assim o nome e a foto mudam no mesmo instante
+        function foto(m) {
+            return prontas[m.id] || (prontas[m.id] = new Promise(function (sim, nao) {
+                var im = el('img', 'fp-hero-bg'); im.alt = ''; im.draggable = false; im.decoding = 'async';
+                im.onload = function () { (im.decode ? im.decode() : Promise.resolve()).then(function () { sim(im); }, function () { sim(im); }); };
+                im.onerror = nao; im.src = m.background || FP.backdrop(m.id);
+            }));
+        }
+        // as vizinhas (a seguinte e a anterior) ficam prontas antes de alguém deslizar
+        function prepara() { if (!ctx.alive() || list.length < 2) return; var nada = function () {}; foto(list[(i + 1) % list.length]).then(function () { if (ctx.alive()) foto(list[(i - 1 + list.length) % list.length]).catch(nada); }, nada); }
         function vai(n) {
-            if (a_trocar || !ctx.alive()) return;
-            a_trocar = true; n = (n + list.length) % list.length;
-            var m = list[n], im = new Image(), fim = false;
-            function troca(ok) {
-                if (fim) return; fim = true; a_trocar = false;
-                if (!ctx.alive() || !hero.isConnected) return;
-                if (!ok) { list.splice(n, 1); if (n < i) i--; if (list.length > 1) arma(); return; }   // sem imagem: sai da roda
-                var velha = hero.querySelector('.fp-hero-bg'); i = n; fillHero(hero, m, ctx);
-                if (velha) { velha.classList.add('is-ready', 'is-velha'); hero.insertBefore(velha, hero.firstChild); setTimeout(function () { velha.remove(); }, 700); }
-                arma();
-            }
-            im.onload = function () { (im.decode ? im.decode() : Promise.resolve()).then(function () { troca(true); }, function () { troca(true); }); };
-            im.onerror = function () { troca(false); };
-            im.src = m.background || FP.backdrop(m.id);
-            setTimeout(function () { if (!fim) { fim = true; a_trocar = false; arma(); } }, 6000);
+            if (!ctx.alive()) return;
+            var eu = ++pedido, m, limite; n = (n + list.length) % list.length; m = list[n];
+            limite = setTimeout(function () { if (eu === pedido) { pedido++; arma(); } }, 6000);
+            foto(m).then(function (im) {
+                clearTimeout(limite); if (eu !== pedido || !ctx.alive() || !hero.isConnected) return;
+                var velha = hero.querySelector('.fp-hero-bg:not(.is-velha)'); i = n; if (velha === im) { arma(); return; }
+                fillHero(hero, m, ctx, '', im);
+                if (velha) { velha.classList.add('is-ready', 'is-velha'); hero.insertBefore(velha, hero.firstChild); setTimeout(function () { if (velha.classList.contains('is-velha')) velha.remove(); }, 700); }
+                arma(); prepara();
+            }, function () {   // sem imagem: sai da roda
+                clearTimeout(limite); var k = list.indexOf(m); if (k >= 0 && k !== i) { list.splice(k, 1); if (k < i) i--; }
+                if (eu === pedido && list.length > 1) arma();
+            });
         }
         hero.addEventListener('touchstart', function (e) { toque = e.touches.length === 1 ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null; }, { passive: true });
         hero.addEventListener('touchend', function (e) {
@@ -322,13 +330,16 @@
         if ('IntersectionObserver' in w) { var io = new IntersectionObserver(function (es) { visto = es[es.length - 1].isIntersecting; }, { threshold: 0.35 }); io.observe(hero); ctx.cleanups.push(function () { io.disconnect(); }); }
         ctx.cleanups.push(function () { clearTimeout(timer); });
         arma();
+        var primeira = hero.querySelector('.fp-hero-bg');   // só depois de a primeira foto estar no ecrã, para não lhe tirar rede
+        if (primeira && !primeira.complete) { primeira.addEventListener('load', prepara, { once: true }); primeira.addEventListener('error', prepara, { once: true }); } else prepara();
     }
-    function fillHero(hero, m, ctx, label) {
-        hero.innerHTML = '';
+    function fillHero(hero, m, ctx, label, pronta) {
+        hero.innerHTML = ''; hero.classList.toggle('is-troca', !!pronta);
         var flat = flatUi();
         var motif = el('div', 'fp-hero-motif'); motif.setAttribute('aria-hidden', 'true'); hero.appendChild(motif);
         var inner = null;
-        if (m) {
+        if (pronta) { pronta.classList.remove('is-ready', 'is-velha'); hero.appendChild(pronta); void pronta.offsetWidth; pronta.classList.add('is-ready'); }
+        else if (m) {
             var bg = el('img', 'fp-hero-bg'); bg.alt = ''; bg.draggable = false;
             var src = m.background || FP.backdrop(m.id) || '';
             bg.onerror = function () { bg.remove(); };
@@ -360,6 +371,7 @@
         if (m) actions.appendChild(laterBtn(m, ctx));
         actions.appendChild(info);
         inner.appendChild(actions); hero.appendChild(inner);
+        if (pronta && !flat) bakeGlass(hero, pronta, inner, ctx);
     }
     function fillGrid(track, list, sec, ctx) {
         var cur = list, shown = 0, sentinel = el('div', 'fp-grid-more'), io = null;
