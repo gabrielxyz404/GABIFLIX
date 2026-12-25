@@ -2207,7 +2207,7 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
                 self.attachReadySubs()
                 // com a língua «de» a tradução inglês→português não entra (fica guardada: arranca se a pessoa voltar ao português)
                 self.trEnglish = enForTr
-                self.otherVideo = other   // antes do tradutor: marca a tradução como sendo só deste ficheiro («!»), para não aparecer no episódio certo na TV
+                self.otherVideo = other   // antes do tradutor: a tradução de outro vídeo não vai para a conta (apagava ou fazia de certa na TV)
                 self.tradutorFor(self.subLang)
                 if other {
                     self.tradutor?.markOther()
@@ -2605,7 +2605,7 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
             deliver: { [weak self] r in
                 guard let s = self else { return }
                 s.lateAttachTr(r)
-                if !r.partial { NuvemLegendas.send(key: gfTestArg("--gf-test-nuvem-chave") ?? s.flow.x.conta, title: s.metaId, lang: lang, file: (s.otherVideo ? "!" : "") + (s.srcHash ?? s.srcName ?? ""), srt: r.srt, log: { [weak s] m in s?.log(m) }) }
+                if !r.partial && !s.otherVideo { NuvemLegendas.send(key: gfTestArg("--gf-test-nuvem-chave") ?? s.flow.x.conta, title: s.metaId, lang: lang, file: s.srcHash ?? s.srcName ?? "", srt: r.srt, log: { [weak s] m in s?.log(m) }) }
             },
             report: { [weak self] body, result in
                 guard let s = self else { return }

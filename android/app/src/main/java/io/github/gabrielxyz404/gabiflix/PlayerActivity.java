@@ -3918,7 +3918,12 @@ public class PlayerActivity extends Activity {
             if (NuvemLegendas.alreadySent(app, what, r.srt)) return;
             String m = "";
             for (int i = 0; i < 3; i++) {
-                try { NuvemLegendas.put(base, key, title, r.lang, file, r.srt); NuvemLegendas.markSent(app, what, r.srt); m = "guardada"; break; }
+                try {
+                    if (file.startsWith("!")) {   // a conta guarda uma por título e língua: a de um vídeo errado nunca apaga a certa
+                        String[] old = NuvemLegendas.get(base, key, title, r.lang);
+                        if (old != null && !old[1].startsWith("!")) { m = "não guardada: já há a do vídeo certo"; break; }
+                    }
+                    NuvemLegendas.put(base, key, title, r.lang, file, r.srt); NuvemLegendas.markSent(app, what, r.srt); m = "guardada"; break; }
                 catch (NuvemLegendas.Recusa e) { m = "não guardada: " + e.getMessage(); break; }
                 catch (Exception e) { m = "não guardada: " + e.getClass().getSimpleName(); }
                 SystemClock.sleep(5000);
