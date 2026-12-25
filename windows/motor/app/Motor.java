@@ -80,6 +80,7 @@ public final class Motor {
             case "sincronizar": s.sincronizar(); break;
             case "url": if (o.optString("url").startsWith("http")) s.url = o.optString("url"); break;
             case "traduzir": s.traduzir(); break;
+            case "fontes": s.fontes(o); break;
             case "seguinte": s.seguinte(o.optString("id"), o.optString("url")); break;
             default: break;
         }
@@ -139,6 +140,8 @@ public final class Motor {
         final boolean traduz, limite;
         List<SubtitleSync.Found> inglesas = new ArrayList<>();
         volatile SubtitleSync.Cand traduzida;
+        /** as legendas do título quando o vídeo é outro: provam qual das outras fontes é a certa */
+        final List<SubtitleSync.Cand> outroDe = new ArrayList<>();
         volatile boolean outroVideo, traduzidaMeia, pediu, faixas, ptVideo;
         boolean enVideo;
         int trFalas, trEstado;
@@ -238,13 +241,14 @@ public final class Motor {
             StringBuilder lg = new StringBuilder("alinhamento com " + inicios.size() + " referência(s):");
             SubtitleSync.AlignReport ar = SubtitleSync.alignAll(ok, inicios, lg);
             outroVideo = SubtitleSync.otherVideo(ok, emb, ar);
+            if (outroVideo) for (SubtitleSync.Cand c : ok) if (c.text != null) outroDe.add(c);
             for (SubtitleSync.Cand c : ok) c.refEmb = emb && ar.refKind.equals("outro idioma");
             for (int i = 0; i < 100 && dur <= 0 && !fechada; i++) Thread.sleep(200);   // a ordem final usa a duração do filme
             ArrayList<SubtitleSync.Cand> fim = SubtitleSync.rank(ok, Math.max(0, dur), nome, lg);
             registo(lg.toString().replace('\n', ' '));
             if (inglesa != null) fim.add(inglesa);
             UI.post(() -> entregar(fim));
-            if (outroVideo) { registo("VIDEO_OUTRO: nenhuma legenda do título bate com a do próprio vídeo"); enviar("m", "aviso", "t", SourceVersion.OTHER.replace(". Outra fonte", ". Escolhe outra fonte")); }
+            if (outroVideo) { registo("VIDEO_OUTRO: nenhuma legenda do título bate com a do próprio vídeo"); enviar("m", "outro"); }
         }
 
         private static SubtitleSync.Cand candidata(SubtitleSync.Found f, int n) {
@@ -327,6 +331,31 @@ public final class Motor {
             dizerTraduzir();
         }
         private boolean humana(SubtitleSync.Cand c) { return c != traduzida && lingua.equals(SubtitleSync.otherLangOf(c.lang)); }
+
+        /** as outras fontes do título (a app é que as pede aos addons): responde com o endereço da que é mesmo este episódio, ou vazio */
+        void fontes(JSONObject o) {
+            EpisodeFlow.Src cur = fonte(o.optJSONObject("actual"));
+            List<EpisodeFlow.Src> todas = new ArrayList<>();
+            JSONArray l = o.optJSONArray("lista");
+            for (int i = 0; l != null && i < l.length(); i++) todas.add(fonte(l.optJSONObject(i)));
+            HashSet<String> ids = conjunto(o.optJSONArray("ids")), urls = conjunto(o.optJSONArray("urls"));
+            List<long[]> inicios = new ArrayList<>();
+            long[] fins = new long[outroDe.size()]; int[] fps = new int[fins.length];
+            for (int i = 0; i < fins.length; i++) { SubtitleSync.Cand c = outroDe.get(i); inicios.add(SubtitleAlign.alignStarts(c.text)); fins[i] = c.lastMs; fps[i] = c.fpsMilli; }
+            Thread th = new Thread(() -> {
+                EpisodeFlow.Src p = null;
+                try { p = OutroVideo.find(cur, todas, ids, urls, o.optString("titulo"), inicios, fins, fps, Math.max(0, dur), () -> fechada, m -> registo(m)); } catch (Throwable e) { registo("vídeo errado: a procura falhou: " + e); }
+                if (!fechada) enviar("m", "certa", "url", p == null ? "" : p.url);
+            }, "motor-outro-video");
+            th.setDaemon(true);
+            th.start();
+        }
+        private static EpisodeFlow.Src fonte(JSONObject j) {
+            EpisodeFlow.Src s = new EpisodeFlow.Src();
+            s.addon = j.optString("addon"); s.name = j.optString("nome"); s.title = j.optString("texto"); s.filename = j.optString("ficheiro"); s.size = j.optLong("tamanho"); s.url = j.optString("url");
+            return s;
+        }
+        private static HashSet<String> conjunto(JSONArray a) { HashSet<String> h = new HashSet<>(); for (int i = 0; a != null && i < a.length(); i++) h.add(a.optString(i)); return h; }
 
         void traduzir() {
             if (tradutor == null || traduzida != null || tradutor.busy()) return;

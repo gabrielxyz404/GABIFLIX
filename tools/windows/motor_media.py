@@ -34,6 +34,10 @@ def preparar(pasta, ffmpeg, falar):
     filme('voz', certa)
     srt('atrasada.srt', certa, 3.0); srt('certa.srt', certa); srt('outro.srt', falas(99)); srt('outro2.srt', falas(77))
     srt('en.srt', certa, frases=FRASES); srt('en2.srt', certa, 0.2, frases=FRASES)   # duas inglesas que concordam: dá para traduzir
+    # o mesmo título com o vídeo de outra série (outravideo) e com o certo (certovideo): só muda a inglesa de dentro
+    srt('certa2.srt', certa, 0.3); srt('certa3.srt', certa, 0.6); srt('en-outra.srt', falas(33), frases=FRASES)
+    for nome, s in (('outravideo', 'en-outra.srt'), ('certovideo', 'en.srt')):
+        subprocess.run([ffmpeg, '-v', 'error', '-y', '-i', os.path.join(pasta, 'voz.mkv'), '-i', os.path.join(pasta, s), '-map', '0', '-map', '1', '-c', 'copy', '-c:s', 'srt', '-metadata:s:s:0', 'language=eng', '-disposition:s:0', '0', os.path.join(pasta, nome + '.mkv')], check=True)
     # dois episódios com a mesma abertura (45 s de «música») em sítios diferentes, falas diferentes
     import numpy as np
     r = np.random.RandomState(5); x = np.zeros(45 * SR); n = SR // 3

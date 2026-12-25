@@ -182,6 +182,7 @@ namespace FramePlay
         {
             var m = new Media(vlc, url);
             m.AddOption(":network-caching=3000");
+            m.AddOption(":prefetch-buffer-size=65536");   // KB lidos à frente em fundo: tapa as falhas do servidor sem atrasar o arranque (BufferPlan do Mac)
             m.AddOption(":input-fast-seek");
             m.AddOption(":http-reconnect");
             m.AddOption(":avcodec-hw=d3d11va");

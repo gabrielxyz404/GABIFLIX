@@ -769,13 +769,13 @@ if true; then
     [ "${NA:-0}" = 0 ] || buffail "o sistema pediu memória durante o filme (onTrimMemory) $NA vezes"
     note "BUFFER4K comparação: main40 (pico ${PM:-?} MB, paragens ${SM:-?}, parado ~${TM:-?} s) -> adaptativo ${AD:-?} MB (pico ${PA:-?} MB, paragens ${SA:-?}, parado ~${TA:-?} s)"
   else
-    buffer4k_run antes "--es gfNetCache 3000"
-    buffer4k_run depois "--es gfNetCache 8000"
+    buffer4k_run antes "--es gfPrefetchKb 16384"
+    buffer4k_run depois "--es gfPrefetchKb 65536"
     read -r _ PA SA TA NA < <(grep "^depois " $OUT/buffer4k-resumo.txt)
     read -r _ PM SM TM NM < <(grep "^antes " $OUT/buffer4k-resumo.txt)
     [ "${PA:-0}" -gt 0 ] || buffail "não mediu a memória"
     [ "${NA:-0}" = 0 ] || buffail "o sistema pediu memória durante o filme (onTrimMemory) $NA vezes"
-    note "BUFFER4K comparação telemóvel: antes (pico ${PM:-?} MB, parado ~${TM:-?} s) -> 8000 ms (pico ${PA:-?} MB, parado ~${TA:-?} s)"
+    note "BUFFER4K comparação telemóvel: antes (pico ${PM:-?} MB, parado ~${TM:-?} s) -> 64 MB à frente (pico ${PA:-?} MB, paragens ${SM:-?} -> ${SA:-?}, parado ~${TA:-?} s)"
   fi
   adb shell dumpsys activity activities | grep -m1 -E "mResumedActivity" | grep -q "PlayerActivity" || buffail "depois dos 90 s já não está no leitor"
   adb shell am force-stop $PKG; adb shell pm clear $PKG >/dev/null

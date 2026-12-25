@@ -18,7 +18,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 100
     env:
-      SO_SECAO: ${{ startsWith(github.ref_name, 'android-subs-run-so-outro') && '8a-2' || '' }}
+      SO_SECAO: ${{ startsWith(github.ref_name, 'android-subs-run-so-outro') && '8a-2' || startsWith(github.ref_name, 'android-subs-run-so-buffer') && '6q' || '' }}
     strategy:
       fail-fast: false
       matrix:

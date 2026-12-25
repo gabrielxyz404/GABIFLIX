@@ -817,7 +817,7 @@ public class PlayerActivity extends Activity {
 
     /** quanto o libVLC enche antes de começar a tocar (ms). Medido no emulador com um servidor limitado: ver tools/otimiza-teste */
     public static final int NET_CACHE_MS = 3000;
-    private int netCacheMs = NET_CACHE_MS;
+    private int netCacheMs = NET_CACHE_MS, prefetchKB = 0;
     /** medição do arranque do player: tempo (ms) desde o início do onCreate até cada passo, no logcat (etiqueta GFPERF) */
     private long perfT0;
     private boolean perfPlaying, perfVout, perfTime, perfPoint;
@@ -1036,9 +1036,11 @@ public class PlayerActivity extends Activity {
                 long mp = memPressureAt;
                 boolean pressure = mp > 0 && SystemClock.elapsedRealtime() - mp < PRESSURE_MS;
                 netCache = BufferPlan.vlcNetCacheMs(high, mi0.totalMem >> 20, mi0.lowMemory, pressure, netCache);
+                prefetchKB = BufferPlan.vlcPrefetchKB(high, mi0.totalMem >> 20, mi0.lowMemory, pressure);
                 if (high) glog("buffer_ms: " + netCache + " (4K, RAM " + (mi0.totalMem >> 20) + " MB)");
             } catch (Throwable ignored) {}
         }
+        try { String gp = gx("gfPrefetchKb"); if (gp != null) prefetchKB = Integer.parseInt(gp); } catch (Throwable ignored) {}   // só nos testes
         netCacheMs = netCache;
         // o player anterior (se acabou de fechar) ainda pode estar a soltar o libVLC na fila: o Fire TV Stick só tem um descodificador 4K, por isso
         // espera por ele (no máximo 3 s; normalmente 0 ms) antes de criar o novo
@@ -1467,7 +1469,9 @@ public class PlayerActivity extends Activity {
         }
         motorName = "vlc";
         CrashReporter.motor = "vlc";
-        return new VlcEngine(this, tv, netCacheMs);
+        VlcEngine v = new VlcEngine(this, tv, netCacheMs);
+        v.prefetchKB = prefetchKB;
+        return v;
     }
 
     /** o contentor de vídeo não é o do motor (o Exo falhou ao arrancar depois de a vista estar feita): refaz-o */

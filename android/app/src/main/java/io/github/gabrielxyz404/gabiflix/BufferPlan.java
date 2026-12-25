@@ -68,6 +68,15 @@ public final class BufferPlan {
         return new Plan(mb, mb > BASE_MB ? HIGH_MAX_MS : BASE_MAX_MS, "forçado nos testes (a decisão era " + p.mb + " MB)");
     }
 
+    /**
+     * Telemóvel (libVLC): memória para ler à frente em fundo (:prefetch-buffer-size, KB). Tapa as falhas do servidor sem atrasar o arranque (medido no Mac: 3 paragens -> 0).
+     * 64 MB (~19 s de um filme de 27 Mbps), 128 MB num 4K; com pouca RAM fica a origem do libVLC (0 = não mexer, 16 MB).
+     */
+    public static int vlcPrefetchKB(boolean high, long totalMb, boolean lowMemory, boolean pressure) {
+        if (totalMb < 3500 || lowMemory || pressure) return 0;
+        return high && totalMb >= 7000 ? 131_072 : 65_536;
+    }
+
     /** o pré-buffer do libVLC no telemóvel num 4K (ms) */
     public static final int VLC_HIGH_CACHE_MS = 3000;   // medido no emulador: 8000 arrancava ~6 s mais tarde e parava mais; o telemóvel fica nos 3000 de sempre
 

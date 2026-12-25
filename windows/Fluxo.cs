@@ -211,6 +211,29 @@ namespace FramePlay
             return p;
         }
 
+        List<Src> outras = new List<Src>();
+
+        /// o motor viu que nenhuma legenda do título bate com a do próprio vídeo: é outro episódio ou outra série. Dá-lhe as outras fontes para ele achar a certa
+        async Task OutroVideo()
+        {
+            if (play.Bases.Count > 0 && play.Id.Length > 0 && play.Switches < MaxSwitches) outras = await Streams(play.Bases, VideoType, play.Id);
+            if (finished) return;
+            if (outras.Count == 0) { VideoCerto(""); return; }
+            Func<Src, object> f = s => new { addon = s.Addon, nome = s.Name, texto = s.Title, ficheiro = s.Filename, tamanho = s.Size, url = s.Url };
+            motor?.Enviar(new { c = "fontes", actual = f(cur), lista = outras.Select(f).ToList(), ids = play.TriedIds.ToList(), urls = play.TriedUrls.ToList(), titulo = play.Title });
+        }
+
+        void VideoCerto(string url)
+        {
+            if (finished || switching) return;
+            var s = outras.FirstOrDefault(x => x.Url == url);
+            if (s == null) { Notice("As legendas não batem com este vídeo: pode ser outro episódio ou outra série. Escolhe outra fonte", 10000); return; }
+            Data.Log("vídeo errado: fonte trocada");
+            NextPlay = Swap(s, Math.Max(mp.Time, lastTime));
+            NextPlay.Notice = "O ficheiro era de outro vídeo: fonte trocada";
+            Close();
+        }
+
         async Task GiveUp(long at)
         {
             if (switching || finished) return;
