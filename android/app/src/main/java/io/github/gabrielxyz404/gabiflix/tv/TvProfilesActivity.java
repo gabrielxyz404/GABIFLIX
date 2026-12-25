@@ -107,6 +107,8 @@ public class TvProfilesActivity extends TvBase {
     private LinearLayout column() {
         LinearLayout col = new LinearLayout(this);
         col.setOrientation(LinearLayout.VERTICAL);
+        col.setClipChildren(false);   // o avatar com o foco cresce para fora da sua fila: sem isto o aro ficava cortado em cima e do lado esquerdo
+        col.setClipToPadding(false);
         col.setGravity(Gravity.CENTER);
         col.setPadding(Ui.safeX(this), Ui.safeY(this), Ui.safeX(this), Ui.safeY(this));
         return col;
@@ -319,6 +321,7 @@ public class TvProfilesActivity extends TvBase {
         dim.setBackgroundColor(0xE6000000);
         LinearLayout card = new LinearLayout(this);
         card.setOrientation(LinearLayout.VERTICAL);
+        card.setClipChildren(false);   // como em column(): o aro do avatar com o foco
         card.setGravity(Gravity.CENTER_HORIZONTAL);
         card.setPadding(du(48), du(36), du(48), du(36));
         card.setBackground(Ui.round(0xFF16161A, du(36)));

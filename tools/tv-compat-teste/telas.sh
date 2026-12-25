@@ -412,6 +412,25 @@ tela_abre --es gfTestRelease http://10.0.2.2:8003/; aviso_vem "já com a permiss
 if foco | grep -qi packageinstaller; then ok "aviso: abre o instalador do Android"; else mau "aviso: o instalador não abriu ($(foco))"; fi
 key BACK; sleep 3; shot t-aviso-por-instalar 1; prova "Instalar" "aviso: recusada a instalação, fica o aviso calmo"
 key BACK; sleep 2; tela_abre --es gfTestRelease http://10.0.2.2:8003/; sem_aviso "depois de recusar instalar"
+# atualizar até ao fim: «Atualizar» e depois «Abrir» no instalador do Android têm de deixar a app à frente (já aconteceu ir parar ao ecrã inicial do aparelho)
+toca() {   # $1 = textos aceites (regex), $2 = segundos: carrega no botão com esse texto, pela posição
+  for i in $(seq 1 "$2"); do
+    dump_ui; p=$(adb shell cat $UI 2>/dev/null | tr -d '\r' | python3 -I -c "
+import re,sys
+for n in re.findall(r'<node [^>]*>', sys.stdin.read()):
+    t=re.search(r' text=\"([^\"]*)\"',n); b=re.search(r'bounds=\"\[(\d+),(\d+)\]\[(\d+),(\d+)\]',n)
+    if t and b and re.fullmatch(sys.argv[1],t.group(1).strip(),re.I):
+        x=list(map(int,b.groups())); print((x[0]+x[2])//2,(x[1]+x[3])//2); break" "$1")
+    [ -n "$p" ] && { adb shell input tap $p; return 0; }; sleep 1
+  done; return 1; }
+adb shell pm clear $PKG >/dev/null 2>&1; sleep 2; adb shell cmd locale set-app-locales $PKG --locales pt-PT >/dev/null 2>&1
+publica 999 app.apk; tela_abre --es gfTestRelease http://10.0.2.2:8003/; aviso_vem "para instalar mesmo"; key DPAD_CENTER; sleep 12
+if toca 'install|update|instalar|atualizar|actualizar' 20; then
+  if toca 'open|abrir' 90; then
+    ab=1; for i in 1 2 3 4 5 6; do sleep 3; foco | grep -q "$PKG/" || ab=0; [ $i = 1 ] && ab=1; done; shot t-aviso-abrir 1
+    if [ $ab = 1 ]; then ok "aviso: depois de instalar, «Abrir» abre a app e ela fica à frente"; else mau "aviso: depois de instalar, «Abrir» não deixou a app à frente ($(foco))"; fi
+  else shot t-aviso-abrir 1; res "AVISO aviso: o instalador deste emulador não mostrou «Abrir» ($(foco))"; fi
+else shot t-aviso-abrir 1; res "AVISO aviso: não encontrei o botão de instalar deste emulador ($(foco))"; fi
 adb shell appops set $PKG REQUEST_INSTALL_PACKAGES default >/dev/null 2>&1
 kill $APID 2>/dev/null
 adb shell pm clear $PKG >/dev/null 2>&1; sleep 2
