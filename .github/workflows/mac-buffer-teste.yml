@@ -81,12 +81,14 @@ jobs:
             cp /tmp/frameplay-player.log /tmp/telas/player-$1.log 2>/dev/null || true
             kill $APID $SRV 2>/dev/null || true; sleep 3
           }
+          curl -s -o /dev/null http://127.0.0.1:1 || true
+          python3 tools/android-subs-test/latencia.py 8031 /tmp/srv 0 10000000 & Q=$!; sleep 1
+          curl -s -m 10 -o /dev/null -w "servidor falso: %{speed_download} bytes/s\n" http://127.0.0.1:8031/alto.mkv || true; kill $Q
           for rep in 1 2; do
+            run_one sem-c3000-$rep - 0 3000
             run_one quedas9-c3000-$rep - 9 3000
-            run_one quedas9-c8000-$rep - 9 8000
-            run_one quedas9-c12000-$rep - 9 12000
             run_one quedas9-c3000-p64-$rep - 9 3000 65536
-            run_one quedas9-c3000-p256-$rep - 9 3000 262144
+            run_one quedas9-c3000-p128-$rep - 9 3000 131072
           done
           cat /tmp/telas/resumo.txt
       - name: Guardar o resumo
