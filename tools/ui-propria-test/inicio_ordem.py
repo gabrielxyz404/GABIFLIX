@@ -60,7 +60,7 @@ def fila_e_carrossel(pg, c, t):
         s = c.new_cdp_session(pg)
         for nome, box, key in (("os logótipos", base["sv"][2], "sl"), ("o cartão", base["now"][0], "nl")):
             x, y = box[0] + box[2] - 20, box[1] + box[3] // 2; s.send("Input.dispatchTouchEvent", {"type": "touchStart", "touchPoints": [{"x": x, "y": y}]})
-            for i in range(1, 11): s.send("Input.dispatchTouchEvent", {"type": "touchMove", "touchPoints": [{"x": x - i * box[2] * 0.08, "y": y}]}); pg.wait_for_timeout(16)
+            for i in range(1, 11): s.send("Input.dispatchTouchEvent", {"type": "touchMove", "touchPoints": [{"x": x - i * max(box[2] * 0.08, 16), "y": y}]}); pg.wait_for_timeout(16)
             s.send("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []}); pg.wait_for_timeout(1200); a = pg.evaluate(P)
             check(f"{t}: deslizar {nome} anda nessa fila, sem mudar o destaque, sem abrir nada e sem abrir o menu do cartão", a[key] > 50 and a["title"] == base["title"] and a["hash"] == base["hash"] and pg.locator("#fp-cw-menu").count() == 0, [a[key], a["title"], a["hash"]])
             if key == "nl": check(f"{t}: o cartão encaixa no seguinte (um de cada vez)", abs(a["now"][1][0] - 16) <= 1, a["now"][:3])
