@@ -2,7 +2,7 @@
 (function (w) {
     'use strict';
     var FP = w.FP, el = FP.el;
-    var HIST = 'search_history', FILTER = 'gf-search-filter', SKIP = { channel: true, tv: true };   // canais e TV ao vivo não entram na grade
+    var WAIT = 6000, HIST = 'search_history', FILTER = 'gf-search-filter', SKIP = { channel: true, tv: true };   // canais e TV ao vivo não entram na grade
 
     // ---------- consulta (#/search?search=...) ----------
     function queryFromHash() {
@@ -367,7 +367,7 @@
                 } else body.appendChild(el('div', 'fp-s-empty', filter === 'movie' ? FP.t('Nenhum filme encontrado.') : filter === 'series' ? FP.t('Nenhuma série encontrada.') : FP.t('Nenhum resultado encontrado.')));
                 return;
             }
-            // as grelhas crescem com cada catálogo que responde: os cartões que já lá estão ficam (imagens e posição), só entram, saem ou mudam de sítio os que mudaram.
+            // se a grelha mudar (filtro, capa que falhou, fonte lenta), os cartões que já lá estão ficam (imagens e posição), só entram, saem ou mudam de sítio os que mudaram.
             // A secção da pessoa vem antes ou depois dos títulos pela ordem do CSS (as grelhas não mudam de sítio no DOM: o foco fica)
             if (!grid || grid.parentNode !== body) {
                 vis.stop(); vis = FP.visWatcher(); nodes = {};
@@ -428,29 +428,32 @@
             addHist(q);
             data = { items: [], loading: true, total: 1 }; render();
             var got = [], cats = [], stopped = false, ctls = [], tm = { done: false, items: [], lists: [] };
-            cancel = function () { stopped = true; ctls.forEach(function (c) { try { c.abort(); } catch (e) {} }); };
-            function update() { if (stopped || !alive) return; data = collect(term, cats, got, tm); render(); }
+            cancel = function () { stopped = true; clearTimeout(cap); ctls.forEach(function (c) { try { c.abort(); } catch (e) {} }); };
+            // mostra tudo de uma vez, quando a última fonte responde (até lá, os cartões vazios): os resultados não vão entrando nem mudando de sítio. Uma fonte muito lenta não
+            // prende a pesquisa: ao fim de WAIT aparece o que já houver, e o resto entra de uma só vez no fim
+            var left = 3, capped = false;   // índice local, addon TMDB e catálogos da conta (cada catálogo soma um)
+            function update() { if (stopped || !alive || (left > 0 && !capped)) return; data = collect(term, cats, got, tm); data.loading = left > 0; render(); }
+            function doneOne() { left--; if (left <= 0) { clearTimeout(cap); update(); } }
+            var cap = setTimeout(function () { capped = true; update(); }, WAIT);
             var rq = 0; onFail = function () { if (rq) return; rq = setTimeout(function () { rq = 0; update(); }, 500); };
-            loadIndex(update);
+            var idx = false; loadIndex(function () { if (!idx) { idx = true; doneOne(); } });
             var tctl = typeof AbortController === 'function' ? new AbortController() : null; if (tctl) ctls.push(tctl);
-            tmSearch(splitYear(term).name, tctl).then(function (r) { tm.items = r.items; tm.lists = r.lists; tm.person = r.person; }, function () {}).then(function () { tm.done = true; update(); });
+            tmSearch(splitYear(term).name, tctl).then(function (r) { tm.items = r.items; tm.lists = r.lists; tm.person = r.person; }, function () {}).then(function () { tm.done = true; doneOne(); });
             FP.store.addonsNow().then(function (addons) {
                 if (stopped) return;
                 cats = searchCatalogs(addons); got = cats.map(function () { return undefined; });
-                if (!cats.length) { update(); return; }
+                left += cats.length; doneOne();
                 cats.forEach(function (c, i) {
                     var ctl = typeof AbortController === 'function' ? new AbortController() : null; if (ctl) ctls.push(ctl);
                     function page(skip) { return FP.fetch(catUrl(c, term, skip), { signal: ctl ? ctl.signal : undefined, timeout: 10000 }).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }).then(function (d) { return ((d && d.metas) || []).filter(function (m) { return m && m.id; }); }); }
                     page(0).then(function (l) { got[i] = l; return l; }, function () { got[i] = null; return null; })
-                        .then(function (l) { update(); return l; })
                         .then(function (l) {
                             // 2.ª página (o Cinemeta devolve ~20 por pedido): só se a 1.ª veio cheia e o catálogo aceita skip
                             if (stopped || !c.skip || !l || l.length < 15) return;
-                            return page(l.length).then(function (l2) { if (!stopped) { got[i] = got[i].concat(l2.slice(0, 40)); update(); } }, function () {});
-                        });
+                            return page(l.length).then(function (l2) { if (!stopped) got[i] = got[i].concat(l2.slice(0, 40)); }, function () {});
+                        }).then(doneOne, doneOne);
                 });
-                update();
-            }, function () { got = []; cats = []; update(); });
+            }, function () { got = []; cats = []; doneOne(); });
         }
 
         if (!q.trim()) idle(); else run();
