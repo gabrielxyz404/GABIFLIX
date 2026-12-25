@@ -848,6 +848,8 @@ public class PlayerActivity extends Activity {
         b.append(bufferLine()).append('\n');
         b.append("perfil=").append(CrashReporter.perfil).append(" lingua=").append(subLang).append(" audio=").append(CrashReporter.audioLang).append('\n');
         b.append("começou no minuto ").append(startMs / 60000).append(" | o filme estava em ").append(filmMs / 1000).append(" s ao arrancar\n");
+        long lk = LinkCache.tookMs(url);
+        b.append("serviço da fonte a dar o ficheiro: ").append(lk < 0 ? "?" : lk / 1000.0 + " s").append(" (o resto do tempo é o servidor do ficheiro a enviar)\n");
         synchronized (perfSteps) { b.append("fases do leitor:\n"); for (String s : perfSteps) b.append("  ").append(s).append('\n'); }
         b.append(SubtitleSync.recent(25, "fonte", "SOURCE", "seek", "arranque", "tempo"));
         glog("arranque lento (" + (total < 0 ? player : total) + " ms): enviado o relatório ARRANQUE");

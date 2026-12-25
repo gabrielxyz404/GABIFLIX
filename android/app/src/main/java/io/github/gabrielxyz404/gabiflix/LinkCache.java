@@ -14,7 +14,7 @@ public final class LinkCache {
     private LinkCache() {}
     static final long MAX_AGE_MS = 45 * 60_000L;
 
-    private static final class E { String fin; long at; boolean done; }
+    private static final class E { String fin; long at, ms = -1; boolean done; }
     private static final Map<String, E> MAP = new HashMap<>();
 
     interface Ask { /** o destino do redirecionamento, ou u se não redireciona; lança se não conseguiu */ String ask(String u) throws Exception; }
@@ -42,14 +42,18 @@ public final class LinkCache {
             MAP.put(u, e = new E());
         }
         String fin = null;
+        final long t0 = System.currentTimeMillis();
         try { fin = ask.ask(u); } catch (Throwable ignored) {}
         synchronized (MAP) {
-            e.fin = fin; e.at = System.currentTimeMillis(); e.done = true;
+            e.fin = fin; e.at = System.currentTimeMillis(); e.ms = e.at - t0; e.done = true;
             if (fin == null && MAP.get(u) == e) MAP.remove(u);
             MAP.notifyAll();
         }
         return fin == null ? u : fin;
     }
+
+    /** quanto demorou o serviço a dar o ficheiro (ms), para o relatório de arranque; -1 = não se sabe */
+    static long tookMs(String u) { synchronized (MAP) { E e = MAP.get(u); return e != null && e.done ? e.ms : -1; } }
 
     /** o destino deixou de servir (expirou): o próximo pedido volta a perguntar */
     static void drop(String u) { synchronized (MAP) { E e = MAP.get(u); if (e != null && e.done) MAP.remove(u); } }
