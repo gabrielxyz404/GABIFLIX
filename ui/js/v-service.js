@@ -780,10 +780,19 @@
             box.appendChild(body); page.appendChild(box);
         }
         render(false);
+        // Voltar numa marca ou noutro separador (Marvel, Pixar, Filmes…): primeiro ao «Início» do serviço, como na TV; só daí se sai para a página de onde se veio
+        function voltar() {
+            if (tab === tabs[0]) return false;
+            var kb = document.activeElement && page.contains(document.activeElement) && document.activeElement.matches(':focus-visible');
+            tab = tabs[0]; if (sub === 'Tudo') sub = 'Filmes'; pendingY = 0; render(true); w.scrollTo(0, 0);
+            if (kb) { var nb = page.querySelector('.fp-ctab.is-active'); if (nb) try { nb.focus({ preventScroll: true }); } catch (e) {} }
+            return true;
+        }
         function stopRestore() { pendingY = 0; }
         ['wheel', 'touchstart', 'keydown', 'mousedown'].forEach(function (ev) { w.addEventListener(ev, stopRestore, { passive: true, once: true }); });
         return {
             el: page,
+            back: voltar,
             destroy: function () { alive = false; curSub = null; document.documentElement.removeAttribute('data-fp-marca'); w.removeEventListener('scroll', onScroll); if (tick) cancelAnimationFrame(tick); curTop = null; if (curSel === sel) curSel = null; if (FP.topSvc) FP.topSvc(null); ['wheel', 'touchstart', 'keydown', 'mousedown'].forEach(function (ev) { w.removeEventListener(ev, stopRestore); }); if (library) library(); cleanups.splice(0).forEach(function (f) { f(); }); rs.removeProperty('--svc-bg0'); rs.removeProperty('--svc-bg1'); rs.removeProperty('--vd-img'); rs.removeProperty('--vd-svc'); rs.removeProperty('--vd-base'); document.documentElement.removeAttribute('data-amb'); document.documentElement.removeAttribute('data-fp-svc'); }
         };
     });

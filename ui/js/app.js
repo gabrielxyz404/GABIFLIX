@@ -18,6 +18,7 @@
     w.gfBack = function () {
         if ((FP.closeMenu && FP.closeMenu()) || (FP.closeSheet && FP.closeSheet())) return true;
         if (closePop()) return true;
+        if (FP.router.inner()) return true;   // página de um serviço fora do «Início» dela (Marvel, Filmes…): volta primeiro ao «Início» do serviço
         var path = location.hash.replace(/^#/, '').split('?')[0];
         // Android: sem sessão, na Entrada, o Voltar fecha a app logo (o histórico antigo só voltava a dar à Entrada, um toque de cada vez)
         if (FP.app !== 'mac') return !FP.api.signedIn() && path === '/login' ? false : 'none';
