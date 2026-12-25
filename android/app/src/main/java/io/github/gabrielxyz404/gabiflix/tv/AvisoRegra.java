@@ -4,11 +4,11 @@ package io.github.gabrielxyz404.gabiflix.tv;
 final class AvisoRegra {
     private AvisoRegra() {}
 
-    static final long DE_QUANTO_EM_QUANTO = 6L * 60 * 60 * 1000;
+    static final long DE_QUANTO_EM_QUANTO = 30L * 60 * 1000;
     static final long CALADO = 24L * 60 * 60 * 1000;
 
-    /** com a app aberta, no máximo de 6 em 6 horas (um relógio atrasado conta como vencido) */
-    static boolean procurar(long ultima, long agora) { return ultima <= 0 || ultima > agora || agora - ultima >= DE_QUANTO_EM_QUANTO; }
+    /** com a app aberta e ao voltar a ela, no máximo de {@code cada} em {@code cada} (um relógio atrasado conta como vencido) */
+    static boolean procurar(long ultima, long agora, long cada) { return ultima <= 0 || ultima > agora || agora - ultima >= cada; }
 
     static long adiar(long agora) { return agora + CALADO; }
 

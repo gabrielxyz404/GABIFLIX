@@ -84,6 +84,9 @@ public final class AppUpdate {
 
     // ------------------------------------------------------------------ release
 
+    // o que cada endereço respondeu da última vez e o seu ETag: se não mudou, o servidor diz só «304» e usa-se o guardado
+    private static final java.util.Map<String, String[]> READ = new java.util.concurrent.ConcurrentHashMap<>();
+
     private static String get(String url) throws IOException {
         HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
         c.setConnectTimeout(15000);
@@ -91,8 +94,11 @@ public final class AppUpdate {
         c.setInstanceFollowRedirects(true);
         c.setRequestProperty("User-Agent", "FramePlay");
         c.setRequestProperty("Accept", "application/json");
+        String[] seen = READ.get(url);
+        if (seen != null) c.setRequestProperty("If-None-Match", seen[0]);
         try {
             int code = c.getResponseCode();
+            if (code == 304 && seen != null) return seen[1];
             InputStream in = code >= 400 ? c.getErrorStream() : c.getInputStream();
             if (in == null) throw new IOException("HTTP " + code);
             ByteArrayOutputStream buf = new ByteArrayOutputStream();
@@ -102,6 +108,9 @@ public final class AppUpdate {
             in.close();
             String s = new String(buf.toByteArray(), StandardCharsets.UTF_8);
             if (code >= 400) throw new IOException("HTTP " + code + ": " + s.substring(0, Math.min(200, s.length())));
+            String etag = c.getHeaderField("ETag");
+            if (etag != null) READ.put(url, new String[]{etag, s});
+            else READ.remove(url);
             return s;
         } finally {
             c.disconnect();

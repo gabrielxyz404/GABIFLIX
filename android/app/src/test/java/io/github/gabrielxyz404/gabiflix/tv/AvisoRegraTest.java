@@ -9,11 +9,12 @@ import org.junit.Test;
 public class AvisoRegraTest {
     private static final long H = 3600_000L, AGORA = 1_000_000 * H;
 
-    @Test public void procuraAoAbrirEDepoisDeSeisHoras() {
-        assertTrue(AvisoRegra.procurar(0, AGORA));
-        assertFalse(AvisoRegra.procurar(AGORA - 5 * H, AGORA));
-        assertTrue(AvisoRegra.procurar(AGORA - 6 * H, AGORA));
-        assertTrue(AvisoRegra.procurar(AGORA + H, AGORA));   // o relógio andou para trás
+    @Test public void procuraAoAbrirEDepoisDeMeiaHora() {
+        long cada = AvisoRegra.DE_QUANTO_EM_QUANTO, min = 60_000L;
+        assertTrue(AvisoRegra.procurar(0, AGORA, cada));
+        assertFalse(AvisoRegra.procurar(AGORA - 29 * min, AGORA, cada));
+        assertTrue(AvisoRegra.procurar(AGORA - 30 * min, AGORA, cada));
+        assertTrue(AvisoRegra.procurar(AGORA + H, AGORA, cada));   // o relógio andou para trás
     }
 
     @Test public void soVersaoMaisNova() {

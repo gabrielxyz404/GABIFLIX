@@ -73,6 +73,7 @@ final class TvTestHooks {
         String testHosts = in.getStringExtra("gfTestSiteHosts");
         if (testHosts != null && testHosts.contains(",")) io.github.gabrielxyz404.gabiflix.Site.useTestHosts(testHosts.split(",")[0], testHosts.split(",")[1]);
         io.github.gabrielxyz404.gabiflix.AppUpdate.testRelease(in.getStringExtra("gfTestRelease"));   // só testes: a publicação lida de uma pasta do computador
+        if (in.getIntExtra("gfTestAvisoCada", 0) > 0) AvisoTv.cada = in.getIntExtra("gfTestAvisoCada", 0);
         if (in.getStringExtra("gfTestApi") != null) {   // só nos testes (gfTestLib: biblioteca de mentira, {"codigo": {item}})
             Conta.useTestApi(in.getStringExtra("gfTestApi"));
             if (in.getBooleanExtra("gfTestApiLive", false)) Conta.testLogin(a.getApplicationContext());   // conta de mentira, mas a biblioteca vem da API de teste (caminho de verdade)
