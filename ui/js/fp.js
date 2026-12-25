@@ -169,12 +169,25 @@
         if (eager) img.setAttribute('fetchpriority', 'high'); else img.loading = 'lazy';
         img.onload = function () { img.classList.add('is-ready'); };
         img.onerror = function () {
-            if (fallback && fallback !== img.getAttribute('src')) { var f = fallback; fallback = ''; img.src = f; return; }
+            if (fallback && fallback !== img.getAttribute('src')) { var f = fallback; fallback = ''; img.src = FP.leve(f); return; }
             img.remove();
         };
-        if (src) img.src = src; else img.remove();
+        if (src) img.src = FP.leve(src); else img.remove();
         return img;
     };
+    /* As capas e as fotos do JustWatch vêm em JPEG, mas o mesmo endereço também as dá em formatos leves (medido: capa 62 KB, 23 KB em AVIF; foto do destaque 331 KB, 194 KB em WebP).
+       As fotos grandes ficam em WebP, porque em AVIF perdiam detalhe. O endereço de origem (o que se guarda na conta e o que a TV lê) nunca muda: só o que vai para o <img>.
+       O AVIF só se usa depois de este aparelho provar que o abre (fica anotado; até lá, WebP). */
+    var AVIF = false; try { AVIF = localStorage.getItem('fp.avif') === '1'; } catch (e) {}
+    (function () { if (AVIF) return; var t = new Image(); t.onload = function () { if (t.width === 1 || t.width === 2) { AVIF = true; try { localStorage.setItem('fp.avif', '1'); } catch (e) {} } };
+        t.src = 'data:image/avif;base64,AAAAIGZ0eXBhdmlmAAAAAGF2aWZtaWYxbWlhZk1BMUIAAADybWV0YQAAAAAAAAAoaGRscgAAAAAAAAAAcGljdAAAAAAAAAAAAAAAAGxpYmF2aWYAAAAADnBpdG0AAAAAAAEAAAAeaWxvYwAAAABEAAABAAEAAAABAAABGgAAAB0AAAAoaWluZgAAAAAAAQAAABppbmZlAgAAAAABAABhdjAxQ29sb3IAAAAAamlwcnAAAABLaXBjbwAAABRpc3BlAAAAAAAAAAIAAAACAAAAEHBpeGkAAAAAAwgICAAAAAxhdjFDgQ0MAAAAABNjb2xybmNseAACAAIAAYAAAAAXaXBtYQAAAAAAAAABAAEEAQKDBAAAACVtZGF0EgAKCBgANogQEAwgMg8f8D///8WfhwB8+ErK42A='; })();
+    var JW = /^(https:\/\/images\.justwatch\.com\/(poster|backdrop)\/\d+\/s\d+\/img)$/;
+    FP.leve = function (u) { var m = typeof u === 'string' && JW.exec(u); return m ? m[1] + (m[2] === 'poster' && AVIF ? '.avif' : '.webp') : u; };
+    // se a versão leve falhar, volta-se ao JPEG de sempre antes de quem a pediu dar por ela
+    window.addEventListener('error', function (e) {
+        var t = e.target, m = t && t.tagName === 'IMG' && /^(https:\/\/images\.justwatch\.com\/.*\/img)\.(avif|webp)$/.exec(t.getAttribute('src') || '');
+        if (m) { e.stopImmediatePropagation(); t.src = m[1]; }
+    }, true);
     /* As pontas de uma fila que desliza desvanecem-se (css/pontas.css) só do lado em que ainda há mais para ver. Quem diz o que se vê é o browser (a primeira e a última peça,
        vistas de dentro da fila): nada corre a cada passo da rolagem nem se mede a página. As filas enchem-se depois de criadas, por isso as peças confirmam-se quando mudam. */
     FP.pontas = function (fila, dona) {

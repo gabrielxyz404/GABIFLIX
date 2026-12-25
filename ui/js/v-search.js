@@ -318,9 +318,9 @@
         img.onerror = function () {
             // tenta a capa seguinte (cada endereço só uma vez, sem ciclo); sem mais nenhuma, fica o nome e o cartão vai para o fim
             var next = posterChain(m).filter(function (u) { return tried.indexOf(u) < 0; })[0];
-            if (next) { tried.push(next); img.src = next; } else giveUp();
+            if (next) { tried.push(next); img.src = FP.leve(next); } else giveUp();
         };
-        if (first) { tried.push(first); img.src = first; if (vis) vis.watch(box); } else { box.classList.add('no-img'); failedPoster[m.id] = 1; }
+        if (first) { tried.push(first); img.src = FP.leve(first); if (vis) vis.watch(box); } else { box.classList.add('no-img'); failedPoster[m.id] = 1; }
         box.appendChild(img); box.appendChild(el('span', 'fp-s-fallback', label(m)));
         a.appendChild(box); a.appendChild(el('span', 'fp-s-name', label(m)));
         return a;

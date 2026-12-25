@@ -30,12 +30,12 @@ with sync_playwright() as p:
         pg.evaluate("window.scrollTo(0, 2000)"); pg.wait_for_timeout(700); a = pg.evaluate(T); pg.wait_for_timeout(2500); check(prof + ": fora do ecrã não muda", pg.evaluate(T) == a, a); pg.evaluate("window.scrollTo(0, 0)")
         n = pg.evaluate("[document.querySelectorAll('.fp-ctab').length, (document.querySelectorAll('.fp-ctab')[1]).click()][0]"); pg.wait_for_timeout(2500); check(prof + ": mudar de separador pára a roda, sem erros", not errs, errs[:2]); ctx.close()
     # deslizar com o dedo (só o gesto, sem esperar pela roda)
-    ctx, st = new_ctx(b, "phone"); ctx.add_init_script(AUTH); pg = ctx.new_page(); pg.goto(f"{BASE}/ui/index.html#/servico/prime"); pg.wait_for_selector(".fp-hero-bg.is-ready", timeout=25000); a = pg.evaluate(T)
+    ctx, st = new_ctx(b, "phone"); ctx.add_init_script(AUTH); ctx.add_init_script(RAPIDO.replace('?900:', '?600000:')); pg = ctx.new_page(); pg.goto(f"{BASE}/ui/index.html#/servico/prime"); pg.wait_for_selector(".fp-hero-bg.is-ready", timeout=25000); a = pg.evaluate(T)
     G = """d=>{const h=document.querySelector('.fp-hero'),e=(t,x)=>{const ev=new Event(t,{bubbles:true});const p=[{clientX:x,clientY:300}];ev.touches=t==='touchend'?[]:p;ev.changedTouches=p;h.dispatchEvent(ev)};e('touchstart',200);e('touchend',200+d)}"""
     pg.evaluate(G, -120); pg.wait_for_timeout(1500); c = pg.evaluate(T); pg.evaluate(G, 120); pg.wait_for_timeout(1500); d = pg.evaluate(T); pg.evaluate(G, 20); pg.wait_for_timeout(900)
     check("telemóvel: deslizar passa ao seguinte e volta", c != a and d == a and pg.evaluate(T) == a, [a, c, d])
     # rede lenta: o nome nunca muda antes da foto, e deslizar depressa não a deixa trocada
-    ctx.close(); ctx, st = new_ctx(b, "phone"); ctx.add_init_script(AUTH); ctx.add_init_script(SEMCACHE); import re, time
+    ctx.close(); ctx, st = new_ctx(b, "phone"); ctx.add_init_script(AUTH); ctx.add_init_script(SEMCACHE); ctx.add_init_script(RAPIDO.replace('?900:', '?600000:')); import re, time
     ctx.route(re.compile(r"https://images\.(justwatch\.com/backdrop|metahub\.space/background)/.*"), lambda r: (time.sleep(0.25), r.fallback())[1])
     pg = ctx.new_page(); pg.goto(f"{BASE}/ui/index.html#/servico/prime"); pg.wait_for_selector(".fp-hero-bg.is-ready", timeout=25000)
     pg.evaluate("""()=>{window._v=[];const h=document.querySelector('.fp-hero');new MutationObserver(()=>{const t=h.querySelector('.fp-hero-title'),i=h.querySelector('.fp-hero-bg:not(.is-velha)');if(t&&i)window._v.push([t.textContent,i.getAttribute('src').split('?')[0],i.complete&&i.naturalWidth>0])}).observe(h,{childList:true})}""")

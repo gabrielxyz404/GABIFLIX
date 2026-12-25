@@ -22,7 +22,7 @@
                 var im = el('img', 'lg-photo'); im.alt = ''; im.draggable = false; im.decoding = 'async';
                 im.onload = function () { im.classList.add('is-ready'); };
                 im.onerror = function () { if (im.getAttribute('src') !== u) im.src = u; else im.remove(); };
-                im.src = sized; box.appendChild(im);
+                im.src = FP.leve(sized); box.appendChild(im);
             }, function () { next(i + 1); });
         })(0);
     }

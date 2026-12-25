@@ -181,7 +181,8 @@
         img.onload = function () { b.classList.add('img-ready'); if (ctx.vis) ctx.vis.unwatch(b); if (ahead && img.decode) img.decode().catch(function () {}); };   // descodificada antes de entrar no ecrã: a rolagem não paga a descodificação
         img.onerror = function () { img.remove(); b.classList.add('no-img'); if (ctx.vis) ctx.vis.unwatch(b); };
         var src = m.poster;
-        if (ctx.wide) { var fundo = m.background || FP.backdrop(m.id, 'small'); if (fundo && fundo !== src) { src = fundo; if (m.poster) { var fail = img.onerror; img.onerror = function () { img.onerror = fail; img.src = m.poster; }; } } }
+        if (ctx.wide) { var fundo = m.background ? m.background.replace(/(images\.justwatch\.com\/backdrop\/\d+\/)s\d+(\/img)$/, '$1s640$2') : FP.backdrop(m.id, 'small'); if (fundo && fundo !== src) { src = fundo; if (m.poster) { var fail = img.onerror; img.onerror = function () { img.onerror = fail; img.src = FP.leve(m.poster); }; } } }
+        src = FP.leve(src);
         if (src) { if (ahead) img.setAttribute('data-src', src); else img.src = src; if (ctx.vis) ctx.vis.watch(b); } else b.classList.add('no-img');
         b.appendChild(img);
         b.appendChild(el('span', 'fp-poster-name', m.name || ''));
@@ -300,7 +301,7 @@
             return prontas[m.id] || (prontas[m.id] = new Promise(function (sim, nao) {
                 var im = el('img', 'fp-hero-bg'); im.alt = ''; im.draggable = false; im.decoding = 'async';
                 im.onload = function () { (im.decode ? im.decode() : Promise.resolve()).then(function () { sim(im); }, function () { sim(im); }); };
-                im.onerror = nao; im.src = m.background || FP.backdrop(m.id);
+                var de = m.background || FP.backdrop(m.id); im.onerror = function () { if (im.getAttribute('src') !== de) im.src = de; else nao(); }; im.src = FP.leve(de);
             }));
         }
         // as vizinhas (a seguinte e a anterior) ficam prontas antes de alguém deslizar
@@ -341,7 +342,7 @@
         if (pronta) { pronta.classList.remove('is-ready', 'is-velha'); hero.appendChild(pronta); void pronta.offsetWidth; pronta.classList.add('is-ready'); }
         else if (m) {
             var bg = el('img', 'fp-hero-bg'); bg.alt = ''; bg.draggable = false;
-            var src = m.background || FP.backdrop(m.id) || '';
+            var src = FP.leve(m.background || FP.backdrop(m.id) || '');
             bg.onerror = function () { bg.remove(); };
             bg.onload = function () { bg.classList.add('is-ready'); if (inner && !flat) bakeGlass(hero, bg, inner, ctx); };
             bg.setAttribute('fetchpriority', 'high'); bg.decoding = 'async';

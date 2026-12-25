@@ -267,7 +267,7 @@
             box.style.setProperty('--h', hue(it._id));
             var t = el('span', 'fp-mt-ph', d.title.replace(/^(O|A|Os|As|Um|Uma|The|An?)\s+/i, '').slice(0, 2).toUpperCase()); box.appendChild(t);
             if (d.poster) {
-                var im = el('img'); im.alt = ''; im.decoding = 'async'; im.loading = 'lazy'; im.draggable = false; im.onerror = function () { im.remove(); }; im.onload = function () { box.classList.add('has-img'); }; im.src = d.poster; box.appendChild(im);
+                var im = el('img'); im.alt = ''; im.decoding = 'async'; im.loading = 'lazy'; im.draggable = false; im.onerror = function () { im.remove(); }; im.onload = function () { box.classList.add('has-img'); }; im.src = FP.leve(d.poster); box.appendChild(im);
             }
         }
         // o selo de progresso e, nas séries, «Série · T2» em vez do ano. Só mexe no que mudou (a capa não se volta a carregar)

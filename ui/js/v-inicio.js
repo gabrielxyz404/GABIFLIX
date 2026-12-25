@@ -266,7 +266,7 @@
         function src(m) { return m.background || FP.backdrop(m.id) || ''; }
         // o JustWatch serve o mesmo fundo em vários tamanhos: fica o de 1440 também no telemóvel (o de 718 tinha de ser ampliado umas 6 vezes para encher um ecrã a 3x e ficava desfocado)
         function sized(u, n) { return u && /images\.justwatch\.com\/backdrop\/\d+\/s\d+\/img/.test(u) ? u.replace(/\/s\d+\/img/, '/s' + n + '/img') : u; }
-        function shown(m) { return sized(src(m), 1440); }
+        function shown(m) { return FP.leve(sized(src(m), 1440)); }
         // o filme em alta de cada serviço (os mesmos dados de sempre); espera pela imagem (até 4 s) para o painel não aparecer antes dela
         var hiPri = true;
         function load(i) {
