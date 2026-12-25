@@ -53,7 +53,7 @@ def mede(u):
     fino = float(cv2.Laplacian(cv2.cvtColor(cv2.resize(a, (3200, round(3200 * h / w)), interpolation=cv2.INTER_AREA if w > 3200 else cv2.INTER_CUBIC), cv2.COLOR_BGR2GRAY), cv2.CV_64F).var()) if h >= 1300 else 0.0
     ch = cheia(cinza, fx); maior = max([c[3] for c in caras], default=0.0)
     if kb > 1600: return None   # pesada de mais para dados móveis
-    return {'u': u, 'n': nota(s, det, kb, h, fino) - 0.4 * (1 - ch), 's': s, 'ch': ch, 'cara': round(maior, 3), 'fx': fx, 'det': round(det), 'fino': round(fino), 'h': h, 'kb': round(kb), 'caras': len(caras)}
+    return {'u': u, 'n': nota(s, det, kb, h, fino) - 0.4 * (1 - ch), 's': s, 'ch': ch, 'cara': round(maior, 3), 'fx': fx, 'det': round(det), 'fino': round(fino), 'h': h, 'kb': round(kb), 'caras': len(caras), 'cx': caras, 'asp': w / h}
 
 def origens(m):
     i, bg = m['id'], m.get('background') or ''; l = []
