@@ -814,10 +814,17 @@
             var heroDone = false;
             var isBrand = s.id === 'disney' && !!brandId(tab), subDone = false;
             function showHero(m, label, list) { if (heroDone) return; if (m) heroDone = true; fillHero(hero, m, ctx, label || ''); if (m && list && list.length > 1) rodaHero(hero, list, ctx); }
-            sectionsFor(s, tab, sub).forEach(function (sec) {
-                if (sec.filas) { body.appendChild(renderFilas(sec, ctx, hero && showHero)); return; }
+            // o destaque é sempre da primeira fila; as outras só servem se essa falhar (antes ficava a que respondesse primeiro, e mudava de abertura para abertura)
+            var reserva = null, falhou = false;
+            function heroDa(n) {
+                if (!hero) return null;
+                if (n === 0) return function (m, l, list) { showHero(m, l, list); if (!m && !heroDone) { falhou = true; if (reserva) showHero.apply(null, reserva); } };
+                return function (m, l, list) { if (!m) return; if (falhou) showHero(m, l, list); else if (!reserva) reserva = [m, l, list]; };
+            }
+            sectionsFor(s, tab, sub).forEach(function (sec, n) {
+                if (sec.filas) { body.appendChild(renderFilas(sec, ctx, heroDa(n))); return; }
                 if (isBrand && !subDone && !sec.numbered) { subDone = true; var pk = subPicker(); body.appendChild(pk); subHost = { gen: my, body: body }; }   // a «Ordem cronológica» (Marvel) fica por cima; o seletor vem antes da grelha
-                body.appendChild(renderSection(sec, ctx, hero && showHero));
+                body.appendChild(renderSection(sec, ctx, heroDa(n)));
             });
             box.appendChild(body); page.appendChild(box);
         }

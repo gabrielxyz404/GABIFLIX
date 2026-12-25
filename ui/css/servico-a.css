@@ -39,8 +39,9 @@ html[data-fp-route="servico"][data-fp-svc="hbo"] .fp-svcpage .fp-ctab { border-r
 html[data-fp-route="servico"][data-fp-svc="clarovideo"] .fp-svcpage .fp-ctab { border-radius: 4px; }
 html[data-fp-route="servico"][data-fp-svc] .fp-svcpage .fp-ctabs.is-curta .fp-ctab.is-marca { display: none; }
 html[data-fp-route="servico"][data-fp-svc] .fp-svcpage .fp-ctab.is-active .fp-lg { filter: brightness(0); }
-/* os logótipos da Claro (vermelho sobre castanho) e da Paramount+ (azul sobre azul) não se liam sobre a página: ficam a branco, sem pastilha */
-html:is([data-fp-svc="clarovideo"], [data-fp-svc="paramount"]) .fp-vd-title img { filter: brightness(0) invert(1) drop-shadow(0 1px 2px rgba(0, 0, 0, 0.45)); }
+/* os logótipos da Claro e da Paramount+ sem pastilha, nas cores deles, com uma sombra suave à volta; o azul da Paramount+ fica mais claro (era azul sobre azul) */
+html[data-fp-svc="clarovideo"] .fp-vd-title img { filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.55)) drop-shadow(0 0 10px rgba(0, 0, 0, 0.45)); }
+html[data-fp-svc="paramount"] .fp-vd-title img { filter: brightness(1.75) saturate(0.75) drop-shadow(0 1px 2px rgba(0, 0, 0, 0.55)) drop-shadow(0 0 10px rgba(0, 0, 0, 0.45)); }
 /* os separadores sobre a imagem: uma sombra curta, para se lerem mesmo numa cena clara */
 html[data-fp-route="servico"][data-fp-svc] .fp-svc.has-hero .fp-vd-top:not(.is-solid) .fp-ctab:not(.is-active) { text-shadow: 0 1px 3px rgba(0, 0, 0, 0.65); }
 
