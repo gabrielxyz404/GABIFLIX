@@ -341,6 +341,77 @@ final class PlayerFlow {
         t.start();
     }
 
+    /** quantos ficheiros de outras fontes se abrem à procura do vídeo certo (4 de cada vez, só o índice da legenda de cada um) */
+    private static final int OTHER_PROBES = 12;
+
+    /**
+     * O vídeo é OUTRO (SubtitleSync.otherVideo): procura, entre as outras fontes deste título, um ficheiro cuja legenda de dentro bata com as do título, e passa para ele.
+     * Primeiro as da mesma resolução, depois as outras (mais vale 1080p do episódio certo do que 4K de outro). Só troca com prova: a legenda de dentro bate, ou (sem legenda de dentro)
+     * a duração do ficheiro bate com o fim das legendas e a deste não. ptStarts = inícios das falas de cada legenda do título. none corre na thread da tela se não houver nenhuma.
+     */
+    void swapOther(final List<long[]> ptStarts, final long[] ends, final int[] fps, final long realMs, final Runnable none) {
+        if (destroyed || switching || bases.isEmpty() || verSwitches >= MAX_VER_SWITCHES || switches >= MAX_SWITCHES) { none.run(); return; }
+        switching = true;
+        Thread t = new Thread(() -> {
+            EpisodeFlow.Src pick = null;
+            try {
+                List<EpisodeFlow.Src> found = SourceResolver.streams(bases, series ? "series" : "movie", videoId, 10000);
+                List<EpisodeFlow.Src> order = SourceSwap.otherVideo(cur, found, triedIds, triedUrls, catalogTitle, OTHER_PROBES);
+                boolean curFits = realMs <= 0 || SourceVersion.explainedByAnySub(realMs, ends, fps);
+                EpisodeFlow.Src byLen = null;
+                for (int from = 0; from < order.size() && pick == null && !destroyed; from += 4) {
+                    final List<EpisodeFlow.Src> lot = order.subList(from, Math.min(order.size(), from + 4));
+                    int[] v = probeOther(lot, ptStarts, ends, fps, from);
+                    for (int i = 0; i < v.length; i++) {
+                        if (v[i] == 2 && pick == null) pick = lot.get(i);
+                        if (v[i] == 1 && byLen == null && !curFits) byLen = lot.get(i);
+                    }
+                }
+                if (pick == null) pick = byLen;
+                a.glog("vídeo errado: " + found.size() + " fontes, " + order.size() + " a experimentar, escolhida=" + (pick == null ? "nenhuma" : pick.addon + " | " + pick.filename));
+            } catch (Throwable e) { a.glog("vídeo errado: a procura falhou: " + e); }
+            final EpisodeFlow.Src p = pick;
+            ui.post(() -> {
+                if (destroyed) return;
+                if (p == null) { switching = false; none.run(); return; }
+                JSONArray tried = new JSONArray();
+                for (String s : triedIds) tried.put(s);
+                for (String s : triedUrls) tried.put(s);
+                tried.put(EpisodeFlow.identity(p)); tried.put(p.url);
+                a.openOtherSwitch(p, a.flowPosMs(), switches + 1, verSwitches + 1, tried.toString());
+            });
+        }, "gf-outro-video");
+        t.setDaemon(true);
+        t.start();
+    }
+
+    /** 2 = a legenda de dentro bate com uma do título; 1 = sem legenda de dentro, mas a duração bate; 0 = não se sabe; -1 = também é outro vídeo */
+    private int[] probeOther(final List<EpisodeFlow.Src> lot, final List<long[]> ptStarts, final long[] ends, final int[] fps, int from) {
+        final int[] v = new int[lot.size()];
+        final long end = SystemClock.uptimeMillis() + 9000;
+        Thread[] th = new Thread[v.length];
+        for (int i = 0; i < v.length; i++) {
+            final int k = i;
+            final String u = lot.get(i).url;
+            th[i] = new Thread(() -> {
+                EmbeddedSubs.Src es = EmbeddedSubs.source(u);
+                if (es == null) return;
+                try {
+                    EmbeddedSubs.Out o = EmbeddedSubs.foreignStarts(es, () -> destroyed || SystemClock.uptimeMillis() > end, end, m -> {});
+                    if (o.starts != null && o.starts.length >= 100) { v[k] = SourceSwap.sameVideo(o.starts, ptStarts) ? 2 : -1; return; }
+                } finally { es.close(); }
+                long d = SourceProbe.duration(EpisodeFlow.identity(lot.get(k)), u, Math.max(300, end - SystemClock.uptimeMillis()));
+                if (d >= SourceVersion.MIN_REAL_MS && SourceVersion.explainedByAnySub(d, ends, fps)) v[k] = 1;
+            }, "gf-sonda-outro");
+            th[i].setDaemon(true);
+            th[i].start();
+        }
+        for (Thread x : th) { try { x.join(Math.max(1, end + 1500 - SystemClock.uptimeMillis())); } catch (InterruptedException ie) { Thread.currentThread().interrupt(); break; } }
+        int[] out = v.clone();
+        for (int i = 0; i < out.length; i++) a.glog("vídeo errado: sonda " + (from + i + 1) + " " + EpisodeFlow.heightOf(lot.get(i)) + "p -> " + (out[i] == 2 ? "É O CERTO (legenda de dentro bate)" : out[i] == 1 ? "duração bate, sem legenda de dentro" : out[i] < 0 ? "também é outro vídeo" : "não se sabe"));
+        return out;
+    }
+
     /**
      * As 4 primeiras da ordem, sondadas em paralelo pelo cabeçalho (até ~144 KiB cada, 3,5 s no total, cache por fonte): a primeira cuja duração bate com o catálogo ganha;
      * as de duração desconhecida só valem se nenhuma bateu (a nova fonte é avaliada pela mesma regra ao abrir). Bloqueia: chamar fora da thread da tela.

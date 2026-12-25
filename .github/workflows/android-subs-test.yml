@@ -82,6 +82,14 @@ jobs:
           for k,tag in ((1,"UM"),(2,"DOIS"),(3,"TRES")): wr("outro-pt%d.srt"%k,[t+k*300 for t in times(9)],"Você não sabe o que ela fez para nós, mas também está tudo bem ["+tag+" %03d]")
           PY
           ffmpeg -loglevel error -f lavfi -i testsrc2=size=320x180:rate=10 -f lavfi -i sine=frequency=440:sample_rate=48000 -i outro-en.srt -t 1500 -map 0 -map 1 -map 2 -c:v libx264 -preset ultrafast -pix_fmt yuv420p -c:a aac -c:s srt -metadata:s:s:0 language=eng -disposition:s:0 0 outro.mkv
+          # as outras fontes do addon falso: outro2 = outra cópia do vídeo errado; certo = o episódio (a inglesa de dentro tem os tempos das PT)
+          python3 - <<'PY'
+          import re
+          s=open("outro-pt1.srt").read(); n=0
+          open("certo-en.srt","w").write(re.sub(r"Você não sabe.*", lambda m: "I do not know what she did for us, but it is all right", s))
+          PY
+          ffmpeg -loglevel error -i outro.mkv -map 0 -c copy -metadata title=copia -cues_to_front 1 outro2.mkv
+          ffmpeg -loglevel error -f lavfi -i testsrc2=size=320x180:rate=10 -f lavfi -i sine=frequency=880:sample_rate=48000 -i certo-en.srt -t 1500 -map 0 -map 1 -map 2 -c:v libx264 -preset ultrafast -pix_fmt yuv420p -c:a aac -c:s srt -metadata:s:s:0 language=eng -disposition:s:0 0 certo.mkv
           ffmpeg -loglevel error -i teste.mkv -i emb.srt -map 0 -map 1 -c copy -c:s srt -metadata:s:s:0 language=por -disposition:s:0 default emb.mkv
           # «Saltar abertura»: dois episódios com a MESMA música de abertura (40 s) em sítios diferentes (aos 60 s e aos 20 s), o resto diferente
           python3 - <<'PY'

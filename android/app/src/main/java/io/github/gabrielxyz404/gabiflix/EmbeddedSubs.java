@@ -591,20 +591,25 @@ final class EmbeddedSubs {
                     }
                     if (android.os.SystemClock.uptimeMillis() > deadlineUptime) { timedOut[0] = true; return; }
                     boolean ok = false;
-                    for (int attempt = 0; attempt < 2 && !ok; attempt++) {
+                    for (int attempt = 0; attempt < 4 && !ok; attempt++) {
+                        if (attempt > 1) {   // a rede falhou (o filme a encher): espera e repete, em vez de dar a fala por ilegível
+                            try { Thread.sleep(700L * attempt); } catch (InterruptedException e) { return; }
+                            if (cancel.is()) return;
+                        }
                         int hl;
                         if (attempt == 0 && guessHl[0] > 0) hl = guessHl[0];
                         else {
                             byte[] ch = src.read(segStart + fC[i], 16);
                             Head h = ch == null ? null : head(ch, 0);
+                            if (ch == null && !refused(src.failure())) continue;
                             if (h == null || h.id != ID_CLUSTER) break;
                             hl = h.hl;
                             if (guessHl[0] == 0) guessHl[0] = hl;
                         }
                         byte[] blk = src.read(segStart + fC[i] + hl + Math.max(0, fR[i]), 4096);
-                        if (blk == null) continue;
+                        if (blk == null) { if (refused(src.failure())) break; continue; }
                         Object[] r = parseBlock(blk, trackNo);
-                        if (r == null) { if (attempt == 0) guessHl[0] = 0; continue; }
+                        if (r == null) { if (attempt == 0) { guessHl[0] = 0; continue; } break; }
                         long start = fT[i] * fScale / 1_000_000L;
                         long bd = (Long) r[1];
                         long durTicks = bd >= 0 ? bd : (fD[i] > 0 ? fD[i] : 3000L * 1_000_000L / fScale);

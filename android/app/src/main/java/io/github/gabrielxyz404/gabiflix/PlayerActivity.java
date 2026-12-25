@@ -2182,7 +2182,7 @@ public class PlayerActivity extends Activity {
     private boolean otherVideoTold = false;
 
     private void otherVideoNotice() {
-        glog("VIDEO_OUTRO: nenhuma legenda do título bate com a do próprio vídeo; aviso na tela");
+        glog("VIDEO_OUTRO: sem outra fonte certa; aviso na tela");
         versionPromptUntil = SystemClock.uptimeMillis() + 15_000;
         noticeQuiet(SourceVersion.OTHER + (tv ? " (OK)" : " (toca aqui)"), 15_000);
         if (noticeLabel != null) noticeLabel.setOnClickListener(v -> { if (SystemClock.uptimeMillis() < versionPromptUntil) openSamePicker(); });
@@ -2318,6 +2318,16 @@ public class PlayerActivity extends Activity {
         Intent in = copyIntent();
         in.putExtra(EXTRA_URL, p.url).putExtra(EXTRA_START, Math.max(0, posMs)).putExtra(PlayerFlow.X_SWITCHES, switches).putExtra(PlayerFlow.X_VERSW, verSwitches)
           .putExtra(PlayerFlow.X_TRIED, tried).putExtra(PlayerFlow.X_NOTICE, "Outra versão do filme: fonte trocada");
+        putSrc(in, p);
+        handOff(in, "A trocar de fonte…");
+    }
+
+    /** este ficheiro era outro vídeo: passa para o que bate com as legendas do título */
+    void openOtherSwitch(EpisodeFlow.Src p, long posMs, int switches, int verSwitches, String tried) {
+        glog("vídeo errado: trocando para " + p.addon + " | " + p.filename + " em " + posMs + " ms (troca de versão " + verSwitches + " de " + PlayerFlow.MAX_VER_SWITCHES + ")");
+        Intent in = copyIntent();
+        in.putExtra(EXTRA_URL, p.url).putExtra(EXTRA_START, Math.max(0, posMs)).putExtra(PlayerFlow.X_SWITCHES, switches).putExtra(PlayerFlow.X_VERSW, verSwitches)
+          .putExtra(PlayerFlow.X_TRIED, tried).putExtra(PlayerFlow.X_NOTICE, "O ficheiro era de outro vídeo: fonte trocada");
         putSrc(in, p);
         handOff(in, "A trocar de fonte…");
     }
@@ -3358,6 +3368,8 @@ public class PlayerActivity extends Activity {
             final boolean fAnyHashPre = anyHashPre;
 
             final boolean other = SubtitleSync.otherVideo(ok, fEmbRef, ar);
+            final java.util.List<long[]> ptStarts = new ArrayList<>();
+            if (other) for (SubtitleSync.Cand c : ok) if (c.text != null) ptStarts.add(SubtitleAlign.alignStarts(c.text));
             if (ar.pieced > 0) refLine += "; " + ar.pieced + " por partes (cortes)";
             if (ar.freeScaled > 0) refLine += "; " + ar.freeScaled + " com escala livre";
             refTrusted = (ar.refKind.equals("outro idioma") && (fEmbRef || sr != null && !sr.refsAssumed)) || ar.refKind.equals("PT do hash");
@@ -3374,7 +3386,10 @@ public class PlayerActivity extends Activity {
                     trEnglish = enForTr == null ? new ArrayList<SubtitleSync.Found>() : enForTr;
                     otherVideo = other;
                     tradutorFor(subLang);
-                    if (other) otherVideoNotice();
+                    if (other) {
+                        glog("VIDEO_OUTRO: nenhuma legenda do título bate com a do próprio vídeo");
+                        if (flow == null) otherVideoNotice(); else flow.swapOther(ptStarts, preEnds, preFps, fPreMs, this::otherVideoNotice);
+                    }
                 }
                 if (flow != null && fPreMs >= SourceVersion.MIN_REAL_MS) flow.preVersion(fPreMs, preEnds, preFps, fAnyHashPre);   // fonte de outra versão ANTES de tocar (só com prova)
             });

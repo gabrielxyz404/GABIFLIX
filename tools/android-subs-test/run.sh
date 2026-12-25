@@ -869,6 +869,20 @@ if [ "$P" = tel ]; then
   sleep 3; snap 46-outro-traduzida; glog | grep -E 'tradução' | tail -12 | tee -a $LOG
   glog | grep -q 'pronta (fonte embutida' || { note "FALHA OUTRO: não traduziu a inglesa do próprio vídeo"; OVFAIL=1; }
 fi
+# com outras fontes: passa sozinha para o ficheiro que é mesmo o episódio (a 3.ª da lista; a 2.ª é outra cópia do errado) e a legenda portuguesa fica certa
+python3 tools/android-subs-test/fontes-outro.py 8013 http://10.0.2.2:8000 >/dev/null 2>&1 & OVADD=$!; sleep 1
+adb shell am force-stop $PKG; sleep 1; adb logcat -c; mark "OUTRO TROCA"
+SB="http://10.0.2.2:8000/outro-pt1.srt,http://10.0.2.2:8000/outro-pt2.srt,http://10.0.2.2:8000/outro-pt3.srt"
+X="--es gfBases '[{\"n\":\"fake\",\"b\":\"http://10.0.2.2:8013\"}]' --es gfMetaBase http://10.0.2.2:8013 --es gfSrcAddon fake --es gfSrcName Fake_2160p --es gfSrcFile Serie.S01E01.2160p.WEB-DL.mkv --es gfSrcTitle '6.5 GB' --es gfTrace 1"
+if [ "$P" = tv ]; then adb shell "am start -n $PKG/.tv.TvHomeActivity --es gfTestUrl http://10.0.2.2:8000/outro.mkv --es gfTestSubs '$SB' --es gfTestType series --es gfTestId tt0000030:1:1 --es gfTestTitle 'Serie' $X"
+else adb shell "am start -n $PKG/.PlayerActivity --es url http://10.0.2.2:8000/outro.mkv --esa subs '$SB' --es type series --es id tt0000030:1:1 --es title 'Serie' $X"; fi
+for t in $(seq 1 30); do sleep 2; glog | grep -q "vídeo errado: trocando para" && break; done
+sleep 25; snap 47-outro-trocada; texts trocada
+glog | grep -E 'vídeo errado|VIDEO_OUTRO|legenda padrão|alinhamento:' | cut -c1-240 | tee -a $LOG
+glog | grep -q "vídeo errado: trocando para .*S01E01.2160p.HMAX" || { note "FALHA OUTRO: não passou para o episódio certo"; OVFAIL=1; }
+[ "$(glog | grep -c 'VIDEO_OUTRO')" = 1 ] || { note "FALHA OUTRO: depois da troca devia estar certo"; OVFAIL=1; }
+glog | sed -n '/vídeo errado: trocando para/,$p' | grep -q 'legenda do app: .*Você não sabe' || { note "FALHA OUTRO: sem legenda portuguesa no ecrã depois da troca"; OVFAIL=1; }
+kill $OVADD 2>/dev/null
 note "OUTRO falhas=$OVFAIL"
 
 # ================= 8b. os textos do leitor na língua da app (só no telemóvel: na TV é o mesmo leitor) =================

@@ -91,6 +91,8 @@ final class SubtitleSync {
         boolean refSelf;      // é a legenda PT do hash usada como referência das outras (já está certa, não é reescrita)
         String alignNote = "";// resultado do ajuste automático para o diagnóstico (ex.: "rejeitado: versão diferente")
         double alignScore;
+        /** a nota do melhor alinhamento tentado, mesmo recusado (-1 = não se tentou): alignScore só fica nas que batem */
+        double triedScore = -1;
         double alignScale = 1.0;
         long alignOffsetMs;
         int manualMs;         // ajuste manual atual (ms)
@@ -509,7 +511,7 @@ final class SubtitleSync {
         int full = 0;
         for (Cand c : all) {
             if (c.text == null || SubtitleAlign.alignStarts(c.text).length < 100) continue;
-            if (c.alignScore >= 0.25) return false;
+            if (c.triedScore < 0 || c.triedScore >= 0.25) return false;
             full++;
         }
         return full >= 3;
@@ -553,6 +555,7 @@ final class SubtitleSync {
                 if (oks.size() >= 2 && SubtitleAlign.agreement(oks.get(0), oks.get(oks.size() - 1), starts, AGREE_TOL_MS) >= AGREE_MIN) break;
             }
             if (best == null) continue;
+            c.triedScore = best.score;
             if (oks.size() >= 2) {
                 // referências do mesmo vídeo têm de dar a MESMA transformação; se discordam, algo está errado (outra versão, referência errada): não alinha
                 SubtitleAlign.Fit pick = null;

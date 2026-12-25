@@ -44,4 +44,30 @@ final class SourceSwap {
         }
         return out;
     }
+
+    /**
+     * A ordem para procurar o vídeo certo quando este é outro: primeiro as da mesma resolução (ranked), depois as restantes por ordem de resolução e chegada. Fora ficam as do mesmo tamanho
+     * exato (é o mesmo ficheiro errado noutro addon, ou repetido na lista) e as que o serviço ainda não tem prontas (abri-las mandava-o descarregar).
+     */
+    static List<EpisodeFlow.Src> otherVideo(EpisodeFlow.Src cur, List<EpisodeFlow.Src> cands, Set<String> triedIds, Set<String> triedUrls, String catalogTitle, int max) {
+        List<EpisodeFlow.Src> all = new ArrayList<>(ranked(cur, cands, triedIds, triedUrls, catalogTitle)), rest = new ArrayList<>();
+        for (EpisodeFlow.Src c : cands) if (!all.contains(c) && !c.url.isEmpty() && !triedUrls.contains(c.url) && !triedIds.contains(EpisodeFlow.identity(c))) rest.add(c);
+        java.util.Collections.sort(rest, (x, y) -> Integer.compare(EpisodeFlow.heightOf(y), EpisodeFlow.heightOf(x)));
+        all.addAll(rest);
+        List<EpisodeFlow.Src> out = new ArrayList<>();
+        java.util.HashSet<Long> sizes = new java.util.HashSet<>();
+        if (cur.size > 0) sizes.add(cur.size);
+        for (EpisodeFlow.Src c : all) {
+            if (out.size() >= max) break;
+            if (debridBonus(c) == 40 || (c.size > 0 && !sizes.add(c.size))) continue;
+            out.add(c);
+        }
+        return out;
+    }
+
+    /** a legenda de dentro de um ficheiro bate com alguma das do título? */
+    static boolean sameVideo(long[] embedded, List<long[]> subs) {
+        for (long[] s : subs) if (SubtitleAlign.align(embedded, s).ok()) return true;
+        return false;
+    }
 }

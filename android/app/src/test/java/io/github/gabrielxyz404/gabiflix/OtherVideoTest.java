@@ -65,6 +65,44 @@ public class OtherVideoTest {
         }
     }
 
+    /** outra montagem do mesmo episódio (cenas trocadas de sítio a meio): pode não alinhar, mas não é «outro vídeo» */
+    @Test public void outraMontagemNaoEOutroVideo() {
+        long[] ref = film(11);
+        List<SubtitleSync.Cand> pt = new ArrayList<>();
+        for (int i = 0; i < 4; i++) {
+            SubtitleSync.Cand c = cand(ref, i, 1_000_000, 0, 0);
+            c.text += cand(film(77), 50 + i, 0, 1_700_000, 0).text;   // metade das falas são de cenas que este ficheiro não tem
+            pt.add(c);
+        }
+        assertFalse(run(ref, pt));
+    }
+
+    private static EpisodeFlow.Src src(String name, String file, long size) {
+        EpisodeFlow.Src s = new EpisodeFlow.Src();
+        s.addon = "a"; s.name = name; s.title = file; s.filename = file; s.size = size; s.url = "http://x/" + file + size;
+        return s;
+    }
+
+    @Test public void ordemDasFontesAExperimentar() {
+        EpisodeFlow.Src cur = src("[TB⚡] 2160p", "S.S01E01.2160p.mkv", 7L << 30);
+        List<EpisodeFlow.Src> l = new ArrayList<>();
+        l.add(src("[TB⚡] 1080p", "S.S01E01.1080p.mkv", 3L << 30));
+        l.add(src("[TB⚡] 2160p", "S.S01E01.2160p.outro.addon.mkv", 7L << 30));   // o mesmo tamanho: é o mesmo ficheiro errado
+        l.add(src("[TB] 2160p", "S.S01E01.2160p.por.descarregar.mkv", 8L << 30));
+        l.add(src("[TB⚡] 2160p", "S.S01E01.2160p.B.mkv", 9L << 30));
+        List<EpisodeFlow.Src> o = SourceSwap.otherVideo(cur, l, new java.util.HashSet<>(), new java.util.HashSet<>(), "S", 12);
+        org.junit.Assert.assertEquals(2, o.size());
+        org.junit.Assert.assertEquals("S.S01E01.2160p.B.mkv", o.get(0).filename);
+        org.junit.Assert.assertEquals("S.S01E01.1080p.mkv", o.get(1).filename);
+    }
+
+    @Test public void reconheceOFicheiroCerto() {
+        List<long[]> pt = new ArrayList<>();
+        for (int i = 0; i < 3; i++) pt.add(SubtitleAlign.alignStarts(cand(film(5), i, 0, 4000, 0).text));
+        assertTrue(SourceSwap.sameVideo(film(5), pt));
+        for (int k = 20; k < 40; k++) assertFalse("vídeo " + k, SourceSwap.sameVideo(film(k), pt));
+    }
+
     @Test public void poucasLegendasNaoProvam() {
         List<SubtitleSync.Cand> pt = new ArrayList<>();
         for (int i = 0; i < 2; i++) pt.add(cand(film(200), i, 0, 0, 0));

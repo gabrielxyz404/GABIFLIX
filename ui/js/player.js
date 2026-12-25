@@ -93,6 +93,10 @@
         var time = q.time;
         if (q.ended && q.length > 0) time = q.length;
         var sg = sig(videoId, { time: time, length: q.length, ended: q.ended });
+        if (q.src && /^https?:/.test(q.mediaUrl || '')) {
+            var was = FP.store.savedSource(videoId);
+            if (!was || was.url !== q.mediaUrl) FP.store.rememberSource(videoId, { url: q.mediaUrl, name: q.src.name, description: q.src.title, addon: { name: q.src.addon } });
+        }
         if ((s.done || []).indexOf(sg) >= 0) { pump(); return; }                           // já gravado
         saving = true;
         if (FP.dl) FP.dl.watched(s.meta, videoId, !!q.ended || (q.length > 0 && FP.continuar.isDone({ timeOffset: time, duration: q.length, video_id: videoId, credits: q.credits > 0 ? { v: videoId, ms: q.credits } : null }, s.meta.type === 'movie')));
@@ -105,8 +109,9 @@
         });
     }
     // at = quando se viu (ms); credits = onde começa o genérico (ms). Uma app antiga não os manda
-    w.gfNativeProgress = function (time, length, ended, mediaUrl, videoId, at, credits) {
-        queue.push({ time: time, length: length, ended: ended, mediaUrl: mediaUrl, videoId: videoId || '', at: at || 0, credits: credits || 0 });
+    // src = a fonte que tocou de facto: se o leitor passou sozinho para outra, o «Continuar» abre essa
+    w.gfNativeProgress = function (time, length, ended, mediaUrl, videoId, at, credits, src) {
+        queue.push({ src: src || null, time: time, length: length, ended: ended, mediaUrl: mediaUrl, videoId: videoId || '', at: at || 0, credits: credits || 0 });
         pump();
     };
     // o player fechou sem fonte igual no episódio seguinte: abre a janela de fontes dele
