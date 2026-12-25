@@ -1,11 +1,12 @@
 """data/sugestoes.json: os títulos de onde a Início tira as sugestões de cada perfil (a escolha é feita no aparelho, por ui/js/sugestoes-regra.js; o histórico de ninguém sai de lá).
 Só entra quem tem um cartaz bom para encher o telemóvel (cz): grande, nítido e ao alto. Assim qualquer título que apareça, hoje ou daqui a um ano, tem uma imagem que serve: quem não passa não é
-sugerido. No computador e na TV vê-se a foto larga de sempre (background), inteira.
+sugerido. E uma foto larga (background) nítida para o computador,
+o tablet e a TV, com o enquadramento (wx, wy) que deixa as caras inteiras e fora do texto.
 Corre no GitHub Actions depois de build-catalogs.mjs (usa .filas-pool). Mede no máximo o que couber em MINUTOS; o que falta fica para a corrida seguinte (data/sugestoes-cache.json guarda o que já se sabe).
 Uso: python3 tools/build-sugestoes.py [minutos]"""
 import concurrent.futures, datetime, glob, importlib, json, math, os, sys, time, urllib.parse
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); F = importlib.import_module('fotos-destaque')
-DIR, POOL, V, DIAS, MAX, POR_GENERO = 'data', '.filas-pool', 3, 150, 1100, 60
+DIR, POOL, V, DIAS, MAX, POR_GENERO = 'data', '.filas-pool', 4, 150, 1100, 60
 CACHE, SAIDA = f'{DIR}/sugestoes-cache.json', f'{DIR}/sugestoes.json'
 REALITY = 11   # índices de GENRE_IDS (build-catalogs.mjs)
 
@@ -52,8 +53,36 @@ def gente(m):
     lista = lambda v: [str(x) for x in (v if isinstance(v, list) else [v] if v else [])]
     return {'d': lista(j.get('director'))[:2], 'c': lista(j.get('cast'))[:4]}
 
+def ecra_largo(caras, asp):
+    """(nota, wx, wy): como mostrar a foto larga no computador e no tablet deitado, onde ocupa 125% da largura e o texto fica em baixo à esquerda. wx: 0 mostra a borda esquerda, 100 a direita;
+    wy: o mesmo de cima para baixo. As caras têm de ficar inteiras e fora do texto, tanto num ecrã 16:10 como num 16:9"""
+    melhor = (-9.0, 85, 25)
+    for wx in range(0, 101, 5):
+        for wy in (0, 15, 25, 40, 60):
+            s = 0.0
+            for A in (1.6, 1.78):
+                B = 1.25 * A; f = min(1.0, B / asp); alt = min(1.0, asp / B); x0 = (1 - f) / 2 + 0.2 * f * wx / 100; L = 0.8 * f; y0 = (1 - alt) * wy / 100
+                for x, y, l, a, c in caras:
+                    p = math.sqrt(max(0, l * a)) * c; u0, u1, v0, v1 = (x - x0) / L, (x + l - x0) / L, (y - y0) / alt, (y + a - y0) / alt
+                    if u1 <= 0 or u0 >= 1: s -= 0.3 * p; continue
+                    if u0 < -0.01 or u1 > 1.01 or v0 < -0.02 or v1 > 1: s -= 0.8 * p; continue
+                    s += p * (-0.2 if u0 < 0.4 and v1 > 0.56 else 0.7 if v0 < 0.09 else 1) * (1 - 0.25 * abs((u0 + u1) / 2 - 0.6))
+            s = s / 2 - 0.0002 * abs(wx - 85) - 0.0002 * abs(wy - 25)
+            if s > melhor[0]: melhor = (s, wx, wy)
+    return melhor
+
+def larga(m):
+    """a melhor foto larga (computador, tablet e TV): a com mais detalhe a sério e com as caras à vista. None = nenhuma presta"""
+    l = []
+    for r in filter(None, map(F.mede, F.origens(m))):
+        if r['det'] < 60 or r['h'] < 1000: continue
+        s, wx, wy = ecra_largo(r['cx'], r['asp'])
+        if r['caras'] and s < -0.02: continue
+        l.append((F.nota(max(0, s), r['det'], r['kb'], r['h'], r['fino']), {'bg': r['u'], 'wx': wx, 'wy': wy, 'bh': r['h']}))
+    return max(l, key=lambda x: x[0])[1] if l else None
+
 def mede(m):
-    r = cartaz(m); c = {'v': V, 'dia': datetime.date.today().isoformat(), 'ok': int(bool(r))}
+    r = cartaz(m); g = r and larga(m); r = dict(r, **g) if g else None; c = {'v': V, 'dia': datetime.date.today().isoformat(), 'ok': int(bool(r))}
     if r: c.update(r); c.update(gente(m) or {'d': [], 'c': []})
     return c
 
@@ -72,14 +101,14 @@ def main():
     for m in alvo:
         c = cache.get(m['id'])
         if not c or not c['ok']: continue
-        x = {'id': m['id'], 'type': m['type'], 'name': m['name'], 'poster': m['poster'], 'g': m['g'], 'n': round(interesse(m, hoje.year), 2), 'cz': c['cz'], 'd': c.get('d', []), 'c': c.get('c', [])}
-        for k in ('releaseInfo', 'en', 'background'):
+        x = {'id': m['id'], 'type': m['type'], 'name': m['name'], 'poster': m['poster'], 'g': m['g'], 'n': round(interesse(m, hoje.year), 2), 'cz': c['cz'], 'background': c['bg'], 'wx': c['wx'], 'wy': c['wy'], 'd': c.get('d', []), 'c': c.get('c', [])}
+        for k in ('releaseInfo', 'en'):
             if m.get(k): x[k] = m[k]
         out.append(x)
     with open(CACHE, 'w') as o: json.dump(cache, o, ensure_ascii=False, separators=(',', ':'), sort_keys=True)
     if len(out) >= 40:
         with open(SAIDA, 'w') as o: json.dump({'t': out}, o, ensure_ascii=False, separators=(',', ':'))
     print(f'{len(alvo)} candidatos, {novos} medidos agora ({len(falta) - novos} por medir), {len(out)} com cartaz bom, {os.path.getsize(SAIDA) // 1024 if os.path.exists(SAIDA) else 0} KB')
-    print('géneros:', {g: sum(g in x['g'] for x in out) for g in range(18)}, 'séries:', sum(x['type'] == 'series' for x in out)); print('recusados:', [m['name'] for m in alvo if m['id'] in cache and not cache[m['id']]['ok']][:25]); print('aceites:', [x['name'] for x in out[:25]], 'KB médios:', sum(c.get('kb', 0) for c in cache.values()) // max(1, len(out)))
+    print('géneros:', {g: sum(g in x['g'] for x in out) for g in range(18)}, 'séries:', sum(x['type'] == 'series' for x in out)); print('recusados:', [m['name'] for m in alvo if m['id'] in cache and not cache[m['id']]['ok']][:25]); print('aceites:', [x['name'] for x in out[:25]], 'fotos largas de 1440 ou mais:', sum(c.get('bh', 0) >= 1440 for c in cache.values()), 'só 1080:', sum(1000 <= c.get('bh', 0) < 1440 for c in cache.values()), 'KB médios:', sum(c.get('kb', 0) for c in cache.values()) // max(1, len(out)))
 
 if __name__ == '__main__': main()

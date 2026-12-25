@@ -16,5 +16,5 @@ jobs:
       - run: node tools/build-catalogs.mjs > /dev/null
       - run: |
           pip install -q --disable-pip-version-check opencv-python-headless==4.12.0.88
-          python3 tools/build-sugestoes.py 22 2>/dev/null | cut -c1-3500 > saida.txt; gzip -c data/sugestoes.json | wc -c >> saida.txt
+          python3 tools/build-sugestoes.py 35 2>/dev/null | cut -c1-3500 > saida.txt; gzip -c data/sugestoes.json | wc -c >> saida.txt
           t=$(sed ':a;N;$!ba;s/\n/%0A/g' saida.txt); echo "::notice::$t"
