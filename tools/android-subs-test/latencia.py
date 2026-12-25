@@ -45,11 +45,14 @@ class H(BaseHTTPRequestHandler):
         if head: return
         try:
             with open(path, "rb") as f:
-                f.seek(a); left = b - a + 1
+                f.seek(a); left = b - a + 1; due = time.time()
                 while left > 0:
                     dip_wait()
-                    chunk = f.read(min(65536, left)); self.wfile.write(chunk); left -= len(chunk)
-                    time.sleep(len(chunk) / float(BPS))
+                    chunk = f.read(min(262144, left)); self.wfile.write(chunk); left -= len(chunk)
+                    # contra o relógio (o sleep curto do sistema demora mais do que se pede e baixava o débito); sem recuperar o que se perdeu numa queda
+                    due = max(due, time.time() - 0.2) + len(chunk) / float(BPS)
+                    w = due - time.time()
+                    if w > 0: time.sleep(w)
         except (BrokenPipeError, ConnectionResetError): pass
     def do_GET(self): self._serve(False)
     def do_HEAD(self): self._serve(True)
