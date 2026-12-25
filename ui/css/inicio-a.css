@@ -47,20 +47,37 @@ html[data-fp-ini] .fp-ini-first .fp-ini-svcs { gap: 0; padding: 0; overflow: vis
 /* ---------- telemóvel ---------- */
 html[data-fp-ini="phone"] .fp-ini-first { --ini-low: calc(var(--vertical-nav-bar-size, 76px) + 8px); }
 html[data-fp-ini="phone"] .fp-ini-phone.has-now .fp-ini-first { --ini-low: calc(var(--vertical-nav-bar-size, 76px) + 100px); }
-html[data-fp-ini="phone"] .fp-ini-first .fp-ini-rail { left: 8px; right: 8px; top: calc(var(--ini-top-h) + var(--safe-area-inset-top, 0px) + 6px); }
-html[data-fp-ini="phone"] .fp-ini-first .fp-ini-svcs { flex-wrap: wrap; }
-html[data-fp-ini="phone"] .fp-ini .fp-ini-svcs > * { flex: 1 1 0; }
-html[data-fp-ini="phone"] .fp-ini-rail .fp-ini-svc:nth-child(n+6) { display: none; }
-html[data-fp-ini="phone"] .fp-ini-rail.is-open .fp-ini-svc:nth-child(n+6) { display: flex; }
-html[data-fp-ini="phone"] .fp-ini .fp-ini-rail.is-open .fp-ini-svcs > * { flex: 0 0 20%; }
+/* nada por baixo do primeiro ecrã: sem folga no fim a página não rola, e os serviços e o cartão ficam sempre no mesmo sítio */
+html[data-fp-ini="phone"] .fp-ini-phone { padding-bottom: 0; }
+/* logótipos soltos numa só fila que desliza, com as larguras da maqueta escolhida (num ecrã de 412: largos 82 a 87, HBO 60, Apple TV 64, Paramount+ 58, Claro 60) e 20 px entre eles,
+   tudo na proporção do ecrã: o quinto fica a espreitar na borda (só a ponta); com poucos, ficam à esquerda */
+html[data-fp-ini="phone"] .fp-ini-first .fp-ini-rail { left: 0; right: 0; top: calc(var(--ini-top-h) + var(--safe-area-inset-top, 0px) + 10px); }
+html[data-fp-ini="phone"] .fp-ini-first .fp-ini-svcs { flex-wrap: nowrap; gap: calc(4.854 * var(--vw, 1vw)); padding: 8px 0 8px 16px; overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; scroll-padding-left: 16px; }
+html[data-fp-ini="phone"] .fp-ini-svcs::after { content: ""; flex: 0 0 1px; }
+html[data-fp-ini="phone"] .fp-ini .fp-ini-svcs > .fp-ini-svc { flex: 0 0 auto; min-width: 0; height: 48px; padding: 0; background: none; box-shadow: none; font-size: 14px; }
+html[data-fp-ini="phone"] .fp-ini .fp-ini-svc .fp-lg { position: static; transform: none; display: block; width: min(calc(var(--logo-w, 19.8) * var(--vw, 1vw)), calc(45px * var(--a, 1))); height: auto; max-width: none; filter: drop-shadow(0 1px 4px rgba(0, 0, 0, 0.75)); }
+html[data-fp-ini="phone"] .fp-ini-svc[data-service="prime"] { --logo-w: 20.3; }
+html[data-fp-ini="phone"] .fp-ini-svc[data-service="hbo"], html[data-fp-ini="phone"] .fp-ini-svc[data-service="clarovideo"] { --logo-w: 14.6; }
+html[data-fp-ini="phone"] .fp-ini-svc[data-service="appletv"] { --logo-w: 15.5; }
+html[data-fp-ini="phone"] .fp-ini-svc[data-service="paramount"] { --logo-w: 14.1; }
+html[data-fp-ini="phone"] .fp-ini-svc[data-service="globoplay"] { --logo-w: 20.5; }
+html[data-fp-ini="phone"] .fp-ini-svc[data-service="cinemateca"] { --logo-w: 21; }
+/* escurecimento do topo, longo e sem faixa, para os logótipos se lerem sobre imagens claras */
+html[data-fp-ini="phone"] .fp-ini-first .fp-ini-hero::before { height: 346px; background: linear-gradient(180deg, rgba(var(--fp-bg-rgb), 0.9) 0, rgba(var(--fp-bg-rgb), 0.77) 30%, rgba(var(--fp-bg-rgb), 0.5) 55%, rgba(var(--fp-bg-rgb), 0.19) 78%, rgba(var(--fp-bg-rgb), 0) 100%); }
 html[data-fp-ini="phone"] .fp-ini-first .fp-ini-panel { left: 0; right: 0; bottom: var(--ini-low); padding: 130px 20px 0; overflow: visible; border: 0; border-radius: 0; background: none; }
 html[data-fp-ini="phone"] .fp-ini-first .fp-ini-panel::before { inset: 0; bottom: calc(-1 * var(--ini-low)); background: linear-gradient(180deg, rgba(var(--fp-bg-rgb), 0) 0, rgba(var(--fp-bg-rgb), 0.07) 45px, rgba(var(--fp-bg-rgb), 0.2) 90px, rgba(var(--fp-bg-rgb), 0.38) 135px, rgba(var(--fp-bg-rgb), 0.55) 185px, rgba(var(--fp-bg-rgb), 0.7) 250px, rgba(var(--fp-bg-rgb), 0.82) 62%, rgba(var(--fp-bg-rgb), 0.92) 80%, rgba(var(--fp-bg-rgb), 1) 100%); }
 html[data-fp-ini="phone"] .fp-ini-first .fp-ini-title { font-size: 40px; font-weight: 700; }
 html[data-fp-ini="phone"] .fp-ini-first .fp-ini-title.is-long { font-size: 32px; }
 html[data-fp-ini="phone"] .fp-ini-first .fp-ini-title.is-xl { font-size: 26px; }
-html[data-fp-ini="phone"] .fp-ini-first .fp-ini-now { left: 16px; right: 16px; bottom: calc(var(--vertical-nav-bar-size, 76px) + 8px); }
+/* Continuar a ver: o mesmo cartão, em carrossel com encaixe, um de cada vez; com mais do que um vê-se a ponta do seguinte */
+html[data-fp-ini="phone"] .fp-ini-first .fp-ini-now { left: 0; right: 0; bottom: calc(var(--vertical-nav-bar-size, 76px) + 8px); border-radius: 0; background: none; box-shadow: none; }
 html[data-fp-ini="phone"] .fp-ini-now-h { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-html[data-fp-ini="phone"] .fp-ini-now .fp-ini-nowrow:nth-child(n+2) { display: none; }
+html[data-fp-ini="phone"] .fp-ini-now-list { display: flex; gap: 8px; padding: 0 16px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-padding: 0 16px; scrollbar-width: none; }
+html[data-fp-ini="phone"] .fp-ini-now-list::-webkit-scrollbar { display: none; }
+html[data-fp-ini="phone"] .fp-ini .fp-ini-now .fp-ini-nowrow { flex: 0 0 100%; border-radius: 16px; background: rgba(18, 18, 25, 0.9); box-shadow: inset 0 0 0 1px rgba(244, 244, 246, 0.08); scroll-snap-align: start; scroll-snap-stop: always; min-width: 0; }
+html[data-fp-ini="phone"] .fp-ini-now-list.is-many { padding-right: 0; }
+html[data-fp-ini="phone"] .fp-ini .fp-ini-now .fp-ini-now-list.is-many .fp-ini-nowrow { flex-basis: calc(100% - 44px); }
+html[data-fp-ini="phone"] .fp-ini-now-list.is-many::after { content: ""; flex: 0 0 36px; }
 html[data-fp-ini="phone"] .fp-ini-round.fp-ini-shuffle { flex: none; }
 
 /* ---------- tablet, Mac e Windows: texto e logótipos em baixo à esquerda, «Continuar a ver» numa coluna à direita ---------- */
@@ -101,3 +118,12 @@ html[data-fp-ini="mac"] .fp-ini-pager { top: calc(var(--ini-top-h) + var(--safe-
     html[data-fp-ini="mac"] .fp-ini-actions { margin-top: 12px; }
 }
 @media (prefers-reduced-motion: reduce) { .fp-ini .fp-ini-svc, .fp-ini .fp-ini-more { transition: none; } }
+
+/* ---------- telemóvel, enquadramento do destaque («b1»): a imagem mais baixa, menos ampliada, a desvanecer para a cor do filme ----------
+   Para afinar basta mexer nestes três valores: onde começa e que altura tem (em parte do primeiro ecrã) e o ponto de foco na horizontal. */
+html[data-fp-ini="phone"] .fp-ini-first { --ini-img-topo: 8%; --ini-img-alt: 54%; --ini-img-foco: 62%; }
+html[data-fp-ini="phone"] .fp-ini-tom { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+html[data-fp-ini="phone"] .fp-ini-first .fp-ini-bg { top: var(--ini-img-topo); height: var(--ini-img-alt); object-position: var(--ini-img-foco) 25%;
+    -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 16%, #000 48%, rgba(0, 0, 0, 0.55) 74%, transparent 100%); mask-image: linear-gradient(180deg, transparent 0, #000 16%, #000 48%, rgba(0, 0, 0, 0.55) 74%, transparent 100%); }
+/* o degradê que escurecia o fundo até preto sai: por trás do texto já está a cor do filme */
+html[data-fp-ini="phone"] .fp-ini-first .fp-ini-panel::before { content: none; }
