@@ -643,8 +643,8 @@ def prova_motor(pw):
     extra = {'bases': [{'n': 'Prova', 'b': BASE + '/media/addon'}], 'metaBase': BASE + '/media/meta0', 'title': 'Prova errada', 'srcAddon': 'Prova', 'srcName': '[TB+] Prova 360p', 'srcFile': 'outravideo.mkv', 'srcSize': 50000000}
     antes = len(a.log()); a.cmd('play ' + base64.b64encode(json.dumps({'url': BASE + '/media/outravideo.mkv?chave=SEGREDO', 'type': 'movie', 'id': 'tt0000016', 'start': 0, 'subs': '[]', 'extra': json.dumps(extra)}).encode()).decode(), page=page)
     m = a.wait_log(r'vídeo errado: fonte trocada', 90, antes, page); page.wait_for_timeout(1500); ecra('53-video-errado-trocado')
-    check('vídeo errado: escolhe o ficheiro certo', m and re.search(r'escolhida=.*certovideo', a.log()[antes:]), re.findall(r'v[ií]deo errado.*|VIDEO_OUTRO.*', a.log()[antes:]))
-    meio = len(a.log()); m = a.wait_log(r'legendas do motor: 3', 60, meio, page); page.wait_for_timeout(6000); e = motor_estado(a, page)
+    check('vídeo errado: escolhe o ficheiro certo', m and re.search(r'sonda 2 .*É O CERTO', a.log()[antes:]) and not re.search(r'sonda 1 .*É O CERTO', a.log()[antes:]), re.findall(r'v[ií]deo errado.*|VIDEO_OUTRO.*', a.log()[antes:]))
+    meio = a.log().rfind('fonte trocada'); m = a.wait_log(r'legendas do motor: 3', 60, meio, page); page.wait_for_timeout(6000); e = motor_estado(a, page)
     check('vídeo errado: depois da troca as portuguesas servem', m and 'VIDEO_OUTRO' not in a.log()[meio:] and e.get('uso', '').startswith('x:'), (e, a.log()[meio:][-400:]))
     j = javas(); a.p.kill(); time.sleep(3)
     check('motor: morre se a app cair', j and not javas(), (len(j), len(javas())))
