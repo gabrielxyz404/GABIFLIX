@@ -724,7 +724,7 @@ if true; then
   pos_now() { glog | grep -oE "^pos [0-9]+" | tail -1 | grep -oE "[0-9]+"; }
   buffer4k_run() {   # $1 = rótulo (main40|adaptativo), $2 = extra opcional
     adb shell am force-stop $PKG; sleep 1; adb shell pm clear $PKG >/dev/null; adb logcat -c; mark "BUFFER4K $1"
-    python3 tools/android-subs-test/latencia.py 8020 /tmp/video 300 12000000 45 16 >/dev/null 2>&1 &
+    python3 tools/android-subs-test/latencia.py 8020 /tmp/video 600 12000000 45 9 >/dev/null 2>&1 &
     BUFLAT=$!
     sleep 1
     X="--es gfSrcName Fake_2160p --es gfSrcFile Filme.Buffer.2020.2160p.UHD.mkv --es gfTrace 1 --es gfRx 1"
@@ -769,8 +769,10 @@ if true; then
     [ "${NA:-0}" = 0 ] || buffail "o sistema pediu memória durante o filme (onTrimMemory) $NA vezes"
     note "BUFFER4K comparação: main40 (pico ${PM:-?} MB, paragens ${SM:-?}, parado ~${TM:-?} s) -> adaptativo ${AD:-?} MB (pico ${PA:-?} MB, paragens ${SA:-?}, parado ~${TA:-?} s)"
   else
-    buffer4k_run antes "--es gfPrefetchKb 16384"
-    buffer4k_run depois "--es gfPrefetchKb 65536"
+    buffer4k_run antes "--es gfPrefetchKb 65536 --es gfNetCache 3000"
+    buffer4k_run depois "--es gfPrefetchKb 65536 --es gfNetCache 1500"
+    buffer4k_run antes2 "--es gfPrefetchKb 65536 --es gfNetCache 3000"
+    buffer4k_run depois2 "--es gfPrefetchKb 65536 --es gfNetCache 1500"
     read -r _ PA SA TA NA < <(grep "^depois " $OUT/buffer4k-resumo.txt)
     read -r _ PM SM TM NM < <(grep "^antes " $OUT/buffer4k-resumo.txt)
     [ "${PA:-0}" -gt 0 ] || buffail "não mediu a memória"
