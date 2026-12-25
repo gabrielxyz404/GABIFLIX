@@ -560,7 +560,7 @@ public class TvHomeActivity extends TvBase {
 
     private Feature current() { return recPos < 0 ? null : features.get(services.get(recPos).id); }
 
-    /** «Ver»: abre o título e começa a ver (como na página de serviço); sem título, abre o catálogo do serviço */
+    /** «Ver»: abre a ficha do título (as fontes só se pedem lá); sem título, abre o catálogo do serviço */
     private void openRec() {
         if (recPos < 0) return;
         Feature f = current();
@@ -569,8 +569,6 @@ public class TvHomeActivity extends TvBase {
         Intent i = new Intent(this, TvDetailActivity.class);
         i.putExtra("meta", f.meta.toString());
         i.putExtra("service", s.id);
-        i.putExtra("autoplay", true);
-        i.putExtra("gfClickAt", android.os.SystemClock.elapsedRealtime());   // para o relatório ARRANQUE: do clique ao filme a andar
         startActivity(i);
     }
 

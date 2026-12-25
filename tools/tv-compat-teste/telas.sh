@@ -417,6 +417,14 @@ kill $APID 2>/dev/null
 adb shell pm clear $PKG >/dev/null 2>&1; sleep 2
 adb shell cmd locale set-app-locales $PKG --locales "" >/dev/null 2>&1
 
+# páginas dos serviços em português (API 33+): o género na língua da app, a sinopse em 2 linhas e a letra dos botões claros
+if [ "$PT" = 1 ]; then
+  adb shell cmd locale set-app-locales $PKG --locales pt-PT >/dev/null 2>&1
+  for s in netflix disney prime hbo; do tela_abre --es gfTestScreen catalog:$s:0; espera TvCatalogActivity 30; shot t-servico-pt-$s 14; done
+  tela_abre; espera TvHomeActivity 45; shot t-inicio-pt 12
+  adb shell cmd locale set-app-locales $PKG --locales "" >/dev/null 2>&1
+fi
+
 # erros: sem rede (o site de teste aponta para uma porta fechada da máquina do emulador)
 SEMREDE="--es gfTestSite http://10.0.2.2:9/"
 tela_abre $SEMREDE; espera TvHomeActivity 45; shot t-erro-inicio-semrede 14

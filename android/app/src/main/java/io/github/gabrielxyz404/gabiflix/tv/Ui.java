@@ -590,6 +590,7 @@ final class Ui {
             icon.set(iconId, primary ? DARK : LIGHT);
             addView(icon, new LayoutParams(du(c, 30), du(c, 30)));
             label = textPx(c, text, 34, true, primary ? DARK : LIGHT);
+            label.setTypeface(interXBold(c));   // a letra escura sobre o botão claro lê-se fraca na TV com peso menor
             LayoutParams ll = new LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
             ll.leftMargin = du(c, 14);
             addView(label, ll);

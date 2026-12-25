@@ -121,6 +121,7 @@ public class TvCatalogActivity extends TvBase {
             final int idx = i;
             final boolean brand = disney && i >= HEADER_TABS;
             TextView t = Ui.textPx(this, Tr.t(service.tabs[i]), 28, true, Ui.TEXT);
+            t.setTypeface(Ui.interXBold(this));   // a letra escura sobre a pílula clara lê-se fraca na TV com o peso normal
             t.setFocusable(true);
             t.setClickable(true);
             t.setGravity(Gravity.CENTER);
@@ -548,7 +549,7 @@ public class TvCatalogActivity extends TvBase {
         LinearLayout.LayoutParams bl = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         bl.topMargin = Ui.du(this, 24);
         spotBox.addView(spotBtns, bl);
-        spotPlay.setOnClickListener(v -> { if (featured != null) openTitle(featured, true); });
+        spotPlay.setOnClickListener(v -> { if (featured != null) openTitle(featured); });   // abre a ficha; as fontes só se pedem lá
         spotMore.setOnClickListener(v -> toggleLater());
         for (View b : new View[]{spotPlay, spotMore}) b.setOnKeyListener((v, code, ev) -> {
             if (ev.getAction() != android.view.KeyEvent.ACTION_DOWN) return false;
@@ -622,18 +623,18 @@ public class TvCatalogActivity extends TvBase {
         JSONArray ga = m.optJSONArray("genres");
         if (g.isEmpty() && ga != null && ga.length() > 0) g = ga.optString(0);
         if (g.isEmpty() && genreCache.get(id) != null) g = genreCache.get(id);
-        if (!g.isEmpty()) parts.add(g);
+        if (!g.isEmpty()) parts.add(Similar.genrePt(g));   // na língua da app (os catálogos trazem-no em inglês)
         spotMeta.setText(TextUtils.join("  ·  ", parts));
     }
 
-    /** o título a 96 px de desenho (80 na Disney+); se não couber numa linha, desce para 72 px, e com 2 linhas a sinopse fica numa */
+    /** o título a 96 px de desenho (80 na Disney+); se não couber numa linha, desce para 72 px. A sinopse tem 2 linhas; só na Disney+ (marcas por baixo) fica numa quando o título ocupa duas */
     private void setSpotTitle(String name) {
         float one = Ui.du(this, 1100 - 24);
         float sc = Ui.scale(this);
         spotTitle.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, (brands != null ? 80 : 96) * sc);
         spotTitle.setText(name);
         if (spotTitle.getPaint().measureText(name) > one) spotTitle.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, 72 * sc);
-        spotDesc.setMaxLines(brands != null || spotTitle.getPaint().measureText(name) > one ? 1 : 2);
+        spotDesc.setMaxLines(brands != null && spotTitle.getPaint().measureText(name) > one ? 1 : 2);
     }
 
     private final Runnable spotApply = new Runnable() {
@@ -806,6 +807,7 @@ public class TvCatalogActivity extends TvBase {
         for (int i = 0; i < 2; i++) {
             final int idx = i;
             TextView t = Ui.textPx(this, names[i], 28, true, 0xFFFFFFFF);
+            t.setTypeface(Ui.interXBold(this));
             t.setGravity(Gravity.CENTER); t.setFocusable(true); t.setClickable(true);
             t.setPadding(Ui.du(this, 44), Ui.du(this, 12), Ui.du(this, 44), Ui.du(this, 12));
             t.setContentDescription(names[i]);
@@ -1089,14 +1091,13 @@ public class TvCatalogActivity extends TvBase {
         });
     }
 
-    private void openTitle(JSONObject m, boolean autoplay) {
+    private void openTitle(JSONObject m) {
         try {
             JSONObject meta = new JSONObject().put("id", m.optString("id")).put("type", m.optString("type"))
                     .put("name", m.optString("name")).put("poster", m.optString("poster", "")).put("background", m.optString("background", ""));
             Intent i = new Intent(this, TvDetailActivity.class);
             i.putExtra("meta", meta.toString());
             i.putExtra("service", service.id);
-            if (autoplay) i.putExtra("autoplay", true);
             startActivity(i);
         } catch (Exception ignored) {}
     }
