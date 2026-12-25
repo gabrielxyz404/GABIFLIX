@@ -5,7 +5,7 @@
 import { readdir, readFile, writeFile } from 'node:fs/promises';
 
 const DIR = 'data';
-const SKIP = /(-ids|info)\.json$/;
+const SKIP = /(-ids|info|nomes-br)\.json$/;
 const files = (await readdir(DIR)).filter(f => f.endsWith('.json') && !SKIP.test(f));
 // as listas "home" primeiro (são as mais populares): a ordem de entrada serve de desempate na pesquisa
 files.sort((a, b) => (/-home\.json$/.test(a) ? 0 : 1) - (/-home\.json$/.test(b) ? 0 : 1) || a.localeCompare(b));
@@ -27,12 +27,15 @@ for (const f of files) {
 
 // capa do JustWatch (a quase totalidade): guarda só o número; o app reconstrói o endereço
 const JW = /^https:\/\/images\.justwatch\.com\/poster\/(\d+)\/s332\/img$/;
+let br = {};
+try { br = JSON.parse(await readFile(`${DIR}/nomes-br.json`, 'utf8')); } catch { /* sem o ficheiro, só os nomes de Portugal */ }
 const rows = [];
 for (const m of byId.values()) {
     const jw = JW.exec(m.poster || '');
     const year = String(m.releaseInfo || '').slice(0, 4);
     const row = [m.id, m.type === 'series' ? 's' : 'm', m.name, /^\d{4}$/.test(year) ? year : '', jw ? 'jw' + jw[1] : (m.poster || '')];
-    if (m.en) row.push(m.en);   // 6.º campo: nome internacional (inglês), só quando difere
+    if (m.en || br[m.id]) row.push(m.en || '');   // 6.º campo: nome internacional (inglês), só quando difere
+    if (br[m.id]) row.push(br[m.id]);   // 7.º campo: o nome do Brasil, só para a pesquisa
     rows.push(row);
 }
 await writeFile(`${DIR}/search-index.json`, JSON.stringify({ v: 1, t: rows }));
