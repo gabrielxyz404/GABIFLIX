@@ -1,0 +1,89 @@
+OK    2a telemovel: destaque, serviços, o que ficou a meio e Continuar a ver, pela ordem 2a, e nada das filas antigas (Top 10, em alta, por serviço, cinemas) [['Destaque', 'Os teus serviços', 'Continuar a ver'], 0]
+OK    2a telemovel: 5 destaques (pontos), 9 serviços com logótipo e Continuar a ver [5, 9, 9, 0]
+OK    2a telemovel: a imagem do destaque vai de lado a lado (cover); no Mac cobre o destaque todo, no telemóvel é mais baixa (8 % a 62 %) sobre a cor do filme [[0, 68, 390, 456], 390, 844, 'cover', 'rgb(11, 11, 15)']
+OK    2a telemovel: sem rolagem lateral, topo fixo colado ao cimo, sem desfoque, só o nome (sem cubo) e sem lupa (a pesquisa está na barra de baixo) [0, 'fixed', 'none', 'FramePlay']
+OK    2a telemovel: topo transparente sobre a imagem em cima 0
+OK    2a telemovel: sem caixa de vidro (painel sem fundo, sem contorno, sem canvas) e com degradê escuro por baixo do texto {'bg': 'rgba(0, 0, 0, 0)', 'bw': '0px', 'cv': False, 'grad': True, 'btn': 2, 'info': 'none', 'upper': False, 'tt': 'none', 'prim': 'rgb(244, 244, 246)', 'pgd': 1}
+OK    2a telemovel: etiqueta em letra normal, um só botão principal branco, «Mais tarde» secundário e sem botão «i»; sem indicador de pontos à vista {'bg': 'rgba(0, 0, 0, 0)', 'bw': '0px', 'cv': False, 'grad': True, 'btn': 2, 'info': 'none', 'upper': False, 'tt': 'none', 'prim': 'rgb(244, 244, 246)', 'pgd': 1}
+OK    2a telemovel: sem backdrop-filter em nenhum sítio da página e sem canvas de vidro [False, 0]
+OK    2a telemovel: o destaque enche o primeiro ecrã e os logótipos, os botões e o que ficou a meio cabem nele sem se taparem [{'hero': [0, 844, 0, 390], 'rail': [66, 130, 0, 390], 'tag': [512, 529, 20, 370], 'acts': [620, 668, 20, 225], 'later': [620, 668, 233, 370], 'now': [688, 760, 0, 390]}, [], 774]
+/home/runner/work/GABIFLIX/GABIFLIX/tools/ui-propria-test/inicio_ordem.py:131: DeprecationWarning: Image.Image.getdata is deprecated and will be removed in Pillow 14 (2027-10-15). Use get_flattened_data instead.
+  ls = sorted(lum(q) for q in Image.open(io.BytesIO(pg.screenshot(clip=rr))).convert("RGB").getdata()); l90 = ls[int(len(ls) * 0.9)]; cr = 1.05 / (l90 + 0.05)
+OK    2a telemovel: texto do painel legível (contraste do branco, p90: 14.5 >= 4,5) [0.022]
+OK    2a telemovel a 360 px: o quinto logótipo espreita na borda e a página não rola [[354, 74, 56, 48], 740, 740]
+OK    2a telemovel a 360 px: larguras da maqueta (HBO, Apple TV, Paramount+ e Claro mais estreitos) e cerca de 20 px entre logótipos [[81, 81, 84, 61, 64, 58, 85, 61, 87], [18, 17, 18, 17]]
+OK    2a telemovel a 360 px: um cartão de cada vez e a ponta do seguinte à vista [[16, 584, 300, 72], [324, 584, 300, 72]]
+OK    2a telemovel a 412 px: o quinto logótipo espreita na borda e a página não rola [[403, 74, 64, 48], 915, 915]
+OK    2a telemovel a 412 px: larguras da maqueta (HBO, Apple TV, Paramount+ e Claro mais estreitos) e cerca de 20 px entre logótipos [[82, 82, 84, 60, 64, 58, 84, 60, 87], [20, 19, 20, 20]]
+OK    2a telemovel a 412 px: um cartão de cada vez e a ponta do seguinte à vista [[16, 759, 352, 72], [376, 759, 352, 72]]
+OK    2a telemovel a 430 px: o quinto logótipo espreita na borda e a página não rola [[420, 74, 67, 48], 932, 932]
+OK    2a telemovel a 430 px: larguras da maqueta (HBO, Apple TV, Paramount+ e Claro mais estreitos) e cerca de 20 px entre logótipos [[81, 81, 83, 60, 64, 58, 84, 60, 86], [21, 21, 21, 21]]
+OK    2a telemovel a 430 px: um cartão de cada vez e a ponta do seguinte à vista [[16, 776, 370, 72], [394, 776, 370, 72]]
+OK    2a telemovel a 390 px: o quinto logótipo espreita na borda e a página não rola [[382, 74, 60, 48], 844, 844]
+OK    2a telemovel a 390 px: larguras da maqueta (HBO, Apple TV, Paramount+ e Claro mais estreitos) e cerca de 20 px entre logótipos [[81, 81, 83, 60, 63, 58, 85, 60, 87], [19, 19, 19, 19]]
+OK    2a telemovel a 390 px: um cartão de cada vez e a ponta do seguinte à vista [[16, 688, 330, 72], [354, 688, 330, 72]]
+OK    2a telemovel: os logótipos ficam a 26 px (±4) por baixo da linha do FramePlay [[16, 74, 77, 48], [20, 6, 44, 44]]
+OK    2a telemovel: com o teclado ou o leitor de ecrã chega-se ao último serviço (a fila desliza até ele) [288, 74, 82, 48]
+OK    2a telemovel: os serviços e o cartão não saltam entre destaques [([16, 74, 77, 48], [16, 688, 330, 72]), ([16, 74, 77, 48], [16, 688, 330, 72]), ([16, 74, 77, 48], [16, 688, 330, 72]), ([16, 74, 77, 48], [16, 688, 330, 72]), ([16, 74, 77, 48], [16, 688, 330, 72])]
+OK    2a telemovel: toque longo no cartão abre o menu e «Remover» tira-o do carrossel [2, 1]
+OK    2a telemovel: com três serviços, pela ordem das Definições, ficam à esquerda e a fila não rola [['prime', 'netflix', 'hbo'], [[16, 74, 79, 48], [114, 74, 77, 48], [210, 74, 57, 48]], [390, 390]]
+OK    2a telemovel: o menu abre 
+OK    2a telemovel: o cartão netflix abre a página do serviço #/servico/netflix
+OK    2a telemovel: o cartão cinemateca abre a página do serviço #/servico/cinemateca
+OK    2a telemovel: 0 erros na consola []
+OK    2a telemovel412: destaque, serviços, o que ficou a meio e Continuar a ver, pela ordem 2a, e nada das filas antigas (Top 10, em alta, por serviço, cinemas) [['Destaque', 'Os teus serviços', 'Continuar a ver'], 0]
+OK    2a telemovel412: 5 destaques (pontos), 9 serviços com logótipo e Continuar a ver [5, 9, 9, 0]
+OK    2a telemovel412: a imagem do destaque vai de lado a lado (cover); no Mac cobre o destaque todo, no telemóvel é mais baixa (8 % a 62 %) sobre a cor do filme [[0, 73, 412, 494], 412, 915, 'cover', 'rgb(11, 11, 15)']
+OK    2a telemovel412: sem rolagem lateral, topo fixo colado ao cimo, sem desfoque, só o nome (sem cubo) e sem lupa (a pesquisa está na barra de baixo) [0, 'fixed', 'none', 'FramePlay']
+OK    2a telemovel412: topo transparente sobre a imagem em cima 0
+OK    2a telemovel412: sem caixa de vidro (painel sem fundo, sem contorno, sem canvas) e com degradê escuro por baixo do texto {'bg': 'rgba(0, 0, 0, 0)', 'bw': '0px', 'cv': False, 'grad': True, 'btn': 2, 'info': 'none', 'upper': False, 'tt': 'none', 'prim': 'rgb(244, 244, 246)', 'pgd': 1}
+OK    2a telemovel412: etiqueta em letra normal, um só botão principal branco, «Mais tarde» secundário e sem botão «i»; sem indicador de pontos à vista {'bg': 'rgba(0, 0, 0, 0)', 'bw': '0px', 'cv': False, 'grad': True, 'btn': 2, 'info': 'none', 'upper': False, 'tt': 'none', 'prim': 'rgb(244, 244, 246)', 'pgd': 1}
+OK    2a telemovel412: sem backdrop-filter em nenhum sítio da página e sem canvas de vidro [False, 0]
+OK    2a telemovel412: o destaque enche o primeiro ecrã e os logótipos, os botões e o que ficou a meio cabem nele sem se taparem [{'hero': [0, 915, 0, 412], 'rail': [66, 130, 0, 412], 'tag': [583, 600, 20, 392], 'acts': [691, 739, 20, 247], 'later': [691, 739, 255, 392], 'now': [759, 831, 0, 412]}, [], 845]
+OK    2a telemovel412: texto do painel legível (contraste do branco, p90: 14.5 >= 4,5) [0.022]
+OK    2a telemovel412 a 360 px: o quinto logótipo espreita na borda e a página não rola [[354, 74, 56, 48], 740, 740]
+OK    2a telemovel412 a 360 px: larguras da maqueta (HBO, Apple TV, Paramount+ e Claro mais estreitos) e cerca de 20 px entre logótipos [[81, 81, 84, 61, 64, 58, 85, 61, 87], [18, 17, 18, 17]]
+OK    2a telemovel412 a 360 px: um cartão de cada vez e a ponta do seguinte à vista [[16, 584, 300, 72], [324, 584, 300, 72]]
+OK    2a telemovel412 a 412 px: o quinto logótipo espreita na borda e a página não rola [[403, 74, 64, 48], 915, 915]
+OK    2a telemovel412 a 412 px: larguras da maqueta (HBO, Apple TV, Paramount+ e Claro mais estreitos) e cerca de 20 px entre logótipos [[82, 82, 84, 60, 64, 58, 84, 60, 87], [20, 19, 20, 20]]
+OK    2a telemovel412 a 412 px: um cartão de cada vez e a ponta do seguinte à vista [[16, 759, 352, 72], [376, 759, 352, 72]]
+OK    2a telemovel412 a 430 px: o quinto logótipo espreita na borda e a página não rola [[420, 74, 67, 48], 932, 932]
+OK    2a telemovel412 a 430 px: larguras da maqueta (HBO, Apple TV, Paramount+ e Claro mais estreitos) e cerca de 20 px entre logótipos [[81, 81, 83, 60, 64, 58, 84, 60, 86], [21, 21, 21, 21]]
+OK    2a telemovel412 a 430 px: um cartão de cada vez e a ponta do seguinte à vista [[16, 776, 370, 72], [394, 776, 370, 72]]
+OK    2a telemovel412 a 412 px: o quinto logótipo espreita na borda e a página não rola [[403, 74, 64, 48], 915, 915]
+OK    2a telemovel412 a 412 px: larguras da maqueta (HBO, Apple TV, Paramount+ e Claro mais estreitos) e cerca de 20 px entre logótipos [[82, 82, 84, 60, 64, 58, 84, 60, 87], [20, 19, 20, 20]]
+OK    2a telemovel412 a 412 px: um cartão de cada vez e a ponta do seguinte à vista [[16, 759, 352, 72], [376, 759, 352, 72]]
+OK    2a telemovel412: os logótipos ficam a 26 px (±4) por baixo da linha do FramePlay [[16, 74, 82, 48], [20, 6, 44, 44]]
+OK    2a telemovel412: com o teclado ou o leitor de ecrã chega-se ao último serviço (a fila desliza até ele) [304, 74, 87, 48]
+OK    2a telemovel412: os serviços e o cartão não saltam entre destaques [([16, 74, 82, 48], [16, 759, 352, 72]), ([16, 74, 82, 48], [16, 759, 352, 72]), ([16, 74, 82, 48], [16, 759, 352, 72]), ([16, 74, 82, 48], [16, 759, 352, 72]), ([16, 74, 82, 48], [16, 759, 352, 72])]
+OK    2a telemovel412: toque longo no cartão abre o menu e «Remover» tira-o do carrossel [2, 1]
+OK    2a telemovel412: com três serviços, pela ordem das Definições, ficam à esquerda e a fila não rola [['prime', 'netflix', 'hbo'], [[16, 74, 84, 48], [120, 74, 82, 48], [221, 74, 60, 48]], [412, 412]]
+OK    2a telemovel412: o menu abre 
+OK    2a telemovel412: o cartão netflix abre a página do serviço #/servico/netflix
+OK    2a telemovel412: o cartão cinemateca abre a página do serviço #/servico/cinemateca
+OK    2a telemovel412: 0 erros na consola []
+OK    2a mac: destaque, serviços, o que ficou a meio e Continuar a ver, pela ordem 2a, e nada das filas antigas (Top 10, em alta, por serviço, cinemas) [['Destaque', 'Os teus serviços', 'Continuar a ver', 'Continuar a ver'], 0]
+OK    2a mac: 5 destaques (pontos), 9 serviços com logótipo e Continuar a ver [5, 9, 9, 2]
+OK    2a mac: a imagem do destaque vai de lado a lado (cover); no Mac cobre o destaque todo, no telemóvel é mais baixa (8 % a 62 %) sobre a cor do filme [[-306, 0, 1800, 900], 1440, 900, 'cover', 'rgb(11, 11, 15)']
+OK    2a mac: sem rolagem lateral, topo fixo colado ao cimo, sem desfoque, só o nome (sem cubo) e sem lupa (a pesquisa está na barra de baixo) [0, 'fixed', 'none', 'FramePlay']
+OK    2a mac: topo transparente sobre a imagem em cima 0
+OK    2a mac: sem caixa de vidro (painel sem fundo, sem contorno, sem canvas) e com degradê escuro por baixo do texto {'bg': 'rgba(0, 0, 0, 0)', 'bw': '0px', 'cv': False, 'grad': True, 'btn': 2, 'info': 'none', 'upper': False, 'tt': 'none', 'prim': 'rgb(244, 244, 246)', 'pg': 1}
+OK    2a mac: etiqueta em letra normal, um só botão principal branco, «Mais tarde» secundário e sem botão «i»; sem indicador de pontos à vista {'bg': 'rgba(0, 0, 0, 0)', 'bw': '0px', 'cv': False, 'grad': True, 'btn': 2, 'info': 'none', 'upper': False, 'tt': 'none', 'prim': 'rgb(244, 244, 246)', 'pg': 1}
+OK    2a mac: sem backdrop-filter em nenhum sítio da página e sem canvas de vidro [False, 0]
+OK    2a mac: o destaque enche o primeiro ecrã e os logótipos, os botões e o que ficou a meio cabem nele sem se taparem [{'hero': [0, 900, 0, 1440], 'rail': [822, 870, 28, 1004], 'tag': [578, 597, 36, 676], 'acts': [744, 792, 36, 138], 'later': [744, 792, 148, 289], 'now': [677, 870, 1024, 1404]}, [], 900]
+INFO imagem original 1440 x 750 cores das colunas a 3,10,20,50,80,90,97 %: [(47, 48, 48), (50, 52, 52), (87, 91, 96), (74, 77, 87), (105, 113, 129), (90, 98, 113), (83, 92, 105)]
+OK    2a mac: texto do painel legível (contraste do branco, p90: 17.1 >= 4,5) [0.011]
+OK    2a mac: rolado, o topo escurece por trás do nome (degradê que desvanece, sem faixa nem caixa) ['1', 'rgba(0, 0, 0, 0)']
+OK    2a mac: topo: «FramePlay» à esquerda, pesquisa e menu como ícones à direita, sem caixa (e o Tab segue essa ordem) {'lg': 73.5, 'lgR': 211.6875, 'fL': 1066, 'fR': 1366, 'mb': 1368, 'vw': 1440, 'sw': 976, 'cw': 976, 'sv': [86, 86, 86, 86, 86, 86, 86, 86, 86], 'baked': 0, 'kbd': '⌘F', 'href': '#/search', 'order': 'fp-ini-logo,fp-sur-pill,fp-sur-pill,fp-ini-find,fp-ini-round,fp-menu'}
+OK    2a mac: pesquisa com a dica ⌘F e ligação para #/search ['⌘F', '#/search']
+OK    2a mac: 9 serviços iguais, todos à vista (sem rolagem lateral na fila) e sem cartões cozidos em PNG [[86, 86, 86, 86, 86, 86, 86, 86, 86], 976, 976, 0]
+OK    2a mac: setas: a primeira dá foco a um serviço e → avança na fila (netflix -> disney) ['netflix', 'disney']
+OK    2a mac: setas: ↓ vai a Continuar a ver, ↑ volta aos serviços e depois ao destaque [True, True, True]
+OK    2a mac: Tab percorre 20 controlos, todos com anel de foco e nome [[], 20]
+OK    2a mac: menu, botões do destaque e nome têm pelo menos 36 px (o topo do Mac é mais fino) []
+OK    2a mac: o menu abre 
+OK    2a mac: o cartão netflix abre a página do serviço #/servico/netflix
+OK    2a mac: o cartão cinemateca abre a página do serviço #/servico/cinemateca
+OK    2a mac: 0 erros na consola []
+
+resultado: 84 de 84
