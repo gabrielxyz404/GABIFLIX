@@ -1,0 +1,157 @@
+15:38:54.661 arranque <ip> Arm64
+15:38:55.575 interface à vista ao fim de 960 ms
+15:39:05.366 leitor: comandos à vista
+15:39:05.669 hash calculado
+15:39:05.746 alinhamento com 0 referência(s):   sem referência (nem outro idioma, nem PT do hash) e menos de 2 PT para comparar: ranking antigo   referência de fim=1196894ms (grupo de 1 legendas parecidas), duração=1200021ms   #0 fim=1196894ms hash=false corrigida=false nota=-0.0500
+15:39:05.757 leitor: legendas do motor: 1
+15:39:05.763 tradução no aparelho: arrancou; inglesas do addon: 0
+15:39:05.775 ANALISE origem=traducao_aparelho resultado=arrancou motivo= legenda=traducao tentativa=1 | tradutor=Bergamot en-pt (Firefox) nativo Windows modelo=? fonte_en=nenhuma hash_ficheiro=false cache=false falas=0 traduzidas=0 musica=0 tempo_total_s=0.0 tempo_traduzir_s=0.0 carregar_modelo_s=0.0 ler_inglesa_s=0.0 descarregar_modelo_s=0.0 ram_pico_mb=0 passos:   0.0s arrancou; inglesas do addon: 0 
+15:39:05.778 tradução no aparelho: fim: nao_precisa (há legenda PT)
+15:39:05.779 ANALISE origem=traducao_aparelho resultado=nao_precisa motivo= legenda=traducao tentativa=1 | tradutor=Bergamot en-pt (Firefox) nativo Windows modelo=? fonte_en=nenhuma hash_ficheiro=false cache=false falas=0 traduzidas=0 musica=0 tempo_total_s=0.0 tempo_traduzir_s=0.0 carregar_modelo_s=0.0 ler_inglesa_s=0.0 descarregar_modelo_s=0.0 ram_pico_mb=0 problema=há legenda PT passos:   0.0s arrancou; inglesas do addon: 0   0.0s fim: nao_precisa (há legenda PT) 
+15:39:05.868 leitor: legenda descarregada, falas=127
+15:39:05.954 AUDIOSYNC T0 primeiro_quadro
+15:39:05.962 AUDIOSYNC pronto (sem limite de dados; automático=true, começa 0 s depois de a legenda ficar ativa; resultado confiante vale 30 dias e não se reverifica; sem confiança: 1 nova tentativa em 45 s; salto grande = 600 s)
+15:39:06.983 AUDIOSYNC estado: st=- executando=false tocando=true carregando=false legendas=1 ativa=0 | motor java=2/185 MB
+15:39:06.985 AUDIOSYNC legenda ativa: d3:tt0000011|h:9f2f23e8f54b2d49|99147d47#raw (nova nesta sessão)
+15:39:06.987 AUDIOSYNC GATILHO motivo=troca-de-legenda legenda=d3:tt0000011|h:9f2f23e8f54b2d49|99147d47#raw decisão=avaliar (espera 0 s tocando; se há resultado guardado, não analisa) [análises=0 sem_confiança=0 estado=nova]
+15:39:10.010 AUDIOSYNC GATILHO motivo=início legenda=d3:tt0000011|h:9f2f23e8f54b2d49|99147d47#raw decisão=análise [análises=1 sem_confiança=0 estado=nova]
+15:39:10.012 AUDIOSYNC antes da análise: saúde da reprodução: amostras=3 paradas=0 razão_mínima=0.92 carregando=0 quadros_perdidos=0
+15:39:10.012 AUDIOSYNC começando: posição 4 s, duração 1200 s, atraso atual 0 ms, faixa de áudio 1
+15:39:10.394 motor: ouviu 60 s + 90 s: fim, 90 s de som em 344 ms
+15:39:10.555 AUDIOSYNC captura 60 s +90 s: 90.07 s de PCM em 0.35 s (fim) excesso_ms=69 leitura=?
+15:39:10.893 motor: ouviu 320 s + 90 s: fim, 90 s de som em 332 ms
+15:39:11.047 AUDIOSYNC captura 320 s +90 s: 90.05 s de PCM em 0.33 s (fim) excesso_ms=48 leitura=?
+15:39:11.380 motor: ouviu 635 s + 90 s: fim, 90 s de som em 329 ms
+15:39:11.532 AUDIOSYNC captura 635 s +90 s: 90.07 s de PCM em 0.33 s (fim) excesso_ms=69 leitura=?
+15:39:14.049 AUDIOSYNC análise v2: planeadas=3 falhadas=0 resoluções=2 etapa1_aceite=true prazo=false janelas=3
+15:39:14.060 AUDIOSYNC t_play_ms=8106 origem=audio
+15:39:14.060 AUDIOSYNC resultado: aceita z=11.6 janelas=3/3 escala=1.00000 deslocamento=-3037 ms | vad=silero janelas=3 captura=4004 ms vad=3007 ms (cpu 0) solve=0 ms (cpu 0) cpu_thread=0 ms total=4032 ms leitura_estimada=0 MB leitura_real=? pss=0->0 MB java=1->13 MB
+15:39:14.060 AUDIOSYNC saúde da reprodução: amostras=4 paradas=0 razão_mínima=0.94 carregando=0 quadros_perdidos=0
+15:39:14.083 AUDIOSYNC aplicado: atraso -3040 ms, escala 1.0 (resultado confiante: não será reverificado)
+15:39:14.093 ANALISE origem=automatico resultado=corrigir motivo=aplicou_atraso: -3040 ms legenda=externa addon= tentativa=1 | duracao_s=1200 janelas=3 rodadas=0 vad=silero motor=a4 j1 inicio_s=60 centro_s=105 atraso_ms=-2754 ncc=0.78 segundo=0.66 z=3.9 confiavel=1 j2 inicio_s=320 centro_s=365 atraso_ms=-2760 ncc=0.75 segundo=0.66 z=2.8 confiavel=1 j3 inicio_s=635 centro_s=680 atraso_ms=-2757 ncc=0.75 segundo=0.66 z=3.3 confiavel=1 ajuste escala=1.000000 deslocamento_ms=-3037 inclinacao=-0.000005 residuo_ms=3 residuo_sem_escala_ms=3 deriva_janelas_ms=0 deriva_filme_ms=0 confiaveis=3 deriva_provada=0 motor aceita=1 inSync=0 z=11.6 margem=0.49 ncc=0.76 janelas_concordam=3/3 desvio_max_ms=3 escala_conhecida=1 suspeita_deriva=0 cortes=0 plano_b=0 consenso=1 motivo= | sem prova de deriva: resíduo da reta sem escala 3 ms resultado=corrigir nota=aceita z=11.6 janelas=3/3 escala=1.00000 deslocamento=-3037 ms tempos captura_ms=4004 vad_ms=3007 total_ms=4032 leitura_mb=0 t_play_ms=8132 origem=audio decisao=aplicou_atraso: -3040 ms atraso_ao_iniciar_ms=0 atraso_manual_guardado=0 tentativa=1 manual pontos=[] 
+15:39:15.727 estado atraso=-3040 emUso=x:0 doMotor=1 motor=vivo abertura=- fala=«»
+15:39:27.175 AUDIOSYNC estado: st=confiante executando=false tocando=true carregando=false legendas=1 ativa=0 | motor java=4/185 MB
+15:39:41.274 AUDIOSYNC atraso mexido à mão: não mexo no atraso; só uma nova análise se também houver um salto de mais de 600 s na linha do tempo
+15:39:41.642 AUDIOSYNC GATILHO motivo=botão-sincronizar legenda=d3:tt0000011|h:9f2f23e8f54b2d49|99147d47#raw decisão=análise (o botão ignora o resultado guardado: sempre analisa de novo) [análises=2 sem_confiança=0 estado=manual]
+15:39:41.994 motor: ouviu 135 s + 90 s: fim, 90 s de som em 341 ms
+15:39:41.999 AUDIOSYNC captura 135 s +90 s: 90.05 s de PCM em 0.34 s (fim) leitura=? | pedida 1
+15:39:41.999 AUDIOSYNC janela_pcm inicio_s=135 esperado_s=90.00 pcm_s=90.05 excesso_ms=48
+15:39:43.685 motor: ouviu 555 s + 90 s: fim, 90 s de som em 339 ms
+15:39:43.690 AUDIOSYNC captura 555 s +90 s: 90.05 s de PCM em 0.34 s (fim) leitura=? | pedida 1
+15:39:43.690 AUDIOSYNC janela_pcm inicio_s=555 esperado_s=90.00 pcm_s=90.05 excesso_ms=48
+15:39:45.306 AUDIOSYNC ajuste manual registrado: posição 39 s, atraso 1500 ms
+15:39:45.306 AUDIOSYNC ajuste manual: 1 ponto(s); nenhum par com mais de 10 min e mudança que bata com uma razão de fps conhecida
+15:39:45.389 motor: ouviu 975 s + 90 s: fim, 90 s de som em 341 ms
+15:39:45.394 AUDIOSYNC captura 975 s +90 s: 90.07 s de PCM em 0.34 s (fim) leitura=? | pedida 1
+15:39:45.394 AUDIOSYNC janela_pcm inicio_s=975 esperado_s=90.00 pcm_s=90.07 excesso_ms=69
+15:39:47.082 motor: ouviu 340 s + 90 s: fim, 90 s de som em 338 ms
+15:39:47.083 AUDIOSYNC captura 340 s +90 s: 90.07 s de PCM em 0.34 s (fim) leitura=? | pedida 1
+15:39:47.084 AUDIOSYNC janela_pcm inicio_s=340 esperado_s=90.00 pcm_s=90.07 excesso_ms=69
+15:39:47.322 AUDIOSYNC estado: st=manual executando=false tocando=true carregando=false legendas=1 ativa=0 | motor java=14/185 MB
+15:39:48.762 motor: ouviu 440 s + 90 s: fim, 90 s de som em 335 ms
+15:39:48.767 AUDIOSYNC captura 440 s +90 s: 90.05 s de PCM em 0.34 s (fim) leitura=? | pedida 1
+15:39:48.767 AUDIOSYNC janela_pcm inicio_s=440 esperado_s=90.00 pcm_s=90.05 excesso_ms=48
+15:39:50.518 motor: ouviu 725 s + 90 s: fim, 90 s de som em 331 ms
+15:39:50.518 AUDIOSYNC captura 725 s +90 s: 90.07 s de PCM em 0.33 s (fim) leitura=? | pedida 1
+15:39:50.518 AUDIOSYNC janela_pcm inicio_s=725 esperado_s=90.00 pcm_s=90.07 excesso_ms=69
+15:39:52.508 AUDIOSYNC botão: aceita z=16.0 janelas=6/6 escala=1.00000 deslocamento=-3033 ms | vad=silero janelas=6 captura=10853 ms vad=5448 ms (cpu 0) solve=0 ms (cpu 0) cpu_thread=0 ms total=10858 ms leitura_estimada=11 MB leitura_real=? pss=0->0 MB java=4->14 MB
+15:39:52.521 sincronização: resultado=0 atraso=-3030 ms escala=1.0 (áudio aceita z=16.0 janelas=6/6 escala=1.00000 deslocamento=-3033 ms)
+15:39:52.521 sincronizar pela fala: Legenda sincronizada (−3,0 s)
+15:39:52.977 estado atraso=-3030 emUso=x:0 doMotor=1 motor=vivo abertura=- fala=«Ela vai ficar aqui, a minha casa também é dela.»
+15:39:53.387 progresso entregue: 44 s de 1200
+15:40:00.368 leitor: comandos à vista
+15:40:00.697 hash calculado
+15:40:00.774 alinhamento com 0 referência(s):   sem referência (nem outro idioma, nem PT do hash) e menos de 2 PT para comparar: ranking antigo   referência de fim=1196894ms (grupo de 1 legendas parecidas), duração=1200021ms   #0 fim=1196894ms hash=false corrigida=false nota=-0.0500
+15:40:00.781 leitor: legendas do motor: 1
+15:40:00.791 tradução no aparelho: arrancou; inglesas do addon: 0
+15:40:00.795 ANALISE origem=traducao_aparelho resultado=arrancou motivo= legenda=traducao tentativa=1 | tradutor=Bergamot en-pt (Firefox) nativo Windows modelo=? fonte_en=nenhuma hash_ficheiro=false cache=false falas=0 traduzidas=0 musica=0 tempo_total_s=0.0 tempo_traduzir_s=0.0 carregar_modelo_s=0.0 ler_inglesa_s=0.0 descarregar_modelo_s=0.0 ram_pico_mb=0 passos:   0.0s arrancou; inglesas do addon: 0 
+15:40:00.798 tradução no aparelho: fim: nao_precisa (há legenda PT)
+15:40:00.799 ANALISE origem=traducao_aparelho resultado=nao_precisa motivo= legenda=traducao tentativa=1 | tradutor=Bergamot en-pt (Firefox) nativo Windows modelo=? fonte_en=nenhuma hash_ficheiro=false cache=false falas=0 traduzidas=0 musica=0 tempo_total_s=0.0 tempo_traduzir_s=0.0 carregar_modelo_s=0.0 ler_inglesa_s=0.0 descarregar_modelo_s=0.0 ram_pico_mb=0 problema=há legenda PT passos:   0.0s arrancou; inglesas do addon: 0   0.0s fim: nao_precisa (há legenda PT) 
+15:40:00.955 leitor: legenda descarregada, falas=127
+15:40:03.903 AUDIOSYNC T0 primeiro_quadro
+15:40:03.910 AUDIOSYNC pronto (sem limite de dados; automático=true, começa 0 s depois de a legenda ficar ativa; resultado confiante vale 30 dias e não se reverifica; sem confiança: 1 nova tentativa em 45 s; salto grande = 600 s)
+15:40:04.932 AUDIOSYNC estado: st=- executando=false tocando=true carregando=false legendas=1 ativa=0 | motor java=2/185 MB
+15:40:04.932 AUDIOSYNC legenda ativa: d3:tt0000011|h:9f2f23e8f54b2d49|99147d47#raw (nova nesta sessão)
+15:40:04.937 AUDIOSYNC GATILHO motivo=troca-de-legenda legenda=d3:tt0000011|h:9f2f23e8f54b2d49|99147d47#raw decisão=avaliar (espera 0 s tocando; se há resultado guardado, não analisa) [análises=0 sem_confiança=0 estado=nova]
+15:40:07.966 AUDIOSYNC GATILHO motivo=início legenda=d3:tt0000011|h:9f2f23e8f54b2d49|99147d47#raw decisão=ignorado: resultado confiante guardado (fix, há 0 dias): sem captura e sem reverificação [análises=0 sem_confiança=0 estado=confiante]
+15:40:10.166 estado atraso=-3030 emUso=x:0 doMotor=1 motor=vivo abertura=- fala=«»
+15:40:10.544 progresso entregue: 6 s de 1200
+15:40:17.732 leitor: comandos à vista
+15:40:18.070 hash calculado
+15:40:18.155 alinhamento com 0 referência(s):   sem referência: consenso entre 3 PT, grupos [1, 1, 1]   referência de fim=1193758ms (grupo de 3 legendas parecidas), duração=1200021ms   #0 fim=1193758ms hash=false corrigida=false nota=-0.0500   #1 fim=1193894ms hash=false corrigida=false nota=-0.0400   #2 fim=1190040ms hash=false corrigida=false nota=-0.0300
+15:40:18.164 leitor: legendas do motor: 3
+15:40:18.169 tradução no aparelho: arrancou; inglesas do addon: 0
+15:40:18.176 ANALISE origem=traducao_aparelho resultado=arrancou motivo= legenda=traducao tentativa=1 | tradutor=Bergamot en-pt (Firefox) nativo Windows modelo=? fonte_en=nenhuma hash_ficheiro=false cache=false falas=0 traduzidas=0 musica=0 tempo_total_s=0.0 tempo_traduzir_s=0.0 carregar_modelo_s=0.0 ler_inglesa_s=0.0 descarregar_modelo_s=0.0 ram_pico_mb=0 passos:   0.0s arrancou; inglesas do addon: 0 
+15:40:18.180 tradução no aparelho: fim: nao_precisa (há legenda PT)
+15:40:18.180 ANALISE origem=traducao_aparelho resultado=nao_precisa motivo= legenda=traducao tentativa=1 | tradutor=Bergamot en-pt (Firefox) nativo Windows modelo=? fonte_en=nenhuma hash_ficheiro=false cache=false falas=0 traduzidas=0 musica=0 tempo_total_s=0.0 tempo_traduzir_s=0.0 carregar_modelo_s=0.0 ler_inglesa_s=0.0 descarregar_modelo_s=0.0 ram_pico_mb=0 problema=há legenda PT passos:   0.0s arrancou; inglesas do addon: 0   0.0s fim: nao_precisa (há legenda PT) 
+15:40:18.276 leitor: legenda descarregada, falas=121
+15:40:18.507 AUDIOSYNC T0 primeiro_quadro
+15:40:18.518 AUDIOSYNC pronto (sem limite de dados; automático=true, começa 0 s depois de a legenda ficar ativa; resultado confiante vale 30 dias e não se reverifica; sem confiança: 1 nova tentativa em 45 s; salto grande = 600 s)
+15:40:19.543 AUDIOSYNC estado: st=- executando=false tocando=true carregando=false legendas=3 ativa=0 | motor java=2/185 MB
+15:40:19.547 AUDIOSYNC legenda ativa: d3:tt0000012|h:9f2f23e8f54b2d49|ba9a979f#raw (nova nesta sessão)
+15:40:19.548 AUDIOSYNC GATILHO motivo=troca-de-legenda legenda=d3:tt0000012|h:9f2f23e8f54b2d49|ba9a979f#raw decisão=avaliar (espera 0 s tocando; se há resultado guardado, não analisa) [análises=0 sem_confiança=0 estado=nova]
+15:40:22.562 AUDIOSYNC GATILHO motivo=início legenda=d3:tt0000012|h:9f2f23e8f54b2d49|ba9a979f#raw decisão=análise [análises=1 sem_confiança=0 estado=nova]
+15:40:22.562 AUDIOSYNC antes da análise: saúde da reprodução: amostras=3 paradas=0 razão_mínima=0.91 carregando=0 quadros_perdidos=0
+15:40:22.562 AUDIOSYNC começando: posição 4 s, duração 1200 s, atraso atual 0 ms, faixa de áudio 1
+15:40:22.940 motor: ouviu 25 s + 90 s: fim, 90 s de som em 338 ms
+15:40:23.098 AUDIOSYNC captura 25 s +90 s: 90.07 s de PCM em 0.34 s (fim) excesso_ms=69 leitura=?
+15:40:23.444 motor: ouviu 330 s + 90 s: fim, 90 s de som em 339 ms
+15:40:23.597 AUDIOSYNC captura 330 s +90 s: 90.07 s de PCM em 0.34 s (fim) excesso_ms=69 leitura=?
+15:40:23.932 motor: ouviu 645 s + 90 s: fim, 90 s de som em 325 ms
+15:40:24.079 AUDIOSYNC captura 645 s +90 s: 90.07 s de PCM em 0.33 s (fim) excesso_ms=69 leitura=?
+15:40:26.861 motor: ouviu 215 s + 20 s: fim, 20 s de som em 173 ms
+15:40:26.896 AUDIOSYNC captura 215 s +20 s: 20.05 s de PCM em 0.17 s (fim) excesso_ms=53 leitura=?
+15:40:27.964 motor: ouviu 946 s + 20 s: fim, 20 s de som em 173 ms
+15:40:28.000 AUDIOSYNC captura 946 s +20 s: 20.07 s de PCM em 0.17 s (fim) excesso_ms=75 leitura=?
+15:40:28.595 AUDIOSYNC sem quadros perdidos há 5 s: a análise sobe para a prioridade abaixo do normal
+15:40:29.066 AUDIOSYNC v5: v5 estado=APPLY grupos=3 janelas=5 extra=2 regioes=5 bytes_est_mb=12 margem=20.1 melhor{g0 k=1.00000 d=+240ms Z=25.9-0.7=25.2 apoio=5 cob=76%} segunda{g1 k=1.04271 d=-525609ms Z=7.0-2.0=5.1 apoio=2 cob=57%} consenso_ms=21 arbitro_ms=2328 | fases_ms espera_janelas=4095 consenso=21 arbitro=2328 rondas_arbitro=[776,696,854] cpu_fio_motor_ms=0 vad_wall_ms=3367 vad_cpu_ms=0
+15:40:29.081 AUDIOSYNC t_play_ms=10575 origem=audio
+15:40:29.086 AUDIOSYNC resultado: APPLY correção grande com evidência distribuída | melhor g0 k=1.00000 d=+240ms Z=25.9-0.7=25.2 apoio=5 cob=76% | 2.ª g1 k=1.04271 d=-525609ms Z=7.0-2.0=5.1 apoio=2 cob=57% | troca para p1 | inícios n=27 med=-15 corr=-145 | [0 k=1.00000 off=+95ms] | v5 estado=APPLY grupos=3 janelas=5 extra=2 regioes=5 bytes_est_mb=12 margem=20.1 melhor{g0 k=1.00000 d=+240ms Z=25.9-0.7=25.2 apoio=5 cob=76%} segunda{g1 k=1.04271 d=-525609ms Z=7.0-2.0=5.1 apoio=2 cob=57%} | vad=silero janelas=5 captura=6461 ms vad=3367 ms (cpu 0) solve=0 ms (cpu 2349) cpu_thread=0 ms total=6486 ms leitura_estimada=0 MB leitura_real=? pss=0->0 MB java=2->15 MB
+15:40:29.086 AUDIOSYNC saúde da reprodução: amostras=6 paradas=0 razão_mínima=0.91 carregando=0 quadros_perdidos=0
+15:40:29.089 leitor: legenda descarregada, falas=127
+15:40:29.110 AUDIOSYNC legenda trocada pelo áudio: #1 (Português (Portugal) 2) passa nas portas com as janelas já ouvidas (3 testadas em 2349 ms); a anterior foi recusada
+15:40:29.111 AUDIOSYNC GATILHO motivo=alternativa-confirmada legenda=d3:tt0000012|h:9f2f23e8f54b2d49|e22a8751#raw decisão=aplicar sem nova captura [análises=0 sem_confiança=0 estado=nova]
+15:40:29.115 AUDIOSYNC aplicado: atraso 90 ms, escala 1.0 (resultado confiante: não será reverificado)
+15:40:29.118 ANALISE origem=automatico resultado=corrigir motivo=aplicou_atraso: 90 ms legenda=externa addon= tentativa=1 | duracao_s=1200 janelas=5 rodadas=0 vad=? motor=a4 resultado=corrigir nota=APPLY correção grande com evidência distribuída | melhor g0 k=1.00000 d=+240ms Z=25.9-0.7=25.2 apoio=5 cob=76% | 2.ª g1 k=1.04271 d=-525609ms Z=7.0-2.0=5.1 apoio=2 cob=57% | troca para p1 | inícios n=27 med=-15 corr=-145 | [0 k=1.00000 off=+95ms] tempos captura_ms=0 vad_ms=0 total_ms=0 leitura_mb=0 t_play_ms=10607 origem=audio decisao=aplicou_atraso: 90 ms atraso_ao_iniciar_ms=0 atraso_manual_guardado=0 tentativa=1 manual pontos=[] 
+15:40:30.822 estado atraso=90 emUso=x:1 doMotor=3 motor=vivo abertura=- fala=«Já lá estivemos antes, meu amigo, e correu muito bem.»
+15:40:32.791 progresso entregue: 14 s de 1200
+15:40:35.860 leitor: comandos à vista
+15:40:36.187 hash calculado
+15:40:36.251 EMBUTIDA tempos: faixas de outro idioma 1, falas no índice [118]
+15:40:36.335 alinhamento com 1 referência(s):   #0 alinhamento: nota=0.15 metades=0.16/0.15 escala=0.9995 deslocamento=-22045ms -> não casa   #1 alinhamento: nota=0.15 metades=0.16/0.15 escala=0.9995 deslocamento=-22345ms -> não casa   #2 alinhamento: nota=0.16 metades=0.16/0.19 escala=0.9990 deslocamento=78116ms -> não casa   referência de fim=1193894ms (grupo de 3 legendas parecidas), duração=1200021ms   #0 fim=1193894ms hash=false corrigida=false nota=-0.0500   #1 fim=1194194ms hash=false corrigida=false nota=-0.0400   #2 fim=1194494ms hash=false corrigida=false nota=-0.0300
+15:40:36.337 VIDEO_OUTRO: nenhuma legenda do título bate com a do próprio vídeo
+15:40:36.346 tradução no aparelho: as PT não batem com o vídeo
+15:40:36.349 tradução no aparelho: arrancou (forçada: o sincronizador recusou as PT); inglesas do addon: 0
+15:40:36.354 ANALISE origem=traducao_aparelho resultado=arrancou motivo= legenda=traducao tentativa=1 | tradutor=Bergamot en-pt (Firefox) nativo Windows modelo=? fonte_en=nenhuma hash_ficheiro=false cache=false falas=0 traduzidas=0 musica=0 tempo_total_s=0.0 tempo_traduzir_s=0.0 carregar_modelo_s=0.0 ler_inglesa_s=0.0 descarregar_modelo_s=0.0 ram_pico_mb=0 passos:   0.0s arrancou (forçada: o sincronizador recusou as PT); inglesas do addon: 0 
+15:40:36.377 leitor: legendas do motor: 3
+15:40:36.435 vídeo errado: sonda 1 0p -> duração bate, sem legenda de dentro
+15:40:36.435 vídeo errado: sonda 2 0p -> É O CERTO (legenda de dentro bate)
+15:40:36.435 vídeo errado: 3 fontes, 2 a experimentar, escolhida=Prova | <arquivo>
+15:40:36.435 vídeo errado: fonte trocada
+15:40:36.671 progresso entregue: 0 s de 1200
+15:40:36.726 hash calculado
+15:40:36.827 leitor: comandos à vista
+15:40:36.947 EMBUTIDA tempos: faixas de outro idioma 1, falas no índice [127]
+15:40:36.957 tradução no aparelho: sem inglesa embutida (cancelado)
+15:40:37.123 AUDIOSYNC T0 primeiro_quadro
+15:40:37.130 AUDIOSYNC pronto (sem limite de dados; automático=true, começa 0 s depois de a legenda ficar ativa; resultado confiante vale 30 dias e não se reverifica; sem confiança: 1 nova tentativa em 45 s; salto grande = 600 s)
+15:40:37.194 alinhamento com 1 referência(s):   #0 alinhamento: nota=1.00 metades=1.00/1.00 escala=1.0000 deslocamento=0ms   #1 alinhamento: nota=1.00 metades=1.00/1.00 escala=1.0000 deslocamento=-300ms   #2 alinhamento: nota=1.00 metades=1.00/1.00 escala=1.0000 deslocamento=-600ms
+15:40:37.194 leitor: legendas do motor: 3
+15:40:37.194 tradução no aparelho: arrancou; inglesas do addon: 0
+15:40:37.194 ANALISE origem=traducao_aparelho resultado=arrancou motivo= legenda=traducao tentativa=1 | tradutor=Bergamot en-pt (Firefox) nativo Windows modelo=? fonte_en=nenhuma hash_ficheiro=false cache=false falas=0 traduzidas=0 musica=0 tempo_total_s=0.0 tempo_traduzir_s=0.0 carregar_modelo_s=0.0 ler_inglesa_s=0.0 descarregar_modelo_s=0.0 ram_pico_mb=0 passos:   0.0s arrancou; inglesas do addon: 0 
+15:40:37.199 tradução no aparelho: fim: nao_precisa (há legenda PT)
+15:40:37.204 ANALISE origem=traducao_aparelho resultado=nao_precisa motivo= legenda=traducao tentativa=1 | tradutor=Bergamot en-pt (Firefox) nativo Windows modelo=? fonte_en=nenhuma hash_ficheiro=false cache=false falas=0 traduzidas=0 musica=0 tempo_total_s=0.0 tempo_traduzir_s=0.0 carregar_modelo_s=0.0 ler_inglesa_s=0.0 descarregar_modelo_s=0.0 ram_pico_mb=0 problema=há legenda PT passos:   0.0s arrancou; inglesas do addon: 0   0.0s fim: nao_precisa (há legenda PT) 
+15:40:37.459 leitor: legenda descarregada, falas=127
+15:40:38.137 AUDIOSYNC estado: st=- executando=false tocando=true carregando=false legendas=3 ativa=0 | motor java=3/185 MB
+15:40:38.137 AUDIOSYNC legenda ativa: :tt0000016|h:b1cd2b3b842f8634|e22a8751#a1.0000/0 (nova nesta sessão)
+15:40:38.139 AUDIOSYNC GATILHO motivo=troca-de-legenda legenda=:tt0000016|h:b1cd2b3b842f8634|e22a8751#a1.0000/0 decisão=avaliar (espera 0 s tocando; se há resultado guardado, não analisa) [análises=0 sem_confiança=0 estado=nova]
+15:40:41.162 AUDIOSYNC GATILHO motivo=início legenda=:tt0000016|h:b1cd2b3b842f8634|e22a8751#a1.0000/0 decisão=análise [análises=1 sem_confiança=0 estado=nova]
+15:40:41.162 AUDIOSYNC antes da análise: saúde da reprodução: amostras=3 paradas=0 razão_mínima=0.90 carregando=0 quadros_perdidos=4
+15:40:41.165 AUDIOSYNC começando: posição 4 s, duração 1200 s, atraso atual 0 ms, faixa de áudio 1
+15:40:41.534 motor: ouviu 55 s + 90 s: fim, 90 s de som em 333 ms
+15:40:41.705 AUDIOSYNC captura 55 s +90 s: 90.05 s de PCM em 0.34 s (fim) excesso_ms=48 leitura=?
+15:40:42.054 motor: ouviu 325 s + 90 s: fim, 90 s de som em 327 ms
+15:40:42.201 AUDIOSYNC captura 325 s +90 s: 90.07 s de PCM em 0.33 s (fim) excesso_ms=69 leitura=?
+15:40:42.549 motor: ouviu 630 s + 90 s: fim, 90 s de som em 338 ms
+15:40:42.701 AUDIOSYNC captura 630 s +90 s: 90.05 s de PCM em 0.34 s (fim) excesso_ms=48 leitura=?
+15:40:44.297 estado atraso=0 emUso=x:0 doMotor=3 motor=vivo abertura=- fala=«»
