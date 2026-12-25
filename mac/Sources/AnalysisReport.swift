@@ -171,6 +171,12 @@ enum AnalysisReport {
 
     /** POST de texto simples ao tópico; o ntfy transforma mensagens maiores que ~4 KB em anexo: divide em partes de ~3,6 KB (no máximo 4). true = todas as partes aceitas */
     /** resumo de fluidez de um filme (paragens, imagens perdidas, memória): para o relatório diário */
+    static func arranque(_ body: String) {
+        let text = "FramePlay \(appVersion()) | ARRANQUE | processo main\nAparelho: \(osLine())\n" + body
+        if offline { log?("ARRANQUE (teste: não enviado)\n" + text); return }
+        sendQueue.async { _ = post(text, attempt: 1, kind: "ARRANQUE", tag: "hourglass") }
+    }
+
     static func fluidez(_ body: String) {
         let text = "FramePlay \(appVersion()) | FLUIDEZ | processo main\nAparelho: \(osLine())\n" + body
         if offline { log?("FLUIDEZ (teste: não enviada)\n" + text); return }

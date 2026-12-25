@@ -961,7 +961,14 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
     }
 
     /// uma linha por filme em ~/Library/Logs/FramePlay/fluidez.log (máx. ~200 KB): só números e rótulos, sem título nem endereço
+    private var startupS = 0.0   // da abertura ao primeiro quadro
     private func writeFluidez() {
+        let waited = startedPlaying ? startupS : Date().timeIntervalSince(openedAt)
+        if waited >= 6 && !PlayerWindowController.testLog {   // demorou a abrir (ou foi fechado antes de abrir): só números
+            let lk = LinkCache.took(url)
+            AnalysisReport.arranque("título \(metaId) | " + (startedPlaying ? "abriu em " : "fechado sem abrir ao fim de ") + String(format: "%.1f s", waited)
+                + "\nserviço da fonte a dar o ficheiro: " + (lk < 0 ? "?" : String(format: "%.1f s", lk)) + " (o resto do tempo é o servidor do ficheiro a enviar)\nparagens=\(stallCount) \(redeFields())")
+        }
         guard startedPlaying else { return }
         let dir = FileManager.default.urls(for: .libraryDirectory, in: .userDomainMask).first!.appendingPathComponent("Logs/FramePlay", isDirectory: true)
         try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
@@ -976,7 +983,7 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
         else { try? line.write(to: f, atomically: true, encoding: .utf8) }
         // o mesmo resumo vai para o servidor de relatórios (o relatório diário vê onde o Mac engasga); só filmes vistos mais de 5 min
         let seen = Int(Double(playTicks + stallTicks) * 0.4)
-        if seen >= 300 && !PlayerWindowController.testLog {
+        if (seen >= 300 || stallCount >= 2) && !PlayerWindowController.testLog {
             let body = "título \(metaId) | memória do app \(PlayerWindowController.residentMB()) MB\n" + line.replacingOccurrences(of: " ", with: "\n")
             AnalysisReport.fluidez(body)
         }
@@ -1130,6 +1137,7 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
             if !startedPlaying {
                 startedPlaying = true
                 playingSince = Date()
+                startupS = Date().timeIntervalSince(openedAt)
                 firstFrameUptimeMs = max(1, Int(DispatchTime.now().uptimeNanoseconds / 1_000_000))
                 log("primeiro quadro: tempo=\(t) ms")
                 slowGraceUntil = Date().addingTimeInterval(10)
@@ -2173,6 +2181,8 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
             let anyHashPre = ok.contains { $0.hashMatch }
             for c in ok where c.lastMs > 0 { preEnds.append(Int64(c.lastMs)); preFps.append(c.fpsMilli) }
             let fPreMs = preMs, fPreEnds = preEnds, fPreFps = preFps
+            let other = SubtitleSync.otherVideo(ok, embeddedRef: embRef, ar)
+            let subStarts = other ? ok.compactMap { $0.text.map(SubtitleAlign.alignStarts) } : []
 
             if ar.pieced > 0 { refLine += "; \(ar.pieced) por partes (cortes)" }
             if ar.freeScaled > 0 { refLine += "; \(ar.freeScaled) com escala livre" }
@@ -2196,7 +2206,13 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
                 // com a língua «de» a tradução inglês→português não entra (fica guardada: arranca se a pessoa voltar ao português)
                 self.trEnglish = enForTr
                 self.tradutorFor(self.subLang)
-                if fPreMs >= SourceVersion.minRealMs {   // fonte de outra versão ANTES de tocar (só com prova)
+                if other {
+                    self.log("VIDEO_OUTRO: nenhuma legenda do título bate com a do próprio vídeo")
+                    self.flow.swapOther(subStarts: subStarts, ends: fPreEnds, fps: fPreFps, length: fPreMs, time: { [weak self] in Int64(self?.player.time.intValue ?? 0) }, swap: { [weak self] req in
+                        guard let self = self, !self.finished, !self.advancing, !self.switchingSource else { return }
+                        self.flowAdvance(req)
+                    }, noOther: { [weak self] in self?.showVersionNotice(SourceVersion.other) })
+                } else if fPreMs >= SourceVersion.minRealMs {   // fonte de outra versão ANTES de tocar (só com prova)
                     self.flow.preVersion(length: fPreMs, ends: fPreEnds, fps: fPreFps, anyHash: anyHashPre, time: { [weak self] in Int64(self?.player.time.intValue ?? 0) }, userEdits: { [weak self] in self?.userEdits ?? 0 }, swap: { [weak self] req in
                         guard let self = self, !self.finished, !self.advancing, !self.switchingSource else { return }
                         self.flowAdvance(req)
@@ -4654,10 +4670,10 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
     }
 
     /** a fonte parece ser outra versão e não há outra para onde passar: mensagem curta e discreta com o botão "Outra fonte"; nunca bloqueia a reprodução */
-    private func showVersionNotice() {
+    private func showVersionNotice(_ text: String = SourceVersion.message) {
         guard !finished, !advancing else { return }
         log("fonte de outra versão: sem outra fonte compatível; aviso na tela")
-        notice(SourceVersion.message, seconds: 10)
+        notice(text, seconds: 10)
         otherSourceBtn.isHidden = false
         otherSourceUntil = Date().addingTimeInterval(10)
     }

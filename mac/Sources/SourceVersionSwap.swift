@@ -34,4 +34,20 @@ extension SourceVersion {
         }
         return out.map { $0.0 }
     }
+
+    /// a ordem para procurar o vídeo certo quando este é outro (gémeo de SourceSwap.otherVideo): mesma resolução primeiro, depois as restantes; fora as do mesmo tamanho exato e as por descarregar
+    static func otherVideoOrder(cur: EpisodeFlow.Src, cands: [EpisodeFlow.Src], triedIds: Set<String>, triedUrls: Set<String>, catalogTitle: String, max: Int) -> [EpisodeFlow.Src] {
+        let first = rankedAlternatives(cur: cur, cands: cands, triedIds: triedIds, triedUrls: triedUrls, catalogTitle: catalogTitle)
+        let had = Set(first.map { $0.url })
+        let rest = cands.filter { !$0.url.isEmpty && !had.contains($0.url) && !triedUrls.contains($0.url) && !triedIds.contains(EpisodeFlow.identity($0)) }
+            .enumerated().sorted { (EpisodeFlow.height($0.element), -$0.offset) > (EpisodeFlow.height($1.element), -$1.offset) }.map { $0.element }
+        var out: [EpisodeFlow.Src] = [], sizes = Set<Int64>()
+        if cur.size > 0 { sizes.insert(Int64(cur.size)) }
+        for c in first + rest {
+            if out.count >= max { break }
+            if debridBonus(c) == 40 || (c.size > 0 && !sizes.insert(Int64(c.size)).inserted) { continue }
+            out.append(c)
+        }
+        return out
+    }
 }

@@ -595,7 +595,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKScriptMessageHandler
             x.verSwitches = vSw
             x.triedIds = tIds
             x.triedUrls = tUrls
-            x.notice = "Outra versão do filme: fonte trocada"
+            x.notice = type == "series" ? "O ficheiro era de outro vídeo: fonte trocada" : "Outra versão do filme: fonte trocada"
             guard let u = URL(string: src.url) else { return }
             openPlayer(url: u, subs: subs, type: type, id: oldId, start: pos, title: x.title, extra: x)
         case .swap(let src, let pos, let switches, let tIds, let tUrls):
