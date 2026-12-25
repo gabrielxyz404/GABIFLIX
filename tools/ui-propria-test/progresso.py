@@ -64,7 +64,7 @@ def run():
             if OLD and w != 360:
                 ctx, st, _ = ctx_for(b, prof, w or 412); pg = ctx.new_page()
                 go(pg, OLD, "#/library", row.replace("ID", "tt0944947")); pg.screenshot(path=OUT + "/maistarde-%s-antes.png" % tag)
-                go(pg, OLD, "#/", fila.replace("ID", "tt0944947")); pg.locator(".fp-ini-cw").scroll_into_view_if_needed(); pg.wait_for_timeout(700); pg.screenshot(path=OUT + "/inicio-%s-antes.png" % tag); ctx.close()
+                go(pg, OLD, "#/", (fila + "," + carrossel).replace("ID", "tt0944947") + " >> visible=true"); pg.wait_for_timeout(700); pg.screenshot(path=OUT + "/inicio-%s-antes.png" % tag); ctx.close()
             ctx, st, asked = ctx_for(b, prof, w or 412); pg = ctx.new_page(); pg.on("pageerror", lambda e: errs.append(str(e)[:200]))
             go(pg, BASE, "#/library", row.replace("ID", "tt0944947"), 2500); pg.screenshot(path=OUT + "/maistarde-%s-depois.png" % tag)
             s = {i: selo(pg, row, i) for i in ("tt0944947", "tt0000301", "tt0000302", "tt0000303", "tt0816692")}
