@@ -1,5 +1,5 @@
 """Destaque da Início com as sugestões do perfil: 5 títulos do nosso ficheiro (nunca vistos nem guardados), o porquê certo, a foto nítida; iguais ao reabrir, outros no dia seguinte e noutro perfil;
-sem o ficheiro voltam os destaques dos serviços. Uso: ENGINE=chromium|webkit BASE=http://localhost:8099 python3 sugestoes_inicio.py"""
+sem o ficheiro nunca voltam os destaques dos serviços. Uso: ENGINE=chromium|webkit BASE=http://localhost:8099 python3 sugestoes_inicio.py"""
 import io, json, os, sys
 from PIL import Image
 from playwright.sync_api import sync_playwright
@@ -43,5 +43,6 @@ with sync_playwright() as p:
     n2 = pg.evaluate("(Object.keys(localStorage).filter(k=>/^fp\\.sug\\./.test(k)&&localStorage[k].includes('\"dia\"')).map(k=>JSON.parse(localStorage[k]).l)[0]||[]).map(m=>m.name)"); check("no dia seguinte são outras", len(n2) == 5 and len(set(n1) & set(n2)) <= 2, [n1, n2]); c.close()
     c = ctx_(b, "phone", []); pg = c.new_page(); abre(pg); x = pg.evaluate(LE); check("perfil novo: também há sugestões, sem dizer que viu", x[0].startswith("Sugestão") and x[1] == "Para começares", x); c.close()
     c = ctx_(b, "mac", [visto]); pg = c.new_page(); abre(pg); x = pg.evaluate(LE); check("Mac: também são as do perfil", x[0].startswith("Sugestão") or x[0] == "", x); c.close()
-    c = ctx_(b, "phone", [visto], False); pg = c.new_page(); abre(pg); x = pg.evaluate(LE); check("sem o ficheiro: voltam os destaques dos serviços", x[1].startswith("Em alta"), x); c.close(); b.close()
+    c = ctx_(b, "phone", [visto], False); pg = c.new_page(); pg.goto(BASE + "/ui/index.html#/"); pg.wait_for_selector(".fp-ini-hero:not(.is-loading)", timeout=30000); pg.wait_for_timeout(900)
+    check("sem o ficheiro: nunca aparecem os destaques dos serviços", "Em alta" not in pg.inner_text(".fp-ini-hero"), pg.inner_text(".fp-ini-hero")); c.close(); b.close()
 print("FALHAS:", len(bad)); sys.exit(1 if bad else 0)

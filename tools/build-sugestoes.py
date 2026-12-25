@@ -5,7 +5,7 @@ Corre no GitHub Actions depois de build-catalogs.mjs (usa .filas-pool). Mede no 
 Uso: python3 tools/build-sugestoes.py [minutos]"""
 import concurrent.futures, datetime, glob, importlib, json, math, os, sys, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); F = importlib.import_module('fotos-destaque')
-DIR, POOL, V, DIAS, MAX, POR_GENERO = 'data', '.filas-pool', 1, 150, 1100, 60
+DIR, POOL, V, DIAS, MAX, POR_GENERO = 'data', '.filas-pool', 2, 150, 1100, 60
 CACHE, SAIDA = f'{DIR}/sugestoes-cache.json', f'{DIR}/sugestoes.json'
 ANIMACAO, REALITY, DOC = 1, 11, 4   # índices de GENRE_IDS (build-catalogs.mjs)
 
@@ -33,8 +33,8 @@ def candidatos(pools, ano):
 
 def serve(r, m):
     """a foto escolhida presta para encher o ecrã? Nítida, alta que chegue e com uma cara inteira bem à vista; a animação passa sem cara (o detetor só conhece pessoas)"""
-    if not r or r['det'] < 90 or r['h'] < 1000: return False
-    return r['s'] >= 0.09 or (ANIMACAO in m['g'] and r['det'] >= 150)
+    if not r or r['det'] < 90 or r['h'] < 1000 or r['ch'] < 1: return False   # ch: nada de fatias com um lado vazio
+    return (r['s'] >= 0.12 and r['cara'] >= 0.16) or (ANIMACAO in m['g'] and r['det'] >= 150)
 
 def gente(m):
     try: j = json.loads(F.pede(f"https://v3-cinemeta.strem.io/meta/{m['type']}/{m['id']}.json"))['meta']

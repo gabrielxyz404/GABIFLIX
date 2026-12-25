@@ -245,11 +245,11 @@
     // ---------- destaque ----------
     function hero(mac) {
         var box = el('section', 'fp-ini-hero is-loading'); box.setAttribute('aria-label', FP.t('Destaque')); box.setAttribute('aria-roledescription', 'carrossel'); box.setAttribute('data-fp', 'ini-hero');
-        var picks = FP.homeServices.visible().slice(0, 5), N = 5, idx = -1, timer = 0, busy = 0, first = true, steps = 0, onScreen = true, touching = false, stopped = false;   // carrossel de 5: as sugestões do dia para este perfil; se não houver, os destaques dos primeiros serviços escolhidos
+        var N = 5, idx = -1, timer = 0, busy = 0, first = true, steps = 0, onScreen = true, touching = false, stopped = false;   // carrossel de 5: as sugestões do dia para este perfil (os destaques dos serviços ficam nas páginas deles)
         var SUG = { id: '', name: '', color: '#F2434D', fg: '#fff' }, sug = null, slides = [0, 1, 2, 3, 4].map(function () { return { s: SUG, p: null }; });
         function titulo(i) {
             if (!sug) sug = FP.sugestoesHoje ? FP.sugestoesHoje() : Promise.resolve(null);
-            return sug.then(function (l) { if (l) return l[i] || null; if (!picks[i]) return null; slides[i].s = picks[i]; return FP.data.trend(picks[i].id); });
+            return sug.then(function (l) { return (l && l[i]) || null; });
         }
         var stage = el('div', 'fp-ini-stage'); box.appendChild(stage);
         var pager = el('div', 'fp-ini-pager'), pts = []; pager.setAttribute('role', 'group'); pager.setAttribute('aria-label', FP.t('Escolher destaque'));

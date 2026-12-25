@@ -13,3 +13,4 @@ test('explica porquê, e só quando é verdade', () => { assert.equal(R.porque(t
 test('no máximo três do mesmo género principal', () => { const c = {}; for (const x of R.escolhe(q())) c[x.m.g[0]] = (c[x.m.g[0]] || 0) + 1; assert.ok(Math.max(...Object.values(c)) <= 3); });
 test('perfil novo: também há cinco', () => assert.equal(R.escolhe(q({ sementes: [] })).length, 5));
 test('poucos títulos: não rebenta', () => assert.equal(R.escolhe(q({ cands: cands.slice(0, 3) })).length, 3));
+test('todos os dias há filmes e séries, mesmo para quem só viu filmes', () => { for (let d = 0; d < 40; d++) { const t = R.escolhe(q({ dia: R.diaMenos('2027-02-01', d) })).map(x => x.m.type), n = t.filter(x => x === 'series').length; assert.ok(n >= 2 && n <= 3, t.join()); } });

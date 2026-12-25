@@ -47,11 +47,13 @@
         });
         return best;
     };
-    // o sorteio de um dia: os que mais combinam têm mais peso; no máximo três com o mesmo género principal, para não saírem cinco iguais
+    // o sorteio de um dia: os que mais combinam têm mais peso; no máximo três com o mesmo género principal, para não saírem cinco iguais, e no máximo três do mesmo tipo: há sempre filmes e séries
     function sorteia(l, dia, perfil, fora) {
-        var ord = l.filter(function (x) { return !fora[x.m.id]; }).slice(0, POOL).map(function (x) { return { m: x.m, k: -Math.log(R.hash(dia + '|' + perfil + '|' + x.m.id)) / Math.pow(x.v, 3) }; }).sort(function (a, b) { return a.k - b.k; });
-        var out = [], conta = {};
-        [3, 9].forEach(function (max) { ord.forEach(function (x) { var g = (x.m.g || [])[0]; if (out.length < R.N && out.indexOf(x.m) < 0 && (conta[g] || 0) < max) { conta[g] = (conta[g] || 0) + 1; out.push(x.m); } }); });
+        var livres = l.filter(function (x) { return !fora[x.m.id]; }), perto = livres.slice(0, POOL);
+        ['movie', 'series'].forEach(function (t) { var n = perto.filter(function (x) { return x.m.type === t; }).length; livres.slice(POOL).forEach(function (x) { if (n < 20 && x.m.type === t) { n++; perto.push(x); } }); });   // quem só vê filmes também tem séries por onde escolher, e ao contrário
+        var ord = perto.map(function (x) { return { m: x.m, k: -Math.log(R.hash(dia + '|' + perfil + '|' + x.m.id)) / Math.pow(x.v, 3) }; }).sort(function (a, b) { return a.k - b.k; });
+        var out = [], conta = {}, tipo = {};
+        [[3, 3], [9, 3], [9, 9]].forEach(function (max) { ord.forEach(function (x) { var g = (x.m.g || [])[0], t = x.m.type; if (out.length < R.N && out.indexOf(x.m) < 0 && (conta[g] || 0) < max[0] && (tipo[t] || 0) < max[1]) { conta[g] = (conta[g] || 0) + 1; tipo[t] = (tipo[t] || 0) + 1; out.push(x.m); } }); });
         return out;
     }
     /** q = { cands, sementes: [{ id, type, name, kind: 'seen' | 'later', g, d, c }], fora: [ids já vistos, a meio ou guardados], perfil, dia: 'AAAA-MM-DD' } -> [{ m, porque }] */

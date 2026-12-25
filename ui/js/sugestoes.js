@@ -62,14 +62,14 @@
             });
         });
     }
-    /** as sugestões de hoje deste perfil: Promise<[título]>, ou null se não houver (a Início mostra então os destaques dos serviços, como antes) */
+    /** as sugestões de hoje deste perfil: Promise<[título]>, ou null se não houver. Sem rede ficam as últimas que este perfil teve; os destaques dos serviços só aparecem nas páginas deles */
     FP.sugestoesHoje = function () {
         var p = perfil(), dia = FP.today(), k = p + '|' + dia, g = FP.ls.getJSON(chave(p), null);
         if (g && g.v === V && g.dia === dia && Array.isArray(g.l) && g.l.length >= 3) {
             // o que entretanto viu ou guardou continua lá até amanhã, menos o que já viu
             var lib = FP.store.lib || {}, l = g.l.filter(function (m) { var it = lib[m.id]; return !it || !FP.surpresaRegra.seen(it.state); }); if (l.length >= 3) return Promise.resolve(l);
         }
-        if (!corre[k]) { corre[k] = calcula(p, dia).catch(function () { return null; }); corre[k].then(function () { delete corre[k]; }); }
+        if (!corre[k]) { corre[k] = calcula(p, dia).catch(function () { return g && g.v === V && Array.isArray(g.l) && g.l.length ? g.l : null; }); corre[k].then(function () { delete corre[k]; }); }
         return corre[k];
     };
     FP.sugestoesDia = function () { var g = FP.ls.getJSON(chave(perfil()), null); return g && g.dia === FP.today(); };
