@@ -281,6 +281,48 @@
     }
     // telemóvel «sem ar de IA»: texto direto sobre a imagem (degradê cozido em CSS), sem painel de vidro nem canvas
     function flatUi() { return w.innerWidth <= 700 && document.documentElement.getAttribute('data-fp-app') !== 'mac'; }
+    // os títulos que rodam no destaque: os cinco primeiros da lista que têm imagem larga (sem repetir)
+    function destaques(list) {
+        var out = [], seen = {};
+        for (var i = 0; i < list.length && out.length < 5; i++) { var m = list[i]; if (!m || seen[m.id] || !(m.background || FP.backdrop(m.id))) continue; seen[m.id] = 1; out.push(m); }
+        return out;
+    }
+    // o destaque roda de 8 em 8 s, só enquanto se vê e sem ninguém a mexer nele; no telemóvel também se desliza com o dedo. A troca espera pela imagem nova: a antiga fica por baixo até lá
+    function rodaHero(hero, list, ctx) {
+        var i = 0, timer = 0, visto = true, toque = null, a_trocar = false, calmo = w.matchMedia && w.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        function parado() {
+            var ae = document.activeElement;
+            return document.hidden || !visto || toque || !!hero.querySelector('.fp-hero-actions:hover') && w.matchMedia('(hover: hover)').matches || (ae && hero.contains(ae) && ae.matches(':focus-visible'));
+        }
+        function arma() { clearTimeout(timer); if (!calmo && ctx.alive()) timer = setTimeout(function () { if (parado()) arma(); else vai(i + 1); }, 8000); }
+        function vai(n) {
+            if (a_trocar || !ctx.alive()) return;
+            a_trocar = true; n = (n + list.length) % list.length;
+            var m = list[n], im = new Image(), fim = false;
+            function troca(ok) {
+                if (fim) return; fim = true; a_trocar = false;
+                if (!ctx.alive() || !hero.isConnected) return;
+                if (!ok) { list.splice(n, 1); if (n < i) i--; if (list.length > 1) arma(); return; }   // sem imagem: sai da roda
+                var velha = hero.querySelector('.fp-hero-bg'); i = n; fillHero(hero, m, ctx);
+                if (velha) { velha.classList.add('is-ready', 'is-velha'); hero.insertBefore(velha, hero.firstChild); setTimeout(function () { velha.remove(); }, 700); }
+                arma();
+            }
+            im.onload = function () { (im.decode ? im.decode() : Promise.resolve()).then(function () { troca(true); }, function () { troca(true); }); };
+            im.onerror = function () { troca(false); };
+            im.src = m.background || FP.backdrop(m.id);
+            setTimeout(function () { if (!fim) { fim = true; a_trocar = false; arma(); } }, 6000);
+        }
+        hero.addEventListener('touchstart', function (e) { toque = e.touches.length === 1 ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null; }, { passive: true });
+        hero.addEventListener('touchend', function (e) {
+            var t = toque, c = e.changedTouches[0]; toque = null; if (!t || !c) return;
+            var dx = c.clientX - t.x, dy = c.clientY - t.y;
+            if (Math.abs(dx) > 48 && Math.abs(dx) > 1.6 * Math.abs(dy)) { clearTimeout(timer); vai(dx < 0 ? i + 1 : i - 1); }
+        }, { passive: true });
+        hero.addEventListener('touchcancel', function () { toque = null; }, { passive: true });
+        if ('IntersectionObserver' in w) { var io = new IntersectionObserver(function (es) { visto = es[es.length - 1].isIntersecting; }, { threshold: 0.35 }); io.observe(hero); ctx.cleanups.push(function () { io.disconnect(); }); }
+        ctx.cleanups.push(function () { clearTimeout(timer); });
+        arma();
+    }
     function fillHero(hero, m, ctx, label) {
         hero.innerHTML = '';
         var flat = flatUi();
@@ -472,7 +514,7 @@
             ctx.busy--;
             if (!ctx.alive()) return;
             box.textContent = '';
-            if (hero && d.destaque) hero(d.destaque);
+            if (hero && d.destaque) hero(d.destaque, '', destaques([d.destaque].concat((d.filas[0] || {}).metas || [])));
             d.filas.forEach(function (f, i) {
                 var fs = { title: f.title, a: f.a, list: f.metas, top10: f.top10 || /^top10/.test(f.id), id: f.id };
                 box.appendChild(renderSection(fs, ctx, hero && !d.destaque && i === 0 ? hero : null, i >= FILAS_LOGO));
@@ -528,7 +570,7 @@
                 track.appendChild(frag); armRow(track, ctx);
             }
             // o destaque nunca é um título sem imagem: passa ao seguinte que tenha fundo ou cartaz
-            if (onFirst) { var cand = null; for (var ci = 0; ci < list.length && !cand; ci++) if (list[ci].background || FP.backdrop(list[ci].id)) cand = list[ci]; onFirst(cand || false); }
+            if (onFirst) { var cand = null; for (var ci = 0; ci < list.length && !cand; ci++) if (list[ci].background || FP.backdrop(list[ci].id)) cand = list[ci]; onFirst(cand || false, '', destaques(list)); }
             ctx.settle();
         }).catch(function () {
             fin();
@@ -771,11 +813,18 @@
             if (tab === 'Início') { hero = el('div', 'fp-hero'); fillHero(hero, null, ctx); body.appendChild(hero); if (s.id === 'disney') body.appendChild(brandTiles(bar)); }   // o «Continuar a ver» fica só no Início da app, não nas páginas de serviço
             var heroDone = false;
             var isBrand = s.id === 'disney' && !!brandId(tab), subDone = false;
-            function showHero(m, label) { if (heroDone) return; if (m) heroDone = true; fillHero(hero, m, ctx, label || ''); }
-            sectionsFor(s, tab, sub).forEach(function (sec) {
-                if (sec.filas) { body.appendChild(renderFilas(sec, ctx, hero && showHero)); return; }
+            function showHero(m, label, list) { if (heroDone) return; if (m) heroDone = true; fillHero(hero, m, ctx, label || ''); if (m && list && list.length > 1) rodaHero(hero, list, ctx); }
+            // o destaque é sempre da primeira fila; as outras só servem se essa falhar (antes ficava a que respondesse primeiro, e mudava de abertura para abertura)
+            var reserva = null, falhou = false;
+            function heroDa(n) {
+                if (!hero) return null;
+                if (n === 0) return function (m, l, list) { showHero(m, l, list); if (!m && !heroDone) { falhou = true; if (reserva) showHero.apply(null, reserva); } };
+                return function (m, l, list) { if (!m) return; if (falhou) showHero(m, l, list); else if (!reserva) reserva = [m, l, list]; };
+            }
+            sectionsFor(s, tab, sub).forEach(function (sec, n) {
+                if (sec.filas) { body.appendChild(renderFilas(sec, ctx, heroDa(n))); return; }
                 if (isBrand && !subDone && !sec.numbered) { subDone = true; var pk = subPicker(); body.appendChild(pk); subHost = { gen: my, body: body }; }   // a «Ordem cronológica» (Marvel) fica por cima; o seletor vem antes da grelha
-                body.appendChild(renderSection(sec, ctx, hero && showHero));
+                body.appendChild(renderSection(sec, ctx, heroDa(n)));
             });
             box.appendChild(body); page.appendChild(box);
         }

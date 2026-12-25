@@ -119,6 +119,7 @@ jobs:
           prova ronda-dez23 ronda_dez23.py BASE_OLD=http://localhost:8098   # Transferências no menu, pesquisa por ator, saída do «Fundo preto puro», «Marcar temporada como vista»
           prova linguas linguas.py   # interface em pt, en, es, fr e de (telemóvel 412 e Mac 1440): sem chaves por traduzir nem português escondido, sem transbordos, troca em Definições sem recarregar; grava capturas
           prova inicio-imagem inicio_imagem.py   # telemóvel: a imagem do destaque chega ao texto
+          prova servico-destaque servico_destaque.py   # o destaque dos serviços roda; a foto com as cores dela
           prova servico-voltar servico_voltar.py   # Voltar numa marca do Disney+ leva ao Início do serviço
           prova pesquisa-junta pesquisa_junta.py   # os resultados aparecem todos de uma vez
           prova pesquisa-tmdb pesquisa_tmdb.py BASE_OLD=http://localhost:8098   # pesquisa em português pelo addon TMDB (de mentira): «a besta» acha a de 2022, o ano desambigua; capturas antes (main) x depois
