@@ -5,7 +5,7 @@ name: Mac buffer teste (sem publicar)
 on:
   workflow_dispatch:
   push:
-    branches: [buffer-4k]
+    branches: [buffer-4k, 'mac-buffer-run-**']
 
 permissions:
   contents: read
@@ -29,10 +29,10 @@ jobs:
           ./mac/build.sh 2>&1 | tee build.log
       - name: Vídeo de débito alto
         run: |
-          brew install ffmpeg > /dev/null 2>&1 || brew install ffmpeg
+          command -v ffmpeg >/dev/null || { python3 -m venv /tmp/ve && /tmp/ve/bin/pip -q install imageio-ffmpeg && mkdir -p /tmp/bin && ln -sf "$(/tmp/ve/bin/python -c 'import imageio_ffmpeg as f; print(f.get_ffmpeg_exe())')" /tmp/bin/ffmpeg; export PATH="/tmp/bin:$PATH"; }
           mkdir -p /tmp/srv && cd /tmp/srv
-          ffmpeg -loglevel error -f lavfi -i testsrc2=size=1920x1080:rate=24 -f lavfi -i sine=frequency=440:sample_rate=48000 -t 8 -c:v libx264 -preset ultrafast -pix_fmt yuv420p -b:v 60M -minrate 60M -maxrate 60M -bufsize 60M -x264-params nal-hrd=cbr -c:a aac p8.mkv
-          ffmpeg -loglevel error -stream_loop 12 -i p8.mkv -c copy -t 100 alto.mkv && rm p8.mkv
+          ffmpeg -loglevel error -f lavfi -i testsrc2=size=1920x1080:rate=24 -f lavfi -i sine=frequency=440:sample_rate=48000 -t 8 -c:v libx264 -preset ultrafast -pix_fmt yuv420p -b:v 27M -minrate 27M -maxrate 27M -bufsize 27M -x264-params nal-hrd=cbr -c:a aac p8.mkv
+          ffmpeg -loglevel error -stream_loop 29 -i p8.mkv -c copy -t 230 alto.mkv && rm p8.mkv
           ls -l alto.mkv
           cd "$GITHUB_WORKSPACE"
       - name: Medir o arranque
@@ -45,11 +45,11 @@ jobs:
           run_one() {   # $1 = rótulo, $2 sem uso, $3 = queda (s; 0 = sem quedas)
             rm -f /tmp/frameplay-player.log
             defaults delete FramePlay 2>/dev/null || true
-            python3 "$GITHUB_WORKSPACE/tools/android-subs-test/latencia.py" 8030 /tmp/srv 300 25000000 20 $3 > /dev/null 2>&1 &
+            python3 "$GITHUB_WORKSPACE/tools/android-subs-test/latencia.py" 8030 /tmp/srv 300 10000000 40 $3 > /dev/null 2>&1 &
             SRV=$!; sleep 1
-            FP_NET_CACHE=${4:-3000} $APP --gf-test-play http://127.0.0.1:8030/alto.mkv - > /tmp/telas/app-$1.log 2>&1 &
+            $( [ -n "$5" ] && echo env FP_PREFETCH_KB=$5 || echo env ) FP_NET_CACHE=${4:-3000} $APP --gf-test-play http://127.0.0.1:8030/alto.mkv - > /tmp/telas/app-$1.log 2>&1 &
             APID=$!; RSS=0
-            for i in $(seq 1 80); do sleep 1; r=$(ps -o rss= -p $APID 2>/dev/null | tr -d ' '); [ -n "$r" ] && [ "$r" -gt "$RSS" ] && RSS=$r; done
+            for i in $(seq 1 140); do sleep 1; r=$(ps -o rss= -p $APID 2>/dev/null | tr -d ' '); [ -n "$r" ] && [ "$r" -gt "$RSS" ] && RSS=$r; done
             python3 - "$1" "$((RSS/1024))" <<'PY'
           import re, sys
           lab, rss = sys.argv[1], sys.argv[2]
@@ -82,10 +82,11 @@ jobs:
             kill $APID $SRV 2>/dev/null || true; sleep 3
           }
           for rep in 1 2; do
-            run_one semquedas-c3000-$rep - 0 3000
-            run_one semquedas-c8000-$rep - 0 8000
-            run_one quedas4-c3000-$rep - 4 3000
-            run_one quedas4-c8000-$rep - 4 8000
+            run_one quedas9-c3000-$rep - 9 3000
+            run_one quedas9-c8000-$rep - 9 8000
+            run_one quedas9-c12000-$rep - 9 12000
+            run_one quedas9-c3000-p64-$rep - 9 3000 65536
+            run_one quedas9-c3000-p256-$rep - 9 3000 262144
           done
           cat /tmp/telas/resumo.txt
       - name: Guardar o resumo
