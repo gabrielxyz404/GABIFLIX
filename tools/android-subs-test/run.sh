@@ -861,7 +861,7 @@ sleep 14; pause; show_controls; click "Legendas"; sleep 1
 [ "$P" = tv ] && { key DPAD_RIGHT; for t in 1 2 3 4; do [ "$(dump | python3 tools/android-subs-test/ui.py nav "Sincronizar automaticamente")" = HERE ] && break; key DPAD_UP; done; }
 click "Sincronizar automaticamente"; sleep 2; snap 45-outro-sincronizar
 glog | grep -q 'não analisa, o vídeo parece ser outro' || { note "FALHA OUTRO: foi sincronizar em vez de avisar"; OVFAIL=1; }
-glog | grep -q 'decisão=análise' && { note "FALHA OUTRO: analisou o áudio sozinho"; OVFAIL=1; }
+glog | sed -n '/=== OUTRO ===/,$p' | grep -q 'decisão=análise' && { note "FALHA OUTRO: analisou o áudio sozinho"; OVFAIL=1; }
 if [ "$P" = tel ]; then
   adb shell am force-stop $PKG; sleep 1; adb logcat -c
   adb shell am start -n $PKG/.PlayerActivity --es url "http://10.0.2.2:8000/outro.mkv" --esa subs "http://10.0.2.2:8000/outro-pt1.srt,http://10.0.2.2:8000/outro-pt2.srt,http://10.0.2.2:8000/outro-pt3.srt" --es gfTrFake 1
