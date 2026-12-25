@@ -104,6 +104,8 @@ final class TvImages {
             else size = wPx <= 185 ? "w185" : wPx <= 342 ? "w342" : wPx <= 500 ? "w500" : wPx <= 780 ? "w780" : "original";
             return m.group(1) + size + m.group(3);
         }
+        // JustWatch: o mesmo endereço também dá WebP, com cerca de metade do peso do JPEG (o AVIF só abre a partir do Android 12, por isso não se usa na TV)
+        if (url.startsWith("https://images.justwatch.com/") && url.endsWith("/img")) return url + ".webp";
         if (url.startsWith("https://images.metahub.space/") && url.contains("/large/")) {
             if (backdrop ? wPx <= 1300 : wPx <= 450) return url.replace("/large/", "/medium/");
         }
