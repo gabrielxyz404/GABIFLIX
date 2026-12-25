@@ -1,0 +1,193 @@
+OK    instalação silenciosa sem pedir administrador  [(0, 14)]
+OK    atalho no menu Iniciar
+OK    o instalador escolheu a arquitetura certa  [['win-arm64']]
+OK    abre o site publicado (primeira abertura)
+OK    abre o site publicado (segunda abertura)
+OK    primeiro arranque: cerca de 80 % do ecrã, centrada  [((82, 72, 860, 576), (1024, 720))]
+OK    a UI reconhece a app de Windows e tem a ponte  [{'app': 'mac', 'win': True, 'ponte': 'object', 'v': 5, 'w': 1028, 'h': 780, 'dpr': 1, 'fs': True}]
+OK    entrar com a conta FramePlay (servidor de imitação)  [#/perfis]
+OK    escolher o perfil leva ao Início  [#/]
+OK    página #/servico/netflix desenha
+OK    #/servico/netflix: nada clicável por baixo dos botões do Windows  [[]]
+OK    página #/detail/movie/tt0816692 desenha
+OK    #/detail/movie/tt0816692: nada clicável por baixo dos botões do Windows  [[]]
+OK    folha das fontes: nada clicável por baixo dos botões do Windows  [[]]
+OK    página #/detail/series/tt0944947 desenha
+OK    #/detail/series/tt0944947: nada clicável por baixo dos botões do Windows  [[]]
+OK    página #/search desenha
+OK    #/search: nada clicável por baixo dos botões do Windows  [[]]
+OK    página #/library desenha
+OK    #/library: nada clicável por baixo dos botões do Windows  [[]]
+OK    página #/surpresa desenha
+OK    #/surpresa: nada clicável por baixo dos botões do Windows  [[]]
+OK    página #/settings desenha
+OK    #/settings: nada clicável por baixo dos botões do Windows  [[]]
+FALHA a prova não rebentou  [playwright._impl._errors.TimeoutError: Page.click: Timeout 30000ms exceeded.
+Call log:
+  - waiting for locator("[data-fp=set-diag]")
+
+el_owner.py", line 394, in finish
+    raise e from None
+  File "C:\hostedtoolcache\windows\Python\3.12.10\x64\Lib\site-packages\playwright\_impl\channel_owner.py", line 353, in finish
+    result = await zone.run_async(lambda: awaitable)
+             ^^^^^^^^^^^^^^^^]
+OK    estado no momento: FramePlay.exe vivo
+OK    conteúdo a 125 % sem barra horizontal  [[1.25, 676, 676]]
+OK    conteúdo a 150 % sem barra horizontal  [[1.5, 563, 563]]
+OK    botão fechar fecha a app
+OK    sem internet: ecrã próprio com «Tentar de novo»
+OK    a ponte aceita a fonte (FP.player.play)
+OK    toca o vídeo público por HTTP  [{'t': '9497', 'len': '1500006', 'tocar': 'True', 'video': 'h264 1280x720', 'audio': 'a52  1c', 'faixaAudio': '1', 'faixasAudio': '2', 'legenda': '-1', 'legendas': '0', 'falas': '28', 'comandos': 'escondidos', 'volume': '100', 'rate': '1', 'descodificados': '292', 'mostrados': '178', 'perdidos': '0', 'som': '363', 'buffersSom': '0'}]
+OK    a camada dos comandos está no leitor  [['http://127.0.0.1:8099/ui/index', 'about:blank']]
+OK    os comandos somem sozinhos  [escondidos]
+OK    com os comandos escondidos a camada não tem temporizadores nem animações
+OK    mexer o rato mostra-os
+OK    teclado: volume e velocidade  [('105', '1.25')]
+OK    teclado: espaço pausa  [False]
+OK    três toques em +10 s somam um só salto (o seek rápido cai na chave anterior)  [(33646, 64656)]
+OK    clicar a meio da barra vai para o meio  [('753302', '1500006')]
+OK    pausa  [('20914', '20914')]
+OK    avançar para os 5 minutos  [298739]
+OK    «em uso»: a conta fica a saber que este PC está a ver (Real-Debrid)  [['playingStart', 'playingBeat']]
+OK    fechar grava o ponto na conta pelas regras da web (datastorePut)  [('progresso entregue: 302 s de 1500', 302000)]
+OK    «em uso»: ao fechar o leitor liberta  [['playingStart', 'playingBeat', 'playingStop']]
+OK    continua do ponto guardado  [('299999', 302000)]
+OK    4K HEVC 10 bits: abre e descodifica  [{'t': '6571', 'len': '20000', 'tocar': 'True', 'video': 'hevc 3840x2160', 'audio': 'a52  6c,eac3 6c,dts  6c,trhd 6c', 'faixaAudio': '1', 'faixasAudio': '5', 'legenda': '5', 'legendas': '3', 'falas': '0', 'comandos': 'escondidos', 'volume': '100', 'rate': '1', 'descodificados': '380', 'mostrados': '158', 'perdidos': '0', 'som': '302', 'buffersSom': '0'}]
+OK    escolher entre as 4 faixas de áudio (AC3, E-AC3, DTS, TrueHD)  [[('AC3', '1', '696', '0'), ('E-AC3', '2', '927', '0'), ('DTS', '3', '1591', '0'), ('TrueHD', '4', '8362', '0')]]
+OK    escolher legendas embutidas (SRT e ASS)  [['5', '6']]
+OK    carregar uma legenda externa por HTTP (desenhada pela app)  [('30', '-1')]
+OK    AV1 10 bits: descodifica  [{'t': '5455', 'len': '12008', 'tocar': 'True', 'video': 'av01 1920x1080', 'audio': 'Opus 1c', 'faixaAudio': '1', 'faixasAudio': '2', 'legenda': '-1', 'legendas': '0', 'falas': '9', 'comandos': 'escondidos', 'volume': '100', 'rate': '1', 'descodificados': '290', 'mostrados': '131', 'perdidos': '0', 'som': '430', 'buffersSom': '0'}]
+OK    a app continua aberta depois do leitor
+OK    informações do PC: dizem o último vídeo e a descodificação, sem título  [soft Hyper-V Video
+HDR: o ecrã não tem
+Memória: 16.0 GB (12.3 GB livres); FramePlay.exe usa 44 MB
+Processadores: 4
+WebView2 159.0.4402.55
+Último vídeo: av01 1920x1080; descodificação por hardware: não]
+OK    capítulo «Intro»: aparece «Saltar abertura»  [Saltar abertura  ⏭]
+OK    saltar leva ao fim da abertura  [43327]
+OK    menu de áudio: língua e formato, sem «Track»  [['Desativado', 'Português · AC3 1.0', 'Inglês · AC3 1.0']]
+OK    a meio do episódio acha o seguinte e a fonte igual  [próximo episódio: T1E2 fontes=1 igual=sim]
+OK    nos créditos (capítulo): cartão «Próximo episódio em N s»  [Próximo episódio em 7 sT1 · E2  —  O segundoCancelar▶  Ver agora]
+OK    a contagem acaba e abre o episódio seguinte  [('5242', '300006')]
+OK    «Reportar um problema» envia sem endereços  [FramePlay 2.6 | REPORTE | Windows
+PEDIDO PELO UTILIZADOR (menu de legendas)
+título tt5000000:1:2 «Série de prova · T1 E2»
+posição 5 s de 300 s | a tocar=True
+legenda: faixa -1 | atraso 0 ms | áudio faixa 1
+perfil=- lingua= audio=
+rede: ficheiro=142 M]
+OK    link morto: passa à fonte de reserva e toca  [(True, '8812', 'deo=h264 1280x720 audio=a52  1c,a52  1c faixaAudio=1 faixasAudio=3 legenda=-1 legendas=0 falas=0 comandos=escondidos volume=100 rate=1 descodificados=276 mostrados=167 perdidos=0 som=343 buffersSom=0\n')]
+OK    os registos não têm endereços de vídeo
+OK    motor: entrega as legendas do addon
+OK    motor: acerta sozinho uma legenda 3 s atrasada  [({'atraso': '-3040', 'uso': 'x:0', 'n': '1', 'motor': 'vivo', 'abertura': '-'}, 15)]
+OK    motor: um só processo auxiliar  [1]
+OK    «Sincronizar pela fala»: volta a acertar por cima do ajuste à mão  [('Legenda sincronizada (−3,0 s)', {'atraso': '-3030', 'uso': 'x:0', 'n': '1', 'motor': 'vivo', 'abertura': '-'})]
+OK    motor: morre ao fechar o leitor
+OK    motor: ao reabrir, o acerto guardado sem voltar a ouvir  [{'atraso': '-3030', 'uso': 'x:0', 'n': '1', 'motor': 'vivo', 'abertura': '-'}]
+OK    motor: entre três legendas fica com a certa  [({'atraso': '90', 'uso': 'x:1', 'n': '3', 'motor': 'vivo', 'abertura': '-'}, ['1.srt', '2.srt', '3.srt'])]
+OK    motor: morre se a app cair  [(1, 0)]
+OK    motor: nenhum endereço no registo
+OK    textos em en: menu das legendas  [Off
+Portuguese (Portugal) 1
+Manual adjustment
+−10 s
+−5 s
+−1 s
++1 s
++5 s
++10 s
+Reset
+Delay: 0.0 s · − earlier, + later
+Text size (− and + keys)
+Small
+Normal
+Large
+Very large
+Report a problem…
+FramePlay 2.6]
+OK    textos em en: painel e comandos  [Sync subtitles
+Subtitle delay: 0.0 s
+Sync by speech
+Listens to the film and syncs the subtitles by itself.
+
+Subtitles AFTER the speech (move earlier):
+
+−30 s
+−5 s
+−1 s
+
+Subtitles BEFORE the speech (move later):
+
++1 s
++5 s
++30 s
+−0.1 s
++0.1 s
+−0.5 s
++0.5 s
+Reset
+Hold the button to repeat (it speeds up). Arrows choose, Enter applies, Esc closes.
+CloseSync
+Subtitles
+Audio
+Screen: Normal
+Full screen]
+OK    textos em en: nada por traduzir  [['FramePlay 2.6']]
+OK    textos em de: menu das legendas  [Aus
+Portugiesisch (Portugal) 1
+Manuell anpassen
+−10 s
+−5 s
+−1 s
++1 s
++5 s
++10 s
+Zurücksetzen
+Versatz: 0,0 s · − früher, + später
+Schriftgröße (Tasten − und +)
+Klein
+Normal
+Groß
+Sehr groß
+Problem melden…
+FramePlay 2.6]
+OK    textos em de: painel e comandos  [Untertitel abgleichen
+Untertitel-Versatz: 0,0 s
+Nach Sprache abgleichen
+Hört den Film und passt die Untertitel selbst an.
+
+Untertitel NACH der Sprache (vorziehen):
+
+−30 s
+−5 s
+−1 s
+
+Untertitel VOR der Sprache (verzögern):
+
++1 s
++5 s
++30 s
+−0,1 s
++0,1 s
+−0,5 s
++0,5 s
+Zurücksetzen
+Taste gedrückt halten zum Wiederholen (wird schneller). Pfeile wählen, Enter übernimmt, Esc schließt.
+SchließenAbgleiche]
+OK    textos em de: nada por traduzir  [['FramePlay 2.6']]
+FALHA tradução: a definição aparece no Windows
+OK    tradução: as primeiras falas chegam ao leitor  [primeiras 36 falas prontas em 6.3 s]
+OK    tradução: completa, com os tempos da inglesa, e ligada sozinha  [{'atraso': '0', 'uso': 'x:1', 'n': '2', 'motor': 'vivo', 'abertura': '-'}]
+OK    tradução: no fim o processo dela acaba e a memória volta  [1]
+OK    tradução: ao reabrir não volta a traduzir
+OK    tradução para espanhol: completa e ligada sozinha  [{'atraso': '0', 'uso': 'x:1', 'n': '2', 'motor': 'vivo', 'abertura': '-'}]
+OK    tradução para francês: completa e ligada sozinha  [{'atraso': '0', 'uso': 'x:1', 'n': '2', 'motor': 'vivo', 'abertura': '-'}]
+OK    tradução para alemão: completa e ligada sozinha  [{'atraso': '0', 'uso': 'x:1', 'n': '2', 'motor': 'vivo', 'abertura': '-'}]
+OK    tradução para italiano: completa e ligada sozinha  [{'atraso': '0', 'uso': 'x:1', 'n': '2', 'motor': 'vivo', 'abertura': '-'}]
+OK    tradução: «Traduzir do inglês» no menu das legendas
+OK    tradução: fechar o leitor acaba com tudo  [0]
+OK    tradução: nenhum endereço no registo  [[]]
+OK    atualização com o ficheiro alterado é recusada
+OK    atualização dentro da app: descarrega, confere, instala e volta a abrir  [('2.6.48.0', '2.6.49.0', 1)]
+OK    desinstalar tira a app e o atalho
