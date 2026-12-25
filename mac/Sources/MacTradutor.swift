@@ -81,6 +81,13 @@ final class MacTradutor {
     /// depois da procura nos addons: se não há PT, traduz já
     func start() { launch(forced: false) }
 
+    /// as legendas do título são de outro vídeo (SubtitleSync.otherVideo): só a inglesa do próprio ficheiro (ou a do hash) serve
+    private var otherFlag = false
+    private var isOther: Bool { lock.lock(); defer { lock.unlock() }; return otherFlag }
+    func markOther() { lock.lock(); otherFlag = true; lock.unlock() }
+    /// não há outra fonte certa: traduz já a inglesa que vem no ficheiro
+    func otherVideo() { markOther(); host.log("tradução no aparelho: as PT não batem com o vídeo"); launch(forced: true) }
+
     /// a pessoa pediu: traduz mesmo que haja PT, sem esperar por ninguém
     func request() {
         lock.lock(); manualFlag = true; lock.unlock()
@@ -183,7 +190,7 @@ final class MacTradutor {
         var ids: [(String, SubTranslate.Source)] = [("emb", .embedded)]
         for f in en { ids.append(((f.hashMatch ? "h:" : "c:") + f.url, f.hashMatch ? .hash : .consensus)) }
         for (id, src) in ids {
-            if forced && src == .consensus { continue }
+            if (forced || isOther) && src == .consensus { continue }
             if let srt = TradutorCache.get(dir, TradutorCache.key(title: title, file: file, enId: id, engineId: engineId)) {
                 r.srt = srt; r.cached = true; r.source = src; r.hashMatch = src != .consensus
                 r.totalMs = Int(Date().timeIntervalSince(t0) * 1000)
@@ -232,6 +239,7 @@ final class MacTradutor {
         if enText == nil { host.log("tradução no aparelho: sem inglesa embutida (\(why1))") }
         if gone() { return }
         if needless(forced) { end("nao_precisa", r, "há legenda PT", t0); return }
+        if enText == nil && isOther { end("outro_video", r, "as legendas do título não são deste vídeo e a inglesa do ficheiro não se lê (\(why1))", t0); return }
         if enText == nil && !forced {
             var texts: [(String, String)] = [], starts: [[Int64]] = []
             for f in en where !f.hashMatch && texts.count < 3 {

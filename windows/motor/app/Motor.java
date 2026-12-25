@@ -393,7 +393,7 @@ public final class Motor {
             }
             trFalas = r.translated;
             traduzidaMeia = r.partial;
-            if (!r.partial) enviar("m", "traduzida", "ficheiro", traduzida.file.getAbsolutePath(), "lingua", lingua, "id", hash != null ? hash : String.valueOf(nome));   // completa: a app guarda-a na conta
+            if (!r.partial) enviar("m", "traduzida", "ficheiro", traduzida.file.getAbsolutePath(), "lingua", lingua, "id", (outroVideo ? "!" : "") + (hash != null ? hash : String.valueOf(nome)));   // completa: a app guarda-a na conta
             if (!r.partial) CrashReporter.analise("traducao_aparelho", "ok", r.source.label, 1.0, 0, 0, "traducao", null, dur, 1, TradutorFlow.reportBody(r, null, 0).replace("nativo arm64", "nativo Windows"));
         }
         private void gravar(SubtitleSync.Cand c) {
