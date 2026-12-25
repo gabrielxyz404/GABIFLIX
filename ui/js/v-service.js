@@ -181,7 +181,7 @@
         img.onload = function () { b.classList.add('img-ready'); if (ctx.vis) ctx.vis.unwatch(b); if (ahead && img.decode) img.decode().catch(function () {}); };   // descodificada antes de entrar no ecrã: a rolagem não paga a descodificação
         img.onerror = function () { img.remove(); b.classList.add('no-img'); if (ctx.vis) ctx.vis.unwatch(b); };
         var src = m.poster;
-        if (ctx.wide) { var fundo = m.background || FP.backdrop(m.id, 'small'); if (fundo && fundo !== src) { src = fundo; if (m.poster) { var fail = img.onerror; img.onerror = function () { img.onerror = fail; img.src = m.poster; }; } } }
+        src = FP.leve(src);
         if (src) { if (ahead) img.setAttribute('data-src', src); else img.src = src; if (ctx.vis) ctx.vis.watch(b); } else b.classList.add('no-img');
         b.appendChild(img);
         b.appendChild(el('span', 'fp-poster-name', m.name || ''));
@@ -289,7 +289,7 @@
     }
     // o destaque roda de 8 em 8 s, só enquanto se vê e sem ninguém a mexer nele; no telemóvel também se desliza com o dedo. A troca espera pela imagem nova: a antiga fica por baixo até lá
     function rodaHero(hero, list, ctx) {
-        var i = 0, timer = 0, visto = true, toque = null, pedido = 0, prontas = {}, calmo = w.matchMedia && w.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        var i = 0, timer = 0, visto = true, toque = null, pedido = 0, prontas = {}, feitas = {}, anda = null, calmo = w.matchMedia && w.matchMedia('(prefers-reduced-motion: reduce)').matches;
         function parado() {
             var ae = document.activeElement;
             return document.hidden || !visto || toque || !!hero.querySelector('.fp-hero-actions:hover') && w.matchMedia('(hover: hover)').matches || (ae && hero.contains(ae) && ae.matches(':focus-visible'));
@@ -299,18 +299,41 @@
         function foto(m) {
             return prontas[m.id] || (prontas[m.id] = new Promise(function (sim, nao) {
                 var im = el('img', 'fp-hero-bg'); im.alt = ''; im.draggable = false; im.decoding = 'async';
-                im.onload = function () { (im.decode ? im.decode() : Promise.resolve()).then(function () { sim(im); }, function () { sim(im); }); };
-                im.onerror = nao; im.src = m.background || FP.backdrop(m.id);
+                im.onload = function () { (im.decode ? im.decode() : Promise.resolve()).then(ja, ja); function ja() { feitas[m.id] = im; sim(im); } };
+                var de = m.background || FP.backdrop(m.id), hd = FP.fotoDe(m); im.onerror = function () { if (im.getAttribute('src') !== de) { im.src = de; FP.foca(im, m, de); } else nao(); }; im.src = hd || FP.leve(de); FP.foca(im, m, hd);
             }));
         }
         // as vizinhas (a seguinte e a anterior) ficam prontas antes de alguém deslizar
         function prepara() { if (!ctx.alive() || list.length < 2) return; var nada = function () {}; foto(list[(i + 1) % list.length]).then(function () { if (ctx.alive()) foto(list[(i - 1 + list.length) % list.length]).catch(nada); }, nada); }
-        function vai(n) {
+        // telemóvel: a foto e o nome de cada título andam sempre juntos, como uma folha; ao deslizar seguem o dedo, e a troca sozinha faz o mesmo movimento
+        function folha() { return [].slice.call(hero.querySelectorAll('.fp-hero-bg, .fp-hero-inner')).filter(function (e) { return !e._lado; }); }
+        function poe(els, x) { els.forEach(function (e) { e.style.transform = x ? 'translate3d(' + x + 'px,0,0)' : ''; }); }
+        function monta(n, dir) {
+            var im = feitas[list[n].id], tmp = el('div'); if (!im) return null;
+            fillHero(tmp, list[n], ctx, '', im); im.style.transition = 'none';
+            var els = [im, tmp.querySelector('.fp-hero-inner')]; hero.classList.add('is-troca');
+            els.forEach(function (e) { e._lado = 1; }); poe(els, dir * hero.offsetWidth); els.forEach(function (e) { hero.appendChild(e); });
+            return { n: n, dir: dir, els: els };
+        }
+        function desmonta(v) { if (v) v.els.forEach(function (e) { e._lado = 0; e.remove(); }); }
+        function leva(els, de, para, ms) { poe(els, para); if (!calmo && els[0].animate) els.forEach(function (e) { e.animate([{ transform: 'translate3d(' + de + 'px,0,0)' }, { transform: 'translate3d(' + para + 'px,0,0)' }], { duration: ms, easing: 'cubic-bezier(0.22, 0.7, 0.2, 1)' }); }); }
+        // acaba já o movimento que estiver a meio (alguém voltou a tocar)
+        function acaba() { if (anda) { var f = anda; anda = null; clearTimeout(f.t); f.fim(); } }
+        function passa(n, dir, dx, v) {
+            acaba(); v = v || monta(n, dir); if (!v) return;
+            var W = hero.offsetWidth, sai = folha(), ms = calmo ? 0 : Math.max(160, 340 * (1 - Math.abs(dx) / W)); i = n;
+            sai.forEach(function (e) { if (e.classList.contains('fp-hero-bg')) e.classList.add('is-velha'); });
+            leva(sai, dx, -dir * W, ms); leva(v.els, dir * W + dx, 0, ms);
+            anda = { fim: function () { sai.forEach(function (e) { e.remove(); e.style.transform = ''; }); v.els.forEach(function (e) { e._lado = 0; }); arma(); prepara(); } };
+            anda.t = setTimeout(acaba, ms + 20);
+        }
+        function vai(n, sentido) {
             if (!ctx.alive()) return;
             var eu = ++pedido, m, limite; n = (n + list.length) % list.length; m = list[n];
             limite = setTimeout(function () { if (eu === pedido) { pedido++; arma(); } }, 6000);
             foto(m).then(function (im) {
                 clearTimeout(limite); if (eu !== pedido || !ctx.alive() || !hero.isConnected) return;
+                if (flatUi()) { if (n === i) arma(); else passa(n, sentido || 1, 0); return; }
                 var velha = hero.querySelector('.fp-hero-bg:not(.is-velha)'); i = n; if (velha === im) { arma(); return; }
                 fillHero(hero, m, ctx, '', im);
                 if (velha) { velha.classList.add('is-ready', 'is-velha'); hero.insertBefore(velha, hero.firstChild); setTimeout(function () { if (velha.classList.contains('is-velha')) velha.remove(); }, 700); }
@@ -320,13 +343,30 @@
                 if (eu === pedido && list.length > 1) arma();
             });
         }
-        hero.addEventListener('touchstart', function (e) { toque = e.touches.length === 1 ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null; }, { passive: true });
-        hero.addEventListener('touchend', function (e) {
-            var t = toque, c = e.changedTouches[0]; toque = null; if (!t || !c) return;
+        var lado = null;   // a folha vizinha, montada enquanto o dedo desliza
+        function larga(fica) {
+            var t = toque; toque = null; if (!t || !t.anda) return null;
+            if (fica) { var v = lado; lado = null; leva(folha(), t.dx, 0, 220); if (v) { leva(v.els, v.dir * hero.offsetWidth + t.dx, v.dir * hero.offsetWidth, 220); setTimeout(function () { desmonta(v); }, 230); } arma(); }
+            return t;
+        }
+        hero.addEventListener('touchstart', function (e) { acaba(); toque = e.touches.length === 1 ? { x: e.touches[0].clientX, y: e.touches[0].clientY, dx: 0, h: Date.now() } : null; }, { passive: true });
+        hero.addEventListener('touchmove', function (e) {
+            var t = toque, c = e.touches[0]; if (!t || !c || !flatUi() || list.length < 2) return;
             var dx = c.clientX - t.x, dy = c.clientY - t.y;
-            if (Math.abs(dx) > 48 && Math.abs(dx) > 1.6 * Math.abs(dy)) { clearTimeout(timer); vai(dx < 0 ? i + 1 : i - 1); }
+            if (!t.anda) { if (Math.abs(dx) < 8 || Math.abs(dx) < 1.3 * Math.abs(dy)) return; t.anda = true; pedido++; clearTimeout(timer); }
+            var dir = dx < 0 ? 1 : -1, W = hero.offsetWidth;
+            if (!lado || lado.dir !== dir) { desmonta(lado); lado = monta((i + dir + list.length) % list.length, dir); }
+            t.dx = lado ? dx : dx * 0.25;   // a foto do lado ainda não chegou: a folha só cede um pouco
+            poe(folha(), t.dx); if (lado) poe(lado.els, dir * W + t.dx);
         }, { passive: true });
-        hero.addEventListener('touchcancel', function () { toque = null; }, { passive: true });
+        hero.addEventListener('touchend', function (e) {
+            var t = toque, c = e.changedTouches[0]; if (!t || !c) { toque = null; return; }
+            var dx = c.clientX - t.x, dy = c.clientY - t.y, dir = dx < 0 ? 1 : -1, W = hero.offsetWidth, forte = Math.abs(dx) > W * 0.22 || (Math.abs(dx) > 30 && Math.abs(dx) / Math.max(1, Date.now() - t.h) > 0.35);
+            if (!(forte && Math.abs(dx) > 1.3 * Math.abs(dy)) || list.length < 2) { larga(true); toque = null; return; }
+            clearTimeout(timer); var v = lado && lado.dir === dir ? lado : null, n = (i + dir + list.length) % list.length;
+            if (v) { toque = null; lado = null; pedido++; passa(n, dir, t.dx, v); } else { larga(true); toque = null; vai(n, dir); }
+        }, { passive: true });
+        hero.addEventListener('touchcancel', function () { larga(true); toque = null; }, { passive: true });
         if ('IntersectionObserver' in w) { var io = new IntersectionObserver(function (es) { visto = es[es.length - 1].isIntersecting; }, { threshold: 0.35 }); io.observe(hero); ctx.cleanups.push(function () { io.disconnect(); }); }
         ctx.cleanups.push(function () { clearTimeout(timer); });
         arma();
@@ -334,15 +374,15 @@
         if (primeira && !primeira.complete) { primeira.addEventListener('load', prepara, { once: true }); primeira.addEventListener('error', prepara, { once: true }); } else prepara();
     }
     function fillHero(hero, m, ctx, label, pronta) {
-        hero.innerHTML = ''; hero.classList.toggle('is-troca', !!pronta);
+        hero.replaceChildren(); hero.classList.toggle('is-troca', !!pronta);
         var flat = flatUi();
         var motif = el('div', 'fp-hero-motif'); motif.setAttribute('aria-hidden', 'true'); hero.appendChild(motif);
         var inner = null;
         if (pronta) { pronta.classList.remove('is-ready', 'is-velha'); hero.appendChild(pronta); void pronta.offsetWidth; pronta.classList.add('is-ready'); }
         else if (m) {
             var bg = el('img', 'fp-hero-bg'); bg.alt = ''; bg.draggable = false;
-            var src = m.background || FP.backdrop(m.id) || '';
-            bg.onerror = function () { bg.remove(); };
+            var hd = FP.fotoDe(m), src = hd || FP.leve(m.background || FP.backdrop(m.id) || '');
+            bg.onerror = function () { if (hd) { hd = ''; FP.foca(bg, m, ''); bg.src = FP.leve(m.background || FP.backdrop(m.id) || ''); } else bg.remove(); }; FP.foca(bg, m, hd);
             bg.onload = function () { bg.classList.add('is-ready'); if (inner && !flat) bakeGlass(hero, bg, inner, ctx); };
             bg.setAttribute('fetchpriority', 'high'); bg.decoding = 'async';
             bg.src = src;
@@ -549,7 +589,7 @@
         if (sec.id) row.setAttribute('data-fila', sec.id);
         if (sec.byGenre) { head = el('div', 'fp-grid-head'); head.appendChild(titleEl); row.appendChild(head); } else row.appendChild(titleEl);
         var track = el('div', sec.grid ? 'fp-poster-grid' : 'fp-row-track' + (sec.timeline ? ' fp-tl' : ''));
-        row.appendChild(track);
+        row.appendChild(track); if (!sec.grid) FP.pontas(track, row);
         for (var i = 0; i < (sec.grid ? 12 : 8); i++) { var ph = el('div', 'fp-poster'); track.appendChild(ph); if (ctx.vis) ctx.vis.watch(ph); }
         // as filas por género (muitas, quase todas abaixo do ecrã) só preenchem quando chegam perto; a altura é a mesma (os 8 espaços reservados têm o tamanho das capas)
         if (lazy && ctx.defer) ctx.defer(row, start); else start();
@@ -565,11 +605,9 @@
             if (sec.grid) { var gr = fillGrid(track, list, sec, ctx); if (head) genrePicker(head, titleEl, track, row, list, sec, gr, ctx); }
             else {
                 var frag = document.createDocumentFragment();
-                var pctx = ctx.s.id === 'prime' && !sec.top10 && !sec.numbered ? Object.assign({}, ctx, { wide: true }) : ctx;
-                if (pctx.wide) track.classList.add('is-wide');
                 list.slice(0, sec.top10 ? 10 : (sec.numbered ? 100 : ROW_MAX)).forEach(function (m, i) {
                     if ((sec.numbered || sec.top10) && (sec.timeline || !m.order)) m = Object.assign({}, m, { order: i + 1 });   // linha do tempo: 1, 2, 3… pelo que aparece (o «order» dos dados tem saltos)
-                    var p = posterEl(m, sec.numbered || sec.top10, pctx, true);
+                    var p = posterEl(m, sec.numbered || sec.top10, ctx, true);
                     if (sec.top10) { var wrap = el('div', 'fp-top10-item'); wrap.appendChild(el('span', 'fp-top10-num' + (i === 0 ? ' is-one' : ''), String(i + 1))); wrap.appendChild(p); frag.appendChild(wrap); }
                     else if (sec.timeline) {   // linha do tempo: ponto (vermelho filme, azul série) e ano da história por cima do cartaz, «Filme»/«Série» por baixo
                         var tl = el('div', 'fp-tl-item'), sr = m.type === 'series';
@@ -610,7 +648,7 @@
     function renderContinue(ctx) {
         var s = ctx.s, row = el('section', 'fp-row'); row.hidden = true;
         row.appendChild(el('h2', 'fp-row-title', FP.t('Continuar a ver')));
-        var track = el('div', 'fp-row-track'); row.appendChild(track);
+        var track = el('div', 'fp-row-track'); row.appendChild(track); FP.pontas(track, row);
         var items = FP.store.continueItems();
         if (!items.length) return row;
         ctx.busy++;

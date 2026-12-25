@@ -109,7 +109,7 @@ export function build(svc, pool, { today, brands = [], oscars = new Set() }) {
             if (list.length >= 10) break;
             if (m.type === type && m.poster && free(m)) { take(m); list.push(m); }
         }
-        if (list.length >= ROW_MIN) tops.push({ id: 'top10-' + type, title, top10: true, metas: list.map((m, i) => out(m, i === 0)) });
+        if (list.length >= ROW_MIN) tops.push({ id: 'top10-' + type, title, top10: true, metas: list.map((m, i) => out(m, i < (type === 'movie' ? 6 : 1))) });   // o destaque roda pelos primeiros do Top 10: sem a foto daqui, a app pedia a de 800 KB de outro sítio
     }
 
     // 2) destaque do topo: um título popular e bem visto, fora de todas as filas

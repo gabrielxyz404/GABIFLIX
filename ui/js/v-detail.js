@@ -330,7 +330,7 @@
             ph.heroKey = key; ph.heroOk = false; ph.heroPort = !!port;
             var pic = document.createElement('picture'), im = el('img', 'fp-d-hero-img fp-dp-img'), old = ph.heroCur;
             im.alt = ''; im.decoding = 'async'; im.setAttribute('fetchpriority', 'high');
-            if (port) { var so = document.createElement('source'); so.media = '(orientation: portrait)'; so.srcset = port; pic.appendChild(so); }
+            if (port) { var so = document.createElement('source'); so.media = '(orientation: portrait)'; so.srcset = FP.leve(port); pic.appendChild(so); }
             var fb = false;
             im.onload = function () {
                 if (ph && ph.heroCur === pic) ph.heroOk = true;
@@ -338,11 +338,11 @@
                 if (old && old.parentNode) setTimeout(function () { if (old.parentNode) old.remove(); }, 450);
             };
             im.onerror = function () {
-                if (!fb && back && port) { fb = true; var s = pic.querySelector('source'); if (s) s.remove(); im.src = back; return; }
+                if (!fb && back && port) { fb = true; var s = pic.querySelector('source'); if (s) s.remove(); im.src = FP.leve(back); return; }
                 pic.remove(); if (ph && ph.heroCur === pic) { ph.heroCur = null; ph.heroKey = ''; if (ph.heroNext) { ph.heroNext = false; phHero(); } }
             };
             pic.appendChild(im); ph.heroCur = pic; ph.hero.appendChild(pic);
-            im.src = back || port;
+            im.src = FP.leve(back || port);
         }
         function phTitleClass(n) { return 'fp-d-title fp-dp-title' + (n > 64 ? ' is-l3' : n > 44 ? ' is-l2' : n > 28 ? ' is-l1' : ''); }
         function phChips(vid) {
@@ -428,9 +428,9 @@
         }
         // cartazes: os 6 primeiros (as duas primeiras filas) pedem-se já; os outros só quando a grelha rola para perto (a ligação lenta não gasta largura de banda no que ninguém vê)
         function simImg(src, fallback, i, holder) {
-            var im = document.createElement('img'); im.alt = ''; im.decoding = 'async';
+            var im = document.createElement('img'); im.alt = ''; src = FP.leve(src); im.decoding = 'async';
             im.onload = function () { im.classList.add('is-ready'); };
-            im.onerror = function () { if (fallback && fallback !== im.getAttribute('src')) { var f = fallback; fallback = ''; im.src = f; return; } im.remove(); };
+            im.onerror = function () { if (fallback && fallback !== im.getAttribute('src')) { var f = fallback; fallback = ''; im.src = FP.leve(f); return; } im.remove(); };
             if (i < 6 || !('IntersectionObserver' in w)) { im.loading = 'lazy'; if (phTab === 'sim') im.setAttribute('fetchpriority', 'high'); im.src = src; return im; }   // lazy: com o painel escondido não pede nada (nem tira largura de banda à imagem principal)
             var io = new IntersectionObserver(function (es) { if (es.some(function (e) { return e.isIntersecting; })) { io.disconnect(); if (!dead) im.src = src; } }, { rootMargin: '240px' });
             io.observe(holder); return im;
@@ -624,14 +624,14 @@
             undoBox.appendChild(u); page.appendChild(undoBox); undoTimer = setTimeout(hideUndo, 7000);
         }
         function episodes(m, target, lib, wm) {
-            var wrap = el('div', 'fp-d-episodes'), by = {}, list = wm ? el('div', 'fp-dm-eps') : wrap;
+            var wrap = el('div', 'fp-d-episodes'), by = {}, list = wm ? FP.pontas(el('div', 'fp-dm-eps')) : wrap;
             (m.videos || []).forEach(function (v) { var sn = v.season == null ? 1 : v.season; (by[sn] = by[sn] || []).push(v); });
             var seasons = Object.keys(by).map(Number).sort(function (a, b) { if (a === 0) return 1; if (b === 0) return -1; return a - b; });
             if (!seasons.length) { wrap.appendChild(el('p', 'fp-d-line', FP.t('Nenhum episódio encontrado.'))); return wrap; }
             var cur = seasonPick[m.id]; if (cur == null || !by[cur]) cur = target && by[target.season] ? target.season : seasons[0];
             if (seasons.length > 1 && !seasonNames) loadSeasonNames().then(function () { if (seasonNames[m.id]) redraw(); });
             if (seasons.length > 1) {
-                var chips = el('div', 'fp-d-seasons');
+                var chips = FP.pontas(el('div', 'fp-d-seasons'));
                 seasons.forEach(function (n) {
                     var c = el('button', 'fp-d-season' + (n === cur ? ' is-active' : ''), n === 0 ? FP.t('Especiais') : FP.t('Temporada {n}', { n: n }) + (seasonName(m.id, n) ? ' \u00b7 ' + seasonName(m.id, n) : '')); c.type = 'button'; c.setAttribute('data-fp', 'season');
                     c.addEventListener('click', function () { seasonPick[m.id] = n; draw(); }); chips.appendChild(c);
@@ -711,7 +711,7 @@
         var warmed = {};
         function warmPosters(list) {
             if (!list || !list.length) return;
-            afterHero(function () { list.slice(0, 6).forEach(function (x) { if (!x.poster || warmed[x.poster]) return; warmed[x.poster] = 1; var i = new Image(); i.decoding = 'async'; i.src = x.poster; }); });
+            afterHero(function () { list.slice(0, 6).forEach(function (x) { if (!x.poster || warmed[x.poster]) return; warmed[x.poster] = 1; var i = new Image(); i.decoding = 'async'; i.src = FP.leve(x.poster); }); });
         }
         // o que é só preparação (cartazes, fotos) espera que a imagem principal da ficha tenha chegado (ou 5 s): numa ligação lenta nunca lhe tira largura de banda
         function afterHero(fn) {
@@ -743,7 +743,7 @@
         function simRow(cls) {
             var rail = el('section', 'fp-dm-rail is-simrail ' + cls); rail.setAttribute('aria-label', FP.t('Semelhantes'));
             rail.appendChild(el('h2', 'fp-dm-h', FP.t('Semelhantes').toUpperCase()));
-            var row = el('div', 'fp-dm-row'); fillSimRow(row);
+            var row = FP.pontas(el('div', 'fp-dm-row')); fillSimRow(row);
             rail.appendChild(row); return rail;
         }
         function ensureBg(m) {
@@ -758,7 +758,7 @@
             if (src && (!wImg || wSrc !== src)) {   // a mesma imagem entre redesenhos: não pisca
                 if (wImg) wImg.remove();
                 wSrc = src; var im = wImg = el('img', 'fp-dm-img'); im.alt = ''; im.decoding = 'async'; im.setAttribute('fetchpriority', 'high');
-                im.onload = function () { im.classList.add('is-ready'); }; im.onerror = function () { im.remove(); }; im.src = src;
+                im.onload = function () { im.classList.add('is-ready'); }; im.onerror = function () { im.remove(); }; im.src = FP.leve(src);
                 bgLayer.insertBefore(im, bgLayer.firstChild);
             }
         }
@@ -910,7 +910,7 @@
         function castRail(people, extra) {
             var rail = el('section', 'fp-dm-rail is-cast' + (extra || '')); rail.setAttribute('aria-label', 'Elenco');
             rail.appendChild(el('h2', 'fp-dm-h', 'ELENCO'));
-            var row = el('div', 'fp-dm-row fp-dm-people');
+            var row = FP.pontas(el('div', 'fp-dm-row fp-dm-people'));
             people.forEach(function (p) {
                 var it = el('button', 'fp-dm-person'); it.type = 'button'; it.setAttribute('data-fp', 'cast'); it.addEventListener('click', function () { FP.searchGo(p.name); }); it.appendChild(personAv(p, 'fp-dp-av fp-dm-av')); it.appendChild(el('span', 'fp-dm-pn', p.name)); if (p.role) it.appendChild(el('span', 'fp-dm-pr', p.role)); row.appendChild(it);
             });

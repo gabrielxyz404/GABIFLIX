@@ -42,7 +42,9 @@ jobs:
       - name: Mapa de géneros
         run: node --test tools/filtro-genero-test/generos.test.mjs
       - name: Filas da Início dos serviços (sem títulos repetidos)
-        run: node --test tools/filas-test/filas.test.mjs tools/destaques-test/destaques.test.mjs
+        run: |
+          node --test tools/filas-test/filas.test.mjs tools/destaques-test/destaques.test.mjs
+          python3 tools/fotos-test/fotos_test.py
       - name: Regra da «Surpresa» (mesmos casos da TV)
         run: node --test tools/surpresa-test/surpresa.test.js
 
@@ -120,6 +122,9 @@ jobs:
           prova linguas linguas.py   # interface em pt, en, es, fr e de (telemóvel 412 e Mac 1440): sem chaves por traduzir nem português escondido, sem transbordos, troca em Definições sem recarregar; grava capturas
           prova inicio-imagem inicio_imagem.py   # telemóvel: a imagem do destaque chega ao texto
           prova servico-destaque servico_destaque.py   # o destaque dos serviços roda; a foto com as cores dela
+          prova filas-pontas filas_pontas.py   # as pontas das filas desvanecem-se só onde há mais para ver
+          prova imagens-leves imagens_leves.py   # capas e fotos em WebP/AVIF, com o JPEG de sempre se falharem
+          prova foto-destaque foto_destaque.py   # a foto mais nítida e a cara enquadrada no telemóvel
           prova servico-voltar servico_voltar.py   # Voltar numa marca do Disney+ leva ao Início do serviço
           prova pesquisa-junta pesquisa_junta.py   # os resultados aparecem todos de uma vez
           prova pesquisa-tmdb pesquisa_tmdb.py BASE_OLD=http://localhost:8098   # pesquisa em português pelo addon TMDB (de mentira): «a besta» acha a de 2022, o ano desambigua; capturas antes (main) x depois

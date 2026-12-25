@@ -169,11 +169,43 @@
         if (eager) img.setAttribute('fetchpriority', 'high'); else img.loading = 'lazy';
         img.onload = function () { img.classList.add('is-ready'); };
         img.onerror = function () {
-            if (fallback && fallback !== img.getAttribute('src')) { var f = fallback; fallback = ''; img.src = f; return; }
+            if (fallback && fallback !== img.getAttribute('src')) { var f = fallback; fallback = ''; img.src = FP.leve(f); return; }
             img.remove();
         };
-        if (src) img.src = src; else img.remove();
+        if (src) img.src = FP.leve(src); else img.remove();
         return img;
+    };
+    /* As capas e as fotos do JustWatch vêm em JPEG, mas o mesmo endereço também as dá em formatos leves (medido: capa 62 KB, 23 KB em AVIF; foto do destaque 331 KB, 194 KB em WebP).
+       As fotos grandes ficam em WebP, porque em AVIF perdiam detalhe. O endereço de origem (o que se guarda na conta e o que a TV lê) nunca muda: só o que vai para o <img>.
+       O AVIF só se usa depois de este aparelho provar que o abre (fica anotado; até lá, WebP). */
+    var AVIF = false; try { AVIF = localStorage.getItem('fp.avif') === '1'; } catch (e) {}
+    (function () { if (AVIF) return; var t = new Image(); t.onload = function () { if (t.width === 1 || t.width === 2) { AVIF = true; try { localStorage.setItem('fp.avif', '1'); } catch (e) {} } };
+        t.src = 'data:image/avif;base64,AAAAIGZ0eXBhdmlmAAAAAGF2aWZtaWYxbWlhZk1BMUIAAADybWV0YQAAAAAAAAAoaGRscgAAAAAAAAAAcGljdAAAAAAAAAAAAAAAAGxpYmF2aWYAAAAADnBpdG0AAAAAAAEAAAAeaWxvYwAAAABEAAABAAEAAAABAAABGgAAAB0AAAAoaWluZgAAAAAAAQAAABppbmZlAgAAAAABAABhdjAxQ29sb3IAAAAAamlwcnAAAABLaXBjbwAAABRpc3BlAAAAAAAAAAIAAAACAAAAEHBpeGkAAAAAAwgICAAAAAxhdjFDgQ0MAAAAABNjb2xybmNseAACAAIAAYAAAAAXaXBtYQAAAAAAAAABAAEEAQKDBAAAACVtZGF0EgAKCBgANogQEAwgMg8f8D///8WfhwB8+ErK42A='; })();
+    var JW = /^(https:\/\/images\.justwatch\.com\/(poster|backdrop)\/\d+\/s\d+\/img)$/;
+    FP.leve = function (u) { var m = typeof u === 'string' && JW.exec(u); return m ? m[1] + (m[2] === 'poster' && AVIF ? '.avif' : '.webp') : u; };
+    // no telemóvel vê-se uma fatia ao alto: usa-se a foto mais nítida (hd) e o ponto que apanha as caras (fx, de 0 a 100), medidos por tools/fotos-destaque.py. No computador a foto vê-se toda: fica a de sempre
+    FP.fotoDe = function (m) { return (m && window.innerWidth <= 700 && /^https:\/\//.test(m.hd || '') && m.hd) || ''; };
+    FP.foca = function (im, m, foto) { im.style.objectPosition = foto && m && foto === m.hd && m.fx >= 0 && m.fx <= 100 ? m.fx + '% 25%' : ''; };
+    // se a versão leve falhar, volta-se ao JPEG de sempre antes de quem a pediu dar por ela
+    window.addEventListener('error', function (e) {
+        var t = e.target, m = t && t.tagName === 'IMG' && /^(https:\/\/images\.justwatch\.com\/.*\/img)\.(avif|webp)$/.exec(t.getAttribute('src') || '');
+        if (m) { e.stopImmediatePropagation(); t.src = m[1]; }
+    }, true);
+    /* As pontas de uma fila que desliza desvanecem-se (css/pontas.css) só do lado em que ainda há mais para ver. Quem diz o que se vê é o browser (a primeira e a última peça,
+       vistas de dentro da fila): nada corre a cada passo da rolagem nem se mede a página. As filas enchem-se depois de criadas, por isso as peças confirmam-se quando mudam. */
+    FP.pontas = function (fila, dona) {
+        if (!('IntersectionObserver' in window) || !('MutationObserver' in window)) return fila;
+        var a = null, z = null, io = null;
+        var onde = dona || fila; onde.classList.add(dona ? 'fp-pontas-cor' : 'fp-pontas');   // com «dona» (a secção de fundo liso) é um degradê por cima da fila; sem ela, uma máscara na própria fila
+        function escolhe() {
+            var x = fila.firstElementChild, y = fila.lastElementChild; if (x === a && y === z) return;
+            if (!io) io = new IntersectionObserver(function (es) {
+                es.forEach(function (e) { if (!e.rootBounds || !e.rootBounds.width) return; var falta = e.intersectionRatio < 0.97; if (e.target === a) onde.classList.toggle('tem-antes', falta); if (e.target === z) onde.classList.toggle('tem-depois', falta); });
+            }, { root: fila, rootMargin: '400px 0px', threshold: [0, 0.97] });
+            io.disconnect(); a = x; z = y; if (a) io.observe(a); if (z && z !== a) io.observe(z);
+        }
+        new MutationObserver(escolhe).observe(fila, { childList: true }); escolhe();
+        return fila;
     };
     FP.bigPoster = function (u) {
         return u ? u.replace(/(images\.justwatch\.com\/poster\/\d+\/)s\d+(\/img)/, '$1s718$2').replace(/(images\.metahub\.space\/poster\/)(small|medium)(\/)/, '$1large$3') : u;

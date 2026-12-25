@@ -1,0 +1,16 @@
+/* Filas que deslizam: as pontas desvanecem-se em vez de cortarem a capa a seco, só do lado em que ainda há mais para ver (as classes vêm de FP.pontas, em js/fp.js). */
+.fp-pontas { --ponta: 28px; }
+@media (min-width: 701px) { .fp-pontas { --ponta: 56px; } }
+.fp-pontas:is(.tem-antes, .tem-depois) {
+    -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 var(--pa, 0px), #000 calc(100% - var(--pd, 0px)), transparent 100%); mask-image: linear-gradient(90deg, transparent 0, #000 var(--pa, 0px), #000 calc(100% - var(--pd, 0px)), transparent 100%);
+}
+.fp-pontas.tem-antes { --pa: var(--ponta); }
+.fp-pontas.tem-depois { --pd: var(--ponta); }
+/* páginas dos serviços: o fundo é de uma só cor, por isso basta um degradê dessa cor por cima das pontas. Medido: a máscara duplicava o desenho ao deslizar no telemóvel; isto não custa nada */
+.fp-svcpage .fp-pontas-cor { position: relative; }
+.fp-svcpage .fp-pontas-cor::before, .fp-svcpage .fp-pontas-cor::after { content: ""; position: absolute; z-index: 2; bottom: 0; width: 28px; height: calc(100% - 2.1rem); opacity: 0; pointer-events: none; transition: opacity 0.2s ease-out; }
+.fp-svcpage .fp-pontas-cor::before { left: 0; background: linear-gradient(270deg, rgba(var(--sb-rgb), 0), rgb(var(--sb-rgb))); }
+.fp-svcpage .fp-pontas-cor::after { right: 0; background: linear-gradient(90deg, rgba(var(--sb-rgb), 0), rgb(var(--sb-rgb))); }
+.fp-svcpage .fp-pontas-cor.tem-antes::before, .fp-svcpage .fp-pontas-cor.tem-depois::after { opacity: 1; }
+@media (min-width: 701px) { .fp-svcpage .fp-pontas-cor::before, .fp-svcpage .fp-pontas-cor::after { width: 56px; } }
+@media (prefers-reduced-motion: reduce) { .fp-svcpage .fp-pontas-cor::before, .fp-svcpage .fp-pontas-cor::after { transition: none; } }

@@ -215,7 +215,6 @@ html .fp-svcpage { padding-top: calc(5.5rem + 1rem); }
     padding: 0 1rem 0.2rem;
 }
 .fp-svcpage .fp-row-track::-webkit-scrollbar { display: none; }
-.fp-svcpage .fp-row-track.is-wide { grid-auto-columns: clamp(11rem, calc(52 * var(--vw)), 15rem); }
 .fp-svcpage .fp-poster {
     aspect-ratio: 2 / 3;
     max-width: 100%;
@@ -224,7 +223,6 @@ html .fp-svcpage { padding-top: calc(5.5rem + 1rem); }
     background: linear-gradient(90deg, rgba(255,255,255,0.04), rgba(255,255,255,0.08) 50%, rgba(255,255,255,0.04));
     background-size: 200% 100%;
 }
-.fp-svcpage .is-wide .fp-poster { aspect-ratio: 16 / 9; }
 /* o brilho de carregamento: um pseudo-elemento com o mesmo degradê (2x a largura) que só desliza com transform, no compositor (antes animava background-position e repintava cada capa por carregar, quadro a quadro, no thread principal: trocar de aba no Mac ficava lento) */
 .fp-svcpage .fp-poster:not(.is-filled), .fp-svcpage .fp-poster.is-filled:not(.img-ready):not(.no-img) { position: relative; overflow: hidden; background: none; }
 .fp-svcpage .fp-poster:not(.is-filled)::before, .fp-svcpage .fp-poster.is-filled:not(.img-ready):not(.no-img)::before {

@@ -17,12 +17,13 @@ html[data-fp-route="servico"][data-fp-svc]:not([data-fp-app="mac"]) body::after 
 html[data-fp-svc] .fp-svcpage .fp-hero-bg.is-velha { z-index: 0; }
 /* na troca, a foto vai à frente e o nome entra logo a seguir, nunca antes dela */
 @keyframes fp-svc-nome { 0%, 30% { opacity: 0; } 100% { opacity: 1; } }
-html[data-fp-svc] .fp-svcpage .fp-hero.is-troca :is(.fp-hero-title, .fp-hero-meta) { animation: fp-svc-nome 0.35s linear; }
+@media (min-width: 701px) { html[data-fp-svc] .fp-svcpage .fp-hero.is-troca :is(.fp-hero-title, .fp-hero-meta) { animation: fp-svc-nome 0.35s linear; } }
+/* telemóvel: a foto e o nome deslizam juntos (js); nada aparece aos poucos */
+@media (max-width: 700px) { html[data-fp-svc] .fp-svcpage .fp-hero { overflow: hidden; } html[data-fp-svc] .fp-svcpage .fp-hero.is-troca .fp-hero-inner { animation: none; } }
 @media (prefers-reduced-motion: reduce) { html[data-fp-svc] .fp-svcpage .fp-hero.is-troca :is(.fp-hero-title, .fp-hero-meta) { animation: none; } }
 
 /* capas, botões e número do Top 10 */
 html[data-fp-svc] .fp-svcpage .fp-poster { border-radius: var(--rp); }
-html[data-fp-svc] .fp-svcpage .fp-row-track.is-wide { grid-auto-columns: clamp(11.75rem, 19vw, 16.5rem); }
 html[data-fp-svc="hbo"] .fp-svcpage .fp-hero-btn { border-radius: 0 !important; }
 html[data-fp-svc="appletv"] .fp-svcpage .fp-hero-btn { border-radius: 26px !important; }
 html[data-fp-svc="appletv"] .fp-svcpage .fp-row { margin-bottom: 2.1rem; }
