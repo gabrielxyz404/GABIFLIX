@@ -820,7 +820,9 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
         let high = BufferPlan.isHigh(height: Int(player.videoSize.height), claims4k: flow.x.srcClaim4k || SourceRes.claims4k(flow.cur.name, flow.cur.title, flow.cur.filename), sizeBytes: flow.cur.size, durationMs: Int64(player.media?.length.intValue ?? 0))
         bufferMs = BufferPlan.netCacheMs(high: high, env: ProcessInfo.processInfo.environment["FP_NET_CACHE"])
         media.addOption(":network-caching=" + String(bufferMs))
-        log("buffer_ms=\(bufferMs) (\(high ? "4K ou débito alto" : "normal"))")
+        let prefetch = BufferPlan.prefetchKB(high: high, env: ProcessInfo.processInfo.environment["FP_PREFETCH_KB"])
+        media.addOption(":prefetch-buffer-size=" + String(prefetch))
+        log("buffer_ms=\(bufferMs) prefetch_mb=\(prefetch / 1024) (\(high ? "4K ou débito alto" : "normal"))")
         if PlayerWindowController.fastSeek { media.addOption(":input-fast-seek") }
         media.addOption(":http-reconnect")
         media.addOption(":sub-language=pob,por,pt")
