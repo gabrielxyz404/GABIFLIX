@@ -257,7 +257,7 @@
         function src(m) { return m.background || FP.backdrop(m.id) || ''; }
         // o JustWatch serve o mesmo fundo em vários tamanhos: fica o de 1440 também no telemóvel (o de 718 tinha de ser ampliado umas 6 vezes para encher um ecrã a 3x e ficava desfocado)
         function sized(u, n) { return u && /images\.justwatch\.com\/backdrop\/\d+\/s\d+\/img/.test(u) ? u.replace(/\/s\d+\/img/, '/s' + n + '/img') : u; }
-        function shown(m) { return FP.leve(sized(src(m), 1440)); }
+        function shown(m) { return FP.fotoDe(m) || FP.leve(sized(src(m), w.innerWidth > 1440 ? 1920 : 1440)); }
         // o filme em alta de cada serviço (os mesmos dados de sempre); espera pela imagem (até 4 s) para o painel não aparecer antes dela
         var hiPri = true;
         function load(i) {
@@ -295,7 +295,8 @@
             var s = slides[i].s;
             var sl = el('div', 'fp-ini-slide is-next'); sl.setAttribute('role', 'group'); sl.setAttribute('aria-roledescription', 'diapositivo'); sl.setAttribute('aria-label', (i + 1) + ' de ' + N);
             var url = src(m), small = shown(m), bg = slides[i].im;
-            if (!bg) { bg = el('img', 'fp-ini-bg'); bg.alt = ''; bg.draggable = false; bg.decoding = 'async'; bg.onerror = function () { if (small !== url && bg.getAttribute('src') !== url) bg.src = url; else bg.remove(); }; bg.src = small; }
+            if (!bg) { bg = el('img', 'fp-ini-bg'); bg.alt = ''; bg.draggable = false; bg.decoding = 'async'; bg.onerror = function () { if (small !== url && bg.getAttribute('src') !== url) { bg.src = url; FP.foca(bg, m, url); } else bg.remove(); }; bg.src = small; }
+            FP.foca(bg, m, bg.getAttribute('src'));
             bg.onload = function () { if (cv) bake(bg, panel, cv, mac); }; sl.appendChild(bg);   // reaproveita o elemento já carregado na pré-carga: nada é pedido duas vezes   // um só pedido por imagem, no tamanho do ecrã
             var panel = el('div', 'fp-ini-panel');
             var cv = null;

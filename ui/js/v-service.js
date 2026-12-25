@@ -300,7 +300,7 @@
             return prontas[m.id] || (prontas[m.id] = new Promise(function (sim, nao) {
                 var im = el('img', 'fp-hero-bg'); im.alt = ''; im.draggable = false; im.decoding = 'async';
                 im.onload = function () { (im.decode ? im.decode() : Promise.resolve()).then(function () { sim(im); }, function () { sim(im); }); };
-                var de = m.background || FP.backdrop(m.id); im.onerror = function () { if (im.getAttribute('src') !== de) im.src = de; else nao(); }; im.src = FP.leve(de);
+                var de = m.background || FP.backdrop(m.id), hd = FP.fotoDe(m); im.onerror = function () { if (im.getAttribute('src') !== de) { im.src = de; FP.foca(im, m, de); } else nao(); }; im.src = hd || FP.leve(de); FP.foca(im, m, hd);
             }));
         }
         // as vizinhas (a seguinte e a anterior) ficam prontas antes de alguém deslizar
@@ -341,8 +341,8 @@
         if (pronta) { pronta.classList.remove('is-ready', 'is-velha'); hero.appendChild(pronta); void pronta.offsetWidth; pronta.classList.add('is-ready'); }
         else if (m) {
             var bg = el('img', 'fp-hero-bg'); bg.alt = ''; bg.draggable = false;
-            var src = FP.leve(m.background || FP.backdrop(m.id) || '');
-            bg.onerror = function () { bg.remove(); };
+            var hd = FP.fotoDe(m), src = hd || FP.leve(m.background || FP.backdrop(m.id) || '');
+            bg.onerror = function () { if (hd) { hd = ''; FP.foca(bg, m, ''); bg.src = FP.leve(m.background || FP.backdrop(m.id) || ''); } else bg.remove(); }; FP.foca(bg, m, hd);
             bg.onload = function () { bg.classList.add('is-ready'); if (inner && !flat) bakeGlass(hero, bg, inner, ctx); };
             bg.setAttribute('fetchpriority', 'high'); bg.decoding = 'async';
             bg.src = src;

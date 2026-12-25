@@ -12,6 +12,7 @@ on:
       - tools/build-destaques.mjs
       - tools/validar-imdb.mjs
       - tools/build-filas.mjs
+      - tools/fotos-destaque.py
       - .github/workflows/catalogos.yml
 
 permissions:
@@ -40,6 +41,12 @@ jobs:
         run: node tools/build-filas.mjs
       - name: Destaques da Início (arquivo pequeno)
         run: node tools/build-destaques.mjs
+      - name: Melhor foto e enquadramento dos destaques (telemóvel)
+        continue-on-error: true   # sem isto a app usa a foto de sempre
+        timeout-minutes: 12
+        run: |
+          pip install -q --disable-pip-version-check opencv-python-headless==4.12.0.88
+          python3 tools/fotos-destaque.py
       - name: Salvar no repositório
         run: |
           git config user.name "frameplay-bot"

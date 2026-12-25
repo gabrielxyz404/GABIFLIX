@@ -183,6 +183,9 @@
         t.src = 'data:image/avif;base64,AAAAIGZ0eXBhdmlmAAAAAGF2aWZtaWYxbWlhZk1BMUIAAADybWV0YQAAAAAAAAAoaGRscgAAAAAAAAAAcGljdAAAAAAAAAAAAAAAAGxpYmF2aWYAAAAADnBpdG0AAAAAAAEAAAAeaWxvYwAAAABEAAABAAEAAAABAAABGgAAAB0AAAAoaWluZgAAAAAAAQAAABppbmZlAgAAAAABAABhdjAxQ29sb3IAAAAAamlwcnAAAABLaXBjbwAAABRpc3BlAAAAAAAAAAIAAAACAAAAEHBpeGkAAAAAAwgICAAAAAxhdjFDgQ0MAAAAABNjb2xybmNseAACAAIAAYAAAAAXaXBtYQAAAAAAAAABAAEEAQKDBAAAACVtZGF0EgAKCBgANogQEAwgMg8f8D///8WfhwB8+ErK42A='; })();
     var JW = /^(https:\/\/images\.justwatch\.com\/(poster|backdrop)\/\d+\/s\d+\/img)$/;
     FP.leve = function (u) { var m = typeof u === 'string' && JW.exec(u); return m ? m[1] + (m[2] === 'poster' && AVIF ? '.avif' : '.webp') : u; };
+    // no telemóvel vê-se uma fatia ao alto: usa-se a foto mais nítida (hd) e o ponto que apanha as caras (fx, de 0 a 100), medidos por tools/fotos-destaque.py. No computador a foto vê-se toda: fica a de sempre
+    FP.fotoDe = function (m) { return (m && window.innerWidth <= 700 && /^https:\/\//.test(m.hd || '') && m.hd) || ''; };
+    FP.foca = function (im, m, foto) { im.style.objectPosition = foto && m && foto === m.hd && m.fx >= 0 && m.fx <= 100 ? m.fx + '% 25%' : ''; };
     // se a versão leve falhar, volta-se ao JPEG de sempre antes de quem a pediu dar por ela
     window.addEventListener('error', function (e) {
         var t = e.target, m = t && t.tagName === 'IMG' && /^(https:\/\/images\.justwatch\.com\/.*\/img)\.(avif|webp)$/.exec(t.getAttribute('src') || '');
