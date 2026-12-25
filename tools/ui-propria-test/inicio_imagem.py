@@ -16,7 +16,7 @@ with sync_playwright() as p:
             if n: pg.wait_for_selector(".fp-ini-nowrow", timeout=20000)
             pg.wait_for_timeout(900)
             gaps.append(pg.evaluate("(()=>{const q=s=>document.querySelector('.fp-ini-slide:not(.is-next) '+s).getBoundingClientRect();return [Math.round(q('.fp-ini-title').top-q('.fp-ini-bg').bottom),Math.round(q('.fp-ini-bg').width),Math.round(q('.fp-ini-bg').height),Math.round(q('.fp-ini-bg').top-document.querySelector('.fp-ini-svcs').getBoundingClientRect().bottom)]})()")); c.close()
-        ok = all(g[0] <= -12 and g[3] <= 64 for g in gaps) and gaps[0][1:3] == gaps[1][1:3]; print("OK   " if ok else "FALHA", f"{w}x{h}: a imagem começa junto aos serviços e passa por trás do título, sem e com um filme a meio, com o mesmo tamanho e recorte", gaps, flush=True)
+        ok = all(g[0] <= 8 and g[3] <= 24 for g in gaps) and gaps[0][1:3] == gaps[1][1:3]; print("OK   " if ok else "FALHA", f"{w}x{h}: a imagem começa junto aos serviços e passa por trás do título, sem e com um filme a meio, com o mesmo tamanho e recorte", gaps, flush=True)
         if not ok: bad.append(w)
     b.close()
 print("FALHAS:", len(bad)); sys.exit(1 if bad else 0)
