@@ -118,6 +118,7 @@ jobs:
           prova progresso progresso.py BASE_OLD=http://localhost:8098   # selo de progresso nas capas (Mais tarde e Continuar a ver)
           prova ronda-dez23 ronda_dez23.py BASE_OLD=http://localhost:8098   # Transferências no menu, pesquisa por ator, saída do «Fundo preto puro», «Marcar temporada como vista»
           prova linguas linguas.py   # interface em pt, en, es, fr e de (telemóvel 412 e Mac 1440): sem chaves por traduzir nem português escondido, sem transbordos, troca em Definições sem recarregar; grava capturas
+          prova pesquisa-junta pesquisa_junta.py   # os resultados aparecem todos de uma vez
           prova pesquisa-tmdb pesquisa_tmdb.py BASE_OLD=http://localhost:8098   # pesquisa em português pelo addon TMDB (de mentira): «a besta» acha a de 2022, o ano desambigua; capturas antes (main) x depois
           prova pesquisa-pares pesquisa_pares.py   # 16 pares português/inglês (filmes e séries, TMDB e Cinemeta de mentira, sósias à frente): os dois nomes dão o mesmo título nos 3 primeiros; capturas de «a besta» e «beast»
           prova maistarde maistarde_v2.py
