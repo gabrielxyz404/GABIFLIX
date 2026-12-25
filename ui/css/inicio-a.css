@@ -49,12 +49,19 @@ html[data-fp-ini="phone"] .fp-ini-first { --ini-low: calc(var(--vertical-nav-bar
 html[data-fp-ini="phone"] .fp-ini-phone.has-now .fp-ini-first { --ini-low: calc(var(--vertical-nav-bar-size, 76px) + 100px); }
 /* nada por baixo do primeiro ecrã: sem folga no fim a página não rola, e os serviços e o cartão ficam sempre no mesmo sítio */
 html[data-fp-ini="phone"] .fp-ini-phone { padding-bottom: 0; }
-/* logótipos soltos numa só fila que desliza: cada um ocupa 1/4,5 da largura, por isso o quinto fica sempre cortado a meio na borda (a 360, 412 ou 430) e percebe-se que há mais; com poucos, ficam à esquerda */
+/* logótipos soltos numa só fila que desliza, com as larguras da maqueta escolhida (num ecrã de 412: largos 82 a 87, HBO 60, Apple TV 64, Paramount+ 58, Claro 60) e 20 px entre eles,
+   tudo na proporção do ecrã: o quinto fica a espreitar na borda (só a ponta); com poucos, ficam à esquerda */
 html[data-fp-ini="phone"] .fp-ini-first .fp-ini-rail { left: 0; right: 0; top: calc(var(--ini-top-h) + var(--safe-area-inset-top, 0px) + 10px); }
-html[data-fp-ini="phone"] .fp-ini-first .fp-ini-svcs { flex-wrap: nowrap; gap: 0; padding: 8px 0 8px 14px; overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; scroll-padding-left: 14px; }
-html[data-fp-ini="phone"] .fp-ini-svcs::after { content: ""; flex: 0 0 14px; }
-html[data-fp-ini="phone"] .fp-ini .fp-ini-svcs > .fp-ini-svc { flex: 0 0 calc(100% / 4.5); height: 48px; padding: 0; background: none; box-shadow: none; font-size: 14px; }
-html[data-fp-ini="phone"] .fp-ini .fp-ini-svc .fp-lg { width: calc(100% - 10px); height: 44px; max-width: none; max-height: none; aspect-ratio: auto !important; object-fit: contain; filter: drop-shadow(0 1px 4px rgba(0, 0, 0, 0.75)); }
+html[data-fp-ini="phone"] .fp-ini-first .fp-ini-svcs { flex-wrap: nowrap; gap: calc(4.854 * var(--vw, 1vw)); padding: 8px 0 8px 16px; overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; scroll-padding-left: 16px; }
+html[data-fp-ini="phone"] .fp-ini-svcs::after { content: ""; flex: 0 0 1px; }
+html[data-fp-ini="phone"] .fp-ini .fp-ini-svcs > .fp-ini-svc { flex: 0 0 auto; min-width: 0; height: 48px; padding: 0; background: none; box-shadow: none; font-size: 14px; }
+html[data-fp-ini="phone"] .fp-ini .fp-ini-svc .fp-lg { position: static; transform: none; display: block; width: min(calc(var(--logo-w, 19.8) * var(--vw, 1vw)), calc(45px * var(--a, 1))); height: auto; max-width: none; filter: drop-shadow(0 1px 4px rgba(0, 0, 0, 0.75)); }
+html[data-fp-ini="phone"] .fp-ini-svc[data-service="prime"] { --logo-w: 20.3; }
+html[data-fp-ini="phone"] .fp-ini-svc[data-service="hbo"], html[data-fp-ini="phone"] .fp-ini-svc[data-service="clarovideo"] { --logo-w: 14.6; }
+html[data-fp-ini="phone"] .fp-ini-svc[data-service="appletv"] { --logo-w: 15.5; }
+html[data-fp-ini="phone"] .fp-ini-svc[data-service="paramount"] { --logo-w: 14.1; }
+html[data-fp-ini="phone"] .fp-ini-svc[data-service="globoplay"] { --logo-w: 20.5; }
+html[data-fp-ini="phone"] .fp-ini-svc[data-service="cinemateca"] { --logo-w: 21; }
 /* escurecimento do topo, longo e sem faixa, para os logótipos se lerem sobre imagens claras */
 html[data-fp-ini="phone"] .fp-ini-first .fp-ini-hero::before { height: 346px; background: linear-gradient(180deg, rgba(var(--fp-bg-rgb), 0.9) 0, rgba(var(--fp-bg-rgb), 0.77) 30%, rgba(var(--fp-bg-rgb), 0.5) 55%, rgba(var(--fp-bg-rgb), 0.19) 78%, rgba(var(--fp-bg-rgb), 0) 100%); }
 html[data-fp-ini="phone"] .fp-ini-first .fp-ini-panel { left: 0; right: 0; bottom: var(--ini-low); padding: 130px 20px 0; overflow: visible; border: 0; border-radius: 0; background: none; }

@@ -50,7 +50,9 @@ def fila_e_carrossel(pg, c, t):
     for w, h in ((360, 740), (412, 915), (430, 932), (vp["width"], vp["height"])):
         pg.set_viewport_size({"width": w, "height": h}); pg.wait_for_timeout(400); a = pg.evaluate(P)
         fifth = a["sv"][4]
-        check(f"{t} a {w} px: o quinto logótipo fica cortado a meio na borda e a página não rola", abs(fifth[0] + fifth[2] / 2 - w) <= 3 and a["sh"] <= a["ih"], [fifth, a["sh"], a["ih"]])
+        gaps = [a["sv"][i + 1][0] - a["sv"][i][0] - a["sv"][i][2] for i in range(4)]; wd = [x[2] * 412 / w for x in a["sv"]]
+        check(f"{t} a {w} px: o quinto logótipo espreita na borda e a página não rola", w - 24 <= fifth[0] <= w - 3 and a["sh"] <= a["ih"], [fifth, a["sh"], a["ih"]])
+        check(f"{t} a {w} px: larguras da maqueta (HBO, Apple TV, Paramount+ e Claro mais estreitos) e cerca de 20 px entre logótipos", all(abs(wd[i] - v) <= 4 for i, v in enumerate((82, 82, 84, 60, 64, 58, 85, 60, 87))) and all(16 <= g <= 22 for g in gaps), [list(map(round, wd)), gaps])
         check(f"{t} a {w} px: um cartão de cada vez e a ponta do seguinte à vista", a["now"][0][0] == 16 and a["now"][0][0] + a["now"][0][2] < w and 20 <= w - a["now"][1][0] <= 48, a["now"][:2])
     base = pg.evaluate(P)
     check(f"{t}: os logótipos ficam a 26 px (±4) por baixo da linha do FramePlay", 22 <= base["sv"][0][1] + 2 - (base["menu"][1] + base["menu"][3]) <= 30, [base["sv"][0], base["menu"]])
@@ -78,7 +80,7 @@ def fila_e_carrossel(pg, c, t):
     pg.evaluate("(function(){var l=FP.homeServices.all(),ids=['prime','netflix','hbo'];l.sort(function(a,b){var i=ids.indexOf(a.s.id),j=ids.indexOf(b.s.id);return (i<0?9:i)-(j<0?9:j)});l.forEach(function(x){x.on=ids.indexOf(x.s.id)>=0});FP.homeServices.save(l);return true})()")
     pg.reload(); pg.wait_for_selector(".fp-ini-hero:not(.is-loading) .fp-ini-bg", timeout=30000); pg.wait_for_timeout(800); a = pg.evaluate(P)
     ids = pg.evaluate("[].map.call(document.querySelectorAll('.fp-ini-svc'),function(e){return e.getAttribute('data-service')})"); sw = pg.evaluate("(function(){var l=document.querySelector('.fp-ini-svcs');return [l.scrollWidth,l.clientWidth]})()")
-    check(f"{t}: com três serviços, pela ordem das Definições, ficam à esquerda e a fila não rola", ids == ["prime", "netflix", "hbo"] and a["sv"][0][0] == 14 and sw[0] <= sw[1], [ids, a["sv"], sw])
+    check(f"{t}: com três serviços, pela ordem das Definições, ficam à esquerda e a fila não rola", ids == ["prime", "netflix", "hbo"] and a["sv"][0][0] == 16 and sw[0] <= sw[1], [ids, a["sv"], sw])
     pg.evaluate("Object.keys(localStorage).filter(function(k){return k.indexOf('fp.ini.svc.')===0}).forEach(function(k){localStorage.removeItem(k)})"); pg.reload(); pg.wait_for_selector(".fp-ini-svc img.fp-lg", timeout=30000)
 
 with sync_playwright() as p:
