@@ -7,7 +7,13 @@ permissions:
 jobs:
   nomes:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
+      - run: cp -r data /tmp/antes
+      - run: node tools/build-catalogs.mjs
+      - run: node tools/build-search-index.mjs
+      - run: node tools/validar-imdb.mjs
+      - run: node tools/build-filas.mjs
+      - run: node tools/build-destaques.mjs
       - run: node tools/ensaios/nomes-pt.mjs
