@@ -1,0 +1,692 @@
+[
+ {
+  "nome": "chromium phone: etapa 1 (só Torrentio): grupos, ordem e textos como a TV",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "chromium phone: o torrent sem Real-Debrid/TorBox não aparece",
+  "ok": true,
+  "info": "3"
+ },
+ {
+  "nome": "chromium phone: 'Tocar a melhor' já ativo e a dizer que ainda procura mais",
+  "ok": true,
+  "info": "Procurando mais fontes…"
+ },
+ {
+  "nome": "chromium phone: enquanto procura, 4K e 1080p têm o lugar reservado (4K ainda sem fontes: 'a procurar…'; o 720p nem aparece)",
+  "ok": true,
+  "info": "[['4K', 'a procurar…', True], ['1080p', '3 fontes', False]]"
+ },
+ {
+  "nome": "chromium phone: cartões a toda a largura",
+  "ok": true,
+  "info": "{'cw': 380, 'ch': 64, 'bw': 380, 'bh': 60, 'xw': 44, 'xh': 44, 'sw': 412, 'iw': 412, 'pw': 412, 'ph': 915, 'ih': 915}"
+ },
+ {
+  "nome": "chromium phone: alvos de toque >= 44 px (cartão, 'Tocar a melhor', fechar)",
+  "ok": true,
+  "info": "{'cw': 380, 'ch': 64, 'bw': 380, 'bh': 60, 'xw': 44, 'xh': 44, 'sw': 412, 'iw': 412, 'pw': 412, 'ph': 915, 'ih': 915}"
+ },
+ {
+  "nome": "chromium phone: a janela ocupa o ecrã e a página não rola para o lado",
+  "ok": true,
+  "info": "{'cw': 380, 'ch': 64, 'bw': 380, 'bh': 60, 'xw': 44, 'xh': 44, 'sw': 412, 'iw': 412, 'pw': 412, 'ph': 915, 'ih': 915}"
+ },
+ {
+  "nome": "chromium phone: botão 'Tocar a melhor' em toda a largura",
+  "ok": true,
+  "info": "{'cw': 380, 'ch': 64, 'bw': 380, 'bh': 60, 'xw': 44, 'xh': 44, 'sw': 412, 'iw': 412, 'pw': 412, 'ph': 915, 'ih': 915}"
+ },
+ {
+  "nome": "chromium phone: sem interação, a chegada de 4K não desloca o grupo 1080p (Δy 0.0)",
+  "ok": true,
+  "info": "({'x': 16, 'y': 518, 'w': 63, 'h': 28}, {'x': 16, 'y': 518, 'w': 63, 'h': 28})"
+ },
+ {
+  "nome": "chromium phone: sem interação, a chegada dos 3 addons quase não desloca nada (CLS 0.0000 < 0,2: lugar guardado para três por secção; a lista cresce para baixo)",
+  "ok": true,
+  "info": "0"
+ },
+ {
+  "nome": "chromium phone: terminada a procura, os grupos sem fontes desaparecem",
+  "ok": true,
+  "info": "2"
+ },
+ {
+  "nome": "chromium phone: chega TorrentsDB (4K novo por cima, 1080p/720p intercalados): o cartão com foco não se mexeu (16,628)",
+  "ok": true,
+  "info": "({'x': 16, 'y': 628, 'w': 380, 'h': 64}, {'x': 16, 'y': 628, 'w': 380, 'h': 64})"
+ },
+ {
+  "nome": "chromium phone: e continua com o foco",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "chromium phone: etapa 2: grupos e textos como a TV (os novos entram no fim da fila)",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "chromium phone: o grupo 4K ficou por cima dos que já lá estavam",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "chromium phone: etapa 3 (os três addons): grupos e textos como a TV (os novos entram no fim da fila)",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "chromium phone: terminada a procura, a ordem fica a da TV (fila arrumada tapada, sem saltos)",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "chromium phone: terminou: já não diz 'a procurar'",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "chromium phone: 'Tocar a melhor' toca a fonte que a TV escolhe (sc-c-4k-dv)",
+  "ok": true,
+  "info": "https://cdn.test/sc-c-4k-dv.mkv"
+ },
+ {
+  "nome": "chromium phone: a janela fecha depois de tocar",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "chromium phone: 6 cartões tocados (primeiro/meio/último de cada grupo): cada um toca exatamente a sua fonte",
+  "ok": true,
+  "info": "[]"
+ },
+ {
+  "nome": "chromium phone: tudo rola junto e o «fechar» fica sempre no canto (93 px)",
+  "ok": true,
+  "info": "{'x': 360, 'y': 12, 'w': 44, 'h': 44}"
+ },
+ {
+  "nome": "chromium phone: arrastar a lista para cima (93 de 93 px possíveis)",
+  "ok": true,
+  "info": "(93, 93)"
+ },
+ {
+  "nome": "chromium phone: com o dedo em cima as fontes novas esperam (cartões 3, posição igual)",
+  "ok": true,
+  "info": "(3, {'x': 16, 'y': 628, 'w': 380, 'h': 64}, {'x': 16, 'y': 628, 'w': 380, 'h': 64})"
+ },
+ {
+  "nome": "chromium phone: levantar o dedo toca exatamente o cartão em que ele estava (sc-t-1080-b)",
+  "ok": true,
+  "info": "https://cdn.test/sc-t-1080-b.mkv"
+ },
+ {
+  "nome": "chromium phone: dedo parado em cima durante 2 s: a chegada entra mesmo assim e o cartão não se mexe",
+  "ok": true,
+  "info": "({'x': 16, 'y': 628, 'w': 380, 'h': 64}, {'x': 16, 'y': 628, 'w': 380, 'h': 64})"
+ },
+ {
+  "nome": "chromium phone: línguas do áudio: «Todos» escolhido e só as que há",
+  "ok": true,
+  "info": "[['', 'true', 44], ['PT-BR', 'false', 44], ['PT', 'false', 44], ['EN', 'false', 44]]"
+ },
+ {
+  "nome": "chromium phone: Inglês: só fontes com áudio inglês e o botão diz qual toca",
+  "ok": true,
+  "info": "[['EN'], 'Tocar a melhor em inglês\\n4K · HDR · 52,8 GB']"
+ },
+ {
+  "nome": "chromium phone: o leitor abre em inglês",
+  "ok": true,
+  "info": ",\"subLang\":\"pt\",\"uiLang\":\"pt\",\"conta\":\"fake-auth-key\",\"provider\":\"rd\",\"emUso\":{\"authKey\":\"fake-auth-key\",\"profileId\":\"p1\",\"profileName\":\"Teste\",\"device\":\"phone\",\"deviceId\":\"jlm438rmysxbutrck3uyi3i9\"}}"
+ },
+ {
+  "nome": "chromium phone: ao abrir outra vez continua em inglês",
+  "ok": true,
+  "info": "[['', 'false', 44], ['EN', 'true', 44], ['PT-BR', 'false', 44], ['PT', 'false', 44]]"
+ },
+ {
+  "nome": "chromium phone: tocar outra vez na escolhida volta a «Todos»",
+  "ok": true,
+  "info": "9"
+ },
+ {
+  "nome": "chromium phone: língua guardada que este título não tem: mostram-se todas, com aviso",
+  "ok": true,
+  "info": "Todos\nPortuguês (Brasil)\n1\nPortuguês\n1\nInglês\n1\nSem fontes em Russo: mostram-se todas"
+ },
+ {
+  "nome": "chromium phone: sem erros",
+  "ok": true,
+  "info": "[]"
+ },
+ {
+  "nome": "chromium phone390: etapa 1 (só Torrentio): grupos, ordem e textos como a TV",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "chromium phone390: o torrent sem Real-Debrid/TorBox não aparece",
+  "ok": true,
+  "info": "3"
+ },
+ {
+  "nome": "chromium phone390: 'Tocar a melhor' já ativo e a dizer que ainda procura mais",
+  "ok": true,
+  "info": "Procurando mais fontes…"
+ },
+ {
+  "nome": "chromium phone390: enquanto procura, 4K e 1080p têm o lugar reservado (4K ainda sem fontes: 'a procurar…'; o 720p nem aparece)",
+  "ok": true,
+  "info": "[['4K', 'a procurar…', True], ['1080p', '3 fontes', False]]"
+ },
+ {
+  "nome": "chromium phone390: cartões a toda a largura",
+  "ok": true,
+  "info": "{'cw': 358, 'ch': 64, 'bw': 358, 'bh': 60, 'xw': 44, 'xh': 44, 'sw': 390, 'iw': 390, 'pw': 390, 'ph': 844, 'ih': 844}"
+ },
+ {
+  "nome": "chromium phone390: alvos de toque >= 44 px (cartão, 'Tocar a melhor', fechar)",
+  "ok": true,
+  "info": "{'cw': 358, 'ch': 64, 'bw': 358, 'bh': 60, 'xw': 44, 'xh': 44, 'sw': 390, 'iw': 390, 'pw': 390, 'ph': 844, 'ih': 844}"
+ },
+ {
+  "nome": "chromium phone390: a janela ocupa o ecrã e a página não rola para o lado",
+  "ok": true,
+  "info": "{'cw': 358, 'ch': 64, 'bw': 358, 'bh': 60, 'xw': 44, 'xh': 44, 'sw': 390, 'iw': 390, 'pw': 390, 'ph': 844, 'ih': 844}"
+ },
+ {
+  "nome": "chromium phone390: botão 'Tocar a melhor' em toda a largura",
+  "ok": true,
+  "info": "{'cw': 358, 'ch': 64, 'bw': 358, 'bh': 60, 'xw': 44, 'xh': 44, 'sw': 390, 'iw': 390, 'pw': 390, 'ph': 844, 'ih': 844}"
+ },
+ {
+  "nome": "chromium phone390: sem interação, a chegada de 4K não desloca o grupo 1080p (Δy 0.0)",
+  "ok": true,
+  "info": "({'x': 16, 'y': 518, 'w': 63, 'h': 28}, {'x': 16, 'y': 518, 'w': 63, 'h': 28})"
+ },
+ {
+  "nome": "chromium phone390: sem interação, a chegada dos 3 addons quase não desloca nada (CLS 0.0000 < 0,2: lugar guardado para três por secção; a lista cresce para baixo)",
+  "ok": true,
+  "info": "0"
+ },
+ {
+  "nome": "chromium phone390: terminada a procura, os grupos sem fontes desaparecem",
+  "ok": true,
+  "info": "2"
+ },
+ {
+  "nome": "chromium phone390: chega TorrentsDB (4K novo por cima, 1080p/720p intercalados): o cartão com foco não se mexeu (16,628)",
+  "ok": true,
+  "info": "({'x': 16, 'y': 628, 'w': 358, 'h': 64}, {'x': 16, 'y': 628, 'w': 358, 'h': 64})"
+ },
+ {
+  "nome": "chromium phone390: e continua com o foco",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "chromium phone390: etapa 2: grupos e textos como a TV (os novos entram no fim da fila)",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "chromium phone390: o grupo 4K ficou por cima dos que já lá estavam",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "chromium phone390: etapa 3 (os três addons): grupos e textos como a TV (os novos entram no fim da fila)",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "chromium phone390: terminada a procura, a ordem fica a da TV (fila arrumada tapada, sem saltos)",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "chromium phone390: terminou: já não diz 'a procurar'",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "chromium phone390: 'Tocar a melhor' toca a fonte que a TV escolhe (sc-c-4k-dv)",
+  "ok": true,
+  "info": "https://cdn.test/sc-c-4k-dv.mkv"
+ },
+ {
+  "nome": "chromium phone390: a janela fecha depois de tocar",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "chromium phone390: 6 cartões tocados (primeiro/meio/último de cada grupo): cada um toca exatamente a sua fonte",
+  "ok": true,
+  "info": "[]"
+ },
+ {
+  "nome": "chromium phone390: tudo rola junto e o «fechar» fica sempre no canto (120 px)",
+  "ok": true,
+  "info": "{'x': 338, 'y': 12, 'w': 44, 'h': 44}"
+ },
+ {
+  "nome": "chromium phone390: arrastar a lista para cima (164 de 164 px possíveis)",
+  "ok": true,
+  "info": "(164, 164)"
+ },
+ {
+  "nome": "chromium phone390: com o dedo em cima as fontes novas esperam (cartões 3, posição igual)",
+  "ok": true,
+  "info": "(3, {'x': 16, 'y': 628, 'w': 358, 'h': 64}, {'x': 16, 'y': 628, 'w': 358, 'h': 64})"
+ },
+ {
+  "nome": "chromium phone390: levantar o dedo toca exatamente o cartão em que ele estava (sc-t-1080-b)",
+  "ok": true,
+  "info": "https://cdn.test/sc-t-1080-b.mkv"
+ },
+ {
+  "nome": "chromium phone390: dedo parado em cima durante 2 s: a chegada entra mesmo assim e o cartão não se mexe",
+  "ok": true,
+  "info": "({'x': 16, 'y': 628, 'w': 358, 'h': 64}, {'x': 16, 'y': 628, 'w': 358, 'h': 64})"
+ },
+ {
+  "nome": "chromium phone390: línguas do áudio: «Todos» escolhido e só as que há",
+  "ok": true,
+  "info": "[['', 'true', 44], ['PT-BR', 'false', 44], ['PT', 'false', 44], ['EN', 'false', 44]]"
+ },
+ {
+  "nome": "chromium phone390: Inglês: só fontes com áudio inglês e o botão diz qual toca",
+  "ok": true,
+  "info": "[['EN'], 'Tocar a melhor em inglês\\n4K · HDR · 52,8 GB']"
+ },
+ {
+  "nome": "chromium phone390: o leitor abre em inglês",
+  "ok": true,
+  "info": ",\"subLang\":\"pt\",\"uiLang\":\"pt\",\"conta\":\"fake-auth-key\",\"provider\":\"rd\",\"emUso\":{\"authKey\":\"fake-auth-key\",\"profileId\":\"p1\",\"profileName\":\"Teste\",\"device\":\"phone\",\"deviceId\":\"le4x5v0ci3a4bqsr4mcn3kpo\"}}"
+ },
+ {
+  "nome": "chromium phone390: ao abrir outra vez continua em inglês",
+  "ok": true,
+  "info": "[['', 'false', 44], ['EN', 'true', 44], ['PT-BR', 'false', 44], ['PT', 'false', 44]]"
+ },
+ {
+  "nome": "chromium phone390: tocar outra vez na escolhida volta a «Todos»",
+  "ok": true,
+  "info": "9"
+ },
+ {
+  "nome": "chromium phone390: língua guardada que este título não tem: mostram-se todas, com aviso",
+  "ok": true,
+  "info": "Todos\nPortuguês (Brasil)\n1\nPortuguês\n1\nInglês\n1\nSem fontes em Russo: mostram-se todas"
+ },
+ {
+  "nome": "chromium phone390: sem erros",
+  "ok": true,
+  "info": "[]"
+ },
+ {
+  "nome": "chromium mac1440: etapa 1 (só Torrentio): grupos, ordem e textos como a TV",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "chromium mac1440: o torrent sem Real-Debrid/TorBox não aparece",
+  "ok": true,
+  "info": "3"
+ },
+ {
+  "nome": "chromium mac1440: 'Tocar a melhor' já ativo e a dizer que ainda procura mais",
+  "ok": true,
+  "info": "Procurando mais fontes…"
+ },
+ {
+  "nome": "chromium mac1440: enquanto procura, 4K e 1080p têm o lugar reservado (4K ainda sem fontes: 'a procurar…'; o 720p nem aparece)",
+  "ok": true,
+  "info": "[['4K', 'a procurar…', True], ['1080p', '3 fontes', False]]"
+ },
+ {
+  "nome": "chromium mac1440: cartões três por linha",
+  "ok": true,
+  "info": "{'cw': 429, 'ch': 84, 'bw': 195, 'bh': 60, 'xw': 44, 'xh': 44, 'sw': 1440, 'iw': 1440, 'pw': 1440, 'ph': 900, 'ih': 900}"
+ },
+ {
+  "nome": "chromium mac1440: alvos de toque >= 44 px (cartão, 'Tocar a melhor', fechar)",
+  "ok": true,
+  "info": "{'cw': 429, 'ch': 84, 'bw': 195, 'bh': 60, 'xw': 44, 'xh': 44, 'sw': 1440, 'iw': 1440, 'pw': 1440, 'ph': 900, 'ih': 900}"
+ },
+ {
+  "nome": "chromium mac1440: a janela ocupa o ecrã e a página não rola para o lado",
+  "ok": true,
+  "info": "{'cw': 429, 'ch': 84, 'bw': 195, 'bh': 60, 'xw': 44, 'xh': 44, 'sw': 1440, 'iw': 1440, 'pw': 1440, 'ph': 900, 'ih': 900}"
+ },
+ {
+  "nome": "chromium mac1440: sem interação, a chegada de 4K não desloca o grupo 1080p (Δy 0.0)",
+  "ok": true,
+  "info": "({'x': 64, 'y': 406, 'w': 63, 'h': 28}, {'x': 64, 'y': 406, 'w': 63, 'h': 28})"
+ },
+ {
+  "nome": "chromium mac1440: sem interação, a chegada dos 3 addons quase não desloca nada (CLS 0.0576 < 0,2: lugar guardado para três por secção; a lista cresce para baixo)",
+  "ok": true,
+  "info": "0.057631824417009606"
+ },
+ {
+  "nome": "chromium mac1440: terminada a procura, os grupos sem fontes desaparecem",
+  "ok": true,
+  "info": "2"
+ },
+ {
+  "nome": "chromium mac1440: chega TorrentsDB (4K novo por cima, 1080p/720p intercalados): o cartão com foco não se mexeu (505,444)",
+  "ok": true,
+  "info": "({'x': 505.328125, 'y': 444, 'w': 429.328125, 'h': 84}, {'x': 505.328125, 'y': 444, 'w': 429.328125, 'h': 84})"
+ },
+ {
+  "nome": "chromium mac1440: e continua com o foco",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "chromium mac1440: etapa 2: grupos e textos como a TV (os novos entram no fim da fila)",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "chromium mac1440: o grupo 4K ficou por cima dos que já lá estavam",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "chromium mac1440: etapa 3 (os três addons): grupos e textos como a TV (os novos entram no fim da fila)",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "chromium mac1440: terminada a procura, a ordem fica a da TV (fila arrumada tapada, sem saltos)",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "chromium mac1440: terminou: já não diz 'a procurar'",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "chromium mac1440: 'Tocar a melhor' toca a fonte que a TV escolhe (sc-c-4k-dv)",
+  "ok": true,
+  "info": "https://cdn.test/sc-c-4k-dv.mkv"
+ },
+ {
+  "nome": "chromium mac1440: a janela fecha depois de tocar",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "chromium mac1440: 6 cartões tocados (primeiro/meio/último de cada grupo): cada um toca exatamente a sua fonte",
+  "ok": true,
+  "info": "[]"
+ },
+ {
+  "nome": "chromium mac1440: rato por cima: cartão realçado",
+  "ok": true,
+  "info": "rgb(36, 36, 44)"
+ },
+ {
+  "nome": "chromium mac1440: rato por cima: entram 10 fontes e o cartão apontado não se mexe (Δ 0.0, 0.0)",
+  "ok": true,
+  "info": "({'x': 505.328125, 'y': 444, 'w': 429.328125, 'h': 84}, {'x': 505.328125, 'y': 444, 'w': 429.328125, 'h': 84})"
+ },
+ {
+  "nome": "chromium mac1440: a primeira fonte fica com o foco ao abrir (rato/teclado)",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "chromium mac1440: setas: direita, baixo (linha seguinte), cima, cima («Tocar a melhor»), cima (línguas), e o caminho de volta",
+  "ok": true,
+  "info": "(1, 3, 0, 'best', 'fs-aud', 'best', 0)"
+ },
+ {
+  "nome": "chromium mac1440: End/Home vão ao fim/início da fila",
+  "ok": true,
+  "info": "(3, 0)"
+ },
+ {
+  "nome": "chromium mac1440: Enter no cartão em foco toca essa fonte (sc-d-4k-prep)",
+  "ok": true,
+  "info": "(3, 'https://cdn.test/sc-d-4k-prep.mkv')"
+ },
+ {
+  "nome": "chromium mac1440: Tab não sai da janela de fontes",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "chromium mac1440: Esc fecha a janela (sem tocar nada)",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "chromium mac1440: o botão Voltar da app fecha a janela",
+  "ok": true,
+  "info": "True"
+ },
+ {
+  "nome": "chromium mac1440: línguas do áudio: «Todos» escolhido e só as que há",
+  "ok": true,
+  "info": "[['', 'true', 44], ['PT-BR', 'false', 44], ['PT', 'false', 44], ['EN', 'false', 44]]"
+ },
+ {
+  "nome": "chromium mac1440: Inglês: só fontes com áudio inglês e o botão diz qual toca",
+  "ok": true,
+  "info": "[['EN'], 'Tocar a melhor em inglês\\n4K · HDR · 52,8 GB']"
+ },
+ {
+  "nome": "chromium mac1440: o leitor abre em inglês",
+  "ok": true,
+  "info": "inemeta.strem.io\",\"title\":\"Interstellar\",\"srcKey\":\"scc4kremux|54067\",\"srcClaim4k\":1,\"traducao\":true,\"perfil\":\"p1\",\"audioLang\":\"en\",\"subLang\":\"pt\",\"uiLang\":\"pt\",\"conta\":\"fake-auth-key\",\"provider\":\"rd\"}"
+ },
+ {
+  "nome": "chromium mac1440: ao abrir outra vez continua em inglês",
+  "ok": true,
+  "info": "[['', 'false', 44], ['EN', 'true', 44], ['PT-BR', 'false', 44], ['PT', 'false', 44]]"
+ },
+ {
+  "nome": "chromium mac1440: tocar outra vez na escolhida volta a «Todos»",
+  "ok": true,
+  "info": "9"
+ },
+ {
+  "nome": "chromium mac1440: língua guardada que este título não tem: mostram-se todas, com aviso",
+  "ok": true,
+  "info": "Todos\nPortuguês (Brasil)\n1\nPortuguês\n1\nInglês\n1\nSem fontes em Russo: mostram-se todas"
+ },
+ {
+  "nome": "chromium mac1440: sem erros",
+  "ok": true,
+  "info": "[]"
+ },
+ {
+  "nome": "chromium mac1280: etapa 1 (só Torrentio): grupos, ordem e textos como a TV",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "chromium mac1280: o torrent sem Real-Debrid/TorBox não aparece",
+  "ok": true,
+  "info": "3"
+ },
+ {
+  "nome": "chromium mac1280: 'Tocar a melhor' já ativo e a dizer que ainda procura mais",
+  "ok": true,
+  "info": "Procurando mais fontes…"
+ },
+ {
+  "nome": "chromium mac1280: enquanto procura, 4K e 1080p têm o lugar reservado (4K ainda sem fontes: 'a procurar…'; o 720p nem aparece)",
+  "ok": true,
+  "info": "[['4K', 'a procurar…', True], ['1080p', '3 fontes', False]]"
+ },
+ {
+  "nome": "chromium mac1280: cartões três por linha",
+  "ok": true,
+  "info": "{'cw': 376, 'ch': 84, 'bw': 195, 'bh': 60, 'xw': 44, 'xh': 44, 'sw': 1280, 'iw': 1280, 'pw': 1280, 'ph': 800, 'ih': 800}"
+ },
+ {
+  "nome": "chromium mac1280: alvos de toque >= 44 px (cartão, 'Tocar a melhor', fechar)",
+  "ok": true,
+  "info": "{'cw': 376, 'ch': 84, 'bw': 195, 'bh': 60, 'xw': 44, 'xh': 44, 'sw': 1280, 'iw': 1280, 'pw': 1280, 'ph': 800, 'ih': 800}"
+ },
+ {
+  "nome": "chromium mac1280: a janela ocupa o ecrã e a página não rola para o lado",
+  "ok": true,
+  "info": "{'cw': 376, 'ch': 84, 'bw': 195, 'bh': 60, 'xw': 44, 'xh': 44, 'sw': 1280, 'iw': 1280, 'pw': 1280, 'ph': 800, 'ih': 800}"
+ },
+ {
+  "nome": "chromium mac1280: sem interação, a chegada de 4K não desloca o grupo 1080p (Δy 0.0)",
+  "ok": true,
+  "info": "({'x': 64, 'y': 406, 'w': 63, 'h': 28}, {'x': 64, 'y': 406, 'w': 63, 'h': 28})"
+ },
+ {
+  "nome": "chromium mac1280: sem interação, a chegada dos 3 addons quase não desloca nada (CLS 0.0632 < 0,2: lugar guardado para três por secção; a lista cresce para baixo)",
+  "ok": true,
+  "info": "0.06324174194335938"
+ },
+ {
+  "nome": "chromium mac1280: terminada a procura, os grupos sem fontes desaparecem",
+  "ok": true,
+  "info": "2"
+ },
+ {
+  "nome": "chromium mac1280: chega TorrentsDB (4K novo por cima, 1080p/720p intercalados): o cartão com foco não se mexeu (452,444)",
+  "ok": true,
+  "info": "({'x': 452, 'y': 444, 'w': 376, 'h': 84}, {'x': 452, 'y': 444, 'w': 376, 'h': 84})"
+ },
+ {
+  "nome": "chromium mac1280: e continua com o foco",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "chromium mac1280: etapa 2: grupos e textos como a TV (os novos entram no fim da fila)",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "chromium mac1280: o grupo 4K ficou por cima dos que já lá estavam",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "chromium mac1280: etapa 3 (os três addons): grupos e textos como a TV (os novos entram no fim da fila)",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "chromium mac1280: terminada a procura, a ordem fica a da TV (fila arrumada tapada, sem saltos)",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "chromium mac1280: terminou: já não diz 'a procurar'",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "chromium mac1280: 'Tocar a melhor' toca a fonte que a TV escolhe (sc-c-4k-dv)",
+  "ok": true,
+  "info": "https://cdn.test/sc-c-4k-dv.mkv"
+ },
+ {
+  "nome": "chromium mac1280: a janela fecha depois de tocar",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "chromium mac1280: 6 cartões tocados (primeiro/meio/último de cada grupo): cada um toca exatamente a sua fonte",
+  "ok": true,
+  "info": "[]"
+ },
+ {
+  "nome": "chromium mac1280: rato por cima: cartão realçado",
+  "ok": true,
+  "info": "rgb(36, 36, 44)"
+ },
+ {
+  "nome": "chromium mac1280: rato por cima: entram 10 fontes e o cartão apontado não se mexe (Δ 0.0, 0.0)",
+  "ok": true,
+  "info": "({'x': 452, 'y': 444, 'w': 376, 'h': 84}, {'x': 452, 'y': 444, 'w': 376, 'h': 84})"
+ },
+ {
+  "nome": "chromium mac1280: a primeira fonte fica com o foco ao abrir (rato/teclado)",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "chromium mac1280: setas: direita, baixo (linha seguinte), cima, cima («Tocar a melhor»), cima (línguas), e o caminho de volta",
+  "ok": true,
+  "info": "(1, 3, 0, 'best', 'fs-aud', 'best', 0)"
+ },
+ {
+  "nome": "chromium mac1280: End/Home vão ao fim/início da fila",
+  "ok": true,
+  "info": "(3, 0)"
+ },
+ {
+  "nome": "chromium mac1280: Enter no cartão em foco toca essa fonte (sc-d-4k-prep)",
+  "ok": true,
+  "info": "(3, 'https://cdn.test/sc-d-4k-prep.mkv')"
+ },
+ {
+  "nome": "chromium mac1280: Tab não sai da janela de fontes",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "chromium mac1280: Esc fecha a janela (sem tocar nada)",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "chromium mac1280: o botão Voltar da app fecha a janela",
+  "ok": true,
+  "info": "True"
+ },
+ {
+  "nome": "chromium mac1280: línguas do áudio: «Todos» escolhido e só as que há",
+  "ok": true,
+  "info": "[['', 'true', 44], ['PT-BR', 'false', 44], ['PT', 'false', 44], ['EN', 'false', 44]]"
+ },
+ {
+  "nome": "chromium mac1280: Inglês: só fontes com áudio inglês e o botão diz qual toca",
+  "ok": true,
+  "info": "[['EN'], 'Tocar a melhor em inglês\\n4K · HDR · 52,8 GB']"
+ },
+ {
+  "nome": "chromium mac1280: o leitor abre em inglês",
+  "ok": true,
+  "info": "inemeta.strem.io\",\"title\":\"Interstellar\",\"srcKey\":\"scc4kremux|54067\",\"srcClaim4k\":1,\"traducao\":true,\"perfil\":\"p1\",\"audioLang\":\"en\",\"subLang\":\"pt\",\"uiLang\":\"pt\",\"conta\":\"fake-auth-key\",\"provider\":\"rd\"}"
+ },
+ {
+  "nome": "chromium mac1280: ao abrir outra vez continua em inglês",
+  "ok": true,
+  "info": "[['', 'false', 44], ['EN', 'true', 44], ['PT-BR', 'false', 44], ['PT', 'false', 44]]"
+ },
+ {
+  "nome": "chromium mac1280: tocar outra vez na escolhida volta a «Todos»",
+  "ok": true,
+  "info": "9"
+ },
+ {
+  "nome": "chromium mac1280: língua guardada que este título não tem: mostram-se todas, com aviso",
+  "ok": true,
+  "info": "Todos\nPortuguês (Brasil)\n1\nPortuguês\n1\nInglês\n1\nSem fontes em Russo: mostram-se todas"
+ },
+ {
+  "nome": "chromium mac1280: sem erros",
+  "ok": true,
+  "info": "[]"
+ }
+]
