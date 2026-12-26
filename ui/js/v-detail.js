@@ -158,7 +158,7 @@
             var m = fullMeta();
             if (FP.dl && FP.dl.playIfDownloaded(videoId)) return;
             if (FP.hasNative() && (label === 'Continuar' || (isSeries && lib && FP.store.latestSourceOfSeries(id, videoId)))) {
-                if (hint && hint.name && hint.name !== m.name && FP.lang() === 'pt') m = Object.assign({}, m, { name: hint.name });
+                m = comNome(m);
                 FP.store.resumeDirect(m, videoId, function () { openSheet(videoId, v, false); });
                 return;
             }
@@ -174,7 +174,7 @@
         function pick(st, vidArg) {
             if (!sheet && !vidArg) return;
             var vid = vidArg || sheet.videoId, m = fullMeta();
-            if (hint && hint.name && hint.name !== m.name && FP.lang() === 'pt') m = Object.assign({}, m, { name: hint.name });   // o título em português do cartão vai para o topo do player
+            m = comNome(m);   // o título em português do cartão vai para o topo do player
             if (FP.player.play(m, vid, st)) { closeSheet(); return; }
             if (FP.hasNative() && !/^https?:\/\//i.test(st.url || '') && S.external(st)) { closeSheet(); location.href = S.external(st); return; }   // YouTube / página externa: abre fora do player
             // sem player nativo (navegador): o leitor web é uma fase seguinte
@@ -188,9 +188,9 @@
             if (root && !root.classList.contains('fp-fs')) { root.remove(); root = null; }
             if (!root) { root = el('div', 'fp-sheet fp-fs'); root.id = 'fp-sheet'; document.body.appendChild(root); sheet.view = null; }
             if (!sheet.view) {
-                var m = fullMeta(), bits = [];
+                var m = comNome(fullMeta()), bits = [];
                 if (!sheet.label) { if (m.releaseInfo) bits.push(m.releaseInfo); if (m.type !== 'series' && m.runtime) bits.push(fmtRuntime(m.runtime)); }
-                sheet.view = FP.fontesView({ root: root, title: m.name || '', sub: sheet.label || bits.join(' · '), poster: m.poster || '',
+                sheet.view = FP.fontesView({ root: root, title: m.name || '', sub: sheet.label || bits.join(' · '), poster: (hint && hint.poster) || m.poster || '',   // o mesmo nome e o mesmo cartaz da página
                     onPick: function (st) { pick(st); }, onClose: closeSheet, onAddons: function () { closeSheet(); FP.router.go('#/addons'); } });
             }
             sheet.view.update(e.list, e.done); sheet.view.setNotice(sheet.notice);
@@ -240,6 +240,9 @@
         }
 
         // ---------- ficha ----------
+        // em português o nome é o do cartão ou, sem cartão, o do índice de títulos (se já estiver em memória); a ficha traz sempre o internacional
+        function nomePt() { var x = FP.data.indexMap && FP.data.indexMap(), e = x && x[id]; return FP.lang() === 'pt' ? (hint && hint.name) || (e && e.name) || '' : ''; }
+        function comNome(m) { var n = nomePt(); return n && n !== m.name ? Object.assign({}, m, { name: n }) : m; }
         function fullMeta() { return meta || hint || { id: id, type: type, name: '' }; }
         function targetEpisode(eps, lib) {
             if (urlVideo) { var u = eps.filter(function (v) { return v.id === urlVideo; })[0]; if (u) return { v: u, last: false }; }
@@ -498,7 +501,7 @@
             ph.box.classList.toggle('is-ep', !!urlVideo && isSeries);
             phHero(epView);
             // título (do cartão de onde se veio, já em português, até a ficha chegar) e, por cima, o serviço
-            var name = FP.lang() === 'pt' ? ((hint && hint.name) || m.name || '') : (m.name || FP.nm(hint) || '');   // fora do português: o nome internacional (o do Cinemeta, ou o «en» do cartão até a ficha chegar)
+            var name = FP.lang() === 'pt' ? (nomePt() || m.name || '') : (m.name || FP.nm(hint) || '');   // fora do português: o nome internacional (o do Cinemeta, ou o «en» do cartão até a ficha chegar)
             phSet('title', name, function () { ph.title.textContent = name; ph.title.className = phTitleClass(name.length); ph.title.hidden = !name; ph.tsk.hidden = !!name; });
             if (!meta) {
                 phSet('skel', '1', function () {

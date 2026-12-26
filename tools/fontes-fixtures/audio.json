@@ -1158,6 +1158,48 @@
      ]
     }
    ]
+  },
+  {
+   "id": "sobram-lugares-entram-as-quase-iguais",
+   "pref": "",
+   "done": true,
+   "streams": [
+    {
+     "id": "a",
+     "name": "[TB+] T",
+     "title": "Movie.2160p.BluRay.HDR10.x265\n💾 20 GB",
+     "videoSize": 0
+    },
+    {
+     "id": "b",
+     "name": "[TB+] T",
+     "title": "Movie.2160p.BluRay.HDR10.x265\n💾 20.1 GB",
+     "videoSize": 0
+    },
+    {
+     "id": "c",
+     "name": "[TB+] T",
+     "title": "Movie.1080p.BluRay.DTS\n💾 8 GB",
+     "videoSize": 0
+    }
+   ],
+   "expect": [
+    {
+     "rank": 4,
+     "total": 2,
+     "ids": [
+      "b",
+      "a"
+     ]
+    },
+    {
+     "rank": 3,
+     "total": 1,
+     "ids": [
+      "c"
+     ]
+    }
+   ]
   }
  ]
 }

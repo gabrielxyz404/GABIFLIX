@@ -260,7 +260,7 @@
         if (!(x > 0) || !(y > 0)) return !(x > 0) && !(y > 0);
         return Math.abs(x - y) <= 0.01 * Math.max(x, y);
     }
-    /** [{ rank, label, total, items }]: 4K, 1080p (ou 720p e Outras, se não houver nenhuma das duas); cada uma com as 5 melhores, sem quase-repetidas */
+    /** [{ rank, label, total, items }]: 4K, 1080p (ou 720p e Outras, se não houver nenhuma das duas); cada uma com as 5 melhores; as quase-repetidas só entram se sobrarem lugares */
     function sections(items, done) {
         var vis = visible(items, done), out = [];
         [4, 3, 2, 0].forEach(function (r) {
@@ -272,6 +272,8 @@
                 if (top.length >= TOP_N || (!inUse(it) && top.length >= TOP_N - Math.min(2, used))) return;
                 if (!top.some(function (t) { return nearDup(t, it); })) top.push(it);
             });
+            // sobram lugares: entram também as quase iguais (servem de reserva se a primeira falhar, e o número de fontes bate certo), pela mesma ordem
+            if (top.length < Math.min(TOP_N, l.length)) { l.forEach(function (it) { if (top.length < TOP_N && top.indexOf(it) < 0) top.push(it); }); top = l.filter(function (it) { return top.indexOf(it) >= 0; }); }
             out.push({ rank: r, label: r === 4 ? '4K' : r === 3 ? '1080p' : r === 2 ? '720p' : 'Outras', total: l.length, items: top });
         });
         return out;

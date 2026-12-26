@@ -141,7 +141,7 @@ html[data-fp-ini="phone"] { --fp-bg: #000; --fp-bg-rgb: 0, 0, 0; }
 html[data-fp-ini="phone"] .fp-ini-first .fp-ini-bg.is-cz { --cz-topo: calc(var(--ini-top-h) + var(--safe-area-inset-top, 0px) + 10px); top: var(--cz-topo); height: min(calc(150 * var(--vw, 1vw)), calc(100% - var(--cz-topo) - var(--ini-img-fundo))); object-position: 50% 0;
     --m: linear-gradient(180deg, transparent 0, rgba(0, 0, 0, 0.12) 30px, rgba(0, 0, 0, 0.45) 62px, rgba(0, 0, 0, 0.85) 84px, #000 104px, #000 86%, rgba(0, 0, 0, 0.6) 93%, transparent 100%); }
 html[data-fp-ini="phone"] .fp-ini-first .fp-ini-slide.is-cartaz .fp-ini-panel { padding-top: 76px; text-align: center; }
-html[data-fp-ini="phone"] .fp-ini-first .fp-ini-slide.is-cartaz .fp-ini-panel::before { inset: 0; background: linear-gradient(180deg, rgba(0, 0, 0, 0) 0, rgba(0, 0, 0, 0.1) 18px, rgba(0, 0, 0, 0.32) 38px, rgba(0, 0, 0, 0.6) 58px, rgba(0, 0, 0, 0.8) 78px, rgba(0, 0, 0, 0.9) 100px, rgba(0, 0, 0, 0.96) 130px, #000 160px); }
+html[data-fp-ini="phone"] .fp-ini-first .fp-ini-slide.is-cartaz .fp-ini-panel::before { inset: 0; background: linear-gradient(180deg, rgba(0, 0, 0, 0) 0, rgba(0, 0, 0, 0.1) 18px, rgba(0, 0, 0, 0.34) 36px, rgba(0, 0, 0, 0.64) 54px, rgba(0, 0, 0, 0.86) 72px, rgba(0, 0, 0, 0.96) 90px, #000 106px); }
 html[data-fp-ini="phone"] .fp-ini-first .fp-ini-slide.is-cartaz .fp-ini-badges { justify-content: center; }
 html[data-fp-ini="phone"] .fp-ini-first .fp-ini-slide.is-cartaz .fp-ini-title { font-size: 22px; line-height: 1.15; }
 html[data-fp-ini="phone"] .fp-ini-first .fp-ini-slide.is-cartaz .fp-ini-title.is-xl { font-size: 19px; }
