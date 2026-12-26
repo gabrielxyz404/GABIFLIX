@@ -1,0 +1,60 @@
+OK    chromium tel412: sem nada em uso não há aviso nem marcas [[{'svc': 'RD', 'used': False, 'state': 'Imediato'}, {'svc': 'RD', 'used': False, 'state': 'Imediato'}, {'svc': 'TB', 'used': False, 'state': 'Imediato'}, {'svc': 'TB', 'used': False, 'state': 'A preparar'}], [{'svc': 'R
+OK    chromium tel412: pergunta com o deviceId deste aparelho [{'authKey': 'fake-auth-key', 'type': 'PlayingList', 'deviceId': 'ngrm25ycjublg78j9emg2xnn'}]
+OK    chromium tel412: aviso no topo, sem nome nem aparelho O Real-Debrid está em uso. Escolhe uma fonte TorBox.
+OK    chromium tel412: todos os RD marcados «Em uso», os TorBox não [[{'svc': 'TB', 'used': False, 'state': 'Imediato'}, {'svc': 'TB', 'used': False, 'state': 'A preparar'}, {'svc': 'RD', 'used': True, 'state': 'Em uso'}, {'svc': 'RD', 'used': True, 'state': 'Em uso'}], [{'svc': 'TB', 'u
+OK    chromium tel412: TorBox no topo de cada secção, RD no fim e ainda à vista [['TB', 'TB', 'RD', 'RD'], ['TB', 'TB', 'RD', 'RD', 'RD']]
+OK    chromium tel412: «Em uso» a amarelo (não no verde do «Imediato») ['rgb(255, 212, 90)']
+OK    chromium tel412: escolher RD mostra só a mensagem com «OK» e não toca O Real-Debrid está em uso. Escolhe uma fonte TorBox.
+
+OK
+OK    chromium tel412: «OK» fecha e não toca; a janela fica 
+OK    chromium tel412: Esc fecha só a mensagem 
+OK    chromium tel412: «Tocar a melhor» toca TorBox sem perguntar TorrentsDB TB⚡ 4K
+OK    chromium tel412: o telemóvel entrega a identidade à app (que regista o início e o fim) ['authKey', 'device', 'deviceId', 'profileId', 'profileName']
+OK    chromium tel412: o outro acabou: ao escolher RD pergunta outra vez e toca https://cdn.test/sc-c-4k-dv.mkv
+OK    chromium tel412: ficou ocupado com a janela aberta: não toca, mostra a mensagem e marca as fontes 
+OK    chromium tel412: «Tocar a melhor» com informação velha toca TorBox TorrentsDB TB⚡ 4K
+OK    chromium tel412: quando o outro acaba a janela desbloqueia sozinha 
+OK    chromium tel412: a reprodução deste aparelho não o bloqueia https://cdn.test/sc-c-4k-dv.mkv
+OK    chromium tel412: só Real-Debrid: «Tocar a melhor» mostra a mensagem e não toca 
+OK    chromium tel412: 4 reproduções TorBox: sem aviso 
+OK    chromium tel412: 5 reproduções TorBox: aviso, TorBox marcado, RD primeiro [[{'svc': 'RD', 'used': False, 'state': 'Imediato'}, {'svc': 'RD', 'used': False, 'state': 'Imediato'}, {'svc': 'TB', 'used': True, 'state': 'Em uso'}, {'svc': 'TB', 'used': True, 'state': 'Em uso'}], [{'svc': 'RD', 'use
+OK    chromium tel412: TorBox cheio continua a pedir confirmação 
+OK    chromium tel412: «Continuar» toca a fonte TorBox https://cdn.test/sc-d-4k-hdr.mkv
+OK    chromium tel412: servidor em baixo: sem aviso 
+OK    chromium tel412: servidor em baixo: toca na mesma https://cdn.test/sc-c-4k-dv.mkv
+OK    chromium tel412: «Continuar» com RD em uso não toca: abre a janela [True, 0]
+OK    chromium tel412: «Continuar» com RD livre toca logo [False, 1]
+OK    chromium tel412: sem erros de JS []
+OK    chromium mac1280: sem nada em uso não há aviso nem marcas [[{'svc': 'RD', 'used': False, 'state': 'Imediato'}, {'svc': 'RD', 'used': False, 'state': 'Imediato'}, {'svc': 'TB', 'used': False, 'state': 'Imediato'}, {'svc': 'TB', 'used': False, 'state': 'A preparar'}], [{'svc': 'R
+OK    chromium mac1280: pergunta com o deviceId deste aparelho [{'authKey': 'fake-auth-key', 'type': 'PlayingList', 'deviceId': 'disdsh7utzd95h20885g9t33'}]
+OK    chromium mac1280: aviso no topo, sem nome nem aparelho O Real-Debrid está em uso. Escolhe uma fonte TorBox.
+OK    chromium mac1280: todos os RD marcados «Em uso», os TorBox não [[{'svc': 'TB', 'used': False, 'state': 'Imediato'}, {'svc': 'TB', 'used': False, 'state': 'A preparar'}, {'svc': 'RD', 'used': True, 'state': 'Em uso'}, {'svc': 'RD', 'used': True, 'state': 'Em uso'}], [{'svc': 'TB', 'u
+OK    chromium mac1280: TorBox no topo de cada secção, RD no fim e ainda à vista [['TB', 'TB', 'RD', 'RD'], ['TB', 'TB', 'RD', 'RD', 'RD']]
+OK    chromium mac1280: «Em uso» a amarelo (não no verde do «Imediato») ['rgb(255, 212, 90)']
+OK    chromium mac1280: escolher RD mostra só a mensagem com «OK» e não toca O Real-Debrid está em uso. Escolhe uma fonte TorBox.
+
+OK
+OK    chromium mac1280: «OK» fecha e não toca; a janela fica 
+OK    chromium mac1280: Esc fecha só a mensagem 
+OK    chromium mac1280: «Tocar a melhor» toca TorBox sem perguntar TorrentsDB TB⚡ 4K
+OK    chromium mac1280: o Mac regista o início (tb, mac) [{'authKey': 'fake-auth-key', 'type': 'PlayingStart', 'provider': 'tb', 'profileId': 'p1', 'profileName': 'Teste', 'device': 'mac', 'deviceId': 'ceg0vyczdoohhgg0k5lrvwv9', 'title': 'Interstellar'}]
+OK    chromium mac1280: troca de fonte no leitor volta a registar com o serviço novo {'authKey': 'fake-auth-key', 'type': 'PlayingStart', 'provider': 'rd', 'profileId': 'p1', 'profileName': 'Teste', 'device': 'mac', 'deviceId': 'ceg0vyczdoohhgg0k5lrvwv9', 'title': 'Interstellar'}
+OK    chromium mac1280: batida passados 55 s playingBeat
+OK    chromium mac1280: fechar o leitor regista o fim playingStop
+OK    chromium mac1280: o outro acabou: ao escolher RD pergunta outra vez e toca https://cdn.test/sc-c-4k-dv.mkv
+OK    chromium mac1280: ficou ocupado com a janela aberta: não toca, mostra a mensagem e marca as fontes 
+OK    chromium mac1280: «Tocar a melhor» com informação velha toca TorBox TorrentsDB TB⚡ 4K
+OK    chromium mac1280: quando o outro acaba a janela desbloqueia sozinha 
+OK    chromium mac1280: a reprodução deste aparelho não o bloqueia https://cdn.test/sc-c-4k-dv.mkv
+OK    chromium mac1280: só Real-Debrid: «Tocar a melhor» mostra a mensagem e não toca 
+OK    chromium mac1280: 4 reproduções TorBox: sem aviso 
+OK    chromium mac1280: 5 reproduções TorBox: aviso, TorBox marcado, RD primeiro [[{'svc': 'RD', 'used': False, 'state': 'Imediato'}, {'svc': 'RD', 'used': False, 'state': 'Imediato'}, {'svc': 'TB', 'used': True, 'state': 'Em uso'}, {'svc': 'TB', 'used': True, 'state': 'Em uso'}], [{'svc': 'RD', 'use
+OK    chromium mac1280: TorBox cheio continua a pedir confirmação 
+OK    chromium mac1280: «Continuar» toca a fonte TorBox https://cdn.test/sc-d-4k-hdr.mkv
+OK    chromium mac1280: servidor em baixo: sem aviso 
+OK    chromium mac1280: servidor em baixo: toca na mesma https://cdn.test/sc-c-4k-dv.mkv
+OK    chromium mac1280: «Continuar» com RD em uso não toca: abre a janela [True, 0]
+OK    chromium mac1280: «Continuar» com RD livre toca logo [False, 1]
+OK    chromium mac1280: sem erros de JS []
+55/55 OK
