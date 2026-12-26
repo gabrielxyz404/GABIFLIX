@@ -31,7 +31,7 @@ final class SkipIntroButton extends TextView {
         float d = c.getResources().getDisplayMetrics().density;
         setText(Textos.t("Saltar abertura"));
         setTextSize(TypedValue.COMPLEX_UNIT_SP, tv ? 19 : 15);
-        setTypeface(PlayerUi.font(c, 600));
+        PlayerUi.weight(this, 600);
         setIncludeFontPadding(false);
         setGravity(Gravity.CENTER);
         setPadding(Math.round(d * (tv ? 26 : 20)), 0, Math.round(d * (tv ? 22 : 17)), 0);

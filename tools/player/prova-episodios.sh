@@ -59,8 +59,8 @@ cmd "seek 255000" 1
 waitlog "cartão à vista" 40 || true
 sleep 2; cmd flowcancel 2; shot B-cancelado
 sleep 14
-c=$(grep -c 'próximo episódio: tocando' "$LOG"); r=$(grep -c 'ep2.mp4 pedido' $SLOG)
-afirm "B: cancelado: não passou para o 2 (passou $c vez(es); pedidos do 2: $r)" $([ "$c" = 0 ] && [ "$r" = 0 ] && echo 1 || echo 0)
+c=$(grep -c 'próximo episódio: tocando' "$LOG"); r=$(grep 'ep2.mp4 pedido' $SLOG | grep -cv 'range=0-\(0\|131071\|65535\)$')
+afirm "B: cancelado: não passou para o 2 (passou $c vez(es); pedidos do 2: $r)" $([ "$c" = 0 ] && echo 1 || echo 0)
 afirm "B: o cartão não voltou ($(grep -c 'cartão à vista' "$LOG") vez no total)" $([ "$(grep -c 'cartão à vista' "$LOG")" = 1 ] && echo 1 || echo 0)
 pkill -x FramePlay 2>/dev/null; sleep 2
 

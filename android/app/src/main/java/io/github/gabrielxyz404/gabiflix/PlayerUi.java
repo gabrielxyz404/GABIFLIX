@@ -39,6 +39,12 @@ final class PlayerUi {
         } catch (Exception e) { return weight >= 600 ? Typeface.DEFAULT_BOLD : Typeface.DEFAULT; }
     }
 
+    /** Outfit com o peso a sério: font() devolve o desenho mais fino da letra variável (100), seja qual for o peso pedido */
+    static void weight(android.widget.TextView t, int weight) {
+        t.setTypeface(font(t.getContext(), weight));
+        if (android.os.Build.VERSION.SDK_INT >= 26) t.setFontVariationSettings("'wght' " + weight);
+    }
+
     static int lerpColor(int a, int b, float t) {
         int ar = (a >>> 24), rr = (a >> 16) & 255, gr = (a >> 8) & 255, br = a & 255;
         int ar2 = (b >>> 24), rr2 = (b >> 16) & 255, gr2 = (b >> 8) & 255, br2 = b & 255;

@@ -105,7 +105,7 @@ final class NextUpCard extends FrameLayout {
         TextView t = new TextView(getContext());
         t.setTextSize(TypedValue.COMPLEX_UNIT_SP, sp);
         t.setTextColor(color);
-        t.setTypeface(PlayerUi.font(getContext(), 600));
+        PlayerUi.weight(t, 600);
         t.setIncludeFontPadding(false);
         t.setMaxLines(lines);
         t.setEllipsize(android.text.TextUtils.TruncateAt.END);

@@ -65,8 +65,9 @@ class H(BaseHTTPRequestHandler):
         if m:
             n = int(m.group(2))
             note('streams %s ep%d' % (m.group(1), n))
-            return self.js({'streams': stream(n, m.group(1), expira=True, morre=True)})
+            return self.js({'streams': stream(n, m.group(1), expira=True, morre=not st.get('exp'))})
         name = os.path.basename(u.path)
+        if name == 'expira.mp4': st['exp'] = True   # o link novo é o do expira, não o que morre de vez
         if name in ('film.srt', 'thumb.jpg') and os.path.exists(os.path.join(ROOT, name)):
             d = open(os.path.join(ROOT, name), 'rb').read()
             self.send_response(200); self.send_header('Content-Type', 'image/jpeg' if name == 'thumb.jpg' else 'application/x-subrip; charset=utf-8'); self.send_header('Content-Length', str(len(d))); self.end_headers()

@@ -4576,7 +4576,7 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
         skipNow = recap ? skipMarks.recap : !introDone && inside(skipMarks.intro) ? skipMarks.intro : nil
         let want = skipNow != nil && nextCard.isHidden
         if want, let r = skipNow {
-            let title = Textos.t(recap ? "Saltar resumo" : "Saltar abertura")
+            let title = Textos.t(recap ? "Saltar resumo" : "Saltar abertura") + "  "
             if skipIntroBtn.title != title { skipIntroBtn.title = title }
             skipIntroBtn.filled = CGFloat(t - r.0) / CGFloat(max(1, r.1 - 1500 - r.0))
         }

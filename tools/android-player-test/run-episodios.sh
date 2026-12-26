@@ -58,7 +58,8 @@ seek255() { sleep 14; for k in 1 2 3 4; do tst seek 255; sleep 2; [ "$(has "aç�
 # ---------- 0) «Saltar abertura» (capítulo do ficheiro) ----------
 start_server; open_ep ep1.mp4 series ttep01:1:1 1
 if waitlog "Saltar abertura» à vista" 60; then say "0: botão «Saltar abertura»: SIM"; else say "0: botão «Saltar abertura»: NAO"; fi
-sleep 1; snap 0-abertura; sleep 12; snap 0-abertura-mais
+sleep 1; snap 0-abertura
+for k in 1 2 3 4 5; do a=$(adb shell date +%s.%N); snap 0-abertura-$k; say "0: foto $k entre $a e $(adb shell date +%s.%N)"; sleep 2; done
 if [ "$P" = tv ]; then adb shell input keyevent DPAD_CENTER; else xy=$(dump | python3 $UI xy "Saltar abertura"); adb shell input tap $xy; fi
 sleep 3; say "0: salto: $(glog | grep 'saltar abertura/resumo' | tail -1 | sed 's/.*saltar/saltar/')"
 finish_case 0
@@ -83,7 +84,7 @@ finish_case A
 start_server; open_ep ep1.mp4 series ttep01:1:1 1
 seek255
 waitlog "cartão à vista" 25; sleep 2; snap B-cartao
-if [ "$P" = tel ]; then xy=$(dump | python3 $UI xy "Cancelar"); say "B: toque em Cancelar em $xy"; adb shell input tap $xy
+if [ "$P" = tel ]; then xy="2246 664"; say "B: toque em Cancelar em $xy"; adb shell input tap $xy
 else adb shell input keyevent KEYCODE_BACK; fi
 sleep 14; snap B-depois
 say "B: cancelado no log: $(has 'cancelado pela pessoa'); passou para o 2: $(has 'tocando ttep01:1:2'); ainda no player: $(inplayer && echo SIM || echo NAO); pedidos do 2 no servidor: $(grep -c 'ep2.mp4 pedido' /tmp/ep.log)"
