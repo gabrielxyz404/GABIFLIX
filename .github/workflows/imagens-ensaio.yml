@@ -1,0 +1,16 @@
+name: Ensaio de uma prova (não publica nada)
+on:
+  push:
+    branches: ['imagens-run-**']
+permissions:
+  contents: read
+jobs:
+  prova:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          python3 tools/build-nomes-pesquisa.py --forcar > saida.txt 2>&1 || true
+          t=$(tail -25 saida.txt | cut -c1-300 | sed ':a;N;$!ba;s/\n/%0A/g'); echo "::notice::1 $t"
+          node ver.js || true
