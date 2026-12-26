@@ -366,7 +366,7 @@ final class SourceItem {
         return Math.abs(x - y) <= 0.01 * Math.max(x, y);
     }
 
-    /** as secções (4K, 1080p; ou 720p e outras se não houver nenhuma das duas): cada uma com as {@link #TOP_N} melhores, sem quase-repetidas */
+    /** as secções (4K, 1080p; ou 720p e outras se não houver nenhuma das duas): cada uma com as {@link #TOP_N} melhores; as quase-repetidas só entram se sobrarem lugares */
     static List<Section> sections(List<SourceItem> all, boolean finished) {
         List<SourceItem> vis = visible(all, finished);
         List<Section> out = new ArrayList<>();
@@ -384,6 +384,13 @@ final class SourceItem {
                 boolean dup = false;
                 for (SourceItem t : top) if (nearDuplicate(t, it)) { dup = true; break; }
                 if (!dup) top.add(it);
+            }
+            // sobram lugares: entram também as quase iguais (servem de reserva se a primeira falhar, e o número de fontes bate certo), pela mesma ordem
+            if (top.size() < Math.min(TOP_N, l.size())) {
+                for (SourceItem it : l) if (top.size() < TOP_N && !top.contains(it)) top.add(it);
+                List<SourceItem> ord = new ArrayList<>();
+                for (SourceItem it : l) if (top.contains(it)) ord.add(it);
+                top = ord;
             }
             out.add(new Section(r, l.size(), top));
         }
