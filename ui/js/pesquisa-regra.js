@@ -72,8 +72,9 @@
         return false;
     }
     // para um nome reconhecido: 0 = nome igual, 1 = começa por ele, 2 = tem-no inteiro; nada de palavras soltas («inside out» não é «out … inside»)
-    function notaNome(e, t, st) {
-        var n = e.n, x = e.x || '';
+    // (o nome inglês da saga vale em todas as línguas; os outros só no nome português, inglês e brasileiro: «Vice-versa» é «Inside Out» em França e outros filmes noutros sítios)
+    function notaNome(e, t, st, todas) {
+        var n = e.n, x = todas ? e.x || '' : '';
         if (n === ' ' + t + ' ' || (e.ns && e.ns.indexOf(t) >= 0) || x.indexOf('|' + t + '|') >= 0) return 0;
         if (n.indexOf(' ' + t + ' ') === 0 || x.indexOf('|' + t + ' ') >= 0) return 1;
         return inteiro(n, st) || inteiro(x, st) ? 2 : -1;
@@ -84,11 +85,11 @@
     function titulo(idx, k, max) {
         var best = null, bd = max + 1;
         for (var i = 0; i < idx.length; i++) {
-            var ns = nomes(idx[i]);
+            var ns = nomes(idx[i]), p = (idx[i].ns || []).filter(Boolean).length;
             for (var j = 0; j < ns.length; j++) {
                 if (Math.abs(ns[j].length - k.length) > max + 12) continue;
                 var c = chave(ns[j]);
-                if (c === k) return idx[i];
+                if (c === k && (j < p || k.length >= 8 || semArtigo(ns[j]).indexOf(' ') > 0)) return idx[i];   // uma palavra curta noutra língua não chega («La casa» é «Evil Dead» em Itália)
                 if (max && c.length >= 6) { var d = dist(k, c, bd - 1); if (d < bd) { bd = d; best = idx[i]; } }
             }
         }
@@ -105,13 +106,15 @@
         var en = e.ns[1] || e.ns[0], g = G.por[chave(en)], l = uniq([en, e.ns[0]]), k = chave(q);
         if (g) return saga(g, q, false);
         var outro = fica && l.every(function (x) { return chave(x) !== k; });   // escrito noutra língua: procura-se também tal como está
-        return { local: l, solto: outro ? q : '', fora: uniq(l.concat(outro ? [q] : [])), ids: [e.id], como: 'titulo' };
+        if (!outro) l = l.map(function (x) { return chave(x) === k ? q : x; });   // «star», não «the star»
+        var uma = semArtigo(q).indexOf(' ') < 0;   // uma palavra só («friends»): primeiro os títulos com ela, depois os do outro nome
+        return { local: uma ? uniq(l).sort(function (a, b) { return (chave(b) === k) - (chave(a) === k); }) : uniq(l), solto: outro ? q : '', fora: uniq(l.concat(outro ? [q] : [])), ids: [e.id], como: uma ? 'palavra' : 'titulo' };
     }
 
     /**
      * q: o que se escreveu, normalizado; idx: [{id, ns: [português, inglês, brasileiro], n, x}]; G: grupos().
      * local: os nomes a procurar no índice, inteiros; solto: o que se procura palavra a palavra; fora: os que se pedem aos serviços (o inglês primeiro); ids: títulos que entram sempre (os da saga);
-     * como: 'saga', 'titulo' ou '' (não se reconheceu: procura-se tal como está)
+     * como: 'saga', 'titulo', 'palavra' (um título de uma palavra só) ou '' (não se reconheceu: procura-se tal como está)
      */
     function termos(q, idx, G) {
         var nada = { local: [], solto: q, fora: [q], ids: [], como: '' }, k = chave(q), o, e, i, m;
@@ -119,15 +122,15 @@
         if (k.length < 2) return nada;
         o = G.por[k];
         e = titulo(idx, k, 0);
-        // uma palavra só que não é o nome inglês («carros», «fera») também quer dizer outras coisas: procura-se também tal como está. E se há um título com esse nome que
-        // não é da saga, ou vários que começam por ele («casa»), não é a saga
+        // uma palavra só que não é o nome inglês pode ser uma palavra comum: se há um título com esse nome que não é da saga, ou vários que começam por ele («casa», «fera»),
+        // não é a saga; senão é («carros», «vaiana»)
         var solta = !!o && semArtigo(q).indexOf(' ') < 0 && k !== chave(o.t[0]) && !/^\d+$/.test(k);
         if (solta) {
             var sq = semArtigo(q), en = semArtigo(o.t[0]), alheio = function (x) { return o.ids.indexOf(x.id) < 0 && !inteiro(x.n, en); };
             if (e && alheio(e)) o = null;
             else for (i = 0, m = 0; i < idx.length && o; i++) if (idx[i].n.indexOf(' ' + sq + ' ') === 0 && alheio(idx[i]) && ++m >= 4) o = null;
         }
-        if (o) return saga(o, q, solta);
+        if (o) return saga(o, q, false);
         if (e) return umTitulo(e, q, G, true);
         m = q.match(/^(.+) (\d{1,2})$/);   // «uomo ragno 2» -> «spider man 2»
         if (m && (o = G.por[chave(m[1])])) { e = titulo(idx, chave(o.t[0] + ' ' + m[2]), 0); if (e) return umTitulo(e, q, G, false); }
@@ -156,7 +159,7 @@
         T.ids.forEach(function (x) { ids[x] = 1; });
         for (var i = 0; (q || ts.length) && i < idx.length; i++) {
             var best = ids[idx[i].id] ? 2 : 9, j, s;
-            for (j = 0; j < ts.length && best > 0; j++) { s = notaNome(idx[i], ts[j][0], ts[j][1]); if (s >= 0 && s < best) best = s; }
+            for (j = 0; j < ts.length && best > 0; j++) { s = notaNome(idx[i], ts[j][0], ts[j][1], !j || T.como !== 'saga'); if (s === 0 && j && T.como === 'palavra') s = 1; if (s >= 0 && s < best) best = s; }
             if (q && best > 0) { s = nota(idx[i], q, tk); if (s >= 0 && s < best) best = s; }
             if (best < 9 && b[best].length < limite) b[best].push(idx[i]);
         }
