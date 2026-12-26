@@ -1,0 +1,81 @@
+cenario=api22-720p-1gb api=22 abi=x86 modelo=sdk_google_atv_x86
+ecra=Physical size: 1280x720   Physical density: 213  
+ram=MemTotal: 1031536 kB  heapsize=256m lowram=
+OK    instalou
+OK    abre a página inicial da TV
+arranque frio (emulador, só para comparar cenários): ThisTime: 164 TotalTime: 164 WaitTime: 167 
+OK    navega com DPAD sem fechar (    mFocusedApp=Token{3c4274eb ActivityRecord{3bd6803a u0 io.github.gabrielxyz404.gabiflix/.tv.TvHomeActivity t6}}   mCurrentFocus=Window{20ce6edb u0 io.github.gabrielxyz404.gabiflix/io.github.gabrielxyz404.gabiflix.tv.TvHomeActivity} )
+MEDIDA cenario=api22-720p-1gb api=22 arranque_total_ms=171 arranque_displayed_ms=171 (total:  171 164 171 183 164 | displayed:  171 164 171 183 164) pss_kb_apos_30s=33395 pss_mb=32 apk_bytes=50358365 apk_mb=48
+OK    medições feitas com a app viva
+OK    início: o foco começa no destaque (Watch)
+OK    início: esquerda no «Ver» vai ao trilho
+OK    início: baixo anda pelo trilho
+OK    início: esquerda no trilho não sai
+OK    início: direita volta ao «Ver»
+OK    início: o trilho lembra-se do serviço
+OK    início: esquerda no 1.º botão do topo vai ao trilho
+OK    início: direita volta ao botão do topo (Search|Search)
+OK    início: baixo no topo vai ao «Ver»
+OK    início: cima no 1.º serviço não sai do trilho
+OK    início: baixo pára no 9.º serviço
+OK    início: Voltar leva ao «Ver»
+OK    início: baixo no «Ver» vai ao Continuar a ver (Thunder Force)
+OK    início: esquerda no 1.º cartão vai ao trilho
+OK    início: direita volta ao cartão
+OK    início: cima no cartão volta ao «Ver»
+OK    início: «Ver» abre a ficha
+OK    início: a ficha abre no «Ver», sem a janela das fontes (Watch · T1 E1)
+OK    início: Voltar da ficha regressa ao destaque
+OK    início sem rede: o trilho funciona
+OK    início sem rede: ida e volta ao trilho
+OK    serviço: o foco começa no «Ver»
+OK    serviço: cima vai ao separador ativo
+OK    serviço: baixo volta ao «Ver»
+OK    serviço: baixo no «Ver» entra nas filas (THE FURTHER MIS-ADVENTURES OF CLIFF BOOTH|1)
+OK    serviço: cima na 1.ª fila volta ao «Ver»
+OK    serviço: «Ver» abre a ficha
+OK    serviço: a ficha abre no «Ver», sem a janela das fontes
+OK    serviço: Voltar da ficha regressa ao «Ver» da página
+OK    Disney+: o foco começa no «Ver»
+OK    Disney+: baixo no «Ver» vai às marcas
+OK    Disney+: esquerda na 1.ª marca não sai
+OK    Disney+: direita anda pelas marcas
+OK    Disney+: baixo nas marcas entra nas filas (How the Grinch Stole Christmas|3)
+OK    Disney+: cima na 1.ª fila volta à marca
+OK    Disney+: cima nas marcas volta ao «Ver»
+OK    Disney+: OK abre a marca e o foco fica nela
+OK    Disney+: Voltar da marca leva ao Início do serviço
+OK    prime: a página abre com o foco no «Ver»
+OK    hbo: a página abre com o foco no «Ver»
+OK    appletv: a página abre com o foco no «Ver»
+OK    paramount: a página abre com o foco no «Ver»
+OK    globoplay: a página abre com o foco no «Ver»
+OK    clarovideo: a página abre com o foco no «Ver»
+OK    cinemateca: a página abre com o foco no «Ver»
+OK    abertura: montada e já removida 3 s depois
+OK    abertura não volta depois de abrir e fechar a ficha
+Starting: Intent { cmp=io.github.gabrielxyz404.gabiflix/.tv.TvHomeActivity (has extras) }
+OK    abre a ficha de um título
+OK    navega na ficha com DPAD
+OK    BACK na ficha não fecha a app com erro (    mFocusedApp=Token{3b58ca6a ActivityRecord{3ae8d055 u0 io.github.gabrielxyz404.gabiflix/.tv.TvHomeActivity t26}}   mCurrentFocus=Window{2b63dc41 u0 io.github.gabrielxyz404.gabiflix/io.github.gabrielxyz404.gabiflix.tv.TvHomeActivity} )
+Starting: Intent { cmp=io.github.gabrielxyz404.gabiflix/.tv.TvHomeActivity (has extras) }
+OK    abre a pesquisa
+OK    pesquisa -> abrir resultado: a ficha abre
+OK    pesquisa -> abrir resultado: a ficha fica aberta 10 s depois
+OK    a ficha aberta da pesquisa navega com DPAD
+OK    BACK da ficha volta à pesquisa
+OK    ficha da série Pokémon abre
+OK    ficha da série Pokémon fica aberta
+Starting: Intent { cmp=io.github.gabrielxyz404.gabiflix/.tv.TvHomeActivity (has extras) }
+OK    abre o leitor
+OK    o leitor continua aberto 15 s depois
+OK    pausa/avança com o comando sem fechar
+OK    BACK no leitor sai sem matar a app
+OK    em uso: o início foi registado (rd, tv)
+OK    em uso: batida ao fim de 60 s
+OK    em uso: o fim foi registado ao fechar o leitor
+mem:  Native Heap 8077 8008 0 0 49152 17738 31413
+OK    sem erro fatal nem ANR da app no registo
+OK    sem NoSuchMethod/NoClassDef/TLS no registo
+OK    captura da página inicial não está vazia (572992 bytes)
+total de falhas: 0
