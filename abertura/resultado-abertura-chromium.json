@@ -1,0 +1,177 @@
+[
+ {
+  "nome": "chromium phone: a abertura aparece no arranque (cubo F/P, nome FramePlay) e a animação está ligada",
+  "ok": true,
+  "info": "{'existe': True, 'attr': True, 'display': 'flex', 'ab': {'saiu': None, 'inicioAntes': None, 'viu': 89.29999999998836, 'ini': 136.5}, 'hash': '', 'fa': ['ab-top', 'ab-l', 'ab-r'], 'txt': 'FPFramePlay'}"
+ },
+ {
+  "nome": "chromium phone: sai sozinha em <= 2 s depois de começar a animar (1798 ms; 1934 ms desde o pedido da página)",
+  "ok": true,
+  "info": "{'saiu': 1934.5, 'inicioAntes': True, 'viu': 89.29999999998836, 'ini': 136.5}"
+ },
+ {
+  "nome": "chromium phone: a página principal carregou por baixo (já estava desenhada quando a abertura saiu)",
+  "ok": true,
+  "info": "{'saiu': 1934.5, 'inicioAntes': True, 'viu': 89.29999999998836, 'ini': 136.5}"
+ },
+ {
+  "nome": "chromium phone: não reaparece ao navegar entre páginas",
+  "ok": true,
+  "info": "#/"
+ },
+ {
+  "nome": "chromium phone: não reaparece ao recarregar a UI",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "chromium phone: numa janela nova (arranque a frio) volta a aparecer",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "chromium phone: sem erros na consola",
+  "ok": true,
+  "info": "[]"
+ },
+ {
+  "nome": "chromium phone: um clique salta a abertura (saiu em 241 ms)",
+  "ok": true,
+  "info": "{'saiu': 638, 'inicioAntes': True, 'viu': 67, 'ini': 105.89999999999418}"
+ },
+ {
+  "nome": "chromium phone: o clique que saltou não abriu nada na página (continua no Início)",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "chromium phone: sem erros na consola (clique)",
+  "ok": true,
+  "info": "[]"
+ },
+ {
+  "nome": "chromium phone: a tecla Enter salta a abertura",
+  "ok": true,
+  "info": "[{'saiu': 624.7000000000116, 'inicioAntes': True, 'viu': 64.70000000001164, 'ini': 118.5}, 0]"
+ },
+ {
+  "nome": "chromium phone: sem erros na consola (Enter)",
+  "ok": true,
+  "info": "[]"
+ },
+ {
+  "nome": "chromium phone: a tecla Escape salta a abertura",
+  "ok": true,
+  "info": "[{'saiu': 618.0999999999767, 'inicioAntes': True, 'viu': 71.5, 'ini': 96.09999999997672}, 0]"
+ },
+ {
+  "nome": "chromium phone: sem erros na consola (Escape)",
+  "ok": true,
+  "info": "[]"
+ },
+ {
+  "nome": "chromium phone: com GfSemAbertura no agente (app já aberta neste processo, ou testes) não há abertura",
+  "ok": true,
+  "info": "{'existe': False, 'attr': False, 'display': None, 'ab': {'saiu': None, 'inicioAntes': None, 'viu': None, 'ini': None}, 'hash': '', 'fa': [], 'txt': ''}"
+ },
+ {
+  "nome": "chromium phone: movimento reduzido: só um fade curto (699 ms), sem animar as faces",
+  "ok": true,
+  "info": "(['none', 'none', 'none'], {'saiu': 785.1999999999825, 'inicioAntes': True, 'viu': 64.79999999998836, 'ini': 86.19999999998254})"
+ },
+ {
+  "nome": "chromium phone: sem erros na consola (movimento reduzido)",
+  "ok": true,
+  "info": "[]"
+ },
+ {
+  "nome": "chromium mac: a abertura aparece no arranque (cubo F/P, nome FramePlay) e a animação está ligada",
+  "ok": true,
+  "info": "{'existe': True, 'attr': True, 'display': 'flex', 'ab': {'saiu': None, 'inicioAntes': None, 'viu': 71.80000000001746, 'ini': 108.30000000001746}, 'hash': '', 'fa': ['ab-top', 'ab-l', 'ab-r'], 'txt': 'FPFramePlay'}"
+ },
+ {
+  "nome": "chromium mac: sai sozinha em <= 2 s depois de começar a animar (1787 ms; 1896 ms desde o pedido da página)",
+  "ok": true,
+  "info": "{'saiu': 1895.6000000000058, 'inicioAntes': True, 'viu': 71.80000000001746, 'ini': 108.30000000001746}"
+ },
+ {
+  "nome": "chromium mac: a página principal carregou por baixo (já estava desenhada quando a abertura saiu)",
+  "ok": true,
+  "info": "{'saiu': 1895.6000000000058, 'inicioAntes': True, 'viu': 71.80000000001746, 'ini': 108.30000000001746}"
+ },
+ {
+  "nome": "chromium mac: não reaparece ao navegar entre páginas",
+  "ok": true,
+  "info": "#/"
+ },
+ {
+  "nome": "chromium mac: não reaparece ao recarregar a UI",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "chromium mac: numa janela nova (arranque a frio) volta a aparecer",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "chromium mac: sem erros na consola",
+  "ok": true,
+  "info": "[]"
+ },
+ {
+  "nome": "chromium mac: um clique salta a abertura (saiu em 223 ms)",
+  "ok": true,
+  "info": "{'saiu': 613.1999999999825, 'inicioAntes': True, 'viu': 72.89999999999418, 'ini': 112.19999999998254}"
+ },
+ {
+  "nome": "chromium mac: o clique que saltou não abriu nada na página (continua no Início)",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "chromium mac: sem erros na consola (clique)",
+  "ok": true,
+  "info": "[]"
+ },
+ {
+  "nome": "chromium mac: a tecla Enter salta a abertura",
+  "ok": true,
+  "info": "[{'saiu': 621.2999999999884, 'inicioAntes': True, 'viu': 66.60000000000582, 'ini': 91.39999999999418}, 0]"
+ },
+ {
+  "nome": "chromium mac: sem erros na consola (Enter)",
+  "ok": true,
+  "info": "[]"
+ },
+ {
+  "nome": "chromium mac: a tecla Escape salta a abertura",
+  "ok": true,
+  "info": "[{'saiu': 616.7999999999884, 'inicioAntes': True, 'viu': 72.19999999998254, 'ini': 86.10000000000582}, 0]"
+ },
+ {
+  "nome": "chromium mac: sem erros na consola (Escape)",
+  "ok": true,
+  "info": "[]"
+ },
+ {
+  "nome": "chromium mac: com GfSemAbertura no agente (app já aberta neste processo, ou testes) não há abertura",
+  "ok": true,
+  "info": "{'existe': False, 'attr': False, 'display': None, 'ab': {'saiu': None, 'inicioAntes': None, 'viu': None, 'ini': None}, 'hash': '', 'fa': [], 'txt': ''}"
+ },
+ {
+  "nome": "chromium mac: movimento reduzido: só um fade curto (700 ms), sem animar as faces",
+  "ok": true,
+  "info": "(['none', 'none', 'none'], {'saiu': 794.9000000000233, 'inicioAntes': True, 'viu': 74.60000000000582, 'ini': 95.10000000000582})"
+ },
+ {
+  "nome": "chromium mac: sem erros na consola (movimento reduzido)",
+  "ok": true,
+  "info": "[]"
+ },
+ {
+  "nome": "chromium: as animações da abertura só mexem em transform e opacity",
+  "ok": true,
+  "info": "['opacity', 'transform']"
+ }
+]
