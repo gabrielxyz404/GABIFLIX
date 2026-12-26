@@ -1330,7 +1330,7 @@ public class TvDetailActivity extends TvBase {
         if (!run.isEmpty()) sub.add(run);
         final boolean[] done = {false};
         SourcePicker p = new SourcePicker(this, what, src -> { done[0] = true; play(m, videoId, src); });
-        p.setInfo(TextUtils.join(" · ", sub), TvImages.backdropUrl(meta));
+        p.setInfo(TextUtils.join(" · ", sub), meta.optString("poster", ""));
         p.onDismiss(() -> done[0] = true);
         p.show();
         picker = p;

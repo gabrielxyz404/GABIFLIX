@@ -295,6 +295,6 @@
     /** só as fontes que tocam: link direto http(s) (torrents sem Real-Debrid/TorBox não tocam) (links da internet, que abrem o navegador, não são fontes) */
     function usable(st) { return !!st && /^https?:\/\//i.test(st.url || '') && !st.externalUrl && !st.ytId; }
 
-    FP.fontes = { applyTier: applyTier, parse: parse, serviceName: serviceName, stateLabel: stateLabel, kindLine: kindLine, metaLine: metaLine, langLine: langLine, setAudioPref: setAudioPref, langMatch: langMatch, high: high, visible: visible, sections: sections, secRank: secRank, sizeLabel: sizeLabel, groupOf: groupOf, groupRank: groupRank,
+    FP.fontes = { applyTier: applyTier, parse: parse, serviceName: serviceName, stateLabel: stateLabel, kindLine: kindLine, metaLine: metaLine, langLine: langLine, setAudioPref: setAudioPref, audioPref: function () { return audioPref; }, langMatch: langMatch, high: high, visible: visible, sections: sections, secRank: secRank, sizeLabel: sizeLabel, groupOf: groupOf, groupRank: groupRank,
         hdrRank: hdrRank, audioRank: audioRank, sizeTier: sizeTier, sizeFit: sizeFit, compareBest: compareBest, setBusy: setBusy, inUse: inUse, setTitle: setTitle, versionMark: versionMark, best: best, groups: groups, usable: usable };
 })(window);

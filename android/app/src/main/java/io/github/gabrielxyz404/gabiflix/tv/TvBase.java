@@ -248,10 +248,13 @@ public abstract class TvBase extends Activity {
     }
 
     /** o perfil em uso vai para o player: id e línguas (a mesma memória por título e a mesma precedência do telemóvel) */
+    /** a língua escolhida no filtro da janela de fontes (SourcePicker): o leitor abre nela em vez da do perfil; vazio = a do perfil */
+    static volatile String audioFiltro = "";
+
     static void profileExtras(Intent i) {
         JSONObject p = Perfis.current();
-        if (p == null) return;
-        i.putExtra("gfPerfil", p.optString("id", "")).putExtra("gfSubLang", p.optString("subLang", "")).putExtra("gfAudioLang", p.optString("audioLang", ""));
+        if (p == null) { if (!audioFiltro.isEmpty()) i.putExtra("gfAudioLang", audioFiltro); return; }
+        i.putExtra("gfPerfil", p.optString("id", "")).putExtra("gfSubLang", p.optString("subLang", "")).putExtra("gfAudioLang", audioFiltro.isEmpty() ? p.optString("audioLang", "") : audioFiltro);
     }
 
     /** título do player: o nome, e nas séries o episódio (id no formato tt123:1:2) */
