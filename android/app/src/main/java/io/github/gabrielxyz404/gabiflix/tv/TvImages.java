@@ -141,7 +141,8 @@ final class TvImages {
         String bg = m.optString("background", "");
         String id = idOf(m);
         if (bg.isEmpty() && id.startsWith("tt")) bg = "https://images.metahub.space/background/medium/" + id + "/img";
-        return bg;
+        // o JustWatch dá 1440 de origem e também tem 1920 (as fotos já medidas por tools/fotos-destaque.py vêm no tamanho certo)
+        return bg.replaceFirst("^(https://images\\.justwatch\\.com/backdrop/\\d+/)s\\d+(/img)", "$1s1920$2");
     }
 
     static String logoUrl(JSONObject m) {
