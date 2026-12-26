@@ -591,21 +591,6 @@ class PosterAdapter extends RecyclerView.Adapter<PosterAdapter.H> {
         }
     }
 
-    /**
-     * Grade: "para baixo" numa coluna que não tem cartão na última linha (curta) vai ao último cartão em vez de não fazer nada.
-     * Devolve true se tratou a tecla.
-     */
-    static boolean gridDown(RecyclerView grid, View focused) {
-        if (!(grid.getLayoutManager() instanceof GridLayoutManager) || grid.getAdapter() == null) return false;
-        View item = grid.findContainingItemView(focused);
-        if (item == null) return false;
-        int pos = grid.getChildAdapterPosition(item), n = grid.getAdapter().getItemCount();
-        int span = ((GridLayoutManager) grid.getLayoutManager()).getSpanCount();
-        if (pos < 0 || span <= 0 || pos + span < n || pos / span >= (n - 1) / span) return false;
-        focusAt(grid, n - 1);
-        return true;
-    }
-
     /** liga o espaço extra montado meio segundo depois de a lista aparecer: na abertura só se cria o que se vê */
     static void armExtra(RecyclerView rv, Linear lm, int px) {
         rv.postDelayed(() -> { lm.extraPx = px; rv.requestLayout(); }, 600);

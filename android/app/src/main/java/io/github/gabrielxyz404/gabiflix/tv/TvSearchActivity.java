@@ -150,9 +150,12 @@ public class TvSearchActivity extends TvBase {
 
     @Override
     public boolean dispatchKeyEvent(android.view.KeyEvent e) {
-        if (e.getAction() == KeyEvent.ACTION_DOWN && e.getKeyCode() == KeyEvent.KEYCODE_DPAD_DOWN) {
+        if (e.getAction() == KeyEvent.ACTION_DOWN && e.getKeyCode() >= KeyEvent.KEYCODE_DPAD_UP && e.getKeyCode() <= KeyEvent.KEYCODE_DPAD_RIGHT) {
             android.view.View f = getCurrentFocus();
-            if (f != null && f != input && PosterAdapter.gridDown(grid, f)) return true;   // última linha mais curta: vai ao último título
+            if (f != null && f != input && grid.findContainingItemView(f) != null) {
+                if (PosterAdapter.gridMove(grid, f, e.getKeyCode())) return true;   // o cartão certo pela conta, mesmo com o comando depressa; por cima sai como sempre
+                PosterAdapter.desiste(grid);
+            }
         }
         return super.dispatchKeyEvent(e);
     }

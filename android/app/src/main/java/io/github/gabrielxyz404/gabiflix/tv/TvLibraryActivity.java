@@ -601,13 +601,13 @@ public class TvLibraryActivity extends TvBase {
     public boolean dispatchKeyEvent(KeyEvent e) {
         int k = e.getKeyCode();
         if (k == KeyEvent.KEYCODE_MENU && undoJson != null) { if (e.getAction() == KeyEvent.ACTION_UP) undoSeen(); return true; }
-        if (e.getAction() == KeyEvent.ACTION_DOWN && (k == KeyEvent.KEYCODE_DPAD_UP || k == KeyEvent.KEYCODE_DPAD_DOWN)) {
+        if (e.getAction() == KeyEvent.ACTION_DOWN && k >= KeyEvent.KEYCODE_DPAD_UP && k <= KeyEvent.KEYCODE_DPAD_RIGHT) {
             View f = getCurrentFocus();
             View item = f == null ? null : list.findContainingItemView(f);
             if (item != null) {
-                int pos = list.getChildAdapterPosition(item), span = ((PosterAdapter.Grid) list.getLayoutManager()).getSpanCount();
-                if (k == KeyEvent.KEYCODE_DPAD_UP) { if (pos >= 0 && pos < span) { chip[firstActiveChip()].requestFocus(); return true; } }
-                else if (PosterAdapter.gridDown(list, f)) return true;   // coluna curta na última linha: vai ao último cartão
+                int pos = PosterAdapter.destino(list, list.getChildAdapterPosition(item)), span = ((PosterAdapter.Grid) list.getLayoutManager()).getSpanCount();
+                if (k == KeyEvent.KEYCODE_DPAD_UP && pos >= 0 && pos < span) { PosterAdapter.desiste(list); chip[firstActiveChip()].requestFocus(); return true; }
+                if (PosterAdapter.gridMove(list, f, k)) return true;   // o cartão certo pela conta, mesmo com o comando depressa
             }
         }
         return super.dispatchKeyEvent(e);
