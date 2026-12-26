@@ -5,7 +5,7 @@ Para os destaques da Início (data/destaques.json) e das páginas dos serviços 
 Não guarda foto nenhuma, só endereços. Sem rede ou sem resposta, o título fica como estava e a app usa a foto de sempre.
 Uso: python3 tools/fotos-destaque.py   (no GitHub Actions, depois de build-destaques.mjs; precisa de opencv-python-headless)
 Deteção de caras: YuNet (OpenCV Zoo, licença MIT), em tools/modelos/."""
-import concurrent.futures, datetime, glob, json, math, os, urllib.parse, urllib.request
+import collections, concurrent.futures, datetime, glob, json, math, os, threading, time, urllib.error, urllib.parse, urllib.request
 
 AQUI = os.path.dirname(os.path.abspath(__file__)); DIR = 'data'; CACHE = f'{DIR}/fotos-cache.json'; DIAS = 30; V = 3
 LARG = 412 / 650   # largura/altura da fatia que o telemóvel mostra
@@ -38,6 +38,28 @@ def pede(u, t=20):
     r = urllib.request.Request(u, headers={'User-Agent': 'Mozilla/5.0 (FramePlay)', 'Accept': 'image/webp,*/*'})
     with urllib.request.urlopen(r, timeout=t) as f: return f.read()
 
+TMDB = 'https://tmdb.elfhosted.com/'; ERROS = collections.Counter(); _vez = threading.Lock(); _estado = {'prox': 0.0, 'passo': 0.25, 'fim': None}; _fichas = {}
+def tmdb(m):
+    """a ficha do título no TMDB (cartaz e foto larga), um pedido por título. O serviço recusa rajadas: os pedidos vão espaçados e, se recusar, espera-se e abranda-se. None = não respondeu (não quer dizer que não haja)"""
+    i = m['id']
+    if i in _fichas: return _fichas[i]
+    for t in range(5):
+        with _vez:
+            agora = time.time(); q = max(agora, _estado['prox']); _estado['prox'] = q + _estado['passo']
+        if _estado['fim'] and q > _estado['fim']: return None
+        time.sleep(max(0, q - agora))
+        try:
+            _fichas[i] = json.loads(pede(TMDB + urllib.parse.quote('{"language":"pt-PT"}') + f"/meta/{m['type']}/{i}.json")).get('meta') or {}; ERROS['ok'] += 1; return _fichas[i]
+        except urllib.error.HTTPError as e:
+            ERROS[e.code] += 1
+            if e.code == 404: _fichas[i] = {}; return {}
+            espera = min(90, int(e.headers.get('Retry-After') or 0) or 10 * (t + 1)) if e.code in (429, 403, 503) else 3
+        except Exception as e: ERROS[type(e).__name__] += 1; espera = 3
+        with _vez:
+            _estado['prox'] = max(_estado['prox'], time.time() + espera)
+            if espera >= 10: _estado['passo'] = min(2.0, _estado['passo'] * 1.3)
+    return None
+
 def mede(u):
     import cv2, numpy as np
     try: b = pede(u)
@@ -60,10 +82,8 @@ def origens(m):
     if 'images.justwatch.com/backdrop/' in bg: l.append('/'.join(bg.split('/')[:5]) + '/s1920/img.webp')
     if i.startswith('tt'):
         l.append(f'https://images.metahub.space/background/large/{i}/img')
-        try:
-            j = json.loads(pede('https://tmdb.elfhosted.com/' + urllib.parse.quote('{"language":"pt-PT"}') + f"/meta/{m['type']}/{i}.json"))['meta'].get('background') or ''
-            if 'image.tmdb.org/t/p/' in j: l += ['https://image.tmdb.org/t/p/w1920/' + j.rsplit('/', 1)[1], 'https://image.tmdb.org/t/p/original/' + j.rsplit('/', 1)[1]]
-        except Exception: pass
+        j = (tmdb(m) or {}).get('background') or ''
+        if 'image.tmdb.org/t/p/' in j: l += ['https://image.tmdb.org/t/p/w1920/' + j.rsplit('/', 1)[1], 'https://image.tmdb.org/t/p/original/' + j.rsplit('/', 1)[1]]
     return l
 
 def escolhe(m):
