@@ -27,4 +27,5 @@ ARGS=(); for x in $T; do ARGS+=("${x//\~/ }"); done
 ffmpeg -loglevel error -y -f lavfi -i "color=c=0x24384a:size=1280x720:rate=24,noise=alls=12:allf=t" $A -i br.srt -i pt.srt -i en.srt -map 0:v $M -map 7:s -map 8:s -map 9:s "${ARGS[@]}" \
   -metadata:s:s:0 language=por -metadata:s:s:0 "title=Brazilian" -metadata:s:s:1 language=por -metadata:s:s:1 "title=Portugal SDH" -metadata:s:s:2 language=eng -disposition:a:0 0 -disposition:a:4 default \
   -t 300 -c:v libx264 -preset veryfast -pix_fmt yuv420p -b:v 900k -g 24 -c:a aac -b:a 64k -ac 2 -c:s srt -reserve_index_space 200k paginas.mkv
-ffprobe -v error -show_entries stream=index,codec_type:stream_tags=language,title -of csv=p=0 paginas.mkv
+command -v ffprobe >/dev/null && ffprobe -v error -show_entries stream=index,codec_type:stream_tags=language,title -of csv=p=0 paginas.mkv
+true

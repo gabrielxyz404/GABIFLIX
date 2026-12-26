@@ -83,7 +83,7 @@ sleep 60; cmd "audiostate"; shot 1d-depois-ajuste-e-salto 0.3; save 1d-ajuste-e-
 # ---- 2) -2 s, item do menu "Sincronizar automaticamente" (automatico desligado)
 launch 2-menos2 menos2.srt $BASE FP_AUDIO_AUTO=false
 sleep 15; cmd "menudump"; shot 2-menu-antes 0.3
-cmd "menuclick Sincronizar automaticamente" 1; shot 2-sincronizando 0.5
+cmd "menuclick Acertar com o som" 1; shot 2-sincronizando 0.5
 waitlog "sincronização automática: status=" 240; shot 2-aviso-final 0.4
 cmd "state"; save 2-menos2; finish
 
@@ -96,7 +96,7 @@ cmd "state"; cmd "audiostate"; shot 3-certa-150s-depois 0.3; save 3-certa; finis
 # ---- 3b) certa pelo item do menu: "Ja estava certa"
 launch 3b-certa-menu certa.srt $BASE FP_AUDIO_AUTO=false
 sleep 15
-cmd "menuclick Sincronizar automaticamente" 1
+cmd "menuclick Acertar com o som" 1
 waitlog "sincronização automática: status=" 240; shot 3b-aviso-ja-estava-certa 0.4
 cmd "state"; save 3b-certa-menu; finish
 
@@ -131,7 +131,7 @@ waitlog "AUDIOSYNC resultado" 900; sleep 3; cmd "state"; save 8-manual-durante; 
 launch 9-trocar-e-fechar mais3.srt $SLOW FP_AUDIO_START_SEC=10
 waitlog "AUDIOSYNC começando" 60; sleep 10; cmd "track -1"; sleep 5; cmd "state"; cmd "audiostate"
 note "reativa a legenda: a analise recomeca; fecha a janela durante ela"
-cmd "menuclick Português 1" 1
+cmd "menuclick Versão 1" 1
 for i in $(seq 1 120); do [ "$(grep -c 'AUDIOSYNC começando' "$LOG" 2>/dev/null)" -ge 2 ] && break; sleep 1; done
 sleep 6; cmd "closeplayer" 1; sleep 10
 save 9-trocar-e-fechar; finish

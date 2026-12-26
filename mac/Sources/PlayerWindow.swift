@@ -247,9 +247,10 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
     private var autoProgress = ""
     private var autoAttempts = 0
     /** o item "A sincronizar…" do menu de legendas aberto (atualizado a cada segundo) e o texto final da última tentativa */
-    private var syncMenuItem: NSMenuItem?
     private var autoDoneText = ""
-    private var menuLiveTimer: Timer?
+    // a página das legendas ou do áudio (TrackPage), quando está aberta
+    private var page: TrackPage?, pageSubs = false
+    private var pageAudio: [TrackNames.Group] = [], pageAudioLang: String?, pageVersions: [Int] = []
     /** ajustes manuais feitos pelo usuário (botões, teclado, lista de falas): a sincronização só descarta o resultado se este número mudou durante a análise */
     private var userEdits = 0
     /** motivo da última falha, mostrado no painel do ajuste manual que abre sozinho */
@@ -1183,6 +1184,7 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
         if !seekHold { timeLabel.stringValue = format(t) }
         lengthLabel.stringValue = format(len)
 
+        refreshPage()
         // esconde os controles e o cursor depois de 3,5 s parado (só tocando), como no Android
         if player.isPlaying && Date() > hideAt && controls.alphaValue > 0 {
             setChrome(alpha: 0, animated: true, duration: 0.25)
@@ -1421,6 +1423,7 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
     }
 
     private func showControls() {
+        if page != nil { return }
         hideAt = Date().addingTimeInterval(3.5)
         if controls.alphaValue < 1 { setChrome(alpha: 1, animated: true, duration: 0.15) }
     }
@@ -1582,6 +1585,7 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
         if syncPanel != nil || speechPanel != nil { return panelKey(e) }
         // Cmd/Ctrl/Option + tecla é do menu do macOS, não do player (antes Cmd+S abria o painel de sincronização)
         if !e.modifierFlags.intersection([.command, .control, .option]).isEmpty { return false }
+        if let p = page { return p.key(e) }
         // cartão do próximo episódio à vista: Return = ver agora, Esc = cancelar (em vez de fechar o player)
         if !nextCard.isHidden {
             if e.keyCode == 36 || e.keyCode == 76 { flowWatchNow(); return true }
@@ -1613,22 +1617,26 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
     }
 
     // ---------- áudio ----------
-    @objc private func chooseAudio(_ sender: NSButton) {
-        let names = (player.audioTrackNames as? [String]) ?? []
-        let ids = (player.audioTrackIndexes as? [NSNumber])?.map { $0.intValue } ?? []
-        let menu = NSMenu()
-        for (i, id) in ids.enumerated() where i < names.count {
-            let item = NSMenuItem(title: id == -1 ? Textos.t("Desativado") : names[i], action: #selector(pickAudio(_:)), keyEquivalent: "")
-            item.target = self
-            item.tag = id
-            item.state = Int(player.currentAudioTrackIndex) == id ? .on : .off
-            menu.addItem(item)
+    @objc private func chooseAudio() { openPage(subtitles: false) }
+
+    private func audioModel() -> TrackPage.Model {
+        let names = (player.audioTrackNames as? [String]) ?? [], ids = (player.audioTrackIndexes as? [NSNumber])?.map { $0.intValue } ?? []
+        var format: [Int: String] = [:]
+        for t in (player.media?.tracksInformation as? [[String: Any]]) ?? [] where (t[VLCMediaTracksInformationType] as? String) == VLCMediaTracksInformationTypeAudio {
+            if let id = (t[VLCMediaTracksInformationId] as? NSNumber)?.intValue, let ch = (t[VLCMediaTracksInformationAudioChannelsNumber] as? NSNumber)?.intValue {
+                format[id] = [1: "1.0", 2: "2.0", 6: "5.1", 8: "7.1"][ch] ?? ""
+            }
         }
-        if menu.items.isEmpty { menu.addItem(withTitle: Textos.t("Sem opções de áudio"), action: nil, keyEquivalent: "") }
-        menu.popUp(positioning: nil, at: NSPoint(x: 0, y: sender.bounds.height + 4), in: sender)
-        showControls()
+        let cur = Int(player.currentAudioTrackIndex)
+        pageAudio = TrackNames.audio(zip(ids, names).map { (id: $0, name: $1) }, format: format, ui: Textos.lingua)
+        var m = TrackPage.Model()
+        let shown = pageAudio.first { $0.title == pageAudioLang } ?? pageAudio.first { g in g.items.contains { $0.id == cur } } ?? pageAudio.first
+        pageVersions = shown?.items.map { $0.id } ?? []
+        m.langs = pageAudio.map { TrackPage.Row(title: $0.title.isEmpty ? Textos.t("Áudio") : $0.title, on: $0.title == shown?.title) }
+        m.versions = shown?.items.map { TrackPage.Row(title: Textos.t($0.name), note: $0.note, on: $0.id == cur) } ?? []
+        m.empty = Textos.t("Sem opções de áudio")
+        return m
     }
-    @objc private func pickAudio(_ item: NSMenuItem) { chooseAudioTrack(item.tag) }
 
     private func chooseAudioTrack(_ id: Int) {
         audioRestoreDone = true
@@ -1926,7 +1934,6 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
         log("tamanho da legenda: \(subSizeIndex) (\(SubtitleOverlayView.sizeSteps[subSizeIndex].1))")
         showControls()
     }
-    @objc private func pickSubSize(_ item: NSMenuItem) { setSubSize(item.tag) }
 
     /** o passo da retoma ("continuar de onde parou"): ver ResumeGuard */
     private func stepResume(_ t: Int64) {
@@ -2335,11 +2342,6 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
         if subLang != TrackMemory.langPt && candsOf(subLang).isEmpty && findEmbeddedOther(subLang, allowForced: true) == nil { DispatchQueue.main.async { [weak self] in self?.noLang() } }
     }
 
-    @objc private func pickSubLang(_ item: NSMenuItem) {
-        guard item.tag >= 0, item.tag < langChoices.count else { return }
-        switchSubLang(langChoices[item.tag], user: true)
-    }
-
     private func switchSubLang(_ lang: String, user: Bool) {
         guard !finished, lang != subLang else { return }
         trWaiting = false
@@ -2619,7 +2621,7 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
         }
     }
 
-    @objc private func translatePicked() {
+    private func translatePicked() {
         guard canTranslate(), let t = tradutor, !t.busy else { return }
         trAskedTrack = Int(player.currentVideoSubTitleIndex)
         t.request()
@@ -2843,15 +2845,6 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
         player.currentVideoSubTitleIndex = -1
     }
 
-    private func greyItem(_ pt: String) -> NSMenuItem {
-        let text = Textos.t(pt)
-        let it = NSMenuItem(title: text, action: nil, keyEquivalent: "")
-        it.isEnabled = false
-        it.attributedTitle = NSAttributedString(string: text, attributes: [
-            .foregroundColor: NSColor.secondaryLabelColor, .font: NSFont.systemFont(ofSize: 11)])
-        return it
-    }
-
     /** qualificadores de uma faixa embutida, pelo nome que o VLC mostra */
     private func embeddedQualifiers(_ name: String) -> [String] {
         let n = name.lowercased()
@@ -2885,93 +2878,77 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
         return rows
     }
 
-    private func menuAction(_ title: String, _ sel: Selector, tag: Int = 0, enabled: Bool = true) -> NSMenuItem {
-        let it = NSMenuItem(title: Textos.t(title), action: sel, keyEquivalent: "")
-        it.target = self
-        it.tag = tag
-        it.isEnabled = enabled
-        return it
+    /** o que a página das legendas mostra agora */
+    private func subtitleModel() -> TrackPage.Model {
+        let cur = Int(player.currentVideoSubTitleIndex), off = cur == -1
+        if !langChoices.contains(subLang) { langChoices.append(subLang) }   // o áudio alemão pode ter mudado a língua depois de abrir
+        let rows = TrackNames.versions(subtitleRows().filter { $0.1 != -1 }, lang: TrackMemory.langName(subLang))
+        pageVersions = rows.map { $0.id }
+        var m = TrackPage.Model()
+        m.subtitles = true
+        m.langs = [TrackPage.Row(title: Textos.t("Desativado"), on: off)] + langChoices.map { TrackPage.Row(title: TrackMemory.langName($0), on: !off && $0 == subLang) }   // cada língua com o próprio nome
+        m.versions = rows.enumerated().map { i, v in TrackPage.Row(title: Textos.t(v.name), note: i == 0 && rows.count > 1 ? Textos.t("a melhor") : "", on: v.id == cur) }
+        let inLang = TrackMemory.langInPt(subLang)
+        m.empty = Textos.t(!subsDownloaded || !loadedLangs.contains(subLang) ? "A procurar legendas em \(inLang)…" : aiSubPending && subLang == TrackMemory.langPt ? "A preparar a legenda traduzida por IA… pode demorar alguns minutos" : trComing() ? "Não há legendas em \(inLang). A traduzir do inglês…" : "Não há legendas em \(inLang)")
+        if autoRunning { m.status = Textos.t(syncStatusText()) }
+        else if !off, let live = audioAuto?.liveStatus() { m.status = Textos.t("Sincronização automática: " + live.prefix(1).lowercased() + live.dropFirst()) }
+        else if !off { m.status = Textos.t(autoDoneText.isEmpty ? "Ouve o filme e acerta a legenda sozinho." : autoDoneText) }
+        m.canAdjust = !off
+        m.delay = Textos.t(subDelayMs == 0 ? "0,0 s" : SubtitleSync.signedSecs(Int64(subDelayMs)))
+        if canTranslate() { m.translateOn = !(tradutor?.busy ?? false); m.translate = m.translateOn ? "Traduzir do inglês" : "A traduzir do inglês…" }
+        else if trPartial { m.translateOn = false; m.translate = "A traduzir o resto da legenda…" }
+        return m
     }
 
-    /** o menu do botão "Legendas": lista de faixas, sincronização automática e ajuste manual */
-    private func buildSubtitleMenu() -> NSMenu {
-        let current = Int(player.currentVideoSubTitleIndex)
-        let rows = subtitleRows()
-        let menu = NSMenu()
-        menu.autoenablesItems = false
-        log("menu de legendas: \(diagId) · hash \(diagHash) · referência \(diagRef.isEmpty ? "…" : diagRef)" + (diagEmb.isEmpty ? "" : " · " + diagEmb))
-        // 0) língua das legendas (português é a omissão)
-        if !langChoices.contains(subLang) { langChoices.append(subLang) }   // o áudio alemão pode ter mudado a língua depois de abrir
-        for (i, lang) in langChoices.enumerated() where langChoices.count > 1 {
-            let it = menuAction("Língua: " + TrackMemory.langName(lang), #selector(pickSubLang(_:)), tag: i)
-            it.title = Textos.t("Língua:") + " " + TrackMemory.langName(lang)   // cada língua com o próprio nome, como no telemóvel
-            it.state = subLang == lang ? .on : .off
-            menu.addItem(it)
+    // ---------- as páginas das legendas e do áudio ----------
+    private func openPage(subtitles: Bool) {
+        closePanels()
+        if subtitles { log("página das legendas: \(diagId) · hash \(diagHash) · referência \(diagRef.isEmpty ? "…" : diagRef)" + (diagEmb.isEmpty ? "" : " · " + diagEmb)) }
+        autoDoneText = autoRunning ? autoDoneText : ""
+        pageSubs = subtitles; pageAudioLang = nil
+        let p = TrackPage(frame: root.bounds)
+        p.autoresizingMask = [.width, .height]
+        p.onAction = { [weak self] a in self?.pageAction(a) }
+        root.addSubview(p)
+        page = p
+        p.setAccessibilityLabel(Textos.t(subtitles ? "Legendas" : "Áudio"))
+        setChrome(alpha: 0, animated: false, duration: 0)
+        refreshPage()
+        window?.makeFirstResponder(overlay)
+    }
+
+    private func refreshPage() { page?.show(pageSubs ? subtitleModel() : audioModel()) }
+
+    private func closePage() {
+        guard let p = page else { return }
+        page = nil
+        p.removeFromSuperview()
+        showControls()
+    }
+
+    private func pageAction(_ a: TrackPage.Action) {
+        switch a {
+        case .lang(let i) where !pageSubs:
+            guard i < pageAudio.count else { return }
+            pageAudioLang = pageAudio[i].title
+            if !pageAudio[i].items.contains(where: { $0.id == Int(player.currentAudioTrackIndex) }) { chooseAudioTrack(pageAudio[i].items[0].id) }
+        case .version(let i):
+            guard i < pageVersions.count else { return }
+            if pageSubs { chooseSubTrack(pageVersions[i]) } else { chooseAudioTrack(pageVersions[i]) }
+        case .lang(0): chooseSubTrack(-1)
+        case .lang(let i):
+            guard i - 1 < langChoices.count else { return }
+            if langChoices[i - 1] != subLang { switchSubLang(langChoices[i - 1], user: true) }
+            else if player.currentVideoSubTitleIndex == -1 { userPickedSub = true; showLang(subLang) }
+        case .sync: runAutoSync()
+        case .translate: translatePicked()
+        case .size(let d): changeSubSize(d)
+        case .delay(let d): manualAdjust(d)
+        case .reset: manualAdjust(nil)
+        case .report: closePage(); reportProblem()
+        case .close: closePage()
         }
-        if langChoices.count > 1 { menu.addItem(NSMenuItem.separator()) }
-        // 1) lista de faixas
-        if rows.count <= 1 {
-            for (title, id) in rows {
-                let item = menuAction(title, #selector(pickSubtitle(_:)), tag: id)
-                item.state = current == id ? .on : .off
-                menu.addItem(item)
-            }
-            let otherNone = subLang != TrackMemory.langPt
-            let inLang = TrackMemory.langInPt(subLang)
-            menu.addItem(greyItem(!subsDownloaded || !loadedLangs.contains(subLang) ? "A procurar legendas em \(inLang)…" : aiSubPending && !otherNone ? "A preparar a legenda traduzida por IA… pode demorar alguns minutos" : trComing() ? "Não há legendas em \(inLang). A traduzir do inglês…" : "Não há legendas em \(inLang)"))
-        } else {
-            for (title, id) in rows {
-                let item = menuAction(title, #selector(pickSubtitle(_:)), tag: id)
-                item.state = current == id ? .on : .off
-                menu.addItem(item)
-            }
-        }
-        if canTranslate() {
-            menu.addItem(tradutor?.busy ?? false ? greyItem("A traduzir do inglês…") : menuAction("Traduzir do inglês", #selector(translatePicked)))
-        } else if trPartial {
-            menu.addItem(greyItem("A traduzir o resto da legenda…"))
-        }
-        // 2) sincronização automática (só com legenda baixada ativa)
-        menu.addItem(NSMenuItem.separator())
-        let active = candForTrack(current)
-        syncMenuItem = nil
-        if autoRunning {
-            let it = menuAction(syncStatusText(), #selector(autoSyncPicked), enabled: false)
-            syncMenuItem = it
-            menu.addItem(it)
-        } else if let live = audioAuto?.liveStatus() {
-            // a análise automática (a que começa sozinha ao abrir o filme) também aparece: antes o menu não dizia nada
-            let it = menuAction("Sincronização automática: " + live.prefix(1).lowercased() + live.dropFirst(), #selector(autoSyncPicked), enabled: false)
-            syncMenuItem = it
-            menu.addItem(it)
-        } else if current != -1 {
-            menu.addItem(menuAction("Sincronizar automaticamente", #selector(autoSyncPicked)))
-            if active == nil { menu.addItem(greyItem("Legenda do vídeo: o app lê o texto dela antes de sincronizar")) }
-        } else {
-            menu.addItem(menuAction("Sincronizar automaticamente", #selector(autoSyncPicked), enabled: false))
-            menu.addItem(greyItem("Escolha uma legenda em português para usar"))
-        }
-        // 3) ajuste manual
-        menu.addItem(NSMenuItem.separator())
-        menu.addItem(greyItem("Ajuste manual"))
-        let canAdjust = current != -1
-        for (t, d) in [("\u{2212}10 s", -10000), ("\u{2212}5 s", -5000), ("\u{2212}1 s", -1000), ("+1 s", 1000), ("+5 s", 5000), ("+10 s", 10000)] {
-            menu.addItem(menuAction(t, #selector(manualDelta(_:)), tag: d, enabled: canAdjust))
-        }
-        menu.addItem(menuAction("Repor", #selector(manualReset), enabled: canAdjust))
-        menu.addItem(greyItem("Atraso: " + (subDelayMs == 0 ? "0,0 s" : SubtitleSync.signedSecs(Int64(subDelayMs))) + " · \u{2212} mais cedo, + mais tarde"))
-        // 4) tamanho da letra (vale para as legendas que o app desenha; a legenda embutida no vídeo, ainda não lida, tem o tamanho do arquivo)
-        menu.addItem(NSMenuItem.separator())
-        menu.addItem(greyItem("Tamanho da letra (teclas \u{2212} e +)"))
-        for (i, st) in SubtitleOverlayView.sizeSteps.enumerated() {
-            let it = menuAction(st.0, #selector(pickSubSize(_:)), tag: i)
-            it.state = i == subSizeIndex ? .on : .off
-            menu.addItem(it)
-        }
-        menu.addItem(NSMenuItem.separator())
-        menu.addItem(menuAction("Reportar um problema…", #selector(reportProblem)))
-        menu.addItem(greyItem("FramePlay " + AnalysisReport.displayVersion()))
-        return menu
+        refreshPage()
     }
 
     /** o texto do item do menu enquanto o botão sincroniza ("A sincronizar… 37 s (trecho 2 de 3)"): atualizado a cada segundo MESMO com o menu aberto */
@@ -2980,16 +2957,8 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
         return "\(autoCtx.what) \(el) s\(autoProgress)"
     }
 
-    /** chamado a cada segundo: mantém vivo o item do menu aberto (o NSMenu não se reconstrói sozinho) */
-    private func refreshSyncMenuItem() {
-        guard let it = syncMenuItem else { return }
-        if autoRunning { it.title = Textos.t(syncStatusText()) }
-        else if let live = audioAuto?.liveStatus() { it.title = Textos.t("Sincronização automática: " + live.prefix(1).lowercased() + live.dropFirst()) }
-        else { it.title = Textos.t(autoDoneText.isEmpty ? "Sincronizar automaticamente" : autoDoneText); it.isEnabled = false; syncMenuItem = nil }
-    }
-
     /** «Reportar um problema»: o estado do leitor agora e o registo recente, enviados na hora ao servidor de relatórios */
-    @objc private func reportProblem() {
+    private func reportProblem() {
         let t = Int64(player.time.intValue), len = Int64(player.media?.length.intValue ?? 0)
         var b = "PEDIDO PELO UTILIZADOR (menu de legendas)\n"
         b += "título \(metaId) «\(titleText)»\n"
@@ -3008,22 +2977,8 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
         }
     }
 
-    @objc private func chooseSubtitles(_ sender: NSButton) {
-        let menu = buildSubtitleMenu()
-        // o menu aberto não se reconstrói: um relógio (modo comum, corre durante o menu) atualiza o item "A sincronizar… N s" e o resultado
-        menuLiveTimer?.invalidate()
-        let lt = Timer(timeInterval: 1.0, repeats: true) { [weak self] _ in self?.refreshSyncMenuItem() }
-        RunLoop.main.add(lt, forMode: .common)
-        menuLiveTimer = lt
-        menu.popUp(positioning: nil, at: NSPoint(x: 0, y: sender.bounds.height + 4), in: sender)
-        menuLiveTimer?.invalidate()
-        menuLiveTimer = nil
-        syncMenuItem = nil
-        showControls()
-    }
+    @objc private func chooseSubtitles() { openPage(subtitles: true) }
 
-    @objc private func manualDelta(_ item: NSMenuItem) { manualAdjust(item.tag) }
-    @objc private func manualReset() { manualAdjust(nil) }
     /** ajuste manual (delta em ms; nil = repor): vale por fonte+legenda como sempre e ganha da sincronização automática */
     private func manualAdjust(_ delta: Int?) {
         if Int(player.currentVideoSubTitleIndex) == -1 { notice("Escolha uma legenda primeiro"); return }
@@ -3113,7 +3068,7 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
             return
         }
         showAutoProgress()
-        refreshSyncMenuItem()
+        refreshPage()
     }
 
     /** o fim de uma tentativa: aviso visível, relatório anônimo (ntfy) e, se não deu para confirmar, o painel do ajuste manual */
@@ -3122,7 +3077,7 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
         autoTicker = nil
         autoRunning = false
         autoDoneText = msg
-        refreshSyncMenuItem()
+        refreshPage()
         log("sincronização: resultado=\(label) motivo=\(reason) em \(Int(Date().timeIntervalSince(autoStartedAt))) s")
         if let rep = res?.report, !rep.isEmpty { log("ANALISE do botão (motor)\n" + rep) }
         notice(msg, seconds: 8)
@@ -3130,8 +3085,8 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
                             subSource: autoCtx.source, fpsHint: AnalysisReport.fpsHint(res?.scale ?? 1.0), url: url, durationMs: Int(player.media?.length.intValue ?? 0),
                             attempt: autoAttempts, engineBody: res?.report ?? "", addonInfo: addonInfo + AiSubs.reportLines())
         if let m = manual, !finished {
-            syncReason = m
-            showSyncPanel()
+            // com a página das legendas aberta fica-se nela: diz o que houve e tem os botões do tempo
+            if page == nil { syncReason = m; showSyncPanel() }
         }
     }
 
@@ -3281,7 +3236,6 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
         }
     }
 
-    @objc private func pickSubtitle(_ item: NSMenuItem) { chooseSubTrack(item.tag) }
 
     // ---------- ajuste manual do atraso da legenda ----------
     // VLCKit: currentVideoSubTitleDelay em microssegundos; positivo = a legenda aparece MAIS TARDE.
@@ -3575,6 +3529,7 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
     }
 
     private func closePanels() {
+        closePage()
         syncPanel?.removeFromSuperview(); syncPanel = nil
         speechPanel?.removeFromSuperview(); speechPanel = nil
         syncRows = []
@@ -3777,31 +3732,27 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
         case "audiohealth": log("AUDIOSYNC " + (audioAuto?.healthText() ?? "desligado"))
         case "closeplayer": closePlayer()
         case "menudump":
-            let m = buildSubtitleMenu()
-            log("menu: " + m.items.map { $0.isSeparatorItem ? "-----" : (($0.state == .on ? "[x] " : "") + $0.title + ($0.isEnabled ? "" : " (desativado)")) }.joined(separator: " | "))
-        case "menu":
-            // abre o menu de verdade (a captura de tela tem de ser feita de fora); fecha sozinho depois de n segundos
-            let m = buildSubtitleMenu()
-            log("menu aberto: " + m.items.map { $0.isSeparatorItem ? "-----" : (($0.state == .on ? "[x] " : "") + $0.title + ($0.isEnabled ? "" : " (desativado)")) }.joined(separator: " | "))
-            let t = Timer(timeInterval: Double(n > 0 ? n : 4), repeats: false) { [weak m] _ in m?.cancelTracking() }
-            RunLoop.main.add(t, forMode: .common)
-            let lt = Timer(timeInterval: 1.0, repeats: true) { [weak self] _ in self?.refreshSyncMenuItem() }   // o mesmo relógio do menu de verdade
-            RunLoop.main.add(lt, forMode: .common)
-            if let v = window?.contentView { m.popUp(positioning: nil, at: NSPoint(x: v.bounds.width - 330, y: v.bounds.height - 60), in: v) }
-            lt.invalidate()
-            syncMenuItem = nil
+            let was = page
+            if was == nil { openPage(subtitles: true) }
+            log("menu: " + (page?.dump ?? "-"))
+            if was == nil { closePage() }
+        case "menu", "menuaudio":   // abre a página; fecha sozinha depois de n segundos (0 = fica aberta)
+            openPage(subtitles: cmd == "menu")
+            if n > 0 { DispatchQueue.main.asyncAfter(deadline: .now() + .seconds(n)) { [weak self] in self?.closePage() } }
         case "reporttest":
             // só na prova: manda UM relatório de verdade ao ntfy (ou ao FP_REPORT_URL) para ver o caminho de envio funcionar
             AnalysisReport.send(origin: "teste_ci", result: "teste", reason: "teste do envio do relatório (CI), pode ignorar", scale: 1.0, offsetMs: 0, z: 0, subSource: "externa",
                                 fpsHint: "-", url: url, durationMs: Int(player.media?.length.intValue ?? 0), attempt: 0, engineBody: "")
         case "menuclick":
-            // clica no item do menu cujo título começa com o texto dado (mesmo caminho do clique real)
-            let want = line.dropFirst(cmd.count + 1).trimmingCharacters(in: .whitespaces)
-            let m = buildSubtitleMenu()
-            if let it = m.items.first(where: { $0.title.hasPrefix(want) && !$0.isSeparatorItem }), it.isEnabled, let act = it.action {
-                log("clique no menu: \(it.title)")
-                NSApp.sendAction(act, to: it.target, from: it)
-            } else { log("clique no menu: item não encontrado ou desativado: \(want)") }
+            // carrega na linha ou no botão que começa com o texto dado (o mesmo caminho do clique)
+            let want = line.dropFirst(cmd.count + 1).trimmingCharacters(in: .whitespaces), was = page
+            if was == nil { openPage(subtitles: true) }
+            log("clique na página: \(want)" + (page?.click(want) == true ? "" : ": não encontrado ou desativado"))
+            if was == nil { closePage() }
+        case "menukey":   // uma tecla (código) na página
+            if let e = NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: [], timestamp: 0, windowNumber: 0, context: nil, characters: "", charactersIgnoringModifiers: "", isARepeat: false, keyCode: UInt16(n)) {
+                _ = handleKey(e); log("página: aberta=\(page != nil) foco=\(page?.focusTitle ?? "-")")
+            }
         case "close": closePanels()
         case "sair": window?.close()   // como o botão de fechar: o resumo de fluidez fica gravado
         case "key":

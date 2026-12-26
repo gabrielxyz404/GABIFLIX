@@ -122,7 +122,7 @@ jobs:
           espera "tradução pedida: ligada" 90 || true
           tem "tradução pedida: ligada" "C: a traduzida foi ligada"
           sleep 5; (sleep 3; shot C2-menu-depois) & cmd "menu 6"; sleep 6
-          cmd "menudump"; grep "menu: " $LOG | tail -1 | tee /tmp/telas/C-menu.txt | grep -q "Português 1.*Português do Brasil (tradução no aparelho)" && echo "OK    C: as duas na lista" || bad "C: falta uma das legendas na lista"
+          cmd "menudump"; grep "menu: " $LOG | tail -1 | tee /tmp/telas/C-menu.txt | grep -q "Versão 1.*Tradução no aparelho" && echo "OK    C: as duas na lista" || bad "C: falta uma das legendas na lista"
           fim C
 
           # D) perfil em alemão, sem legendas alemãs: espera pela tradução em vez de voltar ao português
@@ -133,7 +133,7 @@ jobs:
           sleep 8; shot D1-alemao
           grep -q 'legenda do app: t=.*Sie wissen nicht' $LOG && echo "OK    D: a alemã aparece no filme" || bad "D: a alemã não aparece"
           (sleep 3; shot D2-menu) & cmd "menu 6"; sleep 6
-          cmd "menudump"; grep "menu: " $LOG | tail -1 | tee /tmp/telas/D-menu.txt | grep -q "Deutsch (tradução no aparelho)" && echo "OK    D: no menu" || bad "D: falta no menu"
+          cmd "menudump"; grep "menu: " $LOG | tail -1 | tee /tmp/telas/D-menu.txt | grep -q "Deutsch.*Tradução no aparelho" && echo "OK    D: no menu" || bad "D: falta no menu"
           sleep 8; cp /tmp/nuvem.txt /tmp/telas/; grep -q 'subtitlePut tt0000003 {"result"' /tmp/nuvem.txt && echo "OK    D: a tradução ficou na conta" || bad "D: a tradução não foi para a conta"
           fim D
 
@@ -145,7 +145,7 @@ jobs:
             sleep 4; shot E1-$l-comandos
             (sleep 3; shot E2-$l-menu) & cmd "menu 6"; sleep 6
             cmd "menudump"; grep "menu: " $LOG | tail -1 > /tmp/telas/E-$l-menu.txt; cat /tmp/telas/E-$l-menu.txt
-            [ $l = en ] && q="Sync automatically.*Manual adjustment.*Report a problem" || q="Automatisch abgleichen.*Manuell anpassen.*Problem melden"
+            [ $l = en ] && q="Match to the sound.*Report a problem" || q="Nach dem Ton ausrichten.*Problem melden"
             grep -q "$q" /tmp/telas/E-$l-menu.txt && echo "OK    E: menu em $l" || bad "E: o menu não está em $l"
             cmd "sync"; sleep 2; shot E3-$l-painel
             grep -o "TEXTO SEM TRADUÇÃO: .*" /tmp/telas/E-$l-app.log | sort -u | tee /tmp/telas/E-$l-textos.txt

@@ -11,6 +11,7 @@ permissions:
 
 jobs:
   teste:
+    if: ${{ !contains(github.ref_name, 'mac') }}   # paginas-run-mac*: só o Mac
     runs-on: ubuntu-latest
     timeout-minutes: 80
     strategy:
@@ -80,3 +81,39 @@ jobs:
           git init -q -b x && git add -A
           git -c user.name=ci -c user.email=ci@x commit -qm resultados
           git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" x:out-${{ github.ref_name }}-${{ matrix.perfil }}
+
+  mac:
+    runs-on: ${{ contains(github.ref_name, 'intel') && 'macos-15-intel' || 'macos-15' }}   # paginas-run-intel*: quando não há máquinas ARM livres
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+      - name: Nomes simples das faixas
+        run: ./mac/tests/tracknames/run.sh
+      - name: Os mesmos testes que travam a publicação do Mac, e os outros que usam as legendas
+        run: |
+          for t in updateparse recovery sanitizer subaddons analiseaddon aisubs subtranslate trackmemory versao; do echo "== $t"; ./mac/tests/$t/run.sh | tail -3; done
+          python3 tools/versao/test_versao.py
+      - name: Montar o FramePlay.app
+        env:
+          FRAMEPLAY_VERSION: 0.0.${{ github.run_number }}
+          FRAMEPLAY_BUILD: ${{ github.run_number }}
+          FRAMEPLAY_ARCH: ${{ contains(github.ref_name, 'intel') && 'x86_64' || 'arm64' }}
+        run: |
+          set -o pipefail
+          ./mac/build.sh > build.log 2>&1 || { grep -n "error:" build.log | head -20; tail -20 build.log; exit 1; }
+      - name: Prova
+        run: |
+          python3 -m venv /tmp/v && /tmp/v/bin/pip -q install imageio-ffmpeg   # o brew compila o ffmpeg de raiz no Mac Intel (mais de 40 min)
+          mkdir -p /tmp/bin && ln -s "$(/tmp/v/bin/python -c 'import imageio_ffmpeg as f; print(f.get_ffmpeg_exe())')" /tmp/bin/ffmpeg
+          export PATH=/tmp/bin:$PATH
+          bash tools/player/media-paginas.sh /tmp/media
+          xattr -cr mac/build/FramePlay.app
+          bash tools/player/prova-paginas.sh mac/build/FramePlay.app shots
+          grep -q "TUDO OK" shots/passos.txt
+      - name: Publicar
+        if: always()
+        run: |
+          mkdir -p shots; cd shots; cp ../build.log . || true
+          git init -q -b x && git add -A
+          git -c user.name=ci -c user.email=ci@x commit -qm resultados
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" x:out-${{ github.ref_name }}-mac
