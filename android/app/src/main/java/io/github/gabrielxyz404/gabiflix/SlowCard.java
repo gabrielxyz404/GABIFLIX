@@ -63,7 +63,7 @@ final class SlowCard extends FrameLayout {
         t.setText(Textos.t(s));
         t.setTextSize(TypedValue.COMPLEX_UNIT_SP, sp);
         t.setTextColor(Color.WHITE);
-        t.setTypeface(bold ? PlayerUi.font(c, 600) : PlayerUi.font(c, 500));
+        PlayerUi.weight(t, bold ? 600 : 500);
         t.setIncludeFontPadding(false);
         return t;
     }
