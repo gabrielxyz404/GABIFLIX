@@ -190,7 +190,7 @@
             if (!sheet.view) {
                 var m = fullMeta(), bits = [];
                 if (!sheet.label) { if (m.releaseInfo) bits.push(m.releaseInfo); if (m.type !== 'series' && m.runtime) bits.push(fmtRuntime(m.runtime)); }
-                sheet.view = FP.fontesView({ root: root, title: m.name || '', sub: sheet.label || bits.join(' · '), backdrop: FP.backdrop(id, 'small') || m.background || '',
+                sheet.view = FP.fontesView({ root: root, title: m.name || '', sub: sheet.label || bits.join(' · '), poster: m.poster || '',
                     onPick: function (st) { pick(st); }, onClose: closeSheet, onAddons: function () { closeSheet(); FP.router.go('#/addons'); } });
             }
             sheet.view.update(e.list, e.done); sheet.view.setNotice(sheet.notice);

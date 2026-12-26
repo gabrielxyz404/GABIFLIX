@@ -578,5 +578,6 @@
 "Hindi":"Hindi",
 "Russo":"Russe",
 "Várias línguas":"Plusieurs langues",
-"Sem fontes em {a}: mostram-se todas":"Aucune source en {a} : toutes sont affichées"
+"Sem fontes em {a}: mostram-se todas":"Aucune source en {a} : toutes sont affichées",
+"Tocar a melhor em {a}":"Lire la meilleure en {a}"
 };

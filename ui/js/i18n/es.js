@@ -544,5 +544,6 @@
 "Hindi":"Hindi",
 "Russo":"Ruso",
 "Várias línguas":"Varios idiomas",
-"Sem fontes em {a}: mostram-se todas":"Sin fuentes en {a}: se muestran todas"
+"Sem fontes em {a}: mostram-se todas":"Sin fuentes en {a}: se muestran todas",
+"Tocar a melhor em {a}":"Reproducir la mejor en {a}"
 };

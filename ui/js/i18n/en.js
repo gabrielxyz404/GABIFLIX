@@ -580,5 +580,6 @@
 "Hindi":"Hindi",
 "Russo":"Russian",
 "Várias línguas":"Several languages",
-"Sem fontes em {a}: mostram-se todas":"No sources in {a}: showing all"
+"Sem fontes em {a}: mostram-se todas":"No sources in {a}: showing all",
+"Tocar a melhor em {a}":"Play the best in {a}"
 };
