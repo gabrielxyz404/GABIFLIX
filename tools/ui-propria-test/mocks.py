@@ -136,6 +136,9 @@ WIKI_FILM = {"Realizador Um"}
 class State:
     def __init__(self): self.addons = json.loads(json.dumps(ADDONS)); self.addon_sets = []; self.catalog_fail = False; self.catalog_total = 250; self.puts = []; self.logins = 0; self.stream_hits = []; self.lib = library(); self.fail_login = False; self.search_fail = False; self.wiki_hits = []; self.wiki_fail = False; self.cat_hits = []; self.tmdb = {}; self.tmdb_hits = []; self.tmdb_fail = False
 
+def sugestoes(nome=None):
+    return [{"id": "tt08%05d" % i, "type": "movie" if i % 3 else "series", "name": (nome or ("Sugestão %d" % i, "Suggestion %d" % i))[0], "en": (nome or ("Sugestão %d" % i, "Suggestion %d" % i))[1], "poster": "https://images.metahub.space/poster/small/tt08%05d/img" % i,
+             "cz": "https://images.metahub.space/poster/large/tt08%05d/img" % i, "background": "https://images.metahub.space/background/large/tt08%05d/img" % i, "wx": 70, "wy": 25, "ty": 10, "g": [[0, 13], [2, 12], [5], [9, 15]][i % 4], "n": 7.5, "d": [], "c": [], "releaseInfo": "2024"} for i in range(60)]
 def install(ctx, st, site_host="localhost:8099", abertura=False, perfil="p1"):
     # a abertura animada (arranque a frio) cobre a página e apanhava os cliques: nas provas que não são dela, a janela já "abriu" (sessionStorage do próprio site)
     if not abertura: ctx.add_init_script("try{sessionStorage.setItem('fp.ab','1')}catch(e){}")
@@ -236,6 +239,8 @@ def install(ctx, st, site_host="localhost:8099", abertura=False, perfil="p1"):
         if m: return route.fulfill(status=200, headers=h, body=json.dumps({"meta": st.tmdb.get("meta:" + m.group(2), {})}))
         route.fulfill(status=200, headers=h, body=json.dumps({"meta": {}, "metas": []}))
     ctx.route("https://tmdb.elfhosted.com/**", tmdb)
+    # as sugestões da Início: uma lista de mentira, igual todos os dias (a verdadeira, data/sugestoes.json, muda com os catálogos)
+    ctx.route(re.compile(r".*/data/sugestoes\.json.*"), lambda r: r.fulfill(status=200, headers={**CORS, "content-type": "application/json"}, body=json.dumps({"t": sugestoes()})))
 
     def strm(route):
         u = route.request.url; h = {**CORS, "content-type": "application/json"}

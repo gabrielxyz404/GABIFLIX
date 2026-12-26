@@ -534,5 +534,7 @@
 "Tamanho da interface":"Tamaño de la interfaz",
 "Tradução":"Traducción",
 "{n} de {m}":"{n} de {m}",
-"Qualquer":"Cualquiera"
+"Qualquer":"Cualquiera",
+"Para começares":"Para empezar",
+"Escolhido para ti":"Elegido para ti"
 };

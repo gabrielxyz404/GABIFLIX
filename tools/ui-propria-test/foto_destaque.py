@@ -26,7 +26,7 @@ with sync_playwright() as p:
         for f in ("destaques.json", "disney-filas.json"): ctx.route("**/data/" + f + "*", serve(dados(f)))
         ctx.route("**/image.tmdb.org/**", (lambda r: r.abort()) if falha else (lambda r: r.fulfill(status=200, content_type="image/png", body=FOTO)))
         pg = ctx.new_page(); t = prof + (", foto nova em falta" if falha else ""); novo = prof == "phone" and not falha
-        for onde, url, sel in (("Início", "#/", ".fp-ini-bg"), ("serviço", "#/servico/disney", ".fp-hero-bg")):
+        for onde, url, sel in (("serviço", "#/servico/disney", ".fp-hero-bg"),):   # a Início usa o cartaz (sugestoes_inicio.py)
             pg.goto(BASE + "/ui/index.html" + url); pg.wait_for_selector(sel, timeout=30000); pg.wait_for_timeout(3500); v = pg.evaluate(V, sel) or ["", "", False]
             check(f"{t}, {onde}: " + ("a foto nítida com a cara no sítio" if novo else "a foto e o enquadramento de sempre"), v[2] and (("image.tmdb.org" in v[0]) == novo) and (v[1].startswith("17%") == novo), v)
         ctx.close()

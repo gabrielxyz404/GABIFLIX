@@ -33,6 +33,8 @@ def titulos(ctx, lg):
             if k in d: d[k].update({"id": i, "name": pt, "en": en})
         route.fulfill(status=200, headers=cors, body=J.dumps(d))
     ctx.route(re.compile(r".*/data/destaques\.json.*"), dest)
+    import mocks as _m
+    ctx.route(re.compile(r".*/data/sugestoes\.json.*"), lambda r: r.fulfill(status=200, headers=cors, body=J.dumps({"t": _m.sugestoes(("Interestelar", "Interstellar"))})))   # o destaque da Início
     def tmdb(route):
         u = route.request.url
         if route.request.method == "OPTIONS": return route.fulfill(status=204, headers=cors)

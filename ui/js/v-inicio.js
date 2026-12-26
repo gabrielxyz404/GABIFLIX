@@ -245,8 +245,12 @@
     // ---------- destaque ----------
     function hero(mac) {
         var box = el('section', 'fp-ini-hero is-loading'); box.setAttribute('aria-label', FP.t('Destaque')); box.setAttribute('aria-roledescription', 'carrossel'); box.setAttribute('data-fp', 'ini-hero');
-        var picks = FP.homeServices.visible().slice(0, 5), N = picks.length, idx = -1, timer = 0, busy = 0, first = true, steps = 0, onScreen = true, touching = false, stopped = false;   // carrossel de até 5 destaques (os primeiros serviços escolhidos)
-        var slides = picks.map(function (s) { return { s: s, p: null }; });
+        var N = 5, idx = -1, timer = 0, busy = 0, first = true, steps = 0, onScreen = true, touching = false, stopped = false;   // carrossel de 5: as sugestões do dia para este perfil (os destaques dos serviços ficam nas páginas deles)
+        var SUG = { id: '', name: '', color: '#F2434D', fg: '#fff' }, sug = null, slides = [0, 1, 2, 3, 4].map(function () { return { s: SUG, p: null }; });
+        function titulo(i) {
+            if (!sug) sug = FP.sugestoesHoje ? FP.sugestoesHoje() : Promise.resolve(null);
+            return sug.then(function (l) { return (l && l[i]) || null; });
+        }
         var stage = el('div', 'fp-ini-stage'); box.appendChild(stage);
         var pager = el('div', 'fp-ini-pager'), pts = []; pager.setAttribute('role', 'group'); pager.setAttribute('aria-label', FP.t('Escolher destaque'));
         slides.forEach(function (sl, i) {
@@ -257,18 +261,23 @@
         function src(m) { return m.background || FP.backdrop(m.id) || ''; }
         // o JustWatch serve o mesmo fundo em vários tamanhos: fica o de 1440 também no telemóvel (o de 718 tinha de ser ampliado umas 6 vezes para encher um ecrã a 3x e ficava desfocado)
         function sized(u, n) { return u && /images\.justwatch\.com\/backdrop\/\d+\/s\d+\/img/.test(u) ? u.replace(/\/s\d+\/img/, '/s' + n + '/img') : u; }
-        function shown(m) { return FP.fotoDe(m) || FP.leve(sized(src(m), w.innerWidth > 1440 ? 1920 : 1440)); }
-        // o filme em alta de cada serviço (os mesmos dados de sempre); espera pela imagem (até 4 s) para o painel não aparecer antes dela
+        function shown(m) { return FP.cartazDe(m) || FP.fotoDe(m) || FP.leve(sized(src(m), w.innerWidth > 1440 ? 1920 : 1440)); }
+        // cartaz ao alto (telemóvel) ou, se ele falhar, a foto larga de sempre: a classe muda com a imagem que lá está
+        function marca(im, m) { var c = !!m.cz && im.getAttribute('src') === m.cz, s = im.closest('.fp-ini-slide'); im.classList.toggle('is-cz', c); if (s) s.classList.toggle('is-cartaz', c);
+            // foto larga das sugestões (computador e tablet deitado): o ponto que deixa as caras inteiras e fora do texto, medido por tools/build-sugestoes.py
+            var l = !c && m.wx >= 0 && m.wx <= 100 && w.innerWidth > 700; im.style.left = l ? -m.wx / 4 + '%' : ''; if (l) im.style.objectPosition = '50% ' + m.wy + '%'; }
+        // a sugestão de cada lugar; espera pela imagem (até 4 s) para o painel não aparecer antes dela
         var hiPri = true;
         function load(i) {
             var sl = slides[i];
-            if (!sl.p) sl.p = FP.data.trend(sl.s.id).then(function (m) {
+            if (!sl.p) sl.p = titulo(i).then(function (m) {
+                if (pts[i]) { if (!m) pts[i].hidden = true; else { var lb = FP.t('Destaque {i} de {n}: {s}', { i: i + 1, n: N, s: sl.s.name || FP.nm(m) }); pts[i].setAttribute('aria-label', lb); pts[i].setAttribute('data-label', lb); } }
                 if (!m || !src(m)) return null;
                 return new Promise(function (res) {
                     var im = new Image(), done = false; im.className = 'fp-ini-bg'; im.alt = ''; im.draggable = false; im.decoding = 'async'; if (hiPri) { hiPri = false; im.setAttribute('fetchpriority', 'high'); }   // a primeira imagem tem prioridade; este mesmo elemento é o que fica no destaque (um só pedido por imagem)
                     sl.im = im;
                     function fin(ok) { if (!done) { done = true; res(ok === false ? null : m); } }
-                    /* i === 0: o primeiro destaque do próximo arranque; o index.html pede já a imagem (preload) */ im.onload = function () { if (i === 0 && im.currentSrc === shown(m)) FP.ls.set('fp.hero0', shown(m)); fin(true); }; im.onerror = function () { if (im.src !== src(m) && src(m)) im.src = src(m); else fin(false); }; setTimeout(function () { fin(true); }, 4000);   // se o tamanho pedido não existir, tenta a imagem original
+                    /* i === 0: o primeiro destaque do próximo arranque; o index.html pede já a imagem (preload) */ im.onload = function () { if (i === 0 && im.currentSrc === shown(m)) FP.ls.set('fp.hero0', shown(m)); fin(true); }; im.onerror = function () { if (im.src !== src(m) && src(m)) { im.src = src(m); marca(im, m); } else fin(false); }; setTimeout(function () { fin(true); }, 4000);   // se o tamanho pedido não existir, tenta a imagem original
                     im.src = shown(m);
                 });
             });
@@ -295,14 +304,17 @@
             var s = slides[i].s;
             var sl = el('div', 'fp-ini-slide is-next'); sl.setAttribute('role', 'group'); sl.setAttribute('aria-roledescription', 'diapositivo'); sl.setAttribute('aria-label', (i + 1) + ' de ' + N);
             var url = src(m), small = shown(m), bg = slides[i].im;
-            if (!bg) { bg = el('img', 'fp-ini-bg'); bg.alt = ''; bg.draggable = false; bg.decoding = 'async'; bg.onerror = function () { if (small !== url && bg.getAttribute('src') !== url) { bg.src = url; FP.foca(bg, m, url); } else bg.remove(); }; bg.src = small; }
+            if (!bg) { bg = el('img', 'fp-ini-bg'); bg.alt = ''; bg.draggable = false; bg.decoding = 'async'; bg.onerror = function () { if (small !== url && bg.getAttribute('src') !== url) { bg.src = url; FP.foca(bg, m, url); marca(bg, m); } else bg.remove(); }; bg.src = small; }
             FP.foca(bg, m, bg.getAttribute('src'));
             bg.onload = function () { if (cv) bake(bg, panel, cv, mac); }; sl.appendChild(bg);   // reaproveita o elemento já carregado na pré-carga: nada é pedido duas vezes   // um só pedido por imagem, no tamanho do ecrã
             var panel = el('div', 'fp-ini-panel');
             var cv = null;
             // sem vidro em canvas (telemóvel e Mac): o texto fica diretamente sobre a imagem, com um degradê estático por baixo (css)
             var badges = el('div', 'fp-ini-badges');
-            var tag = el('span', 'fp-ini-tag', FP.lang() === 'pt' ? 'Em alta ' + (ART[s.id] || 'no') + ' ' : FP.t('Em alta em') + ' '), tsv = el('span', 'fp-ini-tag-svc', s.name); tsv.style.setProperty('--ini-fg', s.fg); tag.appendChild(tsv); badges.appendChild(tag);
+            var tag;
+            if (s === SUG) tag = el('span', 'fp-ini-tag is-sug', m.porque ? FP.t(m.porque.kind === 'later' ? 'Porque guardaste {a}' : 'Porque viste {a}', { a: m.porque.name }) : FP.t(m.novo ? 'Para começares' : 'Escolhido para ti'));
+            else { tag = el('span', 'fp-ini-tag', FP.lang() === 'pt' ? 'Em alta ' + (ART[s.id] || 'no') + ' ' : FP.t('Em alta em') + ' '); var tsv = el('span', 'fp-ini-tag-svc', s.name); tsv.style.setProperty('--ini-fg', s.fg); tag.appendChild(tsv); }
+            badges.appendChild(tag);
             if (m.type === 'movie' || m.type === 'series') badges.appendChild(el('span', 'fp-ini-badge', m.type === 'series' ? FP.t('Série') : FP.t('Filme')));
             panel.appendChild(badges);
             var nmv = FP.nm(m), len = nmv.length;
@@ -317,7 +329,7 @@
             panel.querySelector('.fp-ini-title').addEventListener('click', function () { FP.openTitle(m, s.id); });   // tocar ou clicar no título abre a ficha (o botão «i» já não aparece)
             act.appendChild(play); var lb = laterBtn(m); act.appendChild(lb); act.appendChild(info); panel.appendChild(act);
             sl.appendChild(panel); sl._bake = function () { if (cv && bg.naturalWidth) bake(bg, panel, cv, mac); };
-            sl._off = lb._off; sl._bg = bg; stage.appendChild(sl); if (bg.complete && bg.naturalWidth) sl._bake();
+            sl._off = lb._off; sl._bg = bg; marca(bg, m); stage.appendChild(sl); if (bg.complete && bg.naturalWidth) sl._bake();
             return sl;
         }
         function show(i, m) {
@@ -368,7 +380,17 @@
             }, 8000);
         }
         function restart() { steps = 0; arm(); }
-        var onVis = function () { arm(); };
+        var diaIni = FP.today(), aoAlto = w.innerHeight > w.innerWidth * 1.1;
+        function refaz() { slides.forEach(function (o, k) { if (o.sl) { if (o.sl._off) o.sl._off(); o.sl.remove(); } o.sl = o.p = o.im = null; o.s = SUG; if (pts[k]) pts[k].hidden = false; }); go(Math.max(0, idx), 1, true); }
+        // o tablet rodou: ao alto é o cartaz, deitado é a foto larga
+        var onGira = function () { var a = w.innerHeight > w.innerWidth * 1.1; if (a !== aoAlto) { aoAlto = a; if (w.innerWidth > 700 || w.innerHeight > 700) refaz(); } };
+        w.addEventListener('resize', onGira);
+        var onVis = function () {
+            if (!document.hidden && FP.today() !== diaIni && box.isConnected) {   // a app ficou aberta de um dia para o outro: sugestões novas
+                diaIni = FP.today(); sug = null; idx = 0; refaz();
+            }
+            arm();
+        };
         document.addEventListener('visibilitychange', onVis);
         // «Reduzir movimento» (A11): o destaque não roda sozinho; se a preferência mudar com a página aberta, o relógio pára ou volta logo
         var rmq = w.matchMedia ? w.matchMedia('(prefers-reduced-motion: reduce)') : null;
@@ -388,7 +410,7 @@
         box.addEventListener('pointercancel', function () { down = false; touching = false; }, { passive: true });
         box.addEventListener('click', function (e) { if (Date.now() - swiped < 400) { e.preventDefault(); e.stopPropagation(); } }, true);
         go(0, 1, false); restart();
-        box._stop = function () { stopped = true; clearTimeout(timer); timer = 0; steps = N; if (later_rm) later_rm(); document.removeEventListener('visibilitychange', onVis); if (heroIO) heroIO.disconnect(); if (box._ro) box._ro.disconnect(); busy++; slides.forEach(function (o) { if (o.sl && o.sl._off) o.sl._off(); }); var cur = stage.querySelector('.fp-ini-slide:not(.is-next)'); if (cur && cur._off) cur._off(); };
+        box._stop = function () { stopped = true; clearTimeout(timer); timer = 0; steps = N; if (later_rm) later_rm(); document.removeEventListener('visibilitychange', onVis); w.removeEventListener('resize', onGira); if (heroIO) heroIO.disconnect(); if (box._ro) box._ro.disconnect(); busy++; slides.forEach(function (o) { if (o.sl && o.sl._off) o.sl._off(); }); var cur = stage.querySelector('.fp-ini-slide:not(.is-next)'); if (cur && cur._off) cur._off(); };
         return box;
     }
 })(window);
