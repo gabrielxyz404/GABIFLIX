@@ -54,6 +54,7 @@ def run(b):
             check(f"{t}: nada do topo na faixa da barra de estado", not m["bad"], m["bad"])
             ok, px = pixel_ok(pg) if mode != "trailer" else (True, "sobreposição toda preta por desenho")
             if name == "inicio": ok, px = pg.evaluate("(()=>{const h=document.querySelector('.fp-ini-hero').getBoundingClientRect();return [Math.round(h.top)===0&&h.height>=innerHeight-1,[h.top,h.height]]})()")   # a Início é preta por escolha do dono: mede-se o destaque
+            if name == "fontes": ok, px = pg.evaluate("(()=>{const h=document.querySelector('.fp-fs-panel').getBoundingClientRect();return [h.top===0&&h.height>=innerHeight-1,[h.top,h.height]]})()")   # também é preta
             check(f"{t}: o fundo chega ao cimo (1.ª linha não é preto da faixa)", ok, px)
             check(f"{t}: --safe-area-inset-bottom = 24px", abs(m["hb"] - 24) < 0.5, m["hb"])
             if m["nb"] is not None: check(f"{t}: a pílula flutua acima da faixa de gestos (>= 24 + 12 px do fundo)", m["nb"] >= 35.5, m["nb"])

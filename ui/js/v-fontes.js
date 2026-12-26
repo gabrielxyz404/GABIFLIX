@@ -327,7 +327,13 @@
         }, true);
         function up() { pointerDown = false; lastInput = Date.now(); clearTimeout(touchT); touchT = setTimeout(function () { touchCard = null; }, BUSY_MS); }
         root.addEventListener('pointerup', up, true); root.addEventListener('pointercancel', up, true);
-        root.addEventListener('pointerover', function (e) { if (e.pointerType === 'mouse') { var c = e.target.closest && e.target.closest('.fp-fs-card'); if (c) hoverCard = c; } });
+        // o rato só segura um cartão depois de se mexer de verdade: parado onde se carregou em «Ver», as fontes aparecem-lhe por baixo e a página não pode andar por causa disso
+        var mx = null, mexeu = false;
+        root.addEventListener('pointermove', function (e) {
+            if (e.pointerType !== 'mouse' || mexeu) return;
+            if (!mx) mx = [e.clientX, e.clientY]; else if (Math.abs(e.clientX - mx[0]) + Math.abs(e.clientY - mx[1]) > 6) { mexeu = true; var c = e.target.closest && e.target.closest('.fp-fs-card'); if (c) hoverCard = c; }
+        }, { passive: true });
+        root.addEventListener('pointerover', function (e) { if (e.pointerType === 'mouse' && mexeu) { var c = e.target.closest && e.target.closest('.fp-fs-card'); if (c) hoverCard = c; } });
         root.addEventListener('pointerout', function (e) { if (e.pointerType === 'mouse' && hoverCard && !(e.relatedTarget && hoverCard.contains(e.relatedTarget))) hoverCard = null; });
         body.addEventListener('scroll', function () { lastScroll = Date.now(); bodySt = body.scrollTop; trimSoon(); }, { passive: true });
         root.addEventListener('focusout', trimSoon); root.addEventListener('pointerout', trimSoon);

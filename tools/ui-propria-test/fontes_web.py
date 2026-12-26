@@ -190,7 +190,7 @@ def run():
             if not phone:
                 ctx, pg = new_page(b, prof, mock, errs); open_detail(pg, mock=mock); open_sheet(pg); wait_cards(pg, 3)
                 sel = mark(pg, 0, 1); pg.locator(sel).scroll_into_view_if_needed(); bx = pg.locator(sel).bounding_box()
-                pg.mouse.move(bx["x"] + 40, bx["y"] + 40); pg.wait_for_timeout(250)
+                pg.mouse.move(bx["x"] + 20, bx["y"] + 20); pg.mouse.move(bx["x"] + 40, bx["y"] + 40, steps=4); pg.wait_for_timeout(250)
                 pg.evaluate("document.activeElement.blur()")
                 bg = pg.evaluate("getComputedStyle(document.querySelector('[data-t=pin]')).backgroundColor")
                 check(f"{t}: rato por cima: cartão realçado", bg == "rgb(36, 36, 44)", bg)
