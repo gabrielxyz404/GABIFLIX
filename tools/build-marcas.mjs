@@ -13,6 +13,7 @@ const json = async (f, or) => { try { return JSON.parse(await readFile(f, 'utf8'
 
 export const MARCAS = {
     marvel: {
+        categorias: ['Films based on Marvel Comics', 'Live-action films based on Marvel Comics', 'Animated films based on Marvel Comics', 'Television shows based on Marvel Comics', 'Animated television series based on Marvel Comics', 'Animated television shows based on Marvel Comics', 'Spider-Man films', 'X-Men films'],
         paginas: ['List of films based on Marvel Comics publications', 'List of television series based on Marvel Comics publications'],
         // personagem ou banda desenhada da Marvel em que o título se baseia, universo, franquia ou estúdio
         sparql: [`SELECT DISTINCT ?imdb WHERE { VALUES ?u { wd:Q931597 wd:Q642878 wd:Q173496 } ?item (wdt:P1434|wdt:P8345|wdt:P144|wdt:P272) ?u ; wdt:P345 ?imdb }`,
@@ -21,8 +22,9 @@ export const MARCAS = {
     },
     natgeo: {
         paginas: ['List of programs broadcast by National Geographic', 'National Geographic Documentary Films', 'List of National Geographic original programming', 'National Geographic (American TV channel)', 'Nat Geo Wild'], soltas: /^Nat Geo Wild$/,
+        categorias: ['National Geographic Society films', 'National Geographic Documentary Films films', 'National Geographic Films films', 'National Geographic Partners', 'National Geographic (American TV channel) original programming', 'National Geographic (TV channel) original programming', 'Nat Geo Wild original programming'],
         sparql: ['National Geographic', 'National Geographic Channel', 'National Geographic Partners', 'National Geographic Society', 'National Geographic Global Networks', 'Nat Geo Wild', 'National Geographic Wild',
-            'National Geographic Documentary Films', 'National Geographic Films', 'National Geographic Studios', 'National Geographic Television'].map(l => `SELECT DISTINCT ?imdb WHERE { ?o rdfs:label "${l}"@en . ?item (wdt:P272|wdt:P449|wdt:P750|wdt:P8345|wdt:P179) ?o ; wdt:P345 ?imdb }`)
+            'National Geographic Documentary Films', 'National Geographic Films', 'National Geographic Studios', 'National Geographic Television', 'National Geographic Documentary Films', 'NatGeo'].map(l => `SELECT DISTINCT ?imdb WHERE { VALUES ?n { "${l}"@en "${l}"@mul } ?o rdfs:label|skos:altLabel ?n . ?item (wdt:P272|wdt:P449|wdt:P750|wdt:P8345|wdt:P179) ?o ; wdt:P345 ?imdb }`)
     }
 };
 
@@ -43,18 +45,27 @@ export function obras(wikitext, soltas) {
     }
     return [...out];
 }
-async function daWikipedia({ paginas, soltas }) {
+async function daWikipedia({ paginas, soltas, categorias = [] }, mais = []) {
     const qids = new Map(), usadas = [];
+    const junta = async l => {
+        for (let i = 0; i < l.length; i += 50) {
+            const q = await wiki({ action: 'query', titles: l.slice(i, i + 50).join('|'), prop: 'pageprops', ppprop: 'wikibase_item', redirects: '1' });
+            for (const x of (q.query && q.query.pages) || []) if (x.pageprops && x.pageprops.wikibase_item) qids.set(x.pageprops.wikibase_item, x.title); else if (mais.includes(x.title)) console.log(`  Wikipédia: não há «${x.title}»`);
+            await sleep(250);
+        }
+    };
     for (const p of paginas) {
         const d = await wiki({ action: 'parse', page: p, prop: 'wikitext', redirects: '1' });
         if (d.error) { console.log(`  Wikipédia: não há «${p}»`); continue; }
         const l = obras(d.parse.wikitext, soltas && soltas.test(p)); usadas.push(`${d.parse.title}: ${l.length}`);
-        for (let i = 0; i < l.length; i += 50) {
-            const q = await wiki({ action: 'query', titles: l.slice(i, i + 50).join('|'), prop: 'pageprops', ppprop: 'wikibase_item', redirects: '1' });
-            for (const x of (q.query && q.query.pages) || []) if (x.pageprops && x.pageprops.wikibase_item) qids.set(x.pageprops.wikibase_item, x.title);
-            await sleep(250);
-        }
+        await junta(l);
     }
+    for (const c of categorias) {
+        const d = await wiki({ action: 'query', list: 'categorymembers', cmtitle: 'Category:' + c, cmnamespace: '0', cmlimit: '500' }), l = ((d.query && d.query.categorymembers) || []).map(x => x.title);
+        if (l.length) usadas.push(`[${c}]: ${l.length}`);
+        await junta(l);
+    }
+    await junta(mais);
     console.log('  Wikipédia: ' + usadas.join('; '));
     return qids;
 }
@@ -106,11 +117,11 @@ export function juntar(base, novos) {
 }
 
 async function main() {
-    const ensaio = process.argv.includes('--ensaio'), hoje = new Date().toISOString().slice(0, 10), cache = await json(CACHE, { v: 1, t: {} }), fora = await json('tools/marcas-fora.json', {});
+    const ensaio = process.argv.includes('--ensaio'), hoje = new Date().toISOString().slice(0, 10), cache = await json(CACHE, { v: 1, t: {} }), extra = await json('tools/marcas-extra.json', {}), fora = extra.fora || {};
     const desc = {}, br = {};
     for (const [marca, M] of Object.entries(MARCAS)) {
         const ids = new Map();
-        const qids = await daWikipedia(M);
+        const qids = await daWikipedia(M, extra.mais && extra.mais[marca]);
         for (const [k, v] of await fichas([...qids.keys()], 'item', qids)) ids.set(k, { ...v, w: 1 });
         const nw = ids.size, sq = new Set();
         for (const q of M.sparql) { for (const b of await sparql(q)) if (!ids.has(b.imdb.value)) sq.add(b.imdb.value); await sleep(400); }
@@ -125,6 +136,8 @@ async function main() {
             if (!c || dias >= (c.m ? 45 : 14) + Number(id.slice(-1))) {
                 try { c = cache.t[id] = { d: hoje, m: await noJustWatch(id, f) || await noCinemeta(id, f) }; } catch (e) { console.warn('  JustWatch', id, e.message.slice(0, 80)); if (!c) continue; }
             }
+            const nomes = [f.nome, c.m && c.m._en, c.m && c.m.name].map(x => String(x || '').toLowerCase());
+            if ((fora[marca] || []).some(x => nomes.includes(x.toLowerCase())) || nomes.some(x => /^untitled /.test(x)) || (c.m && c.m._cm && c.m._year >= Number(hoje.slice(0, 4)))) continue;   // projetos anunciados ou cancelados
             if (c.m && (c.m._cm || !/metahub/.test(c.m.poster))) { novos.push(c.m); if (ensaio) c.m._w = f.w; } else sem.push(`${f.nome} (${f.ano})`);
         }
         const tudo = juntar(base, novos.filter(m => !m._year || m._year <= Number(hoje.slice(0, 4)) + 1));

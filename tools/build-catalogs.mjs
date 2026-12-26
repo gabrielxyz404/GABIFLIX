@@ -277,7 +277,8 @@ async function wikidataBrands() {
                 ? 'wdt:P272|wdt:P449|wdt:P8345|wdt:P179|wdt:P1434'
                 : 'wdt:P272|wdt:P449|wdt:P750|wdt:P8345|wdt:P179|wdt:P1434';
             const q = `SELECT DISTINCT ?imdb WHERE {
-  ?org rdfs:label "${l.replace(/"/g, '\\"')}"@en .
+  VALUES ?n { "${l.replace(/"/g, '\\"')}"@en "${l.replace(/"/g, '\\"')}"@mul }
+  ?org rdfs:label ?n .
   ?item (${props}) ?org .
   ?item wdt:P345 ?imdb .
 }`;
