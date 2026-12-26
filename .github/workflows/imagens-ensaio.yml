@@ -1,0 +1,20 @@
+name: Ensaio de uma prova (não publica nada)
+on:
+  push:
+    branches: ['imagens-run-**']
+permissions:
+  contents: read
+jobs:
+  prova:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: |
+          node tools/build-marcas.mjs --ensaio > saida.txt 2>&1 || true
+          grep -v "^::" saida.txt | tail -40 | cut -c1-300 | sed ':a;N;$!ba;s/%/%25/g;s/\n/%0A/g;s/^/::notice::0 /'
+          grep "^::notice::marvel" saida.txt | head -9
+      - run: grep "^::notice::natgeo" saida.txt | head -10
