@@ -46,7 +46,7 @@ jobs:
           node --test tools/filas-test/filas.test.mjs tools/destaques-test/destaques.test.mjs
           python3 tools/fotos-test/fotos_test.py
       - name: Regra da «Surpresa» (mesmos casos da TV)
-        run: node --test tools/surpresa-test/surpresa.test.js tools/sugestoes-test/sugestoes.test.js
+        run: node --test tools/surpresa-test/surpresa.test.js tools/sugestoes-test/sugestoes.test.js tools/pesquisa-test/pesquisa.test.js
 
   web:
     runs-on: ubuntu-latest

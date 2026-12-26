@@ -190,25 +190,31 @@ public class TvSearchActivity extends TvBase {
         final Set<String> lids = new HashSet<>();
         final java.util.concurrent.atomic.AtomicReference<List<JSONObject>> here = new java.util.concurrent.atomic.AtomicReference<>();
         final List<JSONObject> raws = java.util.Collections.synchronizedList(new java.util.ArrayList<>()), cineFound = new java.util.ArrayList<>();
+        final java.util.concurrent.atomic.AtomicReference<PesquisaRegra.Termos> termos = new java.util.concurrent.atomic.AtomicReference<>();
         Net.async(() -> {
             // 1) nos catálogos do FramePlay, pelo nome em português; 2) no Cinemeta, para o resto. Aparece tudo junto no fim; só se demorar mais de WAIT_MS é que os do FramePlay aparecem antes
-            List<JSONObject> local = LocalSearch.search(LocalSearch.index(), q, 40);
+            final List<LocalSearch.Entry> index = LocalSearch.index();
+            final String[] sp = LocalSearch.splitYear(q);
+            // o que se escreveu -> os mesmos termos em qualquer língua («homem aranha» = «spider man»); sem se reconhecer, tal e qual
+            final PesquisaRegra.Termos t = LocalSearch.termos(index, q), ty = sp[1].isEmpty() ? t : LocalSearch.termos(index, sp[0]);
+            termos.set(ty);
+            List<JSONObject> local = LocalSearch.search(index, q, 60, t);
             for (JSONObject l : local) lids.add(l.optString("id"));
             here.set(local);
             if (!local.isEmpty()) Net.MAIN.postDelayed(() -> {
                 if (my != seq || !alive() || phase != 0) return;
                 grid.setAlpha(1f);
                 setPerson(null);
-                show(local, q);
+                show(local, q, termos.get());
                 phase = 1;
                 refreshStatus();
                 focusGridIfReady();
             }, WAIT_MS);
             // 3) o addon TMDB pesquisa nos nomes da língua da app («a besta» -> «Beast»), ao mesmo tempo que o Cinemeta; ordem: local, TMDB, Cinemeta
             final java.util.concurrent.atomic.AtomicReference<List<JSONObject>> tm = new java.util.concurrent.atomic.AtomicReference<>();
-            Thread tt = new Thread(() -> tm.set(Conta.tmdbSearch(LocalSearch.splitYear(q)[0], Tr.lang(), u -> Net.get(u, 8000), raws)), "gf-tmdb");
+            Thread tt = new Thread(() -> tm.set(Conta.tmdbSearch(ty.como.isEmpty() ? java.util.Collections.singletonList(sp[0]) : ty.fora, Tr.lang(), u -> Net.get(u, 8000), raws)), "gf-tmdb");
             tt.setPriority(Thread.NORM_PRIORITY - 1); tt.start();
-            List<JSONObject> cine = Conta.search(q);
+            List<JSONObject> cine = Conta.search(t.como.isEmpty() ? java.util.Collections.singletonList(q) : t.fora, Net::get);
             try { tt.join(10000); } catch (InterruptedException e) { Thread.currentThread().interrupt(); }
             synchronized (cineFound) { cineFound.addAll(cine); }
             return LocalSearch.merge(LocalSearch.merge(local, tm.get()), cine);
@@ -217,20 +223,21 @@ public class TvSearchActivity extends TvBase {
             grid.setAlpha(1f);
             if (list == null) {   // falhou (sem internet, servidor parado): diz isso em vez de "nada encontrado", e mostra os da busca local
                 List<JSONObject> own = here.get();
-                if (own != null && !own.isEmpty()) { if (phase == 0) { setPerson(null); show(own, q); } phase = 3; refreshStatus(); focusGridIfReady(); }
+                if (own != null && !own.isEmpty()) { if (phase == 0) { setPerson(null); show(own, q, termos.get()); } phase = 3; refreshStatus(); focusGridIfReady(); }
                 else { phase = 0; shown = new java.util.ArrayList<>(); setPerson(null); adapter.set(null); status.setText(Tr.t("Não foi possível pesquisar. Verifica a ligação à internet.")); }
                 return;
             }
-            list = LocalSearch.clean(list, q, lids, LocalSearch.POSTER_FAILED);
+            list = LocalSearch.clean(list, q, lids, LocalSearch.POSTER_FAILED, termos.get());
             List<JSONObject> raw, cine;
             synchronized (raws) { raw = new java.util.ArrayList<>(raws); }
             synchronized (cineFound) { cine = new java.util.ArrayList<>(cineFound); }
-            LocalSearch.Person p = LocalSearch.person(raw, LocalSearch.splitYear(q)[0]);
+            PesquisaRegra.Termos tt = termos.get();
+            LocalSearch.Person p = tt != null && "saga".equals(tt.como) ? null : LocalSearch.person(raw, LocalSearch.splitYear(q)[0]);
             boolean onGrid = grid.hasFocus();
             setPerson(null);   // a pessoa da pesquisa anterior
-            show(list, q);
+            show(list, q, termos.get());
             if (p != null) {
-                LocalSearch.Split s = LocalSearch.split(p, shown, cine, lids, q);
+                LocalSearch.Split s = LocalSearch.split(p, shown, cine, lids, q, tt);
                 shown = s.titles; with = s.with;
                 if (with.isEmpty()) setPerson(null);
                 else { setPerson(p); if (s.personFirst) { segSel = 3; paintSeg(); } }
@@ -246,19 +253,20 @@ public class TvSearchActivity extends TvBase {
     private static final long WAIT_MS = 6000;
     private List<JSONObject> shown = new java.util.ArrayList<>();
     private String shownQ = "";
+    private PesquisaRegra.Termos shownT;
     private final Runnable resort = () -> {
         if (!alive() || shown.isEmpty()) return;
-        if (person == null) shown = LocalSearch.clean(shown, shownQ, new HashSet<String>(), LocalSearch.POSTER_FAILED);
+        if (person == null) shown = LocalSearch.clean(shown, shownQ, new HashSet<String>(), LocalSearch.POSTER_FAILED, shownT);
         else java.util.Collections.sort(shown, (a, b) -> Boolean.compare(LocalSearch.POSTER_FAILED.contains(a.optString("id")), LocalSearch.POSTER_FAILED.contains(b.optString("id"))));   // a ordem (títulos primeiro) fica
         applyFilter();
     };
 
     /** põe a lista na grelha (nome igual ao termo primeiro, capas falhadas no fim) */
-    private void show(List<JSONObject> list, String q) {
-        shownQ = q;
+    private void show(List<JSONObject> list, String q, PesquisaRegra.Termos t) {
+        shownQ = q; shownT = t;
         Set<String> all = new HashSet<>();
         for (JSONObject m : list) all.add(m.optString("id"));   // o que já passou pela limpeza não se volta a filtrar
-        shown = LocalSearch.clean(list, q, all, LocalSearch.POSTER_FAILED);
+        shown = LocalSearch.clean(list, q, all, LocalSearch.POSTER_FAILED, t);
         statusQ = q;
         applyFilter();
     }

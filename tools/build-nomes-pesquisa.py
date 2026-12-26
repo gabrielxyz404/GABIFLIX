@@ -28,8 +28,12 @@ def norm(s):
 
 def chave(n):
     """sem artigo inicial nem espaços: «spiderman» = «spider man», «o homem aranha» = «homem aranha»"""
+    return sem_artigo(n).replace(" ", "")
+
+
+def sem_artigo(n):
     t = n.split(" ")
-    return "".join(t[1:] if len(t) > 1 and t[0] in ARTIGOS else t)
+    return " ".join(t[1:] if len(t) > 1 and t[0] in ARTIGOS else t)
 
 
 def limpo(s):
@@ -120,6 +124,8 @@ def montar(idx, nomes, sagas, termos):
                 # uma palavra só: fora se é um bocado do próprio nome («dragons» em «how to train your dragon», «doctor»), e nas alcunhas só as sagas cujos títulos a trazem
                 if uma and any(x.startswith(w) or w.startswith(x) for w in pal if len(w) > 2) and " " in en: continue
                 if uma and not rotulo and x != "007" and not (saga and sum(f" {x} " in todos.get(tt, "") for tt in d["ids"]) >= 2): continue
+                # e só conta se há mesmo um título com os dois nomes («Demolidor» = «Daredevil»); «bella» não leva à princesa Peach
+                if " " not in sem_artigo(x) and x != "007" and not any(f" {x} " in n and f" {en} " in n for n in todos.values()): continue
             vis.add(c); (ts if rotulo else alc).append(x)
         if saga and "007" in " ".join(alc + ts).split() and "007" not in vis: alc.insert(0, "007")
         com = [tt for tt, n in todos.items() if any(f" {x} " in n for x in ts)]
