@@ -73,6 +73,17 @@ if [ -n "$SO7" ]; then   # ramo pip-run-so7*: só o botão com a app por trás, 
   adb logcat -d | grep -iE 'ActivityTaskManager|lowmemory|am_|has died' | tail -200 > $OUT/sistema.txt
   exit 0
 fi
+if [ -n "$FECHA" ]; then   # ramo pip-run-fecha*: fechar a janela muitas vezes; quanto tempo passa entre ela sair do ecrã e o leitor acabar
+  W=$(adb shell wm size | tail -1 | grep -oE '[0-9]+x[0-9]+'); X=${W%x*}; Y=${W#*x}
+  for n in 1 2 3 4 5 6 7 8; do
+    abre ep1.mp4 movie tt0000009; adb shell input keyevent HOME; sleep 4
+    adb shell "input swipe $(centro) $((X/2)) $((Y-160)) 1500; echo GFSWIPE | log -t GabiFlixPlayer"
+    for k in $(seq 1 30); do e="$(ispip)$(adb shell dumpsys activity activities | grep -c 'Hist.*PlayerActivity')"; say "$n: t=$(adb shell date +%s.%N | cut -c7-14) janela/leitor=$e"; [ "$e" = 00 ] && break; sleep 0.3; done
+    glog | grep 'GFSWIPE\|janela pequena\|ciclo: on\|pos ' | tail -8 | cut -c1-150 | tee -a "$RES"
+    ok "$n fechar a janela fecha o leitor" $([ "$e" = 00 ] && echo 1 || echo 0)
+  done
+  exit 0
+fi
 # 1) o botão no canto
 abre ep1.mp4 movie tt0000009
 adb shell input tap 700 500; sleep 1; snap 1-botao
