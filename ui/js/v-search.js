@@ -40,29 +40,12 @@
 
     // ---------- índice de títulos em português: um só, em data.js (FP.data.index), partilhado com o Mais Tarde ----------
     var norm = FP.data.norm;
-    function loadIndex(cb) { FP.data.index(cb, true); }
     // aquece o índice antes de a pessoa abrir a Pesquisa (ao tocar no separador ou no campo): a primeira pesquisa já o encontra pronto
-    FP.searchWarm = function () { loadIndex(function () {}); };
-    // 0 = nome igual, 1 = começa assim, 2 = cada palavra começa uma palavra do nome, 3 = está dentro do nome (3+ letras)
-    function localList(q) {
-        var idx = FP.data.indexNow();
-        if (!idx) return [];
-        var nq = norm(q);
-        if (nq.length < 2) return [];
-        var tokens = nq.split(' '), buckets = [[], [], [], []], limit = 40;
-        for (var i = 0; i < idx.length; i++) {
-            var e = idx[i], n = e.n, sc = -1;
-            if (n === ' ' + nq + ' ') sc = 0;
-            else if (n.indexOf(' ' + nq) === 0) sc = 1;
-            else {
-                var pre = true, ins = true;
-                for (var k = 0; k < tokens.length; k++) { if (n.indexOf(' ' + tokens[k]) < 0) pre = false; if (n.indexOf(tokens[k]) < 0) ins = false; }
-                sc = pre ? 2 : (ins && nq.length >= 3 ? 3 : -1);
-            }
-            if (sc >= 0 && buckets[sc].length < limit) buckets[sc].push(e);
-        }
-        return buckets[0].concat(buckets[1], buckets[2], buckets[3]).slice(0, limit);
-    }
+    FP.searchWarm = function () { FP.data.nomes(function () {}); };
+    // o que se escreveu -> os termos a procurar, os mesmos em qualquer língua (regra em pesquisa-regra.js, igual à da TV)
+    function termosDe(q, G) { return FP.pesquisaRegra.termos(norm(q), FP.data.indexNow() || [], G); }
+    var LIMITE = 60;
+    function localList(T) { var idx = FP.data.indexNow(); return idx && T ? FP.pesquisaRegra.procurar(idx, T, LIMITE) : []; }
 
     // ---------- catálogos de pesquisa dos addons da conta ----------
     function searchCatalogs(addons) {
@@ -88,7 +71,7 @@
     // ---------- pesquisa pelo nome na língua da app (addon público TMDB, sem chave) ----------
     // O Cinemeta só conhece nomes em inglês («a besta» não dá «Beast»): o addon TMDB pesquisa nos nomes da língua pedida e devolve o título localizado com o código IMDb.
     // Códigos «tmdb:123» convertem-se em «tt…» pela ficha (os que não convertem ficam de fora). Qualquer falha dá lista vazia: a pesquisa segue só com o resto.
-    var TM_BASE = 'https://tmdb.elfhosted.com/', TM_LANGS = { pt: ['pt-PT', 'pt-BR', 'en-US'], en: ['en-US', 'pt-PT'], es: ['es-ES', 'en-US'], fr: ['fr-FR', 'en-US'], de: ['de-DE', 'en-US'] }, tmCatMem = {}, tmImdb = {}, TM_MAX = 6;
+    var TM_BASE = 'https://tmdb.elfhosted.com/', TM_LANGS = { pt: ['pt-PT', 'pt-BR', 'en-US'], en: ['en-US', 'pt-PT'], es: ['es-ES', 'en-US'], fr: ['fr-FR', 'en-US'], de: ['de-DE', 'en-US'] }, tmCatMem = {}, tmImdb = {}, TM_MAX = 6, TM_ALL = 20;   // TM_MAX: os que precisam da ficha para saber o código; TM_ALL: os que já o trazem
     // sempre em português E em inglês, seja qual for a língua da app: «a besta» e «beast» dão o mesmo filme (o TMDB também casa os títulos alternativos)
     function tmRoot(tag) { return TM_BASE + encodeURIComponent('{"language":"' + tag + '"}'); }
     function getJ(url, ctl, ms) {
@@ -125,7 +108,8 @@
         return getJ(tmRoot(tag) + '/catalog/' + c.type + '/' + encodeURIComponent(c.id) + '/search=' + encodeURIComponent(term) + '.json', ctl).then(function (d) {
             var metas = ((d && d.metas) || []).filter(function (m) { return m && m.id && m.name; });
             metas.forEach(function (m) { raw.push(Object.assign({}, m, { type: c.type })); });   // a resposta toda, para a secção da pessoa
-            metas = metas.slice(0, TM_MAX);
+            var fichas = 0;
+            metas = metas.slice(0, TM_ALL).filter(function (m) { return /^tt\d+$/.test(String(m.id)) || /^tt\d+$/.test(String(m.imdb_id)) || fichas++ < TM_MAX; });
             return Promise.all(metas.map(function (m) {
                 var o = Object.assign({}, m, { type: c.type });
                 if (/^tt\d+$/.test(String(m.id))) return o;
@@ -136,18 +120,21 @@
         }).catch(function () { return []; });
     }
     // todas as línguas e os dois tipos em paralelo; ordem: 1.ª língua (filmes e séries intercalados), depois as outras
-    function tmSearch(term, ctl) {
-        var tags = TM_LANGS[FP.lang()] || TM_LANGS.pt, raws = tags.map(function () { return []; });
-        if (norm(term).length < 2) return Promise.resolve({ items: [], lists: [] });
-        return Promise.all(tags.map(function (tag, t) {
-            return tmCats(tag, ctl).then(function (cats) { return Promise.all(cats.map(function (c) { return tmOne(tag, c, term, ctl, raws[t]); })); });
+    // o 1.º termo em todas as línguas; os outros (o nome português, o que se escreveu) só na 1.ª, que chega: o TMDB procura em todos os nomes que conhece
+    function tmSearch(terms, ctl) {
+        var tags = TM_LANGS[FP.lang()] || TM_LANGS.pt, jobs = [];
+        terms.filter(function (t) { return norm(t).length >= 2; }).forEach(function (term, i) { (i ? tags.slice(0, 1) : tags).forEach(function (tag) { jobs.push([tag, term]); }); });
+        if (!jobs.length) return Promise.resolve({ items: [], lists: [] });
+        var raws = jobs.map(function () { return []; });
+        return Promise.all(jobs.map(function (j, t) {
+            return tmCats(j[0], ctl).then(function (cats) { return Promise.all(cats.map(function (c) { return tmOne(j[0], c, j[1], ctl, raws[t]); })); });
         })).then(function (byLang) {
             var out = [], seen = {}, all = [];
             byLang.forEach(function (lists) { all = all.concat(lists);
                 var max = Math.max.apply(null, [0].concat(lists.map(function (l) { return l.length; })));
                 for (var i = 0; i < max; i++) lists.forEach(function (l) { var m = l[i]; if (m && !seen[m.id]) { seen[m.id] = 1; out.push(m); } });
             });
-            return { items: out, lists: all, person: personIn([].concat.apply([], raws), term) };
+            return { items: out, lists: all, raws: [].concat.apply([], raws) };
         }, function () { return { items: [], lists: [] }; });
     }
     // ---------- pesquisa por ator ou realizador ----------
@@ -229,11 +216,10 @@
         return out;
     }
     // ordem: título igual ao termo (e do ano pedido, se houver) primeiro, depois o do ano pedido, depois o título igual, o resto; capa que falhou por último; a ordem de chegada mantém-se dentro de cada grupo
-    function rank(items, q, year, alt, rr) {
-        var nq = nkey(q);
+    function rank(items, keys, year, alt, rr) {
         function g(m) {
             if (failedPoster[m.id]) return 4;
-            var ex = !!nq && ((alt && alt[m.id]) || [nkey(m.name || '')]).indexOf(nq) >= 0, ym = !!year && yearOf(m).slice(0, 4) === year;
+            var ex = ((alt && alt[m.id]) || [nkey(m.name || '')]).some(function (n) { return keys[n] === 1; }), ym = !!year && yearOf(m).slice(0, 4) === year;
             return ex && (ym || !year) ? 0 : ym ? 1 : ex ? 2 : 3;
         }
         // dentro de cada grupo: o mais popular primeiro (soma de 1/(posição) nas listas de cada fonte: o que várias fontes põem no topo ganha), depois a ordem de chegada
@@ -247,20 +233,24 @@
     }
 
     // junta tudo: primeiro o índice em português; depois os catálogos intercalados (1º filme, 1ª série, 2º filme...), sem repetir códigos
-    function collect(q, cats, got, tm) {
-        var sp = splitYear(q), localIds = {}, imap = FP.data.indexMap && FP.data.indexMap();
+    // T: os termos do que se escreveu (termosDe); Ty: os do nome sem o ano («a besta 2022»)
+    function collect(q, cats, got, tm, T, Ty) {
+        var sp = splitYear(q), keys = {}, palavras = [], localIds = {}, imap = FP.data.indexMap && FP.data.indexMap();
         var lists = [], loading = !!(tm && !tm.done);
         cats.forEach(function (c, i) {
             var r = got[i];
             if (r === undefined) { loading = true; return; }
             if (r) lists.push(r.map(function (m) { var o = Object.assign({ type: c.type }, m), e = imap && imap[m.id]; if (e && e.type && e.type !== o.type) o.type = e.type; return o; }));   // o índice local já sabe o tipo certo
         });
+        [T, Ty].forEach(function (x) { if (x) x.local.forEach(function (t) { var k = nkey(t); if (k) keys[k] = 1; palavras.push(t.split(' ')); }); });
+        keys[nkey(sp.name)] = 1;
         var seen = {}, out = [], alt = {};   // alt: todos os nomes com que cada código apareceu («Beast» no Cinemeta, «A Besta» no TMDB): o termo igual a qualquer um conta
         var rr = {};
         function note(m) { if (m && m.id) (alt[m.id] = alt[m.id] || []).push(nkey(m.name || '')); }
         function pop(l) { l.forEach(function (m, i) { if (m && m.id) rr[m.id] = (rr[m.id] || 0) + 1 / (1 + i); }); }
-        pop(localList(sp.name)); (tm && tm.lists || []).forEach(pop); lists.forEach(pop);
-        localList(q).concat(sp.year ? localList(sp.name) : []).forEach(function (m) { note(m); if (!seen[m.id]) { seen[m.id] = true; localIds[m.id] = 1; out.push(m); } });
+        var meus = localList(T), semAno = sp.year ? localList(Ty) : [];
+        pop(sp.year ? semAno : meus); (tm && tm.lists || []).forEach(pop); lists.forEach(pop);
+        meus.concat(semAno).forEach(function (m) { note(m); (m.ns || []).concat((m.x || '').split('|')).forEach(function (n) { if (n) alt[m.id].push(nkey(n)); }); if (!seen[m.id]) { seen[m.id] = true; localIds[m.id] = 1; out.push(m); } });
         // depois o addon TMDB (nome na língua da app), antes dos catálogos da conta: é ele que dá «A Besta» a quem escreve em português
         (tm && tm.lists || []).forEach(function (l) { l.forEach(note); });   // todos os nomes (pt, br, en) do mesmo código contam como nome igual
         if (tm && tm.items) tm.items.forEach(function (m) { if (m.id && !seen[m.id] && !isJunk(m, false)) { seen[m.id] = true; out.push(m); } });
@@ -279,17 +269,17 @@
         var cnt = {};
         out.forEach(function (m) { var k = norm(m.name || ''); cnt[k] = (cnt[k] || 0) + 1; });
         out = out.map(function (m) { var y = yearOf(m).slice(0, 4); return cnt[norm(m.name || '')] > 1 && /^\d{4}$/.test(y) ? Object.assign({}, m, { dup: y }) : m; });
-        var items = rank(out, sp.name, sp.year, alt, rr), person = null;
+        var items = rank(out, keys, sp.year, alt, rr), person = null;
         // a secção da pessoa: os mais populares primeiro (quem várias fontes põem no topo), os documentários «no próprio papel» no fim; o que lá está sai dos resultados
         // por título, menos o que tem exatamente o nome procurado. Termo que é um título: os títulos ficam em cima
         var p = tm && tm.person;
         if (p) {
-            var byId = {}, exact = function (m) { return (alt[m.id] || [nkey(m.name || '')]).indexOf(nkey(sp.name)) >= 0; };
+            var byId = {}, exact = function (m) { return (alt[m.id] || [nkey(m.name || '')]).some(function (n) { return keys[n] === 1; }); };
             out.forEach(function (m) { byId[m.id] = m; });
             var list = p.items.map(function (m, i) { return { m: byId[m.id] || m, i: i, self: m.self ? 1 : 0, r: rr[m.id] || 0 }; })
                 .sort(function (a, b) { return a.self - b.self || b.r - a.r || a.i - b.i; }).map(function (x) { return x.m; });
             var inSec = {}; list.forEach(function (m) { inSec[m.id] = 1; });
-            var tokens = norm(sp.name).trim().split(' '), byTitle = function (m) { return (alt[m.id] || [nkey(m.name || '')]).some(function (n) { return titleHas(n, tokens); }); };
+            var tokens = norm(sp.name).trim().split(' '), byTitle = function (m) { return (alt[m.id] || [nkey(m.name || '')]).some(function (n) { return titleHas(n, tokens) || palavras.some(function (p) { return p.every(function (t) { return (' ' + n + ' ').indexOf(' ' + t) >= 0; }); }); }); };
             // o que o Cinemeta devolve para o nome e não tem o termo no título é dessa pessoa: vai para o fim da secção, não para o meio dos títulos
             if (p.clear) cats.forEach(function (c, i) {
                 if (!/cinemeta/i.test(c.base) || !got[i]) return;
@@ -428,32 +418,46 @@
             addHist(q);
             data = { items: [], loading: true, total: 1 }; render();
             var got = [], cats = [], stopped = false, ctls = [], tm = { done: false, items: [], lists: [] };
-            cancel = function () { stopped = true; clearTimeout(cap); ctls.forEach(function (c) { try { c.abort(); } catch (e) {} }); };
+            cancel = function () { stopped = true; clearTimeout(cap); clearTimeout(espera); ctls.forEach(function (c) { try { c.abort(); } catch (e) {} }); };
             // mostra tudo de uma vez, quando a última fonte responde (até lá, os cartões vazios): os resultados não vão entrando nem mudando de sítio. Uma fonte muito lenta não
             // prende a pesquisa: ao fim de WAIT aparece o que já houver, e o resto entra de uma só vez no fim
             var left = 3, capped = false;   // índice local, addon TMDB e catálogos da conta (cada catálogo soma um)
-            function update() { if (stopped || !alive || (left > 0 && !capped)) return; data = collect(term, cats, got, tm); data.loading = left > 0; render(); }
+            function update() { if (stopped || !alive || (left > 0 && !capped)) return; data = collect(term, cats, got, tm, T, Ty); data.loading = left > 0; render(); }
             function doneOne() { left--; if (left <= 0) { clearTimeout(cap); update(); } }
             var cap = setTimeout(function () { capped = true; update(); }, WAIT);
             var rq = 0; onFail = function () { if (rq) return; rq = setTimeout(function () { rq = 0; update(); }, 500); };
-            var idx = false; loadIndex(function () { if (!idx) { idx = true; doneOne(); } });
-            var tctl = typeof AbortController === 'function' ? new AbortController() : null; if (tctl) ctls.push(tctl);
-            tmSearch(splitYear(term).name, tctl).then(function (r) { tm.items = r.items; tm.lists = r.lists; tm.person = r.person; }, function () {}).then(function () { tm.done = true; doneOne(); });
-            FP.store.addonsNow().then(function (addons) {
-                if (stopped) return;
-                cats = searchCatalogs(addons); got = cats.map(function () { return undefined; });
-                left += cats.length; doneOne();
-                cats.forEach(function (c, i) {
-                    var ctl = typeof AbortController === 'function' ? new AbortController() : null; if (ctl) ctls.push(ctl);
-                    function page(skip) { return FP.fetch(catUrl(c, term, skip), { signal: ctl ? ctl.signal : undefined, timeout: 10000 }).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }).then(function (d) { return ((d && d.metas) || []).filter(function (m) { return m && m.id; }); }); }
-                    page(0).then(function (l) { got[i] = l; return l; }, function () { got[i] = null; return null; })
-                        .then(function (l) {
-                            // 2.ª página (o Cinemeta devolve ~20 por pedido): só se a 1.ª veio cheia e o catálogo aceita skip
-                            if (stopped || !c.skip || !l || l.length < 15) return;
-                            return page(l.length).then(function (l2) { if (!stopped) got[i] = got[i].concat(l2.slice(0, 40)); }, function () {});
-                        }).then(doneOne, doneOne);
-                });
-            }, function () { got = []; cats = []; doneOne(); });
+            // primeiro os termos (índice e nomes em todas as línguas, já em memória quase sempre), depois tudo o resto ao mesmo tempo. Se demorarem, segue-se com o que se escreveu
+            var T = null, Ty = null, foi = false, sp = splitYear(term);
+            function comecar(G) {
+                if (foi || stopped) return;
+                foi = true; clearTimeout(espera);
+                T = termosDe(term, G); Ty = sp.year ? termosDe(sp.name, G) : null;
+                doneOne(); fora();
+            }
+            var espera = setTimeout(function () { comecar(undefined); }, 2500);
+            FP.data.nomes(comecar);
+            function fora() {
+                // reconhecido: os nomes ingleses e portugueses; senão, o que a pessoa escreveu, tal e qual
+                var X = Ty || T, termosFora = X.como ? X.fora : [sp.name], t0 = T.como ? T.fora : [term];
+                var tctl = typeof AbortController === 'function' ? new AbortController() : null; if (tctl) ctls.push(tctl);
+                tmSearch(termosFora, tctl).then(function (r) { tm.items = r.items; tm.lists = r.lists; tm.person = X.como === 'saga' ? null : personIn(r.raws || [], sp.name); }, function () {}).then(function () { tm.done = true; doneOne(); });
+                FP.store.addonsNow().then(function (addons) {
+                    if (stopped) return;
+                    // os addons da conta (o Cinemeta só sabe inglês) recebem os mesmos termos
+                    cats = [].concat.apply([], searchCatalogs(addons).map(function (c) { return t0.map(function (t) { return Object.assign({ q: t }, c); }); })); got = cats.map(function () { return undefined; });
+                    left += cats.length; doneOne();
+                    cats.forEach(function (c, i) {
+                        var ctl = typeof AbortController === 'function' ? new AbortController() : null; if (ctl) ctls.push(ctl);
+                        function page(skip) { return FP.fetch(catUrl(c, c.q, skip), { signal: ctl ? ctl.signal : undefined, timeout: 10000 }).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }).then(function (d) { return ((d && d.metas) || []).filter(function (m) { return m && m.id; }); }); }
+                        page(0).then(function (l) { got[i] = l; return l; }, function () { got[i] = null; return null; })
+                            .then(function (l) {
+                                // 2.ª página (o Cinemeta devolve ~20 por pedido): só se a 1.ª veio cheia e o catálogo aceita skip
+                                if (stopped || !c.skip || !l || l.length < 15) return;
+                                return page(l.length).then(function (l2) { if (!stopped) got[i] = got[i].concat(l2.slice(0, 40)); }, function () {});
+                            }).then(doneOne, doneOne);
+                    });
+                }, function () { got = []; cats = []; doneOne(); });
+            }
         }
 
         if (!q.trim()) idle(); else run();

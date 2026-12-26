@@ -14,6 +14,7 @@ on:
       - tools/build-filas.mjs
       - tools/fotos-destaque.py
       - tools/build-sugestoes.py
+      - tools/build-nomes-pesquisa.py
       - .github/workflows/catalogos.yml
 
 permissions:
@@ -38,6 +39,10 @@ jobs:
         run: node tools/build-search-index.mjs
       - name: Validar ids IMDb no Cinemeta (cache em data/imdb-cache.json)
         run: node tools/validar-imdb.mjs
+      - name: Nomes em todas as línguas para a pesquisa (Wikidata, uma vez por dia)
+        continue-on-error: true   # sem isto fica o ficheiro anterior; sem ficheiro nenhum pesquisa-se só em português e inglês
+        timeout-minutes: 15
+        run: python3 tools/build-nomes-pesquisa.py
       - name: Filas da Início de cada serviço (sem títulos repetidos)
         run: node tools/build-filas.mjs
       - name: Destaques da Início (arquivo pequeno)
