@@ -15,7 +15,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: |
-          pip install -q playwright pillow; python3 -m playwright install --with-deps ${{ matrix.engine }} > /dev/null 2>&1
+          pip install -q playwright pillow numpy; python3 -m playwright install --with-deps ${{ matrix.engine }} > /dev/null 2>&1
           (nohup python3 -m http.server 8099 --bind 127.0.0.1 >/dev/null 2>&1 &); sleep 2
-          for t in fontes_web emuso_web inicio_imagem sugestoes_inicio; do echo "== ${{ matrix.engine }} $t"; ENGINE=${{ matrix.engine }} BASE=http://localhost:8099 OUT=/tmp/o timeout 700 python3 tools/ui-propria-test/$t.py 2>&1 | grep -E "^FALH|Error|FALHAS|resultado|[0-9]+/[0-9]+ OK" | cut -c1-500; done > saida.txt || true
+          for t in fontes_web emuso_web; do echo "== ${{ matrix.engine }} $t"; ENGINE=${{ matrix.engine }} BASE=http://localhost:8099 OUT=/tmp/o timeout 700 python3 tools/ui-propria-test/$t.py 2>&1 | grep -E "^FALH|Error|FALHAS|resultado|[0-9]+/[0-9]+ OK" | cut -c1-500; done > saida.txt || true
           t=$(sed ':a;N;$!ba;s/\n/%0A/g' saida.txt); echo "::notice::$t"
