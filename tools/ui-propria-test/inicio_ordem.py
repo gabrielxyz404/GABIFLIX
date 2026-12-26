@@ -19,8 +19,10 @@ def ctx_for(b, prof, w, h, dpr):
     kw = dict(PROFILES[prof]); kw["viewport"] = {"width": w, "height": h}; kw["locale"] = "pt-PT"; kw["service_workers"] = "block"; kw["device_scale_factor"] = dpr
     c = b.new_context(**kw); c.add_init_script(NATIVE_JS); mocks.install(c, mocks.State()); c.add_init_script(AUTH)
     if not os.environ.get("IMG_MOCK"):
-        for host in ("images.metahub.space", "images.justwatch.com"):
+        for host in ("images.metahub.space", "images.justwatch.com", "image.tmdb.org"):
             c.route(f"https://{host}/**", lambda r: r.continue_())
+        # com as imagens da internet, os títulos também têm de ser os verdadeiros (os de mentira não têm foto)
+        c.route("**/data/sugestoes.json*", lambda r: r.fulfill(status=200, content_type="application/json", path=os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "data", "sugestoes.json")))
     return c
 def fila_cw(pg):
     """O que ficou a meio está só no cartão do primeiro ecrã: espera pelas miniaturas."""
