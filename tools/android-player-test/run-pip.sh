@@ -79,11 +79,11 @@ a=$(pos); cmdpip 1; sleep 1; b=$(pos); say "      avançar 10 s: $a -> $b"; ok "
 adb shell input keyevent KEYCODE_SLEEP; sleep 3; anda; ok "com o ecrã apagado fica em pausa" $((1 - $(cat /tmp/anda)))
 adb shell input keyevent KEYCODE_WAKEUP; sleep 1; adb shell wm dismiss-keyguard; sleep 5; anda; ok "ao acender continua, na janela" $(( $(cat /tmp/anda) * $(ispip) ))
 # 5) voltar ao ecrã inteiro (tocar na janela e no meio)
-c=$(centro); say "      centro da janela: $c"; adb shell input tap $c; sleep 1.2; adb shell input tap $c; sleep 5; snap 5-inteiro
+c=$(centro); say "      centro da janela: $c"; adb shell input tap $c; sleep 1; adb shell input tap $(centro); sleep 5; snap 5-inteiro
 ok "voltou ao ecrã inteiro" $(( (1 - $(ispip)) * $(inplayer && echo 1 || echo 0) )); anda; ok "continua a andar no ecrã inteiro" $(cat /tmp/anda)
 # 6) fechar a janela: arrastar para baixo
 adb shell input keyevent HOME; sleep 4; c=$(centro); W=$(adb shell wm size | tail -1 | grep -oE '[0-9]+x[0-9]+'); X=${W%x*}; Y=${W#*x}
-adb shell input swipe $c $((X/2)) $((Y-60)) 1200; sleep 4; snap 6-fechada
+for alvo in 60 160 260; do [ "$(ispip)" = 0 ] && break; adb shell input swipe $(centro) $((X/2)) $((Y-alvo)) 1500; sleep 4; done; snap 6-fechada
 ok "fechar a janela fecha o leitor" $([ "$(adb shell dumpsys activity activities | grep -c 'Hist.*PlayerActivity')" = 0 ] && echo 1 || echo 0)
 say "      ponto guardado: $(prefs gf-last-session | grep -oE 'name="time" value="[0-9]+"')"
 ok "o ponto ficou guardado" $([ "$(prefs gf-last-session | grep -oE 'name="time" value="[0-9]+"' | grep -oE '[0-9]+')" -gt 90000 ] && echo 1 || echo 0)
@@ -99,7 +99,7 @@ finish_case 2
 abre ep1.mp4 series ttep01:1:1; tst seek 200; waitlog "igual=Teste" 30; adb shell input keyevent HOME; sleep 3; tst seek 240
 waitlog "tocando ttep01:1:2" 40; sleep 15; snap 8-episodio2
 ok "o episódio 2 toca na mesma janela" $(( $(ispip) * $(has 'tocando ttep01:1:2') )); anda; ok "o episódio 2 anda" $(cat /tmp/anda)
-c=$(centro); adb shell input tap $c; sleep 1.2; adb shell input tap $c; sleep 5; snap 9-episodio2-inteiro
+c=$(centro); adb shell input tap $c; sleep 1; adb shell input tap $(centro); sleep 5; snap 9-episodio2-inteiro
 ok "o episódio 2 volta ao ecrã inteiro" $(( (1 - $(ispip)) * $(inplayer && echo 1 || echo 0) ))
 finish_case 3
 say "fatais=$(fatais)"; [ "$(fatais)" = 0 ] || FAIL=1
