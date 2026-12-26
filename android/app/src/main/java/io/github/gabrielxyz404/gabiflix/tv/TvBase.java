@@ -131,7 +131,7 @@ public abstract class TvBase extends Activity {
             e = new android.view.KeyEvent(e.getDownTime(), e.getEventTime(), e.getAction(), mapped, e.getRepeatCount(), e.getMetaState(), e.getDeviceId(), e.getScanCode(), e.getFlags(), e.getSource());
         }
         int k = e.getKeyCode();
-        if (k == android.view.KeyEvent.KEYCODE_DPAD_LEFT || k == android.view.KeyEvent.KEYCODE_DPAD_RIGHT)
+        if (k >= android.view.KeyEvent.KEYCODE_DPAD_UP && k <= android.view.KeyEvent.KEYCODE_DPAD_RIGHT)   // cima, baixo, esquerda, direita
             PosterAdapter.Linear.hold = e.getAction() == android.view.KeyEvent.ACTION_DOWN && e.getRepeatCount() > 0;
         return super.dispatchKeyEvent(e);
     }

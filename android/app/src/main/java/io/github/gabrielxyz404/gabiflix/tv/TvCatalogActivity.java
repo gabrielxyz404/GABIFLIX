@@ -175,12 +175,13 @@ public class TvCatalogActivity extends TvBase {
         setContentView(stage);
         // o destaque é a primeira secção da página: com o foco nas filas (ou na grade) a página sobe e ele sai do ecrã; com o foco nos botões ou nos separadores volta (um só ouvinte)
         stage.getViewTreeObserver().addOnGlobalFocusChangeListener((oldF, newF) -> {
-            if (newF == null) return;
+            if (newF == null || aCaminho() && !isInside(newF, content)) return;   // o foco vai a caminho de um cartão que ainda não existe: um pouso de passagem no topo não faz a página descer
             spotMode(isInside(newF, content));
             marvelMode(newF);
         });
         selectTab(0);
         if (io.github.gabrielxyz404.gabiflix.BuildConfig.GF_BENCH) { int tt = getIntent().getIntExtra("gfTestTab", 0); if (tt > 0 && tt < service.tabs.length) selectTab(tt); }   // só nos testes de capturas
+        if (io.github.gabrielxyz404.gabiflix.BuildConfig.GF_BENCH) TvTeclasTeste.corre(this);
         focusLater(spotPlay); // entra com o foco no "Ver"
     }
 
@@ -296,6 +297,7 @@ public class TvCatalogActivity extends TvBase {
         tab = idx;
         paintTabs();
         generation++;
+        semRumo();
         cancelRetries();
         // as listas da aba antiga devolvem as suas vistas (e os bitmaps das capas ao Glide) antes de saírem: removeAllViews() sozinho deixava-as penduradas
         final int recycledBefore = TvPerf.recycled;
@@ -357,6 +359,7 @@ public class TvCatalogActivity extends TvBase {
     @Override
     public void onBackPressed() {
         View f = getCurrentFocus();
+        semRumo();
         if (f != null && !tabViews.contains(f)) { tabViews.get(tab).requestFocus(); return; }
         if (tab != 0) { selectTab(0); tabViews.get(0).requestFocus(); return; }
         super.onBackPressed();
@@ -367,10 +370,11 @@ public class TvCatalogActivity extends TvBase {
     @Override
     public boolean dispatchKeyEvent(android.view.KeyEvent e) {
         int k = e.getKeyCode();
+        if (alvo != null && outer != null && teclaACaminho(e)) return true;
         if (e.getAction() == android.view.KeyEvent.ACTION_DOWN && outer != null
                 && (k == android.view.KeyEvent.KEYCODE_DPAD_RIGHT || k == android.view.KeyEvent.KEYCODE_DPAD_LEFT)) {
             View f = getCurrentFocus();
-            if (f != null && !tabViews.contains(f) && edgeOfRow(f, k == android.view.KeyEvent.KEYCODE_DPAD_RIGHT)) return true;
+            if (f != null && !tabViews.contains(f) && edgeOfRow(f, k == android.view.KeyEvent.KEYCODE_DPAD_RIGHT, e.getRepeatCount() > 0)) return true;
         }
         if (e.getAction() == android.view.KeyEvent.ACTION_DOWN && tlView != null && (k == android.view.KeyEvent.KEYCODE_DPAD_UP || k == android.view.KeyEvent.KEYCODE_DPAD_DOWN)) {
             // Marvel: abas de cima -> linha do tempo -> Tudo | Filmes | Séries -> grade (e ao contrário)
@@ -380,7 +384,7 @@ public class TvCatalogActivity extends TvBase {
             else if (f != null && tlView.findContainingItemView(f) != null) { if (up) tabViews.get(tab).requestFocus(); else segViews.get(segSel).requestFocus(); return true; }
             else if (f != null && segViews.contains(f)) { if (up) PosterAdapter.focusAt(tlView, 0); else if (gridView != null && gridView.getAdapter() != null && gridView.getAdapter().getItemCount() > 0) PosterAdapter.focusAt(gridView, 0); return true; }
             else if (f != null && gridView != null && up && gridView.findContainingItemView(f) != null) {
-                int pos = gridView.getChildAdapterPosition(gridView.findContainingItemView(f)), span = ((PosterAdapter.Grid) gridView.getLayoutManager()).getSpanCount();
+                int pos = PosterAdapter.destino(gridView, gridView.getChildAdapterPosition(gridView.findContainingItemView(f))), span = ((PosterAdapter.Grid) gridView.getLayoutManager()).getSpanCount();
                 if (pos >= 0 && pos < span) { segViews.get(segSel).requestFocus(); return true; }
             }
         }
@@ -401,28 +405,88 @@ public class TvCatalogActivity extends TvBase {
             View f = getCurrentFocus();
             boolean up = k == android.view.KeyEvent.KEYCODE_DPAD_UP;
             if (f != null && outer != null && !tabViews.contains(f) && moveRow(f, up)) return true;
-            if (f != null && gridView != null && !up && !tabViews.contains(f) && PosterAdapter.gridDown(gridView, f)) return true;
             if (f != null && gridView != null && up && !tabViews.contains(f)) {
                 View item = gridView.findContainingItemView(f);
-                int pos = item != null ? gridView.getChildAdapterPosition(item) : -1;
+                int pos = item != null ? PosterAdapter.destino(gridView, gridView.getChildAdapterPosition(item)) : -1;
                 int span = ((PosterAdapter.Grid) gridView.getLayoutManager()).getSpanCount();
-                if (pos >= 0 && pos < span) { (genreBar != null && genreBar.visible() ? genreBar.pill : upTarget()).requestFocus(); return true; }
+                if (pos >= 0 && pos < span) { PosterAdapter.desiste(gridView); (genreBar != null && genreBar.visible() ? genreBar.pill : upTarget()).requestFocus(); return true; }
             }
+        }
+        if (e.getAction() == android.view.KeyEvent.ACTION_DOWN && gridView != null && k >= android.view.KeyEvent.KEYCODE_DPAD_UP && k <= android.view.KeyEvent.KEYCODE_DPAD_RIGHT) {
+            View f = getCurrentFocus();
+            if (f != null && gridView.findContainingItemView(f) != null && PosterAdapter.gridMove(gridView, f, k)) return true;
         }
         return super.dispatchKeyEvent(e);
     }
 
+    // ---------- comando depressa: a fileira para onde o foco já vai ----------
+
+    private Row alvo;         // fileira para onde o foco está a caminho (a seta seguinte conta a partir dela, não da que ainda tem o foco)
+    private int alvoTok, alvoX;
+
+    /** nada fica a caminho: o foco vai para o topo, para outra aba ou para outra página */
+    private void semRumo() {
+        alvo = null; alvoTok++;
+        if (gridView != null) PosterAdapter.desiste(gridView);
+        if (tlView != null) PosterAdapter.desiste(tlView);
+        if (outer != null) for (int i = 0; i < outer.getChildCount(); i++) {
+            RecyclerView.ViewHolder vh = outer.getChildViewHolder(outer.getChildAt(i));
+            if (vh instanceof RowsAdapter.RH) PosterAdapter.desiste(((RowsAdapter.RH) vh).list);
+        }
+    }
+
+    private boolean aCaminho() { return alvo != null || gridView != null && PosterAdapter.destino(gridView, -1) >= 0; }
+
+    /** uma tecla enquanto o foco ainda vai a caminho de outra fileira. true = tratada */
+    private boolean teclaACaminho(android.view.KeyEvent e) {
+        int k = e.getKeyCode(), at = rows.shown.indexOf(alvo);
+        if (at < 0) { alvo = null; return false; }
+        boolean down = e.getAction() == android.view.KeyEvent.ACTION_DOWN;
+        switch (k) {
+            case android.view.KeyEvent.KEYCODE_DPAD_UP: case android.view.KeyEvent.KEYCODE_DPAD_DOWN:
+                if (down) irPara(at + (k == android.view.KeyEvent.KEYCODE_DPAD_UP ? -1 : 1), alvoX);
+                return true;
+            case android.view.KeyEvent.KEYCODE_DPAD_LEFT: case android.view.KeyEvent.KEYCODE_DPAD_RIGHT:
+                if (down && alvo.focus >= 0) {
+                    alvo.focus = Math.max(0, Math.min(alvo.metas.size() - 1, alvo.focus + (k == android.view.KeyEvent.KEYCODE_DPAD_RIGHT ? 1 : -1)));
+                    irPara(at, alvoX);
+                }
+                return true;
+            case android.view.KeyEvent.KEYCODE_DPAD_CENTER: case android.view.KeyEvent.KEYCODE_ENTER:
+                return true;   // OK a meio do caminho abria o título da fileira de onde se saiu
+            default: return false;
+        }
+    }
+
+    /** leva a página e o foco à fileira pedida; pedidos seguidos substituem o anterior */
+    private void irPara(int target, int x) {
+        if (target < 0) { semRumo(); (brands != null && tab < HEADER_TABS ? tabViews.get(lastBrand) : spotPlay).requestFocus(); return; }
+        if (target >= rows.shown.size()) return;
+        final Row r = rows.shown.get(target);
+        final int tok = ++alvoTok;
+        alvo = r; alvoX = x;
+        // a rolagem e o foco só depois do layout em curso
+        outer.post(() -> {
+            if (tok != alvoTok || !alive() || outer == null) return;
+            int at = rows.shown.indexOf(r);   // pode ter entrado uma fileira por cima (Continuar a ver)
+            if (at < 0) { alvo = null; return; }
+            ((PosterAdapter.Linear) outer.getLayoutManager()).glideToTop(outer, at);
+            focusRow(r, x, 0, tok);
+        });
+        outer.postDelayed(() -> { if (tok == alvoTok) alvo = null; }, 1500);   // nunca fica preso
+    }
+
     /** fim da fileira: à direita volta ao primeiro da mesma fileira; à esquerda do primeiro fica onde está */
-    private boolean edgeOfRow(View f, boolean right) {
+    private boolean edgeOfRow(View f, boolean right, boolean segura) {
         View rowView = outer.findContainingItemView(f);
         if (rowView == null) return false;
         if (!(outer.getChildViewHolder(rowView) instanceof RowsAdapter.RH)) return false; // destaque: botões normais
         RowsAdapter.RH h = (RowsAdapter.RH) outer.getChildViewHolder(rowView);
         View cell = h.list.findContainingItemView(f);
         if (cell == null) return false;
-        int pos = h.list.getChildAdapterPosition(cell), n = h.adapter.getItemCount();
+        int pos = PosterAdapter.destino(h.list, h.list.getChildAdapterPosition(cell)), n = h.adapter.getItemCount();
         if (right && pos == n - 1) {
-            if (n > 1) PosterAdapter.focusAt(h.list, 0);   // volta ao primeiro da mesma fileira (rola até lá se preciso)
+            if (n > 1 && !segura) PosterAdapter.focusAt(h.list, 0);   // volta ao primeiro da mesma fileira (rola até lá se preciso); com a tecla segurada pára no último, em vez de dar voltas
             return true;
         }
         return !right && pos == 0;
@@ -438,43 +502,40 @@ public class TvCatalogActivity extends TvBase {
         if (curVh instanceof RowsAdapter.RH) {
             RowsAdapter.RH h = (RowsAdapter.RH) curVh;
             View cell = h.list.findContainingItemView(f);
-            if (cell != null) cur.focus = h.list.getChildAdapterPosition(cell);
+            if (cell != null) cur.focus = PosterAdapter.destino(h.list, h.list.getChildAdapterPosition(cell));
+            PosterAdapter.desiste(h.list);   // um cartão que ainda vinha a caminho nesta fileira puxava o foco de volta para ela
         }
         int target = rowPos + (up ? -1 : 1);
-        if (target < 0) { (brands != null && tab < HEADER_TABS ? tabViews.get(lastBrand) : spotPlay).requestFocus(); return true; }
         if (target >= rows.shown.size()) return true;
         int[] loc = new int[2];
         f.getLocationOnScreen(loc);
-        final int x = loc[0];
-        // a fileira que perde o foco encolhe (banner + sinopse somem) ANTES de rolar: se encolhesse
-        // durante a rolagem, o que está embaixo subiria e a fileira de destino passaria do topo
-        // (título cortado, pôsteres sob as abas). O post abaixo só roda depois do layout.
-        outer.post(() -> {
-            ((PosterAdapter.Linear) outer.getLayoutManager()).glideToTop(outer, target);
-            focusRow(target, x, 0);
-        });
+        irPara(target, loc[0]);
         return true;
     }
 
+    /** das pílulas e das marcas para uma fileira */
     private void focusRow(int target, int x, int tries) {
-        RecyclerView.ViewHolder vh = outer.findViewHolderForAdapterPosition(target);
+        if (target < 0 || target >= rows.shown.size()) return;
+        final int tok = ++alvoTok;
+        alvo = rows.shown.get(target); alvoX = x;
+        focusRow(alvo, x, tries, tok);
+        if (outer != null) outer.postDelayed(() -> { if (tok == alvoTok) alvo = null; }, 1500);
+    }
+
+    private void focusRow(Row r, int x, int tries, int tok) {
+        if (tok != alvoTok || !alive() || outer == null) return;
+        int target = rows.shown.indexOf(r);
+        RecyclerView.ViewHolder vh = target < 0 ? null : outer.findViewHolderForAdapterPosition(target);
         if (!(vh instanceof RowsAdapter.RH)) {
             // a fileira de destino ainda não existe (num aparelho lento criar uma fileira demora): empurra a lista até lá e espera mais, em vez de desistir e deixar o controle "preso"
-            if (tries == 3) outer.scrollToPosition(target);
-            if (tries < 45 && alive()) outer.postDelayed(() -> focusRow(target, x, tries + 1), 20);
+            if (target >= 0 && tries == 15) ((androidx.recyclerview.widget.LinearLayoutManager) outer.getLayoutManager()).scrollToPositionWithOffset(target, 0);   // com o cimo da fileira no cimo (o scrollToPosition deixava-a encostada ao fundo, cortada)
+            if (target >= 0 && tries < 60) outer.postDelayed(() -> focusRow(r, x, tries + 1, tok), 16); else alvo = null;
             return;
         }
         RowsAdapter.RH h = (RowsAdapter.RH) vh;
-        Row r = rows.shown.get(target);
-        if (r.focus >= 0) {
-            RecyclerView.ViewHolder c = h.list.findViewHolderForAdapterPosition(r.focus);
-            if (c != null) { c.itemView.requestFocus(); return; }
-            h.list.scrollToPosition(r.focus);
-            int want = r.focus;
-            h.list.post(() -> {
-                RecyclerView.ViewHolder c2 = h.list.findViewHolderForAdapterPosition(want);
-                if (c2 != null) c2.itemView.requestFocus(); else h.list.requestFocus();
-            });
+        if (r.focus >= 0) {   // onde se estava nesta fileira; o alvo limpa-se quando o foco lá chega (rowFocus)
+            r.focus = Math.min(r.focus, r.metas.size() - 1);
+            PosterAdapter.focusAt(h.list, r.focus);
             return;
         }
         View best = null;
@@ -486,8 +547,9 @@ public class TvCatalogActivity extends TvBase {
             int d = Math.abs(loc[0] - x);
             if (d < bestD) { bestD = d; best = c; }
         }
-        if (best != null) best.requestFocus();
-        else if (tries < 14) outer.postDelayed(() -> focusRow(target, x, tries + 1), 20);
+        if (best != null) { alvo = null; best.requestFocus(); }
+        else if (tries < 60) outer.postDelayed(() -> focusRow(r, x, tries + 1, tok), 16);
+        else alvo = null;
     }
 
     // ---------- área de cima fixa: sempre mostra o título selecionado ----------
@@ -1014,6 +1076,7 @@ public class TvCatalogActivity extends TvBase {
         lm.suppress = true; // a rolagem vertical é feita por moveRow, deslizando
         list.setLayoutManager(lm);
         list.setItemViewCacheSize(4);
+        if (!TvImages.lowRam(this)) PosterAdapter.armExtra(list, lm, Ui.dp(this, 120));   // a fileira a seguir já montada quando a seta chega
         rows = new RowsAdapter();
         list.setAdapter(rows);
         content.addView(list);
@@ -1374,6 +1437,7 @@ public class TvCatalogActivity extends TvBase {
             final TextView title;
             final RecyclerView list;
             final PosterAdapter adapter;
+            Row row;
             RH(LinearLayout v, TextView t, RecyclerView l, PosterAdapter a) { super(v); title = t; list = l; adapter = a; }
         }
 
@@ -1420,6 +1484,11 @@ public class TvCatalogActivity extends TvBase {
         /** o foco entrou num título da fileira: a área de cima passa a mostrar esse título */
         void rowFocus(RH h, JSONObject item, int pos, boolean has) {
             if (!has) return;
+            int at = h.getBindingAdapterPosition();
+            Row r = at >= 0 && at < shown.size() ? shown.get(at) : null;
+            if (r != null && r == alvo && pos == r.focus) alvo = null;   // chegou
+            if (alvo != null) return;   // de passagem: não conta como o sítio onde se estava
+            if (r != null && PosterAdapter.destino(h.list, pos) == pos) r.focus = pos;   // se a fileira se refizer (Continuar a ver atualizado), fica onde se está
             prefetchBelow(h);
         }
 
@@ -1432,7 +1501,8 @@ public class TvCatalogActivity extends TvBase {
             h.adapter.longPress = r.cont ? (item, p) -> removeDialog(item, r) : null;
             h.adapter.opener = r.cont ? TvCatalogActivity.this::openContinue : null;
             h.adapter.set(r.metas);
-            h.list.scrollToPosition(Math.max(0, Math.min(r.focus, r.metas.size() - 1)));
+            if (h.row != r) { PosterAdapter.desiste(h.list); h.row = r; }   // a vista serviu outra fileira
+            if (!h.list.hasFocus()) h.list.scrollToPosition(Math.max(0, Math.min(r.focus, r.metas.size() - 1)));
         }
 
         @Override public int getItemCount() { return shown.size(); }

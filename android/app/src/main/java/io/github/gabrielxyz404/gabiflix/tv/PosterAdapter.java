@@ -64,6 +64,7 @@ class PosterAdapter extends RecyclerView.Adapter<PosterAdapter.H> {
 
     float scaleFor() { return cinema ? 1f : (focusScale > 0 ? focusScale : 1.07f); }
     private static final int LIFT_DP = 6;
+    private static long abriu;   // quando se abriu o último título
 
     @Override public int getItemViewType(int position) { return bigNum ? (numGradient ? (cinema && position == 9 ? 3 : 2) : 1) : 0; }   // 3: o «10» (dois dígitos) pede mais largura
 
@@ -307,8 +308,8 @@ class PosterAdapter extends RecyclerView.Adapter<PosterAdapter.H> {
             int pos = holder.getBindingAdapterPosition();
             if (pos < 0 || pos >= holder.a.items.size()) return;
             if (has) {
-                RecyclerView.LayoutManager lm = rvOf(x) != null ? rvOf(x).getLayoutManager() : null;
-                if (lm instanceof Linear) ((Linear) lm).want = -1;
+                Rumo ru = rumo(rvOf(x));
+                if (ru != null && ru.want == pos) ru.want = -1;   // só quando chegou ao destino: a meio do caminho a lista pode pousar o foco noutro cartão, e a conta não pode recomeçar daí
                 TvPerf.nav(holder.a, pos, holder.a.items.size(), holder.a.items.get(pos).optString("name"));
             }
             if (holder.a.onFocusItem != null) holder.a.onFocusItem.on(holder.a.items.get(pos), pos, has);
@@ -316,7 +317,11 @@ class PosterAdapter extends RecyclerView.Adapter<PosterAdapter.H> {
         });
         p.setOnClickListener(v -> {
             int pos = holder.getBindingAdapterPosition();
+            pos = destino(rvOf(v), pos);   // seta e OK de seguida: abre o título para onde se ia, não o anterior
             if (pos < 0 || pos >= holder.a.items.size()) return;
+            long agora = android.os.SystemClock.uptimeMillis();
+            if (agora - abriu < 700) return;   // dois OK seguidos abriam a ficha duas vezes (e era preciso voltar duas vezes)
+            abriu = agora;
             if (holder.a.opener != null) holder.a.opener.on(holder.a.items.get(pos)); else open((Activity) c, holder.a.items.get(pos));
         });
         // segurar OK (meio segundo) (ou o botão ☰) num "Continuar assistindo": opção de remover
@@ -333,10 +338,9 @@ class PosterAdapter extends RecyclerView.Adapter<PosterAdapter.H> {
                 if (par instanceof RecyclerView && ((RecyclerView) par).getLayoutManager() instanceof Linear
                         && ((LinearLayoutManager) ((RecyclerView) par).getLayoutManager()).getOrientation() == LinearLayoutManager.HORIZONTAL) {
                     RecyclerView rv = (RecyclerView) par;
-                    Linear lm = (Linear) rv.getLayoutManager();
-                    int base = lm.want >= 0 ? lm.want : pos;
+                    int base = destino(rv, pos);
                     int t = base + (code == android.view.KeyEvent.KEYCODE_DPAD_RIGHT ? 1 : -1);
-                    if (t < 0 || t >= holder.a.items.size()) return false;   // nas pontas decide a tela
+                    if (t < 0 || t >= holder.a.items.size()) return base != pos;   // nas pontas decide a tela (mas não com o foco ainda a caminho: a procura do sistema levava-o para outra fileira)
                     focusAt(rv, t);
                     return true;
                 }
@@ -451,6 +455,15 @@ class PosterAdapter extends RecyclerView.Adapter<PosterAdapter.H> {
         holder.name.setVisibility(View.VISIBLE);
     }
 
+    /** o cartão saiu da tela (pode voltar sem ser refeito): não fica levantado nem com o aro de quem tinha o foco */
+    @Override
+    public void onViewDetachedFromWindow(@NonNull H h) {
+        super.onViewDetachedFromWindow(h);
+        for (View v : new View[]{h.poster, h.glowView}) if (v != null) { v.animate().cancel(); v.setTranslationY(0f); v.setScaleX(1f); v.setScaleY(1f); }
+        h.animating = false;
+        if (bigNum && h.glowView != null) h.glowView.setActivated(false);
+    }
+
     /** o cartão do Continuar a ver: nome, e por baixo «faltam X min» (filme) ou «T1 E2 · nome do episódio» (série), com «Próximo episódio» se o episódio ainda não começou */
     static String continueLabel(JSONObject m) {
         String n = m.optString("name", "");
@@ -517,22 +530,65 @@ class PosterAdapter extends RecyclerView.Adapter<PosterAdapter.H> {
      */
     static void focusAt(RecyclerView rv, int pos) { focusAt(rv, pos, 0, -1); }
 
+    /** para onde o foco de uma lista está a caminho (com o comando depressa, a tecla seguinte chega antes de o cartão anterior existir) */
+    static final class Rumo {
+        int want = -1;       // cartão para onde o foco está a caminho (ainda não chegou à tela)
+        int token;           // número do último pedido de foco (os pedidos antigos desistem)
+    }
+
+    static Rumo rumo(RecyclerView rv) {
+        RecyclerView.LayoutManager lm = rv == null ? null : rv.getLayoutManager();
+        return lm instanceof Linear ? ((Linear) lm).rumo : lm instanceof Grid ? ((Grid) lm).rumo : null;
+    }
+
+    /** o cartão onde o foco vai ficar: o que está a caminho ou, se não há nenhum, o que tem o foco (pos) */
+    static int destino(RecyclerView rv, int pos) { Rumo r = rumo(rv); return r != null && r.want >= 0 ? r.want : pos; }
+
+    /** o foco vai para outro sítio: um pedido que ainda vinha a caminho nesta lista já não o pode puxar de volta */
+    static void desiste(RecyclerView rv) { Rumo r = rumo(rv); if (r != null) { r.token++; r.want = -1; } }
+
     private static void focusAt(RecyclerView rv, int pos, int tries, int token) {
-        RecyclerView.LayoutManager lm0 = rv.getLayoutManager();
-        Linear lm = lm0 instanceof Linear ? (Linear) lm0 : null;
-        if (tries == 0 && lm != null) token = ++lm.token;
-        if (lm != null && token != lm.token) return;            // um pedido mais novo tomou o lugar
+        Rumo r = rumo(rv);
+        if (tries == 0 && r != null) token = ++r.token;
+        if (r != null && token != r.token) return;            // um pedido mais novo tomou o lugar
         RecyclerView.ViewHolder vh = rv.findViewHolderForAdapterPosition(pos);
         if (vh != null && vh.itemView.getParent() == rv) {
-            if (lm != null) lm.want = -1;
+            if (r != null) r.want = -1;
             vh.itemView.requestFocus();
             return;
         }
-        if (lm != null) lm.want = pos;
+        if (r != null) r.want = pos;
         if (tries == 0) rv.scrollToPosition(pos);
-        if (tries > 12) { if (lm != null) lm.want = -1; return; }
+        if (tries > 60) { if (r != null) r.want = -1; return; }   // ~1 s: num aparelho lento e ocupado montar o cartão demora
         final int fp = pos, ft = tries + 1, tk = token;
         rv.postDelayed(() -> focusAt(rv, fp, ft, tk), tries == 0 ? 0 : 16);
+    }
+
+    /**
+     * Grade: as setas vão sempre ao cartão certo pela conta (posição e colunas), a partir de para onde o foco já vai; a procura do sistema só vê o que está montado e, com a tecla
+     * segurada, saltava ou parava. Devolve false quando a tecla sai da grade por cima (decide a tela).
+     */
+    static boolean gridMove(RecyclerView grid, View focused, int key) {
+        if (!(grid.getLayoutManager() instanceof Grid) || grid.getAdapter() == null) return false;
+        View item = grid.findContainingItemView(focused);
+        if (item == null) return false;
+        int n = grid.getAdapter().getItemCount(), span = ((Grid) grid.getLayoutManager()).getSpanCount(), pos = destino(grid, grid.getChildAdapterPosition(item));
+        if (pos < 0 || n == 0) return false;
+        int t = gridTarget(pos, n, span, key);
+        if (t == -1) return false;
+        if (t != pos) focusAt(grid, t);
+        return true;
+    }
+
+    /** o cartão a que a seta leva: o próprio se não há para onde ir; -1 = sai por cima. Para baixo numa coluna sem cartão na última linha (curta) vai ao último */
+    static int gridTarget(int pos, int n, int span, int key) {
+        switch (key) {
+            case android.view.KeyEvent.KEYCODE_DPAD_LEFT: return pos % span == 0 ? pos : pos - 1;
+            case android.view.KeyEvent.KEYCODE_DPAD_RIGHT: return pos % span == span - 1 || pos + 1 >= n ? pos : pos + 1;
+            case android.view.KeyEvent.KEYCODE_DPAD_UP: return pos < span ? -1 : pos - span;
+            case android.view.KeyEvent.KEYCODE_DPAD_DOWN: return pos + span < n ? pos + span : pos / span < (n - 1) / span ? n - 1 : pos;
+            default: return pos;
+        }
     }
 
     /**
@@ -565,8 +621,7 @@ class PosterAdapter extends RecyclerView.Adapter<PosterAdapter.H> {
         boolean smooth;      // o foco arrasta a lista suavemente em vez de saltar
         boolean suppress;    // a tela está a rolar por conta própria: ignora o pedido do foco
         static boolean hold; // botão do controle mantido premido: salta em vez de deslizar (acompanha o ritmo da repetição)
-        int want = -1;       // cartão para onde o foco está a caminho (ainda não chegou à tela)
-        int token;           // número do último pedido de foco (os pedidos antigos desistem)
+        final Rumo rumo = new Rumo();
         int extraPx;         // espaço a mais já montado para lá das pontas: o cartão seguinte já existe quando a tecla chega
 
         Linear(Context c, int orientation) { super(c, orientation, false); setInitialPrefetchItemCount(8); }
@@ -615,6 +670,7 @@ class PosterAdapter extends RecyclerView.Adapter<PosterAdapter.H> {
     }
 
     static final class Grid extends GridLayoutManager {
+        final Rumo rumo = new Rumo();
         int extraPx;
         Grid(Context c, int span) { super(c, span); }
         @Override
@@ -623,7 +679,7 @@ class PosterAdapter extends RecyclerView.Adapter<PosterAdapter.H> {
         }
         @Override
         public boolean requestChildRectangleOnScreen(@NonNull RecyclerView parent, @NonNull View child, @NonNull Rect rect, boolean immediate, boolean focusedChildVisible) {
-            return super.requestChildRectangleOnScreen(parent, child, rect, false, focusedChildVisible);
+            return super.requestChildRectangleOnScreen(parent, child, rect, Linear.hold, focusedChildVisible);   // com a tecla segurada a grade acompanha o foco em vez de ficar para trás a deslizar
         }
     }
 
