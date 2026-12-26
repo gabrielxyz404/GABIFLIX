@@ -4744,6 +4744,15 @@ public class PlayerActivity extends Activity {
         foot.addView(minus, sl);
         foot.addView(panelValue, new LinearLayout.LayoutParams(dp(tv ? 92 : 78), ViewGroup.LayoutParams.WRAP_CONTENT));
         foot.addView(plus, new LinearLayout.LayoutParams(dp(48), dp(48)));
+        // da última versão, «para baixo» ia para a coluna das línguas (mais perto) em vez de descer para o tempo
+        View lastLang = pageLangs.get(pageLangs.size() - 1);
+        for (View v : new View[]{panelAuto, minus, plus, reset, lastLang}) v.setId(View.generateViewId());
+        lastLang.setNextFocusDownId(panelAuto.getId());
+        if (k > 0) {
+            View lastVersion = right.getChildAt(right.getChildCount() - 1);
+            lastVersion.setNextFocusDownId(minus.getId());
+            for (View v : new View[]{minus, plus, reset}) v.setNextFocusUpId(lastVersion.getId());
+        }
         reset.setOnClickListener(v -> { minus.requestFocus(); changeSubDelay(0, true, panelValue); });
         reset.setVisibility(subDelayMs == 0 ? View.INVISIBLE : View.VISIBLE);
         panelValue.addTextChangedListener(new android.text.TextWatcher() {
