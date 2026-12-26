@@ -578,5 +578,7 @@
 "Tamanho da interface":"Größe der Oberfläche",
 "Tradução":"Übersetzung",
 "{n} de {m}":"{n} von {m}",
-"Qualquer":"Beliebig"
+"Qualquer":"Beliebig",
+"Para começares":"Für den Anfang",
+"Escolhido para ti":"Für dich ausgesucht"
 };
