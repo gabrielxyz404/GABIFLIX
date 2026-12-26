@@ -53,7 +53,7 @@ textos() { ui; python3 $UI texts < /tmp/u.xml | tee $OUT/textos-$1-$P.txt; }
 tem() { grep -qF "$2" $OUT/textos-$1-$P.txt; [ $? = 0 ] && echo 1 || echo 0; }
 ult() { glog | grep "$1" | tail -1 | sed "s/.*GabiFlixPlayer[^:]*: //"; }
 
-(nohup npx --yes http-server -p 8000 -s /tmp/media >/dev/null 2>&1 &); sleep 12
+(nohup npx --yes http-server /tmp/media -p 8000 -s >/dev/null 2>&1 &); sleep 12
 abre pt
 # ---------- legendas ----------
 tst painel; sleep 2; snap 1-legendas; textos leg
