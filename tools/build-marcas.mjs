@@ -20,7 +20,7 @@ export const MARCAS = {
             `SELECT DISTINCT ?imdb WHERE { ?p wdt:P123 wd:Q173496 . ?item wdt:P144 ?p ; wdt:P345 ?imdb }`]
     },
     natgeo: {
-        paginas: ['List of programs broadcast by National Geographic', 'National Geographic Documentary Films', 'List of National Geographic original programming', 'National Geographic (American TV channel)', 'Nat Geo Wild'],
+        paginas: ['List of programs broadcast by National Geographic', 'National Geographic Documentary Films', 'List of National Geographic original programming', 'National Geographic (American TV channel)', 'Nat Geo Wild'], soltas: /^Nat Geo Wild$/,
         sparql: ['National Geographic', 'National Geographic Channel', 'National Geographic Partners', 'National Geographic Society', 'National Geographic Global Networks', 'Nat Geo Wild', 'National Geographic Wild',
             'National Geographic Documentary Films', 'National Geographic Films', 'National Geographic Studios', 'National Geographic Television'].map(l => `SELECT DISTINCT ?imdb WHERE { ?o rdfs:label "${l}"@en . ?item (wdt:P272|wdt:P449|wdt:P750|wdt:P8345|wdt:P179) ?o ; wdt:P345 ?imdb }`)
     }
@@ -35,20 +35,20 @@ async function wiki(params) {
     } catch (e) { if (i >= 4) throw e; await sleep(4000 * i); }
 }
 // os títulos de obras estão em itálico: ''[[Blade (1998 film)|Blade]]''. Só as tabelas e listas (linhas começadas por | ! ou *), não o texto corrido
-export function obras(wikitext) {
+export function obras(wikitext, soltas) {
     const out = new Set();
     for (const line of wikitext.split('\n')) {
         if (!/^\s*[|!*]/.test(line)) continue;
-        for (const m of line.matchAll(/''+\s*(?:"|\{\{[^{}|]*\|)?\s*\[\[([^\]|#]+)(?:#[^\]|]*)?(?:\|[^\]]*)?\]\]/g)) out.add(m[1].replace(/_/g, ' ').trim());
+        for (const m of line.matchAll(soltas ? /\[\[([^\]|#:]+)(?:#[^\]|]*)?(?:\|[^\]]*)?\]\]/g : /''+\s*(?:"|\{\{[^{}|]*\|)?\s*\[\[([^\]|#]+)(?:#[^\]|]*)?(?:\|[^\]]*)?\]\]/g)) out.add(m[1].replace(/_/g, ' ').trim());
     }
     return [...out];
 }
-async function daWikipedia(paginas) {
+async function daWikipedia({ paginas, soltas }) {
     const qids = new Map(), usadas = [];
     for (const p of paginas) {
         const d = await wiki({ action: 'parse', page: p, prop: 'wikitext', redirects: '1' });
         if (d.error) { console.log(`  Wikipédia: não há «${p}»`); continue; }
-        const l = obras(d.parse.wikitext); usadas.push(`${d.parse.title}: ${l.length}`);
+        const l = obras(d.parse.wikitext, soltas && soltas.test(p)); usadas.push(`${d.parse.title}: ${l.length}`);
         for (let i = 0; i < l.length; i += 50) {
             const q = await wiki({ action: 'query', titles: l.slice(i, i + 50).join('|'), prop: 'pageprops', ppprop: 'wikibase_item', redirects: '1' });
             for (const x of (q.query && q.query.pages) || []) if (x.pageprops && x.pageprops.wikibase_item) qids.set(x.pageprops.wikibase_item, x.title);
@@ -56,16 +56,20 @@ async function daWikipedia(paginas) {
         }
     }
     console.log('  Wikipédia: ' + usadas.join('; '));
-    return [...qids.keys()];
+    return qids;
 }
 // só filmes e séries (nada de episódios, jogos, revistas ou pessoas), com o nome inglês e o ano para os procurar
-async function fichas(ids, por) {
+// (muitos nomes estão só na língua «mul», comum a todas; em último caso, o título da Wikipédia)
+async function fichas(ids, por, qids = new Map()) {
     const out = new Map();
     for (let i = 0; i < ids.length; i += 150) {
         const vals = ids.slice(i, i + 150).map(x => por === 'imdb' ? `"${x}"` : 'wd:' + x).join(' ');
-        const rows = await sparql(`SELECT ?item ?imdb ?en ?t (MIN(YEAR(?d)) AS ?y) WHERE { VALUES ${por === 'imdb' ? '?imdb' : '?item'} { ${vals} } ?item wdt:P345 ?imdb ; wdt:P31/wdt:P279* ?t . VALUES ?t { wd:Q11424 wd:Q5398426 wd:Q15416 }
- OPTIONAL { ?item rdfs:label ?en FILTER(LANG(?en) = "en") } OPTIONAL { ?item wdt:P577|wdt:P580 ?d } FILTER NOT EXISTS { ?item wdt:P31 wd:Q21191270 } FILTER NOT EXISTS { ?item wdt:P31 wd:Q3464665 } } GROUP BY ?item ?imdb ?en ?t`);
-        for (const b of rows) if (/^tt\d+$/.test(b.imdb.value) && b.en) out.set(b.imdb.value, { nome: b.en.value.replace(/\s*\([^)]*\)$/, ''), ano: b.y ? Number(b.y.value) : 0 });
+        const rows = await sparql(`SELECT ?item ?imdb ?en ?mul ?pt (MIN(YEAR(?d)) AS ?y) WHERE { VALUES ${por === 'imdb' ? '?imdb' : '?item'} { ${vals} } ?item wdt:P345 ?imdb ; wdt:P31/wdt:P279* ?t . VALUES ?t { wd:Q11424 wd:Q5398426 wd:Q15416 }
+ OPTIONAL { ?item rdfs:label ?en FILTER(LANG(?en) = "en") } OPTIONAL { ?item rdfs:label ?mul FILTER(LANG(?mul) = "mul") } OPTIONAL { ?item rdfs:label ?pt FILTER(LANG(?pt) = "pt") } OPTIONAL { ?item wdt:P577|wdt:P580 ?d } FILTER NOT EXISTS { ?item wdt:P31 wd:Q21191270 } FILTER NOT EXISTS { ?item wdt:P31 wd:Q3464665 } } GROUP BY ?item ?imdb ?en ?mul ?pt`);
+        for (const b of rows) {
+            const n = (b.en || b.mul || { value: qids.get(b.item.value.split('/').pop()) }).value;
+            if (/^tt\d+$/.test(b.imdb.value) && n) out.set(b.imdb.value, { nome: n.replace(/\s*\([^)]*\)$/, ''), pt: b.pt ? b.pt.value.replace(/\s*\([^)]*\)$/, '') : '', ano: b.y ? Number(b.y.value) : 0 });
+        }
         await sleep(400);
     }
     return out;
@@ -79,9 +83,23 @@ async function noJustWatch(id, f) {
     }
     return null;
 }
+// o que o JustWatch não tem («Wicked Tuna», «MegaStructures»): a ficha do Cinemeta, com capa; o nome em português se a Wikidata o souber
+async function noCinemeta(id, f) {
+    for (const type of ['series', 'movie']) {
+        const r = await fetch(`https://v3-cinemeta.strem.io/meta/${type}/${id}.json`, { headers: { 'user-agent': UA } });
+        if (!r.ok) continue;
+        const m = (await r.json().catch(() => ({}))).meta;
+        if (!m || !m.name || !m.poster) continue;
+        const capa = await fetch(m.poster, { method: 'HEAD' }).catch(() => null), ano = Number(String(m.releaseInfo || m.year || f.ano || '').slice(0, 4)) || 0;
+        if (!capa || !capa.ok || !ano) continue;
+        return { id, type, name: f.pt || m.name, poster: m.poster, background: m.background, releaseInfo: String(ano), _year: ano, _en: m.name, _vt: 0, _g: [], _cm: 1 };
+    }
+    return null;
+}
 
 export function juntar(base, novos) {
-    const ja = new Set(base.map(m => m.id)), l = novos.filter(m => !ja.has(m.id)).sort((a, b) => (b._vt || 0) - (a._vt || 0)), out = [];
+    const k = m => String(m.en || m._en || m.name).toLowerCase().replace(/[^a-z0-9]+/g, '') + (m.releaseInfo || ''), ja = new Set(base.flatMap(m => [m.id, k(m)]));
+    const l = novos.filter(m => !ja.has(m.id) && !ja.has(k(m))).sort((a, b) => (b._vt || 0) - (a._vt || 0)), out = [];
     // um dos de sempre, um dos novos (os mais votados primeiro), para os novos não ficarem todos no fim
     for (let i = 0; i < Math.max(base.length, l.length); i++) { if (base[i]) out.push(base[i]); if (l[i]) out.push(l[i]); }
     return out;
@@ -92,32 +110,33 @@ async function main() {
     const desc = {}, br = {};
     for (const [marca, M] of Object.entries(MARCAS)) {
         const ids = new Map();
-        for (const [k, v] of await fichas(await daWikipedia(M.paginas), 'item')) ids.set(k, { ...v, w: 1 });
+        const qids = await daWikipedia(M);
+        for (const [k, v] of await fichas([...qids.keys()], 'item', qids)) ids.set(k, { ...v, w: 1 });
         const nw = ids.size, sq = new Set();
         for (const q of M.sparql) { for (const b of await sparql(q)) if (!ids.has(b.imdb.value)) sq.add(b.imdb.value); await sleep(400); }
         for (const [k, v] of await fichas([...sq], 'imdb')) ids.set(k, v);
         console.log(`${marca}: ${nw} da Wikipédia + ${ids.size - nw} da Wikidata`);
         const base = (await json(`data/disney-${marca}.json`, { metas: [] })).metas, tem = new Set(base.map(m => m.id)), novos = [], sem = [];
         for (const [id, f] of ids) {
-            if (tem.has(id) || (fora[marca] || {})[id]) continue;
+            if (tem.has(id) || (fora[marca] || []).some(x => x.toLowerCase() === f.nome.toLowerCase())) continue;
             let c = cache.t[id];
             // os que não se encontraram tentam-se de novo ao fim de 14 dias; os encontrados renovam-se ao fim de 45 (votos, capa)
             const dias = c ? (Date.parse(hoje) - Date.parse(c.d)) / 864e5 : 1e9;
             if (!c || dias >= (c.m ? 45 : 14) + Number(id.slice(-1))) {
-                try { c = cache.t[id] = { d: hoje, m: await noJustWatch(id, f) }; } catch (e) { console.warn('  JustWatch', id, e.message.slice(0, 80)); if (!c) continue; }
+                try { c = cache.t[id] = { d: hoje, m: await noJustWatch(id, f) || await noCinemeta(id, f) }; } catch (e) { console.warn('  JustWatch', id, e.message.slice(0, 80)); if (!c) continue; }
             }
-            if (c.m && !/metahub/.test(c.m.poster)) { novos.push(c.m); if (ensaio) c.m._w = f.w; } else sem.push(`${f.nome} (${f.ano})`);
+            if (c.m && (c.m._cm || !/metahub/.test(c.m.poster))) { novos.push(c.m); if (ensaio) c.m._w = f.w; } else sem.push(`${f.nome} (${f.ano})`);
         }
         const tudo = juntar(base, novos.filter(m => !m._year || m._year <= Number(hoje.slice(0, 4)) + 1));
         for (const m of novos) { if (m._desc) desc[m.id] = m._desc.trim(); if (m._br) br[m.id] = m._br.trim(); }
         console.log(`${marca}: ${base.length} -> ${tudo.length}; sem capa ou fora do JustWatch: ${sem.length}`);
         if (ensaio) {
             const b = x => x.replace(/%/g, '%25').replace(/\n/g, '%0A'), nota = (t, l) => { for (let i = 0, p = '', k = 0; i <= l.length; i++) { if (i === l.length || (p + l[i]).length > 3600) { if (p) console.log(`::notice::${t} ${++k} ${b(p)}`); p = ''; } if (l[i]) p += l[i] + ' | '; } };
-            const ord = novos.slice().sort((a, b) => b._vt - a._vt), f = m => `${m._en || m._orig || m.name}${m._w ? '' : '*'} (${m._year}${m.type === 'series' ? ' s' : ''} ${m._vt > 999 ? Math.round(m._vt / 1000) + 'k' : m._vt || 0})`;
+            const ord = novos.slice().sort((a, b) => b._vt - a._vt), f = m => `${m._en || m._orig || m.name}${m._w ? '' : '*'}${m._cm ? '^' : ''} (${m._year}${m.type === 'series' ? ' s' : ''} ${m._vt > 999 ? Math.round(m._vt / 1000) + 'k' : m._vt || 0})`;
             nota(marca + '-novos', ord.map(f)); nota(marca + '-sem', sem.slice(0, 160));
             continue;
         }
-        const limpar = l => clean(l.map(m => ({ ...m })), true).map(({ _w, ...m }) => m);
+        const limpar = l => clean(l.map(m => ({ ...m })), true).map(({ _w, _cm, ...m }) => m);
         const grava = (n, l) => writeFile(`data/${n}.json`, JSON.stringify({ metas: limpar(l) }));
         await grava(`disney-${marca}`, tudo.slice(0, 700));
         for (const t of ['movie', 'series']) await grava(`disney-${marca}-${t}`, tudo.filter(m => m.type === t).slice(0, 500));

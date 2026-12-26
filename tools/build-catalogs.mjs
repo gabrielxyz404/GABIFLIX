@@ -330,7 +330,9 @@ async function marvelTimeline(info, lists) {
   VALUES ?mcu { wd:Q642878 }
   { ?item wdt:P1434 ?mcu } UNION { ?item wdt:P8345 ?mcu } UNION { ?item wdt:P179 ?mcu }
   ?item wdt:P345 ?imdb .
-  OPTIONAL { ?item rdfs:label ?en FILTER(LANG(?en) = "en") }
+  OPTIONAL { ?item rdfs:label ?en0 FILTER(LANG(?en0) = "en") }
+  OPTIONAL { ?item rdfs:label ?mul FILTER(LANG(?mul) = "mul") }
+  BIND(COALESCE(?en0, ?mul) AS ?en)
   OPTIONAL { ?item rdfs:label ?pt FILTER(LANG(?pt) = "pt") }
   OPTIONAL { ?item rdfs:label ?ptbr FILTER(LANG(?ptbr) = "pt-br") }
   OPTIONAL { ?item wdt:P577 ?date . BIND(YEAR(?date) AS ?year) }
