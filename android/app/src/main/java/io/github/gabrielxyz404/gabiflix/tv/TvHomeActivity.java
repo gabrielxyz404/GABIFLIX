@@ -40,7 +40,9 @@ public class TvHomeActivity extends TvBase {
     private static final int RAIL_PX = 312;   // largura do trilho (px do desenho de 1080p)
     private int N;
     private static final int MAX_RECS = 5;
-    private int RECS = MAX_RECS;           // destaques: os cinco primeiros serviços
+    private static final int RECS = MAX_RECS;   // destaques: as cinco sugestões do dia para este perfil (Sugestoes); os destaques dos serviços ficam nas páginas deles
+    private long sugDia = -1;              // de que dia e de que perfil são as que estão no ecrã
+    private String sugPerfil = "";
 
     private Abertura abertura;   // só no arranque a frio
     LinearLayout rail;   // pacote: TvTestHooks (o trilho dos serviços)
@@ -75,7 +77,7 @@ public class TvHomeActivity extends TvBase {
     private final Runnable warmNext = () -> {   // a imagem do destaque seguinte vai para o disco enquanto o foco descansa no destaque (nada novo no arranque)
         if (!alive() || !onHero()) return;
         int n = nextRec(recPos, 1);
-        Feature f = n >= 0 ? this.features.get(this.services.get(n).id) : null;
+        Feature f = n >= 0 ? this.features.get(n) : null;
         if (f != null && !f.image.equals(heroImageUrl)) {
             try { com.bumptech.glide.Glide.with(TvImages.safe(getApplicationContext())).downloadOnly().load(f.image).submit(); } catch (Throwable ignored) {}
         }
@@ -86,49 +88,47 @@ public class TvHomeActivity extends TvBase {
         return f != null && (f == heroPlay || f == heroLater);
     }
 
-    /** o título em destaque de um serviço */
-    private static final class Feature { String title = "", image = "", info = "", type = "movie", service = ""; JSONObject meta; }
-    private final ConcurrentHashMap<String, Feature> features = new ConcurrentHashMap<>();
+    /** um título em destaque; ty: que parte da foto fica à vista (0 = o cimo), medida para as caras não ficarem cortadas */
+    private static final class Feature { String title = "", image = "", info = "", type = "movie", tag = ""; float ty = 0.1f; JSONObject meta; }
+    private final ConcurrentHashMap<Integer, Feature> features = new ConcurrentHashMap<>();
     private final java.util.Set<String> loading = java.util.Collections.newSetFromMap(new ConcurrentHashMap<String, Boolean>());
-    /** uma nova tentativa por serviço quando o destaque não chegou (2, 5 e 15 s, e quando a rede volta) */
-    private final java.util.Map<String, Retry> heroRetry = new java.util.HashMap<>();
+    /** uma nova tentativa quando as sugestões não chegaram (2, 5 e 15 s, e quando a rede volta) */
+    private final Retry heroRetry = new Retry(this::loadSugestoes);
     /** a fila "Continuar a ver": o mesmo, quando o pedido da biblioteca falhou (a fila que está no ecrã fica como está) */
     private final Retry contRetry = new Retry(this::loadContinue);
-    private static final String HERO_PREFS = "gf-home";
 
-    private Retry retryFor(String serviceId) {
-        Retry r = heroRetry.get(serviceId);
-        if (r == null) {
-            final Services.Service s = Services.find(serviceId);
-            r = new Retry(() -> prefetchOne(s));
-            heroRetry.put(serviceId, r);
-        }
-        return r;
+    /** as sugestões deste perfil: pinta já as guardadas e pede as de hoje (a app fica dias aberta: ao voltar noutro dia, ou com outro perfil, são outras) */
+    private void loadSugestoes() {
+        final Context c = getApplicationContext();
+        final String p = Perfis.id() == null ? "" : Perfis.id();
+        if (!sugPerfil.equals(p)) { features.clear(); sugDia = -1; }
+        sugPerfil = p;
+        if (features.isEmpty()) putSugestoes(Sugestoes.guardadas(c, false), -1);
+        if (sugDia == SugestoesRegra.hoje() || !loading.add("sug")) return;
+        Net.async(() -> Sugestoes.hoje(c), (l, e) -> {
+            loading.remove("sug");
+            if (!alive()) return;
+            if (!p.equals(Perfis.id() == null ? "" : Perfis.id())) { loadSugestoes(); return; }   // entretanto escolheu-se outro perfil
+            if (l == null) { heroRetry.fail(); return; }
+            heroRetry.ok();
+            putSugestoes(l, SugestoesRegra.hoje());
+        });
     }
 
-    /** o último destaque de cada um dos primeiros serviços, guardado: o Início pinta já na abertura e atualiza quando o de agora chega */
-    private void loadSavedFeatures() {
-        try {
-            android.content.SharedPreferences p = getApplicationContext().getSharedPreferences(HERO_PREFS, MODE_PRIVATE);
-            for (int i = 0; i < RECS; i++) {
-                Services.Service s = services.get(i);
-                String j = p.getString("rec-" + s.id, null);
-                if (j == null) continue;
-                Feature f = fromMeta(s, new JSONObject(j));
-                if (f != null) features.put(s.id, f);
-            }
-        } catch (Exception ignored) {}
+    private void putSugestoes(java.util.List<JSONObject> l, long dia) {
+        if (l == null) return;
+        Feature antes = current();
+        features.clear();
+        for (int i = 0; i < l.size() && i < RECS; i++) { Feature f = fromMeta(l.get(i)); if (f != null) features.put(i, f); }
+        sugDia = dia;
+        Feature f = current();
+        if (recPos >= 0 && f != null && antes != null && antes.image.equals(f.image) && recReal) return;   // o que está no ecrã é o mesmo
+        int n = nextRec(-1, 1);
+        if (n >= 0) showRec(n, true);
     }
 
-    private void saveFeature(String serviceId, Feature f) {
-        if (f == null || f.meta == null) return;
-        try {
-            getApplicationContext().getSharedPreferences(HERO_PREFS, MODE_PRIVATE).edit().putString("rec-" + serviceId, f.meta.toString()).apply();
-        } catch (Exception ignored) {}
-    }
-
-    /** o título em destaque a partir da ficha do catálogo (só os campos de que o Início precisa); sem nome ou sem imagem larga: nada */
-    private static Feature fromMeta(Services.Service s, JSONObject m) {
+    /** o destaque a partir da ficha do catálogo (só os campos de que o Início precisa); sem nome ou sem imagem larga: nada */
+    private static Feature fromMeta(JSONObject m) {
         if (m == null || m.optString("name").isEmpty()) return null;
         String id = m.optString("id");
         String bg = m.optString("background", "");
@@ -139,19 +139,15 @@ public class TvHomeActivity extends TvBase {
         f.image = bg;
         f.info = m.optString("releaseInfo", "");
         f.type = "series".equals(m.optString("type")) ? "series" : "movie";
-        f.service = s.id;
+        f.ty = Math.max(0, Math.min(100, m.optInt("ty", 10))) / 100f;
+        JSONObject p = m.optJSONObject("porque");
+        f.tag = p == null ? (m.optBoolean("novo") ? Tr.t("Para começares") : Tr.t("Escolhido para ti")) : "later".equals(p.optString("kind")) ? Tr.f("Porque guardaste %s", p.optString("name")) : Tr.f("Porque viste %s", p.optString("name"));
         try {
             f.meta = new JSONObject().put("id", id).put("type", f.type).put("name", f.title).put("poster", m.optString("poster", "")).put("background", bg)
                     .put("releaseInfo", f.info);
+            if (m.has("npt")) f.meta.put("npt", m.optString("npt"));
         } catch (Exception e) { return null; }
         return f;
-    }
-
-    /** "EM ALTA NA NETFLIX", "EM ALTA NO DISNEY+"... */
-    private static final java.util.Map<String, String> ART = new java.util.HashMap<>();
-    static {
-        String[][] a = {{"netflix", "NA"}, {"disney", "NO"}, {"prime", "NO"}, {"hbo", "NA"}, {"appletv", "NA"}, {"paramount", "NO"}, {"globoplay", "NO"}, {"clarovideo", "NA"}, {"cinemateca", "NO"}};
-        for (String[] x : a) ART.put(x[0], x[1]);
     }
 
     /** cores de cada serviço: {texto, fundo do cartão} (as mesmas do desenho aprovado) */
@@ -213,7 +209,6 @@ public class TvHomeActivity extends TvBase {
         getSharedPreferences("gf-tv-ui", MODE_PRIVATE).edit().remove("amoled").apply();   // o modo «fundo preto puro» saiu
         services = HomeServices.shown(this);
         N = services.size();
-        RECS = Math.min(MAX_RECS, N);
         builtSig = signature();
         new Thread(io.github.gabrielxyz404.gabiflix.Site::resolve).start(); // descobre já qual endereço do site responde
         getWindow().setBackgroundDrawable(null);   // sem fundo da janela: o destaque (imagem opaca) e a parte de baixo (fundo opaco) cobrem tudo, e não se pinta o ecrã inteiro duas vezes
@@ -388,9 +383,8 @@ public class TvHomeActivity extends TvBase {
             }
         });
         setContentView(stage);
-        loadSavedFeatures();
-        int first0 = nextRec(-1, 1);
-        showRec(first0 >= 0 ? first0 : 0, true);
+        if (Perfis.has() || !Conta.loggedIn(this)) loadSugestoes();
+        if (recPos < 0) showRec(0, true);
         focusHero(0);
         prefetch();
         builtLang = Tr.lang();
@@ -408,54 +402,16 @@ public class TvHomeActivity extends TvBase {
 
     private void prefetchSoon() { rail.postDelayed(this::prefetch, 1500); }
 
-    /** baixa já os dados do Início de cada catálogo (ao entrar, abre na hora) e o título em destaque de cada serviço */
+    /** baixa já os dados das páginas que os leem inteiros (ao entrar, abrem na hora) */
     private void prefetch() {
         prefetchedAt = android.os.SystemClock.elapsedRealtime();
-        for (Services.Service s : new java.util.ArrayList<>(services)) prefetchOne(s);
-    }
-
-    /**
-     * O destaque de UM serviço, pedido já (todos ao mesmo tempo, em vez de um depois do outro numa só thread). Se falhar (rede a ligar, servidor): mantém o que
-     * está no ecrã e tenta de novo sozinho, ao fim de 2, 5 e 15 s e quando a rede volta.
-     */
-    private void prefetchOne(Services.Service s) {
-        if (!loading.add(s.id)) return;      // já está a ser pedido
-        final int idx = services.indexOf(s);
         Net.async(() -> {
-            Feature f = loadFeature(s);      // os dados do serviço (o erro sobe: é ele que dispara a nova tentativa)
-            try {                            // o resto do Início do serviço fica já em memória; se isto falhar o destaque vale na mesma
-                if (s.id.equals("cinemateca")) Conta.data("cine-classicos");
+            for (Services.Service s : new java.util.ArrayList<>(services)) try {
+                if (s.id.equals("cinemateca")) { Conta.data("cine-cinemas"); Conta.data("cine-classicos"); }
                 if (s.id.equals("netflix")) { Conta.data("netflix-top10-br-series"); Conta.data("netflix-top10-br-movie"); }
             } catch (Exception ignored) {}
-            return f;
-        }, (f, e) -> {
-            loading.remove(s.id);
-            if (!alive()) return;
-            Retry r = retryFor(s.id);
-            if (f == null) { r.fail(); return; }
-            r.ok();
-            if (f.meta == null) return;      // este serviço não tem título com imagem: não há destaque (nem nova tentativa)
-            Feature old = features.put(s.id, f);
-            if (idx >= RECS) return;         // só os cinco primeiros são destaques
-            saveFeature(s.id, f);
-            if (!recReal || idx == recPos && (old == null || !old.title.equals(f.title) || !old.image.equals(f.image))) showRec(idx, true);   // o primeiro que chega; ou o que está no ecrã mudou
-        });
-    }
-
-    /** o destaque de hoje do serviço (data/destaques.json); sem ele, o primeiro título em alta com imagem larga. Sem nenhum: um Feature sem ficha */
-    private static Feature loadFeature(Services.Service s) throws Exception {
-        boolean cine = s.id.equals("cinemateca");
-        if (!cine) try {   // o destaque de hoje, o mesmo do telemóvel e do Mac (muda todos os dias)
-            Feature d = fromMeta(s, Conta.data("destaques").optJSONObject(s.id));
-            if (d != null) return d;
-        } catch (Exception ignored) {}
-        JSONArray arr = cine ? Conta.data("cine-cinemas").optJSONArray("metas") : Conta.data(s.id + "-home").optJSONArray("top10");
-        if ((arr == null || arr.length() == 0) && !cine) arr = Conta.data(s.id + "-home").optJSONArray("movie");
-        if (arr != null) for (int i = 0; i < arr.length() && i < 10; i++) {
-            Feature f = fromMeta(s, arr.optJSONObject(i));
-            if (f != null) return f;
-        }
-        return new Feature();
+            return true;
+        }, (ok, e) -> {});
     }
 
     // ---------- o destaque ----------
@@ -464,7 +420,7 @@ public class TvHomeActivity extends TvBase {
     private int nextRec(int from, int dir) {
         for (int k = 1; k <= RECS; k++) {
             int p = ((from + dir * k) % RECS + RECS) % RECS;
-            Feature f = features.get(services.get(p).id);
+            Feature f = features.get(p);
             if (f != null && f.meta != null) return p;
         }
         return -1;
@@ -479,18 +435,17 @@ public class TvHomeActivity extends TvBase {
     private void showRec(int pos, boolean now) {
         recPos = pos;
         final int seq = ++heroSeq;
-        Services.Service s = services.get(pos);
-        final Feature f = features.get(s.id);
+        final Feature f = features.get(pos);
         rail.removeCallbacks(warmNext);
-        if (f == null || f.meta == null) {   // ainda sem título deste serviço: o aviso, e o «Ver» abre o catálogo
+        if (f == null || f.meta == null) {   // ainda sem sugestões: o painel espera, e o «Ver» abre o primeiro serviço
             recReal = false;
-            paintPanel(s, null);
+            paintPanel(null);
             return;
         }
         final String url = f.image;
         final Runnable go = () -> {
             if (!alive() || seq != heroSeq) return;
-            if (url.equals(heroImageUrl)) { recReal = true; paintPanel(s, f); return; }
+            if (url.equals(heroImageUrl)) { recReal = true; paintPanel(f); return; }
             // no tamanho da vista (no máximo 1280 px de largura) e fora da memória do Glide: só a imagem visível fica em memória. Texto e imagem trocam no mesmo quadro.
             final ImageView front = heroFront, back = front == heroA ? heroB : heroA;
             int vw = back.getWidth(), vh = heroArtLp != null && heroArtLp.height > 0 ? heroArtLp.height : back.getHeight();   // a altura pedida (a vista pode ainda não ter sido medida de novo)
@@ -500,10 +455,10 @@ public class TvHomeActivity extends TvBase {
             int h = Math.max(1, Math.round(w * (float) vh / vw));
             com.bumptech.glide.Glide.with(TvImages.safe(back.getContext())).load(url)
                     .diskCacheStrategy(com.bumptech.glide.load.engine.DiskCacheStrategy.ALL).skipMemoryCache(true)
-                    .format(com.bumptech.glide.load.DecodeFormat.PREFER_RGB_565).override(w, h).transform(new TvScrims.TopCrop(0.1f), new HeroScrim(BG & 0xFFFFFF)).dontAnimate()
+                    .format(com.bumptech.glide.load.DecodeFormat.PREFER_RGB_565).override(w, h).transform(new TvScrims.TopCrop(f.ty), new HeroScrim(BG & 0xFFFFFF)).dontAnimate()
                     .listener(new com.bumptech.glide.request.RequestListener<android.graphics.drawable.Drawable>() {
                         @Override public boolean onLoadFailed(com.bumptech.glide.load.engine.GlideException e, Object model, com.bumptech.glide.request.target.Target<android.graphics.drawable.Drawable> t, boolean first) {
-                            if (alive() && seq == heroSeq) { recReal = true; paintPanel(s, f); }   // sem a imagem nova: fica a anterior
+                            if (alive() && seq == heroSeq) { recReal = true; paintPanel(f); }   // sem a imagem nova: fica a anterior
                             return true;
                         }
                         @Override public boolean onResourceReady(android.graphics.drawable.Drawable r, Object model, com.bumptech.glide.request.target.Target<android.graphics.drawable.Drawable> t, com.bumptech.glide.load.DataSource ds, boolean first) {
@@ -513,7 +468,7 @@ public class TvHomeActivity extends TvBase {
                             ((View) back.getParent()).setBackground(null);
                             front.setZ(0f); back.setZ(1f); back.setVisibility(View.VISIBLE);
                             heroFront = back;
-                            paintPanel(s, f);   // painel e imagem no mesmo quadro
+                            paintPanel(f);   // painel e imagem no mesmo quadro
                             back.post(() -> {   // a antiga sai (e liberta o bitmap) só depois de a nova estar no ecrã
                                 if (front != heroFront && alive()) { front.setVisibility(View.INVISIBLE); com.bumptech.glide.Glide.with(TvImages.safe(getApplicationContext())).clear(front); }
                             });
@@ -535,15 +490,12 @@ public class TvHomeActivity extends TvBase {
         if (heroCompact) heroTitle.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, heroTitle.getTextSize() * 0.7f);   // o setTextSize acima desfazia a compactação a cada destaque
     }
 
-    private void paintPanel(Services.Service s, Feature f) {
-        int brand = Ui.parseColor(s.color, look(s.id)[0]);
-        String art = ART.containsKey(s.id) ? ART.get(s.id).toLowerCase(java.util.Locale.ROOT) : "no";
-        String tag = f == null ? s.name : (java.util.Locale.getDefault().getLanguage().equals("pt") ? "Em alta " + art : Tr.t("Em alta em")) + " " + s.name;
-        SpannableString ts = new SpannableString("●  " + tag);
-        ts.setSpan(new ForegroundColorSpan(brand), 0, 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);   // o ponto na cor do serviço
+    private void paintPanel(Feature f) {
+        SpannableString ts = new SpannableString("●  " + (f == null ? Tr.t("Escolhido para ti") : f.tag));
+        ts.setSpan(new ForegroundColorSpan(0xFFF2434D), 0, 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);   // o ponto na cor da app
         heroTag.setText(ts);
         if (f == null) {
-            setHeroTitle(s.name);
+            setHeroTitle("FramePlay");
             heroMeta.setText(Tr.t("Ver catálogo"));
             heroLater.setVisibility(View.GONE);
             return;
@@ -553,22 +505,20 @@ public class TvHomeActivity extends TvBase {
         heroMeta.setText(f.info.isEmpty() ? kind : f.info + "  ·  " + kind);
         heroLater.setVisibility(View.VISIBLE);
         paintLater(Conta.inLibrary(this, TvImages.idOf(f.meta)));
-        if (TvPerf.on) android.util.Log.i("GFPERF", "home-hero|" + s.id + "|" + f.title);
+        if (TvPerf.on) android.util.Log.i("GFPERF", "home-hero|" + recPos + "|" + f.title);
     }
 
     private void paintLater(boolean in) { heroLater.setLabel(in ? Tr.t("Na lista") : Tr.t("Mais Tarde")); heroLater.setIcon(in ? "check" : "plus"); }
 
-    private Feature current() { return recPos < 0 ? null : features.get(services.get(recPos).id); }
+    private Feature current() { return recPos < 0 ? null : features.get(recPos); }
 
     /** «Ver»: abre a ficha do título (as fontes só se pedem lá); sem título, abre o catálogo do serviço */
     private void openRec() {
         if (recPos < 0) return;
         Feature f = current();
-        Services.Service s = services.get(recPos);
-        if (f == null || f.meta == null) { openService(s.id); return; }
+        if (f == null || f.meta == null) { openService(services.get(0).id); return; }
         Intent i = new Intent(this, TvDetailActivity.class);
         i.putExtra("meta", f.meta.toString());
-        i.putExtra("service", s.id);
         startActivity(i);
     }
 
@@ -631,7 +581,7 @@ public class TvHomeActivity extends TvBase {
     @Override
     protected void onNetworkBack() {
         contRetry.kick();
-        for (Retry r : heroRetry.values()) r.kick();
+        heroRetry.kick();
     }
 
     private void showContinue(java.util.List<JSONObject> items) {
@@ -811,6 +761,7 @@ public class TvHomeActivity extends TvBase {
         if (builtLang != null && !builtLang.equals(Tr.lang())) { recreate(); return; }   // o perfil escolhido tem outra língua da app: a Início desenha-se de novo
         if (builtSig != null && !builtSig.equals(signature())) { recreate(); return; }   // outros serviços ou outra ordem
         if (android.os.SystemClock.elapsedRealtime() - prefetchedAt > Net.TTL_MS) prefetch();   // os catálogos recarregam-se sozinhos (a app fica dias aberta no Fire TV)
+        if (sugDia != SugestoesRegra.hoje() || !sugPerfil.equals(Perfis.id() == null ? "" : Perfis.id())) loadSugestoes();   // outro dia, ou perfil escolhido agora
         rail.removeCallbacks(rotate);
         rail.postDelayed(rotate, ROTATE_MS);
         if (recReal) { Feature f = current(); if (f != null && f.meta != null) paintLater(Conta.inLibrary(this, TvImages.idOf(f.meta))); }   // a ficha pode ter posto ou tirado o título da lista
@@ -829,7 +780,7 @@ public class TvHomeActivity extends TvBase {
         if (isFinishing()) Perfis.forgetCurrent();   // a app fechou: a próxima abertura volta a perguntar quem está a ver
         if (abertura != null) abertura.limpar();
         contRetry.cancel();
-        for (Retry r : heroRetry.values()) r.cancel();
+        heroRetry.cancel();
         super.onDestroy();
     }
 

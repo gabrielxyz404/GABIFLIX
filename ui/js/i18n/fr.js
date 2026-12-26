@@ -571,5 +571,5 @@
 "{n} de {m}":"{n} sur {m}",
 "Qualquer":"Au choix",
 "Para começares":"Pour commencer",
-"Escolhido para ti":"Choisi pour toi"
+"Escolhido para ti":"Choisi pour vous"
 };

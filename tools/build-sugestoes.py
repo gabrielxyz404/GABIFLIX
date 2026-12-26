@@ -6,7 +6,7 @@ Corre no GitHub Actions depois de build-catalogs.mjs (usa .filas-pool). Mede no 
 Uso: python3 tools/build-sugestoes.py [minutos]"""
 import concurrent.futures, datetime, glob, importlib, json, math, os, sys, time, urllib.parse
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); F = importlib.import_module('fotos-destaque')
-DIR, POOL, V, DIAS, MAX, POR_GENERO = 'data', '.filas-pool', 4, 150, 1100, 60
+DIR, POOL, V, DIAS, MAX, POR_GENERO = 'data', '.filas-pool', 6, 150, 1100, 60
 CACHE, SAIDA = f'{DIR}/sugestoes-cache.json', f'{DIR}/sugestoes.json'
 REALITY = 11   # índices de GENRE_IDS (build-catalogs.mjs)
 
@@ -44,8 +44,8 @@ def cartaz(m):
     a = cv2.imdecode(np.frombuffer(b, np.uint8), 0)
     if a is None or o is None or o.shape[1] * 2 < 1000: return None   # o tamanho verdadeiro é o do original: o w1280 pode ser uma ampliação
     h, w = a.shape; det = float(cv2.Laplacian(cv2.resize(a, (1080, round(1080 * h / w)), interpolation=cv2.INTER_AREA), cv2.CV_64F).var()); q = w // 4
-    cheio = all(float(a[int(h * 0.12):int(h * 0.8), k * q:(k + 1) * q].std()) >= 9 for k in range(4))
-    return {'cz': u, 'det': round(det), 'kb': len(b) // 1024} if 1.4 <= h / w <= 1.56 and det >= 70 and len(b) < 900 * 1024 and cheio else None
+    cheio = min(float(a[int(h * 0.12):int(h * 0.8), k * q:(k + 1) * q].std()) for k in range(4))
+    return {'cz': u, 'det': round(det), 'kb': len(b) // 1024, 'std': round(cheio), 'prop': round(h / w, 2)}
 
 def gente(m):
     try: j = json.loads(F.pede(f"https://v3-cinemeta.strem.io/meta/{m['type']}/{m['id']}.json"))['meta']
@@ -71,20 +71,39 @@ def ecra_largo(caras, asp):
             if s > melhor[0]: melhor = (s, wx, wy)
     return melhor
 
+def tv(caras, asp):
+    """que parte da foto a TV mostra (0 = o cimo, 100 = o fundo): a caixa é mais larga do que a foto e corta em cima ou em baixo; as caras ficam inteiras e acima do texto"""
+    melhor = (-9.0, 10)
+    for ty in range(0, 101, 5):
+        s = 0.0
+        for A in (1.6, 2.1):
+            alt = min(1.0, asp / A); y0 = (1 - alt) * ty / 100
+            for x, y, l, a, c in caras:
+                v0, v1 = (y - y0) / alt, (y + a - y0) / alt; s += math.sqrt(max(0, l * a)) * c * (-0.8 if v0 < -0.01 or v1 > 0.95 else 0.6 if v0 < 0.06 or v1 > 0.75 else 1)
+        s -= 0.0005 * abs(ty - 10)
+        if s > melhor[0]: melhor = (s, ty)
+    return melhor[1]
+
 def larga(m):
     """a melhor foto larga (computador, tablet e TV): a com mais detalhe a sério e com as caras à vista. None = nenhuma presta"""
     l = []
     for r in filter(None, map(F.mede, F.origens(m))):
-        if r['det'] < 60 or r['h'] < 1000: continue
+        if r['h'] < 1000: continue
         s, wx, wy = ecra_largo(r['cx'], r['asp'])
-        if r['caras'] and s < -0.02: continue
-        l.append((F.nota(max(0, s), r['det'], r['kb'], r['h'], r['fino']), {'bg': r['u'], 'wx': wx, 'wy': wy, 'bh': r['h']}))
+        l.append((F.nota(min(s, 0.45), r['det'], r['kb'], r['h'], r['fino']), {'ws': round(s, 3), 'bd': r['det'], 'bg': r['u'], 'wx': wx, 'wy': wy, 'ty': tv(r['cx'], r['asp']), 'bh': r['h']}))
     return max(l, key=lambda x: x[0])[1] if l else None
 
 def mede(m):
-    r = cartaz(m); g = r and larga(m); r = dict(r, **g) if g else None; c = {'v': V, 'dia': datetime.date.today().isoformat(), 'ok': int(bool(r))}
-    if r: c.update(r); c.update(gente(m) or {'d': [], 'c': []})
+    """só mede; quem decide é passa(), para se poder afinar a regra sem voltar a descarregar as fotos"""
+    r = cartaz(m); g = larga(m) if r else None; c = {'v': V, 'dia': datetime.date.today().isoformat()}
+    if r: c.update(r)
+    if g: c.update(g)
+    if passa(c): c.update(gente(m) or {'d': [], 'c': []})
     return c
+
+def passa(c, std=5, det=60, bd=45, ws=-0.12):
+    if not c.get('cz') or not (1.4 <= c['prop'] <= 1.56) or c['det'] < det or c['kb'] > 900 or c['std'] < std: return False
+    return bool(c.get('bg')) and c['bd'] >= bd and c['ws'] >= ws
 
 def main():
     minutos = float(sys.argv[1]) if len(sys.argv) > 1 else 14; fim = time.time() + minutos * 60; hoje = datetime.date.today(); lim = (hoje - datetime.timedelta(days=DIAS)).isoformat()
@@ -100,8 +119,8 @@ def main():
     out = []
     for m in alvo:
         c = cache.get(m['id'])
-        if not c or not c['ok']: continue
-        x = {'id': m['id'], 'type': m['type'], 'name': m['name'], 'poster': m['poster'], 'g': m['g'], 'n': round(interesse(m, hoje.year), 2), 'cz': c['cz'], 'background': c['bg'], 'wx': c['wx'], 'wy': c['wy'], 'd': c.get('d', []), 'c': c.get('c', [])}
+        if not c or not passa(c): continue
+        x = {'id': m['id'], 'type': m['type'], 'name': m['name'], 'poster': m['poster'], 'g': m['g'], 'n': round(interesse(m, hoje.year), 2), 'cz': c['cz'], 'background': c['bg'], 'wx': c['wx'], 'wy': c['wy'], 'ty': c['ty'], 'd': c.get('d', []), 'c': c.get('c', [])}
         for k in ('releaseInfo', 'en'):
             if m.get(k): x[k] = m[k]
         out.append(x)
@@ -109,6 +128,6 @@ def main():
     if len(out) >= 40:
         with open(SAIDA, 'w') as o: json.dump({'t': out}, o, ensure_ascii=False, separators=(',', ':'))
     print(f'{len(alvo)} candidatos, {novos} medidos agora ({len(falta) - novos} por medir), {len(out)} com cartaz bom, {os.path.getsize(SAIDA) // 1024 if os.path.exists(SAIDA) else 0} KB')
-    print('géneros:', {g: sum(g in x['g'] for x in out) for g in range(18)}, 'séries:', sum(x['type'] == 'series' for x in out)); print('recusados:', [m['name'] for m in alvo if m['id'] in cache and not cache[m['id']]['ok']][:25]); print('aceites:', [x['name'] for x in out[:25]], 'fotos largas de 1440 ou mais:', sum(c.get('bh', 0) >= 1440 for c in cache.values()), 'só 1080:', sum(1000 <= c.get('bh', 0) < 1440 for c in cache.values()), 'KB médios:', sum(c.get('kb', 0) for c in cache.values()) // max(1, len(out)))
+    print('géneros:', {g: sum(g in x['g'] for x in out) for g in range(18)}, 'séries:', sum(x['type'] == 'series' for x in out)); print('recusados:', [m['name'] for m in alvo if m['id'] in cache and not passa(cache[m['id']])][:25]); print('aceites:', [x['name'] for x in out[:25]], 'fotos largas de 1440 ou mais:', sum(c.get('bh', 0) >= 1440 and passa(c) for c in cache.values()), 'só 1080:', sum(1000 <= c.get('bh', 0) < 1440 and passa(c) for c in cache.values()), 'KB médios:', sum(c.get('kb', 0) for c in cache.values() if passa(c)) // max(1, len(out)))
 
 if __name__ == '__main__': main()
