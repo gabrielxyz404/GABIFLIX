@@ -164,13 +164,13 @@ final class PesquisaRegra {
             String sq = " " + semArtigo(q) + " ", en = semArtigo(o.t.get(0));
             Grupo dela = o;
             if (e != null && alheio(e, dela, en)) o = null;
-            else { int n = 0; for (LocalSearch.Entry x : idx) if (x.norm.startsWith(sq) && alheio(x, dela, en) && ++n >= 4) { o = null; break; } }
+            else { int n = 0; for (LocalSearch.Entry x : idx) if (x.norm.startsWith(sq) && alheio(x, dela, en) && ++n >= (sq.length() < 8 ? 1 : 4)) { o = null; break; } }
         }
         if (o != null) return saga(o, q, false);
         if (e != null) return umTitulo(e, q, g, true);
         java.util.regex.Matcher m = NUM.matcher(q);
         if (m.matches() && (o = g.por.get(chave(m.group(1)))) != null) { e = titulo(idx, chave(o.t.get(0) + " " + m.group(2)), 0); if (e != null) return umTitulo(e, q, g, false); }
-        for (LocalSearch.Entry x : idx) {
+        if (semArtigo(q).indexOf(' ') > 0) for (LocalSearch.Entry x : idx) {
             o = g.de.get(x.id);
             if (o != null) for (String n : (x.names + "|" + x.extra).split("\\|")) if (n.startsWith(q + " ") && n.substring(q.length() + 1).matches("\\d{1,2}")) return saga(o, q, false);
         }

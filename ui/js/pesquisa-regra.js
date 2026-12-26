@@ -128,7 +128,7 @@
         if (solta) {
             var sq = semArtigo(q), en = semArtigo(o.t[0]), alheio = function (x) { return o.ids.indexOf(x.id) < 0 && !inteiro(x.n, en); };
             if (e && alheio(e)) o = null;
-            else for (i = 0, m = 0; i < idx.length && o; i++) if (idx[i].n.indexOf(' ' + sq + ' ') === 0 && alheio(idx[i]) && ++m >= 4) o = null;
+            else for (i = 0, m = 0; i < idx.length && o; i++) if (idx[i].n.indexOf(' ' + sq + ' ') === 0 && alheio(idx[i]) && ++m >= (sq.length < 6 ? 1 : 4)) o = null;
         }
         if (o) return saga(o, q, false);
         if (e) return umTitulo(e, q, G, true);
@@ -136,7 +136,7 @@
         if (m && (o = G.por[chave(m[1])])) { e = titulo(idx, chave(o.t[0] + ' ' + m[2]), 0); if (e) return umTitulo(e, q, G, false); }
         // «gru o maldisposto»: não é o nome da saga nem de nenhum título, mas há «Gru - O Maldisposto 2» e «3», da mesma saga
         o = null;
-        for (i = 0; i < idx.length && !o; i++) if (G.de[idx[i].id] && nomes(idx[i]).some(function (n) { return n.indexOf(q + ' ') === 0 && /^\d{1,2}$/.test(n.slice(q.length + 1)); })) o = G.de[idx[i].id][0];
+        for (i = 0; semArtigo(q).indexOf(' ') > 0 && i < idx.length && !o; i++) if (G.de[idx[i].id] && nomes(idx[i]).some(function (n) { return n.indexOf(q + ' ') === 0 && /^\d{1,2}$/.test(n.slice(q.length + 1)); })) o = G.de[idx[i].id][0];
         if (o) return saga(o, q, false);
         // ainda a escrever: já lá está a maior parte do nome de uma só saga («homem aran»)
         var donos = [];
