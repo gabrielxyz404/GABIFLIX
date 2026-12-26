@@ -450,6 +450,23 @@ final class Conta {
         return search(q, Net::get);
     }
 
+    /** vários termos ao mesmo tempo (o nome inglês e o que se escreveu); o Cinemeta só sabe inglês */
+    static List<JSONObject> search(List<String> terms, Fetch fetch) {
+        if (terms.size() == 1) return search(terms.get(0), fetch);
+        final List<List<JSONObject>> got = new ArrayList<>();
+        List<Thread> ts = new ArrayList<>();
+        for (int i = 0; i < terms.size(); i++) got.add(new ArrayList<JSONObject>());
+        for (int i = 0; i < terms.size(); i++) {
+            final int at = i;
+            Thread t = new Thread(() -> { List<JSONObject> l = search(terms.get(at), fetch); synchronized (got) { got.set(at, l); } }, "gf-search-term");
+            t.setPriority(Thread.NORM_PRIORITY - 1); t.start(); ts.add(t);
+        }
+        for (Thread t : ts) try { t.join(25000); } catch (InterruptedException e) { Thread.currentThread().interrupt(); }
+        List<JSONObject> out = new ArrayList<>();
+        synchronized (got) { for (List<JSONObject> l : got) out = LocalSearch.merge(out, l); }
+        return out;
+    }
+
     /** busca de um tipo no Cinemeta: o texto da resposta (ou erro) */
     interface Fetch { String get(String url) throws Exception; }
 
@@ -495,7 +512,7 @@ final class Conta {
     // O Cinemeta só conhece nomes em inglês («a besta» não dá «Beast»). O addon TMDB pesquisa nos nomes da língua pedida e devolve o título localizado com o código IMDb
     // (ou «tmdb:123», que se converte em «tt…» pela ficha do próprio addon; sem conversão o item fica de fora). Falha ou língua inglesa: lista vazia.
     private static final String TMDB_SEARCH_ID = "tmdb.search";
-    private static final int TMDB_MAX = 6;
+    private static final int TMDB_MAX = 6, TMDB_ALL = 20;   // os que precisam da ficha para saber o código; os que já o trazem
     /** «tmdb:123» -> «tt…»: não depende da língua, pede-se uma vez só */
     private static final java.util.Map<String, String> TMDB_IMDB = new ConcurrentHashMap<>();
 
@@ -509,22 +526,27 @@ final class Conta {
     static List<JSONObject> tmdbSearch(String q, String lang, Fetch fetch) { return tmdbSearch(q, lang, fetch, null); }
 
     /** com «raw», junta lá as respostas inteiras (com elenco e realização), para a secção da pessoa (LocalSearch.person) */
-    static List<JSONObject> tmdbSearch(String q, String lang, Fetch fetch, List<JSONObject> raw) {
+    static List<JSONObject> tmdbSearch(String q, String lang, Fetch fetch, List<JSONObject> raw) { return tmdbSearch(java.util.Collections.singletonList(q == null ? "" : q), lang, fetch, raw); }
+
+    /** o 1.º termo em todas as línguas; os outros só na 1.ª, que chega (o TMDB procura em todos os nomes que conhece) */
+    static List<JSONObject> tmdbSearch(List<String> terms, String lang, Fetch fetch, List<JSONObject> raw) {
         // sempre em português E em inglês, seja qual for a língua da app: «a besta» e «beast» dão o mesmo filme (o TMDB também casa os títulos alternativos)
-        final String[] tags = "en".equals(lang) ? new String[]{"en-US", "pt-PT"} : "es".equals(lang) ? new String[]{"es-ES", "en-US"} : "fr".equals(lang) ? new String[]{"fr-FR", "en-US"}
+        final String[] langs = "en".equals(lang) ? new String[]{"en-US", "pt-PT"} : "es".equals(lang) ? new String[]{"es-ES", "en-US"} : "fr".equals(lang) ? new String[]{"fr-FR", "en-US"}
                 : "de".equals(lang) ? new String[]{"de-DE", "en-US"} : new String[]{"pt-PT", "pt-BR", "en-US"};
         List<JSONObject> out = new ArrayList<>();
-        if (q == null || q.trim().length() < 2) return out;
+        final List<String[]> jobs = new ArrayList<>();
+        for (int i = 0; i < terms.size(); i++) if (terms.get(i).trim().length() >= 2) for (int g = 0; g < (i == 0 ? langs.length : 1); g++) jobs.add(new String[]{langs[g], terms.get(i).trim()});
+        if (jobs.isEmpty()) return out;
         final String[] types = {"movie", "series"};
         final List<List<JSONObject>> got = new ArrayList<>();
         final List<Thread> ts = new ArrayList<>();
         final List<List<JSONObject>> raws = new ArrayList<>();
-        for (int i = 0; i < tags.length * types.length; i++) got.add(null);
-        for (int i = 0; i < tags.length * types.length; i++) {
-            final int at = i; final String tag = tags[i / types.length], type = types[i % types.length];
+        for (int i = 0; i < jobs.size() * types.length; i++) got.add(null);
+        for (int i = 0; i < jobs.size() * types.length; i++) {
+            final int at = i; final String tag = jobs.get(i / types.length)[0], q = jobs.get(i / types.length)[1], type = types[i % types.length];
             final List<JSONObject> all = new ArrayList<>();
             raws.add(all);
-            Thread t = new Thread(() -> { List<JSONObject> l = tmdbOne(tag, type, q.trim(), fetch, all); synchronized (got) { got.set(at, l); } }, "gf-tmdb-search");
+            Thread t = new Thread(() -> { List<JSONObject> l = tmdbOne(tag, type, q, fetch, all); synchronized (got) { got.set(at, l); } }, "gf-tmdb-search");
             t.setPriority(Thread.NORM_PRIORITY - 1); t.start(); ts.add(t);
         }
         long end = System.currentTimeMillis() + 9000;
@@ -533,7 +555,7 @@ final class Conta {
         if (raw != null) for (List<JSONObject> l : raws) synchronized (l) { raw.addAll(l); }   // pela ordem das línguas, não pela de chegada
         synchronized (got) {
             // 1.ª língua primeiro (filmes e séries intercalados), depois as outras
-            for (int g = 0; g < tags.length; g++) {
+            for (int g = 0; g < jobs.size(); g++) {
                 List<JSONObject> a = got.get(g * 2), b = got.get(g * 2 + 1);
                 int n = Math.max(a == null ? 0 : a.size(), b == null ? 0 : b.size());
                 for (int i = 0; i < n; i++) for (List<JSONObject> l : java.util.Arrays.asList(a, b)) {
@@ -558,15 +580,17 @@ final class Conta {
         final List<JSONObject> cand = new ArrayList<>();
         try {
             JSONArray metas = new JSONObject(fetch.get(root + "/catalog/" + type + "/" + TMDB_SEARCH_ID + "/search=" + enc(q) + ".json")).optJSONArray("metas");
+            int fichas = 0;
             for (int i = 0; metas != null && i < metas.length(); i++) {
                 JSONObject m = metas.optJSONObject(i);
                 if (m != null && !m.optString("name").isEmpty()) synchronized (all) { all.add(new JSONObject(m.toString()).put("type", type)); }
-                if (cand.size() >= TMDB_MAX) continue;
+                if (cand.size() >= TMDB_ALL) continue;
                 if (m == null || m.optString("name").isEmpty()) continue;
                 String id = m.optString("id");
                 if (!id.matches("tt\\d+") && !id.matches("tmdb:\\d+")) continue;
                 JSONObject o = new JSONObject(m.toString()); o.put("type", type);
                 if (LocalSearch.isJunk(o)) continue;
+                if (!id.startsWith("tt") && !o.optString("imdb_id").matches("tt\\d+") && ++fichas > TMDB_MAX) continue;
                 cand.add(o);
             }
         } catch (Exception e) { return new ArrayList<>(); }

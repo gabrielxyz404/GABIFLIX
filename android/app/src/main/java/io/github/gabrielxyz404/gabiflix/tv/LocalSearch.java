@@ -10,7 +10,7 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * Pesquisa pelo nome em português nos catálogos do próprio FramePlay (data/search-index.json, ~17 mil títulos, 1 MB).
+ * Pesquisa pelo nome, em qualquer língua, nos catálogos do próprio FramePlay (data/search-index.json, ~17 mil títulos; data/pesquisa-nomes.json, os nomes nas outras línguas).
  * O Cinemeta só conhece nomes em inglês ("Homem-Aranha", "Ataque dos Titãs" não davam nada), então a TV procura aqui primeiro e só
  * depois no Cinemeta. Sem acentos nem maiúsculas: "acao", "AÇÃO" e "ação" são a mesma coisa.
  */
@@ -21,11 +21,17 @@ final class LocalSearch {
         final String id, name, norm, year, poster;
         final boolean series;
         final int rank;
-        Entry(String id, boolean series, String name, String year, String poster, int rank) { this(id, series, name, year, poster, rank, ""); }
-        /** alt: o outro nome do título (fora do português, o nome em português); a pesquisa acha por qualquer um dos dois */
-        Entry(String id, boolean series, String name, String year, String poster, int rank, String alt) {
+        /** normalizados: o nome português, o inglês (o mesmo, se não há outro) e «português|inglês|brasileiro»; extra: «|nome|nome|» nas outras línguas */
+        final String pt, en, names;
+        volatile String extra = "";
+        Entry(String id, boolean series, String name, String year, String poster, int rank) { this(id, series, name, year, poster, rank, "", "", ""); }
+        /** name: o que se mostra; pt, en, br: os três nomes do índice (a pesquisa acha por qualquer um) */
+        Entry(String id, boolean series, String name, String year, String poster, int rank, String pt, String en, String br) {
             this.id = id; this.series = series; this.name = name; this.year = year; this.poster = poster; this.rank = rank;
-            this.norm = " " + normalize(name) + " " + (alt == null || alt.isEmpty() ? "" : normalize(alt) + " ");
+            String p = normalize(pt.isEmpty() ? name : pt), e = normalize(en), b = normalize(br);
+            this.pt = p; this.en = e.isEmpty() ? p : e;
+            this.norm = " " + p + " " + (e.isEmpty() ? "" : e + " ") + (b.isEmpty() ? "" : b + " ");
+            this.names = p + "|" + e + "|" + b;
         }
     }
 
@@ -56,7 +62,7 @@ final class LocalSearch {
             if (poster.startsWith("jw")) poster = "https://images.justwatch.com/poster/" + poster.substring(2) + "/s332/img";
             String en = r.optString(5, "");   // 6.º campo: nome internacional (inglês), só quando difere do português
             boolean intl = !en.isEmpty() && !"pt".equals(Tr.lang());
-            out.add(new Entry(r.optString(0), "s".equals(r.optString(1)), intl ? en : r.optString(2), r.optString(3, ""), poster, i, intl ? r.optString(2) : ""));
+            out.add(new Entry(r.optString(0), "s".equals(r.optString(1)), intl ? en : r.optString(2), r.optString(3, ""), poster, i, r.optString(2), en, r.optString(6, "")));   // 7.º campo: o nome do Brasil
         }
         return out;
     }
@@ -88,37 +94,34 @@ final class LocalSearch {
         return new String[]{t, ""};
     }
 
+    /** os termos do que se escreveu, os mesmos em qualquer língua */
+    static PesquisaRegra.Termos termos(List<Entry> index, String query) { return PesquisaRegra.termos(normalize(query), index == null ? new ArrayList<Entry>() : index, grupos); }
+
+    static List<JSONObject> search(List<Entry> index, String query, int limit) { return search(index, query, limit, termos(index, query)); }
+
     /** os melhores resultados; com ano no termo («a besta 2022»), os do termo inteiro e depois os do nome sem o ano */
-    static List<JSONObject> search(List<Entry> index, String query, int limit) {
-        List<JSONObject> out = search1(index, query, limit);
+    static List<JSONObject> search(List<Entry> index, String query, int limit, PesquisaRegra.Termos t) {
+        List<JSONObject> out = search1(index, t, limit);
         String[] sp = splitYear(query);
         if (!sp[1].isEmpty()) {
             Set<String> seen = new HashSet<>();
             for (JSONObject m : out) seen.add(m.optString("id"));
-            for (JSONObject m : search1(index, sp[0], limit)) if (out.size() < limit && seen.add(m.optString("id"))) out.add(m);
+            for (JSONObject m : search1(index, termos(index, sp[0]), limit)) if (out.size() < limit && seen.add(m.optString("id"))) out.add(m);
         }
         return out;
     }
 
-    /** os melhores resultados (filmes e séries misturados; a ordem do índice, que põe os populares primeiro, desempata) */
-    private static List<JSONObject> search1(List<Entry> index, String query, int limit) {
-        String q = normalize(query);
+    /** filmes e séries misturados; todos os nomes de cada um vão em «alt», para o nome igual contar em qualquer língua */
+    private static List<JSONObject> search1(List<Entry> index, PesquisaRegra.Termos t, int limit) {
         List<JSONObject> out = new ArrayList<>();
-        if (index == null || q.length() < 2) return out;
-        String[] tokens = q.split(" ");
-        // uma passagem: cada título vai para o balde da sua pontuação (a ordem do índice fica dentro de cada balde)
-        List<List<Entry>> buckets = new ArrayList<>();
-        for (int i = 0; i < 4; i++) buckets.add(new ArrayList<>());
-        for (Entry e : index) {
-            int sc = score(e, q, tokens);
-            if (sc >= 0 && buckets.get(sc).size() < limit) buckets.get(sc).add(e);
-        }
-        List<Entry> hits = new ArrayList<>();
-        for (List<Entry> b : buckets) for (Entry e : b) if (hits.size() < limit) hits.add(e);
+        if (index == null) return out;
         int pos = 0;
-        for (Entry e : hits) {
+        for (Entry e : PesquisaRegra.procurar(index, t, limit)) {
             try {
                 JSONObject m = new JSONObject().put("rr", 1.0 / (1 + pos++)).put("id", e.id).put("type", e.series ? "series" : "movie").put("name", e.name);
+                StringBuilder alt = new StringBuilder();
+                for (String x : (e.names + "|" + e.extra).split("\\|")) if (!x.isEmpty()) alt.append(alt.length() > 0 ? "|" : "").append(x);
+                m.put("alt", alt.toString());
                 if (!e.poster.isEmpty()) m.put("poster", e.poster);
                 if (!e.year.isEmpty()) m.put("releaseInfo", e.year);
                 out.add(m);
@@ -199,9 +202,21 @@ final class LocalSearch {
      * Esconde o lixo (menos o que veio do índice local, que já é curado), tira repetidos (mesmo nome e ano: fica o que tem capa) e ordena:
      * nome igual ao termo primeiro, depois o resto pela ordem em que chegou, e no fim as capas que falharam.
      */
-    static List<JSONObject> clean(List<JSONObject> in, String query, Set<String> localIds, Set<String> failed) {
+    static List<JSONObject> clean(List<JSONObject> in, String query, Set<String> localIds, Set<String> failed) { return clean(in, query, localIds, failed, null); }
+
+    /** os nomes que contam como iguais ao que se escreveu: ele próprio e os termos nas outras línguas */
+    private static Set<String> keys(String name, PesquisaRegra.Termos t) {
+        Set<String> k = new HashSet<>();
+        k.add(nkey(name));
+        if (t != null) for (String x : t.local) k.add(nkey(x));
+        k.remove("");
+        return k;
+    }
+
+    static List<JSONObject> clean(List<JSONObject> in, String query, Set<String> localIds, Set<String> failed, PesquisaRegra.Termos t) {
         String[] sp = splitYear(query);
-        String q = nkey(sp[0]), year = sp[1];
+        String year = sp[1];
+        Set<String> q = keys(sp[0], t);
         List<JSONObject> kept = new ArrayList<>();
         java.util.Map<String, Integer> byKey = new java.util.HashMap<>();
         for (JSONObject m : in) {
@@ -224,7 +239,7 @@ final class LocalSearch {
         List<List<JSONObject>> g = new ArrayList<>();
         for (int i = 0; i < 5; i++) g.add(new ArrayList<JSONObject>());
         for (JSONObject m : kept) {
-            boolean ex = !q.isEmpty() && named(m, q), ym = !year.isEmpty() && yearOf(m).startsWith(year);
+            boolean ex = named(m, q), ym = !year.isEmpty() && yearOf(m).startsWith(year);
             int n = failed.contains(m.optString("id")) ? 4 : ex && (ym || year.isEmpty()) ? 0 : ym ? 1 : ex ? 2 : 3;
             g.get(n).add(m);
         }
@@ -247,11 +262,11 @@ final class LocalSearch {
     }
 
     /** o nome (ou um dos outros nomes do mesmo código) é exatamente o termo */
-    private static boolean named(JSONObject m, String q) {
-        if (nkey(baseName(m)).equals(q)) return true;
+    private static boolean named(JSONObject m, Set<String> q) {
+        if (q.contains(nkey(baseName(m)))) return true;
         String alt = m.optString("alt");
         if (alt.isEmpty()) return false;
-        for (String a : alt.split("\\|")) if (nkey(a).equals(q)) return true;
+        for (String a : alt.split("\\|")) if (q.contains(nkey(a))) return true;
         return false;
     }
 
@@ -391,11 +406,14 @@ final class LocalSearch {
     }
 
     /** {@code list}: os resultados já limpos ({@link #clean}); {@code cine}: os do Cinemeta (pode ser null) */
-    static Split split(Person p, List<JSONObject> list, List<JSONObject> cine, Set<String> localIds, String q) {
+    static Split split(Person p, List<JSONObject> list, List<JSONObject> cine, Set<String> localIds, String q) { return split(p, list, cine, localIds, q, null); }
+
+    static Split split(Person p, List<JSONObject> list, List<JSONObject> cine, Set<String> localIds, String q, PesquisaRegra.Termos t) {
         Split s = new Split();
         s.titles = new ArrayList<>(list);
         if (p == null) return s;
-        String name = splitYear(q)[0], key = nkey(name);
+        String name = splitYear(q)[0];
+        Set<String> key = keys(name, t);
         String[] tokens = normalize(name).split(" ");
         java.util.Map<String, JSONObject> byId = new java.util.HashMap<>();
         for (JSONObject m : list) byId.put(m.optString("id"), m);
@@ -430,6 +448,24 @@ final class LocalSearch {
     }
 
     // ---------- carregamento (uma vez por abertura do app) ----------
+    private static volatile PesquisaRegra.Grupos grupos = new PesquisaRegra.Grupos();
+
+    private static List<String> lista(JSONArray a) {
+        List<String> out = new ArrayList<>();
+        for (int i = 0; a != null && i < a.length(); i++) if (!a.optString(i).isEmpty()) out.add(a.optString(i));
+        return out;
+    }
+
+    /** data/pesquisa-nomes.json: os nomes nas outras línguas (para cada título do índice) e as sagas */
+    static void nomes(List<Entry> index, String json) throws Exception {
+        JSONObject d = new JSONObject(json), n = d.getJSONObject("n");
+        for (Entry e : index) { String x = n.optString(e.id, ""); if (!x.isEmpty()) e.extra = "|" + x + "|"; }
+        PesquisaRegra.Grupos g = new PesquisaRegra.Grupos();
+        JSONArray a = d.getJSONArray("g");
+        for (int i = 0; i < a.length(); i++) { JSONArray r = a.optJSONArray(i); if (r != null) g.junta(lista(r.optJSONArray(0)), lista(r.optJSONArray(1)), lista(r.optJSONArray(2))); }
+        grupos = g;
+    }
+
     private static volatile List<Entry> loaded;
     private static volatile long loadedAt;
 
@@ -440,6 +476,7 @@ final class LocalSearch {
         try {
             String url = Conta.site() + "data/search-index.json?v=" + System.currentTimeMillis() / 3600000L;
             l = parse(Net.get(url)); // fora do cache de texto (1 MB): o índice já fica guardado em listas
+            try { nomes(l, Net.get(Conta.site() + "data/pesquisa-nomes.json?v=" + System.currentTimeMillis() / 3600000L)); } catch (Exception ignored) {}   // sem ele pesquisa-se só em português e inglês
             loaded = l;
             loadedAt = System.currentTimeMillis();
             return l;
