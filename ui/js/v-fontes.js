@@ -237,7 +237,10 @@
             secs = F.sections(all.map(function (en) { return en.it; }), raw.done);
             var vis = new Set(); secs.forEach(function (sc) { sc.items.forEach(function (it) { vis.add(it); }); });
             // enquanto procura, o que já está à vista não sai (nada se mexe debaixo dos olhos); só no fim ficam as 5 melhores de cada secção (a fila arruma-se tapada, como antes)
-            if (!raw.done) all.forEach(function (en) { if (en.ok && F.high(en.it) && !vis.has(en.it)) { var ss = secs.filter(function (sc) { return sc.rank === F.secRank(en.it); })[0]; if (ss) { ss.items = ss.items.concat([en.it]); vis.add(en.it); } } });
+            // em várias colunas um cartão só fica no sítio se os da frente não mudarem: na secção em que a pessoa está (rato, dedo ou setas), nada sai nem se arruma até ela largar
+            var hold = pinned(); if (hold && !touched && hold === document.activeElement && hold !== hoverCard && hold !== touchCard) hold = null;   // o foco posto pela própria janela não prende nada
+            var he = hold && all.filter(function (en) { return en.node === hold; })[0], hr = he ? F.secRank(he.it) : -1;
+            all.forEach(function (en) { if ((!raw.done || F.secRank(en.it) === hr) && en.ok && F.high(en.it) && !vis.has(en.it)) { var ss = secs.filter(function (sc) { return sc.rank === F.secRank(en.it); })[0]; if (ss) { ss.items = ss.items.concat([en.it]); vis.add(en.it); } } });
             // o cartão em que o utilizador está (foco, rato ou dedo) não desaparece nem que chegue uma fonte melhor que o tire das 5 primeiras: fica no fim da secção até largar
             var pn = pinned(), pe = pn && all.filter(function (en) { return en.node === pn; })[0];
             if (pe && !vis.has(pe.it)) { var ps = secs.filter(function (sc) { return sc.rank === F.secRank(pe.it); })[0]; if (ps) { ps.items = ps.items.concat([pe.it]); vis.add(pe.it); } }
@@ -262,6 +265,7 @@
             // se alguma tem de mudar, tapa-se (esmorece), arruma-se e destapa-se, em vez de os cartões saltarem à vista.
             if (done && sortPhase === 0 && groups.some(function (g) {
                 var gr = groupsBy[g.rank]; if (!gr) return false;
+                if (g.rank === hr) return false;
                 return g.items.some(function (it, i) { var nd = byIt.get(it).node, cur = gr.row.children[i]; return cur && cur !== nd; });
             })) {
                 pending = raw; sortRaw = raw; done = false; sortPhase = 1; sortedSet = new Set();
@@ -279,7 +283,7 @@
                 if (gr.n !== g.items.length || gr.t !== g.total) { gr.n = g.items.length; gr.t = g.total; gr.count.textContent = gr.n ? (g.total > gr.n ? FP.t('{n} de {t} fontes', { n: gr.n, t: g.total }) : plural(gr.n)) : FP.t('a procurar…'); gr.row.hidden = !gr.n; }
                 var pn3 = done ? 0 : Math.max(0, 3 - g.items.length); if (gr.p !== pn3) { gr.p = pn3; gr.ph.hidden = !pn3; gr.ph.dataset.n = pn3; }
                 var nodes = g.items.map(function (it) { var en = byIt.get(it); if (!en.node) en.node = makeCard(it); return en.node; });
-                if (!done || (sortPhase === 2 && !sortedSet.has(g.rank))) {   // a procurar: os que já estão ficam onde estão, os novos vão para o fim
+                if (!done || g.rank === hr || (sortPhase === 2 && !sortedSet.has(g.rank))) {   // a procurar: os que já estão ficam onde estão, os novos vão para o fim
                     var inG = new Set(nodes), kept = Array.prototype.filter.call(gr.row.children, function (c) { return inG.has(c); }), ks = new Set(kept);
                     nodes = kept.concat(nodes.filter(function (nd) { return !ks.has(nd); }));
                 }

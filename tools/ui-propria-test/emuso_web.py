@@ -55,7 +55,7 @@ def run():
             cor = pg.evaluate("[...new Set([...document.querySelectorAll('.fp-fs-card.is-inuse .fp-fs-state')].map(e=>getComputedStyle(e).color))]")
             check(f"{t}: «Em uso» a amarelo (não no verde do «Imediato»)", cor == ["rgb(255, 212, 90)"], cor)
             if tag == "tel412":   # no telemóvel os RD ficam fora do ecrã: arrasta as filas para a captura os mostrar
-                pg.evaluate("document.querySelectorAll('.fp-fs-row').forEach(r=>{var c=r.querySelector('.is-inuse');if(c)r.scrollLeft+=c.getBoundingClientRect().left-76})"); pg.wait_for_timeout(500)
+                pg.evaluate("(document.querySelector('.fp-fs-card.is-inuse')||document.body).scrollIntoView({block:'center'})"); pg.wait_for_timeout(500)
                 pg.screenshot(path=f"{OUT}/{tag}-fontes-rd-em-uso-arrastado.png")
             rd = pg.locator(".fp-fs-card.is-inuse").first
             rd.click(); pg.wait_for_selector(".fp-fs-confirm")
