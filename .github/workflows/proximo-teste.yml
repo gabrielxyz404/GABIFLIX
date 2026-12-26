@@ -30,7 +30,8 @@ jobs:
           gradle-version: '8.9'
       - name: APK de teste (x86)
         env:
-          GABIFLIX_ABIS: x86,x86_64
+          FRAMEPLAY_ABIS: x86,x86_64
+          FRAMEPLAY_BENCH: "1"
         run: |
           set -o pipefail
           gradle -p android assembleRelease --no-daemon 2>&1 | tee build.log
