@@ -1,0 +1,15 @@
+name: Ensaio de uma prova (não publica nada)
+on:
+  push:
+    branches: ['imagens-run-**']
+permissions:
+  contents: read
+jobs:
+  prova:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          pip install -q opencv-python-headless==4.12.0.88
+          python3 sonda.py
