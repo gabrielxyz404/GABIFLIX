@@ -17,12 +17,14 @@ for n in root.iter('node'):
     m = re.match(r'\[(\d+),(\d+)\]\[(\d+),(\d+)\]', n.get('bounds', ''))
     if not m: continue
     x1, y1, x2, y2 = map(int, m.groups())
-    nodes.append((n.get('text', '') or n.get('content-desc', ''), (x1 + x2) // 2, (y1 + y2) // 2, n.get('focused') == 'true', n.get('class', ''), n.get('selected') == 'true'))
+    nodes.append((n.get('text', '') or n.get('content-desc', ''), (x1 + x2) // 2, (y1 + y2) // 2, n.get('focused') == 'true', n.get('class', ''), n.get('selected') == 'true', n.get('content-desc', '')))
 mode = sys.argv[1]
 def find(t):
     t = t.lower()
-    ex = [n for n in nodes if n[0].lower() == t]
-    if ex: return ex[0]
+    ex = [n for n in nodes if n[0].lower() == t] or [n for n in nodes if n[6].lower() == t]
+    if ex:   # uma linha das páginas do leitor («Russo, 2 versões») tem o nome num texto lá dentro: o comando pára na linha
+        row = [n for n in nodes if n[6].lower().startswith(t + ', ') and abs(n[2] - ex[0][2]) < 12]
+        return row[0] if row else ex[0]
     co = [n for n in nodes if t in n[0].lower() and n[0]]
     return co[0] if co else None
 if mode == 'texts':

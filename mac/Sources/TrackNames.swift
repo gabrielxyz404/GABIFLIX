@@ -58,7 +58,7 @@ enum TrackNames {
             if b.contains("tradução no aparelho") { return Version(id: r.1, name: "Tradução no aparelho", note: "") }
             if b.hasPrefix(lang) { b = String(b.dropFirst(lang.count)).trimmingCharacters(in: .whitespaces) }
             b = b.replacingOccurrences(of: "^\\d+\\s*", with: "", options: .regularExpression)
-            b = b.replacingOccurrences(of: "^\\(([^)]*)\\)\\s*\\d*\\s*(.*)$", with: "$1 $2", options: .regularExpression).replacingOccurrences(of: "PT-BR", with: "Brasil").trimmingCharacters(in: .whitespaces)
+            b = b.replacingOccurrences(of: "^\\(([^)]*)\\)\\s*\\d*\\s*(.*)$", with: "$1 $2", options: .regularExpression).replacingOccurrences(of: "PT-BR", with: "Brasil").replacingOccurrences(of: "PT-PT", with: "Portugal").trimmingCharacters(in: .whitespaces)
             return Version(id: r.1, name: b.prefix(1).uppercased() + b.dropFirst(), note: "")
         })
     }

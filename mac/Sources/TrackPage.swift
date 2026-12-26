@@ -22,7 +22,7 @@ final class TrackPage: NSView {
     override init(frame: NSRect) {
         super.init(frame: frame)
         wantsLayer = true
-        layer?.backgroundColor = NSColor(red: 10 / 255, green: 10 / 255, blue: 14 / 255, alpha: 0.92).cgColor
+        layer?.backgroundColor = NSColor(red: 10 / 255, green: 10 / 255, blue: 14 / 255, alpha: 0.95).cgColor
         setAccessibilityElement(true)
         setAccessibilityRole(.group)
     }
@@ -92,7 +92,7 @@ final class TrackPage: NSView {
 
         let g = NSLayoutGuide()
         addLayoutGuide(g); guide = g
-        let wide = g.widthAnchor.constraint(equalToConstant: 860); wide.priority = .defaultHigh
+        let wide = g.widthAnchor.constraint(equalToConstant: 920); wide.priority = .defaultHigh
         var cs = [g.centerXAnchor.constraint(equalTo: centerXAnchor), wide, g.widthAnchor.constraint(lessThanOrEqualTo: widthAnchor, constant: -64),
                   g.topAnchor.constraint(equalTo: topAnchor, constant: 64), g.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -34),
                   hl.leadingAnchor.constraint(equalTo: g.leadingAnchor, constant: 16), hl.topAnchor.constraint(equalTo: g.topAnchor),
@@ -116,6 +116,7 @@ final class TrackPage: NSView {
             let spacer = NSView(); spacer.setContentHuggingPriority(.init(1), for: .horizontal)
             let foot = NSStackView(views: left + [spacer, label(Textos.t("Letra"), 14, grey), smaller, bigger, label(Textos.t("Tempo"), 14, grey), minus, value, plus])
             foot.spacing = 9
+            for v in foot.arrangedSubviews where v is NSTextField { v.setContentCompressionResistancePriority(.defaultHigh, for: .horizontal) }
             for v in [st, foot] as [NSView] { v.translatesAutoresizingMaskIntoConstraints = false; addSubview(v) }
             cs += [foot.leadingAnchor.constraint(equalTo: g.leadingAnchor), foot.trailingAnchor.constraint(equalTo: g.trailingAnchor), foot.bottomAnchor.constraint(equalTo: g.bottomAnchor),
                    st.leadingAnchor.constraint(equalTo: g.leadingAnchor, constant: 16), st.trailingAnchor.constraint(equalTo: g.trailingAnchor), st.bottomAnchor.constraint(equalTo: foot.topAnchor, constant: -14),

@@ -2917,12 +2917,17 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
         window?.makeFirstResponder(overlay)
     }
 
-    private func refreshPage() { page?.show(pageSubs ? subtitleModel() : audioModel()) }
+    private func refreshPage() {
+        guard let p = page else { return }
+        overlayWin?.alphaValue = 0   // a legenda da app é uma janela por cima desta: tapava os botões
+        p.show(pageSubs ? subtitleModel() : audioModel())
+    }
 
     private func closePage() {
         guard let p = page else { return }
         page = nil
         p.removeFromSuperview()
+        overlayWin?.alphaValue = 1
         showControls()
     }
 

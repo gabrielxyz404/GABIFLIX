@@ -4636,7 +4636,7 @@ public class PlayerActivity extends Activity {
 
     private void buildSubPanel() {
         subPanel = new FrameLayout(this);
-        subPanel.setBackgroundColor(0xDE0A0A0E);
+        subPanel.setBackgroundColor(0xF20A0A0E);
         subPanel.setClickable(true);
         LinearLayout page = new LinearLayout(this);
         page.setOrientation(LinearLayout.VERTICAL);

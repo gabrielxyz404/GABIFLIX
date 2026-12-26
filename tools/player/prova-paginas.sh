@@ -23,11 +23,11 @@ nohup npx --yes http-server /tmp/media -a 127.0.0.1 -p 11491 -s >/tmp/hs.log 2>&
 sleep 12
 abre pt
 note "== legendas"; pagina "menu 0"; shot 1-legendas
-tem "Desativado, Português, English" "Desativado.*Português.*English"; tem "versões com nomes simples" "Do vídeo.*Versão 1|Versão 1.*Do vídeo"; tem "acertar, letra, tempo e fechar" "Acertar com o som.*0,0 s.*✕"
+tem "Desativado, Português, English" "Desativado.*Português.*English"; tem "versões com nomes simples" "Do vídeo \(Brasil\).*Do vídeo \(SDH\)"; tem "acertar, letra, tempo e fechar" "Acertar com o som.*0,0 s.*✕"
 f0=$(faixas); cmd "menuclick Desativado"; ok "Desativado desliga ($f0-> $(faixas))" $(faixas | grep -q "legenda=-1" && echo 1 || echo 0); shot 2-desativado
 cmd "menuclick Português"; ok "Português volta a ligar" $(faixas | grep -q "legenda=-1" && echo 0 || echo 1)
 cmd "menuclick English" 4; pagina "state"; tem "English muda a língua" "\[x\] English"; shot 3-ingles
-cmd "menuclick Português" 4; cmd "menuclick Versão 1" 2; pagina "state"; tem "escolheu a Versão 1" "\[x\] Versão 1"
+cmd "menuclick Português" 4; cmd "menuclick Do vídeo (SDH)" 2; pagina "state"; tem "escolheu a SDH" "\[x\] Do vídeo \(SDH\)"
 cmd "menuclick d+"; pagina "state"; tem "+0,1 s" "\+0,1 s"
 cmd "menukey 124"; cmd "menukey 125"; cmd "menukey 123"; grep "página: aberta" "$LOG" | tail -3 | sed 's/.*página/   página/' | tee -a "$OUT/passos.txt"; shot 4-setas
 cmd "menuclick Acertar com o som" 3; shot 5-a-acertar; pagina "state"

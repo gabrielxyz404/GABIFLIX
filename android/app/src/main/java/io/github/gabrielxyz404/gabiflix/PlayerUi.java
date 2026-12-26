@@ -41,6 +41,7 @@ final class PlayerUi {
 
     /** Outfit com o peso a sério: font() devolve o desenho mais fino da letra variável (100), seja qual for o peso pedido */
     static void weight(android.widget.TextView t, int weight) {
+        if (android.os.Build.VERSION.SDK_INT >= 26) t.setFontVariationSettings(null);   // o mesmo peso duas vezes seguidas era ignorado e a letra ficava fina
         t.setTypeface(font(t.getContext(), weight));
         if (android.os.Build.VERSION.SDK_INT >= 26) t.setFontVariationSettings("'wght' " + weight);
     }

@@ -104,7 +104,7 @@ final class TrackNames {
     static List<String> versions(List<String> names, String lang) {
         List<String> base = new ArrayList<>(), out = new ArrayList<>();
         for (String n : names) {
-            String b = n.replaceAll("\\s+\\d+$", "");
+            String b = n.replaceAll("\\s+\\d+$", "").replace(", sincronizável", "").replace("PT-BR", "Brasil").replace("PT-PT", "Portugal");
             if (b.startsWith(lang)) b = b.substring(lang.length()).trim();
             b = b.replaceAll("^\\d+\\s*", "");
             Matcher m = Pattern.compile("^\\(([^)]*)\\)\\s*\\d*\\s*(.*)$").matcher(b);
