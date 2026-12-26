@@ -7,7 +7,6 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
-import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -17,8 +16,8 @@ import java.util.Set;
 final class SugestoesRegra {
     private SugestoesRegra() {}
 
-    static final int N = 5, DIAS = 60, RESERVA = 200;
-    private static final int POOL = 140;
+    static final int N = 5, RESERVA = 200;
+    private static final int POOL = 140, POOL_MIN = 60;
     private static final long DIA_MS = 86_400_000L;
 
     /** 0 < x < 1, sempre o mesmo para o mesmo texto (FNV-1a baralhado) */
@@ -70,15 +69,24 @@ final class SugestoesRegra {
         return best == null ? null : new JSONObject().put("name", best.name).put("kind", best.kind);
     }
 
-    private static List<T> sorteia(List<T> l, String dia, String perfil, Set<String> fora) {
-        List<T> livres = new ArrayList<>();
-        for (T x : l) if (!fora.contains(x.id)) livres.add(x);
-        List<T> perto = new ArrayList<>(livres.subList(0, Math.min(POOL, livres.size())));
+    private static int prim(T x) { return x.g.length > 0 ? x.g[0] : -1; }
+
+    private static List<T> sorteia(List<T> l, String dia, String perfil) {
+        final List<T> livres = l;
+        int n0 = Math.max(POOL_MIN, Math.min(POOL, (int) Math.floor(l.size() * 0.12)));
+        List<T> perto = new ArrayList<>(livres.subList(0, Math.min(n0, livres.size())));
         for (String t : new String[]{"movie", "series"}) {
             int n = 0;
             for (T x : perto) if (x.type.equals(t)) n++;
-            for (int i = POOL; i < livres.size() && n < 20; i++) if (livres.get(i).type.equals(t)) { n++; perto.add(livres.get(i)); }
+            for (int i = n0; i < livres.size() && n < 20; i++) if (livres.get(i).type.equals(t)) { n++; perto.add(livres.get(i)); }
         }
+        // e alguns com outro género principal, para quem só vê terror não receber cinco de terror
+        Map<Integer, Integer> c = new HashMap<>();
+        Integer pr = null;
+        for (T x : perto) { int g = prim(x); c.put(g, (c.containsKey(g) ? c.get(g) : 0) + 1); if (pr == null || c.get(g) > c.get(pr)) pr = g; }
+        int outros = 0;
+        for (T x : perto) if (pr != null && prim(x) != pr) outros++;
+        for (T x : livres) if (outros < 20 && pr != null && prim(x) != pr && !perto.contains(x)) { outros++; perto.add(x); }
         final Map<T, Double> k = new HashMap<>();
         for (T x : perto) k.put(x, -Math.log(hash(dia + "|" + perfil + "|" + x.id)) / Math.pow(x.v, 3));
         Collections.sort(perto, (a, b) -> Double.compare(k.get(a), k.get(b)));
@@ -136,13 +144,7 @@ final class SugestoesRegra {
             m.v = 0.05 + s / Math.sqrt(Math.max(1, m.g.length)) + Math.min(1.8, pess) + base + 0.3 * soma(tipos, m.type) / (tipos.get("movie") + tipos.get("series"));
         }
         Collections.sort(l, (a, b) -> { int c = Double.compare(b.v, a.v); return c != 0 ? c : a.id.compareTo(b.id); });
-        int ciclo = Math.max(1, Math.min(DIAS, l.size() / N - 2));
-        Set<String> ja = new LinkedHashSet<>();
-        List<T> res = new ArrayList<>();
-        for (int i = (int) (epochDia % ciclo); i >= 0; i--) {
-            res = sorteia(l, dia(epochDia - i), perfil, ja);
-            if (i > 0) for (T t : res) ja.add(t.id);
-        }
+        List<T> res = sorteia(l, dia(epochDia), perfil);
         List<JSONObject> out = new ArrayList<>();
         for (T t : res) { JSONObject o = new JSONObject().put("m", t.m), p = porque(se, t); if (p != null) o.put("porque", p); out.add(o); }
         return out;
