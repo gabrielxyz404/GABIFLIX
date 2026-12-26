@@ -15,7 +15,6 @@ adb root >/dev/null 2>&1; sleep 3
 if [ "$P" = tel ]; then adb shell wm size 1080x2400; adb shell wm density 420; fi
 adb shell settings put global hide_error_dialogs 1
 adb shell settings put secure immersive_mode_confirmations confirmed
-adb shell pm disable-user --user 0 com.google.android.apps.nexuslauncher >/dev/null 2>&1
 adb logcat -G 16M
 say() { echo "$*" | tee -a $RES; }
 snap() { adb exec-out screencap -p > "$OUT/$L-$P-$1.png"; }
@@ -60,7 +59,7 @@ centro() { adb shell dumpsys activity activities | tr -d '\r' | grep -m1 -oE 'mo
   adb shell dumpsys window windows 2>/dev/null | tr -d '\r' | awk '/Window #.*PlayerActivity/{p=1} p&&/mFrame=|frame=/{print; exit}' | grep -oE 'frame=\[[0-9]+,[0-9]+\]\[[0-9]+,[0-9]+\]|mFrame=\[[0-9]+,[0-9]+\]\[[0-9]+,[0-9]+\]' | head -1 | grep -oE '[0-9]+' | tr '\n' ' ' | awk '{print int(($1+$3)/2), int(($2+$4)/2)}'; }
 abre() { start_server; adb shell am force-stop $PKG; sleep 1; adb logcat -c; adb shell am start -n $PKG/.MainActivity >/dev/null; sleep 8
   local f=$1 t=$2 vid=$3
-  adb shell am start -n $PKG/.PlayerActivity --es url "$BASE/$f" --esa subs "$BASE/film.srt" --es type $t --es id $vid --es title "Teste" --es gfBases $BASES --es gfMetaBase $BASE/a1 --es gfSrcAddon Teste --es gfSrcName Teste_1080p --es gfSrcFile Show.S01E01.1080p.WEB-DL.DDP5.1.x265-NTb.mkv --es gfFlowMinLenMs 60000 >/dev/null
+  adb shell am start -n $PKG/.PlayerActivity --es url "$BASE/$f" --esa subs "$BASE/film.srt" --es type $t --es id $vid --es title "Teste" --es gfBases $BASES --es gfMetaBase $BASE/a1 --es gfSrcAddon Teste --es gfSrcName Teste_1080p --es gfSrcFile Show.S01E01.1080p.WEB-DL.DDP5.1.x265-NTb.mkv --es gfFlowMinLenMs 60000 --es gfTrace 1 --es gfRx 1 >/dev/null
   waitlog "primeiro_quadro" 40; sleep 8; }
 adb shell pm clear $PKG >/dev/null
 
