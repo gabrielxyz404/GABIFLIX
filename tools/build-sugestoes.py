@@ -4,9 +4,9 @@ sugerido. E uma foto larga (background) nítida para o computador,
 o tablet e a TV, com o enquadramento (wx, wy) que deixa as caras inteiras e fora do texto.
 Corre no GitHub Actions depois de build-catalogs.mjs (usa .filas-pool). Mede no máximo o que couber em MINUTOS; o que falta fica para a corrida seguinte (data/sugestoes-cache.json guarda o que já se sabe).
 Uso: python3 tools/build-sugestoes.py [minutos]"""
-import concurrent.futures, datetime, glob, importlib, json, math, os, sys, time
+import concurrent.futures, datetime, glob, importlib, json, math, os, random, sys, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); F = importlib.import_module('fotos-destaque')
-DIR, POOL, V, DIAS, MAX, POR_GENERO = 'data', '.filas-pool', 7, 150, 1100, 60
+DIR, POOL, V, DIAS, MAX, POR_GENERO = 'data', '.filas-pool', 7, 150, 9000, 170
 CACHE, SAIDA = f'{DIR}/sugestoes-cache.json', f'{DIR}/sugestoes.json'
 REALITY = 11   # índices de GENRE_IDS (build-catalogs.mjs)
 
@@ -21,7 +21,7 @@ def candidatos(pools, ano):
     for p in pools:
         for t in ('movie', 'series'):
             for m in p.get(t) or []:
-                if m.get('id', '').startswith('tt') and m.get('name') and m.get('poster') and m.get('g') and (m.get('vt') or 0) >= 4000 and (m.get('sc') or 0) >= 6.4 and REALITY not in m['g']: por.setdefault(m['id'], m)
+                if m.get('id', '').startswith('tt') and m.get('name') and m.get('poster') and m.get('g') and (m.get('vt') or 0) >= 800 and (m.get('sc') or 0) >= 6.0 and REALITY not in m['g']: por.setdefault(m['id'], m)
     l = sorted(por.values(), key=lambda m: -interesse(m, ano)); ids, out = set(), []
     def junta(m):
         if m['id'] not in ids: ids.add(m['id']); out.append(m)
@@ -31,6 +31,20 @@ def candidatos(pools, ano):
         for g in m['g'][:2]:
             if conta.get((g, m['type']), 0) < POR_GENERO: conta[(g, m['type'])] = conta.get((g, m['type']), 0) + 1; junta(m)
     return out[:MAX]
+
+POR_DIA = 1500
+def do_dia(l, dia):
+    """os títulos que vão hoje para a app: um sorteio diferente todos os dias entre TODOS os que têm imagens boas (o ficheiro fica sempre do mesmo tamanho, por muitos milhares que a lista tenha).
+    Os mais bem vistos saem mais vezes, mas cada género e cada tipo tem sempre por onde escolher"""
+    if len(l) <= POR_DIA: return l
+    r = random.Random(dia); ordem = sorted(l, key=lambda x: -r.random() ** (1 / max(0.2, x['n'] - 5.5))); ids, conta = set(), {}
+    for x in ordem:
+        k = (x['g'][0], x['type'])
+        if conta.get(k, 0) < 20: conta[k] = conta.get(k, 0) + 1; ids.add(x['id'])
+    for x in ordem:
+        if len(ids) >= POR_DIA: break
+        ids.add(x['id'])
+    return [x for x in l if x['id'] in ids]
 
 def cartaz(m):
     """o cartaz em português (ou o internacional) do TMDB, medido: grande que chegue para encher um telemóvel, nítido, ao alto e com imagem de um lado ao outro. None = não serve"""
@@ -113,7 +127,7 @@ def main():
     except Exception: cache = {}
     F._estado['fim'] = fim; alvo = candidatos(pools, hoje.year); falta = [m for m in alvo if m['id'] not in cache]; novos = 0
     def um(m): return mede(m) if time.time() < fim else None
-    with concurrent.futures.ThreadPoolExecutor(5) as p:
+    with concurrent.futures.ThreadPoolExecutor(12) as p:
         for m, c in zip(falta, p.map(um, falta)):
             if c: cache[m['id']] = c; novos += 1
     out = []
@@ -124,10 +138,11 @@ def main():
         for k in ('releaseInfo', 'en'):
             if m.get(k): x[k] = m[k]
         out.append(x)
-    with open(CACHE, 'w') as o: json.dump(cache, o, ensure_ascii=False, separators=(',', ':'), sort_keys=True)
+    with open(CACHE, 'w') as o: o.write('{' + ',\n'.join(json.dumps(k) + ':' + json.dumps(cache[k], ensure_ascii=False, separators=(',', ':'), sort_keys=True) for k in sorted(cache)) + '}')   # uma linha por título: o git só guarda o que mudou
+    todos = out; out = do_dia(out, hoje.isoformat())
     if len(out) >= 40:
         with open(SAIDA, 'w') as o: json.dump({'t': out}, o, ensure_ascii=False, separators=(',', ':'))
-    print(f'{len(alvo)} candidatos, {novos} medidos agora ({len(falta) - novos} por medir), {len(out)} com cartaz bom, {os.path.getsize(SAIDA) // 1024 if os.path.exists(SAIDA) else 0} KB')
+    print(f'{len(alvo)} candidatos, {novos} medidos agora ({len(falta) - novos} por medir), {len(todos)} com imagens boas, {len(out)} hoje na app, {os.path.getsize(SAIDA) // 1024 if os.path.exists(SAIDA) else 0} KB')
     print('pedidos ao TMDB:', dict(F.ERROS), 'passo final', round(F._estado['passo'], 2))
     print('géneros:', {g: sum(g in x['g'] for x in out) for g in range(18)}, 'séries:', sum(x['type'] == 'series' for x in out)); print('recusados:', [m['name'] for m in alvo if m['id'] in cache and not passa(cache[m['id']])][:25]); print('aceites:', [x['name'] for x in out[:25]], 'fotos largas de 1440 ou mais:', sum(c.get('bh', 0) >= 1440 and passa(c) for c in cache.values()), 'só 1080:', sum(1000 <= c.get('bh', 0) < 1440 and passa(c) for c in cache.values()), 'KB médios:', sum(c.get('kb', 0) for c in cache.values() if passa(c)) // max(1, len(out)))
 
