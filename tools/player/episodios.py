@@ -100,7 +100,7 @@ class H(BaseHTTPRequestHandler):
         self.end_headers()
         if not body: return
         note('%s pedido %s range=%d-%d' % (name, u.query, a, b))
-        if name == 'lento.mp4': time.sleep(float(parse_qs(u.query).get('s', ['60'])[0]))
+        if name == 'lento.mp4': time.sleep(max(0, st.setdefault('t0', time.time()) + float(parse_qs(u.query).get('s', ['60'])[0]) - time.time()))   # conta do 1.º pedido: o VLC faz vários ao abrir
         pos, sent, t0 = a, 0, time.time()
         try:
             with open(p, 'rb') as f:

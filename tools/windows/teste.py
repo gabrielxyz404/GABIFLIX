@@ -30,7 +30,7 @@ def medida(nome, valor):
     open(os.path.join(OUT, 'medidas.txt'), 'a', encoding='utf-8').write('%s: %s\n' % (nome, valor))
 
 # ---------- servidor local: a UI do ramo, os vídeos (com Range) e uma release de imitação ----------
-REPORTES = []
+REPORTES, LENTO = [], {}
 class H(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *a): pass
     def do_POST(self):
@@ -58,7 +58,7 @@ class H(http.server.SimpleHTTPRequestHandler):
     def copyfile(self, src, dst):
         left = getattr(self, 'left', None)
         m = re.search(r'/media/lento(\d+)-', self.path)
-        if m: time.sleep(int(m.group(1)))   # responde logo mas só manda o vídeo ao fim de N s: o filme que não chega a abrir
+        if m: time.sleep(max(0, LENTO.setdefault(self.path, time.time()) + int(m.group(1)) - time.time()))   # responde logo mas só manda o vídeo ao fim de N s: o filme que não chega a abrir
         try:
             if left is None: return super().copyfile(src, dst)
             while left > 0:
