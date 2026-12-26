@@ -160,7 +160,7 @@ final class SourcePicker {
         audBox.setFocusable(false);
         audBox.addView(audRow);
         FrameLayout.LayoutParams al = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, u(92), Gravity.TOP);
-        al.topMargin = Math.max(u(54), Ui.safeY(a)) + u(172);
+        al.topMargin = Math.max(u(54), Ui.safeY(a)) + u(158);
         root.addView(audBox, al);
         aud = audPrefs().getString(audKey(), "");
         paintAud(new java.util.LinkedHashMap<>(), false);
@@ -682,7 +682,7 @@ final class SourcePicker {
                 cl.leftMargin = u(20); cl.bottomMargin = u(4);
                 row.addView(c, cl);
                 RecyclerView.LayoutParams lp = new RecyclerView.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-                lp.setMargins(u(GAP / 2f), u(18), u(GAP / 2f), u(4));
+                lp.setMargins(u(GAP / 2f), u(8), u(GAP / 2f), u(2));
                 row.setLayoutParams(lp);
                 row.setFocusable(false);
                 return new HH(row, n, c);
@@ -763,7 +763,7 @@ final class SourcePicker {
             setBackground(sd);
             size = px(c, "", 36, 0xFFF4F4F6, 700);
             size.setSingleLine(true);
-            addView(size, new LayoutParams(u(150), ViewGroup.LayoutParams.WRAP_CONTENT));
+            addView(size, new LayoutParams(u(136), ViewGroup.LayoutParams.WRAP_CONTENT));
             LinearLayout info = new LinearLayout(c);
             info.setOrientation(VERTICAL);
             kind = px(c, "", 28, 0xFFF4F4F6, 600);
@@ -779,7 +779,7 @@ final class SourcePicker {
             LayoutParams il = new LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
             il.leftMargin = u(14);
             addView(info, il);
-            state = px(c, "", 24, GREY, 600);
+            state = px(c, "", 26, GREY, 600);
             state.setSingleLine(true);
             addView(state, wrap(u(12)));
             raio = new Raio(c);
@@ -800,7 +800,7 @@ final class SourcePicker {
             if (it.not4k) p.add(Tr.t("não é 4K"));
             if (it.upscaled) p.add(Tr.t("ampliado"));
             String hdr = it.hdrFmt == null ? "" : it.hdrFmt;
-            if (!hdr.isEmpty()) p.add(hdr.startsWith("DV + ") ? "Dolby Vision" : hdr);
+            if (!hdr.isEmpty()) p.add(!hdr.startsWith("DV + ") && !hdr.startsWith("Dolby") ? hdr : g.sound.isEmpty() ? "Dolby Vision" : "DV");   // com o som ao lado, «DV»: o nome inteiro cortava o som
             if (!g.sound.isEmpty()) p.add(p.isEmpty() && Character.isDigit(g.sound.charAt(0)) ? Tr.t("Som") + " " + g.sound : g.sound);
             kind.setText(p.isEmpty() ? (it.type.isEmpty() ? Tr.t("Fonte") : it.type) : join(p));
             // línguas (as que se procuram: a branco) e serviço
@@ -815,7 +815,7 @@ final class SourcePicker {
             meta.setText(ms);
             boolean used = it.inUse();   // esbatido, mas continua a poder escolher-se (o aro do foco fica inteiro)
             for (int i = 0; i < getChildCount(); i++) if (getChildAt(i) != state) getChildAt(i).setAlpha(used ? 0.45f : 1f);
-            state.setText(used ? Tr.t("Em uso") : isBest ? "★ " + Tr.t("Melhor") : it.cached ? "" : Tr.t("A preparar"));
+            state.setText(used ? Tr.t("Em uso") : isBest ? "★" : it.cached ? "" : Tr.t("A preparar"));
             state.setTextColor(used ? AMBER : isBest ? GREEN : GREY);
             state.setVisibility(state.length() == 0 ? View.GONE : View.VISIBLE);
             raio.setVisibility(state.length() == 0 ? View.VISIBLE : View.GONE);
