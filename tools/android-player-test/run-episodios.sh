@@ -91,7 +91,7 @@ finish_case A
 # ---------- B) Cancelar ----------
 start_server; open_ep ep1.mp4 series ttep01:1:1 1
 seek255
-waitlog "cartão à vista" 25; sleep 2; snap B-cartao
+waitlog "cartão à vista" 25; sleep 1   # sem foto: no emulador demora mais do que a contagem
 if [ "$P" = tel ]; then xy="2246 664"; say "B: toque em Cancelar em $xy"; adb shell input tap $xy
 else adb shell input keyevent KEYCODE_BACK; fi
 sleep 14; snap B-depois
