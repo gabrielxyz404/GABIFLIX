@@ -68,11 +68,11 @@ waitlog "AUDIOSYNC reverificação:" 150; sleep 3
 save 1-mais3; cpu_save 1; bytes_mark 1c
 snap 1-depois-da-reverificacao 0.3; adb shell input keyevent KEYCODE_MEDIA_PAUSE; sleep 1; snap 1-pausado-legenda 0.5
 
-# ---- 2) legenda -2 s, botao "Sincronizar automaticamente" (automatico desligado)
+# ---- 2) legenda -2 s, botao "Acertar com o som" (automatico desligado)
 launch menos2.srt --es gfAudioAuto false
 sleep 22; pause_v; show_controls; open_subs; sleep 1.5
 snap 2-painel-antes 0.5
-click "Sincronizar automaticamente"
+click "Acertar com o som"
 snap 2-botao-sincronizando 0.3
 waitlog "AUDIOSYNC botão:" 240; sleep 2
 snap 2-botao-status-final 0.5; texts 2-painel-final
@@ -91,7 +91,7 @@ save 3-certa
 # ---- 3b) legenda CERTA pelo botao: "Ja estava certa"
 launch certa.srt --es gfAudioAuto false
 sleep 22; pause_v; show_controls; open_subs; sleep 1.5
-click "Sincronizar automaticamente"
+click "Acertar com o som"
 waitlog "AUDIOSYNC botão:" 240; sleep 2
 snap 3b-certa-botao-ja-estava-certa 0.5; texts 3b-painel
 save 3b-certa-botao

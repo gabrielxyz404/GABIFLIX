@@ -41,6 +41,7 @@ show_controls() {
 pause() { adb shell input keyevent KEYCODE_MEDIA_PAUSE; sleep 1.5; }
 play() { adb shell input keyevent KEYCODE_MEDIA_PLAY; sleep 1; }
 click() { # texto
+  if [ "$P" = tv ] && [ "$1" = Fechar ]; then adb shell input keyevent BACK; sleep 0.6; return; fi   # na TV fecha-se com o Voltar
   if [ "$P" = tel ]; then
     for t in 1 2 3 4; do
       xy=$(dump | python3 tools/android-subs-test/ui.py xy "$1"); [ -n "$xy" ] && break
@@ -81,7 +82,7 @@ show_controls; click "Legendas"; sleep 1; snap 2-menu-legendas; texts menu
 k=0
 for i in 3 1 2 3 1; do
   k=$((k+1))
-  click "Português $i"; mark "escolheu item $i"; sleep 1; snap 3-escolhe-$i-1s; play; sleep 7; snap 3-escolhe-$i-8s; sleep 8; snap 3-escolhe-$i-16s; pause
+  click "Versão $i"; mark "escolheu item $i"; sleep 1; snap 3-escolhe-$i-1s; play; sleep 7; snap 3-escolhe-$i-8s; sleep 8; snap 3-escolhe-$i-16s; pause
   if [ $k -lt 5 ]; then show_controls; click "Legendas"; sleep 1; fi
 done
 glog | grep -E "atraso da legenda" | tee -a $LOG
@@ -116,7 +117,7 @@ launch emb.mkv a1.srt a2.srt b.srt
 mark "EMB+BAIXADAS"
 wait_ready 40; pause; snap 10-emb-inicio
 show_controls; click "Legendas"; sleep 1; snap 11-emb-menu; texts embmenu
-click "Português 2"; sleep 1; play; sleep 11; pause; snap 12-emb-escolhe-2
+click "Versão 2"; sleep 1; play; sleep 11; pause; snap 12-emb-escolhe-2
 glog | sed -n '/=== EMB+BAIXADAS ===/,$p' | grep -E "embutida|escolhida|atraso" | tee -a $LOG
 
 # ================= 6. PLAY não pausa quando já está tocando =================
@@ -388,7 +389,7 @@ grep -q "Língua" "$OUT/$(printf %02d $N)-$P-alpt.txt" || { note "FALHA ALEMAO: 
 grep -q "Deutsch" "$OUT/$(printf %02d $N)-$P-alpt.txt" || { note "FALHA ALEMAO: o painel não tem «Deutsch»"; ALFAIL=1; }
 click "Deutsch"; sleep 10; snap 13z-alemao-painel-de; texts alde
 grep -q "Deutsch 1" "$OUT/$(printf %02d $N)-$P-alde.txt" || { note "FALHA ALEMAO: a lista não mostra a legenda «Deutsch 1»"; ALFAIL=1; }
-grep -q "Português 1" "$OUT/$(printf %02d $N)-$P-alde.txt" && { note "FALHA ALEMAO: a lista ainda mostra as portuguesas"; ALFAIL=1; }
+grep -q "Brasil" "$OUT/$(printf %02d $N)-$P-alde.txt" && { note "FALHA ALEMAO: a lista ainda mostra as portuguesas"; ALFAIL=1; }
 click "Fechar"; play; sleep 14; snap 13z-alemao-legenda-no-ecra
 glog | sed -n '/=== ALEMAO tt0000011:1:1/,$p' > $OUT/alemao-ep1b.txt
 grep -q 'legendas DE: .* no menu' $OUT/alemao-ep1b.txt || { note "FALHA ALEMAO: não descarregou as alemãs ao escolher «Deutsch»"; ALFAIL=1; }
@@ -435,13 +436,13 @@ adb shell pm clear $PKG >/dev/null
 # o mesmo título em cada perfil, sem escolher nada
 abre_pf de teste.mkv tt0000021 de1; sleep 40; snap 13p-perfil-de-legenda; pflog de1
 pfq de1 'língua das legendas: de (do perfil)' "não abriu em alemão pela língua do perfil"; pfecra de1 DEUTSCH
-painel de "Português" "Deutsch" "Deutsch 1"; click "Fechar"
+painel de "Português" "Deutsch" "Versão 1"; click "Fechar"
 abre_pf pt teste.mkv tt0000021 pt1; sleep 40; snap 13p-perfil-pt-legenda; pflog pt1
 pfq pt1 'língua das legendas: pt (do perfil)' "não abriu em português"; pfecra pt1 CHARLIE
-painel pt "Português" "Deutsch" "Português (Brasil) 1"; click "Fechar"
+painel pt "Português" "Deutsch" "Brasil"; click "Fechar"
 abre_pf en teste.mkv tt0000021 en1; sleep 40; snap 13p-perfil-en-legenda; pflog en1
 pfq en1 'língua das legendas: en (do perfil)' "não abriu em inglês"; pfecra en1 '\[EN '
-painel en "Português" "English" "English 1"; click "Fechar"
+painel en "Português" "English" "Versão 1"; click "Fechar"
 # escolha à mão num perfil não mexe no outro: no «de» escolhe-se Português; no «pt» (que continua pelo perfil) escolhe-se Deutsch; cada um volta com a sua
 abre_pf de teste.mkv tt0000021 de2; sleep 35; painel de2 "Deutsch"; click "Português"; sleep 8; click "Fechar"; play; sleep 6; pflog de2
 pfq de2 'língua das legendas: pt (escolha da pessoa)' "não registou a escolha"
@@ -469,7 +470,7 @@ note "PERFIL falhas=$PFFAIL"
 # ================= 6m. MOTOR (só TV): motor da Fire TV (Media3/Exo) e a reserva automática para o VLC =================
 # 1) com o Exo (extra gfMotor=exo): primeiro quadro, tempo a andar, salto, legenda da app no ecrã, troca de faixa de áudio;
 # 2) ficheiros que o Exo não toca (AC3 e DTS sem descodificador no emulador): têm de cair no VLC sozinhos, na mesma posição;
-# 3) o item «Motor: Fire TV / VLC» do painel de legendas: alterna nos dois sentidos e reabre o filme na mesma posição
+# (a escolha do motor saiu do painel: o VLC é só a reserva do ponto 2)
 MOTFAIL=0
 if [ "$P" = tv ]; then
   adb shell pm clear $PKG >/dev/null
@@ -532,22 +533,6 @@ PY
     [ -n "$R1" ] && [ -n "$R2" ] && [ $((R2-R1)) -ge 2500 ] || motfail "$f: o tempo não anda depois da reserva ($R1 -> $R2)"
     grep -q 'legenda do app: tempo [0-9]* ms.*ALFA' $OUT/motor-reserva-$f.txt || glog | grep -q 'legenda do app: tempo [0-9]* ms.*ALFA' || motfail "$f: a legenda da app não voltou depois da reserva"
   done
-  # ---- 3. o botão «Motor» do painel de legendas (começa com o VLC) ----
-  motor_launch dual.mkv vlc; sleep 30
-  B1=$(pos_now)
-  pause; show_controls; click "Legendas"; sleep 1; snap 6m-botao-1-painel; texts painel-motor
-  click "Motor:"; sleep 12
-  glog > $OUT/motor-botao.txt
-  grep -q 'motor: troca vlc -> exo' $OUT/motor-botao.txt || motfail "o botão não trocou do VLC para o Exo"
-  grep -q 'motor: filme aberto com o exo' $OUT/motor-botao.txt || motfail "o botão não reabriu o filme com o Exo"
-  B2=$(pos_now); note "MOTOR botão vlc->exo: tempo $B1 -> $B2"
-  [ -n "$B1" ] && [ -n "$B2" ] && [ "$B2" -ge $((B1-3000)) ] || motfail "o filme não ficou na mesma posição ao trocar ($B1 -> $B2)"
-  snap 6m-botao-2-com-exo
-  pause; show_controls; click "Legendas"; sleep 1; click "Motor:"; sleep 12
-  glog | grep -q 'motor: troca exo -> vlc' || motfail "o botão não trocou do Exo para o VLC"
-  B3=$(pos_now); note "MOTOR botão exo->vlc: tempo $B2 -> $B3"
-  [ -n "$B3" ] && [ "$B3" -ge $((B2-3000)) ] || motfail "o filme não ficou na mesma posição ao voltar ao VLC ($B2 -> $B3)"
-  snap 6m-botao-3-de-volta-ao-vlc
   adb logcat -d | grep -E "FATAL EXCEPTION" | head -5 >> $OUT/crash.txt
   adb shell am force-stop $PKG; adb shell pm clear $PKG >/dev/null
 fi
@@ -858,8 +843,8 @@ glog | grep -q VIDEO_OUTRO || { note "FALHA OUTRO: não deu pelo vídeo errado";
 grep -q "não batem com este vídeo" "$OUT/$(printf %02d $N)-$P-outro.txt" || { note "FALHA OUTRO: o aviso não está no ecrã"; OVFAIL=1; }
 sleep 14; pause; show_controls; click "Legendas"; sleep 1
 # na TV vai-se à coluna da direita e sobe-se até ao botão (a ajuda do click anda às voltas entre a lista e o ajuste manual)
-[ "$P" = tv ] && { key DPAD_RIGHT; for t in 1 2 3 4; do [ "$(dump | python3 tools/android-subs-test/ui.py nav "Sincronizar automaticamente")" = HERE ] && break; key DPAD_UP; done; }
-click "Sincronizar automaticamente"; sleep 2; snap 45-outro-sincronizar
+[ "$P" = tv ] && { key DPAD_RIGHT; for t in 1 2 3 4; do [ "$(dump | python3 tools/android-subs-test/ui.py nav "Acertar com o som")" = HERE ] && break; key DPAD_UP; done; }
+click "Acertar com o som"; sleep 2; snap 45-outro-sincronizar
 glog | grep -q 'não analisa, o vídeo parece ser outro' || { note "FALHA OUTRO: foi sincronizar em vez de avisar"; OVFAIL=1; }
 glog | sed -n '/=== OUTRO ===/,$p' | grep -q 'decisão=análise' && { note "FALHA OUTRO: analisou o áudio sozinho"; OVFAIL=1; }
 if [ "$P" = tel ]; then
@@ -895,7 +880,7 @@ if [ "$P" = tel ]; then
     sleep 25; pause; show_controls; snap "30-$1-comandos"; texts "$1-comandos"
     click "$2"; sleep 1; snap "31-$1-painel"; texts "$1-painel"
     grep -q "$4" "$OUT/$(printf %02d $N)-$P-$1-painel.txt" || { note "FALHA TEXTOS $1: o painel das legendas não está na língua"; TXFAIL=1; }
-    grep -qE "Legendas|Fechar|Reportar|Sincronizar auto|Ajuste manual|Repor$" "$OUT/$(printf %02d $N)-$P-$1-painel.txt" && { note "FALHA TEXTOS $1: ficou português no painel"; TXFAIL=1; }
+    grep -qE "Legendas|Fechar|Reportar|Acertar com|Repor$" "$OUT/$(printf %02d $N)-$P-$1-painel.txt" && { note "FALHA TEXTOS $1: ficou português no painel"; TXFAIL=1; }
     click "$4"; click "$5"; sleep 1; snap "32-$1-audio"; texts "$1-audio"; adb shell input keyevent BACK; sleep 1
     adb logcat -d | grep -o "TEXTO SEM TRADUÇÃO: .*" | sort -u | tee "$OUT/textos-$1.txt"
     grep -vE "TRADUÇÃO: (FramePlay|English|Track|embten)" "$OUT/textos-$1.txt" | grep -q . && { note "FALHA TEXTOS $1: há textos por traduzir (textos-$1.txt)"; TXFAIL=1; }
