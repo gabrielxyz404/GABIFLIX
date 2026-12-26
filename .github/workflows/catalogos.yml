@@ -26,7 +26,7 @@ concurrency:
 jobs:
   atualizar:
     runs-on: ubuntu-latest
-    timeout-minutes: 80
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -50,8 +50,8 @@ jobs:
           python3 tools/fotos-destaque.py
       - name: Títulos para as sugestões da Início (só com foto boa)
         continue-on-error: true   # sem isto fica o ficheiro anterior; sem ficheiro nenhum a Início mostra os destaques dos serviços
-        timeout-minutes: 24
-        run: python3 tools/build-sugestoes.py 18
+        timeout-minutes: 34
+        run: python3 tools/build-sugestoes.py 26
       - name: Salvar no repositório
         run: |
           git config user.name "frameplay-bot"
