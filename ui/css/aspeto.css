@@ -55,13 +55,6 @@ h1, h2, h3, .fp-dp-title, .fp-ini-title, .fp-hero-title, .fp-row-title, .fp-mt-e
 
 /* ---------- janela de fontes ---------- */
 @media (max-width: 700px) {
-    html:not([data-fp-app="mac"]) .fp-fs-best { background: var(--fp-t1); color: var(--fp-bg); border-radius: var(--fp-r-ctl); height: 52px; }
-    html:not([data-fp-app="mac"]) .fp-fs-best:not(.is-off):hover, html:not([data-fp-app="mac"]) .fp-fs-best:not(.is-off):focus-visible { background: #fff; }
-    html:not([data-fp-app="mac"]) .fp-fs-title { font-weight: 600; letter-spacing: 0; }
-    html:not([data-fp-app="mac"]) .fp-fs-card { border-radius: var(--fp-r-card); }
-    html:not([data-fp-app="mac"]) .fp-fs-card.is-ready .fp-fs-state { color: #4ADE80; }
-    html:not([data-fp-app="mac"]) .fp-fs-meta { opacity: 1; color: var(--fp-t2); }
-    html:not([data-fp-app="mac"]) .fp-fs-card:focus-visible .fp-fs-meta, html:not([data-fp-app="mac"]) .fp-fs-card:active .fp-fs-meta { color: #4A4A55; }
 }
 
 /* ---------- menu, Definições, Addons: mais calmos (sem vermelho em caixas, sem brilhos, sem pílulas vermelhas) ---------- */
@@ -107,9 +100,6 @@ h1, h2, h3, .fp-dp-title, .fp-ini-title, .fp-hero-title, .fp-row-title, .fp-mt-e
 .fp-set-account, .fp-set-acc-d { min-width: 0; max-width: 100%; }
 .fp-set-acc-d * { max-width: 100%; overflow-wrap: anywhere; }
 @media (max-width: 700px) {
-    .fp-fs-card { height: auto; min-height: var(--card-h); gap: 8px; }
-    .fp-fs-ctop { flex-wrap: wrap; row-gap: 2px; }
-    .fp-fs-addon { min-width: min-content; }
 }
 
 /* ---------- topo compacto (Mais tarde, Definições, Addons): de 84 px para 56 px + a barra de estado ----------

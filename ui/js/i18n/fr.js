@@ -571,5 +571,13 @@
 "{n} de {m}":"{n} sur {m}",
 "Qualquer":"Au choix",
 "Para começares":"Pour commencer",
-"Escolhido para ti":"Choisi pour vous"
+"Escolhido para ti":"Choisi pour vous",
+"Português (Brasil)":"Portugais (Brésil)",
+"Japonês":"Japonais",
+"Coreano":"Coréen",
+"Hindi":"Hindi",
+"Russo":"Russe",
+"Várias línguas":"Plusieurs langues",
+"Sem fontes em {a}: mostram-se todas":"Aucune source en {a} : toutes sont affichées",
+"Tocar a melhor em {a}":"Lire la meilleure en {a}"
 };

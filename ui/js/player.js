@@ -29,6 +29,7 @@
             perfil: (FP.profiles && FP.profiles.id()) || '', audioLang: lang('audioLang'), subLang: lang('subLang'), uiLang: FP.lang(), conta: FP.api.authKey() };
     }
     function lang(k) {
+        if (k === 'audioLang' && FP.audioFiltro) return FP.audioFiltro;   // a língua escolhida no filtro da janela de fontes (v-fontes.js) manda neste vídeo
         var p = FP.profiles && FP.profiles.current();
         return String((p ? p[k] : FP.settings.get(k)) || '');
     }

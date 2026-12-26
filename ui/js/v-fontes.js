@@ -1,7 +1,7 @@
-// Janela de fontes "Cartões por qualidade" (telemóvel e Mac/computador; a TV tem a sua em SourcePicker.java).
-// Cabeçalho com o título e "Tocar a melhor"; por baixo uma fila por qualidade (4K, 1080p, 720p, Outras) de cartões que se arrastam para o lado.
+// Janela de fontes (telemóvel, tablet, Mac e Windows; a TV tem a sua em SourcePicker.java). Desenho A do dono (26/12): cartaz e título, a língua do áudio, «Tocar a melhor»
+// (dessa língua) e uma lista por qualidade (4K, 1080p, 720p, Outras): de cima para baixo no telemóvel, três por linha nos ecrãs largos.
 // As fontes chegam aos poucos (um addon de cada vez): cada uma entra no grupo certo SEM recriar os cartões que já lá estão e sem mexer no que o
-// utilizador está a tocar, a apontar com o rato ou com o foco (âncora: o cartão e a fila ficam exatamente onde estavam).
+// utilizador está a tocar, a apontar com o rato ou com o foco (âncora: o cartão fica exatamente onde estava).
 // Regras de interpretação/ordem: ui/js/fontes.js (iguais às da TV). Desenho: css/fontes.css.
 (function (w) {
     'use strict';
@@ -14,40 +14,33 @@
     function tm(t) { return FP.lang() === 'en' ? String(t || '').replace(/(\d),(\d)/g, '$1.$2') : t; }   // tamanho com vírgula decimal (18,4 GB): em inglês, ponto
     function tl(t) { return String(t || '').split(' · ').map(function (x) { return FP.t(x); }).join(' · '); }
 
-    // o: { root, title, sub, backdrop, onPick(st), onClose(), onAddons() }  ->  { update(list, done), setNotice(text), destroy() }
+    // o: { root, title, sub, poster, onPick(st), onClose(), onAddons() }  ->  { update(list, done), setNotice(text), destroy() }
     FP.fontesView = function (o) {
         var root = o.root, dead = false, prevFocus = document.activeElement;
         var entries = new Map();            // stream -> { it, node }
         var groupsBy = {};                  // qualidade -> { sec, count, row, prev, next }
         var best = null, done = false, pending = null, notice = '', firstFocused = false, rafId = 0, deferT = 0, deferSince = 0;
         var pointerDown = false, lastScroll = 0, lastInput = 0, hoverCard = null, touchCard = null, touchT = 0;
-        var ro = null, bodySt = 0, sortPhase = 0, sortT = 0, sortRaw = null, sortedSet = new Set();   // posições de rolagem conhecidas pelos eventos (ler scrollLeft/scrollTop a cada atualização obrigava a calcular o layout)
+        var bodySt = 0, sortPhase = 0, sortT = 0, sortRaw = null, sortedSet = new Set();   // posições de rolagem conhecidas pelos eventos (ler scrollLeft/scrollTop a cada atualização obrigava a calcular o layout)
 
         // ---------- estrutura (uma vez) ----------
         root.replaceChildren();
         var panel = el('div', 'fp-fs-panel'); panel.setAttribute('role', 'dialog'); panel.setAttribute('aria-modal', 'true'); panel.setAttribute('aria-label', FP.t('Escolher fonte'));
-        if (o.backdrop) {
-            var bg = el('img', 'fp-fs-bg'); bg.alt = ''; bg.setAttribute('aria-hidden', 'true'); bg.decoding = 'async'; bg.onload = function () { bg.classList.add('is-ready'); }; bg.onerror = function () { bg.remove(); }; bg.src = o.backdrop;
-            panel.appendChild(bg);
-        }
-        panel.appendChild(el('div', 'fp-fs-shade'));
         var head = el('header', 'fp-fs-head');
-        head.appendChild(el('span', 'fp-fs-kicker', FP.t('Escolher fonte')));
         var close = el('button', 'fp-fs-close'); close.type = 'button'; close.setAttribute('aria-label', FP.t('Fechar')); close.setAttribute('data-fp', 'fs-close');
         close.appendChild(FP.svg(FP.ICON.close, 22, false, '2.4')); close.addEventListener('click', function () { o.onClose(); });
-        head.appendChild(close);
+        var body = el('div', 'fp-fs-body'); body.tabIndex = -1;   // tudo rola junto; só o «fechar» fica sempre no canto
+        if (o.poster) { var po = el('img', 'fp-fs-poster'); po.alt = ''; po.decoding = 'async'; po.onerror = function () { po.remove(); }; po.src = FP.leve(o.poster); head.appendChild(po); }
         F.setAudioPref(FP.profiles ? FP.profiles.audioLang() : FP.settings.get('audioLang') || '');   // língua do áudio do perfil em uso (Definições): as fontes com ela vão à frente
         F.setTitle(o.title);   // desempate por "outra versão" (marca no nome que o título não traz)
         var h1 = el('h1', 'fp-fs-title'); h1.appendChild(el('span', 'fp-fs-name', o.title || FP.t('Fontes')));
         if (o.sub) h1.appendChild(el('span', 'fp-fs-sub', o.sub));
-        head.appendChild(h1);
+        head.appendChild(h1); body.appendChild(head);
         var bestBtn = el('button', 'fp-fs-best is-off'); bestBtn.type = 'button'; bestBtn.setAttribute('data-fp', 'best'); bestBtn.setAttribute('aria-disabled', 'true');
-        bestBtn.appendChild(FP.svg(FP.ICON.play, 20, true)); bestBtn.appendChild(el('span', null, FP.t('Tocar a melhor')));
+        bestBtn.appendChild(FP.svg(FP.ICON.play, 20, true)); var bestT = el('b', null, FP.t('Tocar a melhor')), bestS = el('i', null, ''), bestBox = el('span', 'fp-fs-bt'); bestBox.appendChild(bestT); bestBox.appendChild(bestS); bestBtn.appendChild(bestBox);
         bestBtn.addEventListener('click', function () { if (best) choose(best, true); });
-        head.appendChild(bestBtn);
-        panel.appendChild(head);
         // «em uso» noutro aparelho (emuso.js): aviso por cima das fontes e cartões marcados; um Real-Debrid ocupado não abre (o TorBox cheio pede confirmação)
-        var banner = el('div', 'fp-fs-inuse'); banner.setAttribute('role', 'alert'); banner.hidden = true; panel.appendChild(banner);
+        var banner = el('div', 'fp-fs-inuse'); banner.setAttribute('role', 'alert'); banner.hidden = true; body.appendChild(banner);
         var busyKey = '', lastRaw = null, confirmEl = null, touched = false, asking = false;
         F.setBusy({});
         function askUse() { FP.emUso.fetch().then(function (s) { if (!dead) setUse(s); }); }
@@ -62,7 +55,7 @@
         }
         function stateHtml(it) {
             var state = F.stateLabel(it), bolt = /^⚡/.test(state);
-            return F.inUse(it) ? esc(FP.t('Em uso')) : (bolt ? BOLT : '') + esc(FP.t(state.replace(/^⚡\s*/, '')));
+            return F.inUse(it) ? esc(FP.t('Em uso')) : bolt ? BOLT : esc(FP.t(state));   // o raio verde = abre logo; senão diz «A preparar»
         }
         function paintUse(node, it) {
             var used = F.inUse(it);
@@ -74,17 +67,17 @@
         function choose(it, isBest) {
             if (confirmEl || asking) return;
             if (it.service !== 'RD') {
-                if (F.inUse(it)) dialog(FP.emUso.confirmText(), function () { o.onPick(it.st); }); else o.onPick(it.st);
+                if (F.inUse(it)) dialog(FP.emUso.confirmText(), function () { pickSt(it); }); else pickSt(it);
                 return;
             }
             asking = true;
             FP.emUso.fresh().then(function (s) {
                 asking = false; if (dead) return;
                 setUse(s);
-                if (!s.busy.RD) { o.onPick(it.st); return; }
+                if (!s.busy.RD) { pickSt(it); return; }
                 // «Tocar a melhor»: a informação nova pode ter posto outra à frente
-                var other = isBest ? F.best(Array.from(entries.values(), function (en) { return en.it; })) : null;
-                if (other && other.service !== 'RD' && !F.inUse(other)) o.onPick(other.st); else dialog(s.banner);
+                var other = isBest ? F.best(Array.from(entries.values(), function (en) { return en.it; }).filter(audOk)) : null;
+                if (other && other.service !== 'RD' && !F.inUse(other)) pickSt(other); else dialog(s.banner);
             });
         }
         // com «yes» é uma confirmação (Cancelar / Continuar); sem ele, só um aviso com «OK»
@@ -107,23 +100,62 @@
             box.addEventListener('click', function (e) { if (e.target === box) shut(); });
             no.focus();
         }
-        var body = el('div', 'fp-fs-body'); body.tabIndex = -1;
+        // ---------- filtro pela língua do áudio: «Todos» e só as línguas que estas fontes têm, com quantas são. A escolha fica para o perfil (e o leitor abre nessa língua) ----------
+        var AUD_K = 'fp.fsaud.' + ((FP.profiles && FP.profiles.id()) || ''), aud = String(FP.ls.get(AUD_K) || ''), audSig = '', audHave = {};
+        var NOME = { 'PT': 'Português', 'PT-BR': 'Português (Brasil)', 'EN': 'Inglês', 'DE': 'Alemão', 'FR': 'Francês', 'ES': 'Espanhol', 'IT': 'Italiano', 'JA': 'Japonês', 'KO': 'Coreano', 'HI': 'Hindi', 'RU': 'Russo', 'Multi': 'Várias línguas' };
+        var bar = el('div', 'fp-fs-aud'); bar.setAttribute('role', 'radiogroup'); bar.setAttribute('aria-label', FP.t('Língua do áudio')); bar.hidden = true; body.appendChild(bar); body.appendChild(bestBtn);
+        function audOk(it) { return !aud || it.langs.indexOf(aud) >= 0; }
+        function audSet(c) {
+            if (c === aud) return;
+            aud = c; audSig = ''; if (c) FP.ls.set(AUD_K, c); else FP.ls.del(AUD_K);
+            entries.forEach(function (en) { if (!audOk(en.it)) { if (en.node) { en.node.remove(); en.node = null; } en.ok = false; } });
+            hoverCard = touchCard = null; clearTimeout(sortT); sortPhase = 0; sortRaw = null;
+            Object.keys(groupsBy).forEach(function (k) { groupsBy[k].row.classList.remove('is-sort'); });
+            if (lastRaw) { pending = lastRaw; schedule(); } drawAud();
+        }
+        // conta as fontes de cada língua (as que se mostram: 4K e 1080p); a escolhida fica sempre à vista enquanto se procura
+        function audCount(items, isDone) {
+            searching = !isDone; var h = {}; F.visible(items, isDone).forEach(function (it) { it.langs.forEach(function (c) { h[c] = (h[c] || 0) + 1; }); }); audHave = h;
+            if (isDone && aud && !h[aud]) { notFound = aud; aud = ''; } else if (aud) notFound = '';
+            drawAud();
+        }
+        var searching = true, notFound = '';   // a língua guardada não existe neste título: mostram-se todas, e diz-se
+        function drawAud() {
+            var pref = F.audioPref(), rank = function (c) { return c === aud ? 0 : pref && (c.toLowerCase() === pref || (pref === 'pt' && c === 'PT-BR')) ? 1 : c === 'Multi' ? 3 : 2; };
+            var cs = Object.keys(audHave); if (aud && cs.indexOf(aud) < 0) cs.push(aud);
+            // a ordem não muda enquanto se procura: as que chegam vão para o fim (nada foge debaixo do dedo)
+            var old = [].map.call(bar.querySelectorAll('.fp-fs-ac'), function (b) { return b.dataset.v; }).filter(function (c) { return cs.indexOf(c) >= 0; });
+            cs = old.concat(cs.filter(function (c) { return old.indexOf(c) < 0; }).sort(function (a, b) { return rank(a) - rank(b) || (audHave[b] || 0) - (audHave[a] || 0); }));
+            var sig = searching + '|' + aud + '|' + notFound + '|' + cs.map(function (c) { return c + (audHave[c] || 0); }).join(); if (sig === audSig) return; audSig = sig;
+            bar.hidden = !searching ? !cs.length || (cs.length === 1 && !aud && !notFound) : false;   // enquanto procura o lugar fica guardado: a lista não desce quando chega a primeira língua
+            var had = document.activeElement && bar.contains(document.activeElement) ? document.activeElement.dataset.v : null;
+            bar.replaceChildren();
+            [''].concat(cs).forEach(function (c) {
+                var on = c === aud, b = el('button', 'fp-fs-ac' + (on ? ' is-on' : ''), c ? FP.t(NOME[c] || c) : FP.t('Todos')); b.type = 'button'; b.dataset.v = c; b.setAttribute('data-fp', 'fs-aud'); b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', on ? 'true' : 'false'); if (!c) b.classList.add('is-todos');
+                if (c && audHave[c]) b.appendChild(el('i', null, String(audHave[c])));
+                b.addEventListener('click', function () { notFound = ''; audSet(on ? '' : c); });
+                bar.appendChild(b); if (had === c) b.focus({ preventScroll: true });
+            });
+            if (notFound) bar.appendChild(el('span', 'fp-fs-an', FP.t('Sem fontes em {a}: mostram-se todas', { a: FP.t(NOME[notFound] || notFound) })));
+        }
+        function nomeEm(c) { var n = FP.t(NOME[c] || c); return /^(pt|es|fr)$/.test(FP.lang()) ? n.toLowerCase() : n; }   // «em português», «in English»
+        function pickSt(it) { FP.audioFiltro = aud && aud !== 'Multi' ? aud.slice(0, 2).toLowerCase() : ''; o.onPick(it.st); }   // o leitor abre já nesta língua, se a fonte trouxer várias
+
         var groupsEl = el('div', 'fp-fs-groups'); body.appendChild(groupsEl);
         var status = el('div', 'fp-fs-status'); status.setAttribute('role', 'status'); body.appendChild(status);
-        panel.appendChild(body); root.appendChild(panel);
+        panel.appendChild(body); panel.appendChild(close); root.appendChild(panel);
 
         // ---------- cartões ----------
         function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return c === '&' ? '&amp;' : c === '<' ? '&lt;' : c === '>' ? '&gt;' : '&quot;'; }); }
         var BOLT = '<svg class="fp-fs-bolt" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M13 3L5 13.5h6L10 21l8-10.5h-6z"/></svg>';
         function makeCard(it) {
             var b = el('button', 'fp-fs-card' + (it.cached ? ' is-ready' : '') + (reduce ? '' : ' is-new')); b.type = 'button'; b.setAttribute('data-fp', 'source');
-            var svc = F.serviceName(it.service), kind = F.kindLine(it), meta = tm(F.metaLine(it, it.langs.length > 0)), state = F.stateLabel(it), bolt = /^⚡/.test(state), lg = F.langLine(it);
-            var shownState = FP.t(state.replace(/^⚡\s*/, '')), shownKind = kind === 'Sem detalhes' ? '' : tl(kind);   // «Sem detalhes» não diz nada: a linha desaparece (as regras de F.* são as da TV e não mudam)
-            var shownLang = lg ? FP.t('Áudio') + ' ' + lg : '';   // a língua do áudio ("Áudio DE/EN"); sem informação, sem etiqueta
-            // um só innerHTML (textos escapados): bem mais barato do que criar 6 nós por cartão quando chegam dezenas de fontes
-            b.innerHTML = '<span class="fp-fs-ctop"><span class="fp-fs-addon">' + esc(it.addon || FP.t('Fonte')) + '</span><span class="fp-fs-state">' + (bolt ? BOLT : '') + esc(shownState) + '</span></span>' +
-                (shownKind ? '<span class="fp-fs-kind">' + esc(shownKind) + '</span>' : '') + (shownLang ? '<span class="fp-fs-lang">' + esc(shownLang) + '</span>' : '') + '<span class="fp-fs-meta">' + esc([svc, meta].filter(Boolean).join(' · ')) + '</span>';
-            b.setAttribute('data-label', [svc, it.addon, tl(F.groupOf(it.gRank)), shownState, shownKind, shownLang, meta].filter(Boolean).join(', '));
+            var svc = F.serviceName(it.service), kind = F.kindLine(it), size = tm(F.metaLine({ sizeGb: it.sizeGb, type: '' }, true)), lg = it.langs.map(function (c) { return c === 'Multi' ? FP.t('Várias línguas') : c; }).join(' · ');
+            var shownState = FP.t(F.stateLabel(it).replace(/^⚡\s*/, '')), shownKind = kind === 'Sem detalhes' ? it.type || FP.t('Fonte') : /^\d\.\d/.test(kind) ? FP.t('Som') + ' ' + tl(kind) : tl(kind), z = size.split(' ');
+            // um só innerHTML (textos escapados): bem mais barato do que criar vários nós por cartão quando chegam dezenas de fontes
+            b.innerHTML = '<span class="fp-fs-size">' + (z.length > 1 ? esc(z[0]) + '<small> ' + esc(z[1]) + '</small>' : '<small>–</small>') + '</span><span class="fp-fs-info"><span class="fp-fs-kind">' + esc(shownKind) + '</span>' +
+                '<span class="fp-fs-meta">' + (lg ? '<span class="fp-fs-lang">' + esc(lg) + '</span>' : '') + '<span class="fp-fs-svc">' + esc([svc || it.addon, kind === 'Sem detalhes' ? '' : it.type].filter(Boolean).join(' · ')) + '</span></span></span><span class="fp-fs-state"></span>';
+            b.setAttribute('data-label', [svc, it.addon, tl(F.groupOf(it.gRank)), shownState, shownKind, lg ? FP.t('Áudio') + ' ' + lg : '', it.type, size].filter(Boolean).join(', '));
             paintUse(b, it);
             b.addEventListener('click', function () { choose(it); });   // sempre ESTA fonte (não a posição, que muda quando chegam outras)
             if (!reduce) b.addEventListener('animationend', function () { b.classList.remove('is-new'); });
@@ -133,28 +165,9 @@
             var sec = el('section', 'fp-fs-group'); sec.setAttribute('data-rank', String(g.rank));
             var hd = el('div', 'fp-fs-ghead'), lab = el('h2', 'fp-fs-glabel', tl(g.label)), count = el('span', 'fp-fs-gcount');
             hd.appendChild(lab); hd.appendChild(count); sec.appendChild(hd);
-            var wrap = el('div', 'fp-fs-wrap'), row = el('div', 'fp-fs-row');
-            var ph = el('div', 'fp-fs-skr'); ph.setAttribute('aria-hidden', 'true'); for (var c = 0; c < 3; c++) ph.appendChild(el('div', 'fp-fs-skc'));   // lugar reservado enquanto se procura: a fila não muda de sítio quando as fontes chegam
-            var prev = navBtn('prev', row), next = navBtn('next', row);
-            wrap.appendChild(prev); wrap.appendChild(ph); wrap.appendChild(row); wrap.appendChild(next); sec.appendChild(wrap);
-            row.addEventListener('scroll', function () { lastScroll = Date.now(); gr.sl = row.scrollLeft; navState(gr); trimSoon(); }, { passive: true });
-            var gr = { sec: sec, count: count, row: row, ph: ph, prev: prev, next: next, n: -1, sl: 0 };
-            if (typeof ResizeObserver === 'function') { if (!ro) ro = new ResizeObserver(function (es) { es.forEach(function (e) { var r = e.target.__gr; if (r) navState(r); }); }); row.__gr = gr; ro.observe(row); }
-            return gr;
-        }
-        function navBtn(dir, row) {
-            var b = el('button', 'fp-fs-nav is-' + dir); b.type = 'button'; b.tabIndex = -1; b.setAttribute('aria-hidden', 'true'); b.setAttribute('data-fp', 'fs-' + dir);
-            b.appendChild(FP.svg(dir === 'prev' ? FP.ICON.back : 'M9 5l7 7-7 7', 20, false, '2.6'));
-            b.addEventListener('click', function () { row.scrollBy({ left: (dir === 'prev' ? -1 : 1) * Math.max(240, row.clientWidth * 0.8), behavior: reduce ? 'auto' : 'smooth' }); });
-            return b;
-        }
-        function navState(gr) {
-            var r = gr.row, more = r.scrollWidth > r.clientWidth + 2 && r.scrollLeft + r.clientWidth < r.scrollWidth - 2, less = r.scrollLeft > 2;
-            gr.sec.setAttribute('data-more', more ? '1' : '0'); gr.sec.setAttribute('data-less', less ? '1' : '0');
-        }
-        function navAll() {   // primeiro lê tudo, depois escreve (ler e escrever às voltas obrigava a recalcular o layout por fila)
-            var ks = Object.keys(groupsBy), v = ks.map(function (k) { var r = groupsBy[k].row; return [r.scrollWidth > r.clientWidth + 2 && r.scrollLeft + r.clientWidth < r.scrollWidth - 2, r.scrollLeft > 2]; });
-            ks.forEach(function (k, i) { var sec = groupsBy[k].sec; sec.setAttribute('data-more', v[i][0] ? '1' : '0'); sec.setAttribute('data-less', v[i][1] ? '1' : '0'); });
+            var row = el('div', 'fp-fs-row'), ph = el('div', 'fp-fs-skr'); ph.setAttribute('aria-hidden', 'true'); for (var c = 0; c < 3; c++) ph.appendChild(el('div', 'fp-fs-skc'));   // lugar guardado enquanto se procura: a lista de baixo não foge quando as fontes chegam
+            sec.appendChild(row); sec.appendChild(ph);
+            return { sec: sec, count: count, row: row, ph: ph, n: -1 };
         }
 
         // ---------- âncoras: o que o utilizador toca/aponta/foca não se mexe ----------
@@ -164,30 +177,16 @@
             return cardIn(a && a.classList && a.classList.contains('fp-fs-card') ? a : null) || (pointerDown && cardIn(touchCard)) || cardIn(hoverCard) || cardIn(touchCard);
         }
         function snapshot() {
-            var pin = pinned(), snap = { pin: pin, rows: [], sec: null };
-            if (!pin && !bodySt && !Object.keys(groupsBy).some(function (k) { return groupsBy[k].sl > 0; })) return snap;   // nada seguro nem rolado: não há o que ancorar (e nenhum layout a calcular)
+            var pin = pinned(), snap = { pin: pin, sec: null };
+            if (!pin && !bodySt) return snap;   // nada seguro nem rolado: não há o que ancorar (e nenhum layout a calcular)
             var bt = body.getBoundingClientRect().top;
-            Object.keys(groupsBy).forEach(function (k) {
-                var gr = groupsBy[k], a = null;
-                if (pin && pin.parentNode === gr.row) a = pin;
-                else if (gr.sl > 0) { var rr = gr.row.getBoundingClientRect(), kids = gr.row.children; for (var i = 0; i < kids.length; i++) if (kids[i].getBoundingClientRect().right > rr.left + 1) { a = kids[i]; break; } }
-                if (a) snap.rows.push({ row: gr.row, a: a, x: a.getBoundingClientRect().left });
-            });
             var sa = null;
-            if (pin) sa = pin.closest('.fp-fs-group');
+            if (pin) sa = pin;   // o próprio cartão: numa lista de cima para baixo é ele que não pode fugir
             else if (bodySt > 0) { var secs = groupsEl.children; for (var j = 0; j < secs.length; j++) if (secs[j].getBoundingClientRect().bottom > bt + 1) { sa = secs[j]; break; } }
             if (sa) snap.sec = { n: sa, y: sa.getBoundingClientRect().top };
             return snap;
         }
         function restore(snap) {
-            snap.rows.forEach(function (r) {
-                if (!r.a.isConnected) return;
-                var d = r.a.getBoundingClientRect().left - r.x;
-                if (Math.abs(d) <= 0.5) return;
-                var row = r.row, want = row.scrollLeft + d;
-                room(row, '--tail', function () { return row.scrollWidth - row.clientWidth; }, want);   // a fila era mais curta que o ecrã: dá espaço para o cartão ficar no mesmo sítio
-                row.scrollLeft = want;
-            });
             if (snap.sec && snap.sec.n.isConnected) {
                 var dy = snap.sec.n.getBoundingClientRect().top - snap.sec.y;
                 if (Math.abs(dy) > 0.5) {
@@ -211,10 +210,6 @@
         function trimSoon() { clearTimeout(trimT); trimT = setTimeout(trim, 400); }
         function trim() {
             if (dead || pinned() || pointerDown) return;
-            Object.keys(groupsBy).forEach(function (k) {
-                var r = groupsBy[k].row, t = parseFloat(r.style.getPropertyValue('--tail')) || 0;
-                if (t && r.scrollLeft <= r.scrollWidth - t - r.clientWidth) r.style.removeProperty('--tail');
-            });
             var v = parseFloat(groupsEl.style.getPropertyValue('--vtail')) || 0;
             if (v && body.scrollTop <= body.scrollHeight - v - body.clientHeight) groupsEl.style.removeProperty('--vtail');
         }
@@ -237,10 +232,15 @@
                 seen.add(st); all.push(en);
             });
             // secções 4K e 1080p, as 5 melhores de cada; 720p e abaixo só aparecem se não houver mais nada (e só quando a procura acabou: não aparecem para desaparecer logo a seguir)
+            audCount(all.map(function (en) { return en.it; }), raw.done);
+            if (aud) all = all.filter(function (en) { return audOk(en.it); });
             secs = F.sections(all.map(function (en) { return en.it; }), raw.done);
             var vis = new Set(); secs.forEach(function (sc) { sc.items.forEach(function (it) { vis.add(it); }); });
             // enquanto procura, o que já está à vista não sai (nada se mexe debaixo dos olhos); só no fim ficam as 5 melhores de cada secção (a fila arruma-se tapada, como antes)
-            if (!raw.done) all.forEach(function (en) { if (en.ok && F.high(en.it) && !vis.has(en.it)) { var ss = secs.filter(function (sc) { return sc.rank === F.secRank(en.it); })[0]; if (ss) { ss.items = ss.items.concat([en.it]); vis.add(en.it); } } });
+            // em várias colunas um cartão só fica no sítio se os da frente não mudarem: na secção em que a pessoa está (rato, dedo ou setas), nada sai nem se arruma até ela largar
+            var hold = pinned(); if (hold && !touched && hold === document.activeElement && hold !== hoverCard && hold !== touchCard) hold = null;   // o foco posto pela própria janela não prende nada
+            var he = hold && all.filter(function (en) { return en.node === hold; })[0], hr = he ? F.secRank(he.it) : -1;
+            all.forEach(function (en) { if ((!raw.done || F.secRank(en.it) === hr) && en.ok && F.high(en.it) && !vis.has(en.it)) { var ss = secs.filter(function (sc) { return sc.rank === F.secRank(en.it); })[0]; if (ss) { ss.items = ss.items.concat([en.it]); vis.add(en.it); } } });
             // o cartão em que o utilizador está (foco, rato ou dedo) não desaparece nem que chegue uma fonte melhor que o tire das 5 primeiras: fica no fim da secção até largar
             var pn = pinned(), pe = pn && all.filter(function (en) { return en.node === pn; })[0];
             if (pe && !vis.has(pe.it)) { var ps = secs.filter(function (sc) { return sc.rank === F.secRank(pe.it); })[0]; if (ps) { ps.items = ps.items.concat([pe.it]); vis.add(pe.it); } }
@@ -265,6 +265,7 @@
             // se alguma tem de mudar, tapa-se (esmorece), arruma-se e destapa-se, em vez de os cartões saltarem à vista.
             if (done && sortPhase === 0 && groups.some(function (g) {
                 var gr = groupsBy[g.rank]; if (!gr) return false;
+                if (g.rank === hr) return false;
                 return g.items.some(function (it, i) { var nd = byIt.get(it).node, cur = gr.row.children[i]; return cur && cur !== nd; });
             })) {
                 pending = raw; sortRaw = raw; done = false; sortPhase = 1; sortedSet = new Set();
@@ -275,13 +276,14 @@
             if (sortPhase === 2 && !sortedSet.size && groups.length) sortedSet.add(groups[0].rank);   // arruma-se uma fila por quadro (tudo de uma vez era um quadro lento)
             var snap = snapshot(), act = document.activeElement; snap.hadFocus = !!(snap.pin && act === snap.pin);
             var want = {}; groups.forEach(function (g) { want[g.rank] = 1; });
-            Object.keys(groupsBy).forEach(function (k) { if (!want[k]) { groupsBy[k].sec.remove(); if (ro) ro.unobserve(groupsBy[k].row); delete groupsBy[k]; } });
+            Object.keys(groupsBy).forEach(function (k) { if (!want[k]) { groupsBy[k].sec.remove(); delete groupsBy[k]; } });
             groups.forEach(function (g, gi) {
                 var gr = groupsBy[g.rank] || (groupsBy[g.rank] = makeGroup(g));
                 var ref = groupsEl.children[gi]; if (ref !== gr.sec) groupsEl.insertBefore(gr.sec, ref || null);
-                if (gr.n !== g.items.length || gr.t !== g.total) { gr.n = g.items.length; gr.t = g.total; gr.count.textContent = gr.n ? (g.total > gr.n ? FP.t('{n} de {t} fontes', { n: gr.n, t: g.total }) : plural(gr.n)) : FP.t('a procurar…'); gr.row.hidden = !gr.n; gr.ph.hidden = !!gr.n; }
+                if (gr.n !== g.items.length || gr.t !== g.total) { gr.n = g.items.length; gr.t = g.total; gr.count.textContent = gr.n ? (g.total > gr.n ? FP.t('{n} de {t} fontes', { n: gr.n, t: g.total }) : plural(gr.n)) : FP.t('a procurar…'); gr.row.hidden = !gr.n; }
+                var pn3 = done ? 0 : Math.max(0, 3 - g.items.length); if (gr.p !== pn3) { gr.p = pn3; gr.ph.hidden = !pn3; gr.ph.dataset.n = pn3; }
                 var nodes = g.items.map(function (it) { var en = byIt.get(it); if (!en.node) en.node = makeCard(it); return en.node; });
-                if (!done || (sortPhase === 2 && !sortedSet.has(g.rank))) {   // a procurar: os que já estão ficam onde estão, os novos vão para o fim
+                if (!done || g.rank === hr || (sortPhase === 2 && !sortedSet.has(g.rank))) {   // a procurar: os que já estão ficam onde estão, os novos vão para o fim
                     var inG = new Set(nodes), kept = Array.prototype.filter.call(gr.row.children, function (c) { return inG.has(c); }), ks = new Set(kept);
                     nodes = kept.concat(nodes.filter(function (nd) { return !ks.has(nd); }));
                 }
@@ -290,10 +292,10 @@
             });
             // botão e estado (a linha de "a procurar" muda a altura: faz parte da mesma operação para a âncora a absorver)
             var has = items.length > 0;
+            bestT.textContent = aud && aud !== 'Multi' ? FP.t('Tocar a melhor em {a}', { a: nomeEm(aud) }) : FP.t('Tocar a melhor'); bestS.textContent = best ? [tl(F.groupOf(best.gRank)), best.hdrFmt, tm(F.metaLine({ sizeGb: best.sizeGb, type: '' }, true))].filter(Boolean).join(' · ') : '';
             bestBtn.classList.toggle('is-off', !best); bestBtn.setAttribute('aria-disabled', best ? 'false' : 'true');
             drawStatus(has);
             restore(snap);
-            navAll();
             if (sortPhase === 2) {
                 var nxt = groups.filter(function (g) { return !sortedSet.has(g.rank); })[0];
                 if (nxt) { sortedSet.add(nxt.rank); pending = sortRaw; schedule(); return; }
@@ -325,17 +327,27 @@
         }, true);
         function up() { pointerDown = false; lastInput = Date.now(); clearTimeout(touchT); touchT = setTimeout(function () { touchCard = null; }, BUSY_MS); }
         root.addEventListener('pointerup', up, true); root.addEventListener('pointercancel', up, true);
-        root.addEventListener('pointerover', function (e) { if (e.pointerType === 'mouse') { var c = e.target.closest && e.target.closest('.fp-fs-card'); if (c) hoverCard = c; } });
+        // o rato só segura um cartão depois de se mexer de verdade: parado onde se carregou em «Ver», as fontes aparecem-lhe por baixo e a página não pode andar por causa disso
+        var mx = null, mexeu = false;
+        root.addEventListener('pointermove', function (e) {
+            if (e.pointerType !== 'mouse' || mexeu) return;
+            if (!mx) mx = [e.clientX, e.clientY]; else if (Math.abs(e.clientX - mx[0]) + Math.abs(e.clientY - mx[1]) > 6) { mexeu = true; var c = e.target.closest && e.target.closest('.fp-fs-card'); if (c) hoverCard = c; }
+        }, { passive: true });
+        root.addEventListener('pointerover', function (e) { if (e.pointerType === 'mouse' && mexeu) { var c = e.target.closest && e.target.closest('.fp-fs-card'); if (c) hoverCard = c; } });
         root.addEventListener('pointerout', function (e) { if (e.pointerType === 'mouse' && hoverCard && !(e.relatedTarget && hoverCard.contains(e.relatedTarget))) hoverCard = null; });
         body.addEventListener('scroll', function () { lastScroll = Date.now(); bodySt = body.scrollTop; trimSoon(); }, { passive: true });
         root.addEventListener('focusout', trimSoon); root.addEventListener('pointerout', trimSoon);
         root.addEventListener('wheel', function () { lastScroll = Date.now(); }, { passive: true });
         root.addEventListener('click', function (e) { if (e.target === root) o.onClose(); });
 
+        function chipOn() { return bar.hidden ? null : bar.querySelector('.fp-fs-ac.is-on'); }
         function cards(row) { return Array.prototype.slice.call(row.children); }
         function focusCard(n) { if (n) { n.focus(); return true; } return false; }
-        function nearest(row, cx) {
-            var best = null, bd = 1e9; cards(row).forEach(function (c) { var r = c.getBoundingClientRect(), d = Math.abs((r.left + r.right) / 2 - cx); if (d < bd) { bd = d; best = c; } }); return best;
+        // o cartão da linha de cima ou de baixo (a lista tem uma ou três colunas): a linha mais perto e, nela, o mais alinhado
+        function vizinho(card, dir) {
+            var r0 = card.getBoundingClientRect(), cx = (r0.left + r0.right) / 2, melhor = null, bd = 1e9;
+            [].forEach.call(groupsEl.querySelectorAll('.fp-fs-card'), function (c) { var r = c.getBoundingClientRect(), dy = dir > 0 ? r.top - r0.bottom : r0.top - r.bottom; if (dy < -2) return; var d = dy * 10 + Math.abs((r.left + r.right) / 2 - cx); if (d < bd) { bd = d; melhor = c; } });
+            return melhor;
         }
         root.addEventListener('keydown', function (e) {
             if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return;
@@ -349,31 +361,33 @@
             if (k !== 'ArrowLeft' && k !== 'ArrowRight' && k !== 'ArrowUp' && k !== 'ArrowDown' && k !== 'Home' && k !== 'End') return;
             var card = t && t.classList && t.classList.contains('fp-fs-card') ? t : null, moved = false;
             if (card) {
-                var row = card.parentNode, kids = cards(row), i = kids.indexOf(card), sec = row.closest('.fp-fs-group');
+                var kids = cards(card.parentNode), i = kids.indexOf(card);
                 if (k === 'ArrowRight') moved = focusCard(kids[i + 1]) || true;
                 else if (k === 'ArrowLeft') moved = focusCard(kids[i - 1]) || true;
                 else if (k === 'Home') moved = focusCard(kids[0]);
                 else if (k === 'End') moved = focusCard(kids[kids.length - 1]);
                 else {
-                    var cr = card.getBoundingClientRect(), cx = (cr.left + cr.right) / 2;
-                    var other = k === 'ArrowDown' ? sec.nextElementSibling : sec.previousElementSibling;
-                    if (other) moved = focusCard(nearest(other.querySelector('.fp-fs-row'), cx));
-                    else if (k === 'ArrowUp') moved = focusCard(bestBtn) || true;
-                    else moved = true;
+                    var other = vizinho(card, k === 'ArrowDown' ? 1 : -1);
+                    if (other) moved = focusCard(other); else if (k === 'ArrowUp') moved = focusCard(bestBtn) || true; else moved = true;
                 }
+            } else if (t && t.classList.contains('fp-fs-ac')) {
+                if (k === 'ArrowRight' || k === 'ArrowLeft') { var sb = k === 'ArrowRight' ? t.nextElementSibling : t.previousElementSibling; moved = true; if (sb && sb.classList.contains('fp-fs-ac')) focusCard(sb); }
+                else if (k === 'ArrowDown') moved = focusCard(bestBtn); else if (k === 'ArrowUp') moved = focusCard(close);
             } else if (t === bestBtn && k === 'ArrowDown') moved = focusCard(body.querySelector('.fp-fs-card'));
+            else if (t === bestBtn && k === 'ArrowUp') moved = focusCard(chipOn() || close);
+            else if (t === close && k === 'ArrowDown') moved = focusCard(chipOn() || bestBtn);
             else if ((t === bestBtn || t === close) && (k === 'ArrowLeft' || k === 'ArrowRight')) { moved = focusCard(t === bestBtn ? close : bestBtn); }
             if (moved) e.preventDefault();
         });
 
         root.addEventListener('keydown', function () { touched = true; }, true); root.addEventListener('pointerdown', function () { touched = true; }, true);
-        drawStatus(false);
+        drawAud(); drawStatus(false);
         askUse();
         return {
             update: function (list, d) { if (dead) return; pending = lastRaw = { list: list || [], done: !!d }; schedule(); },
             setNotice: function (n) { n = n || ''; if (n === notice) return; notice = n; if (!dead) { var snap = snapshot(); snap.hadFocus = !!(snap.pin && document.activeElement === snap.pin); drawStatus(entries.size > 0); restore(snap); } },
             destroy: function () {
-                dead = true; clearInterval(useT); F.setBusy({}); cancelAnimationFrame(rafId); clearTimeout(deferT); clearTimeout(touchT); clearTimeout(trimT); clearTimeout(sortT); if (ro) { ro.disconnect(); ro = null; }
+                dead = true; clearInterval(useT); F.setBusy({}); cancelAnimationFrame(rafId); clearTimeout(deferT); clearTimeout(touchT); clearTimeout(trimT); clearTimeout(sortT);
                 if (prevFocus && prevFocus.isConnected && prevFocus.focus && root.contains(document.activeElement)) { try { prevFocus.focus({ preventScroll: true }); } catch (e) {} }
             },
             root: panel
