@@ -1,13 +1,14 @@
-"""A melhor foto e o melhor enquadramento de cada destaque, para o telemóvel (onde só se vê uma fatia ao alto de uma foto larga).
-Para os destaques da Início (data/destaques.json) e das páginas dos serviços (o destaque e os 6 primeiros filmes do Top 10 em data/*-filas.json) compara três origens
+"""A melhor foto de cada destaque, para todos os aparelhos: no telemóvel só se vê uma fatia ao alto de uma foto larga; no tablet, no computador e na TV vê-se toda, em ecrãs de 1920 a 2560 pontos.
+Para os destaques das páginas dos serviços (o destaque e os 8 primeiros do Top 10 em data/*-filas.json) e os primeiros títulos das outras abas, das marcas e do CineTime compara três origens
 (JustWatch, metahub e TMDB), mede o detalhe real de cada foto (há fotos grandes que são ampliações desfocadas) e procura as caras. Escreve em cada título:
-  hd = endereço da melhor foto; fx = onde fica o centro da fatia, de 0 (esquerda) a 100 (direita), tal como o object-position do CSS.
+  background = a melhor foto larga (a do JustWatch vem com 1440 pontos e às vezes desfocada); fr = 1 se nenhuma presta (a app salta esse título no destaque);
+  hd = endereço da melhor foto para o telemóvel; fx = onde fica o centro da fatia, de 0 (esquerda) a 100 (direita), tal como o object-position do CSS.
 Não guarda foto nenhuma, só endereços. Sem rede ou sem resposta, o título fica como estava e a app usa a foto de sempre.
 Uso: python3 tools/fotos-destaque.py   (no GitHub Actions, depois de build-destaques.mjs; precisa de opencv-python-headless)
 Deteção de caras: YuNet (OpenCV Zoo, licença MIT), em tools/modelos/."""
 import collections, concurrent.futures, datetime, glob, json, math, os, threading, time, urllib.error, urllib.parse, urllib.request
 
-AQUI = os.path.dirname(os.path.abspath(__file__)); DIR = 'data'; CACHE = f'{DIR}/fotos-cache.json'; DIAS = 30; V = 3
+AQUI = os.path.dirname(os.path.abspath(__file__)); DIR = 'data'; CACHE = f'{DIR}/fotos-cache.json'; DIAS = 30; V = 4; FRACA = 40   # abaixo disto a foto está desfocada
 LARG = 412 / 650   # largura/altura da fatia que o telemóvel mostra
 
 def janela(caras, aspeto):
@@ -75,7 +76,7 @@ def mede(u):
     fino = float(cv2.Laplacian(cv2.cvtColor(cv2.resize(a, (3200, round(3200 * h / w)), interpolation=cv2.INTER_AREA if w > 3200 else cv2.INTER_CUBIC), cv2.COLOR_BGR2GRAY), cv2.CV_64F).var()) if h >= 1300 else 0.0
     ch = cheia(cinza, fx); maior = max([c[3] for c in caras], default=0.0)
     if kb > 1600: return None   # pesada de mais para dados móveis
-    return {'u': u, 'n': nota(s, det, kb, h, fino) - 0.4 * (1 - ch), 's': s, 'ch': ch, 'cara': round(maior, 3), 'fx': fx, 'det': round(det), 'fino': round(fino), 'h': h, 'kb': round(kb), 'caras': len(caras), 'cx': caras, 'asp': w / h}
+    return {'u': u, 'n': nota(s, det, kb, h, fino) - 0.4 * (1 - ch), 's': s, 'ch': ch, 'cara': round(maior, 3), 'fx': fx, 'det': round(det), 'fino': round(fino), 'h': h, 'w': w, 'nit': round(det / max(1.0, float(cinza.std()) ** 2), 3), 'kb': round(kb), 'caras': len(caras), 'cx': caras, 'asp': w / h}
 
 def origens(m):
     i, bg = m['id'], m.get('background') or ''; l = []
@@ -86,32 +87,49 @@ def origens(m):
         if 'image.tmdb.org/t/p/' in j: l += ['https://image.tmdb.org/t/p/w1920/' + j.rsplit('/', 1)[1], 'https://image.tmdb.org/t/p/original/' + j.rsplit('/', 1)[1]]
     return l
 
+def nota_larga(x):
+    """para ver a foto toda num ecrã grande: conta o detalhe e o tamanho a sério; o peso quase não conta"""
+    return nota(0, x['det'], x['kb'] / 2, x['h'], x['fino']) + (0.05 if x['w'] >= 1900 else 0)
+
 def escolhe(m):
+    """(a do telemóvel, a larga) ou None"""
     r = [x for x in map(mede, origens(m)) if x]
-    return max(r, key=lambda x: x['n']) if r else None
+    return (max(r, key=lambda x: x['n']), max(r, key=nota_larga)) if r else None
+
+def alvos(f, d):
+    """os títulos deste ficheiro que podem aparecer num destaque"""
+    if f.endswith('destaques.json'): return list(d.values())
+    if f.endswith('-filas.json'): return [d.get('destaque')] + ((d.get('filas') or [{}])[0].get('metas') or [])[:8]
+    return (d.get('metas') or [])[:6 if '/cine-' in f else 3]
 
 def main():
     hoje = datetime.date.today(); lim = (hoje - datetime.timedelta(days=DIAS)).isoformat()
     try: cache = {k: c for k, c in json.load(open(CACHE)).items() if c.get('v') == V and c.get('dia', '') > lim}
     except Exception: cache = {}
     ficheiros = {}; alvo = {}
-    for f in [f'{DIR}/destaques.json'] + sorted(glob.glob(f'{DIR}/*-filas.json')):
+    outros = [f'{DIR}/{x}.json' for x in ['cine-cinemas', 'cine-classicos', 'cine-movie', 'cine-series', 'netflix-top10-br-movie', 'netflix-top10-br-series'] + [f'disney-{b}{t}' for b in ('disney', 'pixar', 'marvel', 'starwars', 'natgeo') for t in ('', '-movie', '-series')]
+              + [f'{v}-{t}' for v in ('netflix', 'disney', 'prime', 'hbo', 'appletv', 'paramount', 'globoplay', 'clarovideo') for t in ('movie', 'series')]]
+    for f in [f'{DIR}/destaques.json'] + sorted(glob.glob(f'{DIR}/*-filas.json')) + outros:
         try: d = json.load(open(f))
         except Exception: continue
-        ms = list(d.values()) if f.endswith('destaques.json') else [d.get('destaque')] + ((d.get('filas') or [{}])[0].get('metas') or [])[:6]
-        ms = [m for m in ms if isinstance(m, dict) and m.get('id') and m.get('type')]; ficheiros[f] = (d, ms)
-        for m in ms: alvo.setdefault(m['id'], m)
+        ms = [m for m in alvos(f, d) if isinstance(m, dict) and m.get('id') and m.get('type')]; ficheiros[f] = (d, ms)
+        for m in ms:
+            if m['id'] not in alvo or (m.get('background') and not alvo[m['id']].get('background')): alvo[m['id']] = m
     falta = [m for i, m in alvo.items() if i not in cache]
-    with concurrent.futures.ThreadPoolExecutor(4) as p:
+    with concurrent.futures.ThreadPoolExecutor(6) as p:
         for m, r in zip(falta, p.map(escolhe, falta)):
-            if r: cache[m['id']] = {'v': V, 'dia': hoje.isoformat(), 'hd': r['u'], 'fx': r['fx']}; print(f"  {m.get('name')}: {r['u']} fx={r['fx']} detalhe={r['det']} {r['kb']} KB caras={r['caras']}")
-            else: print(f"  {m.get('name')}: sem foto melhor")
+            if not r: print(f"  {m.get('name')}: sem foto melhor"); continue
+            t, l = r; c = cache[m['id']] = {'v': V, 'dia': hoje.isoformat(), 'hd': t['u'], 'fx': t['fx'], 'hl': l['u'], 'q': [l['w'], l['h'], l['det'], l['nit'], l['kb']]}
+            if max(t['det'], l['det']) < FRACA: c['fr'] = 1
+            print(f"  {m.get('name')}: {l['u']} {c['q']} | telemóvel {t['u']} fx={t['fx']} detalhe={t['det']} {t['kb']} KB caras={t['caras']}{' FRACA' if 'fr' in c else ''}")
     for f, (d, ms) in ficheiros.items():
         for m in ms:
-            c = cache.get(m['id']); m.pop('hd', None); m.pop('fx', None)
+            c = cache.get(m['id'])
+            for k in ('hd', 'fx', 'fr'): m.pop(k, None)
             if c:
-                m['hd'] = c['hd']
+                m['hd'] = c['hd']; m['background'] = c['hl']
                 if c.get('fx') is not None: m['fx'] = c['fx']
+                if c.get('fr'): m['fr'] = 1
         with open(f, 'w') as o: json.dump(d, o, ensure_ascii=False, separators=(',', ':'))
     with open(CACHE, 'w') as o: json.dump(cache, o, ensure_ascii=False, separators=(',', ':'), sort_keys=True)
     print(f'{len(alvo)} títulos, {len(falta)} medidos agora')
