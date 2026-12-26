@@ -33,20 +33,21 @@
 
     // grupos do ficheiro -> { por: chave -> grupo, ks: [[chave, grupo], ...] }
     function grupos(g) {
-        var por = Object.create(null), ks = [];
+        var por = Object.create(null), ks = [], de = Object.create(null);   // de: código do título -> as sagas dele
         (g || []).forEach(function (r) {
             var o = { t: r[0] || [], ids: r[2] || [] };
             if (!o.t.length) return;
+            o.ids.forEach(function (x) { (de[x] = de[x] || []).push(o); });
             o.t.concat(r[1] || []).forEach(function (x) { var k = chave(x); if (k && !por[k]) { por[k] = o; ks.push([k, o]); } });
         });
-        return { por: por, ks: ks };
+        return { por: por, ks: ks, de: de };
     }
 
     // 0 = nome igual, 1 = começa assim, 2 = cada palavra começa uma palavra do nome, 3 = está dentro do nome (3+ letras), -1 = não serve.
     // e.n: « nome inglês brasileiro »; e.x: «|nome|nome|», as outras línguas (cada nome por si: as palavras não se misturam de uma língua para outra)
     function nota(e, q, tokens) {
         var n = e.n, x = e.x || '', k;
-        if (n === ' ' + q + ' ' || x.indexOf('|' + q + '|') >= 0) return 0;
+        if (n === ' ' + q + ' ' || (e.ns && e.ns.indexOf(q) >= 0) || x.indexOf('|' + q + '|') >= 0) return 0;
         if (n.indexOf(' ' + q) === 0 || x.indexOf('|' + q) >= 0) return 1;
         var pre = true, ins = q.length >= 3;
         for (k = 0; k < tokens.length; k++) { if (n.indexOf(' ' + tokens[k]) < 0) pre = false; if (n.indexOf(tokens[k]) < 0) ins = false; }
@@ -96,15 +97,21 @@
      */
     function termos(q, idx, G) {
         var nada = { local: [q], fora: [q], ids: [], como: '' }, k = chave(q), o, e, i, m;
-        idx = idx || []; G = G || { por: {}, ks: [] };
+        idx = idx || []; G = G || { por: {}, ks: [], de: {} };
         if (k.length < 2) return nada;
         o = G.por[k];
-        // uma palavra só que não é o nome inglês («carros», «fera») também quer dizer outras coisas: procura-se também tal como está
-        if (o) return saga(o, q, semArtigo(q).indexOf(' ') < 0 && k !== chave(o.t[0]) && !/^\d+$/.test(k));
         e = titulo(idx, k, 0);
+        // uma palavra só que não é o nome inglês («carros», «fera») também quer dizer outras coisas: procura-se também tal como está; e se há um título com esse nome
+        // que não é da saga («Casa» não é «Evil Dead», que em Itália se chama «La casa»), vale o título
+        var solta = !!o && semArtigo(q).indexOf(' ') < 0 && k !== chave(o.t[0]) && !/^\d+$/.test(k);
+        if (o && !(solta && e && o.ids.indexOf(e.id) < 0 && chave(e.ns[1] || e.ns[0]) !== chave(o.t[0]))) return saga(o, q, solta);
         if (e) return umTitulo(e, q, G, true);
         m = q.match(/^(.+) (\d{1,2})$/);   // «uomo ragno 2» -> «spider man 2»
         if (m && (o = G.por[chave(m[1])])) { e = titulo(idx, chave(o.t[0] + ' ' + m[2]), 0); if (e) return umTitulo(e, q, G, false); }
+        // «gru o maldisposto»: não é o nome da saga nem de nenhum título, mas há «Gru - O Maldisposto 2» e «3», da mesma saga
+        o = null;
+        for (i = 0; i < idx.length && !o; i++) if (G.de[idx[i].id] && nomes(idx[i]).some(function (n) { return n.indexOf(q + ' ') === 0 && /^\d{1,2}$/.test(n.slice(q.length + 1)); })) o = G.de[idx[i].id][0];
+        if (o) return saga(o, q, false);
         // ainda a escrever: já lá está a maior parte do nome de uma só saga («homem aran»)
         var donos = [];
         if (k.length >= 6) for (i = 0; i < G.ks.length; i++) if (G.ks[i][0].indexOf(k) === 0 && k.length >= G.ks[i][0].length * 0.7 && donos.indexOf(G.ks[i][1]) < 0) donos.push(G.ks[i][1]);

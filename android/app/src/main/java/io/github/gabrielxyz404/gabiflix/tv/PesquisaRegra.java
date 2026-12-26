@@ -25,9 +25,11 @@ final class PesquisaRegra {
     static final class Grupos {
         final Map<String, Grupo> por = new HashMap<>();
         final List<String> ks = new ArrayList<>();
+        final Map<String, Grupo> de = new HashMap<>();   // código do título -> a (primeira) saga dele
         void junta(List<String> t, List<String> alcunhas, List<String> ids) {
             if (t.isEmpty()) return;
             Grupo o = new Grupo(t, ids);
+            for (String x : ids) if (!de.containsKey(x)) de.put(x, o);
             for (List<String> l : Arrays.asList(t, alcunhas)) for (String x : l) { String k = chave(x); if (!k.isEmpty() && !por.containsKey(k)) { por.put(k, o); ks.add(k); } }
         }
     }
@@ -69,7 +71,7 @@ final class PesquisaRegra {
     /** 0 = nome igual, 1 = começa assim, 2 = cada palavra começa uma palavra do nome, 3 = está dentro do nome, -1 = não serve */
     static int nota(LocalSearch.Entry e, String q, String[] tokens) {
         int s = LocalSearch.score(e, q, tokens);
-        if (s == 0) return 0;
+        if (s == 0 || ("|" + e.names + "|").contains("|" + q + "|")) return 0;
         String x = e.extra;
         if (x.isEmpty()) return s;
         if (x.contains("|" + q + "|")) return 0;
@@ -130,11 +132,16 @@ final class PesquisaRegra {
         String k = chave(q);
         if (k.length() < 2) return nada;
         Grupo o = g.por.get(k);
-        if (o != null) return saga(o, q, semArtigo(q).indexOf(' ') < 0 && !k.equals(chave(o.t.get(0))) && !k.matches("\\d+"));
         LocalSearch.Entry e = titulo(idx, k, 0);
+        boolean solta = o != null && semArtigo(q).indexOf(' ') < 0 && !k.equals(chave(o.t.get(0))) && !k.matches("\\d+");
+        if (o != null && !(solta && e != null && !o.ids.contains(e.id) && !chave(e.en).equals(chave(o.t.get(0))))) return saga(o, q, solta);
         if (e != null) return umTitulo(e, q, g, true);
         java.util.regex.Matcher m = NUM.matcher(q);
         if (m.matches() && (o = g.por.get(chave(m.group(1)))) != null) { e = titulo(idx, chave(o.t.get(0) + " " + m.group(2)), 0); if (e != null) return umTitulo(e, q, g, false); }
+        for (LocalSearch.Entry x : idx) {
+            o = g.de.get(x.id);
+            if (o != null) for (String n : (x.names + "|" + x.extra).split("\\|")) if (n.startsWith(q + " ") && n.substring(q.length() + 1).matches("\\d{1,2}")) return saga(o, q, false);
+        }
         Set<Grupo> donos = new HashSet<>();
         if (k.length() >= 6) for (String x : g.ks) if (x.startsWith(k) && k.length() >= x.length() * 0.7) donos.add(g.por.get(x));
         if (donos.size() == 1) return saga(donos.iterator().next(), q, true);
