@@ -1412,25 +1412,19 @@ public class PlayerActivity extends Activity {
     }
 
     // ---------- o motor: VLC (libVLC) ou Fire TV (Media3/ExoPlayer) ----------
-    // Interruptor de teste: extra gfMotor=exo|vlc (só nos APK de teste) ou a preferência "motor" ("vlc", "exo" ou "auto" = Exo na TV e VLC no telemóvel),
-    // que o dono muda no painel de legendas («Motor: Fire TV / VLC»). Por omissão nesta versão de teste: "vlc". O telemóvel usa SEMPRE o VLC.
+    // A TV usa sempre o da Fire TV e o telemóvel sempre o VLC; não há escolha na app (extra gfMotor=exo|vlc só nos APK de teste).
     // Reserva: se o Exo não der (formato/descodificador, ou erro antes do 1.º quadro) o mesmo filme reabre na mesma posição com o VLC (switchEngine).
-    static final String MOTOR_PREFS = "gf-player", MOTOR_KEY = "motor";
     private String motorName = "vlc";
     private boolean motorFellBack = false, engineSwitched = false, switchedRestore = false, motorFromTest = false;
     private String restoreSpuName = null, restoreAudioName = null;
 
     private void pickMotor() {
         String x = gx("gfMotor");
-        String pref = "auto";   // por omissão: o motor da Fire TV na TV (muito menos memória no 4K), o VLC no telemóvel; o botão «Motor» do painel muda
-        try { pref = getSharedPreferences(MOTOR_PREFS, MODE_PRIVATE).getString(MOTOR_KEY, "auto"); } catch (Throwable ignored) {}
-        String want = x != null ? x : pref;
-        if ("auto".equals(want)) want = tv ? "exo" : "vlc";
-        if ("exo".equals(want) && !tv && x == null) want = "vlc";   // o telemóvel nunca usa o Exo (só um teste o pede à força)
+        String want = x != null ? x : tv ? "exo" : "vlc";
         motorName = "exo".equals(want) ? "exo" : "vlc";
         motorFromTest = x != null;
         CrashReporter.motor = motorName;
-        glog("motor: " + motorName + (x != null ? " (extra gfMotor)" : " (preferência \"" + pref + "\")") + (tv ? " | TV" : " | telemóvel"));
+        glog("motor: " + motorName + (x != null ? " (extra gfMotor)" : "") + (tv ? " | TV" : " | telemóvel"));
     }
 
     /** o teto do buffer do Exo nesta fonte (null com o libVLC); ver BufferPlan */
@@ -1502,7 +1496,7 @@ public class PlayerActivity extends Activity {
     private String trackNameOf(Engine.Track[] t, int id) { if (t != null) for (Engine.Track d : t) if (d.id == id) return d.name; return null; }
 
     /**
-     * Troca de motor a meio do filme (a reserva automática ou o botão «Motor»): o mesmo filme, na mesma posição, com legendas baixadas, legenda e áudio repostos
+     * Troca de motor a meio do filme (a reserva automática ou o extra dos testes): o mesmo filme, na mesma posição, com legendas baixadas, legenda e áudio repostos
      * (a recuperação de quedas faz o resto, como ao refazer uma ligação). Tudo na thread da tela; o motor velho larga-se já (o Exo) ou na fila VlcReaper (o VLC),
      * e o Exo só abre quando a fila acabou (o Fire TV Stick só tem um descodificador 4K).
      */
@@ -1548,7 +1542,7 @@ public class PlayerActivity extends Activity {
         if (rec != null) rec.reset(nowSec(), -1);
         rebuilding = wasPlaying; rebuildArmed = false; rebuildKeep = wasPlaying; restoreMs = at; engineSwitched = wasPlaying;
         buffering = true; applyChrome(); spinner.setVisibility(View.VISIBLE);
-        loadingLabel.setText(Textos.t("A abrir com o " + (ne.name().equals("exo") ? "motor da Fire TV" : "VLC") + "…"));
+        loadingLabel.setText(Textos.t("A abrir…"));
         loadingLabel.setVisibility(View.VISIBLE);
         final long fat = at;
         final Runnable open = new Runnable() { int tries = 0; @Override public void run() {
@@ -1558,17 +1552,6 @@ public class PlayerActivity extends Activity {
             catch (Throwable t) { glog("motor: não abriu: " + t); }
         } };
         open.run();
-    }
-
-    /** botão «Motor: Fire TV / VLC» do painel de legendas (só na TV): alterna, guarda a escolha e reabre o filme na mesma posição */
-    private void toggleMotor() {
-        if (player == null) return;
-        String to = "exo".equals(player.name()) ? "vlc" : "exo";
-        try { getSharedPreferences(MOTOR_PREFS, MODE_PRIVATE).edit().putString(MOTOR_KEY, to).apply(); } catch (Throwable ignored) {}
-        motorFellBack = false;
-        closeSubPanel();
-        switchEngine(to, "escolha no painel de legendas", false);
-        noticeQuiet("Motor: " + ("exo".equals(to) ? "Fire TV" : "VLC"), 3000);
     }
 
     // ---------- eventos do motor ----------
@@ -3063,7 +3046,12 @@ public class PlayerActivity extends Activity {
     private void chooseAudio() {
         if (player == null) return;
         Engine.Track[] tracks = player.getAudioTracks();
-        pickTrack("Áudio", tracks, player.getAudioTrack(), id -> { if (player == null) return; player.setAudioTrack(id); rememberAudio(id); ui.postDelayed(this::audioDeLang, 600); });
+        final AudioCard.Picked set = id -> { if (player == null) return; player.setAudioTrack(id); rememberAudio(id); ui.postDelayed(this::audioDeLang, 600); };
+        int n = 0;
+        if (tracks != null) for (Engine.Track t : tracks) if (t.id != -1) n++;
+        if (n == 0) { notice("Este vídeo não tem opções de áudio.", 4000); return; }
+        ui.removeCallbacks(hideControls);
+        AudioCard.show(this, tv, tracks, player.getAudioTrack(), set).setOnDismissListener(d -> scheduleHide());
     }
 
     // ---------- faixa de áudio lembrada por filme ----------
@@ -3460,7 +3448,6 @@ public class PlayerActivity extends Activity {
     private boolean extraLoading = false, focusLangNext = false;
     /** as inglesas dos addons (a fonte da tradução); null = a procura ainda não acabou */
     private java.util.List<SubtitleSync.Found> trEnglish;
-    private final ArrayList<TextView> panelLangViews = new ArrayList<>();
 
     private String subLangKey() { return metaId == null ? null : TrackMemory.subLangKey(EpisodeFlow.seriesIdOf(metaId)); }
 
@@ -3680,55 +3667,6 @@ public class PlayerActivity extends Activity {
         closeSubPanel();
         openSubPanel();
         if (panelScroll != null) { final android.widget.ScrollView s = panelScroll; s.post(() -> s.scrollTo(0, y)); }
-    }
-
-    private void stylePill(TextView v, boolean sel) {
-        GradientDrawable g = new GradientDrawable();
-        g.setCornerRadius(dp(14));
-        g.setColor(sel ? 0x33E50914 : 0x14FFFFFF);
-        boolean foc = v.hasFocus();
-        g.setStroke(dp(foc ? 3 : 1), foc ? 0xFFFFFFFF : sel ? PlayerUi.RED : 0x1FFFFFFF);
-        v.setBackground(g);
-        v.setTypeface(sel ? Typeface.DEFAULT_BOLD : Typeface.DEFAULT);
-    }
-
-    /** a linha «Língua: Português · English» no topo da lista do painel (mesmo estilo das linhas; a escolhida destacada) */
-    private void addLangRow() {
-        panelLangViews.clear();
-        // o áudio alemão pode ter mudado a língua depois de abrir: a que está em uso aparece sempre
-        if (!java.util.Arrays.asList(langChoices).contains(subLang)) { langChoices = java.util.Arrays.copyOf(langChoices, langChoices.length + 1); langChoices[langChoices.length - 1] = subLang; }
-        if (langChoices.length < 2) return;   // só há uma: não há nada para escolher
-        LinearLayout row = new LinearLayout(this);
-        row.setOrientation(LinearLayout.HORIZONTAL);
-        row.setGravity(Gravity.CENTER_VERTICAL);
-        TextView lab = text("Língua:", 13, false);
-        lab.setTextColor(0xFFA0A0A0);
-        lab.setPadding(dp(2), 0, dp(8), 0);
-        row.addView(lab, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-        for (int i = 0; i < langChoices.length; i++) {
-            final String lg = langChoices[i];
-            final TextView v = text("", 13, false);
-            v.setText(TrackMemory.langName(lg));
-            v.setGravity(Gravity.CENTER);
-            v.setSingleLine(true);
-            v.setPadding(dp(8), dp(8), dp(8), dp(8));
-            v.setMinimumHeight(dp(42));
-            v.setFocusable(true);
-            v.setClickable(true);
-            v.setContentDescription(TrackMemory.langName(lg));
-            final boolean sel = lg.equals(subLang);
-            v.setSelected(sel);
-            stylePill(v, sel);
-            v.setOnFocusChangeListener((x, has) -> stylePill(v, lg.equals(subLang)));
-            v.setOnClickListener(x -> switchSubLang(lg, true));
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
-            lp.leftMargin = i == 0 ? 0 : dp(6);
-            row.addView(v, lp);
-            panelLangViews.add(v);
-        }
-        LinearLayout.LayoutParams rlp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        rlp.bottomMargin = dp(6);
-        panelList.addView(row, rlp);
     }
 
     // ---------- legenda de addon de tradução por IA: em segundo plano, entra quando chegar ----------
@@ -4503,11 +4441,9 @@ public class PlayerActivity extends Activity {
     };
 
     private static final class PanelRow {
-        LinearLayout view;
-        View dot;
-        TextView label;
+        PageRow view;
         int id;
-        boolean sel, foc;
+        boolean sel;
     }
 
     private void openSubPanel() {
@@ -4529,7 +4465,7 @@ public class PlayerActivity extends Activity {
         if (cur == null && !panelRows.isEmpty()) cur = panelRows.get(0);
         if (focusLangNext) {   // depois de mudar a língua o foco fica na linha «Língua» (na TV o comando continua ali)
             focusLangNext = false;
-            for (TextView v : panelLangViews) if (v.isSelected()) { v.requestFocus(); cur = null; }
+            for (PageRow v : pageLangs) if (v.getTag().equals(subLang)) { v.requestFocus(); cur = null; }
         }
         if (cur != null) {
             final View cv = cur.view;
@@ -4649,233 +4585,191 @@ public class PlayerActivity extends Activity {
         return sb.append(")").toString();
     }
 
-    private void styleRow(PanelRow r) {
-        GradientDrawable g = new GradientDrawable();
-        g.setCornerRadius(dp(14));
-        g.setColor(r.sel ? 0x33E50914 : 0x14FFFFFF);
-        g.setStroke(dp(r.foc ? 3 : 1), r.foc ? 0xFFFFFFFF : r.sel ? PlayerUi.RED : 0x1FFFFFFF);
-        r.view.setBackground(g);
-        GradientDrawable d = new GradientDrawable();
-        d.setShape(GradientDrawable.OVAL);
-        if (r.sel) d.setColor(PlayerUi.RED); else { d.setColor(0x00000000); d.setStroke(dp(2), 0x80FFFFFF); }
-        r.dot.setBackground(d);
-        r.label.setTypeface(r.sel ? Typeface.DEFAULT_BOLD : Typeface.DEFAULT);
+    private void refreshAuto() { panelAuto.setAlpha(panelAuto.isEnabled() ? 1f : 0.45f); }
+
+    /** porque é que a lista da língua escolhida está vazia */
+    private String noSubsText() {
+        boolean otherNone = !TrackMemory.LANG_PT.equals(subLang);
+        return aiSubPending && !otherNone ? "A preparar a legenda traduzida por IA… pode demorar alguns minutos; o filme não espera." : trComing() ? "Não há legendas em " + TrackMemory.langInPt(subLang) + ". A traduzir do inglês…" : subsDownloaded && loadedLangs.contains(subLang) ? "Não há legendas em " + TrackMemory.langInPt(subLang) + " para este vídeo." : "A procurar legendas…";
     }
 
-    private void styleAuto() {
-        boolean on = panelAuto.isEnabled();
-        GradientDrawable g = new GradientDrawable();
-        g.setCornerRadius(dp(26));
-        g.setColor(!on ? 0x26FFFFFF : autoRunning ? 0x99E50914 : PlayerUi.RED);
-        boolean f = panelAuto.hasFocus();
-        g.setStroke(dp(f ? 3 : 1), f ? 0xFFFFFFFF : 0x2EFFFFFF);
-        panelAuto.setBackground(g);
-        panelAuto.setTextColor(on ? Color.WHITE : 0x99FFFFFF);
+    // ---------- a página das legendas: a língua à esquerda, as versões dela à direita, e em baixo o acerto do tempo ----------
+    private final ArrayList<PageRow> pageLangs = new ArrayList<>();
+
+    private TextView pageText(String s, int sp, int color) {
+        TextView t = new TextView(this);
+        t.setText(Textos.t(s));
+        t.setTextSize(TypedValue.COMPLEX_UNIT_SP, sp);
+        t.setTextColor(color);
+        PlayerUi.weight(t, 500);
+        return t;
+    }
+
+    private LinearLayout pageColumn(LinearLayout cols, String head, LinearLayout.LayoutParams lp) {
+        LinearLayout col = new LinearLayout(this);
+        col.setOrientation(LinearLayout.VERTICAL);
+        TextView h = pageText(head, 16, 0xFF9C9CA8);
+        h.setPadding(dp(18), 0, 0, dp(10));
+        col.addView(h);
+        android.widget.ScrollView sv = new android.widget.ScrollView(this);
+        sv.setFocusable(false);
+        sv.setVerticalScrollBarEnabled(false);
+        LinearLayout list = new LinearLayout(this);
+        list.setOrientation(LinearLayout.VERTICAL);
+        sv.addView(list);
+        col.addView(sv, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
+        cols.addView(col, lp);
+        panelScroll = sv;
+        return list;
+    }
+
+    private PageRow pageTrack(LinearLayout list, final int id, String name, String side) {
+        PanelRow r = new PanelRow();
+        PageRow v = new PageRow(this, tv, Textos.t(name), Textos.t(side), false);
+        r.id = id;
+        r.view = v;
+        v.setOnClickListener(x -> pickPanelTrack(id));
+        list.addView(v, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(46)));
+        panelRows.add(r);
+        return v;
     }
 
     private void buildSubPanel() {
-        final int sw = getResources().getDisplayMetrics().widthPixels, sh = getResources().getDisplayMetrics().heightPixels;
-        final int cardW = Math.min(sw - dp(48), dp(820)), cardH = Math.min(dp(tv ? 380 : 340), sh - dp(24));
-        final int stepSp = cardW < dp(700) ? 11 : 13;
         subPanel = new FrameLayout(this);
-        subPanel.setBackgroundColor(0xB8000000);
+        subPanel.setBackgroundColor(0xDE0A0A0E);
         subPanel.setClickable(true);
-        subPanel.setOnClickListener(v -> closeSubPanel());
+        LinearLayout page = new LinearLayout(this);
+        page.setOrientation(LinearLayout.VERTICAL);
+        FrameLayout.LayoutParams pl = match();
+        final int sw = getResources().getDisplayMetrics().widthPixels, side = dp(tv ? 104 : sw < dp(700) ? 28 : 56);
+        pl.setMargins(side, dp(tv ? 48 : 20), side, dp(tv ? 42 : 14));
+        subPanel.addView(page, pl);
 
-        LinearLayout card = new LinearLayout(this);
-        card.setOrientation(LinearLayout.VERTICAL);
-        card.setPadding(dp(18), dp(12), dp(18), dp(14));
-        GradientDrawable cb = new GradientDrawable();
-        cb.setColor(0xF2141416);
-        cb.setCornerRadius(dp(22));
-        cb.setStroke(dp(1), 0x2EFFFFFF);
-        card.setBackground(cb);
-        card.setClickable(true); // tocar dentro do cartão não fecha
-        subPanel.addView(card, new FrameLayout.LayoutParams(cardW, cardH, Gravity.CENTER));
+        LinearLayout cols = new LinearLayout(this);
+        page.addView(cols, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
+        panelRows.clear();
+        pageLangs.clear();
 
-        // cabeçalho
-        LinearLayout head = new LinearLayout(this);
-        head.setOrientation(LinearLayout.HORIZONTAL);
-        head.setGravity(Gravity.CENTER_VERTICAL);
-        TextView title = text("Legendas", 19, true);
-        title.setTypeface(PlayerUi.font(this, 600));
-        head.addView(title, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        // o áudio alemão pode ter mudado a língua depois de abrir: a que está em uso aparece sempre
+        if (!java.util.Arrays.asList(langChoices).contains(subLang)) { langChoices = java.util.Arrays.copyOf(langChoices, langChoices.length + 1); langChoices[langChoices.length - 1] = subLang; }
+        LinearLayout left = pageColumn(cols, "Língua", new LinearLayout.LayoutParams(dp(tv ? 250 : 200), ViewGroup.LayoutParams.MATCH_PARENT));
+        pageTrack(left, -1, "Desativado", "");
+        final ArrayList<Object[]> entries = subEntries();
+        // o inglês do vídeo tem a sua língua ao lado; só fica aqui se for o que está a dar
+        if (java.util.Arrays.asList(langChoices).contains(TrackMemory.LANG_EN) && !TrackMemory.LANG_EN.equals(subLang))
+            for (int i = entries.size() - 1; i >= 0; i--) if (String.valueOf(entries.get(i)[1]).startsWith(SubLang.ENGLISH) && (Integer) entries.get(i)[0] != panelTrack) entries.remove(i);
+        for (final String lg : langChoices) {
+            PageRow v = new PageRow(this, tv, TrackMemory.langName(lg), "", false);
+            v.setTag(lg);
+            v.setOnClickListener(x -> {
+                if (!lg.equals(subLang)) { switchSubLang(lg, true); return; }
+                if (panelTrack != -1) return;
+                for (Object[] e : entries) if ((Integer) e[0] != -1 && !String.valueOf(e[1]).contains("forçada")) { pickPanelTrack((Integer) e[0]); return; }   // estava desligada: volta a melhor desta língua
+            });
+            left.addView(v, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(46)));
+            pageLangs.add(v);
+        }
+
+        LinearLayout.LayoutParams rl = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f);
+        rl.leftMargin = dp(tv ? 46 : 28);
+        LinearLayout right = pageColumn(cols, "Versão", rl);
+        panelList = right;
+        ArrayList<String> names = new ArrayList<>();
+        for (Object[] e : entries) if ((Integer) e[0] != -1) names.add((String) e[1]);
+        java.util.List<String> shorts = TrackNames.versions(names, TrackMemory.langName(subLang));
+        int k = 0;
+        for (Object[] e : entries) if ((Integer) e[0] != -1) { pageTrack(right, (Integer) e[0], shorts.get(k), k == 0 && shorts.size() > 1 ? "a melhor" : ""); k++; }
+        if (k == 0) {
+            TextView none = pageText(noSubsText(), 18, 0xFFB4B4BE);
+            none.setPadding(dp(18), dp(8), dp(18), 0);
+            right.addView(none);
+        }
+
+        panelStatus = pageText("", 16, 0xFFC8C8C8);
+        panelStatus.setMaxLines(2);
+        panelStatus.setGravity(Gravity.BOTTOM);
+        panelStatus.setMinHeight(dp(42));
+        panelStatus.setPadding(dp(18), dp(4), dp(18), dp(12));
+        page.addView(panelStatus, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+
+        LinearLayout foot = new LinearLayout(this);
+        foot.setGravity(Gravity.CENTER_VERTICAL);
+        page.addView(foot, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(48)));
+        panelAuto = PageRow.button(this, tv, Textos.t("Acertar com o som"), false);
+        panelAuto.setOnClickListener(v -> onAutoClick());
+        LinearLayout acts = new LinearLayout(this);
+        acts.addView(panelAuto);
         if (canTranslate()) {
             boolean busy = tradutor.busy();
-            TextView tr = syncButton(busy ? "A traduzir…" : "Traduzir do inglês");
-            tr.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
-            tr.setPadding(dp(14), dp(5), dp(14), dp(5));
+            TextView tr = PageRow.button(this, tv, Textos.t(busy ? "A traduzir…" : "Traduzir do inglês"), false);
             if (busy) tr.setAlpha(0.6f);
             tr.setOnClickListener(v -> onTranslateClick());
-            LinearLayout.LayoutParams trl = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-            trl.rightMargin = dp(8);
-            head.addView(tr, trl);
+            LinearLayout.LayoutParams tl = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            tl.leftMargin = dp(10);
+            acts.addView(tr, tl);
         }
-        TextView report = syncButton("Reportar problema");
-        report.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
-        report.setPadding(dp(14), dp(5), dp(14), dp(5));
+        foot.addView(acts, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+
+        // em cima à direita: reportar e, com o dedo, fechar (na TV é o Voltar)
+        LinearLayout corner = new LinearLayout(this);
+        final TextView report = PageRow.button(this, tv, Textos.t("Reportar problema"), true);
         report.setOnClickListener(v -> reportProblem(report));
-        LinearLayout.LayoutParams rpl = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        rpl.rightMargin = dp(8);
-        head.addView(report, rpl);
-        if (tv) {   // só na TV: o dono compara os dois motores no aparelho real
-            TextView mot = syncButton("Motor: Fire TV / VLC (agora: " + ("exo".equals(player.name()) ? "Fire TV" : "VLC") + ")");
-            mot.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
-            mot.setPadding(dp(14), dp(5), dp(14), dp(5));
-            mot.setOnClickListener(v -> toggleMotor());
-            LinearLayout.LayoutParams mtl = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-            mtl.rightMargin = dp(8);
-            head.addView(mot, mtl);
+        corner.addView(report);
+        if (!tv) {
+            TextView x = PageRow.button(this, false, "✕", false);
+            x.setPadding(0, 0, 0, 0);
+            x.setContentDescription(Textos.t("Fechar"));
+            x.setOnClickListener(v -> closeSubPanel());
+            corner.addView(x, new LinearLayout.LayoutParams(dp(48), dp(48)));
         }
-        // sem o botão «Detalhes» (pedido do dono); os detalhes do motor continuam no toque longo da linha de estado
-        TextView close = syncButton("Fechar");
-        close.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
-        close.setPadding(dp(14), dp(5), dp(14), dp(5));
-        close.setOnClickListener(v -> closeSubPanel());
-        head.addView(close);
-        card.addView(head);
+        FrameLayout.LayoutParams cl = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(48), Gravity.TOP | Gravity.END);
+        cl.setMargins(0, dp(tv ? 24 : 6), tv ? side : dp(16), 0);
+        subPanel.addView(corner, cl);
 
-        LinearLayout body = new LinearLayout(this);
-        body.setOrientation(LinearLayout.HORIZONTAL);
-        LinearLayout.LayoutParams bodyLp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f);
-        bodyLp.topMargin = dp(8);
-        card.addView(body, bodyLp);
-
-        // esquerda: lista das legendas
-        android.widget.ScrollView sv = new android.widget.ScrollView(this);
-        panelScroll = sv;
-        sv.setFocusable(false);
-        sv.setVerticalScrollBarEnabled(false);
-        sv.setClipToPadding(false);
-        sv.setPadding(dp(3), dp(3), dp(3), dp(3)); // o contorno de foco (3 dp) não é cortado
-        panelList = new LinearLayout(this);
-        panelList.setOrientation(LinearLayout.VERTICAL);
-        sv.addView(panelList, new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-        body.addView(sv, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 0.9f));
-
-        addLangRow();   // «Língua: <a do perfil> · English» no topo
-        ArrayList<Object[]> entries = subEntries();
-        panelRows.clear();
-        for (Object[] en : entries) {
-            final PanelRow r = new PanelRow();
-            r.id = (Integer) en[0];
-            r.view = new LinearLayout(this);
-            r.view.setOrientation(LinearLayout.HORIZONTAL);
-            r.view.setGravity(Gravity.CENTER_VERTICAL);
-            r.view.setPadding(dp(12), dp(8), dp(12), dp(8));
-            r.view.setMinimumHeight(dp(42));
-            r.view.setFocusable(true);
-            r.view.setClickable(true);
-            r.dot = new View(this);
-            LinearLayout.LayoutParams dlp = new LinearLayout.LayoutParams(dp(11), dp(11));
-            dlp.rightMargin = dp(10);
-            r.view.addView(r.dot, dlp);
-            r.label = text((String) en[1], 14, false);
-            r.label.setMaxLines(2);
-            r.label.setEllipsize(android.text.TextUtils.TruncateAt.END);
-            r.view.addView(r.label, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-            r.view.setOnFocusChangeListener((v, has) -> { r.foc = has; styleRow(r); });
-            r.view.setOnClickListener(v -> pickPanelTrack(r.id));
-            LinearLayout.LayoutParams rlp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-            rlp.bottomMargin = dp(6);
-            panelList.addView(r.view, rlp);
-            panelRows.add(r);
-        }
-        if (panelPtRows <= 0) {
-            boolean otherNone = !TrackMemory.LANG_PT.equals(subLang);
-            TextView none = text(aiSubPending && !otherNone ? "A preparar a legenda traduzida por IA… pode demorar alguns minutos; o filme não espera." : trComing() ? "Não há legendas em " + TrackMemory.langInPt(subLang) + ". A traduzir do inglês…" : subsDownloaded && loadedLangs.contains(subLang) ? "Não há legendas em " + TrackMemory.langInPt(subLang) + " para este vídeo." : "A procurar legendas…", 13, false);
-            none.setTextColor(0xFFA0A0A0);
-            none.setPadding(dp(4), dp(6), dp(4), 0);
-            panelList.addView(none);
-        }
-
-        // direita: sincronização automática + ajuste manual
-        LinearLayout right = new LinearLayout(this);
-        right.setOrientation(LinearLayout.VERTICAL);
-        LinearLayout.LayoutParams rightLp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1.35f);
-        rightLp.leftMargin = dp(16);
-        body.addView(right, rightLp);
-
-        panelAuto = new TextView(this);
-        panelAuto.setText(Textos.t("Sincronizar automaticamente"));
-        panelAuto.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
-        panelAuto.setTypeface(Typeface.DEFAULT_BOLD);
-        panelAuto.setGravity(Gravity.CENTER);
-        panelAuto.setSingleLine(true);
-        panelAuto.setPadding(dp(14), dp(12), dp(14), dp(12));
-        panelAuto.setFocusable(true);
-        panelAuto.setClickable(true);
-        panelAuto.setOnFocusChangeListener((v, has) -> styleAuto());
-        panelAuto.setOnClickListener(v -> onAutoClick());
-        right.addView(panelAuto, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-
-        panelStatus = text("", 12, false);
-        panelStatus.setTextColor(0xFFC8C8C8);
-        panelStatus.setGravity(Gravity.CENTER);
-        panelStatus.setMinLines(2);
-        panelStatus.setPadding(dp(4), dp(6), dp(4), dp(6));
-        panelStatus.setOnLongClickListener(v -> { showDetails(); return true; });   // toque longo na linha de estado = os detalhes do motor (para diagnóstico)
-        right.addView(panelStatus, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-
-        View line = new View(this);
-        line.setBackgroundColor(0x1FFFFFFF);
-        LinearLayout.LayoutParams llp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(1));
-        llp.topMargin = dp(2); llp.bottomMargin = dp(6);
-        right.addView(line, llp);
-
-        FrameLayout manualHead = new FrameLayout(this);
-        TextView mt = text("Ajuste manual", 14, true);
-        manualHead.addView(mt, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.START | Gravity.CENTER_VERTICAL));
-        panelValue = text(delayLabel(), 18, true);
+        // o tempo: um toque = 0,1 s, segurar anda cada vez mais depressa; «Repor» só aparece quando há o que repor
+        final TextView reset = PageRow.button(this, tv, Textos.t("Repor"), true);
+        foot.addView(reset);
+        if (tv || sw >= dp(700)) foot.addView(pageText("Tempo", 16, 0xFF9C9CA8));
+        panelValue = pageText(delayLabel(), 20, Color.WHITE);
+        PlayerUi.weight(panelValue, 600);
         panelValue.setGravity(Gravity.CENTER);
-        TextView reset = syncButton("Repor");
-        reset.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
-        reset.setPadding(dp(12), dp(3), dp(12), dp(3));
-        reset.setOnClickListener(v -> changeSubDelay(0, true, panelValue));
-        manualHead.addView(reset, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.END | Gravity.CENTER_VERTICAL));
-        right.addView(manualHead, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-        // atraso positivo = a legenda aparece MAIS TARDE (setSpuDelay do libVLC)
-        TextView hint = text("− legenda mais cedo  ·  + legenda mais tarde", 11, false);
-        hint.setTextColor(0xFFA0A0A0);
-        hint.setPadding(0, dp(2), 0, dp(6));
-        right.addView(hint);
-
-        LinearLayout steps = new LinearLayout(this);
-        steps.setOrientation(LinearLayout.HORIZONTAL);
-        steps.setGravity(Gravity.CENTER_VERTICAL);
-        steps.setClipChildren(false);
-        TextView[] neg = {stepButton("−5 s", -5000, panelValue), stepButton("−1 s", -1000, panelValue), stepButton("−0,5", -500, panelValue), stepButton("−0,1", -100, panelValue)};
-        TextView[] pos = {stepButton("+0,1", 100, panelValue), stepButton("+0,5", 500, panelValue), stepButton("+1 s", 1000, panelValue), stepButton("+5 s", 5000, panelValue)};
-        for (TextView b : neg) addStep(steps, b, stepSp);
-        LinearLayout.LayoutParams vlp = new LinearLayout.LayoutParams(dp(cardW < dp(700) ? 62 : 76), ViewGroup.LayoutParams.WRAP_CONTENT);
-        steps.addView(panelValue, vlp);
-        for (TextView b : pos) addStep(steps, b, stepSp);
-        right.addView(steps, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-        TextView hold = text("Segure um botão para repetir.", 11, false);
-        hold.setTextColor(0xFF8A8A8A);
-        hold.setPadding(0, dp(6), 0, 0);
-        right.addView(hold);
+        final TextView minus = pageStep("−", "Legenda mais cedo", -100), plus = pageStep("+", "Legenda mais tarde", 100);
+        LinearLayout.LayoutParams sl = new LinearLayout.LayoutParams(dp(48), dp(48));
+        sl.leftMargin = dp(12);
+        foot.addView(minus, sl);
+        foot.addView(panelValue, new LinearLayout.LayoutParams(dp(tv ? 92 : 78), ViewGroup.LayoutParams.WRAP_CONTENT));
+        foot.addView(plus, new LinearLayout.LayoutParams(dp(48), dp(48)));
+        reset.setOnClickListener(v -> { minus.requestFocus(); changeSubDelay(0, true, panelValue); });
+        reset.setVisibility(subDelayMs == 0 ? View.INVISIBLE : View.VISIBLE);
+        panelValue.addTextChangedListener(new android.text.TextWatcher() {
+            @Override public void beforeTextChanged(CharSequence s, int a, int b, int c) {}
+            @Override public void onTextChanged(CharSequence s, int a, int b, int c) {}
+            @Override public void afterTextChanged(android.text.Editable e) { reset.setVisibility(subDelayMs == 0 && !reset.hasFocus() ? View.INVISIBLE : View.VISIBLE); }
+        });
     }
 
-    private void addStep(LinearLayout row, TextView b, int sp) {
-        b.setTextSize(TypedValue.COMPLEX_UNIT_SP, sp);
-        b.setPadding(dp(2), dp(10), dp(2), dp(10));
-        b.setSingleLine(true);
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
-        lp.setMargins(dp(3), dp(2), dp(3), dp(2));
-        row.addView(b, lp);
+    private TextView pageStep(String sign, String says, int ms) {
+        final TextView b = stepButton(sign, ms, panelValue), look = PageRow.button(this, tv, sign, false);
+        b.setTextSize(TypedValue.COMPLEX_UNIT_SP, 22);
+        b.setPadding(0, 0, 0, 0);
+        b.setTypeface(look.getTypeface());
+        b.setContentDescription(Textos.t(says));
+        b.setBackground(PageRow.pill(0x21FFFFFF, dp(24)));
+        b.setOnFocusChangeListener((v, has) -> { b.setBackground(PageRow.pill(has ? Color.WHITE : 0x21FFFFFF, dp(24))); b.setTextColor(has ? 0xFF0B0B0F : Color.WHITE); });
+        return b;
     }
 
     /** marca a faixa atual, o atraso e o estado do botão automático */
     private void refreshSubPanel() {
         if (!subPanelOpen || panelAuto == null) return;
-        for (PanelRow r : panelRows) { r.sel = r.id == panelTrack; styleRow(r); }
+        for (PanelRow r : panelRows) { r.sel = r.id == panelTrack; r.view.choose(r.sel); }
+        for (PageRow v : pageLangs) v.choose(panelTrack != -1 && v.getTag().equals(subLang));
         if (panelValue != null) panelValue.setText(Textos.t(delayLabel()));
         SubtitleSync.Cand a = activeCand();
         boolean can = a != null && a.text != null;
         boolean any = panelTrack != -1;
         panelAuto.setEnabled(any); // desligar o botão durante a espera tiraria o foco do controle: o clique é que responde "já estou a sincronizar"
-        styleAuto();
+        refreshAuto();
         if (!autoRunning && !statusFixed) {
             String as = audioStatus;
             if (can && as != null) { panelStatus.setTextColor(toneColor(audioTone)); panelStatus.setText(Textos.t(as)); }
@@ -4993,7 +4887,7 @@ public class PlayerActivity extends Activity {
         glog("sincronização: toque #" + autoAttempts + " faixa=" + track + " atraso=" + subDelayMs + " ms (sempre analisa de novo; limite " + autoBudgetMs / 1000 + " s)");
         ui.removeCallbacks(autoTickRun);
         ui.postDelayed(autoTickRun, 1000);
-        if (panelAuto != null) styleAuto();
+        if (panelAuto != null) refreshAuto();
         showAutoProgress();
         SubtitleSync.Cand a = candForTrack(track, player.getSpuTracks());
         if (a != null && a.text != null) beginAnalysis(a, track, gen);
@@ -5025,11 +4919,11 @@ public class PlayerActivity extends Activity {
             if (!subPanelOpen) { panelTrack = player.getSpuTrack(); openSubPanel(); }
             statusFixed = true;
             setAutoStatus(manual, 0xFFFFC857);
-            if (panelAuto != null) styleAuto();
+            if (panelAuto != null) refreshAuto();
             glog("painel do ajuste manual: aberto=" + subPanelOpen + " motivo=\"" + manual + "\" atraso=" + subDelayMs + " ms");
         } else {
             statusFixed = subPanelOpen;
-            if (subPanelOpen) { setAutoStatus(msg, 0xFF7BD88F); if (panelAuto != null) styleAuto(); }
+            if (subPanelOpen) { setAutoStatus(msg, 0xFF7BD88F); if (panelAuto != null) refreshAuto(); }
         }
     }
 
@@ -5410,29 +5304,6 @@ public class PlayerActivity extends Activity {
         long el = SystemClock.uptimeMillis() - since;
         int mult = el < 1500 ? 1 : el < 3000 ? 3 : el < 5000 ? 10 : 30;
         changeSubDelay(deltaMs * mult, false, value);
-    }
-
-    private interface TrackSetter { void set(int id); }
-
-    private void pickTrack(String title, Engine.Track[] tracks, int current, TrackSetter setter) {
-        ui.removeCallbacks(hideControls);
-        if (tracks == null || tracks.length == 0) {
-            new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                    .setTitle(Textos.t(title)).setMessage(Textos.t("Este vídeo não tem opções de " + title.toLowerCase(Locale.ROOT) + "."))
-                    .setPositiveButton("OK", null).show();
-            return;
-        }
-        String[] names = new String[tracks.length];
-        int checked = -1;
-        for (int i = 0; i < tracks.length; i++) {
-            names[i] = tracks[i].id == -1 ? Textos.t("Desativado") : tracks[i].name;
-            if (tracks[i].id == current) checked = i;
-        }
-        new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                .setTitle(Textos.t(title))
-                .setSingleChoiceItems(names, checked, (d, which) -> { setter.set(tracks[which].id); d.dismiss(); scheduleHide(); })
-                .setNegativeButton(Textos.t("Cancelar"), null)
-                .show();
     }
 
     private void setControlsVisible(boolean show) {
