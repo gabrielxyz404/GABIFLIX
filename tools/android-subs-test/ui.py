@@ -45,5 +45,6 @@ elif mode == 'nav':
         print('DPAD_DOWN' if t[2] > f[2] else 'DPAD_UP'); sys.exit(0)
     if f[0].lower() == t[0].lower() and f[1] == t[1] and f[2] == t[2]: print('HERE'); sys.exit(0)
     dx, dy = t[1] - f[1], t[2] - f[2]
-    if abs(dy) > 8 and (abs(dy) >= abs(dx) * 0.6 or f[7] < t[1] < f[8]):   # por baixo de uma linha larga já não é preciso andar para o lado print('DPAD_DOWN' if dy > 0 else 'DPAD_UP')
+    # por baixo de uma linha larga já não é preciso andar para o lado
+    if abs(dy) > 8 and (abs(dy) >= abs(dx) * 0.6 or f[7] < t[1] < f[8]): print('DPAD_DOWN' if dy > 0 else 'DPAD_UP')
     else: print('DPAD_RIGHT' if dx > 0 else 'DPAD_LEFT')
