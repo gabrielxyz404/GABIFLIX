@@ -3,7 +3,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 OUT="${TMPDIR:-/tmp}/aisubs-test"
-swiftc Sources/HttpGet.swift Sources/AiSubs.swift Sources/SubtitleAddons.swift Sources/SubSync.swift Sources/SubAlign.swift Sources/SubtitlePre.swift Sources/SourceVersion.swift Sources/SubText.swift tests/stubs/AudioPtVariantStub.swift tests/aisubs/main.swift -o "$OUT"
+swiftc Sources/HttpGet.swift Sources/AiSubs.swift Sources/SubtitleAddons.swift Sources/SubSync.swift Sources/EpisodeFlow.swift Sources/SubAlign.swift Sources/SubtitlePre.swift Sources/SourceVersion.swift Sources/SubText.swift tests/stubs/AudioPtVariantStub.swift tests/aisubs/main.swift -o "$OUT"
 python3 ../tools/player/aisim.py 11556 &
 SP=$!
 trap 'kill $SP 2>/dev/null || true' EXIT
