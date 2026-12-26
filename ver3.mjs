@@ -1,0 +1,4 @@
+import {readFileSync as R} from 'node:fs';
+const b=x=>x.replace(/%/g,'%25').replace(/\n/g,'%0A'),J=f=>JSON.parse(R('data/'+f)).metas;
+for(const m of ['marvel','natgeo']){const a=J(`disney-${m}.json`),mv=J(`disney-${m}-movie.json`),s=J(`disney-${m}-series.json`);const bad=a.filter(x=>!x.id||!x.name||!x.poster||!x.releaseInfo||Object.keys(x).some(k=>/^_(cm|w|vt|g)$/.test(k)));const d=a.length-new Set(a.map(x=>x.id)).size;
+const L=a.map(x=>x.name+' '+(x.releaseInfo||'').slice(2)+(x.type=='series'?'s':''));let p='',k=0;console.log(`::notice::${m} 0 ${a.length} total, ${mv.length} filmes, ${s.length} series, maus ${bad.length} ${b(JSON.stringify(bad.slice(0,3)))}, repetidos ${d}`);for(const x of L){if((p+x).length>3500){console.log(`::notice::${m} ${++k} ${b(p)}`);p=''}p+=x+' | '}console.log(`::notice::${m} ${++k} ${b(p)}`)}

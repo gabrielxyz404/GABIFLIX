@@ -1,0 +1,21 @@
+name: Ensaio de uma prova (não publica nada)
+on:
+  push:
+    branches: ['imagens-run-**']
+permissions:
+  contents: read
+jobs:
+  prova:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: |
+          node tools/build-marcas.mjs > saida.txt 2>&1 || true
+          tail -30 saida.txt | cut -c1-300 | sed ':a;N;$!ba;s/%/%25/g;s/\n/%0A/g;s/^/::notice::0 /'
+          node ver3.mjs
+          node tools/build-search-index.mjs; node tools/build-filas.mjs || true
+          for i in 1; do node --test tools/filas-test/filas.test.mjs 2>&1 | grep -E "^# (pass|fail)" | sed 's/^/::notice::9 /'; done
