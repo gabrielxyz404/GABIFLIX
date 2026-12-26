@@ -83,7 +83,6 @@ final class TvTeclasTeste {
                     final Activity x2 = a;
                     x2.runOnUiThread(() -> Log.i("GFTECLAS", "fim|" + prova + "|" + onde(x2) + "|" + nome(x2)));
                     SystemClock.sleep(200);
-                    agora = "";
                 }
                 Log.i("GFTECLAS", "acabou");
             } catch (Throwable e) { Log.i("GFTECLAS", "erro|" + e); Log.i("GFTECLAS", "acabou"); }

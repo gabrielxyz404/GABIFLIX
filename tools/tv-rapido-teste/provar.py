@@ -26,9 +26,9 @@ for nome, onde, teclas, quer, ordem in P:
         adb('shell', 'am', 'force-stop', PKG); adb('shell', f'mkdir -p {F}'); adb('push', '/tmp/gf-teclas', f'{F}/gf-teclas'); adb('shell', f'chown {dono}:{dono} {F} {F}/gf-teclas; chmod 666 {F}/gf-teclas; restorecon -R {F}')
         adb('shell', 'input', 'keyevent', 'DPAD_RIGHT'); adb('logcat', '-c'); adb('shell', 'am', 'start', '-n', f'{PKG}/.tv.TvHomeActivity', '--es', 'gfTestScreen', f'catalog:{onde}')
         t0 = time.time(); log = ''
-        while time.time() - t0 < 75 and 'acabou' not in log: time.sleep(2); log = adb('logcat', '-d', '-s', 'GFTECLAS:I', 'AndroidRuntime:E')
-        if 'fim|' in log: break
-    ev = [l.split('GFTECLAS', 1)[1].split(':', 1)[1].strip() for l in log.splitlines() if 'GFTECLAS' in l]
+        while time.time() - t0 < 75 and f'fim|{nome}|' not in log: time.sleep(2); log = adb('logcat', '-d', '-s', 'GFTECLAS:I', 'AndroidRuntime:E')
+        if f'fim|{nome}|' in log: break
+    ev = [l.split('GFTECLAS', 1)[1].split(':', 1)[1].strip() for l in log.splitlines() if 'GFTECLAS' in l and f'|{nome}|' in l]
     fim = next((x.split('|') for x in ev if x.startswith('fim|')), ['', '', 'sem resposta ' + ' '.join(ev[-2:]), '']); focos = [x.split('|')[2:4] for x in ev if x.startswith('foco|')]; fichas = [x.split('|')[2] for x in ev if x.startswith('ficha|')]
     ps = [f[0] for f in focos]; probs = []; f = fim[2]
     m = re.match(r'f(\d+)c(\d+)', f); g = re.match(r'g(\d+)', f)
