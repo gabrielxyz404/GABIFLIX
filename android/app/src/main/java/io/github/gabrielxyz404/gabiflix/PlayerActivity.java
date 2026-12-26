@@ -758,7 +758,7 @@ public class PlayerActivity extends Activity {
             if (c != ovCand) {
                 ovCand = c;
                 ovCues = null;
-                ovShown = null;
+                if (ovShown != null) { ovShown = null; subOverlay.setVisibility(View.GONE); glog("legenda do app: a faixa mudou, a fala à vista saiu"); }
             }
             if (ovCues == null && c != null && c.text != null) {
                 ovCues = ovCache.get(c);

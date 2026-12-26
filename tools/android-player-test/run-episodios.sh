@@ -64,6 +64,14 @@ if [ "$P" = tv ]; then adb shell input keyevent DPAD_CENTER; else xy=$(dump | py
 sleep 3; say "0: salto: $(glog | grep 'saltar abertura/resumo' | tail -1 | sed 's/.*saltar/saltar/')"
 finish_case 0
 
+# ---------- L) desativar as legendas com uma fala à vista: ela sai ----------
+start_server; open_ep ep1.mp4 series ttep01:1:1 1
+sleep 14; tst seek 100; sleep 5
+for k in 1 2 3 4 5 6 7 8; do n=$(glog | grep 'legenda do app: tempo' | tail -1); echo "$n" | grep -q '(nada)' || break; sleep 0.4; done
+snap L-antes; tst track -1; sleep 2; snap L-desativada
+say "L: legenda desativada com uma fala à vista: a fala saiu $(has 'a fala à vista saiu') vez(es) (1 = certo)"
+finish_case L
+
 # ---------- A) o episódio 1 chega aos créditos: cartão e passa sozinho para o 2 ----------
 start_server; open_ep ep1.mp4 series ttep01:1:1 1
 seek255
