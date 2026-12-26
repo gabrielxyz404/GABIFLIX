@@ -63,6 +63,16 @@ abre() { start_server; adb shell am force-stop $PKG; sleep 1; adb logcat -c; adb
   waitlog "primeiro_quadro" 40; sleep 8; }
 adb shell pm clear $PKG >/dev/null
 
+if [ -n "$SO7" ]; then   # ramo pip-run-so7*: só o botão com a app por trás, muitas vezes, com o estado das tarefas
+  for n in 1 2 3 4 5 6 7 8; do
+    [ $((n % 2)) = 0 ] && { adb shell input keyevent HOME; sleep 2; }
+    abre ep1.mp4 movie tt0000009; say "--- $n antes: $(adb shell dumpsys activity activities | tr -d '\r' | grep -E '^ *\* Hist|topResumed' | sed 's/  */ /g' | cut -c1-120 | tr '\n' '|')"
+    tst pip; sleep 4; say "$n depois: $(adb shell dumpsys activity activities | tr -d '\r' | grep -E '^ *\* Hist|topResumed' | sed 's/  */ /g' | cut -c1-120 | tr '\n' '|')"
+    ok "$n botão: janela pequena por cima da app" $(( $(ispip) * $(adb shell dumpsys activity activities | grep -i "resumedactivity" | grep -c -m1 MainActivity) ))
+  done
+  adb logcat -d | grep -iE 'ActivityTaskManager|lowmemory|am_|has died' | tail -200 > $OUT/sistema.txt
+  exit 0
+fi
 # 1) o botão no canto
 abre ep1.mp4 movie tt0000009
 adb shell input tap 700 500; sleep 1; snap 1-botao
