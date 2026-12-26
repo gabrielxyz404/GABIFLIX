@@ -1,7 +1,6 @@
 package io.github.gabrielxyz404.gabiflix;
 
 import android.app.Activity;
-import android.app.AlertDialog;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.graphics.Color;
@@ -1134,6 +1133,7 @@ public class PlayerActivity extends Activity {
                             if (cmd.equals("seek")) player.setTime(Long.parseLong(val) * 1000L);
                             else if (cmd.equals("delay")) { userEdits++; setSubDelay(Integer.parseInt(val), panelValue); }
                             else if (cmd.equals("painel")) openSubPanel();   // só nos testes: abre o painel de legendas (capturas do ajuste de ±0,1 s)
+                            else if (cmd.equals("audio")) chooseAudio();   // só nos testes: abre a página do áudio
                             else if (cmd.equals("sync")) startAutoSync(player.getSpuTrack(), false);   // só nos testes: o mesmo toque do botão, sem passar pelo painel
                             else if (cmd.equals("panelstate")) glog("painel do ajuste manual: aberto=" + subPanelOpen + " estado=\"" + (panelStatus == null ? "" : panelStatus.getText()) + "\" atraso=" + subDelayMs + " ms");
                             else if (cmd.equals("embstate")) glog("embutidas lidas: " + embVirtual.keySet() + " faixaAtiva=" + player.getSpuTrack() + " legendaApp=" + (candForTrack(player.getSpuTrack(), player.getSpuTracks()) != null) + " rodando=" + autoRunning);
