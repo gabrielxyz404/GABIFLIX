@@ -5,9 +5,10 @@ Quem escreve «homem aranha», «spider man» ou «uomo ragno» tem de ver os me
 aqui juntam-se, da Wikidata (CC0, sem chave), os nomes de cada título em português, inglês, espanhol, francês, alemão e italiano, e os das sagas e
 personagens a que pertence.
 
-Formato: {"v":1,"em":"AAAA-MM-DD","n":{"tt…":"nome|nome"},"g":[[["spider man","homem aranha",…],["tt…",…]],…]}
+Formato: {"v":1,"em":"AAAA-MM-DD","n":{"tt…":"nome|nome"},"g":[[["spider man","homem aranha",…],["peter parker",…],["tt…",…]],…]}
   n: só os nomes que o índice ainda não tem, já normalizados (minúsculas, sem acentos nem pontuação)
-  g: sagas e personagens. 1.º termo = o inglês, que é o que se pede aos serviços de fora; depois os outros nomes. Os códigos são os títulos da saga (vazio nas personagens)
+  g: sagas e personagens: [nomes, alcunhas, códigos]. 1.º nome = o inglês, que é o que se pede aos serviços de fora; depois o nome nas outras línguas.
+     As alcunhas («007», «Peter Parker») só servem para reconhecer o que se escreveu, nunca para procurar títulos. Os códigos são os títulos da saga (vazio nas personagens)
 
 Uso: python3 tools/build-nomes-pesquisa.py [--forcar]   (sem --forcar só refaz uma vez por dia; se a Wikidata falhar fica o ficheiro anterior)"""
 import collections, datetime, json, os, re, sys, time, unicodedata, urllib.parse, urllib.request
@@ -73,7 +74,9 @@ Q_SAGAS = 'SELECT ?i ?s ?p WHERE { VALUES ?i { @@ } ?f wdt:P345 ?i . { ?f wdt:P1
 Q_TERMOS = f'SELECT ?s ?l ?t WHERE {{ VALUES ?s {{ @@ }} {{ ?s rdfs:label ?l . BIND("l" AS ?t) }} UNION {{ ?s skos:altLabel ?l . BIND("a" AS ?t) }} FILTER(LANG(?l) IN ({FL})) }}'
 # «filme série de X», «franquia X»: a saga chama-se X
 SAGA = re.compile(r"^(?:serie de (?:filmes|peliculas)(?: de| do| da)?|filmes? d[eoa]|franquia|franquicia(?: de)?|franchise|saga(?: de| di| d)?|serie(?: di film| de films| cinematografica)?(?: di| de)?|trilogia(?: de| di| do| da)?)\s+"
-                  r"|\s+(?:film series|movie series|series|filmreihe|serie de filmes|franchise|franquia|saga|film|films|filmes|media franchise|trilogy|trilogia|universe|filmserie|serie cinematografica|serie de peliculas|in film|fictional character)$")
+                  r"|\s+(?:film series|movie series|series|filmreihe|serie de filmes|franchise|franquia|saga|film|films|filmes|media franchise|trilogy|trilogia|filmserie|serie cinematografica|serie de peliculas|in film|fictional character)$")
+
+LISTA = re.compile(r"^(?:list of|\d+ (?:pm|greatest)|bbc s)\b|\b(?:telenovela|greatest films|filmography|animated features?)\b")
 
 
 def sem_saga(n):
@@ -106,30 +109,36 @@ def montar(idx, nomes, sagas, termos):
         en = norm(limpo(t["l"].get("en", "")))
         if saga: en = sem_saga(en)
         if not en: continue
-        ts, vis = [], set()
+        if LISTA.search(en): continue
+        ts, alc, vis = [], [], set()
+        pal = set(en.split())
         for k, x in enumerate([en] + rot + outros):
-            c = chave(x)
-            # os outros nomes (alcunhas) só com 5+ letras; «Peter Parker» fica, «PP» não
-            if not x or c in vis or len(c) < (3 if k <= len(rot) else 5) or len(x) > 45 or c.isdigit() and len(c) < 3: continue
-            vis.add(c); ts.append(x)
-        # quantos títulos do catálogo têm algum destes nomes: uma personagem que não dá nome a nada não serve
-        com = [tt for tt, n in todos.items() if any(f" {x} " in n for x in ts)] if len(d["ids"]) else []
-        # os nomes que contam: os rótulos, e as alcunhas que aparecem mesmo num título ou são de personagem conhecida
+            c, uma, rotulo = chave(x), " " not in x, k <= len(rot)
+            if not x or c in vis or len(c) < 2 or len(x) > 45: continue
+            if k:
+                if len(c) < (3 if rotulo else 5) and not re.fullmatch(r"\d{3}", c): continue
+                # uma palavra só: fora se é um bocado do próprio nome («dragons» em «how to train your dragon», «doctor»), e nas alcunhas só as sagas cujos títulos a trazem
+                if uma and any(x.startswith(w) or w.startswith(x) for w in pal if len(w) > 2) and " " in en: continue
+                if uma and not rotulo and x != "007" and not (saga and sum(f" {x} " in todos.get(tt, "") for tt in d["ids"]) >= 2): continue
+            vis.add(c); (ts if rotulo else alc).append(x)
+        if saga and "007" in " ".join(alc + ts).split() and "007" not in vis: alc.insert(0, "007")
+        com = [tt for tt, n in todos.items() if any(f" {x} " in n for x in ts)]
+        # uma personagem que não dá nome a nada não serve; uma saga precisa de dois títulos no catálogo
         if len(com) < 2 and not (saga and len(d["ids"]) >= 2): continue
-        if len(vis) < 1: continue
-        grupos.append({"s": s, "t": ts, "ids": sorted(d["ids"]) if saga else [], "n": len(com), "nr": 1 + len(rot)})
+        grupos.append({"s": s, "t": ts, "a": alc, "ids": sorted(d["ids"]) if saga else [], "n": len(com)})
     # o mesmo nome em dois grupos: fica no que tem mais títulos; grupos com o mesmo nome inglês juntam-se
     grupos.sort(key=lambda g: (-g["n"], g["s"]))
     por, out = {}, []
-    for g in grupos:
-        k = chave(g["t"][0]); dono = por.get(k)
-        if dono is None:
-            dono = {"t": [], "ids": set()}; out.append(dono)
-        for x in g["t"]:
-            c = chave(x)
-            if c not in por: por[c] = dono; dono["t"].append(x)
-        dono["ids"].update(g["ids"])
-    gs = [[g["t"][:14], sorted(g["ids"])] for g in out if g["t"] and (len(g["t"]) > 1 or g["ids"])]
+    for onde in ("t", "a"):   # os nomes primeiro: uma alcunha nunca tira o nome a outro grupo
+        for g in grupos:
+            if onde == "t":
+                dono = por.get(chave(g["t"][0]))
+                if dono is None: dono = {"t": [], "a": [], "ids": set()}; out.append(dono)
+                g["d"] = dono; dono["ids"].update(g["ids"])
+            for x in g[onde]:
+                c = chave(x)
+                if c not in por: por[c] = g["d"]; g["d"][onde].append(x)
+    gs = [[g["t"], g["a"][:8], sorted(g["ids"])] for g in out if g["t"] and (len(g["t"]) + len(g["a"]) > 1 or g["ids"])]
     return extra, gs
 
 
