@@ -580,5 +580,12 @@
 "{n} de {m}":"{n} von {m}",
 "Qualquer":"Beliebig",
 "Para começares":"Für den Anfang",
-"Escolhido para ti":"Für dich ausgesucht"
+"Escolhido para ti":"Für dich ausgesucht",
+"Português (Brasil)":"Portugiesisch (Brasilien)",
+"Japonês":"Japanisch",
+"Coreano":"Koreanisch",
+"Hindi":"Hindi",
+"Russo":"Russisch",
+"Várias línguas":"Mehrere Sprachen",
+"Sem fontes em {a}: mostram-se todas":"Keine Quellen auf {a}: alle werden gezeigt"
 };

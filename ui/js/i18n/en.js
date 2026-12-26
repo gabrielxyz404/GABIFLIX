@@ -573,5 +573,12 @@
 "{n} de {m}":"{n} of {m}",
 "Qualquer":"Any",
 "Para começares":"To get you started",
-"Escolhido para ti":"Picked for you"
+"Escolhido para ti":"Picked for you",
+"Português (Brasil)":"Portuguese (Brazil)",
+"Japonês":"Japanese",
+"Coreano":"Korean",
+"Hindi":"Hindi",
+"Russo":"Russian",
+"Várias línguas":"Several languages",
+"Sem fontes em {a}: mostram-se todas":"No sources in {a}: showing all"
 };

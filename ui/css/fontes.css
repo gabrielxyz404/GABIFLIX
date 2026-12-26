@@ -138,3 +138,15 @@ html[data-fp-app="mac"] .fp-fs-head { padding-top: 52px; }   /* por baixo dos bo
 .fp-fs-confirm-row { display: flex; gap: 12px; }
 .fp-fs-confirm-row button { flex: 1; height: 48px; border: 0; border-radius: 24px; font: inherit; font-size: 16px; font-weight: 700; cursor: pointer; background: rgba(255, 255, 255, .14); color: #F4F4F6; }
 .fp-fs-confirm-row button:focus-visible { outline: none; background: #F4F4F6; color: var(--fp-bg); box-shadow: 0 0 0 3px var(--fp-bg), 0 0 0 6px #fff; }
+
+/* filtro pela língua do áudio: uma fila que desliza, por baixo de «Tocar a melhor» */
+.fp-fs-aud { position: relative; z-index: 1; flex: none; display: flex; align-items: center; gap: 8px; padding: 4px var(--pad) 8px; overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.fp-fs-aud::-webkit-scrollbar { display: none; }
+.fp-fs-aud[hidden] { display: none; }
+.fp-fs-al { flex: none; margin-right: 4px; font-size: 14px; font-weight: 600; color: #A1A1AA; }
+.fp-fs-ac { position: relative; flex: none; height: 36px; padding: 0 14px; display: inline-flex; align-items: center; gap: 7px; border: 0; border-radius: 18px; background: rgba(255, 255, 255, .1); color: #F4F4F6; font: inherit; font-size: 14px; font-weight: 600; white-space: nowrap; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.fp-fs-ac::after { content: ""; position: absolute; inset: -4px 0; }   /* alvo de toque de 44 px */
+.fp-fs-ac i { font-style: normal; font-weight: 500; font-variant-numeric: tabular-nums; opacity: .6; }
+.fp-fs-ac.is-on { background: #F4F4F6; color: #0B0B0F; }
+.fp-fs-ac:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.fp-fs-an { flex: none; font-size: 13px; color: #E9C46A; }

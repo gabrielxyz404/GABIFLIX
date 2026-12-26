@@ -536,5 +536,13 @@
 "{n} de {m}":"{n} de {m}",
 "Qualquer":"Cualquiera",
 "Para começares":"Para empezar",
-"Escolhido para ti":"Elegido para ti"
+"Escolhido para ti":"Elegido para ti",
+"Todos":"Todos",
+"Português (Brasil)":"Portugués (Brasil)",
+"Japonês":"Japonés",
+"Coreano":"Coreano",
+"Hindi":"Hindi",
+"Russo":"Ruso",
+"Várias línguas":"Varios idiomas",
+"Sem fontes em {a}: mostram-se todas":"Sin fuentes en {a}: se muestran todas"
 };

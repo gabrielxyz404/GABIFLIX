@@ -74,17 +74,17 @@
         function choose(it, isBest) {
             if (confirmEl || asking) return;
             if (it.service !== 'RD') {
-                if (F.inUse(it)) dialog(FP.emUso.confirmText(), function () { o.onPick(it.st); }); else o.onPick(it.st);
+                if (F.inUse(it)) dialog(FP.emUso.confirmText(), function () { pickSt(it); }); else pickSt(it);
                 return;
             }
             asking = true;
             FP.emUso.fresh().then(function (s) {
                 asking = false; if (dead) return;
                 setUse(s);
-                if (!s.busy.RD) { o.onPick(it.st); return; }
+                if (!s.busy.RD) { pickSt(it); return; }
                 // «Tocar a melhor»: a informação nova pode ter posto outra à frente
-                var other = isBest ? F.best(Array.from(entries.values(), function (en) { return en.it; })) : null;
-                if (other && other.service !== 'RD' && !F.inUse(other)) o.onPick(other.st); else dialog(s.banner);
+                var other = isBest ? F.best(Array.from(entries.values(), function (en) { return en.it; }).filter(audOk)) : null;
+                if (other && other.service !== 'RD' && !F.inUse(other)) pickSt(other); else dialog(s.banner);
             });
         }
         // com «yes» é uma confirmação (Cancelar / Continuar); sem ele, só um aviso com «OK»
@@ -107,6 +107,46 @@
             box.addEventListener('click', function (e) { if (e.target === box) shut(); });
             no.focus();
         }
+        // ---------- filtro pela língua do áudio: «Todos» e só as línguas que estas fontes têm, com quantas são. A escolha fica para o perfil (e o leitor abre nessa língua) ----------
+        var AUD_K = 'fp.fsaud.' + ((FP.profiles && FP.profiles.id()) || ''), aud = String(FP.ls.get(AUD_K) || ''), audSig = '', audHave = {};
+        var NOME = { 'PT': 'Português', 'PT-BR': 'Português (Brasil)', 'EN': 'Inglês', 'DE': 'Alemão', 'FR': 'Francês', 'ES': 'Espanhol', 'IT': 'Italiano', 'JA': 'Japonês', 'KO': 'Coreano', 'HI': 'Hindi', 'RU': 'Russo', 'Multi': 'Várias línguas' };
+        var bar = el('div', 'fp-fs-aud'); bar.setAttribute('role', 'radiogroup'); bar.setAttribute('aria-label', FP.t('Língua do áudio')); bar.hidden = true; panel.appendChild(bar);
+        function audOk(it) { return !aud || it.langs.indexOf(aud) >= 0; }
+        function audSet(c) {
+            if (c === aud) return;
+            aud = c; audSig = ''; if (c) FP.ls.set(AUD_K, c); else FP.ls.del(AUD_K);
+            entries.forEach(function (en) { if (!audOk(en.it)) { if (en.node) { en.node.remove(); en.node = null; } en.ok = false; } });
+            hoverCard = touchCard = null; clearTimeout(sortT); sortPhase = 0; sortRaw = null; body.scrollTop = 0;
+            Object.keys(groupsBy).forEach(function (k) { groupsBy[k].row.classList.remove('is-sort'); groupsBy[k].row.scrollLeft = 0; });
+            if (lastRaw) { pending = lastRaw; schedule(); } drawAud();
+        }
+        // conta as fontes de cada língua (as que se mostram: 4K e 1080p); a escolhida fica sempre à vista enquanto se procura
+        function audCount(items, isDone) {
+            var h = {}; F.visible(items, isDone).forEach(function (it) { it.langs.forEach(function (c) { h[c] = (h[c] || 0) + 1; }); }); audHave = h;
+            if (isDone && aud && !h[aud]) { notFound = aud; aud = ''; } else if (aud) notFound = '';
+            drawAud();
+        }
+        var notFound = '';   // a língua guardada não existe neste título: mostram-se todas, e diz-se
+        function drawAud() {
+            var pref = F.audioPref(), rank = function (c) { return c === aud ? 0 : pref && (c.toLowerCase() === pref || (pref === 'pt' && c === 'PT-BR')) ? 1 : c === 'Multi' ? 3 : 2; };
+            var cs = Object.keys(audHave); if (aud && cs.indexOf(aud) < 0) cs.push(aud);
+            // a ordem não muda enquanto se procura: as que chegam vão para o fim (nada foge debaixo do dedo)
+            var old = [].map.call(bar.querySelectorAll('.fp-fs-ac'), function (b) { return b.dataset.v; }).filter(function (c) { return cs.indexOf(c) >= 0; });
+            cs = old.concat(cs.filter(function (c) { return old.indexOf(c) < 0; }).sort(function (a, b) { return rank(a) - rank(b) || (audHave[b] || 0) - (audHave[a] || 0); }));
+            var sig = aud + '|' + notFound + '|' + cs.map(function (c) { return c + (audHave[c] || 0); }).join(); if (sig === audSig) return; audSig = sig;
+            bar.hidden = !cs.length || (cs.length === 1 && !aud && !notFound);
+            var had = document.activeElement && bar.contains(document.activeElement) ? document.activeElement.dataset.v : null;
+            bar.replaceChildren(el('span', 'fp-fs-al', FP.t('Áudio')));
+            [''].concat(cs).forEach(function (c) {
+                var on = c === aud, b = el('button', 'fp-fs-ac' + (on ? ' is-on' : ''), c ? FP.t(NOME[c] || c) : FP.t('Todos')); b.type = 'button'; b.dataset.v = c; b.setAttribute('data-fp', 'fs-aud'); b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', on ? 'true' : 'false'); if (!c) b.classList.add('is-todos');
+                if (c && audHave[c]) b.appendChild(el('i', null, String(audHave[c])));
+                b.addEventListener('click', function () { notFound = ''; audSet(on ? '' : c); });
+                bar.appendChild(b); if (had === c) b.focus({ preventScroll: true });
+            });
+            if (notFound) bar.appendChild(el('span', 'fp-fs-an', FP.t('Sem fontes em {a}: mostram-se todas', { a: FP.t(NOME[notFound] || notFound) })));
+        }
+        function pickSt(it) { FP.audioFiltro = aud && aud !== 'Multi' ? aud.slice(0, 2).toLowerCase() : ''; o.onPick(it.st); }   // o leitor abre já nesta língua, se a fonte trouxer várias
+
         var body = el('div', 'fp-fs-body'); body.tabIndex = -1;
         var groupsEl = el('div', 'fp-fs-groups'); body.appendChild(groupsEl);
         var status = el('div', 'fp-fs-status'); status.setAttribute('role', 'status'); body.appendChild(status);
@@ -237,6 +277,8 @@
                 seen.add(st); all.push(en);
             });
             // secções 4K e 1080p, as 5 melhores de cada; 720p e abaixo só aparecem se não houver mais nada (e só quando a procura acabou: não aparecem para desaparecer logo a seguir)
+            audCount(all.map(function (en) { return en.it; }), raw.done);
+            if (aud) all = all.filter(function (en) { return audOk(en.it); });
             secs = F.sections(all.map(function (en) { return en.it; }), raw.done);
             var vis = new Set(); secs.forEach(function (sc) { sc.items.forEach(function (it) { vis.add(it); }); });
             // enquanto procura, o que já está à vista não sai (nada se mexe debaixo dos olhos); só no fim ficam as 5 melhores de cada secção (a fila arruma-se tapada, como antes)
@@ -332,6 +374,7 @@
         root.addEventListener('wheel', function () { lastScroll = Date.now(); }, { passive: true });
         root.addEventListener('click', function (e) { if (e.target === root) o.onClose(); });
 
+        function chipOn() { return bar.hidden ? null : bar.querySelector('.fp-fs-ac.is-on'); }
         function cards(row) { return Array.prototype.slice.call(row.children); }
         function focusCard(n) { if (n) { n.focus(); return true; } return false; }
         function nearest(row, cx) {
@@ -358,10 +401,13 @@
                     var cr = card.getBoundingClientRect(), cx = (cr.left + cr.right) / 2;
                     var other = k === 'ArrowDown' ? sec.nextElementSibling : sec.previousElementSibling;
                     if (other) moved = focusCard(nearest(other.querySelector('.fp-fs-row'), cx));
-                    else if (k === 'ArrowUp') moved = focusCard(bestBtn) || true;
+                    else if (k === 'ArrowUp') moved = focusCard(chipOn() || bestBtn) || true;
                     else moved = true;
                 }
-            } else if (t === bestBtn && k === 'ArrowDown') moved = focusCard(body.querySelector('.fp-fs-card'));
+            } else if (t && t.classList.contains('fp-fs-ac')) {
+                if (k === 'ArrowRight' || k === 'ArrowLeft') { var sb = k === 'ArrowRight' ? t.nextElementSibling : t.previousElementSibling; moved = true; if (sb && sb.classList.contains('fp-fs-ac')) focusCard(sb); }
+                else if (k === 'ArrowDown') moved = focusCard(body.querySelector('.fp-fs-card')); else if (k === 'ArrowUp') moved = focusCard(bestBtn);
+            } else if (t === bestBtn && k === 'ArrowDown') moved = focusCard(chipOn() || body.querySelector('.fp-fs-card'));
             else if ((t === bestBtn || t === close) && (k === 'ArrowLeft' || k === 'ArrowRight')) { moved = focusCard(t === bestBtn ? close : bestBtn); }
             if (moved) e.preventDefault();
         });
