@@ -4,9 +4,9 @@ sugerido. E uma foto larga (background) nítida para o computador,
 o tablet e a TV, com o enquadramento (wx, wy) que deixa as caras inteiras e fora do texto.
 Corre no GitHub Actions depois de build-catalogs.mjs (usa .filas-pool). Mede no máximo o que couber em MINUTOS; o que falta fica para a corrida seguinte (data/sugestoes-cache.json guarda o que já se sabe).
 Uso: python3 tools/build-sugestoes.py [minutos]"""
-import concurrent.futures, datetime, glob, importlib, json, math, os, sys, time, urllib.parse
+import concurrent.futures, datetime, glob, importlib, json, math, os, sys, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); F = importlib.import_module('fotos-destaque')
-DIR, POOL, V, DIAS, MAX, POR_GENERO = 'data', '.filas-pool', 5, 150, 1100, 60
+DIR, POOL, V, DIAS, MAX, POR_GENERO = 'data', '.filas-pool', 7, 150, 1100, 60
 CACHE, SAIDA = f'{DIR}/sugestoes-cache.json', f'{DIR}/sugestoes.json'
 REALITY = 11   # índices de GENRE_IDS (build-catalogs.mjs)
 
@@ -35,8 +35,7 @@ def candidatos(pools, ano):
 def cartaz(m):
     """o cartaz em português (ou o internacional) do TMDB, medido: grande que chegue para encher um telemóvel, nítido, ao alto e com imagem de um lado ao outro. None = não serve"""
     import cv2, numpy as np
-    try: p = json.loads(F.pede('https://tmdb.elfhosted.com/' + urllib.parse.quote('{"language":"pt-PT"}') + f"/meta/{m['type']}/{m['id']}.json"))['meta'].get('poster') or ''
-    except Exception: return None
+    p = (F.tmdb(m) or {}).get('poster') or ''
     if 'image.tmdb.org/t/p/' not in p: return None
     n = p.rsplit('/', 1)[1]; u = f'https://image.tmdb.org/t/p/w1280/{n}'
     try: b = F.pede(u); o = cv2.imdecode(np.frombuffer(F.pede(f'https://image.tmdb.org/t/p/original/{n}'), np.uint8), cv2.IMREAD_REDUCED_GRAYSCALE_2)
@@ -71,17 +70,31 @@ def ecra_largo(caras, asp):
             if s > melhor[0]: melhor = (s, wx, wy)
     return melhor
 
+def tv(caras, asp):
+    """que parte da foto a TV mostra (0 = o cimo, 100 = o fundo): a caixa é mais larga do que a foto e corta em cima ou em baixo; as caras ficam inteiras e acima do texto"""
+    melhor = (-9.0, 10)
+    for ty in range(0, 101, 5):
+        s = 0.0
+        for A in (1.6, 2.1):
+            alt = min(1.0, asp / A); y0 = (1 - alt) * ty / 100
+            for x, y, l, a, c in caras:
+                v0, v1 = (y - y0) / alt, (y + a - y0) / alt; s += math.sqrt(max(0, l * a)) * c * (-0.8 if v0 < -0.01 or v1 > 0.95 else 0.6 if v0 < 0.06 or v1 > 0.75 else 1)
+        s -= 0.0005 * abs(ty - 10)
+        if s > melhor[0]: melhor = (s, ty)
+    return melhor[1]
+
 def larga(m):
     """a melhor foto larga (computador, tablet e TV): a com mais detalhe a sério e com as caras à vista. None = nenhuma presta"""
     l = []
     for r in filter(None, map(F.mede, F.origens(m))):
         if r['h'] < 1000: continue
         s, wx, wy = ecra_largo(r['cx'], r['asp'])
-        l.append((F.nota(min(s, 0.45), r['det'], r['kb'], r['h'], r['fino']), {'ws': round(s, 3), 'bd': r['det'], 'bg': r['u'], 'wx': wx, 'wy': wy, 'bh': r['h']}))
+        l.append((F.nota(min(s, 0.45), r['det'], r['kb'], r['h'], r['fino']), {'ws': round(s, 3), 'bd': r['det'], 'bg': r['u'], 'wx': wx, 'wy': wy, 'ty': tv(r['cx'], r['asp']), 'bh': r['h']}))
     return max(l, key=lambda x: x[0])[1] if l else None
 
 def mede(m):
     """só mede; quem decide é passa(), para se poder afinar a regra sem voltar a descarregar as fotos"""
+    if F.tmdb(m) is None: return None   # o serviço não respondeu: fica para a próxima corrida, não se dá por mau
     r = cartaz(m); g = larga(m) if r else None; c = {'v': V, 'dia': datetime.date.today().isoformat()}
     if r: c.update(r)
     if g: c.update(g)
@@ -98,7 +111,7 @@ def main():
     if not pools: print('sem .filas-pool: fica o ficheiro anterior'); return
     try: cache = {k: c for k, c in json.load(open(CACHE)).items() if c.get('v') == V and c.get('dia', '') > lim}
     except Exception: cache = {}
-    alvo = candidatos(pools, hoje.year); falta = [m for m in alvo if m['id'] not in cache]; novos = 0
+    F._estado['fim'] = fim; alvo = candidatos(pools, hoje.year); falta = [m for m in alvo if m['id'] not in cache]; novos = 0
     def um(m): return mede(m) if time.time() < fim else None
     with concurrent.futures.ThreadPoolExecutor(5) as p:
         for m, c in zip(falta, p.map(um, falta)):
@@ -107,7 +120,7 @@ def main():
     for m in alvo:
         c = cache.get(m['id'])
         if not c or not passa(c): continue
-        x = {'id': m['id'], 'type': m['type'], 'name': m['name'], 'poster': m['poster'], 'g': m['g'], 'n': round(interesse(m, hoje.year), 2), 'cz': c['cz'], 'background': c['bg'], 'wx': c['wx'], 'wy': c['wy'], 'd': c.get('d', []), 'c': c.get('c', [])}
+        x = {'id': m['id'], 'type': m['type'], 'name': m['name'], 'poster': m['poster'], 'g': m['g'], 'n': round(interesse(m, hoje.year), 2), 'cz': c['cz'], 'background': c['bg'], 'wx': c['wx'], 'wy': c['wy'], 'ty': c['ty'], 'd': c.get('d', []), 'c': c.get('c', [])}
         for k in ('releaseInfo', 'en'):
             if m.get(k): x[k] = m[k]
         out.append(x)
@@ -115,6 +128,7 @@ def main():
     if len(out) >= 40:
         with open(SAIDA, 'w') as o: json.dump({'t': out}, o, ensure_ascii=False, separators=(',', ':'))
     print(f'{len(alvo)} candidatos, {novos} medidos agora ({len(falta) - novos} por medir), {len(out)} com cartaz bom, {os.path.getsize(SAIDA) // 1024 if os.path.exists(SAIDA) else 0} KB')
+    print('pedidos ao TMDB:', dict(F.ERROS), 'passo final', round(F._estado['passo'], 2))
     print('géneros:', {g: sum(g in x['g'] for x in out) for g in range(18)}, 'séries:', sum(x['type'] == 'series' for x in out)); print('recusados:', [m['name'] for m in alvo if m['id'] in cache and not passa(cache[m['id']])][:25]); print('aceites:', [x['name'] for x in out[:25]], 'fotos largas de 1440 ou mais:', sum(c.get('bh', 0) >= 1440 and passa(c) for c in cache.values()), 'só 1080:', sum(1000 <= c.get('bh', 0) < 1440 and passa(c) for c in cache.values()), 'KB médios:', sum(c.get('kb', 0) for c in cache.values() if passa(c)) // max(1, len(out)))
 
 if __name__ == '__main__': main()
