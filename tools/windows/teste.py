@@ -493,7 +493,7 @@ def prova_regras(a, ctx, page):
     a.cmd('p-skip', page=page); page.wait_for_timeout(3000); x = estado(a, page)
     check('saltar leva ao fim da abertura', num(x, 't') >= 39000, x.get('t'))
     a.cmd('p-ui audio', page=page); page.wait_for_timeout(800); nomes = ui.evaluate("Array.from(document.querySelectorAll('.menu button')).map(b=>b.textContent)"); ecra('41-menu-audio-nomes'); ui.keyboard.press('Escape')
-    check('menu de áudio: língua e formato, sem «Track»', any(n.startswith('Português') for n in nomes) and any(n.startswith('Inglês') for n in nomes) and not any('Track' in n for n in nomes), nomes)
+    check('página do áudio: as línguas pelo nome, sem «Track»', any(n.startswith('Português') for n in nomes) and any(n.startswith('Inglês') for n in nomes) and not any('Track' in n for n in nomes), nomes)
     a.cmd('p-seek 160000', page=page); m = a.wait_log(r'próximo episódio: T1E2 fontes=(\d+) igual=(\w+)', 20, antes, page)
     check('a meio do episódio acha o seguinte e a fonte igual', m and m.group(2) == 'sim', m and m.group(0))
     meio = len(a.log()); a.cmd('p-seek 272000', 'p-ui show', page=page); page.wait_for_timeout(3000)
@@ -660,9 +660,9 @@ def prova_motor(pw):
 
 def prova_textos(pw):
     """o leitor e os avisos na língua da app (a tabela é a mesma do telemóvel e do Mac)"""
-    PT = r'Legendas|Fechar|Ajuste manual|Reportar|Sincronizar|Ecrã|Atraso|Repor\b|Tamanho|Desativado'
+    PT = r'Legendas|Fechar|Versão|Língua|Acertar|Reportar|Sincronizar|Ecrã|Atraso|Repor\b|Tamanho|Desativado'
     LEGENDAS.update({'tt0000015': [('certa.srt', 'por')]})
-    for l, menu, painel in (('en', 'Manual adjustment', 'Subtitle delay: 0.0 s'), ('de', 'Manuell anpassen', 'Untertitel-Versatz: 0,0 s')):
+    for l, menu, painel in (('en', 'Match to the sound', 'Subtitle delay: 0.0 s'), ('de', 'Nach dem Ton ausrichten', 'Untertitel-Versatz: 0,0 s')):
         st = mocks.State(); a = App('textos-' + l, extra=['--test-subs', BASE + '/addon', '--test-lang', l]); ctx, page = a.connect(pw); mocks.install(ctx, st)
         ctx.add_init_script("localStorage.setItem('fp.auth2', JSON.stringify({key:'fake-auth-key',email:'tester@example.com'}))")
         page.goto(UI + '#/'); page.wait_for_timeout(5000)

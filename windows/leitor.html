@@ -60,13 +60,19 @@ body:not(.idle) #cue.up { bottom: calc(42px * var(--b) + 90px * var(--k)); }
 #fatal { position: fixed; left: 10%; right: 10%; top: 36%; text-align: center; white-space: pre-line; font-size: 20px; font-weight: 600; text-shadow: 0 1px 6px #000; }
 [hidden] { display: none !important; }
 #notice { position: fixed; top: 84px; left: 50%; transform: translateX(-50%); background: rgba(0,0,0,.7); padding: 7px 16px; border-radius: 9px; font-size: 15px; font-weight: 700; display: none; max-width: 80%; text-align: center; }
-.menu { position: fixed; bottom: calc(22px * var(--k) + 58px * var(--b) + 8px); max-height: 70%; overflow: auto; min-width: 250px; background: rgba(38,38,40,.97); border: 1px solid rgba(255,255,255,.12); border-radius: 12px; padding: 6px; font-size: 14px; box-shadow: 0 12px 34px rgba(0,0,0,.5); }
-.menu button { display: flex; width: 100%; text-align: left; padding: 6px 14px 6px 8px; border-radius: 7px; gap: 8px; align-items: baseline; }
-.menu button::before { content: ""; width: 14px; flex: none; }
-.menu button.on::before { content: "\2713"; }
-.menu button:hover:not(:disabled) { background: rgba(255,255,255,.14); }
-.menu button:disabled { color: rgba(255,255,255,.45); cursor: default; }
-.menu hr { border: 0; border-top: 1px solid rgba(255,255,255,.14); margin: 5px 8px; }
+.menu { position: fixed; inset: 0; background: rgba(10,10,14,.9); display: flex; flex-direction: column; padding: max(40px, 7vh) max(40px, 14vw) max(26px, 5vh); box-sizing: border-box; font-size: 17px; }
+.menu .cols { flex: 1; min-height: 0; display: flex; gap: 44px; } .menu .col { flex: 1; min-width: 0; display: flex; flex-direction: column; } .menu .col:first-child { flex: 0 0 230px; }
+.menu h2 { margin: 0 0 8px; padding: 0 16px; font-size: 15px; font-weight: 500; color: #9c9ca8; } .menu .list { overflow: auto; min-height: 0; padding: 2px; }
+.menu .list button { display: flex; align-items: center; gap: 11px; width: 100%; min-height: 42px; padding: 0 16px; border-radius: 21px; text-align: left; color: #e4e4ea; font-weight: 500; }
+.menu .list button::before { content: ""; width: 17px; height: 17px; flex: none; } .menu .list button.on::before { background: #e5233a; clip-path: polygon(14% 44%, 0 58%, 38% 92%, 100% 22%, 86% 9%, 38% 64%); }
+.menu .list button span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .menu .list button small { margin-left: auto; font-size: 14px; color: #9c9ca8; white-space: nowrap; }
+.menu .list button.on { color: #fff; font-weight: 600; background: rgba(255,255,255,.15); } .menu .list button:hover, .menu .pill:hover { background: rgba(255,255,255,.24); }
+.menu button:focus-visible { outline: 2px solid #fff; outline-offset: -2px; } .menu .none { padding: 8px 16px; color: #b4b4be; }
+.menu .st { min-height: 40px; padding: 8px 16px; font-size: 14px; color: #c8c8c8; } .menu .st.tom1 { color: #7bd88f; } .menu .st.tom2 { color: #ffc857; }
+.menu .foot { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; } .menu .foot i { flex: 1; } .menu .foot em { font-style: normal; font-size: 14px; color: #9c9ca8; margin-left: 12px; } .menu .foot b { min-width: 74px; text-align: center; font-weight: 600; font-variant-numeric: tabular-nums; }
+.menu .pill { min-height: 42px; min-width: 42px; padding: 0 20px; border-radius: 21px; background: rgba(255,255,255,.13); font-weight: 500; font-size: 16px; } .menu .pill.step { padding: 0; font-size: 20px; } .menu .pill.quiet { background: none; color: #9c9ca8; } .menu .pill:disabled { opacity: .45; cursor: default; }
+body:has(.menu) #chrome { visibility: hidden; } .menu .foot span { display: inline-flex; align-items: center; gap: 8px; }
+.menu .corner { position: absolute; right: 24px; top: 18px; display: flex; gap: 6px; }
 #sync { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 432px; max-height: calc(100% - 40px); overflow: auto; padding: 20px 24px; border-radius: 18px; background: rgba(40,40,42,.94); text-align: center; display: none; }
 #sync h2 { font-size: 22px; margin: 0 0 6px; } #sync h3 { font-size: 20px; margin: 8px 0; }
 #sync p { margin: 8px 0 6px; font-size: 14px; } #sync small { display: block; color: #a1a1a1; font-size: 12px; margin: 8px 0; }
@@ -154,7 +160,6 @@ body:not(.idle) #cue.up { bottom: calc(42px * var(--b) + 90px * var(--k)); }
   addEventListener('mousemove', function (e) { var p = e.screenX + ',' + e.screenY; if (p !== last) { last = p; show(); } });
   addEventListener('mouseleave', function () { hideAt = Math.min(hideAt, Date.now() + 800); arm(); });
   addEventListener('mousedown', function (e) {
-    if (menu && !menu.contains(e.target)) closeMenu();
     show();
   });
   addEventListener('dblclick', function (e) { if (!e.target.closest('button, #seek, .menu, #sync')) send('fs'); });
@@ -163,7 +168,7 @@ body:not(.idle) #cue.up { bottom: calc(42px * var(--b) + 90px * var(--k)); }
     var b = e.target.closest('[data-c]'); if (!b) return;
     var c = b.getAttribute('data-c'), v = b.getAttribute('data-v');
     if (c === 'sync') { openSync(); return; }
-    if (c === 'menu') { menuAt = b.getBoundingClientRect(); if (menu && menu.dataset.m === v) { closeMenu(); return; } }
+    if (c === 'menu') asked = true;
     send(c, v === null ? '' : v); show();
   });
 
@@ -183,22 +188,97 @@ body:not(.idle) #cue.up { bottom: calc(42px * var(--b) + 90px * var(--k)); }
   seek.addEventListener('pointermove', move);
   seek.addEventListener('pointerup', function () { drag = false; send('seekend'); });
 
-  // ---------- menus ----------
-  var menuAt = null;
-  function closeMenu() { if (menu) { menu.remove(); menu = null; show(); } }
-  function openMenu(m) {
-    closeMenu();
-    menu = document.createElement('div'); menu.className = 'menu'; menu.dataset.m = m.m;
-    m.items.forEach(function (it) {
-      if (it.id === '-') { menu.appendChild(document.createElement('hr')); return; }
-      var b = document.createElement('button'); b.textContent = it.label; b.disabled = !!it.off; if (it.on) b.className = 'on';
-      b.addEventListener('click', function () { closeMenu(); send('pick', it.id); show(); });
-      menu.appendChild(b);
+  // ---------- as páginas das legendas e do áudio: a língua à esquerda, as versões dela à direita ----------
+  var asked = false, pageKey = '', pageLang = null, pageTimer = null;
+  function closeMenu() { if (menu) { clearInterval(pageTimer); menu.remove(); menu = null; pageKey = ''; pageLang = null; show(); } }
+  function canon(code) { try { return Intl.getCanonicalLocales(code)[0].split('-')[0]; } catch (e) { return ''; } }
+  function langName(code, own) {   // own = pelo próprio nome («English»), como nas legendas dos outros aparelhos
+    if (!code || code === 'und') return '';
+    try { var l = own ? code : document.documentElement.lang || 'pt', n = new Intl.DisplayNames([l], { type: 'language' }).of(code); return n === code ? '' : n.charAt(0).toLocaleUpperCase(l) + n.slice(1); } catch (e) { return ''; }
+  }
+  var SUBL = [['pt', /^portugu[eê]s/i], ['en', /^(ingl[eê]s|english)/i], ['de', /^(alem[aã]o|deutsch)/i], ['es', /^(espanhol|espa[nñ]ol)/i], ['fr', /^(franc[eê]s|fran[cç]ais)/i], ['it', /^italiano/i]];
+  function where(n) { return /brazil|brasil|pt.br|\bpob\b/i.test(n) ? 'Brasil' : /portugal|pt.pt|europe/i.test(n) ? 'Portugal' : ''; }
+  /** as faixas agrupadas por língua: [{ title, on, items: [{ id, label, note, on }] }] */
+  function groupsOf(m, items) {
+    var by = [], subs = m === 'subs';
+    items.forEach(function (it) {
+      var raw = (it.name || '').replace(/^\s*(track|faixa|pista)\s*\d+\s*(-\s*)?/i, '').replace(/\s*-?\s*\[[^\]]*\]\s*$/, '').trim(), code = canon(it.lang || ''), v = { id: it.id, on: it.on, note: it.fmt || '', label: '' };
+      if (subs) {
+        var ext = it.id.charAt(0) === 'x', hit = SUBL.filter(function (x) { return x[1].test(raw); })[0];
+        if (ext) {   // «Português (Brasil) 3» -> «Brasil 1»
+          if (hit) { code = hit[0]; raw = raw.replace(hit[1], '').trim(); }
+          var p = raw.replace(/\s+\d+$/, '').replace(/^\d+\s*/, '').match(/^\(([^)]*)\)\s*\d*\s*(.*)$/); v.label = p ? (p[1] + ' ' + p[2]).trim() : raw.replace(/^\d+\s*/, '').replace(/\s+\d+$/, '');
+        } else { v.label = 'Do vídeo'; v.note = [where(it.name), /sdh|\bcc\b|hearing/i.test(raw) ? 'SDH' : '', /forced|forçad/i.test(raw) ? 'forçada' : ''].filter(Boolean).map(tr).join(' · '); }
+      } else {
+        v.comment = /comment|comentári|comentario|kommentar|коммент/i.test(raw); v.dub = /\bdub|dobrad|dublad|doblad|doublage|synchronis|дубл|\b[mad]vo\b|voice.?over|закадр/i.test(raw);
+        v.label = v.comment ? 'Comentários' : /descri(ptive|ption|ção)|visually/i.test(raw) ? 'Descrição de áudio' : /\borig/i.test(raw) && !v.dub ? 'Original' : v.dub ? 'Dobrado' : '';
+      }
+      var title = langName(code, subs) || tr(subs ? 'Outras' : 'Áudio'); if (!subs && code === 'pt' && where(it.name)) title += ' (' + where(it.name) + ')';
+      var g = by.filter(function (x) { return x.title === title; })[0]; if (!g) by.push(g = { title: title, items: [] }); g.items.push(v); if (it.on) g.on = true;
     });
+    if (!subs) {   // a original: a única língua sem nenhuma dobrada, quando há outras dobradas
+      var plain = by.filter(function (g) { return !g.items.some(function (v) { return v.dub; }); }), said = by.filter(function (g) { return g.items.some(function (v) { return v.label === 'Original'; }); })[0];
+      if (!said && by.length > 1 && plain.length === 1) { said = plain[0]; var own = said.items.filter(function (v) { return !v.label; }); if (own.length === 1) own[0].label = 'Original'; }
+      if (said) { by.splice(by.indexOf(said), 1); by.unshift(said); }
+    }
+    by.forEach(function (g) {
+      g.items.forEach(function (v) { v.label = v.label ? tr(v.label.charAt(0).toUpperCase() + v.label.slice(1)) : ''; });
+      g.items.forEach(function (v, i) { v.k = g.items.filter(function (x, j) { return x.label === v.label && j <= i; }).length; v.n = g.items.filter(function (x) { return x.label === v.label; }).length; });
+      g.items.forEach(function (v) { v.show = !v.label ? tr('Versão') + ' ' + v.k : v.n > 1 ? v.label + ' ' + v.k : v.label; });
+      if (subs && g.items.length > 1 && !g.items[0].note) g.items[0].note = tr('a melhor');
+    });
+    return by;
+  }
+  function openPage(m) {
+    var key = JSON.stringify(m) + pageLang + motorT + motorTom; if (menu && menu.dataset.m === m.m && key === pageKey) return;
+    var keep = menu && document.activeElement && menu.contains(document.activeElement) ? document.activeElement.dataset.f : null, tops = menu ? [].map.call(menu.querySelectorAll('.list'), function (l) { return l.scrollTop; }) : [];
+    var first = !menu || menu.dataset.m !== m.m; if (first) closeMenu(); else menu.remove();
+    pageKey = key; var subs = m.m === 'subs', off = subs && m.items.some(function (i) { return i.id === 's:-1' && i.on; });
+    var gs = groupsOf(m.m, m.items.filter(function (i) { return !/:-1$/.test(i.id); })), cur = gs.filter(function (g) { return g.title === pageLang; })[0] || gs.filter(function (g) { return g.on; })[0] || gs[0];
+    menu = document.createElement('div'); menu.className = 'menu'; menu.dataset.m = m.m; menu.setAttribute('role', 'dialog'); menu.setAttribute('aria-label', tr(subs ? 'Legendas' : 'Áudio'));
+    function el(tag, cls, s) { var e = text(tag, s || ''); if (cls) e.className = cls; return e; }
+    function btn(cls, s, f, go) { var b = el('button', cls, s); b.dataset.f = f; if (go) b.addEventListener('click', go); return b; }
+    function line(name, note, on, f, go) { var b = btn(on ? 'on' : '', '', f, go); b.append(text('span', name)); if (note) b.append(text('small', note)); if (on) b.setAttribute('aria-pressed', 'true'); return b; }
+    function pick(id) { send('pick', id); again(); }
+    function again() { send('menu', m.m); setTimeout(function () { if (menu) send('menu', m.m); }, 700); }
+    var cols = el('div', 'cols'), a = el('div', 'col'), b = el('div', 'col'), la = el('div', 'list'), lb = el('div', 'list');
+    a.append(text('h2', tr('Língua')), la); b.append(text('h2', tr('Versão')), lb); cols.append(a, b); menu.append(cols);
+    if (subs) la.append(line(tr('Desativado'), '', off, 'off', function () { pageLang = null; pick('s:-1'); }));
+    gs.forEach(function (g) { la.append(line(g.title, '', g === cur && !off, 'l' + g.title, function () { pageLang = g.title; if (!g.on) pick(g.items[0].id); else { pageKey = ''; openPage(m); } })); });
+    if (cur) cur.items.forEach(function (v) { lb.append(line(v.show, v.note, v.on, v.id, function () { pageLang = null; pick(v.id); })); });
+    else lb.append(el('div', 'none', tr(subs ? 'Sem legendas para este vídeo.' : 'Sem opções de áudio')));
+    var corner = el('div', 'corner');
+    if (subs) {
+      var st = el('div', 'st tom' + motorTom, off ? '' : motorT); st.id = 'pagina-estado'; menu.append(st);
+      var foot = el('div', 'foot'), ac = btn('pill', tr('Acertar com o som'), 'fala', function () { send('fala'); }); ac.disabled = off; foot.append(ac);
+      if (m.tr > 0) { var t = btn('pill', tr(m.tr === 1 ? 'Traduzir do inglês' : 'A traduzir do inglês…'), 'tr', function () { pick('t:0'); }); t.disabled = m.tr === 2; foot.append(t); }
+      var fz = document.createElement('span'), ft = document.createElement('span'); foot.append(document.createElement('i'), fz, ft);
+      fz.append(text('em', tr('Letra')), btn('pill step', '\u2212', 'z-', function () { send('size', -1); }), btn('pill step', '+', 'z+', function () { send('size', 1); }));
+      var lo = holdBtn(['\u2212', -100]), hi = holdBtn(['+', 100]), val = text('b', delayShort(), 'pagina-tempo'); [lo, hi].forEach(function (x, i) { x.className = 'pill step'; x.dataset.f = 'd' + i; x.setAttribute('aria-label', tr(i ? 'Legenda mais tarde' : 'Legenda mais cedo')); x.disabled = off; });
+      val.title = tr('Repor'); val.style.cursor = 'pointer'; val.addEventListener('click', function () { send('delayreset'); }); ft.append(text('em', tr('Tempo')), lo, val, hi); menu.append(foot);
+      corner.append(btn('pill quiet', tr('Reportar um problema…'), 'r', function () { closeMenu(); send('pick', 'r:'); }));
+    }
+    var x = btn('pill step', '\u2715', 'x', closeMenu); x.setAttribute('aria-label', tr('Fechar')); corner.append(x); menu.append(corner);
     document.body.appendChild(menu);
-    var x = menuAt ? menuAt.left + menuAt.width / 2 : innerWidth / 2;
-    menu.style.left = Math.max(8, Math.min(innerWidth - menu.offsetWidth - 8, x - menu.offsetWidth / 2)) + 'px';
+    [].forEach.call(menu.querySelectorAll('.list'), function (l, i) { if (tops[i]) l.scrollTop = tops[i]; });
+    var f = keep && [].filter.call(menu.querySelectorAll('button'), function (q) { return q.dataset.f === keep; })[0]; if (f) f.focus();
+    if (first) pageTimer = setInterval(function () { send('menu', m.m); }, 1500);   // as legendas que chegam entretanto entram sozinhas
     show();
+  }
+  /** as setas andam pelos botões da página, para o que estiver mais perto nesse lado */
+  function pageKeys(k) {
+    var all = [].slice.call(menu.querySelectorAll('button:not(:disabled)')), on = document.activeElement;
+    if (k === 'Escape') { closeMenu(); return; }
+    if (!menu.contains(on)) { (menu.querySelector('.col + .col .on') || menu.querySelector('.on') || all[0]).focus(); return; }
+    if (k === 'Enter' || k === ' ') { if (on.fpStep) on.fpStep(1); else on.click(); return; }
+    var d = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] }[k]; if (!d) return;
+    var r = on.getBoundingClientRect(), best = null, far = 1e9;
+    all.forEach(function (q) {
+      var c = q.getBoundingClientRect(), dx = c.left + c.width / 2 - r.left - r.width / 2, dy = c.top + c.height / 2 - r.top - r.height / 2, go = dx * d[0] + dy * d[1], side = Math.abs(d[0] ? dy : dx);
+      if (d[0] ? (d[0] > 0 ? c.left < r.right : c.right > r.left) : go < 4) return;
+      var dist = go + side * 2; if (dist < far) { far = dist; best = q; }
+    });
+    if (best) best.focus();
   }
 
   // ---------- painel «Sincronizar legenda» (atraso manual e o acerto pelo som, feito pelo motor) ----------
@@ -208,10 +288,15 @@ body:not(.idle) #cue.up { bottom: calc(42px * var(--b) + 90px * var(--k)); }
     rows.forEach(function (row, i) { row.forEach(function (b, j) { b.classList.toggle('focus', i === r && j === c); }); });
   }
   function delayText() { var d = state.delay || 0; return dec(tr('Atraso da legenda:') + ' ' + (d ? (d > 0 ? '+' : '\u2212') + (Math.abs(d) / 1000).toFixed(1).replace('.', ',') : '0,0') + ' s'); }
+  function delayShort() { return delayText().replace(/^.*: ?/, ''); }
   function dec(s) { return document.documentElement.lang === 'en' ? s.replace(/(\d),(\d)/g, '$1.$2') : s; }
   function row(list) {
     var r = document.createElement('div'); r.className = 'row';
-    var bs = list.map(function (o) {
+    var bs = list.map(function (o) { var b = holdBtn(o); r.appendChild(b); return b; });
+    rows.push(bs); return r;
+  }
+  /** um botão que repete enquanto se segura, cada vez mais depressa */
+  function holdBtn(o) {
       var b = document.createElement('button'), hold = null, since = 0, held = false; b.textContent = dec(tr(o[0]));
       function step(m) { if (o[1] === 'close') closeSync(); else if (o[1] === 'fala') send('fala'); else if (o[1] === 0) send('delayreset'); else send('delay', o[1] * m); }
       b.addEventListener('pointerdown', function () {
@@ -221,9 +306,7 @@ body:not(.idle) #cue.up { bottom: calc(42px * var(--b) + 90px * var(--k)); }
       function stop() { clearTimeout(hold); }
       b.addEventListener('pointerup', stop); b.addEventListener('pointerleave', stop);
       b.addEventListener('click', function () { if (!held) step(1); });
-      b.fpStep = step; r.appendChild(b); return b;
-    });
-    rows.push(bs); return r;
+      b.fpStep = step; return b;
   }
   function text(tag, s, id) { var e = document.createElement(tag); e.textContent = s; if (id) e.id = id; return e; }
   function openSync() {
@@ -256,7 +339,7 @@ body:not(.idle) #cue.up { bottom: calc(42px * var(--b) + 90px * var(--k)); }
       else if (k === 'Enter' || k === ' ') rows[focus[0]][focus[1]].fpStep(1);
       return;
     }
-    if (menu && k === 'Escape') { closeMenu(); return; }
+    if (menu) { pageKeys(k); return; }
     var map = { ArrowUp: ['vol', 5], ArrowDown: ['vol', -5], m: ['mute'], '[': ['rate', -1], ']': ['rate', 1], '\\': ['rate', 0], '-': ['size', -1], '+': ['size', 1], '=': ['size', 1],
       c: ['cyclesub'], a: ['cycleaudio'], ' ': ['toggle'], ArrowLeft: ['skip', -10000], ArrowRight: ['skip', 10000], f: ['fs'], F11: ['fs'], g: ['delay', -100], h: ['delay', 100], Escape: ['esc'] };
     if (!$('card-next').hidden && (k === 'Enter' || k === 'Escape')) { send('card', 'next:' + (k === 'Enter' ? 'b' : 'a')); return; }
@@ -301,7 +384,8 @@ body:not(.idle) #cue.up { bottom: calc(42px * var(--b) + 90px * var(--k)); }
       $('scale').textContent = tr(m.fill ? 'Ecrã: Preencher' : 'Ecrã: Normal');
       $('fsl').textContent = tr(m.fs ? 'Sair do ecrã inteiro' : 'Ecrã inteiro');
       var d = $('delay'); if (d) d.textContent = delayText();
-    } else if (m.type === 'menu') openMenu(m);
+      d = $('pagina-tempo'); if (d) d.textContent = delayShort();
+    } else if (m.type === 'menu') { if (asked || menu) { asked = false; openPage(m); } }
     else if (m.type === 'notice') notice(m.text, m.ms);
     else if (m.type === 'card') card(m);
     else if (m.type === 'skip') {
@@ -312,7 +396,7 @@ body:not(.idle) #cue.up { bottom: calc(42px * var(--b) + 90px * var(--k)); }
     else if (m.type === 'fatal') { $('fatal').textContent = m.text; $('fatal').hidden = false; $('spinner').style.display = 'none'; show(); }
     else if (m.type === 'show') show(m.ms);
     else if (m.type === 'sync') openSync();
-    else if (m.type === 'motor') { motorT = m.t || tr('Ouve o filme e acerta a legenda sozinho.'); motorTom = m.tom; var me = $('motor-estado'); if (me) { me.textContent = motorT; me.className = 'tom' + motorTom; } }
+    else if (m.type === 'motor') { motorT = m.t || tr('Ouve o filme e acerta a legenda sozinho.'); motorTom = m.tom; var me = $('motor-estado'); if (me) { me.textContent = motorT; me.className = 'tom' + motorTom; } me = $('pagina-estado'); if (me && me.textContent) { me.textContent = motorT; me.className = 'st tom' + motorTom; } }
     else if (m.type === 'click') { var el = document.querySelector(m.sel); if (el) el.click(); }
   });
   show(); send('ready');

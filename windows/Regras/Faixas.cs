@@ -26,11 +26,17 @@ namespace FramePlay.Regras
             return title.Length > 0 ? label + " · " + title : label;
         }
 
-        public static string Audio(string vlcName, string language, string fourcc, int channels, int number)
+        /// «E-AC3 5.1»; vazio se não se sabe
+        public static string Formato(string fourcc, int channels)
         {
             Codecs.TryGetValue((fourcc ?? "").Trim().ToLowerInvariant(), out var codec);
             var ch = channels == 1 ? "1.0" : channels == 2 ? "2.0" : channels == 6 ? "5.1" : channels == 8 ? "7.1" : "";
-            var format = ((codec ?? "") + " " + ch).Trim();
+            return ((codec ?? "") + " " + ch).Trim();
+        }
+
+        public static string Audio(string vlcName, string language, string fourcc, int channels, int number)
+        {
+            var format = Formato(fourcc, channels);
             var b = Base(vlcName, language, "Áudio", number);
             return format.Length > 0 ? b + " · " + format : b;
         }

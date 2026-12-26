@@ -262,7 +262,7 @@ namespace FramePlay
                 case "skipintro": SkipNow(); break;
                 case "scale": fill = !fill; ApplyScale(); SavePrefs(); break;
                 case "fs": SetFullscreen(!fullscreen); break;
-                case "menu": Post(new { type = "menu", m = v, items = v == "audio" ? AudioItems() : SubItems() }); break;
+                case "menu": Post(new { type = "menu", m = v, items = v == "audio" ? AudioItems() : SubItems(), tr = traduzir }); break;
                 case "pick": Pick(v); break;
                 case "cycleaudio": Cycle(mp.AudioTrackDescription.Where(x => x.Id >= 0).Select(x => "a:" + x.Id).ToList(), "a:" + mp.AudioTrack); break;
                 case "cyclesub":
@@ -337,9 +337,6 @@ namespace FramePlay
         }
 
         // ---------- faixas ----------
-        static object Row(string id, string label, bool on = false, bool off = false) => new { id, label = Textos.T(label), on, off };
-        static readonly object Line = Row("-", "");
-
         List<KeyValuePair<int, string>> AudioNames()
         {
             var info = media.Tracks ?? new MediaTrack[0];
@@ -352,7 +349,17 @@ namespace FramePlay
                 return new KeyValuePair<int, string>(t.Id, Faixas.Audio(t.Name, has ? m.Language : null, has ? Fourcc(m.Codec) : null, has ? (int)m.Data.Audio.Channels : 0, ++n));
             }).ToList();
         }
-        List<object> AudioItems() => AudioNames().Select(t => Row("a:" + t.Key, t.Value, t.Key == mp.AudioTrack)).ToList();
+        /// o que a página do áudio precisa: o nome como vem no ficheiro, a língua e o formato (a página agrupa e dá-lhes nomes simples)
+        List<object> AudioItems()
+        {
+            var info = media.Tracks ?? new MediaTrack[0];
+            return mp.AudioTrackDescription.Where(t => t.Id >= 0).Select(t =>
+            {
+                var m = info.FirstOrDefault(x => x.TrackType == TrackType.Audio && x.Id == t.Id);
+                var has = m.TrackType == TrackType.Audio && m.Id == t.Id;
+                return (object)new { id = "a:" + t.Id, name = t.Name, lang = has ? m.Language ?? "" : "", fmt = has ? Faixas.Formato(Fourcc(m.Codec), (int)m.Data.Audio.Channels) : "", on = t.Id == mp.AudioTrack };
+            }).ToList();
+        }
 
         /// chave, nome: desativada, as do vídeo e as descarregadas
         List<KeyValuePair<string, string>> SubChoices()
@@ -369,21 +376,11 @@ namespace FramePlay
 
         List<object> SubItems()
         {
+            var info = media.Tracks ?? new MediaTrack[0];
             var cur = CurrentSub();
-            var none = cur == "s:-1";
-            var items = SubChoices().Select(x => Row(x.Key, x.Value, x.Key == cur)).ToList();
-            if (traduzir > 0) items.Add(Row("t:0", traduzir == 1 ? "Traduzir do inglês" : "A traduzir do inglês…", off: traduzir == 2));
-            items.Add(Line);
-            items.Add(Row("-t", "Ajuste manual", off: true));
-            foreach (var d in new[] { -10000, -5000, -1000, 1000, 5000, 10000 }) items.Add(Row("d:" + d, (d < 0 ? "−" : "+") + Math.Abs(d / 1000) + " s", off: none));
-            items.Add(Row("d:0", "Repor", off: none));
-            items.Add(Row("-d", "Atraso: " + Signed(delayMs) + " · − mais cedo, + mais tarde", off: true));
-            items.Add(Line);
-            items.Add(Row("-z", "Tamanho da letra (teclas − e +)", off: true));
-            for (var i = 0; i < Sizes.Length; i++) items.Add(Row("z:" + i, Sizes[i].Key, i == size));
-            items.Add(Line);
-            items.Add(Row("r:", "Reportar um problema…"));
-            items.Add(Row("-v", "FramePlay " + Updater.Shown, off: true));
+            var items = new List<object> { new { id = "s:-1", name = "", lang = "", on = cur == "s:-1" } };
+            items.AddRange(mp.SpuDescription.Where(t => t.Id >= 0).Select(t => (object)new { id = "s:" + t.Id, name = t.Name, lang = info.FirstOrDefault(x => x.TrackType == TrackType.Text && x.Id == t.Id).Language ?? "", on = cur == "s:" + t.Id }));
+            items.AddRange(external.Select((x, i) => (object)new { id = "x:" + i, name = x.Key, lang = "", on = cur == "x:" + i }));
             return items;
         }
 
