@@ -183,10 +183,15 @@
         t.src = 'data:image/avif;base64,AAAAIGZ0eXBhdmlmAAAAAGF2aWZtaWYxbWlhZk1BMUIAAADybWV0YQAAAAAAAAAoaGRscgAAAAAAAAAAcGljdAAAAAAAAAAAAAAAAGxpYmF2aWYAAAAADnBpdG0AAAAAAAEAAAAeaWxvYwAAAABEAAABAAEAAAABAAABGgAAAB0AAAAoaWluZgAAAAAAAQAAABppbmZlAgAAAAABAABhdjAxQ29sb3IAAAAAamlwcnAAAABLaXBjbwAAABRpc3BlAAAAAAAAAAIAAAACAAAAEHBpeGkAAAAAAwgICAAAAAxhdjFDgQ0MAAAAABNjb2xybmNseAACAAIAAYAAAAAXaXBtYQAAAAAAAAABAAEEAQKDBAAAACVtZGF0EgAKCBgANogQEAwgMg8f8D///8WfhwB8+ErK42A='; })();
     var JW = /^(https:\/\/images\.justwatch\.com\/(poster|backdrop)\/\d+\/s\d+\/img)$/;
     FP.leve = function (u) { var m = typeof u === 'string' && JW.exec(u); return m ? m[1] + (m[2] === 'poster' && AVIF ? '.avif' : '.webp') : u; };
-    // no telemóvel vê-se uma fatia ao alto: usa-se a foto mais nítida (hd) e o ponto que apanha as caras (fx, de 0 a 100), medidos por tools/fotos-destaque.py. No computador a foto vê-se toda: fica a de sempre
+    // no telemóvel vê-se uma fatia ao alto: usa-se a foto mais nítida (hd) e o ponto que apanha as caras (fx, de 0 a 100), medidos por tools/fotos-destaque.py. No tablet e no computador a foto vê-se toda: «background» já é a melhor foto larga
     FP.fotoDe = function (m) { return (m && window.innerWidth <= 700 && /^https:\/\//.test(m.hd || '') && m.hd) || ''; };
     // o cartaz grande (cz) das sugestões da Início, para o telemóvel e o tablet ao alto: já nasce ao alto, por isso enche a largura sem cortar nada dos lados
-    FP.cartazDe = function (m) { return (m && (window.innerWidth <= 700 || window.innerHeight > window.innerWidth * 1.1) && /^https:\/\//.test(m.cz || '') && m.cz) || ''; };
+FP.cartazDe = function (m) {
+        if (!m || !(window.innerWidth <= 700 || window.innerHeight > window.innerWidth * 1.1) || !/^https:\/\//.test(m.cz || '')) return '';
+        return window.innerWidth > 700 ? m.cz.replace(/^(https:\/\/image\.tmdb\.org\/t\/p\/)w1280\//, '$1w1920/') : m.cz;   // tablet ao alto: 1600 pontos ou mais de largura
+    };
+    // a foto larga de um destaque em ecrã grande: as que ainda não foram medidas pedem-se ao menos no tamanho maior (o JustWatch dá 1440 de origem e também tem 1920)
+    FP.grande = function (u) { return u && window.innerWidth > 700 ? u.replace(/^(https:\/\/images\.justwatch\.com\/backdrop\/\d+\/)s\d+(\/img)/, '$1s1920$2') : u; };
     FP.foca = function (im, m, foto) { im.style.objectPosition = foto && m && foto === m.hd && m.fx >= 0 && m.fx <= 100 ? m.fx + '% 25%' : ''; };
     // se a versão leve falhar, volta-se ao JPEG de sempre antes de quem a pediu dar por ela
     window.addEventListener('error', function (e) {

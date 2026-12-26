@@ -283,7 +283,8 @@
     function flatUi() { return w.innerWidth <= 700 && document.documentElement.getAttribute('data-fp-app') !== 'mac'; }
     // os títulos que rodam no destaque: os cinco primeiros da lista que têm imagem larga (sem repetir)
     function destaques(list) {
-        var out = [], seen = {};
+        var out = [], seen = {}, boas = list.filter(function (m) { return m && !m.fr; });   // fr: nenhuma foto deste título está nítida (tools/fotos-destaque.py); só entra se não houver outros
+        if (boas.length >= 3) list = boas;
         for (var i = 0; i < list.length && out.length < 5; i++) { var m = list[i]; if (!m || seen[m.id] || !(m.background || FP.backdrop(m.id))) continue; seen[m.id] = 1; out.push(m); }
         return out;
     }
@@ -300,7 +301,7 @@
             return prontas[m.id] || (prontas[m.id] = new Promise(function (sim, nao) {
                 var im = el('img', 'fp-hero-bg'); im.alt = ''; im.draggable = false; im.decoding = 'async';
                 im.onload = function () { (im.decode ? im.decode() : Promise.resolve()).then(ja, ja); function ja() { feitas[m.id] = im; sim(im); } };
-                var de = m.background || FP.backdrop(m.id), hd = FP.fotoDe(m); im.onerror = function () { if (im.getAttribute('src') !== de) { im.src = de; FP.foca(im, m, de); } else nao(); }; im.src = hd || FP.leve(de); FP.foca(im, m, hd);
+                var de = FP.grande(m.background || FP.backdrop(m.id)), alt = [de, FP.backdrop(m.id)], hd = FP.fotoDe(m); im.onerror = function () { var a = alt.shift(); while (a && im.getAttribute('src') === FP.leve(a)) a = alt.shift(); if (a) { im.src = a; FP.foca(im, m, a); } else nao(); }; im.src = hd || FP.leve(de); FP.foca(im, m, hd);
             }));
         }
         // as vizinhas (a seguinte e a anterior) ficam prontas antes de alguém deslizar
@@ -381,8 +382,8 @@
         if (pronta) { pronta.classList.remove('is-ready', 'is-velha'); hero.appendChild(pronta); void pronta.offsetWidth; pronta.classList.add('is-ready'); }
         else if (m) {
             var bg = el('img', 'fp-hero-bg'); bg.alt = ''; bg.draggable = false;
-            var hd = FP.fotoDe(m), src = hd || FP.leve(m.background || FP.backdrop(m.id) || '');
-            bg.onerror = function () { if (hd) { hd = ''; FP.foca(bg, m, ''); bg.src = FP.leve(m.background || FP.backdrop(m.id) || ''); } else bg.remove(); }; FP.foca(bg, m, hd);
+            var hd = FP.fotoDe(m), de = FP.grande(m.background || FP.backdrop(m.id) || ''), alt = [de, FP.backdrop(m.id)], src = hd || FP.leve(de);
+            bg.onerror = function () { var a = alt.shift(); while (a && bg.getAttribute('src') === FP.leve(a)) a = alt.shift(); if (a) { FP.foca(bg, m, ''); bg.src = FP.leve(a); } else bg.remove(); }; FP.foca(bg, m, hd);
             bg.onload = function () { bg.classList.add('is-ready'); if (inner && !flat) bakeGlass(hero, bg, inner, ctx); };
             bg.setAttribute('fetchpriority', 'high'); bg.decoding = 'async';
             bg.src = src;
@@ -566,7 +567,7 @@
             ctx.busy--;
             if (!ctx.alive()) return;
             box.textContent = '';
-            if (hero && d.destaque) hero(d.destaque, '', destaques([d.destaque].concat((d.filas[0] || {}).metas || [])));
+            if (hero && d.destaque) { var dq = destaques([d.destaque].concat((d.filas[0] || {}).metas || [])); hero(dq[0] || d.destaque, '', dq); }
             d.filas.forEach(function (f, i) {
                 var fs = { title: f.title, a: f.a, list: f.metas, top10: f.top10 || /^top10/.test(f.id), id: f.id };
                 box.appendChild(renderSection(fs, ctx, hero && !d.destaque && i === 0 ? hero : null, i >= FILAS_LOGO));
@@ -620,7 +621,7 @@
                 track.appendChild(frag); armRow(track, ctx);
             }
             // o destaque nunca é um título sem imagem: passa ao seguinte que tenha fundo ou cartaz
-            if (onFirst) { var cand = null; for (var ci = 0; ci < list.length && !cand; ci++) if (list[ci].background || FP.backdrop(list[ci].id)) cand = list[ci]; onFirst(cand || false, '', destaques(list)); }
+            if (onFirst) { var cand = null; for (var ci = 0; ci < list.length && !cand; ci++) if (list[ci].background || FP.backdrop(list[ci].id)) cand = list[ci]; var dl = destaques(list); onFirst((cand && dl[0]) || cand || false, '', dl); }
             ctx.settle();
         }).catch(function () {
             fin();

@@ -115,7 +115,7 @@ def mede(m):
     if passa(c): c.update(gente(m) or {'d': [], 'c': []})
     return c
 
-def passa(c, std=5, det=60, bd=45, ws=-0.12):
+def passa(c, std=5, det=80, bd=110, ws=-0.12):
     if not c.get('cz') or not (1.4 <= c['prop'] <= 1.56) or c['det'] < det or c['kb'] > 900 or c['std'] < std: return False
     return bool(c.get('bg')) and c['bd'] >= bd and c['ws'] >= ws
 
@@ -134,7 +134,7 @@ def main():
     for m in alvo:
         c = cache.get(m['id'])
         if not c or not passa(c): continue
-        x = {'id': m['id'], 'type': m['type'], 'name': m['name'], 'poster': m['poster'], 'g': m['g'], 'n': round(interesse(m, hoje.year), 2), 'cz': c['cz'], 'background': c['bg'], 'wx': c['wx'], 'wy': c['wy'], 'ty': c['ty'], 'd': c.get('d', []), 'c': c.get('c', [])}
+        x = {'id': m['id'], 'type': m['type'], 'name': m['name'], 'poster': m['poster'], 'g': m['g'], 'n': round(interesse(m, hoje.year), 2), 'cz': c['cz'], 'background': c['bg'], 'wx': c['wx'], 'wy': c['wy'], 'ty': c['ty'], **({'hi': 1} if c['bh'] >= 1400 else {}), 'd': c.get('d', []), 'c': c.get('c', [])}
         for k in ('releaseInfo', 'en'):
             if m.get(k): x[k] = m[k]
         out.append(x)
