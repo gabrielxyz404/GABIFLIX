@@ -3,8 +3,8 @@
 (function (root) {
     'use strict';
     var R = {};
-    R.N = 5; R.DIAS = 12;   // quantos por dia, e o tamanho do ciclo em que nenhum título se repete
-    var POOL = 90;          // de entre os que mais combinam com o perfil, quantos entram no sorteio do dia
+    R.N = 5; R.DIAS = 60;   // quantos por dia, e o tamanho do ciclo em que nenhum título se repete
+    var POOL = 140;          // de entre os que mais combinam com o perfil, quantos entram no sorteio do dia
 
     // 0 < x < 1, sempre o mesmo para o mesmo texto (FNV-1a baralhado, como em build-filas.mjs)
     R.hash = function (s) {
@@ -56,6 +56,12 @@
         [[3, 3], [9, 3], [9, 9]].forEach(function (max) { ord.forEach(function (x) { var g = (x.m.g || [])[0], t = x.m.type; if (out.length < R.N && out.indexOf(x.m) < 0 && (conta[g] || 0) < max[0] && (tipo[t] || 0) < max[1]) { conta[g] = (conta[g] || 0) + 1; tipo[t] = (tipo[t] || 0) + 1; out.push(x.m); } }); });
         return out;
     }
+    /** o que já foi sugerido a este perfil não volta: hist = { id: dia em que saiu (número do dia) }. Só quando a lista está quase gasta voltam os mais antigos. -> ids a deixar de fora hoje */
+    R.jaSairam = function (hist, hoje, total) {
+        var l = Object.keys(hist || {}).filter(function (id) { return hist[id] < hoje; }).sort(function (a, b) { return hist[b] - hist[a] || (a < b ? -1 : 1); });
+        return l.slice(0, Math.max(0, total - R.RESERVA));
+    };
+    R.RESERVA = 200;   // títulos que ficam sempre por onde escolher
     /** q = { cands, sementes: [{ id, type, name, kind: 'seen' | 'later', g, d, c }], fora: [ids já vistos, a meio ou guardados], perfil, dia: 'AAAA-MM-DD' } -> [{ m, porque }] */
     R.escolhe = function (q) {
         var fora = {}, se = q.sementes || []; (q.fora || []).forEach(function (id) { fora[id] = 1; }); se.forEach(function (s) { fora[s.id] = 1; });

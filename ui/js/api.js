@@ -91,7 +91,7 @@
             auth = null;
             FP.ls.del(KEY);
             FP.ls.del('fp.lib'); FP.ls.del('fp.addons'); FP.ls.del('gf-vlc-session');
-            try { sessionStorage.removeItem('fp.perfil'); var ks = []; for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (k && (k.indexOf('fp.lib.') === 0 || k.indexOf('fp.sug.') === 0)) ks.push(k); } ks.forEach(function (k) { localStorage.removeItem(k); }); } catch (e) {}
+            try { sessionStorage.removeItem('fp.perfil'); var ks = []; for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (k && (k.indexOf('fp.lib.') === 0 || k.indexOf('fp.sug') === 0)) ks.push(k); } ks.forEach(function (k) { localStorage.removeItem(k); }); } catch (e) {}
             if (FP.profiles) FP.profiles.reset();
         },
         getUser: function () { return call('getUser', { type: 'GetUser' }); },

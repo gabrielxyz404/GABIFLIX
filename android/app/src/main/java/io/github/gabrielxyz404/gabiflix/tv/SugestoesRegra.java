@@ -17,8 +17,8 @@ import java.util.Set;
 final class SugestoesRegra {
     private SugestoesRegra() {}
 
-    static final int N = 5, DIAS = 12;
-    private static final int POOL = 90;
+    static final int N = 5, DIAS = 60, RESERVA = 200;
+    private static final int POOL = 140;
     private static final long DIA_MS = 86_400_000L;
 
     /** 0 < x < 1, sempre o mesmo para o mesmo texto (FNV-1a baralhado) */
@@ -90,6 +90,14 @@ final class SugestoesRegra {
             if (out.size() < N && !out.contains(x) && cg < max[0] && ct < max[1]) { conta.put(g, cg + 1); tipo.put(x.type, ct + 1); out.add(x); }
         }
         return out;
+    }
+
+    /** o que já foi sugerido a este perfil não volta (hist = { id: dia }); só quando a lista está quase gasta voltam os mais antigos. Devolve os ids a deixar de fora hoje */
+    static List<String> jaSairam(final JSONObject hist, long hoje, int total) {
+        List<String> l = new ArrayList<>();
+        for (java.util.Iterator<String> i = hist.keys(); i.hasNext(); ) { String id = i.next(); if (hist.optLong(id) < hoje) l.add(id); }
+        Collections.sort(l, (a, b) -> { int c = Long.compare(hist.optLong(b), hist.optLong(a)); return c != 0 ? c : a.compareTo(b); });
+        return l.subList(0, Math.min(l.size(), Math.max(0, total - RESERVA)));
     }
 
     /** os títulos de hoje, por ordem: [{ m: candidato, porque: { name, kind } ou ausente }] */

@@ -6,7 +6,7 @@ Corre no GitHub Actions depois de build-catalogs.mjs (usa .filas-pool). Mede no 
 Uso: python3 tools/build-sugestoes.py [minutos]"""
 import concurrent.futures, datetime, glob, importlib, json, math, os, sys, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); F = importlib.import_module('fotos-destaque')
-DIR, POOL, V, DIAS, MAX, POR_GENERO = 'data', '.filas-pool', 7, 150, 1100, 60
+DIR, POOL, V, DIAS, MAX, POR_GENERO = 'data', '.filas-pool', 7, 150, 2600, 170
 CACHE, SAIDA = f'{DIR}/sugestoes-cache.json', f'{DIR}/sugestoes.json'
 REALITY = 11   # índices de GENRE_IDS (build-catalogs.mjs)
 
@@ -21,7 +21,7 @@ def candidatos(pools, ano):
     for p in pools:
         for t in ('movie', 'series'):
             for m in p.get(t) or []:
-                if m.get('id', '').startswith('tt') and m.get('name') and m.get('poster') and m.get('g') and (m.get('vt') or 0) >= 4000 and (m.get('sc') or 0) >= 6.4 and REALITY not in m['g']: por.setdefault(m['id'], m)
+                if m.get('id', '').startswith('tt') and m.get('name') and m.get('poster') and m.get('g') and (m.get('vt') or 0) >= 2500 and (m.get('sc') or 0) >= 6.3 and REALITY not in m['g']: por.setdefault(m['id'], m)
     l = sorted(por.values(), key=lambda m: -interesse(m, ano)); ids, out = set(), []
     def junta(m):
         if m['id'] not in ids: ids.add(m['id']); out.append(m)

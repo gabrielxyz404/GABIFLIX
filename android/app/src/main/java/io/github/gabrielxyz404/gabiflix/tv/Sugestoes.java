@@ -83,6 +83,9 @@ final class Sugestoes {
             if (m != null) s.put("g", m.optJSONArray("g")).put("d", m.optJSONArray("d")).put("c", m.optJSONArray("c"));
             se.put(s);
         }
+        JSONObject hist;   // o que já saiu neste perfil, para não se repetir
+        try { hist = new JSONObject(prefs(c).getString("h-" + p, "{}")); } catch (Exception e) { hist = new JSONObject(); }
+        fora.addAll(SugestoesRegra.jaSairam(hist, SugestoesRegra.hoje(), cands.length()));
         List<JSONObject> l = new ArrayList<>();
         JSONArray a = new JSONArray();
         for (JSONObject r : SugestoesRegra.escolhe(cands, se, fora, p, SugestoesRegra.hoje())) {
@@ -90,10 +93,10 @@ final class Sugestoes {
             for (String k : new String[]{"id", "type", "name", "npt", "poster", "background", "releaseInfo", "g", "ty"}) if (r.getJSONObject("m").has(k)) m.put(k, r.getJSONObject("m").get(k));
             if (r.has("porque")) m.put("porque", r.get("porque"));
             m.put("novo", se.length() == 0);
-            l.add(m); a.put(m);
+            l.add(m); a.put(m); hist.put(m.optString("id"), SugestoesRegra.hoje());
         }
         if (l.isEmpty()) throw new java.io.IOException("sem sugestões");
-        prefs(c).edit().putString(p, new JSONObject().put("v", V).put("dia", SugestoesRegra.hoje()).put("lang", Tr.lang()).put("l", a).toString()).apply();
+        prefs(c).edit().putString(p, new JSONObject().put("v", V).put("dia", SugestoesRegra.hoje()).put("lang", Tr.lang()).put("l", a).toString()).putString("h-" + p, hist.toString()).apply();
         return l;
     }
 
