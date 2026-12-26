@@ -4678,7 +4678,12 @@ public class PlayerActivity extends Activity {
         for (Object[] e : entries) if ((Integer) e[0] != -1) names.add((String) e[1]);
         java.util.List<String> shorts = TrackNames.versions(names, TrackMemory.langName(subLang));
         int k = 0;
-        for (Object[] e : entries) if ((Integer) e[0] != -1) { pageTrack(right, (Integer) e[0], shorts.get(k), k == 0 && shorts.size() > 1 ? "a melhor" : ""); k++; }
+        for (Object[] e : entries) if ((Integer) e[0] != -1) {
+            PageRow v = pageTrack(right, (Integer) e[0], shorts.get(k), k == 0 && shorts.size() > 1 ? "a melhor" : "");
+            v.setId(View.generateViewId());
+            v.setNextFocusRightId(v.getId());   // não há nada à direita: sem isto o comando saltava para «Reportar problema»
+            k++;
+        }
         if (k == 0) {
             TextView none = pageText(noSubsText(), 18, 0xFFB4B4BE);
             none.setPadding(dp(18), dp(8), dp(18), 0);
@@ -4749,10 +4754,10 @@ public class PlayerActivity extends Activity {
     }
 
     private TextView pageStep(String sign, String says, int ms) {
-        final TextView b = stepButton(sign, ms, panelValue), look = PageRow.button(this, tv, sign, false);
+        final TextView b = stepButton(sign, ms, panelValue);
         b.setTextSize(TypedValue.COMPLEX_UNIT_SP, 22);
         b.setPadding(0, 0, 0, 0);
-        b.setTypeface(look.getTypeface());
+        PlayerUi.weight(b, 500);
         b.setContentDescription(Textos.t(says));
         b.setBackground(PageRow.pill(0x21FFFFFF, dp(24)));
         b.setOnFocusChangeListener((v, has) -> { b.setBackground(PageRow.pill(has ? Color.WHITE : 0x21FFFFFF, dp(24))); b.setTextColor(has ? 0xFF0B0B0F : Color.WHITE); });

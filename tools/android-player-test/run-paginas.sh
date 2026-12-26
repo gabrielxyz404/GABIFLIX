@@ -27,7 +27,7 @@ has() { glog | grep -c "$1"; }
 prefs() { adb shell cat /data/data/$PKG/shared_prefs/$1.xml 2>/dev/null | tr -d '\r' | tr '\n' ' ' | cut -c1-700; }
 waitlog() { local pat=$1 max=$2 i=0; while [ $i -lt $max ]; do [ "$(has "$pat")" -gt 0 ] && return 0; sleep 1; i=$((i+1)); done; return 1; }
 finish_case() { adb logcat -v epoch -d | grep -E "GabiFlixPlayer|AndroidRuntime|FATAL|ANR in" | tail -1200 > $OUT/log-$1-$P.txt; cp /tmp/ep.log $OUT/servidor-$1-$P.txt 2>/dev/null; }
-fatais() { adb logcat -d | grep -cE 'FATAL EXCEPTION|ANR in'; }
+fatais() { adb logcat -d | grep -E -A1 'FATAL EXCEPTION|ANR in' | grep -c "$PKG"; }   # só os nossos: as apps da Google do emulador também bloqueiam
 
 adb shell input keyevent KEYCODE_WAKEUP
 # o comando de teste pode chegar enquanto a janela ainda se refaz (mudança de tamanho/rotação): repete até aparecer no log
