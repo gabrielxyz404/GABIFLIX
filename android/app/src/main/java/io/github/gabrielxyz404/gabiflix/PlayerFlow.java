@@ -509,6 +509,14 @@ final class PlayerFlow {
 
     /** pede já o link novo (sem as regras de "vale a pena"); chamar fora da thread da tela */
     String renewNow() {
+        final String had = cur.url;
+        synchronized (renewLock) {   // a ligação refeita e a sonda pedem-no quase ao mesmo tempo: a segunda fica com o link que a primeira trouxe
+            return java.util.Objects.equals(had, cur.url) ? askRenew() : cur.url;
+        }
+    }
+    private final Object renewLock = new Object();
+
+    private String askRenew() {
         if (destroyed || bases.isEmpty() || refreshes >= MAX_REFRESH) return null;
         refreshes++;
         try {

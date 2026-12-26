@@ -1862,6 +1862,7 @@ public class PlayerActivity extends Activity {
             ui.post(() -> {
                 if (destroyed || gaveUpShown) return;
                 if (f == null) { giveUp("fonte morta (" + why + "), sem link novo"); return; }
+                if (f.equals(url)) return;   // a ligação refeita já o abriu
                 url = f;
                 noticeQuiet("Ligação renovada ✓", 2000);
                 startRebuild(posMs, "link renovado");
