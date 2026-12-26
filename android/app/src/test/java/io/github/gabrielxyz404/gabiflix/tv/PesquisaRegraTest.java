@@ -34,6 +34,7 @@ public class PesquisaRegraTest {
                 PesquisaRegra.Termos t = LocalSearch.termos(idx, q);
                 assertEquals(q, c.getString("como"), t.como);
                 assertEquals(q, lista(c.getJSONArray("local")), t.local);
+                assertEquals(q, c.getString("solto"), t.solto);
                 assertEquals(q, lista(c.getJSONArray("fora")), t.fora);
                 List<String> ids = new ArrayList<>();
                 for (JSONObject m : LocalSearch.search(idx, q, 60, t)) ids.add(m.optString("id"));

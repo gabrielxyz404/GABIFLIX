@@ -63,6 +63,22 @@
         return ins ? 3 : -1;
     }
 
+    // «t» aparece em «s» como palavras inteiras seguidas (s: « … » ou «|…|…|»)
+    function inteiro(s, t) {
+        for (var i = s.indexOf(t); i >= 0; i = s.indexOf(t, i + 1)) {
+            var a = i ? s.charAt(i - 1) : ' ', b = i + t.length < s.length ? s.charAt(i + t.length) : ' ';
+            if ((a === ' ' || a === '|') && (b === ' ' || b === '|')) return true;
+        }
+        return false;
+    }
+    // para um nome reconhecido: 0 = nome igual, 1 = começa por ele, 2 = tem-no inteiro; nada de palavras soltas («inside out» não é «out … inside»)
+    function notaNome(e, t, st) {
+        var n = e.n, x = e.x || '';
+        if (n === ' ' + t + ' ' || (e.ns && e.ns.indexOf(t) >= 0) || x.indexOf('|' + t + '|') >= 0) return 0;
+        if (n.indexOf(' ' + t + ' ') === 0 || x.indexOf('|' + t + ' ') >= 0) return 1;
+        return inteiro(n, st) || inteiro(x, st) ? 2 : -1;
+    }
+
     function nomes(e) { return (e.ns || []).concat((e.x || '').split('|')).filter(Boolean); }
     // o título com este nome, em qualquer língua (o 1.º do índice, que é o mais popular); max > 0: aceita gralhas
     function titulo(idx, k, max) {
@@ -79,32 +95,39 @@
         return best;
     }
     function uniq(l) { var s = {}; return l.filter(function (x) { if (!x || s[x]) return false; s[x] = 1; return true; }); }
+    // os nomes da saga que servem para procurar: o inglês e os outros, menos os de uma palavra curta, que querem dizer mil coisas («La casa» = «Evil Dead» em Itália)
+    function daSaga(o) { return o.t.filter(function (x, i) { var s = semArtigo(x); return !i || s.indexOf(' ') > 0 || s.length >= 6; }); }
     function saga(o, q, fica) {
         var en = o.t[0];
-        return { local: uniq(o.t.concat(fica ? [q] : [])), fora: uniq([en].concat(fica ? [q] : [])), ids: o.ids, como: 'saga' };
+        return { local: uniq(daSaga(o)), solto: fica ? q : '', fora: uniq([en].concat(fica ? [q] : [])), ids: o.ids, como: 'saga' };
     }
     function umTitulo(e, q, G, fica) {
-        var en = e.ns[1] || e.ns[0], g = G.por[chave(en)];
+        var en = e.ns[1] || e.ns[0], g = G.por[chave(en)], l = uniq([en, e.ns[0]]), k = chave(q);
         if (g) return saga(g, q, false);
-        var l = uniq([en, e.ns[0]].concat(fica ? [q] : []));
-        return { local: l, fora: l, ids: [e.id], como: 'titulo' };
+        var outro = fica && l.every(function (x) { return chave(x) !== k; });   // escrito noutra língua: procura-se também tal como está
+        return { local: l, solto: outro ? q : '', fora: uniq(l.concat(outro ? [q] : [])), ids: [e.id], como: 'titulo' };
     }
 
     /**
      * q: o que se escreveu, normalizado; idx: [{id, ns: [português, inglês, brasileiro], n, x}]; G: grupos().
-     * local: os termos a procurar no índice; fora: os que se pedem aos serviços (o inglês primeiro); ids: títulos que entram sempre (os da saga);
+     * local: os nomes a procurar no índice, inteiros; solto: o que se procura palavra a palavra; fora: os que se pedem aos serviços (o inglês primeiro); ids: títulos que entram sempre (os da saga);
      * como: 'saga', 'titulo' ou '' (não se reconheceu: procura-se tal como está)
      */
     function termos(q, idx, G) {
-        var nada = { local: [q], fora: [q], ids: [], como: '' }, k = chave(q), o, e, i, m;
+        var nada = { local: [], solto: q, fora: [q], ids: [], como: '' }, k = chave(q), o, e, i, m;
         idx = idx || []; G = G || { por: {}, ks: [], de: {} };
         if (k.length < 2) return nada;
         o = G.por[k];
         e = titulo(idx, k, 0);
-        // uma palavra só que não é o nome inglês («carros», «fera») também quer dizer outras coisas: procura-se também tal como está; e se há um título com esse nome
-        // que não é da saga («Casa» não é «Evil Dead», que em Itália se chama «La casa»), vale o título
+        // uma palavra só que não é o nome inglês («carros», «fera») também quer dizer outras coisas: procura-se também tal como está. E se há um título com esse nome que
+        // não é da saga, ou vários que começam por ele («casa»), não é a saga
         var solta = !!o && semArtigo(q).indexOf(' ') < 0 && k !== chave(o.t[0]) && !/^\d+$/.test(k);
-        if (o && !(solta && e && o.ids.indexOf(e.id) < 0 && chave(e.ns[1] || e.ns[0]) !== chave(o.t[0]))) return saga(o, q, solta);
+        if (solta) {
+            var sq = semArtigo(q), en = semArtigo(o.t[0]), alheio = function (x) { return o.ids.indexOf(x.id) < 0 && !inteiro(x.n, en); };
+            if (e && alheio(e)) o = null;
+            else for (i = 0, m = 0; i < idx.length && o; i++) if (idx[i].n.indexOf(' ' + sq + ' ') === 0 && alheio(idx[i]) && ++m >= 4) o = null;
+        }
+        if (o) return saga(o, q, solta);
         if (e) return umTitulo(e, q, G, true);
         m = q.match(/^(.+) (\d{1,2})$/);   // «uomo ragno 2» -> «spider man 2»
         if (m && (o = G.por[chave(m[1])])) { e = titulo(idx, chave(o.t[0] + ' ' + m[2]), 0); if (e) return umTitulo(e, q, G, false); }
@@ -129,11 +152,12 @@
 
     /** os títulos do índice para estes termos, os melhores primeiro (a ordem do índice, com os populares à frente, desempata) */
     function procurar(idx, T, limite) {
-        var b = [[], [], [], []], ids = {}, ts = T.local.filter(function (t) { return t.length >= 2; }).map(function (t) { return [t, t.split(' ')]; });
+        var b = [[], [], [], []], ids = {}, ts = T.local.map(function (t) { return [t, semArtigo(t)]; }), q = T.solto.length >= 2 ? T.solto : '', tk = q.split(' ');
         T.ids.forEach(function (x) { ids[x] = 1; });
-        for (var i = 0; ts.length && i < idx.length; i++) {
-            var best = ids[idx[i].id] ? 2 : 9;
-            for (var j = 0; j < ts.length && best > 0; j++) { var s = nota(idx[i], ts[j][0], ts[j][1]); if (s >= 0 && s < best) best = s; }
+        for (var i = 0; (q || ts.length) && i < idx.length; i++) {
+            var best = ids[idx[i].id] ? 2 : 9, j, s;
+            for (j = 0; j < ts.length && best > 0; j++) { s = notaNome(idx[i], ts[j][0], ts[j][1]); if (s >= 0 && s < best) best = s; }
+            if (q && best > 0) { s = nota(idx[i], q, tk); if (s >= 0 && s < best) best = s; }
             if (best < 9 && b[best].length < limite) b[best].push(idx[i]);
         }
         return b[0].concat(b[1], b[2], b[3]).slice(0, limite);

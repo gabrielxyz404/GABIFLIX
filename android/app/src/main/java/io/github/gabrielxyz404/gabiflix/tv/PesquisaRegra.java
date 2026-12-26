@@ -35,8 +35,9 @@ final class PesquisaRegra {
     }
 
     static final class Termos {
-        final List<String> local, fora, ids; final String como;
-        Termos(List<String> local, List<String> fora, List<String> ids, String como) { this.local = local; this.fora = fora; this.ids = ids; this.como = como; }
+        /** local: os nomes a procurar no índice, inteiros; solto: o que se procura palavra a palavra; fora: os que se pedem aos serviços; ids: entram sempre */
+        final List<String> local, fora, ids; final String solto, como;
+        Termos(List<String> local, String solto, List<String> fora, List<String> ids, String como) { this.local = local; this.solto = solto; this.fora = fora; this.ids = ids; this.como = como; }
     }
 
     private static final Set<String> ART = new HashSet<>(Arrays.asList("a o as os um uma the an el la le les los las l der die das il lo gli i".split(" ")));
@@ -89,6 +90,23 @@ final class PesquisaRegra {
         return s;
     }
 
+    /** «t» aparece em «s» como palavras inteiras seguidas */
+    static boolean inteiro(String s, String t) {
+        for (int i = s.indexOf(t); i >= 0; i = s.indexOf(t, i + 1)) {
+            char a = i > 0 ? s.charAt(i - 1) : ' ', b = i + t.length() < s.length() ? s.charAt(i + t.length()) : ' ';
+            if ((a == ' ' || a == '|') && (b == ' ' || b == '|')) return true;
+        }
+        return false;
+    }
+
+    /** para um nome reconhecido: 0 = nome igual, 1 = começa por ele, 2 = tem-no inteiro, -1 = não serve */
+    private static int notaNome(LocalSearch.Entry e, String t, String st) {
+        String n = e.norm, x = e.extra;
+        if (("|" + e.names + "|").contains("|" + t + "|") || x.contains("|" + t + "|")) return 0;
+        if (n.startsWith(" " + t + " ") || x.contains("|" + t + " ")) return 1;
+        return inteiro(n, st) || inteiro(x, st) ? 2 : -1;
+    }
+
     private static LocalSearch.Entry titulo(List<LocalSearch.Entry> idx, String k, int max) {
         LocalSearch.Entry best = null;
         int bd = max + 1;
@@ -111,30 +129,42 @@ final class PesquisaRegra {
     private static List<String> uniq(List<String> l) { LinkedHashSet<String> s = new LinkedHashSet<>(l); s.remove(""); return new ArrayList<>(s); }
 
     private static Termos saga(Grupo o, String q, boolean fica) {
-        List<String> local = new ArrayList<>(o.t), fora = new ArrayList<>();
+        List<String> local = new ArrayList<>(), fora = new ArrayList<>();
+        for (int i = 0; i < o.t.size(); i++) { String x = semArtigo(o.t.get(i)); if (i == 0 || x.indexOf(' ') > 0 || x.length() >= 6) local.add(o.t.get(i)); }
         fora.add(o.t.get(0));
-        if (fica) { local.add(q); fora.add(q); }
-        return new Termos(uniq(local), uniq(fora), o.ids, "saga");
+        if (fica) fora.add(q);
+        return new Termos(uniq(local), fica ? q : "", uniq(fora), o.ids, "saga");
     }
 
     private static Termos umTitulo(LocalSearch.Entry e, String q, Grupos g, boolean fica) {
         Grupo o = g.por.get(chave(e.en));
         if (o != null) return saga(o, q, false);
-        List<String> l = new ArrayList<>(Arrays.asList(e.en, e.pt));
-        if (fica) l.add(q);
-        l = uniq(l);
-        return new Termos(l, l, Collections.singletonList(e.id), "titulo");
+        List<String> l = uniq(Arrays.asList(e.en, e.pt));
+        String k = chave(q);
+        boolean outro = fica;
+        for (String x : l) if (chave(x).equals(k)) outro = false;
+        List<String> fora = new ArrayList<>(l);
+        if (outro) fora.add(q);
+        return new Termos(l, outro ? q : "", uniq(fora), Collections.singletonList(e.id), "titulo");
     }
+
+    private static boolean alheio(LocalSearch.Entry x, Grupo o, String en) { return !o.ids.contains(x.id) && !inteiro(x.norm, en); }
 
     /** q: o que se escreveu, já normalizado. Ver pesquisa-regra.js */
     static Termos termos(String q, List<LocalSearch.Entry> idx, Grupos g) {
-        Termos nada = new Termos(Collections.singletonList(q), Collections.singletonList(q), Collections.<String>emptyList(), "");
+        Termos nada = new Termos(Collections.<String>emptyList(), q, Collections.singletonList(q), Collections.<String>emptyList(), "");
         String k = chave(q);
         if (k.length() < 2) return nada;
         Grupo o = g.por.get(k);
         LocalSearch.Entry e = titulo(idx, k, 0);
         boolean solta = o != null && semArtigo(q).indexOf(' ') < 0 && !k.equals(chave(o.t.get(0))) && !k.matches("\\d+");
-        if (o != null && !(solta && e != null && !o.ids.contains(e.id) && !chave(e.en).equals(chave(o.t.get(0))))) return saga(o, q, solta);
+        if (solta) {
+            String sq = " " + semArtigo(q) + " ", en = semArtigo(o.t.get(0));
+            Grupo dela = o;
+            if (e != null && alheio(e, dela, en)) o = null;
+            else { int n = 0; for (LocalSearch.Entry x : idx) if (x.norm.startsWith(sq) && alheio(x, dela, en) && ++n >= 4) { o = null; break; } }
+        }
+        if (o != null) return saga(o, q, solta);
         if (e != null) return umTitulo(e, q, g, true);
         java.util.regex.Matcher m = NUM.matcher(q);
         if (m.matches() && (o = g.por.get(chave(m.group(1)))) != null) { e = titulo(idx, chave(o.t.get(0) + " " + m.group(2)), 0); if (e != null) return umTitulo(e, q, g, false); }
@@ -163,16 +193,16 @@ final class PesquisaRegra {
     static List<LocalSearch.Entry> procurar(List<LocalSearch.Entry> idx, Termos t, int limite) {
         List<List<LocalSearch.Entry>> b = new ArrayList<>();
         for (int i = 0; i < 4; i++) b.add(new ArrayList<LocalSearch.Entry>());
-        List<String> ts = new ArrayList<>();
-        for (String x : t.local) if (x.length() >= 2) ts.add(x);
         List<LocalSearch.Entry> out = new ArrayList<>();
-        if (ts.isEmpty()) return out;
-        String[][] tk = new String[ts.size()][];
-        for (int i = 0; i < tk.length; i++) tk[i] = ts.get(i).split(" ");
+        String q = t.solto.length() >= 2 ? t.solto : "";
+        if (q.isEmpty() && t.local.isEmpty()) return out;
+        String[] tk = q.split(" "), st = new String[t.local.size()];
+        for (int i = 0; i < st.length; i++) st[i] = semArtigo(t.local.get(i));
         Set<String> ids = new HashSet<>(t.ids);
         for (LocalSearch.Entry e : idx) {
             int best = ids.contains(e.id) ? 2 : 9;
-            for (int i = 0; i < tk.length && best > 0; i++) { int s = nota(e, ts.get(i), tk[i]); if (s >= 0 && s < best) best = s; }
+            for (int i = 0; i < st.length && best > 0; i++) { int s = notaNome(e, t.local.get(i), st[i]); if (s >= 0 && s < best) best = s; }
+            if (!q.isEmpty() && best > 0) { int s = nota(e, q, tk); if (s >= 0 && s < best) best = s; }
             if (best < 9 && b.get(best).size() < limite) b.get(best).add(e);
         }
         for (List<LocalSearch.Entry> l : b) for (LocalSearch.Entry e : l) if (out.size() < limite) out.add(e);
