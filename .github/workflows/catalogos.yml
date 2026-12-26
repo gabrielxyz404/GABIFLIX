@@ -13,6 +13,7 @@ on:
       - tools/validar-imdb.mjs
       - tools/build-filas.mjs
       - tools/fotos-destaque.py
+      - tools/build-sugestoes.py
       - .github/workflows/catalogos.yml
 
 permissions:
@@ -25,7 +26,7 @@ concurrency:
 jobs:
   atualizar:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 80
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -47,6 +48,10 @@ jobs:
         run: |
           pip install -q --disable-pip-version-check opencv-python-headless==4.12.0.88
           python3 tools/fotos-destaque.py
+      - name: Títulos para as sugestões da Início (só com foto boa)
+        continue-on-error: true   # sem isto fica o ficheiro anterior; sem ficheiro nenhum a Início mostra os destaques dos serviços
+        timeout-minutes: 24
+        run: python3 tools/build-sugestoes.py 18
       - name: Salvar no repositório
         run: |
           git config user.name "frameplay-bot"
