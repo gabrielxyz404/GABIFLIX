@@ -81,7 +81,7 @@ jobs:
           cp /tmp/ep.log servidor-final.txt 2>/dev/null || true
           git init -q -b x && git add -A
           git -c user.name=ci -c user.email=ci@x commit -qm resultados
-          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" x:proximo-out-${{ matrix.perfil }}
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" x:out-${{ github.ref_name }}-${{ matrix.perfil }}
 
   mac:
     runs-on: ${{ contains(github.ref_name, 'intel') && 'macos-15-intel' || 'macos-15' }}   # proximo-run-intel*: quando não há máquinas ARM livres
@@ -111,4 +111,4 @@ jobs:
           mkdir -p shots; cd shots; cp ../build.log . || true
           git init -q -b x && git add -A
           git -c user.name=ci -c user.email=ci@x commit -qm resultados
-          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" x:proximo-out-mac
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" x:out-${{ github.ref_name }}-mac

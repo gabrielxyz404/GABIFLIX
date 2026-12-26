@@ -69,4 +69,4 @@ jobs:
           cp /tmp/ep.log servidor-final.txt 2>/dev/null || true
           git init -q -b x && git add -A
           git -c user.name=ci -c user.email=ci@x commit -qm resultados
-          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" x:proximo-out-${{ matrix.nome }}
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" x:out-${{ github.ref_name }}-${{ matrix.nome }}

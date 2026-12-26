@@ -79,7 +79,7 @@ a=$(pos); cmdpip 1; sleep 1; b=$(pos); say "      avançar 10 s: $a -> $b"; ok "
 adb shell input keyevent KEYCODE_SLEEP; sleep 3; anda; ok "com o ecrã apagado fica em pausa" $((1 - $(cat /tmp/anda)))
 adb shell input keyevent KEYCODE_WAKEUP; sleep 1; adb shell wm dismiss-keyguard; sleep 5; anda; ok "ao acender continua, na janela" $(( $(cat /tmp/anda) * $(ispip) ))
 # 5) voltar ao ecrã inteiro (tocar na janela e no meio)
-c=$(centro); say "      centro da janela: $c"; adb shell input tap $c; sleep 1.2; snap 4-menu; adb shell input tap $c; sleep 5; snap 5-inteiro
+c=$(centro); say "      centro da janela: $c"; adb shell input tap $c; sleep 1.2; adb shell input tap $c; sleep 5; snap 5-inteiro
 ok "voltou ao ecrã inteiro" $(( (1 - $(ispip)) * $(inplayer && echo 1 || echo 0) )); anda; ok "continua a andar no ecrã inteiro" $(cat /tmp/anda)
 # 6) fechar a janela: arrastar para baixo
 adb shell input keyevent HOME; sleep 4; c=$(centro); W=$(adb shell wm size | tail -1 | grep -oE '[0-9]+x[0-9]+'); X=${W%x*}; Y=${W#*x}
@@ -90,7 +90,7 @@ ok "o ponto ficou guardado" $([ "$(prefs gf-last-session | grep -oE 'name="time"
 finish_case 1
 # 7) o botão: a app fica por trás e dá para continuar a escolher
 abre ep1.mp4 movie tt0000009; tst pip; sleep 4; snap 7-app
-ok "botão: janela pequena por cima da app" $(( $(ispip) * $(resumed | grep -c MainActivity) )); anda; ok "continua a andar por cima da app" $(cat /tmp/anda)
+ok "botão: janela pequena por cima da app" $(( $(ispip) * $(adb shell dumpsys activity activities | grep -i "resumedactivity" | grep -c -m1 MainActivity) )); anda; ok "continua a andar por cima da app" $(cat /tmp/anda)
 # 8) em pausa, o Início não abre janela
 abre ep1.mp4 movie tt0000009; adb shell input keyevent KEYCODE_MEDIA_PAUSE; sleep 2; adb shell input keyevent HOME; sleep 4
 ok "em pausa, o Início não abre a janela" $((1 - $(ispip)))
