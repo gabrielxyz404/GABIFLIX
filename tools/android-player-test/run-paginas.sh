@@ -47,7 +47,7 @@ abre() { # $1 = língua da app
 # vai até ao texto e carrega: com o comando na TV, com o dedo no telemóvel
 vai() { local k t
   if [ "$P" = tel ]; then ui; t=$(python3 $UI xy "$1" < /tmp/u.xml); [ -n "$t" ] || { say "      não achei «$1»"; return 1; }; adb shell input tap $t; sleep 1; return 0; fi
-  for t in $(seq 1 16); do ui; k=$(python3 $UI nav "$1" < /tmp/u.xml); [ "$k" = HERE ] && { key DPAD_CENTER; return 0; }; [ "$k" = NONE ] && break; key $k; done
+  for t in $(seq 1 16); do ui; k=$(python3 $UI nav "$1" < /tmp/u.xml); echo "      $1: $k a partir de «$(python3 $UI focus < /tmp/u.xml)»" >> $OUT/passos-comando-$P.txt; [ "$k" = HERE ] && { key DPAD_CENTER; return 0; }; [ "$k" = NONE ] && break; key $k; done
   say "      o comando não chegou a «$1» (foco: $(python3 $UI focus < /tmp/u.xml))"; return 1; }
 textos() { ui; python3 $UI texts < /tmp/u.xml | tee $OUT/textos-$1-$P.txt; }
 tem() { grep -qF "$2" $OUT/textos-$1-$P.txt; [ $? = 0 ] && echo 1 || echo 0; }

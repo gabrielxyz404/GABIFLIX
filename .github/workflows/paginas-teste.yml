@@ -17,7 +17,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        perfil: [tel, tv]
+        perfil: ${{ contains(github.ref_name, 'so-tv') && fromJSON('["tv"]') || fromJSON('["tel","tv"]') }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v5
@@ -83,6 +83,7 @@ jobs:
           git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" x:out-${{ github.ref_name }}-${{ matrix.perfil }}
 
   mac:
+    if: ${{ contains(github.ref_name, 'mac') }}
     runs-on: ${{ contains(github.ref_name, 'intel') && 'macos-15-intel' || 'macos-15' }}   # paginas-run-intel*: quando não há máquinas ARM livres
     timeout-minutes: 50
     steps:
