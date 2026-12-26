@@ -2,7 +2,8 @@
 // Nada do histórico sai daqui: a conta faz-se toda na app, por sugestoes-regra.js.
 (function (w) {
     'use strict';
-    var FP = w.FP, R = FP.sugestoesRegra, V = 1, VISTOS = 14, GUARDADOS = 14, META = 'fp.sug.m1', META_MAX = 80, ESPERA = 3500;
+    var FP = w.FP, R = FP.sugestoesRegra, GRANDE = w.innerWidth > 700 && Math.max(w.innerWidth, w.innerHeight) * (w.devicePixelRatio || 1) > 1920, V = GRANDE ? 2 : 1,   // GRANDE: tablet ou monitor com mais de 1920 pontos
+        VISTOS = 14, GUARDADOS = 14, META = 'fp.sug.m1', META_MAX = 80, ESPERA = 3500;
     // os géneros do Cinemeta nos números do nosso catálogo (GENRE_IDS em tools/build-catalogs.mjs)
     var GEN = { action: 0, adventure: 0, animation: 1, comedy: 2, crime: 3, documentary: 4, drama: 5, family: 6, fantasy: 7, history: 8, biography: 8, horror: 9, music: 10, musical: 10, 'reality-tv': 11, romance: 12, 'sci-fi': 13, 'science fiction': 13, sport: 14, thriller: 15, mystery: 15, war: 16, western: 17 };
     var base = null, corre = {};
@@ -53,7 +54,9 @@
     }
     function calcula(p, dia) {
         return Promise.all([dados(), biblioteca()]).then(function (r) {
-            var cands = r[0], sp = separa(r[1].lib), por = {}; cands.forEach(function (m) { por[m.id] = m; });
+            // num ecrã grande só entram as fotos com mais de 1400 pontos de altura (hi): as de 1080 teriam de ser esticadas
+            var cands = r[0], altas = GRANDE ? cands.filter(function (m) { return m.hi; }) : []; if (altas.length >= 300) cands = altas;
+            var sp = separa(r[1].lib), por = {}; r[0].forEach(function (m) { por[m.id] = m; });
             return Promise.all(sp.sem.map(function (x) { return semente(x, por); })).then(function (sem) {
                 var l = R.escolhe({ cands: cands, sementes: sem, fora: sp.fora.concat(R.jaSairam(historia(p), diaN(dia), cands.length)), perfil: p, dia: dia }).map(function (x) {
                     var m = {}; for (var k in x.m) if (k !== 'd' && k !== 'c' && k !== 'n') m[k] = x.m[k];

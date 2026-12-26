@@ -676,11 +676,11 @@ public class TvCatalogActivity extends TvBase {
         }
     };
 
-    /** tamanho (px) em que a imagem do cartão é decodificada: o do cartão (no máximo 1600 de largura) */
+    /** tamanho (px) em que a imagem do cartão é decodificada: o do cartão (no máximo 1920 de largura; 1600 nos aparelhos com pouca memória) */
     private int[] spotSize() {
         android.util.DisplayMetrics dm = getResources().getDisplayMetrics();
         int cw = dm.widthPixels, ch = cardH;
-        int w = Math.min(cw, 1600);
+        int w = Math.min(cw, TvImages.lowRam(this) ? 1600 : 1920);
         return new int[]{w, Math.round(w * (float) ch / cw)};
     }
 
@@ -1356,6 +1356,7 @@ public class TvCatalogActivity extends TvBase {
                 if (pick == null) pick = shown.get(0);
                 if (pick.metas != null && !pick.metas.isEmpty()) {
                     featured = pick.metas.get(0);
+                    for (int k = 0; featured.optInt("fr") == 1 && k < Math.min(5, pick.metas.size()); k++) if (pick.metas.get(k).optInt("fr") != 1) featured = pick.metas.get(k);   // fr: nenhuma foto deste título está nítida (tools/fotos-destaque.py)
                     spotlight(featured, true);
                 }
             }

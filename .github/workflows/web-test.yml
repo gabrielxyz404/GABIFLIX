@@ -128,6 +128,7 @@ jobs:
           prova sugestoes-inicio sugestoes_inicio.py   # o destaque da Início com as sugestões de cada perfil
           prova servico-voltar servico_voltar.py   # Voltar numa marca do Disney+ leva ao Início do serviço
           prova pesquisa-junta pesquisa_junta.py   # os resultados aparecem todos de uma vez
+          prova destaque-nitido destaque_nitido.py   # os destaques com foto grande em todos os ecrãs
           prova pesquisa-tmdb pesquisa_tmdb.py BASE_OLD=http://localhost:8098   # pesquisa em português pelo addon TMDB (de mentira): «a besta» acha a de 2022, o ano desambigua; capturas antes (main) x depois
           prova pesquisa-pares pesquisa_pares.py   # 16 pares português/inglês (filmes e séries, TMDB e Cinemeta de mentira, sósias à frente): os dois nomes dão o mesmo título nos 3 primeiros; capturas de «a besta» e «beast»
           prova maistarde maistarde_v2.py

@@ -23,6 +23,7 @@
     "tools/build-*.mjs", "tools/continuar-netflix-test/*", "tools/filtro-genero-test/*", "tools/surpresa-test/*", "tools/versao-fonte/*", "tools/ui-versao.py", "tools/fontes-fixtures/gerar.py", "tools/fontes-fixtures/inputs.py", "tools/fontes-fixtures/*.test.js", "tools/fontes-fixtures/res4k.json"
   ],
   "provas": {
+    "destaque-nitido": ["tools/ui-propria-test/destaque_nitido.py", "ui/js/v-service.js", "ui/js/fp.js", "ui/js/v-inicio.js", "ui/js/sugestoes.js"],
     "trailers": ["tools/ui-propria-test/trailers.py", "ui/js/trailers.js", "ui/css/trailers.css", "ui/js/menu-v.js", "ui/js/shell.js", "ui/js/v-inicio.js", "ui/css/aspeto.css", "ui/css/variants.css"],
     "surpresa": ["tools/ui-propria-test/surpresa.py", "ui/js/surpresa.js", "ui/js/surpresa-regra.js", "ui/js/similar.js", "ui/js/v-inicio.js", "ui/css/inicio.css", "ui/css/inicio-a.css", "ui/js/trailer.js"],
     "filas-repetidos": ["tools/ui-propria-test/filas_repetidos.py", "@servico", "data/*-filas.json", "tools/build-filas.mjs"],
