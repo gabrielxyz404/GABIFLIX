@@ -179,6 +179,21 @@ public class SlowSourceTest {
     }
 
     @Test
+    public void filmeQueNaoAbre() {
+        EpisodeFlow.Src s = src("rd", "Filme.2160p.B.mkv", 20);
+        SlowSource.Choice same = new SlowSource.Choice(s, SlowSource.Choice.SAME), light = new SlowSource.Choice(s, SlowSource.Choice.LIGHTER), none = new SlowSource.Choice(null, SlowSource.Choice.NONE);
+        assertEquals("abertura normal", SlowSource.START_WAIT, SlowSource.startStep(9_500, false, null, false));
+        assertEquals(SlowSource.START_SEARCH, SlowSource.startStep(10_000, false, null, false));
+        assertEquals("addon ainda sem resposta", SlowSource.START_WAIT, SlowSource.startStep(30_000, true, null, false));
+        assertEquals("achou cedo: espera pelos 15 s", SlowSource.START_WAIT, SlowSource.startStep(12_000, true, same, false));
+        assertEquals(SlowSource.START_SHOW, SlowSource.startStep(15_000, true, same, false));
+        assertEquals(SlowSource.START_WAIT, SlowSource.startStep(20_000, true, same, true));
+        assertEquals(SlowSource.START_SWAP, SlowSource.startStep(25_000, true, same, true));
+        assertEquals("nunca desce de resolução sozinho", SlowSource.START_WAIT, SlowSource.startStep(60_000, true, light, true));
+        assertEquals("sem outra: só o aviso", SlowSource.START_SHOW, SlowSource.startStep(25_000, true, none, false));
+    }
+
+    @Test
     public void linhaRede() {
         long gb583 = (long) (58.3 * 1073741824.0);
         assertEquals("58,3 GB", SlowSource.sizeText(gb583));

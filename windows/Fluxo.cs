@@ -72,8 +72,10 @@ namespace FramePlay
                     if (++openRetries <= 2) Rebuild(hung ? "abertura parada há 75 s" : "erro ao abrir", play.StartMs);
                     else { var _ = GiveUp(play.StartMs); }
                 }
+                StartStep();
                 return;
             }
+            if (slowUntil == long.MaxValue) { slowUntil = 0; Post(new { type = "card", id = "slow" }); Data.Log("FONTE_LENTA abriu ao fim de " + startWaited / 1000 + " s"); }
             if (mp.Length > 0 || t > 0) slowTick(t);
             CheckNotice();
             var seen = state == VLCState.Opening ? PlayState.Opening : state == VLCState.Buffering ? PlayState.Buffering : state == VLCState.Playing ? PlayState.Playing :
@@ -88,6 +90,44 @@ namespace FramePlay
                 case Act.Rebuild: var __ = Probe(act.At); Rebuild(act.Why, act.At); break;
                 case Act.GiveUp: Data.Log("recuperação: desisto (" + act.Why + ")"); var ___ = GiveUp(t); break;
             }
+        }
+
+        // o filme que não chega a abrir (a regra está em SlowSource.Start)
+        long startWaited, startSeen;
+        bool startAsked, startShown, startKept;
+        SlowSource.Choice startFound;
+
+        async void StartStep()
+        {
+            if (startSeen > 0) startWaited += Math.Min(1000, Now - startSeen);
+            startSeen = Now;
+            if (startKept || switching || finished || userPaused || play.Bases.Count == 0 || play.Id.Length == 0) return;
+            switch (SlowSource.Start(startWaited, startAsked, startFound, startShown))
+            {
+                case SlowSource.StartStep.Search:
+                    startAsked = true;
+                    Data.Log("FONTE_LENTA ainda não abriu ao fim de " + startWaited / 1000 + " s: procura outra");
+                    startFound = play.Switches < MaxSwitches ? SlowSource.Choose(cur, await Streams(play.Bases, VideoType, play.Id), play.TriedIds, play.TriedUrls) : new SlowSource.Choice();
+                    break;
+                case SlowSource.StartStep.Show:
+                    startShown = true;
+                    slowUntil = long.MaxValue;   // fica até o filme abrir ou a pessoa escolher
+                    ShowSlow(startFound);
+                    Data.Log("FONTE_LENTA não abriu ao fim de " + startWaited / 1000 + " s trocou=nao (aviso)");
+                    break;
+                case SlowSource.StartStep.Swap:
+                    startKept = true;
+                    Data.Log("FONTE_LENTA não abriu ao fim de " + startWaited / 1000 + " s trocou=sim (sozinha, " + SlowSource.ReportText(startFound, EpisodeFlow.Height(cur)) + ")");
+                    NextPlay = Swap(startFound.Src, play.StartMs);
+                    Close();
+                    break;
+            }
+        }
+
+        void ShowSlow(SlowSource.Choice c)
+        {
+            slowChoice = c;
+            Post(new { type = "card", id = "slow", head = Textos.T(SlowSource.TitleWarn), text = "", a = Textos.T(SlowSource.BtnKeep), b = Textos.T(SlowSource.ButtonText(c, EpisodeFlow.Height(cur))) });
         }
 
         void slowTick(long t)
@@ -288,10 +328,10 @@ namespace FramePlay
         {
             if (play.Bases.Count == 0 || play.Id.Length == 0) return;
             Data.Log("FONTE_LENTA paragens=" + slow.StopsTotal + " parado_s=" + (int)slow.StalledTotalS);
-            slowChoice = play.Switches < MaxSwitches ? SlowSource.Choose(cur, await Streams(play.Bases, VideoType, play.Id), play.TriedIds, play.TriedUrls) : new SlowSource.Choice();
+            var c = play.Switches < MaxSwitches ? SlowSource.Choose(cur, await Streams(play.Bases, VideoType, play.Id), play.TriedIds, play.TriedUrls) : new SlowSource.Choice();
             if (finished) return;
             slowUntil = Now + (long)(SlowSource.ShowSeconds * 1000);
-            Post(new { type = "card", id = "slow", head = Textos.T(SlowSource.TitleWarn), text = "", a = Textos.T(SlowSource.BtnKeep), b = Textos.T(SlowSource.ButtonText(slowChoice, EpisodeFlow.Height(cur))) });
+            ShowSlow(c);
         }
 
         /// onde acaba a conversa: a legenda em uso, corrigida pelas outras (EpisodeFlow.AgreedEnd)
@@ -397,10 +437,10 @@ namespace FramePlay
                 else { gate.Cancel(); countdownMs = -1; }
                 return;
             }
-            slowUntil = 0;
+            slowUntil = 0; startKept = true;
             if (button != "b") return;
             Data.Log("FONTE_LENTA trocou=sim (" + SlowSource.ReportText(slowChoice, EpisodeFlow.Height(cur)) + ")");
-            if (slowChoice?.Src != null) NextPlay = Swap(slowChoice.Src, Math.Max(mp.Time, lastTime));
+            if (slowChoice?.Src != null) NextPlay = Swap(slowChoice.Src, started ? Math.Max(mp.Time, lastTime) : play.StartMs);
             else if (play.Id.Length > 0) PickerId = play.Id;
             Close();
         }

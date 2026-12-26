@@ -11,6 +11,9 @@ on:
 permissions:
   contents: write
 
+env:
+  SO: ${{ contains(github.ref_name, 'arranque') && 'arranque' || '' }}   # proximo-run-arranque*: só o filme que não chega a abrir
+
 jobs:
   teste:
     runs-on: ubuntu-latest
@@ -89,7 +92,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Regras (última fala, créditos)
-        run: ./mac/tests/episodeflow/run.sh
+        run: ./mac/tests/episodeflow/run.sh && ./mac/tests/lenta/run.sh
       - name: Os mesmos testes que travam a publicação do Mac, e os outros que usam as legendas
         run: |
           for t in updateparse recovery sanitizer subaddons analiseaddon aisubs subtranslate trackmemory versao; do echo "== $t"; ./mac/tests/$t/run.sh | tail -3; done

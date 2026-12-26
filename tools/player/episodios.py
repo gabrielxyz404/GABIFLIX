@@ -5,6 +5,7 @@
   ep3 só tem 720p no "Teste": não há fonte igual -> o player abre a janela de fontes.
   /morre.mp4     passados X bytes a ligação fecha e TODAS as seguintes dão 403 (fonte morta de vez)
   /expira.mp4?t=N  passados X bytes o link com o token atual morre (403) e o addon passa a dar o token seguinte (link renovado)
+  /lento.mp4?s=N  responde logo mas só manda o vídeo ao fim de N segundos (o filme que não chega a abrir)
 Uso: episodios.py PASTA PORTA   (RATE_KBPS=250 FAIL_AT=6000000 BASE=http://10.0.2.2:8000 LOG=/tmp/ep.log)"""
 import json, os, re, sys, threading, time
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
@@ -73,7 +74,7 @@ class H(BaseHTTPRequestHandler):
             self.send_response(200); self.send_header('Content-Type', 'image/jpeg' if name == 'thumb.jpg' else 'application/x-subrip; charset=utf-8'); self.send_header('Content-Length', str(len(d))); self.end_headers()
             if body: self.wfile.write(d)
             return
-        if not re.match(r'^(ep\d(-b|-720)?|morre|expira)\.mp4$', name):
+        if not re.match(r'^(ep\d(-b|-720)?|morre|expira|lento)\.mp4$', name):
             self.send_response(404); self.send_header('Content-Length', '0'); self.end_headers(); return
         if name == 'morre.mp4' and st['morreu']:
             note('morre.mp4 pedido depois de morrer -> 403'); self.send_response(403); self.send_header('Content-Length', '0'); self.end_headers(); return
@@ -99,6 +100,7 @@ class H(BaseHTTPRequestHandler):
         self.end_headers()
         if not body: return
         note('%s pedido %s range=%d-%d' % (name, u.query, a, b))
+        if name == 'lento.mp4': time.sleep(float(parse_qs(u.query).get('s', ['60'])[0]))
         pos, sent, t0 = a, 0, time.time()
         try:
             with open(p, 'rb') as f:

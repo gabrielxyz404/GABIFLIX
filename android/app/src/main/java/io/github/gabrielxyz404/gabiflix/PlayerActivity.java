@@ -994,7 +994,7 @@ public class PlayerActivity extends Activity {
             root.addView(slowCard, slc);
             slowCard.setListener(new SlowCard.Listener() {
                 @Override public void onSwap() { slowSwapTapped(); }
-                @Override public void onKeep() { hideSlow("continuar"); }
+                @Override public void onKeep() { startKept = true; hideSlow("continuar"); }
             });
             if (!offline) ui.postDelayed(slowTick, 1000);
         }
@@ -2048,7 +2048,42 @@ public class PlayerActivity extends Activity {
         if (stalled && !ignore) dlStuckSteps++;
         if (++slowN % 4 == 0) sampleDownload();
         if (slowDet.tick(now / 1000.0, stalled, ignore)) showSlow();
+        startStep();
     }
+
+    // o filme que não chega a abrir (a regra está em SlowSource.startStep)
+    private long startWaitMs = 0;
+    private boolean startAsked = false, startShown = false, startKept = false;
+    private SlowSource.Choice startFound;
+
+    private void startStep() {
+        if (perfTime) { if (startShown && slowCard.isUp() && slowHideAt == Long.MAX_VALUE) hideSlow("abriu ao fim de " + startWaitMs / 1000 + " s"); return; }
+        if (startKept || metaId == null || flow == null || ended || lifecyclePaused || pausedByUser || rateHold || messageLabel.getVisibility() == View.VISIBLE) return;
+        startWaitMs += 500;
+        switch (SlowSource.startStep(startWaitMs, startAsked, startFound, startShown)) {
+            case SlowSource.START_SEARCH:
+                startAsked = true;
+                glog("FONTE_LENTA ainda não abriu ao fim de " + startWaitMs / 1000 + " s: procura outra");
+                flow.findLighter(p -> startFound = p);
+                break;
+            case SlowSource.START_SHOW:
+                startShown = slowShownOnce = true;
+                slowPick = startFound;
+                slowCard.setSwapText(SlowSource.buttonText(startFound, EpisodeFlow.heightOf(flow.current())));
+                slowCard.show();
+                slowHideAt = Long.MAX_VALUE;   // fica até o filme abrir ou a pessoa escolher
+                glog("FONTE_LENTA não abriu ao fim de " + startWaitMs / 1000 + " s trocou=nao (aviso)");
+                break;
+            case SlowSource.START_SWAP:
+                slowCard.hide();
+                glog("FONTE_LENTA não abriu ao fim de " + startWaitMs / 1000 + " s trocou=sim (sozinha, " + SlowSource.reportText(startFound, EpisodeFlow.heightOf(flow.current())) + ")");
+                if (flow.swapTo(startFound.src, slowPosMs())) slowSwapped = true; else startKept = true;
+                break;
+        }
+    }
+
+    /** o ponto para a fonte nova: antes de o filme andar o motor diz 0 e perdia-se o ponto guardado */
+    private long slowPosMs() { return perfTime ? flowPosMs() : Math.max(startMs, flowPosMs()); }
 
     /** de 2 em 2 s: bytes lidos desde a última amostra, no total e (se o intervalo foi sobretudo parado) à parte, para medir a ligação */
     private void sampleDownload() {
@@ -2143,7 +2178,7 @@ public class PlayerActivity extends Activity {
         int w = 0, h = 0;
         try { Engine.VideoInfo v = player.getCurrentVideoTrack(); if (v != null) { w = v.width; h = v.height; } } catch (Throwable ignored) {}
         glog("FONTE_LENTA paragens=" + slowDet.stopsTotal() + " parado_s=" + slowDet.stalledTotalS() + " video=" + w + "x" + h + " trocou=sim (" + SlowSource.reportText(slowPick, flow.current() == null ? 0 : EpisodeFlow.heightOf(flow.current())) + ")");
-        if (slowPick != null && slowPick.src != null && flow.swapTo(slowPick.src, flowPosMs())) return;
+        if (slowPick != null && slowPick.src != null && flow.swapTo(slowPick.src, slowPosMs())) return;
         slowSwapped = true;
         try { savePosition(true); } catch (Throwable ignored) {}   // «Escolher outra fonte» a meio não marca o filme como visto: guarda o ponto
         openSamePicker();

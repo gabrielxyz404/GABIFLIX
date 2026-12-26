@@ -38,7 +38,7 @@ class H(http.server.SimpleHTTPRequestHandler):
         self.send_response(200); self.send_header('Content-Length', '0'); self.end_headers()
     def translate_path(self, path):
         p = path.split('?')[0]
-        if p.startswith('/media/'): return os.path.join(MEDIA, os.path.basename(p))
+        if p.startswith('/media/'): return os.path.join(MEDIA, re.sub(r'^lento\d+-', '', os.path.basename(p)))
         return super().translate_path(path)
     def send_head(self):
         m = re.match(r'/addon/subtitles/\w+/(tt[\d]+)', self.path)
@@ -57,6 +57,8 @@ class H(http.server.SimpleHTTPRequestHandler):
         fh = open(f, 'rb'); fh.seek(a); self.left = b - a + 1; return fh
     def copyfile(self, src, dst):
         left = getattr(self, 'left', None)
+        m = re.search(r'/media/lento(\d+)-', self.path)
+        if m: time.sleep(int(m.group(1)))   # responde logo mas só manda o vídeo ao fim de N s: o filme que não chega a abrir
         try:
             if left is None: return super().copyfile(src, dst)
             while left > 0:
@@ -507,6 +509,18 @@ def prova_regras(a, ctx, page):
     antes = len(a.log()); pedir(BASE + '/media/nao-existe.mkv', 'movie', 'tt5000001', 'Link morto', 'Filme.morto.720p.mkv')
     m = a.wait_log('fonte de reserva: troca', 60, antes, page); page.wait_for_timeout(9000); x = estado(a, page); ecra('43-fonte-trocada')
     check('link morto: passa à fonte de reserva e toca', m and num(x, 't') > 1000, (bool(m), x.get('t'), a.log()[antes:][-200:]))
+    a.cmd('p-close', page=page); page.wait_for_timeout(2500)
+    # o filme que não chega a abrir: aviso aos 15 s, troca sozinho aos 25 s pela outra da mesma resolução
+    antes = len(a.log()); ui = pedir(BASE + '/media/lento90-Serie.S01E02.720p.mkv', 'movie', 'tt5000001', 'Lento', 'Filme.lento.720p.mkv')
+    m = a.wait_log('não abriu ao fim de 15 s trocou=nao', 30, antes, page); page.wait_for_timeout(700); ecra('43b-nao-abre')
+    t = ui.evaluate("(function(){var c=document.getElementById('card-slow');return c.hidden?'':c.textContent})()") if ui else ''
+    check('filme que não abre: aviso aos 15 s com «Trocar para outra fonte 720p»', m and 'Trocar para outra fonte 720p' in t, (bool(m), t, a.log()[antes:][-200:]))
+    m = a.wait_log('trocou=sim \\(sozinha, mesma resolucao 720p', 25, antes, page); page.wait_for_timeout(9000); x = estado(a, page); ecra('43c-nao-abre-trocou')
+    check('filme que não abre: troca sozinho aos 25 s e toca', m and num(x, 't') > 1000, (bool(m), x.get('t'), a.log()[antes:][-200:]))
+    a.cmd('p-close', page=page); page.wait_for_timeout(2500)
+    antes = len(a.log()); ui = pedir(BASE + '/media/lento17-Serie.S01E02.720p.mkv', 'movie', 'tt5000001', 'Lento', 'Filme.lento.720p.mkv')
+    m = a.wait_log('FONTE_LENTA abriu ao fim de', 40, antes, page); page.wait_for_timeout(12000); x = estado(a, page)
+    check('abre logo a seguir ao aviso: o aviso sai e não troca', m and 'trocou=sim' not in a.log()[antes:] and num(x, 't') > 1000 and ui.evaluate("document.getElementById('card-slow').hidden"), (bool(m), x.get('t'), a.log()[antes:][-200:]))
     a.cmd('p-close', page=page); page.wait_for_timeout(2500)
     # o serviço dá um vídeo de aviso de 8 s em vez do filme
     subprocess.run([imageio_ffmpeg.get_ffmpeg_exe(), '-hide_banner', '-loglevel', 'error', '-y', '-f', 'lavfi', '-i', 'testsrc2=size=1280x720:rate=12:duration=8', '-f', 'lavfi', '-i', 'sine=duration=8', '-c:v', 'libx264', '-preset', 'ultrafast', '-pix_fmt', 'yuv420p', '-c:a', 'ac3', os.path.join(MEDIA, 'Aviso.720p.mkv')], check=True)

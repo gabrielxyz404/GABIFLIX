@@ -44,6 +44,18 @@ namespace FramePlay.Regras
         public enum Kind { Same, Lighter, None }
         public sealed class Choice { public Src Src; public Kind Kind = Kind.None; }
 
+        public enum StartStep { Wait, Search, Show, Swap }
+
+        /// o filme ainda não abriu: aos 10 s procura outra fonte em segundo plano, aos 15 s mostra o aviso e aos 25 s troca sozinho, só por outra da MESMA resolução
+        /// (nunca desce sem a pessoa mandar). waitedMs = à espera do primeiro quadro; found = o que se achou (null = ainda não respondeu)
+        public static StartStep Start(long waitedMs, bool asked, Choice found, bool shown)
+        {
+            if (!asked) return waitedMs >= 10000 ? StartStep.Search : StartStep.Wait;
+            if (found == null) return StartStep.Wait;
+            if (waitedMs >= 25000 && found.Src != null && found.Kind == Kind.Same) return StartStep.Swap;
+            return !shown && waitedMs >= 15000 ? StartStep.Show : StartStep.Wait;
+        }
+
         static int HeightRank(int h) => h == 1080 ? 5 : h == 1440 ? 4 : h == 2160 ? 3 : h == 720 ? 2 : h == 0 ? 1 : 0;
 
         static bool Greater(long[] a, long[] b)

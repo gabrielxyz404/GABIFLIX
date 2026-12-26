@@ -80,6 +80,15 @@ static partial class Testes
         ids.Add(EpisodeFlow.Identity(d2)); urls.Add(d2.Url);
         Check("tudo tentado", SlowSource.Choose(d2, new[] { cur4, b2, d2 }, ids, urls).Kind, SlowSource.Kind.None);
 
+        SlowSource.Choice igual = new SlowSource.Choice { Src = leve, Kind = SlowSource.Kind.Same }, desce = new SlowSource.Choice { Src = leve, Kind = SlowSource.Kind.Lighter };
+        Check("arranque: 9,5 s espera", SlowSource.Start(9500, false, null, false), SlowSource.StartStep.Wait);
+        Check("arranque: 10 s procura", SlowSource.Start(10000, false, null, false), SlowSource.StartStep.Search);
+        Check("arranque: sem resposta espera", SlowSource.Start(30000, true, null, false), SlowSource.StartStep.Wait);
+        Check("arranque: 15 s avisa", SlowSource.Start(15000, true, igual, false), SlowSource.StartStep.Show);
+        Check("arranque: 25 s troca", SlowSource.Start(25000, true, igual, true), SlowSource.StartStep.Swap);
+        Check("arranque: nunca desce sozinho", SlowSource.Start(60000, true, desce, true), SlowSource.StartStep.Wait);
+        Check("arranque: sem outra só avisa", SlowSource.Start(25000, true, new SlowSource.Choice(), false), SlowSource.StartStep.Show);
+
         Check("GB", SlowSource.SizeText((long)(58.3 * 1073741824.0)), "58,3 GB");
         Check("MB", SlowSource.SizeText(700 * 1048576), "700 MB");
         Check("?", SlowSource.SizeText(0), "?");

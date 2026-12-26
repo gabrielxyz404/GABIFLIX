@@ -1100,6 +1100,7 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
             inStall = false
             _ = slowDet.tick(now: Date().timeIntervalSince1970, stalled: false, ignore: true)
         }
+        startStep()
         prevTickTime = t
         let len = Int64(player.media?.length.intValue ?? 0)
         if tickN % 5 == 4 { sampleDownload() }
@@ -3690,6 +3691,7 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
             } else {
                 log("snap: main código=\(fpTrySnapshot(player, path as NSString, 192, 0))")
             }
+        case "slowkeep": slowKeepTapped()   // só nos testes: o clique em «Continuar»
         case "slowswap": slowSwapTapped()   // só nos testes: o clique em «Trocar para outra fonte 4K» ou «… mais leve»
         case "slow": showSlowCard()   // só nos testes: faz aparecer o aviso «Esta fonte está lenta» já
         case "power": log("sono: segurando=\(PowerGuard.shared.isHeld) pausadoPeloUtilizador=\(userPaused) estado=\(player.state.rawValue) tempo=\(player.time.intValue)")
@@ -4658,12 +4660,48 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
         }
     }
 
+    // o filme que não chega a abrir (a regra está em SlowSource.startStep)
+    private var startWaited = 0.0, startAsked = false, startShown = false, startKept = false
+    private var startFound: SlowSource.Choice?
+
+    private func startStep() {
+        if startedPlaying { if startShown && !slowCard.isHidden && slowUntil == .distantFuture { hideSlowCard(why: "abriu ao fim de \(Int(startWaited)) s") }; return }
+        guard !startKept, !metaId.isEmpty, !finished, !advancing, !switchingSource, !openFailed, !userPaused else { return }
+        startWaited += 0.4
+        switch SlowSource.startStep(waited: startWaited, asked: startAsked, found: startFound, shown: startShown) {
+        case .wait: break
+        case .search:
+            startAsked = true
+            log("FONTE_LENTA ainda não abriu ao fim de \(Int(startWaited)) s: procura outra")
+            flow.lighter(posMs: savedOpenPosition()) { [weak self] choice, req in
+                guard let self = self, !self.startedPlaying else { return }
+                self.startFound = choice
+                self.slowReq = req
+                self.slowChoice = choice
+            }
+        case .show:
+            startShown = true
+            slowShownFlag = true
+            slowSwapBtn.title = Textos.t(SlowSource.buttonText(startFound ?? SlowSource.Choice(src: nil, kind: .none), curHeight: EpisodeFlow.height(flow.cur)))
+            slowCard.isHidden = false
+            slowUntil = .distantFuture   // fica até o filme abrir ou a pessoa escolher
+            log("FONTE_LENTA não abriu ao fim de \(Int(startWaited)) s trocou=nao (aviso)")
+        case .swap:
+            startKept = true
+            slowCard.isHidden = true
+            guard let r = slowReq else { return }
+            slowSwapped = true
+            log("FONTE_LENTA não abriu ao fim de \(Int(startWaited)) s trocou=sim (sozinha, " + SlowSource.reportText(startFound, curHeight: EpisodeFlow.height(flow.cur)) + ")")
+            flowAdvance(r)
+        }
+    }
+
     private func hideSlowCard(why: String) {
         slowCard.isHidden = true
         log("FONTE_LENTA \(why) trocou=\(slowSwapped ? "sim" : "nao")")
     }
 
-    @objc private func slowKeepTapped() { hideSlowCard(why: "continuar") }
+    @objc private func slowKeepTapped() { startKept = true; hideSlowCard(why: "continuar") }
 
     @objc private func slowSwapTapped() {
         guard !advancing else { return }

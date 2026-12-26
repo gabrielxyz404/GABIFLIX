@@ -29,9 +29,26 @@ launch() {
   note "=== $f $vid"
   "$BIN" --gf-test-play "$BASE/$f" - --gf-test-ep "$vid" "Teste|$BASE/a1,Outro|$BASE/a2" "$BASE/a1" "Show.S01E0$n.1080p.WEB-DL.DDP5.1.x265-NTb.mkv" 60000 --gf-test-sub "$BASE/film.srt" > "$OUT/app-$f.log" 2>&1 &
   allow &
-  waitlog " estado=5 tempo=[1-9]" 90 || true
+  waitlog "${ESPERA:- estado=5 tempo=[1-9]}" 90 || true
 }
 state() { cmd flowstate 1; grep "próximo episódio: estado" "$LOG" | tail -1 | sed 's/.*próximo episódio: estado/estado/'; }
+
+# ---------- S) o filme que não chega a abrir: aviso aos 15 s, troca sozinha aos 25 s ----------
+if [ "${SO:-}" = arranque ]; then
+  abre() { server 99000000; ESPERA="$2" launch "$1" ttep01:1:1 1; }
+  abre 'lento.mp4?s=90' "trocou=nao .aviso"; waitlog "não abriu ao fim de 15 s trocou=nao" 5 && afirm "S1: aviso aos 15 s" 1 || afirm "S1: aviso aos 15 s" 0
+  sleep 1; shot S1-aviso
+  waitlog "trocou=sim .sozinha, mesma resolucao 1080p" 20 && afirm "S1: trocou sozinha" 1 || afirm "S1: trocou sozinha" 0
+  waitlog "primeiro quadro" 30 && afirm "S1: a fonte nova toca" 1 || afirm "S1: a fonte nova toca" 0
+  sleep 3; shot S1-depois
+  abre 'lento.mp4?s=90' "trocou=nao .aviso"; cmd slowkeep 25; afirm "S2: «Continuar» não troca" $(grep -q "trocou=sim" "$LOG" && echo 0 || echo 1)
+  abre 'lento.mp4?s=17' "trocou=nao .aviso"; waitlog "FONTE_LENTA abriu ao fim de" 20 && afirm "S3: abriu e o aviso saiu" 1 || afirm "S3: abriu e o aviso saiu" 0
+  sleep 12; shot S3-aberto; afirm "S3: não trocou" $(grep -q "trocou=sim" "$LOG" && echo 0 || echo 1)
+  abre ep1.mp4 " estado=5 tempo=[1-9]"; sleep 25; afirm "S4: abertura normal, sem aviso" $(grep -q "FONTE_LENTA" "$LOG" && echo 0 || echo 1)
+  cp "$LOG" "$OUT/player.log"; pkill -x FramePlay
+  [ $FAIL = 0 ] && note "TUDO OK" || note "HOUVE FALHAS"
+  exit 0
+fi
 
 # ---------- 0) «Saltar abertura» (capítulo do ficheiro) ----------
 server 99000000; launch ep1.mp4 ttep01:1:1 1

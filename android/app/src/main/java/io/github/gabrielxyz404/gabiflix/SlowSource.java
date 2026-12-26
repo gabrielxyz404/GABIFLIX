@@ -14,6 +14,17 @@ final class SlowSource {
     static final String TITLE = "Esta fonte está lenta", BTN_LIGHTER = "Trocar para uma mais leve", BTN_SAME_PREFIX = "Trocar para outra fonte ", BTN_PICKER = "Escolher outra fonte", BTN_KEEP = "Continuar";
     static final long SHOW_MS = 12_000;
 
+    /** o filme ainda não abriu: aos 10 s procura outra fonte em segundo plano, aos 15 s mostra o aviso e aos 25 s troca sozinho, só por outra da MESMA resolução (nunca desce sem a pessoa mandar) */
+    static final int START_WAIT = 0, START_SEARCH = 1, START_SHOW = 2, START_SWAP = 3;
+
+    /** waitedMs = à espera do primeiro quadro (sem contar com a app escondida); asked = já se procurou; found = o que se achou (null = ainda não respondeu) */
+    static int startStep(long waitedMs, boolean asked, Choice found, boolean shown) {
+        if (!asked) return waitedMs >= 10_000 ? START_SEARCH : START_WAIT;
+        if (found == null) return START_WAIT;
+        if (waitedMs >= 25_000 && found.src != null && found.kind == Choice.SAME) return START_SWAP;
+        return !shown && waitedMs >= 15_000 ? START_SHOW : START_WAIT;
+    }
+
     /**
      * Conta as paragens por falta de dados a meio do filme e decide, uma vez, se vale a pena avisar. Chamado a cada ~0,5 s com «parado» (a carregar há
      * mais de ~1 s) e «ignorar» (arranque, logo a seguir a um salto do utilizador, pausa): o que acontece em «ignorar» nunca conta.

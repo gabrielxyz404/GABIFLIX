@@ -55,6 +55,38 @@ adb shell input keyevent KEYCODE_WAKEUP
 # o comando de teste pode chegar enquanto a janela ainda se refaz (mudança de tamanho/rotação): repete até aparecer no log
 seek255() { sleep 14; for k in 1 2 3 4; do tst seek 255; sleep 2; [ "$(has "ação do usuário seek")" -gt 0 ] && return 0; done; return 1; }
 
+# ---------- S) o filme que não chega a abrir: aviso aos 15 s, troca sozinha aos 25 s ----------
+if [ "$SO" = arranque ]; then
+  # sem tocar em nada; no telemóvel com um ponto guardado, que tem de passar para a fonte nova
+  start_server; X=; [ "$P" = tel ] && X="--el start 120000"
+  open_ep 'lento.mp4?s=90' series ttep01:1:1 1 $X
+  if waitlog "FONTE_LENTA não abriu ao fim de 15 s trocou=nao" 40; then say "S1: aviso aos 15 s: SIM"; else say "S1: aviso aos 15 s: NAO"; fi
+  sleep 1; snap S1-aviso
+  if waitlog "fonte de reserva: trocando para Outro" 25; then say "S1: trocou sozinha: SIM ($(glog | grep 'fonte de reserva: trocando' | tail -1 | sed 's/.*trocando/trocando/'))"; else say "S1: trocou sozinha: NAO"; fi
+  sleep 14; snap S1-depois
+  say "S1: a fonte nova anda: $(glog | grep 'GFPERF\|tempo a andar' | grep -c 'tempo a andar') vez(es); servidor: $(grep -c 'ep1-b.mp4 pedido' /tmp/ep.log) pedido(s) da outra; no player: $(inplayer && echo SIM || echo NAO)"
+  finish_case S1
+  # Continuar: não volta a incomodar nem troca
+  start_server; open_ep 'lento.mp4?s=90' series ttep01:1:1 1; waitlog "trocou=nao (aviso)" 40; sleep 1
+  if [ "$P" = tv ]; then adb shell input keyevent DPAD_LEFT; sleep 1; snap S2-continuar; adb shell input keyevent DPAD_CENTER; else adb shell input tap $(dump | python3 $UI xy "Continuar"); fi
+  sleep 25; say "S2: «Continuar»: registado $(has 'FONTE_LENTA continuar'); trocas $(has 'fonte de reserva: trocando') (0 = certo); no player: $(inplayer && echo SIM || echo NAO)"
+  finish_case S2
+  # abre pouco depois do aviso: o aviso sai e fica nessa fonte
+  start_server; open_ep 'lento.mp4?s=17' series ttep01:1:1 1; waitlog "trocou=nao (aviso)" 40
+  if waitlog "FONTE_LENTA abriu ao fim de" 15; then say "S3: abriu e o aviso saiu: SIM"; else say "S3: abriu e o aviso saiu: NAO"; fi
+  sleep 12; snap S3-aberto; say "S3: trocas $(has 'fonte de reserva: trocando') (0 = certo)"
+  finish_case S3
+  # o botão de trocar
+  start_server; open_ep 'lento.mp4?s=90' series ttep01:1:1 1; waitlog "trocou=nao (aviso)" 40; sleep 1
+  if [ "$P" = tv ]; then adb shell input keyevent DPAD_CENTER; else adb shell input tap $(dump | python3 $UI xy "Trocar para outra fonte 1080p"); fi
+  if waitlog "trocou=sim (mesma resolucao" 8; then say "S4: botão «Trocar»: SIM"; else say "S4: botão «Trocar»: NAO"; fi
+  finish_case S4
+  # abertura normal: nada
+  start_server; open_ep ep1.mp4 series ttep01:1:1 1; sleep 30; say "S5: abertura normal, linhas de fonte lenta: $(has FONTE_LENTA) (0 = certo)"
+  say "S: fatais=$(fatais)"; finish_case S5
+  exit 0
+fi
+
 # ---------- 0) «Saltar abertura» (capítulo do ficheiro) ----------
 start_server; open_ep ep1.mp4 series ttep01:1:1 1
 if waitlog "Saltar abertura» à vista" 60; then say "0: botão «Saltar abertura»: SIM"; else say "0: botão «Saltar abertura»: NAO"; fi
