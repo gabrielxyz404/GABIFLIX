@@ -1,0 +1,135 @@
+         1798255114.647   839   839 D AndroidRuntime: Shutting down VM
+         1798255114.647   839   839 E AndroidRuntime: FATAL EXCEPTION: main
+         1798255114.647   839   839 E AndroidRuntime: Process: com.android.systemui, PID: 839
+         1798255114.647   839   839 E AndroidRuntime: java.lang.RuntimeException: Error receiving broadcast Intent { act=android.intent.action.PACKAGE_CHANGED dat=package: flg=0x5000010 (has extras) } in com.android.systemui.recents.OverviewProxyService$2@90345f0
+         1798255114.647   839   839 E AndroidRuntime: 	at android.app.LoadedApk$ReceiverDispatcher$Args.lambda$getRunnable$0(LoadedApk.java:1810)
+         1798255114.647   839   839 E AndroidRuntime: 	at android.app.LoadedApk$ReceiverDispatcher$Args.$r8$lambda$gDuJqgxY6Zb-ifyeubKeivTLAwk(Unknown Source:0)
+         1798255114.647   839   839 E AndroidRuntime: 	at android.app.LoadedApk$ReceiverDispatcher$Args$$ExternalSyntheticLambda0.run(Unknown Source:2)
+         1798255114.647   839   839 E AndroidRuntime: 	at android.os.Handler.handleCallback(Handler.java:958)
+         1798255114.647   839   839 E AndroidRuntime: 	at android.os.Handler.dispatchMessage(Handler.java:99)
+         1798255114.647   839   839 E AndroidRuntime: 	at android.os.Looper.loopOnce(Looper.java:205)
+         1798255114.647   839   839 E AndroidRuntime: 	at android.os.Looper.loop(Looper.java:294)
+         1798255114.647   839   839 E AndroidRuntime: 	at android.app.ActivityThread.main(ActivityThread.java:8177)
+         1798255114.647   839   839 E AndroidRuntime: 	at java.lang.reflect.Method.invoke(Native Method)
+         1798255114.647   839   839 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:552)
+         1798255114.647   839   839 E AndroidRuntime: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+         1798255114.647   839   839 E AndroidRuntime: Caused by: java.lang.NullPointerException: Attempt to read from field 'android.content.pm.ServiceInfo android.content.pm.ResolveInfo.serviceInfo' on a null object reference in method 'void com.android.systemui.recents.OverviewProxyService$2.onReceive(android.content.Context, android.content.Intent)'
+         1798255114.647   839   839 E AndroidRuntime: 	at com.android.systemui.recents.OverviewProxyService$2.onReceive(go/retraceme 19693c2b0a8439b7183751b64d60893829dbf56dc1e08e0669fc0cfc55754948:44)
+         1798255114.647   839   839 E AndroidRuntime: 	at android.app.LoadedApk$ReceiverDispatcher$Args.lambda$getRunnable$0(LoadedApk.java:1802)
+         1798255114.647   839   839 E AndroidRuntime: 	... 10 more
+         1798255123.655  4375  4375 I GabiFlixPlayer: perfil=- legendas=- áudio=-
+         1798255123.660  4375  4375 I GabiFlixPlayer: língua das legendas: pt (omissão)
+         1798255123.666  4375  4375 I GabiFlixPlayer: motor: vlc (preferência "auto") | telemóvel
+         1798255123.726  4375  4375 I GabiFlixPlayer: buffer_ms: 3000, à frente em fundo 0 MB (RAM 2979 MB)
+         1798255123.909  4375  4375 I GabiFlixPlayer: arranque: ponto guardado 0 ms, vlc abre do início
+         1798255123.935  4375  4375 I GabiFlixPlayer: ciclo: onStart, tocando=false, tempo=-1, escala=0, atraso=0, vista=SurfaceView 0x0, vout=true
+         1798255123.940  4375  4375 I GabiFlixPlayer: ciclo: onResume, tocando=false, tempo=-1, escala=0, atraso=0, vista=SurfaceView 0x0, vout=true
+         1798255124.462  4375  4904 I GabiFlixPlayer: hash=e2658c00f59f4a1e tamanho=37378798 arquivo=ep1.mp4
+         1798255125.211  4375  4921 I GabiFlixPlayer: memória do filme: pss=91 MB nativo=43 MB | pico_pss=91 MB pico_nativo=43 MB (amostras=1)
+         1798255125.450  4375  4904 I GabiFlixPlayer: Hash calculado, sem correspondência no OpenSubtitles; addon: 43 itens, PT=0, referências=0, hash igual=0
+         1798255125.483  4375  4904 I GabiFlixPlayer: candidatas para baixar: 1 (do site: 1)
+         1798255126.503  4375  4904 I GabiFlixPlayer: sem referência embutida: o arquivo não tem faixas de legenda
+         1798255126.543  4375  4904 I GabiFlixPlayer: legendas PT válidas: 1 de 1; referências baixadas: 0
+         1798255126.546  4375  4904 I GabiFlixPlayer: alinhamento com 0 referência(s):
+         1798255126.546  4375  4904 I GabiFlixPlayer:   sem referência (nem outro idioma, nem PT do hash) e menos de 2 PT para comparar: ranking antigo
+         1798255126.546  4375  4904 I GabiFlixPlayer:   alinhadas: 0
+         1798255126.546  4375  4904 I GabiFlixPlayer: pré-arranque: duração do ficheiro pelo cabeçalho 300 s; espera extra 0 ms (sonda 2887 ms desde o início, 131072 bytes)
+         1798255126.770  4375  4375 I GabiFlixPlayer: tradução no aparelho: desligada (este APK não traz o tradutor)
+         1798255128.191  4375  4375 I GabiFlixPlayer: ciclo: evento Vout, saídas=1
+         1798255128.266  4375  4375 I GabiFlixPlayer: áudio: foco concedido
+         1798255129.028  4375  4375 I GabiFlixPlayer: arranque lento (5374 ms): enviado o relatório ARRANQUE
+         1798255129.127  4375  4375 I GabiFlixPlayer: créditos: começam em 270021 ms de 300021 ms (fim)
+         1798255129.397  4375  4375 I GabiFlixPlayer: 4K real: imagem 1280x720
+         1798255129.721  4375  4375 I GabiFlixPlayer: vistas do vídeo: SurfaceView(vídeo) SurfaceView
+         1798255129.725  4375  4375 I GabiFlixPlayer: AUDIOSYNC T0 primeiro_quadro
+         1798255130.090  4375  4375 I GabiFlixPlayer: AUDIOSYNC pronto (sem limite de dados; automático=true, começa 0 s depois de a legenda ficar ativa; resultado confiante vale 30 dias e não se reverifica; sem confiança: 1 nova tentativa em 45 s; salto grande = 600 s)
+         1798255130.109  4375  4375 I GabiFlixPlayer: legenda PT embutida: não há
+         1798255130.111  4375  4375 I GabiFlixPlayer: ranking das legendas:
+         1798255130.111  4375  4375 I GabiFlixPlayer:   referência de fim=0ms (sem referência), duração=300021ms
+         1798255130.111  4375  4375 I GabiFlixPlayer:   #0 fim=296000ms hash=false corrigida=false nota=0.0636
+         1798255130.111  4375  4375 I GabiFlixPlayer: escolhida: candidata #0; melhor baixada: #0 alinhada=false nota=0.00 deslocamento=0ms hash=false corrigida=false; 1 no menu
+         1798255130.112  4375  4375 I GabiFlixPlayer: atraso da legenda ativa (nenhuma): 0 ms
+         1798255132.681  4375  4375 I GabiFlixPlayer: legenda do app: ligada
+         1798255132.700  4375  5041 I GabiFlixPlayer: legenda do app: 60 falas da faixa ativa (lidas em segundo plano em 6 ms)
+         1798255132.975  4375  4375 I GabiFlixPlayer: AUDIOSYNC estado: st=- executando=false tocando=true carregando=false faixa=2 baixadas=1 addedSubs=1 embeddedKnown=true faixas=[-1:Disable; 2:Track 1 - [gabiflix/cache/legendas/app-1](baixada); ] cand=true | pss=100MB java=6/576MB nativo=60MB livre=1559MB limiar=216MB poucaMemoria=false
+         1798255132.976  4375  4375 I GabiFlixPlayer: AUDIOSYNC legenda ativa: 658c00f59f4a1e|http://10.0.2.2:8000/film.srt#raw (nova nesta sessão)
+         1798255132.980  4375  4375 I GabiFlixPlayer: AUDIOSYNC GATILHO motivo=troca-de-legenda legenda=658c00f59f4a1e|http://10.0.2.2:8000/film.srt#raw decisão=avaliar (espera 0 s tocando; se há resultado guardado, não analisa) [análises=0 sem_confiança=0 estado=nova]
+         1798255133.100  4375  4375 I GabiFlixPlayer: atraso da legenda ativa (d3:tt0000009|h:e2658c00f59f4a1e|http://10.0.2.2:8000/film.srt#raw): 0 ms
+         1798255133.103  4375  4375 I GabiFlixPlayer: inglês no menu: a do addon
+         1798255134.610  4375  4375 I GabiFlixPlayer: créditos: começam em 242000 ms de 300021 ms (legenda)
+         1798255136.105  4375  4375 I GabiFlixPlayer: AUDIOSYNC GATILHO motivo=início legenda=658c00f59f4a1e|http://10.0.2.2:8000/film.srt#raw decisão=análise [análises=1 sem_confiança=0 estado=nova]
+         1798255136.106  4375  4375 I GabiFlixPlayer: AUDIOSYNC antes da análise: saúde da reprodução: amostras=2 paradas=0 razão_mínima=0.92 carregando=0 quadros_perdidos=34
+         1798255136.106  4375  4375 I GabiFlixPlayer: AUDIOSYNC começando: posição 7 s, duração 300 s, atraso atual 0 ms, faixa de áudio 1
+         1798255136.905  4375  4375 I GabiFlixPlayer: AUDIOSYNC t_play_ms=7180 origem=audio
+         1798255136.905  4375  4375 I GabiFlixPlayer: AUDIOSYNC resultado: vídeo curto | vad=? janelas=0 captura=0 ms vad=0 ms (cpu 0) solve=0 ms (cpu 0) cpu_thread=9 ms total=417 ms leitura_estimada=0 MB leitura_real=? pss=99->104 MB java=4->4 MB
+         1798255136.906  4375  4375 I GabiFlixPlayer: AUDIOSYNC saúde da reprodução: amostras=0 paradas=0 razão_mínima=0.00 carregando=0 quadros_perdidos=1
+         1798255137.136  4375  4375 I GabiFlixPlayer: AUDIOSYNC GATILHO motivo=pulado legenda=658c00f59f4a1e|http://10.0.2.2:8000/film.srt#raw decisão=parar: vídeo curto [análises=1 sem_confiança=0 estado=parada]
+         1798255153.172  4375  4375 I GabiFlixPlayer: AUDIOSYNC estado: st=parada executando=false tocando=true carregando=false faixa=2 baixadas=2 addedSubs=2 embeddedKnown=true faixas=[-1:Disable; 2:Track 1 - [gabiflix/cache/legendas/app-1](baixada); 3:Track 2 - [gabiflix/cache/legendas/app-72](baixada); ] cand=true | pss=111MB java=7/576MB nativo=71MB livre=1555MB limiar=216MB poucaMemoria=false
+         1798255158.370  4375  4375 I GabiFlixPlayer: ciclo: onPause, tocando=true, tempo=29349, escala=0, atraso=0, vista=SurfaceView 1920x1080, vout=true
+         1798255158.384  4375  4375 I GabiFlixPlayer: ciclo: onStop, tocando=true, tempo=29349, escala=0, atraso=0, vista=SurfaceView 1920x1080, vout=false
+         1798255158.838  4375  4375 I GabiFlixPlayer: memória do filme ao fechar: pico_pss=112 MB pico_nativo=70 MB (amostras=4) | buffer_ms=3000
+         1798255158.897  4375  4375 I GabiFlixPlayer: ciclo: processo recriado pelo sistema, volta do ponto 29349 ms
+         1798255158.897  4375  4375 I GabiFlixPlayer: perfil=- legendas=- áudio=-
+         1798255158.898  4375  4375 I GabiFlixPlayer: língua das legendas: pt (omissão)
+         1798255159.253  4375  4375 I GabiFlixPlayer: motor: vlc (preferência "auto") | telemóvel
+         1798255159.655  4375  5143 I GabiFlixPlayer: hash=e2658c00f59f4a1e tamanho=37378798 arquivo=ep1.mp4
+         1798255159.657  4375  4375 I GabiFlixPlayer: buffer_ms: 3000, à frente em fundo 0 MB (RAM 2979 MB)
+         1798255159.682  4375  4375 I GabiFlixPlayer: arranque: ponto guardado 29349 ms, vlc abre do início
+         1798255160.008  4375  5164 I GabiFlixPlayer: memória do filme: pss=103 MB nativo=32 MB | pico_pss=103 MB pico_nativo=32 MB (amostras=1)
+         1798255160.156  4375  5143 I GabiFlixPlayer: Hash calculado, sem correspondência no OpenSubtitles; addon: 43 itens, PT=0, referências=0, hash igual=0
+         1798255160.157  4375  5143 I GabiFlixPlayer: candidatas para baixar: 1 (do site: 1)
+         1798255160.270  4375  4375 I GabiFlixPlayer: ciclo: onStart, tocando=false, tempo=-1, escala=0, atraso=0, vista=SurfaceView 0x0, vout=true
+         1798255160.318  4375  4375 I GabiFlixPlayer: ciclo: onResume, tocando=false, tempo=-1, escala=0, atraso=0, vista=SurfaceView 0x0, vout=true
+         1798255160.538  4375  4375 I GabiFlixPlayer: ciclo: onPause, tocando=false, tempo=-1, escala=0, atraso=0, vista=SurfaceView 0x0, vout=true
+         1798255160.773  4375  4375 I GabiFlixPlayer: janela pequena: aberta
+         1798255161.120  4375  5143 I GabiFlixPlayer: sem referência embutida: o arquivo não tem faixas de legenda
+         1798255161.122  4375  5143 I GabiFlixPlayer: legendas PT válidas: 1 de 1; referências baixadas: 0
+         1798255161.128  4375  5143 I GabiFlixPlayer: alinhamento com 0 referência(s):
+         1798255161.128  4375  5143 I GabiFlixPlayer:   sem referência (nem outro idioma, nem PT do hash) e menos de 2 PT para comparar: ranking antigo
+         1798255161.128  4375  5143 I GabiFlixPlayer:   alinhadas: 0
+         1798255161.129  4375  5143 I GabiFlixPlayer: pré-arranque: duração do ficheiro pelo cabeçalho 300 s; espera extra 0 ms (sonda 2231 ms desde o início, 131072 bytes)
+         1798255162.095  4375  4375 I GabiFlixPlayer: tradução no aparelho: desligada (este APK não traz o tradutor)
+         1798255166.215  4375  4375 I GabiFlixPlayer: ciclo: evento Vout, saídas=1
+         1798255167.511  4375  4375 I GabiFlixPlayer: áudio: foco concedido
+         1798255167.649  4375  4375 I GabiFlixPlayer: 4K real: imagem 1280x720
+         1798255168.637  4375  4375 I GabiFlixPlayer: arranque lento (9740 ms): enviado o relatório ARRANQUE
+         1798255168.821  4375  4375 I GabiFlixPlayer: créditos: começam em 270021 ms de 300021 ms (fim)
+         1798255169.015  4375  4375 I GabiFlixPlayer: vistas do vídeo: SurfaceView(vídeo) SurfaceView
+         1798255169.015  4375  4375 I GabiFlixPlayer: AUDIOSYNC T0 primeiro_quadro
+         1798255169.016  4375  4375 I GabiFlixPlayer: AUDIOSYNC pronto (sem limite de dados; automático=true, começa 0 s depois de a legenda ficar ativa; resultado confiante vale 30 dias e não se reverifica; sem confiança: 1 nova tentativa em 45 s; salto grande = 600 s)
+         1798255169.016  4375  4375 I GabiFlixPlayer: legenda PT embutida: não há
+         1798255169.017  4375  4375 I GabiFlixPlayer: ranking das legendas:
+         1798255169.017  4375  4375 I GabiFlixPlayer:   referência de fim=0ms (sem referência), duração=300021ms
+         1798255169.017  4375  4375 I GabiFlixPlayer:   #0 fim=296000ms hash=false corrigida=false nota=0.0636
+         1798255169.019  4375  4375 I GabiFlixPlayer: escolhida: candidata #0; melhor baixada: #0 alinhada=false nota=0.00 deslocamento=0ms hash=false corrigida=false; 1 no menu
+         1798255169.131  4375  4375 I GabiFlixPlayer: atraso da legenda ativa (d3:tt0000009|h:e2658c00f59f4a1e|http://10.0.2.2:8000/film.srt#raw): 0 ms
+         1798255171.003  4375  4375 I GabiFlixPlayer: AUDIOSYNC estado: st=- executando=false tocando=true carregando=false faixa=2 baixadas=1 addedSubs=1 embeddedKnown=true faixas=[-1:Disable; 2:Track 1 - [gabiflix/cache/legendas/app-1](baixada); ] cand=true | pss=72MB java=7/576MB nativo=67MB livre=1597MB limiar=216MB poucaMemoria=false
+         1798255171.007  4375  4375 I GabiFlixPlayer: AUDIOSYNC legenda ativa: 658c00f59f4a1e|http://10.0.2.2:8000/film.srt#raw (nova nesta sessão)
+         1798255171.007  4375  4375 I GabiFlixPlayer: AUDIOSYNC GATILHO motivo=troca-de-legenda legenda=658c00f59f4a1e|http://10.0.2.2:8000/film.srt#raw decisão=avaliar (espera 0 s tocando; se há resultado guardado, não analisa) [análises=0 sem_confiança=0 estado=nova]
+         1798255171.956  4375  4375 I GabiFlixPlayer: inglês no menu: a do addon
+         1798255172.426  4375  4375 I GabiFlixPlayer: legenda do app: ligada
+         1798255172.435  4375  5363 I GabiFlixPlayer: legenda do app: 60 falas da faixa ativa (lidas em segundo plano em 3 ms)
+         1798255174.475  4375  4375 I GabiFlixPlayer: AUDIOSYNC GATILHO motivo=início legenda=658c00f59f4a1e|http://10.0.2.2:8000/film.srt#raw decisão=análise [análises=1 sem_confiança=0 estado=nova]
+         1798255174.475  4375  4375 I GabiFlixPlayer: AUDIOSYNC antes da análise: saúde da reprodução: amostras=2 paradas=0 razão_mínima=0.68 carregando=0 quadros_perdidos=102
+         1798255174.475  4375  4375 I GabiFlixPlayer: AUDIOSYNC começando: posição 5 s, duração 300 s, atraso atual 0 ms, faixa de áudio 1
+         1798255174.607  4375  4375 I GabiFlixPlayer: créditos: começam em 242000 ms de 300021 ms (legenda)
+         1798255175.721  4375  4375 I GabiFlixPlayer: AUDIOSYNC t_play_ms=6705 origem=audio
+         1798255175.721  4375  4375 I GabiFlixPlayer: AUDIOSYNC resultado: vídeo curto | vad=? janelas=0 captura=0 ms vad=0 ms (cpu 0) solve=0 ms (cpu 0) cpu_thread=5 ms total=19 ms leitura_estimada=0 MB leitura_real=? pss=111->110 MB java=5->5 MB
+         1798255175.721  4375  4375 I GabiFlixPlayer: AUDIOSYNC saúde da reprodução: amostras=0 paradas=0 razão_mínima=0.00 carregando=0 quadros_perdidos=36
+         1798255175.897  4375  4375 I GabiFlixPlayer: AUDIOSYNC GATILHO motivo=pulado legenda=658c00f59f4a1e|http://10.0.2.2:8000/film.srt#raw decisão=parar: vídeo curto [análises=1 sem_confiança=0 estado=parada]
+         1798255191.118  4375  4375 I GabiFlixPlayer: AUDIOSYNC estado: st=parada executando=false tocando=false carregando=false faixa=2 baixadas=2 addedSubs=2 embeddedKnown=true faixas=[-1:Disable; 2:Track 1 - [gabiflix/cache/legendas/app-1](baixada); 3:Track 2 - [gabiflix/cache/legendas/app-72](baixada); ] cand=true | pss=117MB java=8/576MB nativo=76MB livre=1513MB limiar=216MB poucaMemoria=false
+         1798255209.837  4375  4375 I GabiFlixPlayer: seek: 30623 -> 40474 ms, faixa de legenda 2, atraso 0 ms
+         1798255211.935  4375  4375 I GabiFlixPlayer: AUDIOSYNC estado: st=parada executando=false tocando=true carregando=false faixa=2 baixadas=2 addedSubs=2 embeddedKnown=true faixas=[-1:Disable; 2:Track 1 - [gabiflix/cache/legendas/app-1](baixada); 3:Track 2 - [gabiflix/cache/legendas/app-72](baixada); ] cand=true | pss=120MB java=6/576MB nativo=72MB livre=1477MB limiar=216MB poucaMemoria=false
+         1798255211.954  4375  4375 I GabiFlixPlayer: seek: 2 s depois: posição 41742 ms, faixa de legenda 2, atraso 0 ms, tocando=true
+         1798255218.953  4375  4375 I GabiFlixPlayer: ciclo: onStop, tocando=true, tempo=48449, escala=0, atraso=0, vista=SurfaceView 598x336, vout=false
+         1798255223.808  4375  4375 I GabiFlixPlayer: ciclo: onStart, tocando=true, tempo=48449, escala=0, atraso=0, vista=SurfaceView 598x336, vout=true
+         1798255223.808  4375  4375 I GabiFlixPlayer: AUDIOSYNC GATILHO motivo=voltou-ao-app(onStart) legenda=658c00f59f4a1e|http://10.0.2.2:8000/film.srt#raw decisão=ignorado: o ciclo decide sozinho (sem gatilho próprio) [análises=1 sem_confiança=0 estado=parada]
+         1798255223.808  4375  4375 I GabiFlixPlayer: ciclo: onResume, tocando=true, tempo=48449, escala=0, atraso=0, vista=SurfaceView 598x336, vout=true
+         1798255223.808  4375  4375 I GabiFlixPlayer: AUDIOSYNC GATILHO motivo=voltou-ao-app(onResume) legenda=658c00f59f4a1e|http://10.0.2.2:8000/film.srt#raw decisão=ignorado: o ciclo decide sozinho (sem gatilho próprio) [análises=1 sem_confiança=0 estado=parada]
+         1798255223.809  4375  4375 I GabiFlixPlayer: ciclo: onPause, tocando=true, tempo=48449, escala=0, atraso=0, vista=SurfaceView 598x336, vout=true
+         1798255225.527  4375  5164 I GabiFlixPlayer: memória do filme: pss=125 MB nativo=73 MB | pico_pss=125 MB pico_nativo=76 MB (amostras=7)
+         1798255226.311  4375  4375 I GabiFlixPlayer: ciclo: quadro reposto, tempo=48449
+         1798255229.974  4375  4375 I GabiFlixPlayer: recuperação: RESUME (parado há 6 s) -> play
+         1798255232.526  4375  4375 I GabiFlixPlayer: AUDIOSYNC estado: st=parada executando=false tocando=true carregando=false faixa=2 baixadas=2 addedSubs=2 embeddedKnown=true faixas=[-1:Disable; 2:Track 1 - [gabiflix/cache/legendas/app-1](baixada); 3:Track 2 - [gabiflix/cache/legendas/app-72](baixada); ] cand=true | pss=126MB java=7/576MB nativo=73MB livre=1486MB limiar=216MB poucaMemoria=false
+         1798255236.216  4375  4375 I GabiFlixPlayer: recuperação: RESEEK@48449 (parado há 12 s) -> pede a posição de novo
+         1798255244.004  4375  4375 I GabiFlixPlayer: recuperação: refazendo a ligação na posição 48449 ms: parado há 20 s
