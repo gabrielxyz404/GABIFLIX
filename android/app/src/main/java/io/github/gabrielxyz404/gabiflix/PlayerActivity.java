@@ -1830,7 +1830,7 @@ public class PlayerActivity extends Activity {
         if (nowMs - deadProbeAt < 4000) return;
         deadProbeAt = nowMs;
         probing = true;
-        final String u = url;
+        final String u = url, had = flow.current().url;
         final long tAt = player == null ? 0 : player.getTime();
         Thread th = new Thread(() -> {
             final StringBuilder why = new StringBuilder();
@@ -1840,6 +1840,7 @@ public class PlayerActivity extends Activity {
                 if (destroyed || gaveUpShown || player == null || r != DeadLinkProbe.R.DEAD) return;
                 long t2 = player.getTime();
                 if (t2 > tAt + 1500 && player.isPlaying()) return;   // voltou a andar sozinho
+                if (!had.equals(flow.current().url)) return;   // morto era o link antigo: a ligação refeita já trouxe o novo
                 deadSource(posMs, why.toString());
             });
         }, "gf-sonda");
