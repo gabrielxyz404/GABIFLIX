@@ -2,6 +2,7 @@
 «a besta 2022» põe a de 2022 em 1.º; «tmdb:» converte-se em «tt»; o que não converte fica de fora; sem repetidos; falha do addon não estraga a pesquisa; em inglês nem o pede.
 Uso: ENGINE=chromium|webkit BASE=http://localhost:8099 [BASE_OLD=...] [SHOTS=pasta] python3 pesquisa_tmdb.py"""
 import os, json, re
+import urllib.parse as up
 from playwright.sync_api import sync_playwright
 from common import new_ctx, collect_errors, BASE
 ENGINE = os.environ.get("ENGINE", "chromium"); SHOTS = os.environ.get("SHOTS", ""); BASE_OLD = os.environ.get("BASE_OLD", "")
@@ -64,7 +65,29 @@ def run(prof):
         ctx, st = new_ctx(b, prof); seed(st); ctx.add_init_script("localStorage.setItem('fp.auth2', JSON.stringify({key:'fake-auth-key',email:'tester@example.com'}));localStorage.setItem('fp.auth', JSON.stringify({key:'fake-auth-key',email:'tester@example.com'}))")
         pg = ctx.new_page(); go(pg, BASE_OLD, "a%20besta"); pg.screenshot(path=os.path.join(SHOTS, f"antes-{prof}-a-besta.png")); ctx.close()
     b.close()
+# «homem aranha» = «spider man» = «uomo ragno»: a mesma lista, pela mesma ordem, e aos serviços pede-se sempre o nome inglês (nomes: tools/pesquisa-test/dados.json)
+NOMES = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "pesquisa-test", "dados.json")
+ENTRADA = "localStorage.setItem('fp.auth2', JSON.stringify({key:'fake-auth-key',email:'tester@example.com'}));localStorage.setItem('fp.auth', JSON.stringify({key:'fake-auth-key',email:'tester@example.com'}))"
+def linguas(prof):
+    b = getattr(run.p, ENGINE).launch()
+    corpo = open(NOMES, encoding="utf-8").read()
+    for grupo in (["spider man", "homem aranha", "uomo ragno", "el hombre araña", "spiderman", "homen aranha"], ["star wars", "la guerra de las galaxias", "krieg der sterne"], ["james bond", "007"]):
+        base = None
+        for q in grupo:
+            ctx, st = new_ctx(b, prof); st.tmdb = {l + ":movie": [tm("tt9990001", "Só no TMDB", "2001")] for l in ("pt-PT", "pt-BR", "en-US")}
+            ctx.add_init_script(ENTRADA); ctx.route("**/data/pesquisa-nomes.json*", lambda r: r.fulfill(status=200, content_type="application/json", body=corpo))
+            pg = ctx.new_page(); go(pg, BASE, up.quote(q)); h = hrefs(pg)
+            if base is None: base = h; check(f"{prof}: «{q}» dá resultados do índice e de fora", len(h) > 5 and any("tt9990001" in x for x in h), len(h))
+            else: check(f"{prof}: «{q}» dá a mesma lista que «{grupo[0]}»", h == base, (len(h), len(base), [x for x in h if x not in base][:5], [x for x in base if x not in h][:5]))
+            ped = {re.search(r"search=(.*?)(?:&skip=\d+)?\.json", up.unquote(u)).group(1) for u in st.tmdb_hits if "search=" in up.unquote(u)}
+            check(f"{prof}: «{q}» pede «{grupo[0]}» aos serviços", ped == {grupo[0]}, ped)
+            if SHOTS: pg.screenshot(path=os.path.join(SHOTS, f"lingua-{prof}-{norm_f(q)}.png"))
+            ctx.close()
+    # sem o ficheiro dos nomes a pesquisa continua a funcionar
+    ctx, st = new_ctx(b, prof); ctx.add_init_script(ENTRADA); ctx.route("**/data/pesquisa-nomes.json*", lambda r: r.fulfill(status=404, body="")); pg = ctx.new_page(); go(pg, BASE, "homem aranha")
+    check(f"{prof}: sem o ficheiro dos nomes ainda há resultados", len(hrefs(pg)) > 5); ctx.close(); b.close()
+def norm_f(q): return re.sub(r"[^a-z0-9]+", "-", q)
 with sync_playwright() as p:
     run.p = p
-    for prof in ("phone", "mac"): run(prof)
+    for prof in ("phone", "mac"): run(prof); linguas(prof)
 bad = res.count(False); print("FALHAS:", bad); raise SystemExit(1 if bad else 0)

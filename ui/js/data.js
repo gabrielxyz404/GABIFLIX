@@ -101,14 +101,15 @@
             for (i = 0; i < rows.length; i++) {
                 r = rows[i]; p = r[4] || '';
                 if (/^jw\d+$/.test(p)) p = 'https://images.justwatch.com/poster/' + p.slice(2) + '/s332/img';
-                map[r[0]] = out[i] = { id: r[0], type: r[1] === 's' ? 'series' : 'movie', name: r[2], en: r[5] || '', br: r[6] || '', releaseInfo: r[3] || '', poster: p, n: '' };
+                map[r[0]] = out[i] = { id: r[0], type: r[1] === 's' ? 'series' : 'movie', name: r[2], en: r[5] || '', br: r[6] || '', releaseInfo: r[3] || '', poster: p, n: '', x: '', ns: null };
             }
             ix.ents = out; ix.map = map; ix.st = 'map'; ix.fails = 0; ixFlush('wmap');
             i = 0;
             (function slice() {
                 var t0 = performance.now();
                 while (i < out.length) {
-                    out[i].n = ' ' + norm(out[i].name) + ' ' + (out[i].en ? norm(out[i].en) + ' ' : '') + (out[i].br ? norm(out[i].br) + ' ' : ''); i++;   // a pesquisa acha pelo nome português e pelo internacional
+var o = out[i++], pt = norm(o.name), en = o.en ? norm(o.en) : '', br = o.br ? norm(o.br) : '';
+                    o.ns = [pt, en, br]; o.n = ' ' + pt + ' ' + (en ? en + ' ' : '') + (br ? br + ' ' : '');   // a pesquisa acha pelo nome português, pelo internacional e pelo brasileiro
                     if ((i & 63) === 0 && performance.now() - t0 > 6) break;
                 }
                 if (i < out.length) { setTimeout(slice, 0); return; }
@@ -127,7 +128,24 @@
         var wait = ix.next - Date.now();
         if (wait > 0) ix.timer = setTimeout(ixStart, wait); else ixStart();
     }
+    // os nomes nas outras línguas e as sagas (data/pesquisa-nomes.json), só para a Pesquisa: cb(grupos) com o índice pronto. Se o ficheiro falhar, pesquisa-se só com o índice
+    var nm = { st: '', G: null, w: [] };
+    function nomes(cb) {
+        if (nm.st === 'ready') { cb(nm.G); return; }
+        nm.w.push(cb);
+        if (nm.st) return;
+        nm.st = 'loading';
+        var got = FP.json(FP.DATA + 'pesquisa-nomes.json?v=' + FP.dataVer, { timeout: 12000 }).catch(function () { return null; });
+        indexLoad(function () {
+            got.then(function (d) {
+                var ok = d && d.g && ix.st === 'ready', k, e;
+                if (ok) { for (k in d.n) { e = ix.map[k]; if (e) e.x = '|' + d.n[k] + '|'; } nm.G = FP.pesquisaRegra.grupos(d.g); }
+                nm.st = ok ? 'ready' : '';
+                nm.w.splice(0).forEach(function (f) { try { f(nm.G || FP.pesquisaRegra.grupos([])); } catch (x) {} });
+            });
+        }, true);
+    }
     // a rede voltou: quem espera pelo índice não precisa de esperar pelo fim da espera crescente
     w.addEventListener('online', function () { if (ix.st || !(ix.wmap.length + ix.wfull.length)) return; ix.next = 0; clearTimeout(ix.timer); ix.timer = 0; ixStart(); });
-    FP.data = { index: indexLoad, indexNow: function () { return ix.st === 'ready' ? ix.ents : null; }, indexMap: function () { return ix.map; }, norm: norm,  home: home, homesNow: homesNow, trend: trend, ptDesc: ptDesc, loc: loc, where: where };
+    FP.data = { index: indexLoad, nomes: nomes, indexNow: function () { return ix.st === 'ready' ? ix.ents : null; }, indexMap: function () { return ix.map; }, norm: norm,  home: home, homesNow: homesNow, trend: trend, ptDesc: ptDesc, loc: loc, where: where };
 })(window);
