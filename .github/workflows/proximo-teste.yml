@@ -84,7 +84,7 @@ jobs:
           git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" x:proximo-out-${{ matrix.perfil }}
 
   mac:
-    runs-on: macos-15
+    runs-on: ${{ contains(github.ref_name, 'intel') && 'macos-15-intel' || 'macos-15' }}   # proximo-run-intel*: quando não há máquinas ARM livres
     timeout-minutes: 50
     steps:
       - uses: actions/checkout@v4
@@ -94,6 +94,7 @@ jobs:
         env:
           FRAMEPLAY_VERSION: 0.0.${{ github.run_number }}
           FRAMEPLAY_BUILD: ${{ github.run_number }}
+          FRAMEPLAY_ARCH: ${{ contains(github.ref_name, 'intel') && 'x86_64' || 'arm64' }}
         run: |
           set -o pipefail
           ./mac/build.sh > build.log 2>&1 || { grep -n "error:" build.log | head -20; tail -20 build.log; exit 1; }
