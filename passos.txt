@@ -1,0 +1,37 @@
+1798291949 === ep1.mp4 ttep01:1:1
+1798291966 OK: 0: botão «Saltar abertura» à vista
+1798291978 foto 0-abertura
+1798291981 0: saltar abertura/resumo: 18 s -> 60 s
+1798291989 === ep1.mp4 ttep01:1:1
+1798292004 OK: A: cartão 'Próximo episódio em 10 s' à vista
+1798292006 foto A-cartao
+1798292007 A: créditos: começam em 242000 ms de 300021 ms (legenda)
+1798292014 OK: A: passou sozinho para o episódio 2 com a fonte igual
+1798292026 foto A-episodio2
+1798292026 A: próximo episódio: tocando ttep01:1:2 (Teste | Show.S01E02.1080p.WEB-DL.DDP5.1.x265-NTb.mkv)
+1798292026 A: servidor: 1798291999.905 streams a2 ep2|1798291999.905 streams a1 ep2|
+1798292027 A: estado cartão=false resolvido=false próximo=nenhum trocas=0 url=http://127.0.0.1:11490/ep2.mp4
+1798292035 === ep1.mp4 ttep01:1:1
+1798292055 foto B-cancelado
+1798292069 OK: B: cancelado: não passou para o 2 (passou 0 vez(es); pedidos do 2: 4)
+1798292069 OK: B: o cartão não voltou (1 vez no total)
+1798292076 === ep1.mp4 ttep01:1:1
+1798292094 OK: C: Ver agora passa já para o episódio 2
+1798292101 === ep2.mp4 ttep01:1:2
+1798292127 OK: D: sem fonte igual: abre a janela de fontes do episódio 3
+1798292135 === morre.mp4 ttep01:1:1
+1798292200 OK: E: a fonte morreu e trocou para a de reserva
+1798292225 foto E-depois
+1798292225 E: fontes, escolhida=Outro | Show.S01E01.1080p.WEB.x264-BBB.mkv|fonte de reserva: trocando|fonte de reserva: trocando para Outro | Show.S01E01.1080p.WEB.x264-BBB.mkv em 45083 ms (troca 1 de 3)|
+1798292225 E: servidor: 1798292154.069 morre.mp4 FALHA em 6013064: o link morreu (de vez)|1798292199.839 ep1-b.mp4 pedido  range=0-131071|1798292199.840 ep1-b.mp4 pedido  range=0-0|1798292199.843 ep1-b.mp4 pedido  range=37313294-37378829|
+1798292225 E: tempo da fonte morta até voltar a tocar (alvo <= 45 s): parou_em=45083 ms acao_apos=10.5 s a_tocar_apos=14.5 s
+1798292225 OK: E: voltou a tocar em <= 45 s depois de parar
+1798292225 E: tempo depois: 67950 ms
+1798292233 === expira.mp4?t=1 ttep01:1:1
+1798292298 OK: F: link renovado pelo addon (sem trocar de fonte)
+1798292318 foto F-depois
+1798292318 OK: F: depois do link novo continua a tocar na mesma posição (62592 ms, esperado >50000)
+1798292318 F: tempo do link expirado até voltar a tocar (alvo <= 45 s): parou_em=45162 ms acao_apos=10.8 s a_tocar_apos=14.8 s
+1798292318 OK: F: voltou a tocar em <= 45 s depois de parar
+1798292318 F: trocou de fonte: 0 (0 = correto); tempo: 62592 ms
+1798292319 TUDO OK
