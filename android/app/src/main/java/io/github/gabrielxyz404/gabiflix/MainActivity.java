@@ -887,6 +887,7 @@ public class MainActivity extends Activity {
     protected void onResume() {
         super.onResume();
         resumed = true;
+        front = new java.lang.ref.WeakReference<>(this);
         // a página morreu enquanto o filme estava à frente (ver onRenderProcessGone): refaz a WebView agora que o ecrã voltou
         if (rebuildOnResume && web == null && root != null) {
             rebuildOnResume = false;
@@ -895,20 +896,32 @@ public class MainActivity extends Activity {
             startLoading();
         }
         if (web != null) web.onResume();
-        OfflineService.holdRd = false;
-        OfflineService.playerOpen = false;
+        afterPlayer();
         OfflineService.listener = this::queueDownloadsPush;
         if (web != null) {   // só telemóvel (a TV nunca tem página): continua o que ficou por transferir
             OfflineService.kick(this);
             queueDownloadsPush();
         }
         if (offlineMode) tryOnline();
-        deliverPlayerProgress();
-        pushNot4k();
         // havia um erro à vista e a rede pode ter voltado enquanto estava fora
         if (errorShown) retryLoad("voltou ao primeiro plano");
         // atualização do app: continua depois da permissão de instalar; mostra a versão nova achada enquanto o filme tocava
         AppUpdate.resumeWaiting(this);
+    }
+
+    /** o leitor já não está à frente: solta as transferências (se o filme não ficou na janela pequena) e entrega ao site onde ele parou */
+    private void afterPlayer() {
+        if (!PlayerActivity.pipOpen()) { OfflineService.holdRd = false; OfflineService.playerOpen = false; }
+        deliverPlayerProgress();
+        pushNot4k();
+    }
+    private static java.lang.ref.WeakReference<MainActivity> front;
+    /** a janela pequena fechou-se: com a app à frente não há onResume que trate disto */
+    static void playerGone() {
+        MainActivity a = front == null ? null : front.get();
+        if (a == null || !a.resumed) return;
+        a.afterPlayer();
+        OfflineService.kick(a);
     }
 
     /**
@@ -1093,7 +1106,9 @@ public class MainActivity extends Activity {
                 try { if (extraJson != null && !extraJson.isEmpty()) em = new org.json.JSONObject(extraJson).optJSONObject("emUso"); } catch (Exception ignored) {}
                 io.github.gabrielxyz404.gabiflix.tv.EmUso.web(em);
                 OfflineService.playerOpen = true;
-                startActivity(i);
+                // com outro filme na janela pequena: essa fecha e entrega o ponto primeiro
+                if (PlayerActivity.closePip()) root.postDelayed(() -> { OfflineService.playerOpen = true; startActivity(i); }, 900);
+                else startActivity(i);
             });
         }
 

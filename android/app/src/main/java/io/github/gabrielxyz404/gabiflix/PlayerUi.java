@@ -52,7 +52,7 @@ final class PlayerUi {
     }
 
     // ---------- ícones (caixa 24 x 24, estilo Material) ----------
-    enum Icon { PLAY, PAUSE, BACK, REPLAY, FORWARD, SUBS, AUDIO, SCALE, SYNC }
+    enum Icon { PLAY, PAUSE, BACK, REPLAY, FORWARD, SUBS, AUDIO, SCALE, SYNC, PIP }
 
     private static final EnumMap<Icon, Path> PATHS = new EnumMap<>(Icon.class);
 
@@ -70,6 +70,8 @@ final class PlayerUi {
                 d = "M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"; break;
             case SCALE:
                 d = "M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z"; break;
+            case PIP:
+                d = "M19 11h-8v6h8zM21 3H3C1.9 3 1 3.9 1 5v14c0 1.1 .9 2 2 2h18c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zM21 19H3V5h18z"; break;
             case SYNC:
                 d = "M12 4V1L8 5l4 4V6c3.31 0 6 2.69 6 6 0 1.01-.25 1.97-.7 2.8l1.46 1.46C19.54 15.03 20 13.57 20 12c0-4.42-3.58-8-8-8zm0 14c-3.31 0-6-2.69-6-6 0-1.01.25-1.97.7-2.8L5.24 7.74C4.46 8.97 4 10.43 4 12c0 4.42 3.58 8 8 8v3l4-4-4-4v3z"; break;
             default: return null; // SUBS é desenhado à mão

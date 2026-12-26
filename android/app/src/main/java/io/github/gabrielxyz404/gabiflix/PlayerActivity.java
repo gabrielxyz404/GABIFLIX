@@ -1008,6 +1008,7 @@ public class PlayerActivity extends Activity {
             skipIntro.setOnClickListener(v -> doSkipIntro());
         }
         if (tv) root.requestFocus();
+        setupPip();
 
         // toque: mostra/esconde os controles; toque duplo nas laterais: volta ou avança 10 s
         GestureDetector gestures = new GestureDetector(this, new GestureDetector.SimpleOnGestureListener() {
@@ -1139,6 +1140,7 @@ public class PlayerActivity extends Activity {
                             else if (cmd.equals("track")) { userPickedSub = true; player.setSpuTrack(Integer.parseInt(val)); syncDelayToTrack(Integer.parseInt(val)); rememberSubKind(Integer.parseInt(val)); }
                             else if (cmd.equals("audionext")) { Engine.Track[] at = player.getAudioTracks(); if (at != null && at.length > 0) { int cur = player.getAudioTrack(), k = 0; for (int q = 0; q < at.length; q++) if (at[q].id == cur) k = q; int nid = at[(k + 1) % at.length].id; player.setAudioTrack(nid); if (nid != -1) rememberAudio(nid); } }
                             else if (cmd.equals("spunext")) { userPickedSub = true; Engine.Track[] st = player.getSpuTracks(); if (st != null && st.length > 0) { int cur = player.getSpuTrack(), k = 0; for (int q = 0; q < st.length; q++) if (st[q].id == cur) k = q; for (int q = 1; q <= st.length; q++) { int id = st[(k + q) % st.length].id; if (id != -1) { player.setSpuTrack(id); syncDelayToTrack(id); rememberSubKind(id); break; } } } }
+                            else if (cmd.equals("pip")) enterPip();   // só nos testes: o botão da janela pequena
                             else if (cmd.equals("tela")) setScaleMode(Integer.parseInt(val));
                             else if (cmd.equals("noisy-direto") && noisyRx != null) noisyRx.onReceive(PlayerActivity.this, new Intent(android.media.AudioManager.ACTION_AUDIO_BECOMING_NOISY));   // só nos testes, se o sistema recusar o broadcast do adb
                             else if (cmd.equals("videostats")) {   // só nos testes (item 7, TextureView x SurfaceView): vista usada, quadros mostrados e perdidos, decodificador
@@ -2364,6 +2366,7 @@ public class PlayerActivity extends Activity {
         final java.util.concurrent.atomic.AtomicBoolean launched = new java.util.concurrent.atomic.AtomicBoolean(false);
         final Runnable go = () -> {
             if (!launched.compareAndSet(false, true) || isFinishing()) return;
+            if (inPip) { setIntent(in); recreate(); return; }   // na janela pequena abre outra vez nela mesma: uma tela nova saltava para o ecrã inteiro
             startActivity(in);
             overridePendingTransition(0, 0);
             finish();
@@ -2612,6 +2615,12 @@ public class PlayerActivity extends Activity {
         LinearLayout.LayoutParams tlp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
         tlp.leftMargin = dp(16);
         top.addView(titleLabel, tlp);
+        if (pipOk()) {
+            PlayerUi.Btn pip = new PlayerUi.Btn(this, PlayerUi.Icon.PIP, null, 46, false);
+            pip.setContentDescription(Textos.t("Janela pequena"));
+            pip.setOnClickListener(v -> { if (!loading) enterPip(); });
+            top.addView(pip, new LinearLayout.LayoutParams(dp(46), dp(46)));
+        }
         box.addView(top, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP));
 
         // centro: voltar 10 s, play/pausa, avançar 10 s
@@ -5620,6 +5629,10 @@ public class PlayerActivity extends Activity {
         }
         if (player != null && viewsDetached) reattachViews();
         lifeLog("onStart");
+        if (pipNow() && lifecyclePaused && !bgReopening) {   // o ecrã apagou e voltou com a janela pequena aberta: não há onResume
+            lifecyclePaused = false;
+            if (player != null && resumeOnReturn) { resumeOnReturn = false; returnTime = -1; player.play(); }
+        }
         if (audioSync != null) audioSync.onReturn("onStart");
     }
 
@@ -5627,6 +5640,8 @@ public class PlayerActivity extends Activity {
     protected void onStop() {
         visible = false;
         lifeLog("onStop");
+        leavePause();
+        if (pipLeft) finish();   // a janela pequena foi fechada (alguns Android avisam antes de parar)
         if (player != null && !viewsDetached && !isFinishing()) {
             try {
                 returnTime = player.getTime();
@@ -5726,15 +5741,172 @@ public class PlayerActivity extends Activity {
         super.onPause();
         lifeLog("onPause");
         hideAcertadas();
+        pipResumed = false;
+        if (pipNow() || (android.os.Build.VERSION.SDK_INT >= 31 && pipReady())) {   // vai (ou pode ir) para a janela pequena: o filme continua
+            savePosition(true);
+            ui.removeCallbacks(pipOrPause);
+            ui.postDelayed(pipOrPause, 1000);
+            return;
+        }
+        leavePause();
+    }
+
+    /** a tela deixou mesmo de estar à vista: pausa e guarda o ponto */
+    private void leavePause() {
+        ui.removeCallbacks(pipOrPause);
+        if (lifecyclePaused) return;
         if (audioSync != null) audioSync.onPause();
         lifecyclePaused = true;
         if (player != null) { resumeOnReturn = !pausedByUser && (player.isPlaying() || playing); savePosition(true); player.pause(); }
     }
 
+    // ---------- janela pequena (picture-in-picture), só no telemóvel e no tablet ----------
+    // Sair com o filme a andar (Início) ou o botão do canto: o filme continua numa janela pequena, só com a imagem e as legendas. Fechar a janela fecha o filme.
+    private static final String PIP_CMD = "io.github.gabrielxyz404.gabiflix.PIP";
+    private boolean inPip = false, pipResumed = false, pipLeft = false;
+    private String pipKey = "";
+    private android.content.BroadcastReceiver pipRx;
+    private final Runnable pipOrPause = () -> { if (!pipResumed && !pipNow() && !destroyed) leavePause(); };
+    private final Runnable pipTick = new Runnable() {
+        @Override public void run() { if (destroyed) return; refreshPip(); ui.postDelayed(this, 500); }
+    };
+
+    private boolean pipOk() {
+        return android.os.Build.VERSION.SDK_INT >= 26 && !tv && getPackageManager().hasSystemFeature(android.content.pm.PackageManager.FEATURE_PICTURE_IN_PICTURE);
+    }
+    private boolean pipNow() { return android.os.Build.VERSION.SDK_INT >= 26 && isInPictureInPictureMode(); }
+    /** há um filme a andar que valha a pena continuar na janela pequena */
+    private boolean pipReady() { return pipRx != null && player != null && playing && !loading && !pausedByUser && !gaveUpShown && !handedOff && !ended && !isFinishing(); }
+
+    /** a janela pequena de um filme ainda está aberta? */
+    static boolean pipOpen() { java.lang.ref.WeakReference<PlayerActivity> w = current; PlayerActivity p = w == null ? null : w.get(); return p != null && p.inPip && !p.isFinishing(); }
+    /** outro filme vai abrir: fecha a janela pequena; true = havia uma */
+    static boolean closePip() {
+        if (!pipOpen()) return false;
+        PlayerActivity p = current.get();
+        p.glog("janela pequena: fecha, vai abrir outro filme");
+        p.savePosition(true);
+        p.finish();
+        return true;
+    }
+
+    private void setupPip() {
+        if (!pipOk()) return;
+        pipRx = new android.content.BroadcastReceiver() {
+            @Override public void onReceive(android.content.Context c, Intent in) {
+                int k = in.getIntExtra("k", 0);
+                if (player == null || !inPip) return;
+                if (k == 0) togglePlay(); else skip(k * 10000L, false);
+                refreshPip();
+            }
+        };
+        android.content.IntentFilter f = new android.content.IntentFilter(PIP_CMD);
+        if (android.os.Build.VERSION.SDK_INT >= 33) registerReceiver(pipRx, f, 4 /* RECEIVER_NOT_EXPORTED */); else registerReceiver(pipRx, f);
+        ui.postDelayed(pipTick, 500);
+        if (pipNow()) { inPip = true; ui.post(() -> pipChrome(true)); }   // reaberta dentro da janela pequena (episódio seguinte, troca de fonte)
+    }
+
+    @android.annotation.TargetApi(26)
+    private android.app.RemoteAction pipAction(PlayerUi.Icon ic, String name, int k) {
+        int n = dp(24);
+        android.graphics.Bitmap b = android.graphics.Bitmap.createBitmap(n, n, android.graphics.Bitmap.Config.ARGB_8888);
+        PlayerUi.drawIcon(new android.graphics.Canvas(b), ic, n / 2f, n / 2f, n, Color.WHITE, new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG));
+        android.app.PendingIntent p = android.app.PendingIntent.getBroadcast(this, 40 + k, new Intent(PIP_CMD).setPackage(getPackageName()).putExtra("k", k),
+                android.app.PendingIntent.FLAG_UPDATE_CURRENT | android.app.PendingIntent.FLAG_IMMUTABLE);
+        return new android.app.RemoteAction(android.graphics.drawable.Icon.createWithBitmap(b), Textos.t(name), Textos.t(name), p);
+    }
+
+    /** o formato do filme (dentro do que o Android aceita), os três botões e, do Android 12 em diante, se o Início leva à janela pequena */
+    @android.annotation.TargetApi(26)
+    private android.app.PictureInPictureParams pipParams(boolean auto) {
+        float a = videoAspect();
+        a = a > 0 ? Math.max(0.45f, Math.min(2.35f, a)) : 16f / 9f;
+        ArrayList<android.app.RemoteAction> l = new ArrayList<>();
+        l.add(pipAction(PlayerUi.Icon.REPLAY, "Retroceder 10 s", -1));
+        l.add(pipAction(pausedByUser ? PlayerUi.Icon.PLAY : PlayerUi.Icon.PAUSE, "Reproduzir ou pausar", 0));
+        l.add(pipAction(PlayerUi.Icon.FORWARD, "Avançar 10 s", 1));
+        android.app.PictureInPictureParams.Builder b = new android.app.PictureInPictureParams.Builder().setAspectRatio(new android.util.Rational(Math.round(a * 1000), 1000)).setActions(l);
+        int w = videoLayout.getWidth(), h = videoLayout.getHeight();
+        if (!inPip && w > 0 && h > 0) {   // onde a imagem está no ecrã, para a janela encolher a partir dela
+            int iw = Math.min(w, Math.round(h * a)), ih = Math.min(h, Math.round(w / a)), x = (w - iw) / 2, y = (h - ih) / 2;
+            b.setSourceRectHint(new android.graphics.Rect(x, y, x + iw, y + ih));
+        }
+        if (android.os.Build.VERSION.SDK_INT >= 31) b.setAutoEnterEnabled(auto).setSeamlessResizeEnabled(true);
+        return b.build();
+    }
+
+    private void refreshPip() {
+        if (android.os.Build.VERSION.SDK_INT < 26 || pipRx == null || isFinishing() || videoLayout == null) return;
+        boolean auto = pipReady();
+        String k = auto + "|" + pausedByUser + "|" + Math.round(videoAspect() * 100) + "|" + inPip + "|" + videoLayout.getWidth();
+        if (k.equals(pipKey)) return;
+        pipKey = k;
+        try { setPictureInPictureParams(pipParams(auto)); } catch (Throwable t) { glog("janela pequena: " + t); }
+    }
+
+    private void enterPip() {
+        if (android.os.Build.VERSION.SDK_INT < 26 || pipRx == null || player == null || inPip) return;
+        try { if (!enterPictureInPictureMode(pipParams(pipReady()))) glog("janela pequena: o Android não deixou"); } catch (Throwable t) { glog("janela pequena: " + t); }
+    }
+
+    @Override
+    protected void onUserLeaveHint() {
+        super.onUserLeaveHint();
+        if (android.os.Build.VERSION.SDK_INT < 31 && pipReady()) enterPip();   // do 12 em diante é o próprio Android que o faz (setAutoEnterEnabled)
+    }
+
+    @Override
+    @android.annotation.TargetApi(26)
+    public void onPictureInPictureModeChanged(boolean in, android.content.res.Configuration cfg) {
+        super.onPictureInPictureModeChanged(in, cfg);
+        glog("janela pequena: " + (in ? "aberta" : visible ? "voltou ao ecrã inteiro" : "fechada"));
+        if (!in && !visible) { finish(); return; }   // carregou no X da janela
+        inPip = in;
+        pipLeft = !in && !pipResumed;
+        pipChrome(in);
+        refreshPip();
+    }
+
+    /** na janela pequena só ficam a imagem e as legendas (à escala dela): tudo o resto sai para o lado e volta com o ecrã inteiro */
+    private void pipChrome(boolean in) {
+        if (in) { if (subPanelOpen) closeSubPanel(); setControlsVisible(false); }
+        ViewGroup root = (ViewGroup) controls.getParent();
+        for (int i = 0; i < root.getChildCount(); i++) {
+            View v = root.getChildAt(i);
+            if (v != videoLayout && v != subOverlay && v != spinner && v != rateCover) v.setTranslationX(in ? 100_000 : 0);
+        }
+        pipSubs();
+        root.removeOnLayoutChangeListener(pipSize);
+        if (in) root.addOnLayoutChangeListener(pipSize);
+        else { immersive(); ui.post(this::applyScale); }
+    }
+    private final View.OnLayoutChangeListener pipSize = (v, l, t, r, b, ol, ot, or, ob) -> { if (r - l != or - ol || b - t != ob - ot) ui.post(this::pipSubs); };
+
+    /** as legendas na janela pequena: as mesmas, encolhidas com ela mas 1,5 vezes maiores do que a conta certa, para se lerem */
+    private void pipSubs() {
+        if (subOverlay == null) return;
+        View root = (View) subOverlay.getParent();
+        FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) subOverlay.getLayoutParams();
+        int w = root.getWidth(), h = root.getHeight();
+        boolean small = inPip && w > 0 && h > 0;
+        float sc = small ? h * 0.0825f / subOverlay.getTextSize() : 1f;
+        lp.width = small ? Math.round(w / sc) : ViewGroup.LayoutParams.MATCH_PARENT;
+        subOverlay.setLayoutParams(lp);
+        subOverlay.addOnLayoutChangeListener(pipPivot);
+        subOverlay.setPivotX(0);
+        subOverlay.setPivotY(subOverlay.getHeight());
+        subOverlay.setScaleX(sc);
+        subOverlay.setScaleY(sc);
+    }
+    private final View.OnLayoutChangeListener pipPivot = (v, l, t, r, b, ol, ot, or, ob) -> v.setPivotY(b - t);
+
     @Override
     protected void onResume() {
         super.onResume();
         lifeLog("onResume");
+        pipResumed = true;
+        pipLeft = false;
+        ui.removeCallbacks(pipOrPause);
         if (audioSync != null) audioSync.onReturn("onResume");
         lifecyclePaused = false;
         if (bgReopening) return;   // o onStart já mandou recriar a tela: esta (sem leitor) não faz mais nada
@@ -5771,6 +5943,7 @@ public class PlayerActivity extends Activity {
         autoGen++;
         if (audioSync != null) audioSync.stop();
         if (testRx != null) { try { unregisterReceiver(testRx); } catch (Throwable ignored) {} testRx = null; }
+        if (pipRx != null) { try { unregisterReceiver(pipRx); } catch (Throwable ignored) {} pipRx = null; }
         if (noisyRx != null) { try { unregisterReceiver(noisyRx); } catch (Throwable ignored) {} noisyRx = null; }
         abandonAudioFocus();
         if (testFocusReq != null && audioMgr != null && android.os.Build.VERSION.SDK_INT >= 26) { try { audioMgr.abandonAudioFocusRequest(testFocusReq); } catch (Throwable ignored) {} testFocusReq = null; }
@@ -5804,5 +5977,6 @@ public class PlayerActivity extends Activity {
         android.util.Log.i("GFPERF", "fechar: onDestroy bloqueou a thread da tela " + (SystemClock.elapsedRealtime() - t0) + " ms (" + (closeSync ? "antigo, tudo na tela" : "novo, fila") + "); onDestroy inteiro " + (SystemClock.elapsedRealtime() - tAll) + " ms");
         if (last) CrashReporter.offline = false;   // no fim: o que se relata ao fechar um filme transferido ainda não sai
         super.onDestroy();
+        if (inPip && isFinishing()) MainActivity.playerGone();
     }
 }
