@@ -9,6 +9,9 @@
 
     function perfil() { return (FP.profiles && FP.profiles.id()) || ''; }
     function chave(p) { return 'fp.sug.' + p; }
+    // o que já saiu neste perfil (id: dia), para não se repetir
+    function historia(p) { return FP.ls.getJSON('fp.sugh.' + p, {}); }
+    function diaN(dia) { return Math.floor(Date.parse(dia + 'T12:00:00Z') / 864e5); }
     function lista(v) { return Array.isArray(v) ? v : v ? [v] : []; }
     function dados() {
         if (!base) { base = FP.json(FP.DATA + 'sugestoes.json?v=' + FP.dataVer, { timeout: 15000 }).then(function (d) { var t = d && Array.isArray(d.t) ? d.t : []; if (t.length < 40) throw new Error('sem sugestões'); return t; }); base.catch(function () { base = null; }); }
@@ -52,12 +55,12 @@
         return Promise.all([dados(), biblioteca()]).then(function (r) {
             var cands = r[0], sp = separa(r[1].lib), por = {}; cands.forEach(function (m) { por[m.id] = m; });
             return Promise.all(sp.sem.map(function (x) { return semente(x, por); })).then(function (sem) {
-                var l = R.escolhe({ cands: cands, sementes: sem, fora: sp.fora, perfil: p, dia: dia }).map(function (x) {
+                var l = R.escolhe({ cands: cands, sementes: sem, fora: sp.fora.concat(R.jaSairam(historia(p), diaN(dia), cands.length)), perfil: p, dia: dia }).map(function (x) {
                     var m = {}; for (var k in x.m) if (k !== 'd' && k !== 'c' && k !== 'n') m[k] = x.m[k];
                     m.porque = x.porque; m.novo = !sem.length; return m;
                 });
                 if (l.length < 3) throw new Error('poucas sugestões');
-                if (r[1].certa) { FP.ls.setJSON(chave(p), { v: V, dia: dia, l: l }); FP.ls.set('fp.sug.sim', '1'); }   // «sim»: o index.html deixa de pedir de antemão os destaques dos serviços
+                if (r[1].certa) { FP.ls.setJSON(chave(p), { v: V, dia: dia, l: l }); var h = historia(p), n = diaN(dia); l.forEach(function (m) { h[m.id] = n; }); FP.ls.setJSON('fp.sugh.' + p, h); FP.ls.set('fp.sug.sim', '1'); }   // «sim»: o index.html deixa de pedir de antemão os destaques dos serviços
                 return l;
             });
         });
