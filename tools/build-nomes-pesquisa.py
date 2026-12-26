@@ -72,7 +72,7 @@ def pedir(modelo, itens, tamanho, nome):
     return out
 
 
-FL = ",".join(f'"{x}"' for x in LINGUAS)
+FL = ",".join(f'"{x}"' for x in LINGUAS + ("mul",))   # «mul»: o nome comum a todas as línguas (muitos títulos já só têm esse em inglês)
 Q_NOMES = f'SELECT ?i ?l WHERE {{ VALUES ?i {{ @@ }} ?f wdt:P345 ?i ; rdfs:label ?l . FILTER(LANG(?l) IN ({FL})) }}'
 Q_SAGAS = 'SELECT ?i ?s ?p WHERE { VALUES ?i { @@ } ?f wdt:P345 ?i . { ?f wdt:P179 ?s . BIND("s" AS ?p) } UNION { ?f wdt:P8345 ?s . BIND("s" AS ?p) } UNION { ?f wdt:P674 ?s . BIND("c" AS ?p) } }'
 Q_TERMOS = f'SELECT ?s ?l ?t WHERE {{ VALUES ?s {{ @@ }} {{ ?s rdfs:label ?l . BIND("l" AS ?t) }} UNION {{ ?s skos:altLabel ?l . BIND("a" AS ?t) }} FILTER(LANG(?l) IN ({FL})) }}'
@@ -174,6 +174,7 @@ def main():
         if b["t"] == "l": t["l"][b["l"][1]] = b["l"][0]
         else: t["a"].append(b["l"][0])
     for t in termos.values():
+        if "mul" in t["l"]: t["l"].setdefault("en", t["l"]["mul"])
         t["l"] = {k: t["l"][k] for k in LINGUAS if k in t["l"]}; t["a"] = sorted(set(t["a"]))
     n, g = montar(idx, nomes, sagas, termos)
     if len(n) < len(antes.get("n", {})) * .8: raise SystemExit(f"só {len(n)} títulos com nomes (antes {len(antes['n'])}): fica o ficheiro anterior")

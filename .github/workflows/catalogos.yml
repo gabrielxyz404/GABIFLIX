@@ -15,6 +15,8 @@ on:
       - tools/fotos-destaque.py
       - tools/build-sugestoes.py
       - tools/build-nomes-pesquisa.py
+      - tools/build-marcas.mjs
+      - tools/marcas-extra.json
       - .github/workflows/catalogos.yml
 
 permissions:
@@ -35,6 +37,10 @@ jobs:
           node-version: 20
       - name: Buscar catálogos do Brasil e de Portugal
         run: node tools/build-catalogs.mjs
+      - name: Marvel e National Geographic completos (também o que o Disney+ não tem)
+        continue-on-error: true   # sem isto ficam só os títulos do Disney+
+        timeout-minutes: 20
+        run: node tools/build-marcas.mjs
       - name: Índice de pesquisa (nomes em português)
         run: node tools/build-search-index.mjs
       - name: Validar ids IMDb no Cinemeta (cache em data/imdb-cache.json)
