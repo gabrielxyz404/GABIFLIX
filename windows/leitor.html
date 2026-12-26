@@ -47,7 +47,16 @@ body:not(.idle) #cue.up { bottom: calc(42px * var(--b) + 90px * var(--k)); }
 .card { position: fixed; right: 28px; bottom: calc(42px * var(--b) + 96px * var(--k)); width: 340px; box-sizing: border-box; padding: 16px 18px; border-radius: 14px; background: rgba(20,20,20,.92); border: 1px solid rgba(255,255,255,.2); }
 .card b { display: block; font-size: 14px; font-weight: 500; color: #e50814; } .card p { margin: 4px 0 14px; font-size: 18px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .card div { display: flex; gap: 10px; } .card button { flex: 1; min-height: 36px; border-radius: 9px; background: rgba(255,255,255,.2); font-size: 14px; font-weight: 600; } .card button + button { background: #e50814; }
-#skip { position: fixed; right: 28px; bottom: calc(42px * var(--b) + 96px * var(--k)); padding: 10px 22px; border-radius: 9px; background: rgba(20,20,20,.85); border: 1px solid rgba(255,255,255,.4); font-size: 15px; font-weight: 700; }
+#skip { position: fixed; right: 28px; bottom: calc(42px * var(--b) + 96px * var(--k)); height: 48px; padding: 0 20px 0 24px; border-radius: 24px; border: 1.5px solid rgba(255,255,255,.9); font-size: 17px; font-weight: 600; display: flex; align-items: center; gap: 9px; overflow: hidden;
+  background: linear-gradient(rgba(255,255,255,.26), rgba(255,255,255,.26)) 0 0 / var(--f, 0%) 100% no-repeat rgba(16,16,20,.85); transition: background-size .5s linear; }
+#skip svg { width: 20px; height: 20px; fill: currentColor; }
+#card-next { position: fixed; right: 28px; bottom: calc(42px * var(--b) + 96px * var(--k)); }
+#card-next .go { display: flex; align-items: center; gap: 16px; text-align: left; padding: 14px 20px 14px 14px; border-radius: 30px; background: rgba(16,16,20,.9); }
+#card-next img { width: 150px; height: 84px; border-radius: 16px; object-fit: cover; }
+#card-next .tx { width: 166px; font-size: 18px; line-height: 1.22; font-weight: 600; } #card-next .tx span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; } #card-next .tx small { display: block; font-size: 14px; color: #c9c9d0; margin-bottom: 2px; }
+#card-next .go svg { width: 58px; height: 58px; flex: none; } #card-next circle.on { transition: stroke-dashoffset 1s linear; }
+#card-next .x { position: absolute; right: -8px; top: -8px; width: 28px; height: 28px; border-radius: 50%; background: #3a3a44; font-size: 12px; font-weight: 700; }
+#card-next .x:hover { background: #55555f; } #card-next .go:hover { background: rgba(34,34,40,.94); }
 #fatal { position: fixed; left: 10%; right: 10%; top: 36%; text-align: center; white-space: pre-line; font-size: 20px; font-weight: 600; text-shadow: 0 1px 6px #000; }
 [hidden] { display: none !important; }
 #notice { position: fixed; top: 84px; left: 50%; transform: translateX(-50%); background: rgba(0,0,0,.7); padding: 7px 16px; border-radius: 9px; font-size: 15px; font-weight: 700; display: none; max-width: 80%; text-align: center; }
@@ -88,7 +97,7 @@ body:not(.idle) #cue.up { bottom: calc(42px * var(--b) + 90px * var(--k)); }
     <button class="opt" data-c="fs"><i data-i="fs"></i><span id="fsl">Ecrã inteiro</span></button>
   </div>
 </div>
-<div id="card-next" class="card" hidden></div>
+<div id="card-next" hidden></div>
 <div id="card-slow" class="card" hidden></div>
 <button id="skip" data-c="skipintro" hidden></button>
 <div id="fatal" hidden></div>
@@ -257,7 +266,21 @@ body:not(.idle) #cue.up { bottom: calc(42px * var(--b) + 90px * var(--k)); }
 
   // ---------- o que o C# manda ----------
   var noticeTimer = null;
-  function card(m) {   // próximo episódio e «fonte lenta»
+  function next(m) {   // a cápsula «A seguir»: faz-se uma vez e depois só o aro anda
+    var c = $('card-next'), was = !c.hidden; c.hidden = !m.head; if (!m.head) { c.replaceChildren(); return; }
+    if (!was) {
+      var go = document.createElement('button'), tx = document.createElement('div'), x = text('button', '\u2715');
+      go.className = 'go'; go.setAttribute('aria-label', m.b); x.className = 'x'; x.setAttribute('aria-label', m.a); tx.className = 'tx';
+      [[go, 'b'], [x, 'a']].forEach(function (p) { p[0].setAttribute('data-c', 'card'); p[0].setAttribute('data-v', 'next:' + p[1]); });
+      if (m.pic) { var im = new Image(); im.alt = ''; im.referrerPolicy = 'no-referrer'; im.onerror = function () { im.remove(); }; im.src = m.pic; go.appendChild(im); }
+      tx.append(text('small', m.head), text('span', m.ep), text('span', m.text)); go.appendChild(tx);
+      go.insertAdjacentHTML('beforeend', '<svg viewBox="0 0 58 58" fill="none" stroke-width="3" stroke-linecap="round" aria-hidden="true"><circle cx="29" cy="29" r="27" stroke="#fff" stroke-opacity=".25"/><circle class="on" cx="29" cy="29" r="27" stroke="#fff" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100" transform="rotate(-90 29 29)"/><circle cx="29" cy="29" r="22" fill="#fff"/><path d="M24.5 21v16l12.5-8z" fill="#0b0b0f" stroke="#0b0b0f" stroke-width="2" stroke-linejoin="round"/></svg>');
+      c.append(go, x); c.offsetWidth;
+    }
+    c.querySelector('.on').style.strokeDashoffset = 100 - m.f;
+  }
+  function card(m) {   // «fonte lenta»
+    if (m.id === 'next') { next(m); return; }
     var c = $('card-' + m.id); c.hidden = !m.head; if (!m.head) return;
     c.replaceChildren(text('b', m.head), text('p', m.text));
     var r = document.createElement('div');
@@ -281,7 +304,11 @@ body:not(.idle) #cue.up { bottom: calc(42px * var(--b) + 90px * var(--k)); }
     } else if (m.type === 'menu') openMenu(m);
     else if (m.type === 'notice') notice(m.text, m.ms);
     else if (m.type === 'card') card(m);
-    else if (m.type === 'skip') { $('skip').textContent = m.label + '  \u23ed'; $('skip').hidden = !m.label; }
+    else if (m.type === 'skip') {
+      var sk = $('skip'); sk.style.setProperty('--f', Math.max(0, m.f) + '%');
+      if (sk.firstChild === null || sk.firstChild.textContent !== m.label) { sk.replaceChildren(text('span', m.label)); sk.insertAdjacentHTML('beforeend', '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5.6v12.8c0 .8.9 1.3 1.6.8l9-6.4c.5-.4.5-1.2 0-1.6l-9-6.4C5.9 4.3 5 4.800 5 5.6zM17.200 4.800h2.200v14.400h-2.200z"/></svg>'); }
+      sk.hidden = !m.label;
+    }
     else if (m.type === 'fatal') { $('fatal').textContent = m.text; $('fatal').hidden = false; $('spinner').style.display = 'none'; show(); }
     else if (m.type === 'show') show(m.ms);
     else if (m.type === 'sync') openSync();

@@ -317,7 +317,7 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
     private let flow: PlayerFlow
     private let nextCard = NextUpCard(frame: .zero)
     /// «Saltar abertura» (IntroStore, achada ao preparar este episódio no anterior)
-    private let skipIntroBtn = NSButton(title: Textos.t("Saltar abertura  ⏭"), target: nil, action: nil)
+    private let skipIntroBtn = SkipPill(title: Textos.t("Saltar abertura"), target: nil, action: nil)
     private var introRange: (Int, Int)?
     private var skipMarks: (recap: (Int64, Int64)?, intro: (Int64, Int64)?) = (nil, nil)
     private var skipNow: (Int64, Int64)?
@@ -536,16 +536,7 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
             nextCard.bottomAnchor.constraint(equalTo: root.bottomAnchor, constant: -170)
         ])
         nextCard.onWatchNow = { [weak self] in self?.flowWatchNow() }
-        skipIntroBtn.bezelStyle = .rounded
-        skipIntroBtn.isBordered = false
-        skipIntroBtn.wantsLayer = true
-        skipIntroBtn.layer?.cornerRadius = 10
-        skipIntroBtn.layer?.backgroundColor = NSColor(calibratedWhite: 0.08, alpha: 0.92).cgColor
-        skipIntroBtn.layer?.borderWidth = 1
-        skipIntroBtn.layer?.borderColor = NSColor(white: 1, alpha: 0.4).cgColor
-        skipIntroBtn.font = .systemFont(ofSize: 15, weight: .semibold)
-        skipIntroBtn.contentTintColor = .white
-        skipIntroBtn.focusRingType = .none
+        skipIntroBtn.setUp()
         skipIntroBtn.target = self; skipIntroBtn.action = #selector(skipIntroTapped)
         skipIntroBtn.isHidden = true
         skipIntroBtn.translatesAutoresizingMaskIntoConstraints = false
@@ -553,8 +544,7 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
         NSLayoutConstraint.activate([
             skipIntroBtn.trailingAnchor.constraint(equalTo: root.trailingAnchor, constant: -40),
             skipIntroBtn.bottomAnchor.constraint(equalTo: root.bottomAnchor, constant: -170),
-            skipIntroBtn.heightAnchor.constraint(equalToConstant: 42),
-            skipIntroBtn.widthAnchor.constraint(equalToConstant: 190)
+            skipIntroBtn.heightAnchor.constraint(equalToConstant: 48)
         ])
         nextCard.onCancel = { [weak self] in self?.flowCancel() }
 
@@ -3757,6 +3747,7 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
             }
         case "flowcancel": flowCancel()
         case "flownow": flowWatchNow()
+        case "skipnow": skipIntroBtn.performClick(nil)   // só nos testes: o clique em «Saltar abertura»
         case "flowstate": log("próximo episódio: estado cartão=\(!nextCard.isHidden) resolvido=\(flow.resolved) próximo=\(flow.next?.id ?? "nenhum") trocas=\(flow.switches) url=\(url.absoluteString)")
         case "sync": showSyncPanel()
         case "speech":
@@ -4568,6 +4559,7 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
     }
 
     private var creditsChAt = Date.distantPast
+    private var creditsCue: Int64 = -1
     private var creditsCh: ([String], [Int64])?
     private func introTick(_ t: Int64, len: Int64) {
         guard metaType == "series" || metaId.contains(":") else { return }   // só episódios: num filme a abertura faz parte do filme
@@ -4583,7 +4575,11 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
         let recap = !recapDone && inside(skipMarks.recap)
         skipNow = recap ? skipMarks.recap : !introDone && inside(skipMarks.intro) ? skipMarks.intro : nil
         let want = skipNow != nil && nextCard.isHidden
-        if want { skipIntroBtn.title = Textos.t(recap ? "Saltar resumo  ⏭" : "Saltar abertura  ⏭") }
+        if want, let r = skipNow {
+            let title = Textos.t(recap ? "Saltar resumo" : "Saltar abertura")
+            if skipIntroBtn.title != title { skipIntroBtn.title = title }
+            skipIntroBtn.filled = CGFloat(t - r.0) / CGFloat(max(1, r.1 - 1500 - r.0))
+        }
         if want == skipIntroBtn.isHidden {
             skipIntroBtn.isHidden = !want
             if want { log("botão «\(recap ? "Saltar resumo" : "Saltar abertura")» à vista") }
@@ -4613,7 +4609,11 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
         }
         let ch = flow.isSeries && flow.resolved ? chapterInfo() : nil
         var cue: Int64 = 0
-        if let c = candForTrack(Int(player.currentVideoSubTitleIndex)), c.lastMs > 0 { cue = Int64(c.lastMs) + Int64(subDelayMs) }
+        if Date().timeIntervalSince(creditsChAt) > 4 || creditsCue < 0 {
+            let on = candForTrack(Int(player.currentVideoSubTitleIndex)), mine = on?.speechEnd ?? 0
+            creditsCue = EpisodeFlow.agreedEnd(mine > 0 ? mine + Int64(subDelayMs) : 0, attached.filter { $0 !== on }.map { $0.speechEnd })
+        }
+        cue = creditsCue
         // o genérico final (também nos filmes): fechar a meio dele conta como acabado no Continuar a ver
         if Date().timeIntervalSince(creditsChAt) > 4 { creditsCh = ch ?? chapterInfo(); creditsChAt = Date() }
         flow.noteCredits(time: t, length: len, chapterNames: creditsCh?.0, chapterStarts: creditsCh?.1, lastCue: cue)
@@ -4638,7 +4638,7 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
 
     private func showNextCard() {
         guard let n = flow.next else { return }
-        nextCard.set(head: "Próximo episódio em \(EpisodeFlow.countdownSeconds) s", episode: n.label)
+        nextCard.set(episode: "T\(n.season) E\(n.episode)", name: n.name, picture: n.picture, pick: n.src == nil)
         if let s = n.src?.url, let u = URL(string: s) { LinkCache.warm(u) }   // o destino do link fica pronto durante a contagem
         nextCard.isHidden = false
         countdownLeft = Double(EpisodeFlow.countdownSeconds)
@@ -4659,8 +4659,7 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
         if !userPaused { countdownLeft -= now.timeIntervalSince(countdownAt) }
         countdownAt = now
         if countdownLeft <= 0 { flowWatchNow(); return }
-        let s = Int(countdownLeft.rounded(.up))
-        nextCard.setHead(flow.next?.src != nil ? "Próximo episódio em \(s) s" : "Próximo episódio: escolher a fonte em \(s) s")
+        nextCard.progress = CGFloat(1 - countdownLeft / Double(EpisodeFlow.countdownSeconds))
     }
 
     private func flowCancel() {

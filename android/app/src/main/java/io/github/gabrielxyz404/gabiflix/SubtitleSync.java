@@ -84,6 +84,10 @@ final class SubtitleSync {
         java.io.File file;
         String text;          // texto UTF-8 atual (já alinhado), base para os ajustes manuais
         long lastMs;          // fim da última fala
+        private String speechOf;
+        private long speechMs;
+        /** o fim da última fala a sério (SubtitleText.speechEnd), lido uma vez por texto */
+        long speechEnd() { String t = text; if (t == null) return 0; if (t != speechOf) { speechMs = SubtitleText.speechEnd(t); speechOf = t; } return speechMs; }
         int rank;             // posição na lista (menor = melhor): resultados da busca com hash vêm primeiro
         boolean hashMatch;    // o addon marcou como "casa com o hash do arquivo"
         boolean fixed;        // tempos reescalados pela heurística de taxa de quadros

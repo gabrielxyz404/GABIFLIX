@@ -41,7 +41,8 @@ final class PlayerFlow {
 
     /** o próximo episódio já resolvido: src == null = nenhuma fonte "igual" achada, abre-se a janela normal de fontes */
     static final class Next {
-        String id, label, shortLabel;
+        String id, label, shortLabel, name = "";
+        android.graphics.Bitmap picture;   // a imagem do episódio, para a cápsula «A seguir»
         int season, episode;
         EpisodeFlow.Src src;
     }
@@ -138,9 +139,11 @@ final class PlayerFlow {
                     n.id = nid;
                     String[] p = EpisodeFlow.parseEpisodeId(nid);
                     n.season = Integer.parseInt(p[1]); n.episode = Integer.parseInt(p[2]);
-                    String name = "";
-                    for (int i = 0; i < vids.length(); i++) { JSONObject v = vids.optJSONObject(i); if (v != null && nid.equals(v.optString("id"))) { name = v.optString("name", v.optString("title", "")); break; } }
+                    String name = "", pic = "";
+                    for (int i = 0; i < vids.length(); i++) { JSONObject v = vids.optJSONObject(i); if (v != null && nid.equals(v.optString("id"))) { name = v.optString("name", v.optString("title", "")); pic = v.optString("thumbnail"); break; } }
                     n.shortLabel = "T" + n.season + " E" + n.episode;
+                    n.name = name;
+                    n.picture = NextUpCard.picture(pic);
                     n.label = "T" + n.season + " · E" + n.episode + (name.isEmpty() ? "" : "  —  " + name);
                     if (!bases.isEmpty()) {
                         List<EpisodeFlow.Src> found = SourceResolver.streams(bases, "series", nid, 10000);
@@ -419,8 +422,7 @@ final class PlayerFlow {
             if (!a.flowUserPaused()) remainingMs -= now - lastCountTick;
             lastCountTick = now;
             if (remainingMs <= 0) { watchNow(); return; }
-            if (next != null && next.src != null) card.setHead("Próximo episódio em " + ((remainingMs + 999) / 1000) + " s");
-            else card.setHead("Próximo episódio: escolher a fonte em " + ((remainingMs + 999) / 1000) + " s");
+            card.setProgress(1 - remainingMs / (EpisodeFlow.COUNTDOWN_S * 1000f));
             ui.postDelayed(this, 250);
         }
     };
@@ -429,10 +431,9 @@ final class PlayerFlow {
         Next n = next;
         if (n == null) return;
         if (n.src != null) LinkCache.warm(n.src.url);   // o destino do link fica pronto durante a contagem
-        card.setEpisode(n.label);
+        card.set(n.shortLabel, n.name, n.picture, n.src == null);
         remainingMs = EpisodeFlow.COUNTDOWN_S * 1000L;
         lastCountTick = SystemClock.uptimeMillis();
-        card.setHead("Próximo episódio em " + EpisodeFlow.COUNTDOWN_S + " s");
         card.show();
         a.glog("próximo episódio: cartão à vista (" + n.label + ", fonte " + (n.src == null ? "a escolher" : "igual achada") + ")");
         ui.removeCallbacks(countdown);

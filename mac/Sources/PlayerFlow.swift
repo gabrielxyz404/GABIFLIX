@@ -149,76 +149,156 @@ enum SourceResolver {
     }
 }
 
-/// Cartão "Próximo episódio em 10 s" (canto de baixo à direita), com Cancelar (Esc) e Ver agora (Return).
+/// Cápsula «A seguir» (canto de baixo à direita): imagem, episódio e um círculo que conta os segundos. Clicar (ou Return) vê já; o «✕» (ou Esc) fica nos créditos.
 final class NextUpCard: NSView {
     var onWatchNow: (() -> Void)?
     var onCancel: (() -> Void)?
-    private let head = NSTextField(labelWithString: "")
-    private let episode = NSTextField(labelWithString: "")
-    private let cancelBtn = NSButton(title: Textos.t("Cancelar"), target: nil, action: nil)
-    private let nowBtn = NSButton(title: Textos.t("▶  Ver agora"), target: nil, action: nil)
+    /// 0..1 da contagem já passada
+    var progress: CGFloat = 0 { didSet { ring.strokeEnd = max(0, min(1, progress)) } }
+    private let box = NSView(), picture = NSView(), circle = NSView()
+    private let head = NSTextField(labelWithString: ""), episode = NSTextField(labelWithString: ""), name = NSTextField(labelWithString: "")
+    private let close = NSButton(title: "✕", target: nil, action: nil)
+    private let ring = CAShapeLayer()
+    private var pictureWidth: NSLayoutConstraint!, gap: NSLayoutConstraint!
 
     override init(frame: NSRect) {
         super.init(frame: frame)
-        wantsLayer = true
-        layer?.backgroundColor = NSColor(calibratedWhite: 0.08, alpha: 0.92).cgColor
-        layer?.cornerRadius = 14
-        layer?.borderWidth = 1
-        layer?.borderColor = NSColor(white: 1, alpha: 0.2).cgColor
-        head.textColor = NSColor(calibratedRed: 0.9, green: 0.03, blue: 0.08, alpha: 1)
-        head.font = .systemFont(ofSize: 14, weight: .medium)
-        episode.textColor = .white
-        episode.font = .systemFont(ofSize: 18, weight: .semibold)
-        episode.lineBreakMode = .byTruncatingTail
-        for b in [cancelBtn, nowBtn] {
-            b.bezelStyle = .rounded
-            b.isBordered = false
-            b.wantsLayer = true
-            b.layer?.cornerRadius = 9
-            b.font = .systemFont(ofSize: 14, weight: .semibold)
-            b.focusRingType = .none
-        }
-        cancelBtn.layer?.backgroundColor = NSColor(white: 1, alpha: 0.2).cgColor
-        nowBtn.layer?.backgroundColor = NSColor(calibratedRed: 0.9, green: 0.03, blue: 0.08, alpha: 1).cgColor
-        cancelBtn.contentTintColor = .white
-        nowBtn.contentTintColor = .white
-        cancelBtn.target = self; cancelBtn.action = #selector(cancelTapped)
-        nowBtn.target = self; nowBtn.action = #selector(nowTapped)
-        for v in [head, episode, cancelBtn, nowBtn] { v.translatesAutoresizingMaskIntoConstraints = false; addSubview(v) }
+        for v in [box, picture, circle] { v.wantsLayer = true }
+        box.layer?.backgroundColor = NSColor(red: 16 / 255, green: 16 / 255, blue: 20 / 255, alpha: 0.9).cgColor
+        box.layer?.cornerRadius = 30
+        picture.layer?.cornerRadius = 16
+        picture.layer?.masksToBounds = true
+        picture.layer?.contentsGravity = .resizeAspectFill
+        head.font = .systemFont(ofSize: 14, weight: .semibold)
+        head.textColor = NSColor(white: 0.79, alpha: 1)
+        for t in [episode, name] { t.font = .systemFont(ofSize: 18, weight: .semibold); t.textColor = .white; t.lineBreakMode = .byTruncatingTail }
+        name.maximumNumberOfLines = 2
+        name.cell?.wraps = true
+        name.cell?.truncatesLastVisibleLine = true
+        name.preferredMaxLayoutWidth = 166
+
+        // o círculo: aro apagado, aro que enche (a partir do topo) e o disco branco com o ▶
+        let c = CGPoint(x: 29, y: 29), arc = CGMutablePath()
+        arc.addArc(center: c, radius: 27, startAngle: .pi / 2, endAngle: .pi / 2 - 2 * .pi, clockwise: true)
+        let back = CAShapeLayer(), disc = CAShapeLayer(), play = CAShapeLayer()
+        for l in [back, ring] { l.path = arc; l.fillColor = nil; l.lineWidth = 3; l.lineCap = .round }
+        back.strokeColor = NSColor(white: 1, alpha: 0.25).cgColor
+        ring.strokeColor = NSColor.white.cgColor
+        ring.strokeEnd = 0
+        disc.path = CGPath(ellipseIn: CGRect(x: 7, y: 7, width: 44, height: 44), transform: nil)
+        disc.fillColor = NSColor.white.cgColor
+        let tri = CGMutablePath()
+        tri.addLines(between: [CGPoint(x: 24.5, y: 37), CGPoint(x: 37, y: 29), CGPoint(x: 24.5, y: 21)])
+        tri.closeSubpath()
+        play.path = tri
+        play.fillColor = NSColor(red: 11 / 255, green: 11 / 255, blue: 15 / 255, alpha: 1).cgColor
+        play.strokeColor = play.fillColor
+        play.lineWidth = 2
+        play.lineJoin = .round
+        for l in [back, ring, disc, play] { circle.layer?.addSublayer(l) }
+
+        close.isBordered = false
+        close.wantsLayer = true
+        close.layer?.backgroundColor = NSColor(red: 58 / 255, green: 58 / 255, blue: 68 / 255, alpha: 1).cgColor
+        close.layer?.cornerRadius = 14
+        close.font = .systemFont(ofSize: 12, weight: .bold)
+        close.contentTintColor = .white
+        close.focusRingType = .none
+        close.setAccessibilityLabel(Textos.t("Cancelar"))
+        close.target = self; close.action = #selector(cancelTapped)
+
+        for v in [box, picture, head, episode, name, circle, close] { v.translatesAutoresizingMaskIntoConstraints = false; addSubview(v) }
+        let text = NSLayoutGuide()
+        addLayoutGuide(text)
+        pictureWidth = picture.widthAnchor.constraint(equalToConstant: 150)
+        gap = text.leadingAnchor.constraint(equalTo: picture.trailingAnchor, constant: 16)
         NSLayoutConstraint.activate([
-            widthAnchor.constraint(equalToConstant: 340),
-            head.topAnchor.constraint(equalTo: topAnchor, constant: 16),
-            head.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 18),
-            head.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -18),
-            episode.topAnchor.constraint(equalTo: head.bottomAnchor, constant: 4),
-            episode.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 18),
-            episode.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -18),
-            cancelBtn.topAnchor.constraint(equalTo: episode.bottomAnchor, constant: 14),
-            cancelBtn.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 18),
-            cancelBtn.heightAnchor.constraint(equalToConstant: 36),
-            cancelBtn.widthAnchor.constraint(equalTo: nowBtn.widthAnchor),
-            nowBtn.leadingAnchor.constraint(equalTo: cancelBtn.trailingAnchor, constant: 10),
-            nowBtn.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -18),
-            nowBtn.centerYAnchor.constraint(equalTo: cancelBtn.centerYAnchor),
-            nowBtn.heightAnchor.constraint(equalToConstant: 36),
-            bottomAnchor.constraint(equalTo: cancelBtn.bottomAnchor, constant: 16)
+            box.leadingAnchor.constraint(equalTo: leadingAnchor), box.bottomAnchor.constraint(equalTo: bottomAnchor),
+            box.topAnchor.constraint(equalTo: topAnchor, constant: 8), box.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -8),
+            box.heightAnchor.constraint(equalToConstant: 112),
+            picture.leadingAnchor.constraint(equalTo: box.leadingAnchor, constant: 14), picture.centerYAnchor.constraint(equalTo: box.centerYAnchor),
+            pictureWidth, picture.heightAnchor.constraint(equalToConstant: 84),
+            gap, text.centerYAnchor.constraint(equalTo: box.centerYAnchor), text.widthAnchor.constraint(equalToConstant: 166),
+            head.topAnchor.constraint(equalTo: text.topAnchor), episode.topAnchor.constraint(equalTo: head.bottomAnchor, constant: 2),
+            name.topAnchor.constraint(equalTo: episode.bottomAnchor, constant: 1), name.bottomAnchor.constraint(equalTo: text.bottomAnchor),
+            circle.leadingAnchor.constraint(equalTo: text.trailingAnchor, constant: 16), circle.centerYAnchor.constraint(equalTo: box.centerYAnchor),
+            circle.widthAnchor.constraint(equalToConstant: 58), circle.heightAnchor.constraint(equalToConstant: 58),
+            circle.trailingAnchor.constraint(equalTo: box.trailingAnchor, constant: -20),
+            close.topAnchor.constraint(equalTo: topAnchor), close.trailingAnchor.constraint(equalTo: trailingAnchor),
+            close.widthAnchor.constraint(equalToConstant: 28), close.heightAnchor.constraint(equalToConstant: 28)
         ])
+        for t in [head, episode, name] {
+            t.leadingAnchor.constraint(equalTo: text.leadingAnchor).isActive = true
+            t.trailingAnchor.constraint(equalTo: text.trailingAnchor).isActive = true
+        }
+        setAccessibilityElement(true)
+        setAccessibilityRole(.button)
+        setAccessibilityLabel(Textos.t("Próximo episódio"))
         isHidden = true
     }
 
     required init?(coder: NSCoder) { fatalError("não usado") }
 
-    func set(head h: String, episode e: String) { head.stringValue = Textos.t(h); episode.stringValue = e }
-    func setHead(_ h: String) { head.stringValue = Textos.t(h) }
+    /// pick = não se achou a mesma fonte: passar abre a janela das fontes
+    func set(episode e: String, name n: String, picture p: CGImage?, pick: Bool) {
+        head.stringValue = Textos.t(pick ? "Escolher a fonte" : "A seguir")
+        episode.stringValue = e
+        name.stringValue = n
+        picture.layer?.contents = p
+        pictureWidth.constant = p == nil ? 0 : 150
+        gap.constant = p == nil ? 6 : 16
+        CATransaction.begin(); CATransaction.setDisableActions(true); progress = 0; CATransaction.commit()
+    }
+
+    // toda a cápsula é um botão, menos o «✕»
+    override func hitTest(_ point: NSPoint) -> NSView? {
+        guard !isHidden, let h = super.hitTest(point) else { return nil }
+        return h === close ? close : self
+    }
+    override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
+    override func mouseDown(with event: NSEvent) {}
+    override func mouseUp(with event: NSEvent) { if bounds.contains(convert(event.locationInWindow, from: nil)) { onWatchNow?() } }
+    override func accessibilityPerformPress() -> Bool { onWatchNow?(); return true }
     @objc private func cancelTapped() { onCancel?() }
-    @objc private func nowTapped() { onWatchNow?() }
+}
+
+/// «Saltar abertura»: uma pílula escura que enche à medida que a abertura passa
+final class SkipPill: NSButton {
+    private let fill = CALayer()
+    /// 0..1 do trecho já passado
+    var filled: CGFloat = 0 { didSet { place() } }
+
+    func setUp() {
+        isBordered = false
+        wantsLayer = true
+        layer?.backgroundColor = NSColor(red: 16 / 255, green: 16 / 255, blue: 20 / 255, alpha: 0.85).cgColor
+        layer?.borderWidth = 1.5
+        layer?.borderColor = NSColor(white: 1, alpha: 0.9).cgColor
+        layer?.cornerRadius = 24
+        layer?.masksToBounds = true
+        fill.backgroundColor = NSColor(white: 1, alpha: 0.26).cgColor
+        layer?.addSublayer(fill)
+        font = .systemFont(ofSize: 17, weight: .semibold)
+        contentTintColor = .white
+        focusRingType = .none
+        image = NSImage(systemSymbolName: "forward.end.fill", accessibilityDescription: nil)
+        imagePosition = .imageTrailing
+        if #available(macOS 11.0, *) { imageHugsTitle = true; symbolConfiguration = .init(pointSize: 16, weight: .semibold) }
+    }
+    override var intrinsicContentSize: NSSize { let s = super.intrinsicContentSize; return NSSize(width: s.width + 54, height: 48) }
+    override func layout() { super.layout(); place() }
+    private func place() {
+        CATransaction.begin(); CATransaction.setDisableActions(true)
+        fill.frame = CGRect(x: 0, y: 0, width: bounds.width * max(0, min(1, filled)), height: bounds.height)
+        CATransaction.commit()
+    }
 }
 
 /// O estado do próximo episódio e da fonte de reserva de UM vídeo (a parte sem janela). A janela chama tick()/onEnded()/giveUp()/refreshedUrl().
 final class PlayerFlow {
     static let maxSwitches = 3, maxRefresh = 3, maxVerSwitches = 2
 
-    struct Next { let id: String; let label: String; let season: Int; let episode: Int; let src: EpisodeFlow.Src? }
+    struct Next { let id: String; let label: String; let season: Int; let episode: Int; let src: EpisodeFlow.Src?; var name = ""; var picture: CGImage? = nil }
 
     let x: FlowExtras
     let type: String, videoId: String, seriesId: String
@@ -257,6 +337,12 @@ final class PlayerFlow {
         gate.minLenMs = extras.minLenMs
     }
 
+    /// a imagem do episódio, já pequena (nil = não há)
+    private static func thumb(_ s: String) -> CGImage? {
+        guard s.hasPrefix("http"), let u = URL(string: s), let d = HttpGet.data(u, timeout: 6, attempts: 1, pause: 0.3), let src = CGImageSourceCreateWithData(d as CFData, nil) else { return nil }
+        return CGImageSourceCreateThumbnailAtIndex(src, 0, [kCGImageSourceCreateThumbnailFromImageAlways: true, kCGImageSourceThumbnailMaxPixelSize: 400] as CFDictionary)
+    }
+
     private static func today() -> String {
         let f = DateFormatter()
         f.dateFormat = "yyyy-MM-dd"
@@ -272,8 +358,8 @@ final class PlayerFlow {
             var n: Next? = nil
             let vids = SourceResolver.videos(metaBase: x.metaBase, seriesId: seriesId)
             if let nid = EpisodeFlow.nextEpisodeId(videos: vids, current: videoId, today: PlayerFlow.today()), let p = EpisodeFlow.parseEpisodeId(nid) {
-                var name = ""
-                for v in vids ?? [] where (v["id"] as? String) == nid { name = (v["name"] as? String) ?? (v["title"] as? String) ?? "" }
+                var name = "", pic = ""
+                for v in vids ?? [] where (v["id"] as? String) == nid { name = (v["name"] as? String) ?? (v["title"] as? String) ?? ""; pic = (v["thumbnail"] as? String) ?? "" }
                 let label = "T\(p.season) · E\(p.episode)" + (name.isEmpty ? "" : "  —  " + name)
                 var pick: EpisodeFlow.Src? = nil
                 if !x.bases.isEmpty {
@@ -281,7 +367,7 @@ final class PlayerFlow {
                     pick = EpisodeFlow.matchNext(cur: cur, cands: found)
                     log?("próximo episódio: \(nid) fontes=\(found.count) igual=\(pick.map { $0.addon + " | " + $0.filename } ?? "nenhuma (abre a janela de fontes)")")
                 } else { log?("próximo episódio: \(nid) sem addons: abre a janela de fontes") }
-                n = Next(id: nid, label: label, season: p.season, episode: p.episode, src: pick)
+                n = Next(id: nid, label: label, season: p.season, episode: p.episode, src: pick, name: name, picture: PlayerFlow.thumb(pic))
                 if let nn = n, pick != nil { onNextSource?(nn) }
             } else { log?("próximo episódio: não há (último episódio ou ainda não estreou)") }
             DispatchQueue.main.async { self.next = n; self.resolved = true; self.resolving = false }

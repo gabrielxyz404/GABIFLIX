@@ -61,6 +61,30 @@ namespace FramePlay.Regras
         static readonly Regex CreditsName = new Regex(@"(^|[^a-z])(credits?|end ?credits?|ending|outro|cr[eé]ditos?|encerramento|closing)([^a-z]|$)|^\s*end\s*$", RegexOptions.IgnoreCase);
 
         /// onde começa o genérico final: capítulo com esse nome, senão a cauda sem falas da legenda, senão os últimos 30 s (2 % até 90 s)
+        /// as linhas de quem fez a legenda (e a publicidade dos sites), que ficam muitas vezes no fim do ficheiro, já dentro dos créditos (igual a SubtitleText.MAKER do Android)
+        static readonly Regex Maker = new Regex(@"(?i)https?:|www\.|\.(com|org|net|tv)\b|opensubtitles|subscene|addic7ed|subtitles?( and sync(ed)?)? by|subtitles?\s*:|captions? by|captioned|sync(ed|hroni[sz]ed)?(,? .{0,20})? by|corrections? by|translated by|translation\s*:|transcripts? by|ripped by|encoded by|legendas?( e .{0,25})?( por\b|\s*:)|legendado|traduzido por|tradu[cç][aã]o( e .{0,25})?( de| por|\s*:)|revis[aã]o( de| por|\s*:)|sincroni[sz](ado|ação|a[cç][aã]o)( por|\s*:)|subt[ií]tulos( por|\s*:)|traducido por|untertitel( von|\s*:|ung)|übersetzung|sous-titres?( par|\s*:)|traduit par|traduction\s*:", RegexOptions.CultureInvariant);
+
+        /// o fim da última fala a sério (ms), sem as linhas de quem fez a legenda nem as que não têm texto; 0 = nenhuma
+        public static long SpeechEnd(IList<Fala> cues)
+        {
+            if (cues == null || cues.Count == 0) return 0;
+            var real = cues.Skip(cues.Count - 200).Where(c => c.Text.Any(char.IsLetter) && !Maker.IsMatch(c.Text)).ToList();
+            return (real.Count > 0 ? real : cues).Max(c => c.End);
+        }
+
+        /// a da legenda em uso (0 = não se sabe), salvo se duas ou mais das outras concordam (até 6 s) num fim bem mais cedo: então a em uso tem linhas a mais nos créditos
+        public static long AgreedEnd(long mine, IList<long> others)
+        {
+            long best = 0; var most = 1;
+            foreach (var a in others.Where(x => x > 0))
+            {
+                var near = others.Where(x => x > 0 && Math.Abs(x - a) <= 6000).ToList(); var last = near.Max();
+                if (near.Count > most || (near.Count == most && most > 1 && last > best)) { most = near.Count; best = last; }
+            }
+            if (best <= 0) return mine;
+            return mine <= 0 || mine - best > 20000 ? best : mine;
+        }
+
         public static CreditsAt CreditsStart(long length, IList<string> names, IList<long> starts, long lastCueEnd)
         {
             if (names != null && starts != null)

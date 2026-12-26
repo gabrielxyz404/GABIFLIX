@@ -282,7 +282,7 @@ public final class Motor {
             legendas = l;
             prontas = true;
             ArrayList<Object> v = new ArrayList<>();
-            for (SubtitleSync.Cand c : l) v.add(new Object[]{"nome", labelOf(c), "ficheiro", c.file.getAbsolutePath()});
+            for (SubtitleSync.Cand c : l) v.add(new Object[]{"nome", labelOf(c), "ficheiro", c.file.getAbsolutePath(), "fim", c.speechEnd()});
             enviar("m", "legendas", "lista", v);
             if (TradutorRegras.target(lingua) && podeTraduzir()) comecarTradutor();
         }

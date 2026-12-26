@@ -1722,7 +1722,7 @@ public class PlayerActivity extends Activity {
         boolean want = skipIntro.wanted(t) && (flow == null || !flow.cardShown()) && !subPanelOpen;
         if (want != skipIntro.isUp()) {
             skipIntro.setVisibility(want ? View.VISIBLE : View.GONE);
-            if (want) glog("botão «" + skipIntro.getText().toString().replace("  ⏭", "") + "» à vista");
+            if (want) glog("botão «" + skipIntro.getText() + "» à vista");
         }
     }
 
@@ -2166,7 +2166,13 @@ public class PlayerActivity extends Activity {
     void testShowSlow() { showSlow(); }
 
     // ---------- próximo episódio e fonte de reserva (a lógica está em PlayerFlow / EpisodeFlow) ----------
-    long flowLastCueEnd() { SubtitleSync.Cand c = ovCand; return c != null && c.lastMs > 0 ? c.lastMs + subDelayMs : 0; }
+    long flowLastCueEnd() {
+        SubtitleSync.Cand on = ovCand;
+        long mine = on != null ? on.speechEnd() : 0;
+        ArrayList<Long> others = new ArrayList<>();
+        for (SubtitleSync.Cand c : new ArrayList<>(attached)) if (c != null && c != on && c != enCand) others.add(c.speechEnd());
+        return SubtitleText.agreedEnd(mine > 0 ? mine + subDelayMs : 0, others);
+    }
     boolean flowUserPaused() { return pausedByUser || lifecyclePaused; }
     void flowNotice(String s) { noticeQuiet(s, 2000); }
     int flowUserEdits() { return userEdits; }

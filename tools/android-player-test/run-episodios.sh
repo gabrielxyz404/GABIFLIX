@@ -55,6 +55,14 @@ adb shell input keyevent KEYCODE_WAKEUP
 # o comando de teste pode chegar enquanto a janela ainda se refaz (mudança de tamanho/rotação): repete até aparecer no log
 seek255() { sleep 14; for k in 1 2 3 4; do tst seek 255; sleep 2; [ "$(has "ação do usuário seek")" -gt 0 ] && return 0; done; return 1; }
 
+# ---------- 0) «Saltar abertura» (capítulo do ficheiro) ----------
+start_server; open_ep ep1.mp4 series ttep01:1:1 1
+if waitlog "Saltar abertura» à vista" 60; then say "0: botão «Saltar abertura»: SIM"; else say "0: botão «Saltar abertura»: NAO"; fi
+sleep 1; snap 0-abertura; sleep 12; snap 0-abertura-mais
+if [ "$P" = tv ]; then adb shell input keyevent DPAD_CENTER; else xy=$(dump | python3 $UI xy "Saltar abertura"); adb shell input tap $xy; fi
+sleep 3; say "0: salto: $(glog | grep 'saltar abertura/resumo' | tail -1 | sed 's/.*saltar/saltar/')"
+finish_case 0
+
 # ---------- A) o episódio 1 chega aos créditos: cartão e passa sozinho para o 2 ----------
 start_server; open_ep ep1.mp4 series ttep01:1:1 1
 seek255
@@ -90,8 +98,8 @@ if [ "$P" = tv ]; then
   if waitlog "tocando ttep01:1:2" 6; then say "C: OK no cartão = ver agora (antes dos 10 s): SIM"; else say "C: OK no cartão = ver agora: NAO"; fi
   start_server; open_ep ep1.mp4 series ttep01:1:1 1
   seek255; waitlog "cartão à vista" 25; sleep 1
-  adb shell input keyevent DPAD_LEFT; sleep 0.5; snap C-cancelar-selecionado; adb shell input keyevent DPAD_CENTER; sleep 3
-  say "C: esquerda + OK = cancelar: $(has 'cancelado pela pessoa'); ainda no episódio 1: $(inplayer && echo SIM || echo NAO)"
+  adb shell input keyevent KEYCODE_BACK; sleep 3
+  say "C: Voltar = ficar nos créditos: $(has 'cancelado pela pessoa'); ainda no episódio 1: $(inplayer && echo SIM || echo NAO)"
   adb shell input keyevent KEYCODE_BACK; sleep 2
   say "C: Voltar depois do cartão cancelado ainda sai do player (comportamento normal): $(inplayer && echo NAO_SAIU || echo SAIU)"
   finish_case C
@@ -101,7 +109,7 @@ fi
 start_server; open_ep ep2.mp4 series ttep01:1:2 2
 seek255
 waitlog "cartão à vista" 25; sleep 2; snap D-cartao
-say "D: texto do cartão: $(dump | python3 $UI texts | grep -i 'próximo' | tr '\n' '|')"
+say "D: texto do cartão: $(dump | python3 $UI texts | grep -i 'escolher a fonte' | tr '\n' '|')"
 sleep 14
 say "D: pedido de janela de fontes guardado (gf-next-pick): $(prefs gf-next-pick)"
 say "D: o player fechou: $(inplayer && echo NAO || echo SIM); log: $(glog | grep 'sem fonte igual' | tail -1 | sed 's/.*próximo/próximo/')"

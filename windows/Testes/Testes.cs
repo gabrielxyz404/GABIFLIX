@@ -222,6 +222,11 @@ static partial class Testes
         Check("«Créditos finais»", EpisodeFlow.CreditsStart(len, new[] { "Início", "Créditos finais" }, new[] { 0L, 42 * MIN }, 0).Ms, 42 * MIN);
         Check("Outro cedo demais", EpisodeFlow.CreditsStart(len, new[] { "Outro" }, new[] { 2 * MIN }, 0).How, "fim");
         Check("Endgame/Friends não são créditos", EpisodeFlow.CreditsStart(len, new[] { "Endgame", "Friends" }, new[] { 30 * MIN, 40 * MIN }, 0).How, "fim");
+        Func<string, long> fimDaFala = s => EpisodeFlow.SpeechEnd(Legenda.Parse("1\n00:41:58,000 --> 00:42:00,000\nAté amanhã.\n\n2\n00:46:10,000 --> 00:46:14,000\n" + s + "\n\n"));
+        foreach (var s in new[] { "Legendas: equipa X", "Tradução e sincronia: Fulano", "Synced and corrected by someone", "www.exemplo.com", "♪ ♪" }) Check("não é fala: " + s, fimDaFala(s), 42 * MIN);
+        Check("é fala", fimDaFala("A tradução está errada."), 46 * MIN + 14000);
+        Check("as outras legendas corrigem", EpisodeFlow.AgreedEnd(46 * MIN, new[] { 42 * MIN, 42 * MIN + 2000, 46 * MIN }), 42 * MIN + 2000);
+        Check("uma sozinha não chega", EpisodeFlow.AgreedEnd(46 * MIN, new[] { 42 * MIN }), 46 * MIN);
         var c2 = EpisodeFlow.CreditsStart(len, null, null, 42 * MIN);
         Check("créditos: legenda", c2.How, "legenda"); Check("créditos: legenda ms", c2.Ms, 42 * MIN + 4000);
         Check("cauda curta usa o fim", EpisodeFlow.CreditsStart(len, null, null, 44 * MIN + 30000).How, "fim");

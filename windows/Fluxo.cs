@@ -27,8 +27,9 @@ namespace FramePlay
         CreditsAt credits;
         Episode nextEpisode;
         Src nextSource;
-        string nextId, nextLabel;
+        string nextId, nextName, nextPic;
         SlowSource.Choice slowChoice;
+        int skipFill = -1;
         Trecho? skip;
         bool nextResolving, started, userPaused, recapDone, introDone, probing, rebuilding, switching, tracksApplied, subsFetched, not4kChecked, fatal, endReached, failed;
         int openRetries, refreshes, pendingAudio = int.MinValue, pendingSub = int.MinValue;
@@ -293,6 +294,14 @@ namespace FramePlay
             Post(new { type = "card", id = "slow", head = Textos.T(SlowSource.TitleWarn), text = "", a = Textos.T(SlowSource.BtnKeep), b = Textos.T(SlowSource.ButtonText(slowChoice, EpisodeFlow.Height(cur))) });
         }
 
+        /// onde acaba a conversa: a legenda em uso, corrigida pelas outras (EpisodeFlow.AgreedEnd)
+        long UltimaFala()
+        {
+            var mine = EpisodeFlow.SpeechEnd(cues); var others = fins.ToList();
+            others.Remove(mine);   // a própria não é testemunha
+            return EpisodeFlow.AgreedEnd(mine > 0 ? mine + delayMs : 0, others);
+        }
+
         // ---------- próximo episódio, saltar resumo/abertura, genérico, 4K ----------
         void FlowTick(long t)
         {
@@ -305,14 +314,16 @@ namespace FramePlay
                 var chapters = mp.FullChapterDescriptions(-1) ?? new ChapterDescription[0];
                 var names = chapters.Select(c => c.Name ?? "").ToList();
                 var starts = chapters.Select(c => c.TimeOffset).ToList();
-                if (length >= 4 * 60000) credits = EpisodeFlow.CreditsStart(length, names, starts, cues?.Count > 0 ? cues.Max(c => c.End) + delayMs : 0);
+                if (length >= 4 * 60000) credits = EpisodeFlow.CreditsStart(length, names, starts, UltimaFala());
                 if (IsSeries) marks = SkipMarks.Of(names, starts, length, aberturaPeloSom);
             }
             Func<Trecho?, bool> inside = r => r != null && t >= r.Value.From && t < r.Value.To - 1500;
             var recap = !recapDone && inside(marks.Recap);
             var now = recap ? marks.Recap : !introDone && inside(marks.Intro) ? marks.Intro : null;
             if (gate.Shown) now = null;
-            if (now.HasValue != skip.HasValue) Post(new { type = "skip", label = Textos.T(now == null ? "" : recap ? "Saltar resumo" : "Saltar abertura") });
+            var fill = now == null ? -1 : (int)(50 * (t - now.Value.From) / Math.Max(1, now.Value.To - 1500 - now.Value.From)) * 2;   // de 2 em 2 %
+            if (now.HasValue != skip.HasValue || fill != skipFill) Post(new { type = "skip", label = Textos.T(now == null ? "" : recap ? "Saltar resumo" : "Saltar abertura"), f = fill });
+            skipFill = fill;
             skip = now;
             if (!IsSeries) return;
             if (nextId == null && !nextResolving && t >= length / 2 && length >= gate.MinLenMs) { var _ = ResolveNext(); }
@@ -333,7 +344,7 @@ namespace FramePlay
             var s = (countdownMs + 999) / 1000;
             if (s == countdownSecond) return;
             countdownSecond = s;
-            Post(new { type = "card", id = "next", head = Textos.T((nextSource != null ? "Próximo episódio em " : "Próximo episódio: escolher a fonte em ") + s + " s"), text = nextLabel, a = Textos.T("Cancelar"), b = Textos.T("▶  Ver agora") });
+            Post(new { type = "card", id = "next", head = Textos.T(nextSource != null ? "A seguir" : "Escolher a fonte"), ep = "T" + nextEpisode.Season + " E" + nextEpisode.Number, text = nextName, pic = nextPic, f = 100 - 100 * (s - 1) / EpisodeFlow.CountdownSeconds, b = Textos.T("Próximo episódio"), a = Textos.T("Cancelar") });
         }
 
         async Task ResolveNext()
@@ -356,7 +367,7 @@ namespace FramePlay
             var name = v.Str("name").Length > 0 ? v.Str("name") : v.Str("title");
             var found = play.Bases.Count > 0 ? await Streams(play.Bases, "series", id) : new List<Src>();
             nextSource = EpisodeFlow.MatchNext(cur, found);
-            nextEpisode = ep; nextLabel = "T" + ep.Season + " · E" + ep.Number + (name.Length > 0 ? "  —  " + name : "");
+            nextEpisode = ep; nextName = name; nextPic = v.Str("thumbnail").StartsWith("http") ? v.Str("thumbnail") : "";
             nextId = id;
             if (nextSource != null) motor?.Enviar(new { c = "seguinte", id, url = nextSource.Url });   // legendas, hash e abertura dele prontos antes de abrir
             Data.Log("próximo episódio: T" + ep.Season + "E" + ep.Number + " fontes=" + found.Count + " igual=" + (nextSource != null ? "sim" : "nao"));

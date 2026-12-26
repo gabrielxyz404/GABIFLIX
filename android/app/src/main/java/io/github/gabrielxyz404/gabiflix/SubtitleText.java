@@ -723,6 +723,49 @@ final class SubtitleText {
         return max;
     }
 
+    /** as linhas de quem fez a legenda (e a publicidade dos sites), que ficam muitas vezes no fim do ficheiro, já dentro dos créditos */
+    private static final Pattern MAKER = Pattern.compile("(?iu)https?:|www\\.|\\.(com|org|net|tv)\\b|opensubtitles|subscene|addic7ed|subtitles?( and sync(ed)?)? by|subtitles?\\s*:|captions? by|captioned|"
+            + "sync(ed|hroni[sz]ed)?(,? .{0,20})? by|corrections? by|translated by|translation\\s*:|transcripts? by|ripped by|encoded by|legendas?( e .{0,25})?( por\\b|\\s*:)|legendado|traduzido por|tradu[cç][aã]o( e .{0,25})?( de| por|\\s*:)|"
+            + "revis[aã]o( de| por|\\s*:)|sincroni[sz](ado|ação|a[cç][aã]o)( por|\\s*:)|subt[ií]tulos( por|\\s*:)|traducido por|untertitel( von|\\s*:|ung)|übersetzung|sous-titres?( par|\\s*:)|traduit par|traduction\\s*:");
+
+    /** o fim da última fala a sério (ms): como lastCueEnd, mas sem as linhas de quem fez a legenda nem as que não têm texto. Só lê o fim do ficheiro */
+    static long speechEnd(String text) {
+        String t = text.length() > 16000 ? text.substring(text.length() - 16000) : text;
+        ArrayList<long[]> ends = new ArrayList<>();   // {fim, onde começa o texto da fala}
+        Matcher m = CUE_END.matcher(t);
+        while (m.find()) {
+            long h = m.group(1) == null ? 0 : Long.parseLong(m.group(1));
+            ends.add(new long[]{((h * 60 + Long.parseLong(m.group(2))) * 60 + Long.parseLong(m.group(3))) * 1000 + Long.parseLong(m.group(4)), m.end()});
+        }
+        long max = 0;
+        for (int i = 0; i < ends.size(); i++) {
+            int from = (int) ends.get(i)[1], to = i + 1 < ends.size() ? t.lastIndexOf('\n', (int) ends.get(i + 1)[1]) : t.length();
+            String body = t.substring(Math.min(from, t.length()), Math.max(Math.min(from, t.length()), to)).replaceAll("<[^>]*>|\\{[^}]*\\}", "").replaceAll("\\s*\\n\\s*\\d+\\s*$", "");
+            if (MAKER.matcher(body).find() || !LETTER.matcher(body).find()) continue;
+            max = Math.max(max, ends.get(i)[0]);
+        }
+        return max > 0 ? max : lastCueEnd(text);
+    }
+    private static final Pattern LETTER = Pattern.compile("\\p{L}");
+
+    /**
+     * Onde acaba mesmo a conversa: a da legenda em uso (mine; 0 = não se sabe), salvo se duas ou mais das outras concordam (até 6 s) num fim bem mais cedo:
+     * então a em uso tem linhas a mais nos créditos (letras de músicas, avisos).
+     */
+    static long agreedEnd(long mine, java.util.List<Long> others) {
+        long best = 0;
+        int most = 1;
+        for (long a : others) {
+            if (a <= 0) continue;
+            int n = 0;
+            long last = 0;
+            for (long b : others) if (b > 0 && Math.abs(a - b) <= 6000) { n++; last = Math.max(last, b); }
+            if (n > most || (n == most && most > 1 && last > best)) { most = n; best = last; }
+        }
+        if (best <= 0) return mine;
+        return mine <= 0 || mine - best > 20_000 ? best : mine;
+    }
+
     /** número de falas (linhas "inicio --> fim") */
     static int cueCount(String text) {
         if (text == null) return 0;

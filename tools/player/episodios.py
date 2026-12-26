@@ -60,13 +60,18 @@ class H(BaseHTTPRequestHandler):
         m = re.match(r'^/(a1|a2)/meta/series/(.+)\.json$', u.path)
         if m:
             note('meta %s' % m.group(2))
-            return self.js({'meta': {'id': 'ttep01', 'type': 'series', 'videos': [{'id': 'ttep01:1:%d' % n, 'season': 1, 'episode': n, 'name': 'Episódio %d' % n} for n in (1, 2, 3)]}})
+            return self.js({'meta': {'id': 'ttep01', 'type': 'series', 'videos': [{'id': 'ttep01:1:%d' % n, 'season': 1, 'episode': n, 'name': 'Código das ruas' if n == 2 else 'Episódio %d' % n, 'thumbnail': BASE + '/thumb.jpg'} for n in (1, 2, 3)]}})
         m = re.match(r'^/(a1|a2)/stream/series/ttep01:1:(\d)\.json$', u.path)
         if m:
             n = int(m.group(2))
             note('streams %s ep%d' % (m.group(1), n))
             return self.js({'streams': stream(n, m.group(1), expira=True, morre=True)})
         name = os.path.basename(u.path)
+        if name in ('film.srt', 'thumb.jpg') and os.path.exists(os.path.join(ROOT, name)):
+            d = open(os.path.join(ROOT, name), 'rb').read()
+            self.send_response(200); self.send_header('Content-Type', 'image/jpeg' if name == 'thumb.jpg' else 'application/x-subrip; charset=utf-8'); self.send_header('Content-Length', str(len(d))); self.end_headers()
+            if body: self.wfile.write(d)
+            return
         if not re.match(r'^(ep\d(-b|-720)?|morre|expira)\.mp4$', name):
             self.send_response(404); self.send_header('Content-Length', '0'); self.end_headers(); return
         if name == 'morre.mp4' and st['morreu']:

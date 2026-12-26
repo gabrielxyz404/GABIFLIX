@@ -498,7 +498,7 @@ def prova_regras(a, ctx, page):
     check('a meio do episódio acha o seguinte e a fonte igual', m and m.group(2) == 'sim', m and m.group(0))
     meio = len(a.log()); a.cmd('p-seek 272000', 'p-ui show', page=page); page.wait_for_timeout(3000)
     cartao = ui.evaluate("(function(){var c=document.getElementById('card-next');return c.hidden?'':c.textContent})()"); ecra('42-proximo-episodio')
-    check('nos créditos (capítulo): cartão «Próximo episódio em N s»', 'Próximo episódio em' in cartao and 'O segundo' in cartao, cartao)
+    check('nos créditos (capítulo): cápsula «A seguir»', 'A seguir' in cartao and 'T1 E2' in cartao and 'O segundo' in cartao, cartao)
     m = a.wait_log('leitor: comandos à vista', 25, meio, page); page.wait_for_timeout(5000); x = estado(a, page)
     check('a contagem acaba e abre o episódio seguinte', m and 0 < num(x, 't') < 30000 and num(x, 'len') > 290000, (x.get('t'), x.get('len')))
     a.cmd('p-report', page=page); page.wait_for_timeout(4000); r = ''.join(REPORTES)

@@ -27,11 +27,18 @@ launch() {
   rm -f "$LOG" /tmp/gf-cmd
   defaults delete io.github.gabrielxyz404.gabiflix 2>/dev/null; defaults delete FramePlay 2>/dev/null
   note "=== $f $vid"
-  "$BIN" --gf-test-play "$BASE/$f" - --gf-test-ep "$vid" "Teste|$BASE/a1,Outro|$BASE/a2" "$BASE/a1" "Show.S01E0$n.1080p.WEB-DL.DDP5.1.x265-NTb.mkv" 60000 > "$OUT/app-$f.log" 2>&1 &
+  "$BIN" --gf-test-play "$BASE/$f" - --gf-test-ep "$vid" "Teste|$BASE/a1,Outro|$BASE/a2" "$BASE/a1" "Show.S01E0$n.1080p.WEB-DL.DDP5.1.x265-NTb.mkv" 60000 --gf-test-sub "$BASE/film.srt" > "$OUT/app-$f.log" 2>&1 &
   allow &
   waitlog " estado=5 tempo=[1-9]" 90 || true
 }
 state() { cmd flowstate 1; grep "próximo episódio: estado" "$LOG" | tail -1 | sed 's/.*próximo episódio: estado/estado/'; }
+
+# ---------- 0) «Saltar abertura» (capítulo do ficheiro) ----------
+server 99000000; launch ep1.mp4 ttep01:1:1 1
+waitlog "Saltar abertura» à vista" 40 && afirm "0: botão «Saltar abertura» à vista" 1 || afirm "0: botão «Saltar abertura»" 0
+sleep 12; shot 0-abertura
+cmd skipnow 3; note "0: $(grep 'saltar abertura/resumo' "$LOG" | tail -1 | sed 's/.*saltar/saltar/')"
+pkill -x FramePlay 2>/dev/null; sleep 2
 
 # ---------- A) o episódio 1 chega aos créditos: cartão e passa sozinho para o 2 ----------
 server 99000000; launch ep1.mp4 ttep01:1:1 1

@@ -104,6 +104,17 @@ check("áudio: sigla", EpisodeFlow.pickAudioByPreference(wanted: "por", names: n
 check("áudio: nenhum", EpisodeFlow.pickAudioByPreference(wanted: "Track 9 - [Klingon]", names: names), nil)
 
 
+// ---- a última fala a sério ----
+let talk = "1\n00:40:00,000 --> 00:40:02,000\nAdeus, Luke.\n\n2\n00:41:58,000 --> 00:42:00,000\nAté amanhã.\n\n", talkEnd = 42 * MIN
+for s in ["Legendas: equipa X", "Legendado por Fulano", "Tradução e sincronia: Fulano", "Subtitles by someone", "Synced and corrected by someone\nwww.exemplo.com", "<font color=\"#fff\">Sync by X</font>", "Untertitel von X", "♪ ♪", "{\\an8}..."] {
+    check("não é fala: \(s)", EpisodeFlow.speechEnd(talk + "3\n00:46:10,000 --> 00:46:14,000\n\(s)\n\n"), talkEnd)
+}
+for s in ["A tradução está errada.", "Sync the clocks.", "- Quem é?\n- Sou eu."] { check("é fala: \(s)", EpisodeFlow.speechEnd(talk + "3\n00:42:58,000 --> 00:43:00,000\n\(s)\n\n"), talkEnd + 60_000) }
+check("fim com \\r\\n", EpisodeFlow.speechEnd(talk.replacingOccurrences(of: "\n", with: "\r\n")), talkEnd)
+check("as outras corrigem", EpisodeFlow.agreedEnd(talkEnd + 250_000, [talkEnd, talkEnd + 2000, talkEnd + 240_000]), talkEnd + 2000)
+check("uma sozinha não chega", EpisodeFlow.agreedEnd(talkEnd + 250_000, [talkEnd]), talkEnd + 250_000)
+check("nunca para mais tarde", EpisodeFlow.agreedEnd(talkEnd, [talkEnd + 250_000, talkEnd + 251_000]), talkEnd)
+
 // ---- fonte morta de vez (DeadLinkProbe) ----
 check("sonda: 403 morto", DeadLinkProbe.classify(status: 403, errorCode: nil), .dead("HTTP 403"))
 check("sonda: 404 morto", DeadLinkProbe.classify(status: 404, errorCode: nil), .dead("HTTP 404"))

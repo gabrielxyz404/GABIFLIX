@@ -52,6 +52,40 @@ enum EpisodeFlow {
 
     /// Onde começam os créditos finais (ms): capítulos com nome de créditos (depois da metade), senão a cauda sem falas da legenda (último diálogo + 4 s,
     /// quando depois dele sobra entre 45 s e 8 min), senão os últimos 30 s (2% da duração nos episódios longos, até 90 s).
+    /// as linhas de quem fez a legenda (e a publicidade dos sites), que ficam muitas vezes no fim do ficheiro, já dentro dos créditos (igual a SubtitleText.MAKER do Android)
+    private static let maker = try! NSRegularExpression(pattern: #"(?i)https?:|www\.|\.(com|org|net|tv)\b|opensubtitles|subscene|addic7ed|subtitles?( and sync(ed)?)? by|subtitles?\s*:|captions? by|captioned|sync(ed|hroni[sz]ed)?(,? .{0,20})? by|corrections? by|translated by|translation\s*:|transcripts? by|ripped by|encoded by|legendas?( e .{0,25})?( por\b|\s*:)|legendado|traduzido por|tradu[cç][aã]o( e .{0,25})?( de| por|\s*:)|revis[aã]o( de| por|\s*:)|sincroni[sz](ado|ação|a[cç][aã]o)( por|\s*:)|subt[ií]tulos( por|\s*:)|traducido por|untertitel( von|\s*:|ung)|übersetzung|sous-titres?( par|\s*:)|traduit par|traduction\s*:"#)
+    private static let cueEnd = try! NSRegularExpression(pattern: #"-->\s*(?:(\d+):)?(\d{1,2}):(\d\d)[,.](\d{3})"#)
+
+    /// o fim da última fala a sério (ms), sem as linhas de quem fez a legenda nem as que não têm texto; 0 = nenhuma. Só lê o fim do ficheiro
+    static func speechEnd(_ text: String) -> Int64 {
+        let t = String(text.suffix(16_000)).replacingOccurrences(of: "\r\n", with: "\n") as NSString
+        let ms = cueEnd.matches(in: t as String, range: NSRange(location: 0, length: t.length))
+        var best: Int64 = 0, any: Int64 = 0
+        for (i, m) in ms.enumerated() {
+            func n(_ g: Int) -> Int64 { m.range(at: g).location == NSNotFound ? 0 : Int64(t.substring(with: m.range(at: g))) ?? 0 }
+            let end = ((n(1) * 60 + n(2)) * 60 + n(3)) * 1000 + n(4)
+            any = max(any, end)
+            let from = m.range.location + m.range.length
+            var body = t.substring(with: NSRange(location: from, length: (i + 1 < ms.count ? ms[i + 1].range.location : t.length) - from))
+            if i + 1 < ms.count, let nl = body.range(of: "\n", options: .backwards) { body = String(body[..<nl.lowerBound]) }   // a linha com o início da fala seguinte
+            body = body.replacingOccurrences(of: #"<[^>]*>|\{[^}]*\}"#, with: "", options: .regularExpression)
+            if maker.firstMatch(in: body, range: NSRange(location: 0, length: (body as NSString).length)) != nil || body.rangeOfCharacter(from: .letters) == nil { continue }
+            best = max(best, end)
+        }
+        return best > 0 ? best : any
+    }
+
+    /// a da legenda em uso (0 = não se sabe), salvo se duas ou mais das outras concordam (até 6 s) num fim bem mais cedo: então a em uso tem linhas a mais nos créditos
+    static func agreedEnd(_ mine: Int64, _ others: [Int64]) -> Int64 {
+        var best: Int64 = 0, most = 1
+        for a in others where a > 0 {
+            let near = others.filter { $0 > 0 && abs($0 - a) <= 6000 }, last = near.max() ?? 0
+            if near.count > most || (near.count == most && most > 1 && last > best) { most = near.count; best = last }
+        }
+        if best <= 0 { return mine }
+        return mine <= 0 || mine - best > 20_000 ? best : mine
+    }
+
     static func creditsStart(length: Int64, chapterNames: [String]?, chapterStarts: [Int64]?, lastCueEnd: Int64) -> CreditsAt {
         if let names = chapterNames, let starts = chapterStarts {
             for i in 0..<min(names.count, starts.count) {

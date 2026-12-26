@@ -14,6 +14,7 @@ namespace FramePlay
     sealed partial class PlayerForm
     {
         MotorLegendas motor;
+        List<long> fins = new List<long>();   // onde acaba a conversa em cada legenda do motor
         int doMotor;               // quantas das «external» são do motor (os índices são os mesmos)
         bool motorRespondeu, escolheuLegenda;
         long motorEstadoEm;
@@ -61,6 +62,7 @@ namespace FramePlay
                     motorRespondeu = true;
                     var l = o.List("lista").OfType<Dictionary<string, object>>().Select(x => new KeyValuePair<string, string>(x.Str("nome"), x.Str("ficheiro"))).ToList();
                     external.InsertRange(0, l);
+                    fins = o.List("lista").OfType<Dictionary<string, object>>().Select(x => x.Num("fim")).ToList();
                     if (cueIndex >= 0) cueIndex += l.Count;
                     doMotor = l.Count;
                     subsFetched = true;

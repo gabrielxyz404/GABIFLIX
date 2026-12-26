@@ -10,6 +10,9 @@ enum SubtitleSync {
         var blank: URL? = nil            // o ficheiro vazio que ocupa o lugar dela na lista do VLC (a app é que a desenha); nil = "branco-<posição>.srt" ao lado de file
         var text: String? = nil          // texto UTF-8 atual (já alinhado), base para os ajustes manuais
         var lastMs: Int64 = 0            // fim da última fala
+        private var speechOf: String?, speechMs: Int64 = 0
+        /// o fim da última fala a sério (EpisodeFlow.speechEnd), lido uma vez por texto
+        var speechEnd: Int64 { guard let t = text else { return 0 }; if t != speechOf { speechMs = EpisodeFlow.speechEnd(t); speechOf = t }; return speechMs }
         var rank = 0                     // posição na lista (menor = melhor): resultados da busca com hash vêm primeiro
         var hashMatch = false            // o addon marcou como "casa com o hash do arquivo"
         var fixed = false                // tempos reescalados pela heurística de taxa de quadros
