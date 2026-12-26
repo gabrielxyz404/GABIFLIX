@@ -1,13 +1,13 @@
 // Marvel e National Geographic completos: junta a data/disney-marvel*.json e data/disney-natgeo*.json tudo o que existe, esteja ou não no Disney+ de Portugal ou do Brasil
 // (os Homem-Aranha da Sony, Venom, Blade, Hulk…; os documentários e séries do National Geographic que o Disney+ não tem).
 // De onde vêm os títulos: as listas da Wikipédia e a Wikidata (filmes e séries com personagens da Marvel; canal ou estúdio National Geographic). O nome, a sinopse e a capa em português vêm do
-// JustWatch, pelo código IMDb; o que lá não existe fica de fora. Cache em data/marcas-cache.json: por dia só se pedem os novos e uma parte dos antigos.
+// JustWatch, pelo código IMDb; o que lá não existe fica de fora. Cache em data/cache/marcas.json (numa pasta à parte: os outros programas leem todos os data/*.json): por dia só se pedem os novos e uma parte dos antigos.
 // Corre depois de build-catalogs.mjs e antes de build-search-index.mjs. Se algo falhar, ficam os ficheiros de build-catalogs.mjs.   Uso: node tools/build-marcas.mjs [--ensaio]
-import { readFile, writeFile } from 'node:fs/promises';
+import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
 import { gql, POPULAR_Q, sparql, toMeta, clean } from './build-catalogs.mjs';
 
-const CACHE = 'data/marcas-cache.json', UA = 'FramePlay-catalogos/1.0 (https://github.com/gabrielxyz404/GABIFLIX)';
+const CACHE = 'data/cache/marcas.json', UA = 'FramePlay-catalogos/1.0 (https://github.com/gabrielxyz404/GABIFLIX)';
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const json = async (f, or) => { try { return JSON.parse(await readFile(f, 'utf8')); } catch { return or; } };
 
@@ -119,6 +119,10 @@ export function juntar(base, novos) {
 async function main() {
     const ensaio = process.argv.includes('--ensaio'), hoje = new Date().toISOString().slice(0, 10), cache = await json(CACHE, { v: 1, t: {} }), extra = await json('tools/marcas-extra.json', {}), fora = extra.fora || {};
     const desc = {}, br = {};
+    // o que já está nos catálogos da app (nome e capa em português): daqui saem os que faltam na página da marca, sem os pedir a ninguém
+    const casa = new Map();
+    for (const f of ['disney-movie', 'disney-series', 'disney-movie-extra', 'disney-series-extra', 'disney-marvel-cronologia', ...['netflix', 'prime', 'hbo', 'appletv', 'paramount', 'cine'].flatMap(s => [`${s}-movie`, `${s}-series`])])
+        for (const m of (await json(`data/${f}.json`, { metas: [] })).metas) if (!casa.has(m.id)) casa.set(m.id, m);
     for (const [marca, M] of Object.entries(MARCAS)) {
         const ids = new Map();
         const qids = await daWikipedia(M, extra.mais && extra.mais[marca]);
@@ -127,9 +131,11 @@ async function main() {
         for (const q of M.sparql) { for (const b of await sparql(q)) if (!ids.has(b.imdb.value)) sq.add(b.imdb.value); await sleep(400); }
         for (const [k, v] of await fichas([...sq], 'imdb')) ids.set(k, v);
         console.log(`${marca}: ${nw} da Wikipédia + ${ids.size - nw} da Wikidata`);
-        const base = (await json(`data/disney-${marca}.json`, { metas: [] })).metas, tem = new Set(base.map(m => m.id)), novos = [], sem = [];
+        const daqui = new Set((extra.ids && extra.ids[marca]) || []), base0 = (await json(`data/disney-${marca}.json`, { metas: [] })).metas, ja0 = new Set(base0.map(m => m.id));
+        const base = base0.concat([...casa.values()].filter(m => daqui.has(m.id) && !ja0.has(m.id))), tem = new Set(base.map(m => m.id)), novos = [], sem = [];
         for (const [id, f] of ids) {
             if (tem.has(id) || (fora[marca] || []).some(x => x.toLowerCase() === f.nome.toLowerCase())) continue;
+            const nosso = casa.get(id);
             let c = cache.t[id];
             // os que não se encontraram tentam-se de novo ao fim de 14 dias; os encontrados renovam-se ao fim de 45 (votos, capa)
             const dias = c ? (Date.parse(hoje) - Date.parse(c.d)) / 864e5 : 1e9;
@@ -137,12 +143,13 @@ async function main() {
                 try { c = cache.t[id] = { d: hoje, m: await noJustWatch(id, f) || await noCinemeta(id, f) }; } catch (e) { console.warn('  JustWatch', id, e.message.slice(0, 80)); if (!c) continue; }
             }
             const nomes = [f.nome, c.m && c.m._en, c.m && c.m.name].map(x => String(x || '').toLowerCase());
-            if ((fora[marca] || []).some(x => nomes.includes(x.toLowerCase())) || nomes.some(x => /^untitled /.test(x)) || (c.m && c.m._cm && c.m._year >= Number(hoje.slice(0, 4)))) continue;   // projetos anunciados ou cancelados
-            if (c.m && (c.m._cm || !/metahub/.test(c.m.poster))) { novos.push(c.m); if (ensaio) c.m._w = f.w; } else sem.push(`${f.nome} (${f.ano})`);
+            if ((fora[marca] || []).some(x => nomes.includes(x.toLowerCase())) || nomes.some(x => /^untitled /.test(x)) || (c.m && c.m._cm && c.m._year >= Number(hoje.slice(0, 4)) - (c.m.type === 'movie' ? 1 : 0))) continue;   // projetos anunciados ou cancelados
+            if (c.m && c.m._cm && nosso) novos.push({ ...nosso, _vt: 0 });
+            else if (c.m && (c.m._cm || !/metahub/.test(c.m.poster))) { novos.push(c.m); if (ensaio) c.m._w = f.w; } else sem.push(`${f.nome} (${f.ano})`);
         }
         const tudo = juntar(base, novos.filter(m => !m._year || m._year <= Number(hoje.slice(0, 4)) + 1));
         for (const m of novos) { if (m._desc) desc[m.id] = m._desc.trim(); if (m._br) br[m.id] = m._br.trim(); }
-        console.log(`${marca}: ${base.length} -> ${tudo.length}; sem capa ou fora do JustWatch: ${sem.length}`);
+        console.log(`${marca}: ${base0.length} (+${base.length - base0.length} da casa) -> ${tudo.length}; sem capa ou fora do JustWatch: ${sem.length}`);
         if (ensaio) {
             const b = x => x.replace(/%/g, '%25').replace(/\n/g, '%0A'), nota = (t, l) => { for (let i = 0, p = '', k = 0; i <= l.length; i++) { if (i === l.length || (p + l[i]).length > 3600) { if (p) console.log(`::notice::${t} ${++k} ${b(p)}`); p = ''; } if (l[i]) p += l[i] + ' | '; } };
             const ord = novos.slice().sort((a, b) => b._vt - a._vt), f = m => `${m._en || m._orig || m.name}${m._w ? '' : '*'}${m._cm ? '^' : ''} (${m._year}${m.type === 'series' ? ' s' : ''} ${m._vt > 999 ? Math.round(m._vt / 1000) + 'k' : m._vt || 0})`;
@@ -155,6 +162,7 @@ async function main() {
         for (const t of ['movie', 'series']) await grava(`disney-${marca}-${t}`, tudo.filter(m => m.type === t).slice(0, 500));
     }
     if (ensaio) return;
+    await mkdir('data/cache', { recursive: true });
     await writeFile(CACHE, JSON.stringify(cache));
     // as sinopses e os nomes do Brasil dos novos, nos mesmos ficheiros de build-catalogs.mjs
     const porK = {};
