@@ -168,10 +168,13 @@
     // ---------- peças ----------
     var restore = null;   // ao voltar de um título: devolve a aba, a posição da lista e o género escolhido (só na memória: ao entrar de novo no serviço abre em "Todos")
     var curSub = null;    // devolve o Filmes/Séries das marcas da página aberta
+    // o sítio da página onde se está ou, se ela ainda está a repor o sítio de antes (abrir e voltar depressa), esse: senão guardava-se um sítio a meio do caminho
+    var curY = null;
+    function sitio() { return (curY && curY()) || w.scrollY; }
     function restoreSub() { return curSub ? curSub() : 'Filmes'; }
     var curSel = null;    // géneros escolhidos na página aberta, por ficheiro: { 'netflix-movie': 2 }
     function open(m, svc, tab) {
-        restore = { svc: svc, tab: tab, sub: restoreSub(), y: w.scrollY, sel: curSel };
+        restore = { svc: svc, tab: tab, sub: restoreSub(), y: sitio(), sel: curSel };
         FP.openTitle(m, svc);
     }
     // ahead = capa de uma fila horizontal: o pedido da imagem fica adiado até armRow() a ver chegar (ver abaixo); sem isso, é o carregamento preguiçoso do navegador que decide
@@ -433,8 +436,9 @@
             io = 'IntersectionObserver' in window ? new IntersectionObserver(function (es) { if (es.some(function (e) { return e.isIntersecting; })) more(); }, { rootMargin: '1200px 0px' }) : null;
             more();
             if (io && shown < cur.length) io.observe(sentinel); else if (!io) while (shown < cur.length) more();
-            if (restore && restore.y && shown < cur.length) {   // ao voltar de uma ficha: quantas capas fazem falta calcula-se de uma vez (uma só leitura de altura; antes era uma por leva, até 40 layouts seguidos)
-                var h = track.scrollHeight, per = h > 0 ? h / shown : Math.max(120, w.innerWidth * 0.45), want = Math.ceil((restore.y + 1500) / per);
+            var volta = curY ? curY() : 0;
+            if (volta && shown < cur.length) {   // ao voltar de uma ficha: quantas capas fazem falta calcula-se de uma vez (uma só leitura de altura; antes era uma por leva, até 40 layouts seguidos)
+                var h = track.scrollHeight, per = h > 0 ? h / shown : Math.max(120, w.innerWidth * 0.45), want = Math.ceil((volta + 1500) / per);
                 while (shown < cur.length && shown < want) more();
             }
         }
@@ -642,7 +646,7 @@
         FP.longPress(b, function () { pressed = true; FP.continueMenu(it, b); });
         b.addEventListener('click', function (e) {
             if (pressed) { pressed = false; e.preventDefault(); e.stopImmediatePropagation(); return; }
-            e.stopImmediatePropagation(); restore = { svc: ctx.s.id, tab: ctx.tab, sub: restoreSub(), y: w.scrollY, sel: curSel }; FP.resume(it);
+            e.stopImmediatePropagation(); restore = { svc: ctx.s.id, tab: ctx.tab, sub: restoreSub(), y: sitio(), sel: curSel }; FP.resume(it);
         }, true);
         return b;
     }
@@ -679,6 +683,7 @@
         var rsub = restore && restore.svc === s.id ? restore.sub : '';
         var sub = rsub === 'Séries' || rsub === 'Filmes' || rsub === 'Tudo' ? rsub : (tab === 'Marvel' ? 'Tudo' : 'Filmes');   // marcas do Disney+: o que o seletor mostra (Tudo só na Marvel, e é o padrão)
         curSub = function () { return sub; };
+        var meuY = curY = function () { return alive ? pendingY : 0; };
         curSel = sel;
         restore = null;
         var cleanups = [], alive = true, library = null, gen = 0, ctx = null;
@@ -888,12 +893,13 @@
             if (kb) { var nb = page.querySelector('.fp-ctab.is-active'); if (nb) try { nb.focus({ preventScroll: true }); } catch (e) {} }
             return true;
         }
-        function stopRestore() { pendingY = 0; }
-        ['wheel', 'touchstart', 'keydown', 'mousedown'].forEach(function (ev) { w.addEventListener(ev, stopRestore, { passive: true, once: true }); });
+        // só quem rola a página a pára de repor o sítio; um toque ou clique numa capa não (o sítio ainda é preciso para a volta)
+        function stopRestore(e) { if (e.type === 'mousedown' && e.target !== document.documentElement) return; pendingY = 0; }
+        ['wheel', 'touchmove', 'keydown', 'mousedown'].forEach(function (ev) { w.addEventListener(ev, stopRestore, { passive: true }); });
         return {
             el: page,
             back: voltar,
-            destroy: function () { alive = false; curSub = null; document.documentElement.removeAttribute('data-fp-marca'); w.removeEventListener('scroll', onScroll); if (tick) cancelAnimationFrame(tick); curTop = null; if (curSel === sel) curSel = null; if (FP.topSvc) FP.topSvc(null); ['wheel', 'touchstart', 'keydown', 'mousedown'].forEach(function (ev) { w.removeEventListener(ev, stopRestore); }); if (library) library(); cleanups.splice(0).forEach(function (f) { f(); }); rs.removeProperty('--svc-bg0'); rs.removeProperty('--svc-bg1'); rs.removeProperty('--vd-img'); rs.removeProperty('--vd-svc'); rs.removeProperty('--vd-base'); document.documentElement.removeAttribute('data-amb'); document.documentElement.removeAttribute('data-fp-svc'); }
+            destroy: function () { alive = false; curSub = null; if (curY === meuY) curY = null; document.documentElement.removeAttribute('data-fp-marca'); w.removeEventListener('scroll', onScroll); if (tick) cancelAnimationFrame(tick); curTop = null; if (curSel === sel) curSel = null; if (FP.topSvc) FP.topSvc(null); ['wheel', 'touchmove', 'keydown', 'mousedown'].forEach(function (ev) { w.removeEventListener(ev, stopRestore); }); if (library) library(); cleanups.splice(0).forEach(function (f) { f(); }); rs.removeProperty('--svc-bg0'); rs.removeProperty('--svc-bg1'); rs.removeProperty('--vd-img'); rs.removeProperty('--vd-svc'); rs.removeProperty('--vd-base'); document.documentElement.removeAttribute('data-amb'); document.documentElement.removeAttribute('data-fp-svc'); }
         };
     });
 })(window);

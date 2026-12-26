@@ -3,8 +3,11 @@
     'use strict';
     var FP = w.FP, el = FP.el;
 
+    var abriu = 0;
     FP.openTitle = function (m, svc) {
         if (!m || !m.id || !m.type) return;
+        if (Date.now() - abriu < 500 && /^#\/detail\//.test(location.hash)) return;   // duas capas tocadas quase ao mesmo tempo abriam duas fichas, e era preciso voltar duas vezes
+        abriu = Date.now();
         FP.hint = FP.hint || {}; FP.hint[m.id] = m;
         FP.origin = svc ? { id: m.id, svc: String(svc) } : null;   // de que serviço se veio (a ficha larga usa-o no rótulo e no brilho)
         FP.router.go('#/detail/' + encodeURIComponent(m.type) + '/' + encodeURIComponent(m.id));
