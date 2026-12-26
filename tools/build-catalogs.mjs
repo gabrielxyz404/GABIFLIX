@@ -58,7 +58,7 @@ const SERVICES = {
 const sleep = ms => new Promise(res => setTimeout(res, ms));
 let lastCall = 0;
 
-async function gql(query, variables, tries = 6) {
+export async function gql(query, variables, tries = 6) {
     for (let i = 1; ; i++) {
         // espaça as buscas para não ser bloqueado
         const wait = lastCall + 900 - Date.now();
@@ -84,7 +84,7 @@ const PACKAGES_Q = `query Pk($country: Country!) {
   packages(country: $country, platform: WEB) { shortName clearName technicalName }
 }`;
 
-const POPULAR_Q = `query Pop($country: Country!, $language: Language!, $first: Int!, $after: String, $filter: TitleFilter, $sortBy: PopularTitlesSorting!) {
+export const POPULAR_Q = `query Pop($country: Country!, $language: Language!, $first: Int!, $after: String, $filter: TitleFilter, $sortBy: PopularTitlesSorting!) {
   popularTitles(country: $country, filter: $filter, first: $first, after: $after, sortBy: $sortBy) {
     pageInfo { endCursor hasNextPage }
     edges { node {
@@ -247,7 +247,7 @@ const BRAND_LABELS = {
              'Disney Branded Television', 'Disney Channel Original Movie']
 };
 
-async function sparql(q, tries = 4) {
+export async function sparql(q, tries = 4) {
     for (let i = 1; ; i++) {
         try {
             const r = await fetch('https://query.wikidata.org/sparql', {
